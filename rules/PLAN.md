@@ -92,9 +92,7 @@ same class for multi-classing.
 Answers get moved to **Decisions**.
 
 **Specific to this app**
-1. *Planner vs record.* Is the what-if comparison (2a) a separate "planner" mode that prices a
-   *set of skills* with no history? Or does it re-run a real character's timeline under a
-   different race/class/guild? Changing race mid-history isn't possible in-game.
+1. ~~Planner vs record~~: decided, see Decisions.
 2. *Locked vs recomputed prices.* When rules change, does a saved character keep the CP it
    actually paid, or get re-priced under the new rules? Probably both: store what was paid
    and flag any differences.
@@ -136,6 +134,14 @@ Answers get moved to **Decisions**.
 18. *Usability.* Undo/redo (falls out of an event timeline), keyboard use, high-DPI, dark mode.
 
 ## Decisions
+
+- **Comparison (2a) is a Planner.** The user enters a list of wanted skills. The app prices it
+  for every race × class/multi-class × guild combination as if bought from scratch, and shows a
+  sorted table with notes (e.g. "not taught by this guild"). Pricing is still per purchase
+  (rounding, thresholds, prerequisites, free guild skills), not a simple sum. Replaying or
+  rewriting a character's history (what-if on past events) and "what next" comparisons for
+  existing characters are **out of scope**. The character timeline (1a) is still needed for
+  real characters' records.
 
 - Rules snapshot lives in `rules/` (HTML + Markdown + manifest), scripted by `rules/fetch_rules.py`.
 - "(New)" pages supersede their counterparts.
