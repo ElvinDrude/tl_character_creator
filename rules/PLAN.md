@@ -126,7 +126,10 @@ extracted into a friendlier format.
     a Sect order (primary +0, secondary +1, …), exactly like schools.
   - **Principle alternation rule:** a non-Principle Path priest who has learnt a miracle from one
     Principle can't learn another from it until they've learnt one from every other Principle of
-    the Path. Purchase **order** matters, so the timeline must check it.
+    the Path. Purchase **order** matters, so the timeline must check it. Decisions: it applies to
+    **any class** buying miracles, not just priests. On a character it's a **warning**, not a block.
+    In the **Planner** it's allowed, with a warning at the end that the miracle choices across
+    Principles are unbalanced.
 - **Spell Weave** is a General-school spell (Spell Weave 0–10). **"Self to Touch"** is a *Magic
   Adept* ability (level 2, Skills page): bought per spell chain, at the race/class Magic Adept
   `n x level` cost. Each purchase gives one use per hour, and it can be bought repeatedly.
