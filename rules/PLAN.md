@@ -119,6 +119,21 @@ extracted into a friendlier format.
 - Spell cost = race/class base × (level + **school-order modifier** + 1). Primary +0, secondary +1,
   tertiary +2, … (Magic page). The elemental group makes both adjacent schools secondary
   automatically. Miracles have the same column for **Path order**.
+  - **Miracles** (Religion page, user-confirmed): a non-Principle Path (Justice, Freedom,
+    Balance, Might) draws on its two adjacent Principles, which act like automatic secondary Paths:
+    each miracle from them is learnt at level + 1. E.g. Might = Order + Death, so Gaheris's Heal
+    Wounds (Order) has +1. The Path's own miracles are at base level. The **Path of Nature** uses
+    a Sect order (primary +0, secondary +1, …), exactly like schools.
+  - **Principle alternation rule:** a non-Principle Path priest who has learnt a miracle from one
+    Principle can't learn another from it until they've learnt one from every other Principle of
+    the Path. Purchase **order** matters, so the timeline must check it.
+- **Spell Weave** is a General-school spell (Spell Weave 0–10). **"Self to Touch"** is a *Magic
+  Adept* ability (level 2, Skills page): bought per spell chain, at the race/class Magic Adept
+  `n x level` cost. Each purchase gives one use per hour, and it can be bought repeatedly.
+- **Off-rules adjustments** (user-confirmed): one-off rewards like "+7 Destiny" (from a particular
+  game), "Half cost double str from Baron's", playtest cost changes. The app needs a general
+  *adjustment* mechanism: bonus CP to the budget, or a manual cost override on a purchase,
+  each with a note.
 - Guild "one level lower" bonuses (Wardens) appear as modifier −1; level 0 at half cost.
 - Multi-class averaging (Gaheris, Human Warrior/Scout): Dexterity `7 x level`, Willpower `10 x level`,
   Toughness `12 x level`.
