@@ -28,6 +28,9 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
 
 3. **Report.** Run `python3 rules/report_changes.py`. It lists pages added, removed and
    renamed, precedence changes, and changed pages (cost-critical ones first).
+   Then run `uv run rules/find_prereq_gaps.py` to regenerate `rules/PREREQUISITE_GAPS.md`
+   and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
+   fixed on the site and which new ones appeared.
 
 4. **Summarise for the user.** For each **COST** page that changed, read
    `git diff HEAD -- rules/md/<file>` and explain the change in rules terms

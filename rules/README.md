@@ -10,6 +10,9 @@ The website is the authority; this folder is a snapshot (see `fetched_at` in
 | Path | What |
 | --- | --- |
 | `fetch_rules.py` | Downloader / converter (`uv run rules/fetch_rules.py`; `--offline` re-converts saved HTML only) |
+| `report_changes.py` | Compares the snapshot with the last committed one (used by `/update-rules`) |
+| `find_prereq_gaps.py` | Writes `PREREQUISITE_GAPS.md`: table rows that change name without a stated prerequisite |
+| `PREREQUISITE_GAPS.md` | Generated list of those gaps (a likely site inconsistency, reported to the rules team) |
 | `manifest.json` | Every page: id, title, menu path(s), files, and `(New)` precedence links |
 | `html/` | Raw `#content-space` HTML of each page (lossless; keep for re-parsing) |
 | `md/` | Markdown conversion, readable by humans and Claude |
