@@ -85,3 +85,21 @@ See the conversation. Answers get recorded here as **Decisions**.
 - Snapshot scope: the whole System menu, GM Rules included (monsters come later).
 - Rules-refresh Skill: re-download, **show a change report**, and **commit the snapshot**
   (after asking).
+- **Level-gated restrictions:** a coloured "Level N+" note on a skill row (red `[REQUEST]` or
+  brown `[RESTRICTED]`) means levels N and above are restricted. Levels below N are not.
+  The cost formula is the same at every level. So restrictions are stored per level, not per skill.
+- **Create Trap gate differs by race:** Level 4+ for the five Kingdom races, Level 5+ for
+  Amazons and Barbarians. Probably a site mistake (the user has asked the rules developers).
+  Implement it as written; a future rules update will fix it.
+- **Trap levels = mastery chain** (Scouting Lore (New), unchanged from the old page):
+
+  | Trap level | 0 | 1 | 2 | 3 | 4 | 5 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Equivalent / Recognise Tracks needed | Proficiency | Specialisation | Expertise | Mastery | Advanced Mastery | Legendary Mastery |
+  | Minimum character Rank | none | none | none | 20 | 40 | 70 |
+  | Phys-rep colour / number | Red 1 | Orange 2 | Yellow 3 | Green 4 | Blue 5 | Purple 6 |
+
+  Each named trap (e.g. Spike Trap 15 = level 2) is bought separately at the race's
+  Create Trap cost, `n x (l + 1)`. Some traps have trap prerequisites (Fracture Trap needs
+  Spike Trap 20; Double Fracture needs Spike Trap 30; Shrivel needs 15; Double Shrivel needs 25).
+  Disable Trap sits in the same table, Proficiency–Legendary Mastery = levels 0–5.
