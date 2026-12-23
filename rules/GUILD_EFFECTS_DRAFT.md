@@ -1,6 +1,6 @@
 # Guild effects: draft vocabulary
 
-> **Status: agreed (all questions answered); not implemented yet.** Once agreed, it becomes
+> **Status: agreed (all questions answered); not implemented yet.** Next, it becomes
 > Pydantic models in `src/tl_character_creator/rules/` and hand-curated YAML files.
 
 ## Purpose
