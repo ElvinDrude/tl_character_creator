@@ -148,9 +148,13 @@ Answers get moved to **Decisions**.
 - **Planner + guild choices:** when a guild bonus involves a choice (Pathfinders' weapon chain,
   Wardens' healing/defensive, Archers' bow/crossbow), the Planner tries each option, uses the
   cheapest for the wish-list, and shows which choice it assumed.
-- **Enforcement is mixed:** hard rules (e.g. prerequisites) are blocked. Approval-based rules
-  (`[RESTRICTED]` not taught by the guild, `[REQUEST]`) give warnings that can be marked approved,
-  and the approval is saved. Exact split of hard vs soft rules still to be confirmed.
+- **Enforcement is mixed.**
+  - **Hard blocks:** prerequisites (row chain, explicit, Recognise Tracks for trap level), minimum
+    Rank ("Rank to learn"), and invalid class combinations (same base class twice; Amazons and
+    Barbarians multi-classing).
+  - **Warnings, can be marked approved (approval saved):** `[RESTRICTED]` skills the guild
+    doesn't teach, `[REQUEST]` skills (Ref approval), and not having enough CP.
+  - **GM/Ref override mode** (hard blocks become warnings): decide later, when working on monsters.
 - **Users:** the user, club members, Character Refs and GMs (monsters). So the app must be
   polished for non-developers, Refs need a clear exportable/printable sheet, and monsters
   are a real (later) goal. Licensing (question 12) matters because it will be distributed.
