@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier
+_commit: 5.6.0
+_src_path: https://github.com/DiamondLightSource/python-copier-template.git
+author_email: elvin.drude@hotmail.co.uk
+author_name: Alex Wells
+description: Create characters or monsters for the TonyLARP system
+distribution_name: tl-character-creator
+docker: false
+docs_type: README
+git_platform: github.com
+github_org: ElvinDrude
+package_name: tl_character_creator
+pypi: false
+repo_name: tl-character-creator
+strict_typing: true
+type_checker: pyright
