@@ -143,11 +143,13 @@ def level_tables(soup: BeautifulSoup):
                 continue
             entries = []
             for c, cell in enumerate(cells):
+                for struck in cell.find_all("span", class_="oldtext"):
+                    struck.decompose()  # struck through on the site: being removed
                 text = clean(cell.get_text())
                 if (
                     c not in levels
                     or not text
-                    or re.fullmatch(r"[\d\s\-–]+|No Minimum", text)
+                    or re.fullmatch(r"[\d\s\-\u2013]+|No Minimum", text)
                 ):
                     continue
                 a = cell.find("a", href=re.compile(r"^#"))
@@ -213,7 +215,7 @@ def main() -> None:
             lines.append(
                 f"| {f.page['id']} {f.page['title']} | {f.table_label} "
                 f"| {f.prev.text} ({f.prev.level}) "
-                f"| {f.new.text} ({f.new.level}) | {f.prereq or '—'} |"
+                f"| {f.new.text} ({f.new.level}) | {f.prereq or '-'} |"
             )
         lines.append("")
     (RULES / "PREREQUISITE_GAPS.md").write_text("\n".join(lines), encoding="utf-8")
