@@ -72,7 +72,7 @@ same way: a Priest has a single **primary Path**, so Priest + Priest is not allo
 - Multi-class cost = floor(mean of the two class costs), minimum 1. For "n × level"
   skills, average per level. Any guild reduction comes after the averaging.
 
-**Skill costs** (race pages 532–538, one column per class). Formula forms found (all parsed by
+**Skill costs** (race pages 532-538, one column per class). Formula forms found (all parsed by
 `rules/formulas.py`):
 - flat number; `free`; `-` (class cannot learn it)
 - `n x level` (Dexterity, Toughness, Willpower, Adepts, …)
@@ -134,7 +134,7 @@ against total CP.
     **any class** buying miracles, not just priests. On a character it's a **warning**, not a block.
     In the **Planner** it's allowed, with a warning at the end that the miracle choices across
     Principles are unbalanced.
-- **Spell Weave** is a General-school spell (Spell Weave 0–10). **"Self to Touch"** is a *Magic
+- **Spell Weave** is a General-school spell (Spell Weave 0-10). **"Self to Touch"** is a *Magic
   Adept* ability (level 2, Skills page): bought per spell chain, at the race/class Magic Adept
   `n x level` cost. Each purchase gives one use per hour, and it can be bought repeatedly.
 - **Off-rules adjustments** (user-confirmed): one-off rewards like "+7 Destiny" (from a particular
@@ -152,7 +152,7 @@ against total CP.
 **Things players track beyond CP:** money, armour per location, Dex penalty / Manoeuvre, wish lists
 ("Definite Wants", planned purchases with subtotals), Hero Abilities, notes on spell choices.
 
-## Old app review (`BathLARP-Character-Creator`, C# WinForms, 2019–2022)
+## Old app review (`BathLARP-Character-Creator`, C# WinForms, 2019-2022)
 
 An early prototype, about 3,000 lines (window title "Monster Generator"). Costs are years out of
 date and correctness isn't guaranteed, so it's a source of *ideas*, not of truth.
@@ -218,7 +218,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     (variant breaks ties). Struck entries dropped. Descriptions found by link, else by name.
     Shared helpers moved to `extract/pages.py`; `extract/dataset.py` assembles the data set.
   - Findings: the per-list "Rank to learn" rows are copies of one general table on Castings (New)
-    (levels 0–4 Rank 2, 5→15, 6→20, 7→30, 8→40, 9→55, 10→70; rituals continue to level 15 at
+    (levels 0-4 Rank 2, 5→15, 6→20, 7→30, 8→40, 9→55, 10→70; rituals continue to level 15 at
     Rank 160). It's stored once, and the extractor fails if a list disagrees. That page also
     confirms the row-chain rule ("to learn Combust 4 … must first learn Ignite and Combust 2").
     Site quirks handled: Mass Clear Sight links to a misspelt id; some headings have no id.
@@ -234,7 +234,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   flat per-point cost, and the race gives the threshold.
 
 **M2: Data extraction** (`src/tl_character_creator/extract/` → `src/tl_character_creator/data/`)
-- Done: race cost tables (532–538) → race × class × skill formulas, with restriction markers.
+- Done: race cost tables (532-538) → race × class × skill formulas, with restriction markers.
 - To do: casting tables → chains (rows, Low/High linked by name, variants, rank-to-learn,
   explicit prerequisites), reusing the parsing in `rules/find_prereq_gaps.py`.
 - To do: guilds and other irregular rules as hand-curated YAML, checked against the snapshot.
@@ -325,7 +325,7 @@ Decided questions are struck through; their answers are under **Decisions**.
 - The snapshot lives in `rules/` (HTML + Markdown + manifest), scripted by `rules/fetch_rules.py`.
 - Snapshot scope: the whole System menu, GM Rules included (monsters come later).
 - "(New)" pages supersede their counterparts.
-- The Kingdom race cost tables (532–536) are still current, even though they sit under the old
+- The Kingdom race cost tables (532-536) are still current, even though they sit under the old
   "Skills" page. Amazons (537) and Barbarians (538) have their tables on their own pages.
 - Rules-refresh Skill: re-download, **show a change report**, regenerate derived files and data,
   and **commit the snapshot** (after asking).
@@ -392,13 +392,13 @@ Decided questions are struck through; their answers are under **Decisions**.
   Each named trap (e.g. Spike Trap 15 = level 2) is bought separately at the race's
   Create Trap cost, `n x (l + 1)`. Some traps have trap prerequisites (Fracture Trap needs
   Spike Trap 20; Double Fracture needs Spike Trap 30; Shrivel needs 15; Double Shrivel needs 25).
-  Disable Trap sits in the same table, Proficiency–Legendary Mastery = levels 0–5. It is
+  Disable Trap sits in the same table, Proficiency-Legendary Mastery = levels 0-5. It is
   bought at the same Create Trap cost (an "anti-trap").
 - **Table rows are prerequisite chains.** Within a row of a trap, spell or miracle table, every
   earlier entry must be bought first (Spike Trap 5 → 10 → 15 …). The table layout is data, so
   the parser must keep each row's order and its level columns.
-- **Low/High tables link by name.** Casting pages split each school/path into Low (0–4) and
-  High (5–10) sections in a different row order. Fire Dart 10 continues Fire Dart 8 because
+- **Low/High tables link by name.** Casting pages split each school/path into Low (0-4) and
+  High (5-10) sections in a different row order. Fire Dart 10 continues Fire Dart 8 because
   the names match. A row that starts in the High section (e.g. Fire Ball 2) has no prerequisite.
 - **Range variants** (S)/(T)/(R) are separate purchases at their own level, chained in row order
   (Destroy (T) before Destroy (R)).

@@ -20,7 +20,7 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    uv run rules/fetch_rules.py
    ```
 
-   Takes about 2–3 minutes (one request per second, to be polite to the club's server).
+   Takes about 2-3 minutes (one request per second, to be polite to the club's server).
    If uv can't write its cache or Python install directory (read-only sandbox), set
    `UV_CACHE_DIR` and `UV_PYTHON_INSTALL_DIR` to a writable temp directory.
    If the script fails because the menu layout changed (e.g. "menu 'System' not found"),
@@ -61,7 +61,7 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
 
 - A page titled "X (New)" supersedes "X". `manifest.json` records this as
   `superseded_by` / `supersedes`.
-- The per-race cost tables (pages 532–536) sit under the old "Skills" page, but the user
+- The per-race cost tables (pages 532-536) sit under the old "Skills" page, but the user
   has confirmed they are current.
 - Both Player Rules and GM Rules are in scope.
 - `uv run rules/fetch_rules.py --offline` re-converts saved HTML to Markdown without
