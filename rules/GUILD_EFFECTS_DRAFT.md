@@ -346,9 +346,18 @@ plus Subdue and Favoured/Chosen Weapon; Weapon Adepts need their own item ("Mele
 Adepts"). Likewise "Armour skills" covers the chains plus Combination; Armour Adepts need
 their own item.
 
-**Furs and Leather are separate skills** (Furs base armour 1, Leather 2, Reinforced Leather 3),
-even though the race tables price them on one "Furs/Leather" row. A character can wear two
-layers of armour that stack, so an armour skill can be bought twice.
+**Furs/Leather is one skill for buying purposes.** Furs (base armour 1) and Leather (base
+armour 2) are different armours in play, but they cost the same, so the app keeps the race
+tables' single "Furs/Leather" chain. A free proficiency "from: Fur, Leather and Reinforced
+Leather" is therefore a choice of Furs/Leather or Reinforced Leather.
+
+**Two layers of armour.** A character can wear two stacking layers. To wear two layers of the
+same armour (e.g. two layers of Leather) they must buy that armour skill twice, at full cost
+each time. So an armour skill can be bought up to twice.
+
+**Literal readings may change.** Where a bonus doesn't mention Subdue or Favoured/Chosen Weapon
+(Bounty Hunters' Favoured/Chosen, Artisans Weaponsmith's Subdue), they're not included. The user
+expects some interpretations to be corrected later, so keep each one easy to find and change.
 
 **Casting kinds.** No general tag list is needed. Healers, Wardens and Bounty Hunters name their
 castings on the page; Temple of Order's "spells which repair or mend" is the Earth Mend chain
