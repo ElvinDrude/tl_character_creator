@@ -1,0 +1,45 @@
+name: Foresters
+availability: player
+guildmaster:
+- 'Barony Van Heusen: Rupert Sparrow of Northwood'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: help to protect and tend the land and all that live in harmony with it (both sentients and animals)
+- text: not allow any living creature (including sentients) to die slowly – kills must be clean where
+    possible, and creatures must never be left to suffer.
+- text: show at least dislike and distrust of any who do not sufficiently respect and husband the land,
+    and outright hatred of those who harm it – poachers, blood-sports participants and those who misuse
+    fire in particular.
+- text: not wear metal armour (this includes studded leather).
+- text: always assist a fellow Forester if he is in trouble.
+- text: assist Druids, Amazons & other Nature followers if requested.
+- text: oppose Dark Druids and their plans.
+tax: 10%
+advanced_training:
+- text: Recognise Creature/Smell/Tracks to Legendary Mastery
+- text: Creature Lore and Forager Lore to Legendary Mastery
+- text: Traps to level 5 (Legendary Mastery)
+- text: Leather/Fur Armour skills to Advanced Mastery
+- text: Miracles of the Sects of Animal, Tree, Weather and Seasonal to Level 6
+- text: Backstab to Expertise
+- text: Sniping to Expertise
+bonuses:
+- tag: lose
+  text: They can use the title Forester
+- tag: keep_bought
+  text: They can learn Fur/Leather Armour skills at two-thirds cost.
+- tag: keep_bought
+  text: They can learn Make Light Armour/Make Superior Light Armour at three-quarters cost.
+- tag: keep_bought
+  text: They can learn Discern Wounds/Disease/Poison at half cost, and Bind Wounds/Set Broken Bone at
+    two-thirds cost.
+- tag: keep_bought
+  text: They can learn Recognise Creature/Smell/Tracks at half cost.
+- tag: keep_bought
+  text: They can learn Forager Lore at three quarters cost.
+- tag: keep_bought
+  text: They can learn the Tanning Background Skill at half cost

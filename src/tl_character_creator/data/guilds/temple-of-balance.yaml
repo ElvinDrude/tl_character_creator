@@ -1,0 +1,30 @@
+name: Temple of Balance
+availability: player
+group: Temples
+guildmaster:
+- 'Kingdom: High Guardian Fabian Barony Van Heusen: Guardian Salter'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a follower of the Path of Balance.
+- text: maintain the balance of power between all the Paths within the Kingdom.
+- text: never take anything without giving the price.
+- text: never give anything without taking the price.
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Balance above level 4.
+- text: Miracle Adepts.
+- text: Armour Adepts.
+bonuses:
+- tag: lose
+  text: They may use the title Guardian.
+- tag: keep_restricted
+  text: They gain additional Standing equal to their Guild Rank.
+  kept_while:
+  - Never take anything without giving the price.
+  - Never give anything without taking the price.
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

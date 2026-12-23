@@ -1,0 +1,75 @@
+name: Paladins
+availability: player
+guildmaster:
+- 'Kingdom: Knight High Paladin Avalon Barony Van Heusen: Paladin Tristram'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a follower of the Path of Order/Justice/Life/Freedom.
+- text: never learn any subterfuge skills
+- text: follow their Vows at all times
+tax: 10%
+advanced_training:
+- text: Melee Weapon skills to Legendary Mastery.
+- text: Melee Weapon Adepts.
+- text: Shield skills to Legendary Mastery.
+- text: Armour skills to Legendary Mastery.
+- text: Armour Adepts.
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom above
+    level 4.
+- text: Miracle Adepts in the Path of Order/Justice/Life/Freedom
+bonuses:
+- tag: lose
+  text: They may use the title Paladin.
+- tag: lose
+  text: They are immune to all fear inducing spells, miracles and effects.
+- tag: lose
+  text: They can “Lay on Hands”. This cures a number of Life Points and Body Points equal to their Guild
+    Rank on each location by touching the person to be cured, which can include themself. This curing
+    can be spread over a number of uses. Thus a 10th Guild Rank Paladin can heal a total of 10 Life Points
+    and 10 Body Points on all locations. This power is recovered after the Paladin has slept for at least
+    2 hours.
+- tag: lose
+  text: Cure Disease. At Guild Rank 5, the Paladin gains the ability to use the Cure Disease miracle.
+    A Paladin can cast Cure Disease 0, which increases by 1 for every 5 Guild Ranks, up to a maximum of
+    Cure Disease 9 at Rank 55, by spending Lay on Hands in place of Standing. This ability causes no casting
+    damage, is not miraculous, but otherwise works in the same way as the Cure Disease miracle (and so
+    can be cast down as Disease Resistance, if doing this any Lay on Hands active cannot be recovered).
+- tag: lose
+  text: At Guild Rank 15, the Paladin gains an Aura of Courage. All friendly characters within 10’ gain
+    the effects of a Courage miracle of a level equal to the Paladin’s natural Willpower (i.e. the Paladin’s
+    willpower is effectively added to theirs when resisting Fear inducing attacks).
+  items:
+  - text: Does not stack with the Courage miracle.
+  - text: Does not affect the Paladin themselves.
+  - text: Does not dispel Demoralise effects like the Courage miracle (effects are reduced only whilst
+      inside the Aura)
+  - text: Does not stack with Willpower increasing spells/miracles (e.g. Enhance Will).
+  - text: Cannot be dispelled.
+  - text: Is considered miraculous, though not necessarily a miracle. So it is up to Gladiator’s individual
+      beliefs as to whether they accept it or reject it. It’s sort of in the same category as healing.
+  details:
+  - 'The Aura of Courage:'
+- tag: lose
+  text: At Guild Rank 20, the Paladin gains the ability to boost the bravery of their companions once
+    per day. To use this ability the Paladin must make a speech and if sufficiently rousing (decided by
+    the GM and general consensus) for 15 minutes all friendly characters who heard the speech can automatically
+    resist the next Fear inducing attack. This ability resolves after Spell Immunity but before other
+    Resistances.
+  details:
+  - Extra uses of this ability are gained every 10 Guild Ranks.
+- tag: keep_restricted
+  text: For every 10 Guild Ranks the Paladin’s Power and Normal armour increase by 1. This is armour (See
+    Avoiding Damage). Spells, Miracles or physical armour which provide armour DO NOT have their effects
+    added to this value. This does not impose a Dexterity penalty
+  kept_while:
+  - Follow the relevant Vow.
+- tag: lose
+  text: At Guild Rank 5, the Paladin gains their dedicated weapon, then every 10 Guild Ranks thereafter
+    their dedicated weapon increases by 1 level. Spells and Miracles DO NOT have their effects added to
+    this value.
+- tag: keep_bought
+  text: They can purchase the Favoured and Chosen Weapon skills at the Warrior cost for their race.

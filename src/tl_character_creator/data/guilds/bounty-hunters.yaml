@@ -1,0 +1,47 @@
+name: Bounty Hunters
+availability: player
+guildmaster:
+- 'Kingdom: Bounty Hunter Colt Seavers'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove their worth before joining the Bounty Hunters. The usual test is
+  for the character to bring in a fugitive of higher Rank. The Character Ref will decide if/when they
+  are ready.
+requirements:
+- text: bring in all fugitives assigned to them alive (N.B. This only includes fugitives specifically
+    assigned to them by the Bounty Hunters or other official Kingdom organisation or representative e.g.
+    Defenders).
+tax: 0% The Bounty Hunters take a significant cut of any bounty offered for capturing a fugitive in exchange
+  for their training.
+advanced_training:
+- text: Melee Weapon skills to Advanced Mastery.
+- text: Melee Weapon Adepts.
+- text: Backstab to Advanced Mastery.
+- text: Recognise Creature/Smell/Tracks to Legendary Mastery.
+- text: Creature Lore and Forager Lore to Legendary Mastery
+- text: Spells and Miracles which disable (as listed below) to any level.
+- text: Traps to Level 5 (Legendary Mastery).
+bonuses:
+- tag: lose
+  text: They can use the title Bounty Hunter.
+- tag: keep_bought
+  text: They may learn Recognise Tracks at half cost.
+- tag: keep_bought
+  text: They may learn Recognise Creature at 2/3 cost.
+- tag: keep_bought
+  text: They may learn Weapon skills for weapons capable of performing Subdue attacks at three-quarters
+    cost. Weapon Adepts are bought at normal cost.
+- tag: keep_bought
+  text: They gain the Subdue Proficiency skill for free when they purchase Weapon Specialisation in any
+    weapon capable of performing Subdue attacks.
+- tag: keep_bought
+  text: 'They may learn spells/miracles which disable (this includes the following chains: Grip, Coma,
+    Freeze, Trip, Sleep, Halt, Weakness) as if they were one level less. Level 0 spells are at half cost.'
+- tag: keep_bought
+  text: They may learn the Make Trap skill as if the traps were one level less. Level 0 traps are at half
+    cost.
+- tag: lose
+  text: Can automatically use the skill Recognise Creature/Smell/Tracks <Fugitive Name>. This skill allows
+    the character to recognise the specified fugitive. It can ONLY be called if the characters skill +
+    Fugitive Knowledge Bonus would give him Legendary Mastery i.e. enough to know the name of a creature.
+    If it is, the fugitive should respond “Yes”.

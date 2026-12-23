@@ -1,0 +1,78 @@
+name: Towers
+availability: player
+guildmaster:
+- 'Kingdom: Arch Geomancer Theo. The Guildmaster is elected from the Masters of the Towers every 5 years.
+  Barony Van Heusen: Arch Metamancer Lee Arch Geomancer Sandstone Arch Pyromancer Inferno Arch Hydromancer
+  Monsoon'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately. Membership is open to all who qualify and who
+  wish to learn about magic.
+requirements:
+- text: always help another member of the Towers if he is in trouble.
+- text: specialize on learning spells and ritual magic from his base School.
+restrictions:
+- text: A Tower Mage only has automatic access to spells from his own School. In order to learn spells
+    from a different School, he must petition both the Master of his own Tower and the Master of the Tower
+    for the different School. Only if both agree will he be taught the spell.
+- text: The total spell levels for a Tower Mage’s School must be at least three times the total spell
+    levels of all the other Schools combined. When calculating the total spell levels in a School, the
+    amount added to the sum for each spell is equal to its level + 1. For example, a Tower Fire Mage who
+    has
+  items:
+  - text: 4 Level 0 Fire spells
+  - text: 2 Level 1 Fire spells
+  - text: 2 Level 2 Fire spells
+  - text: 1 Level 3 Fire spell
+  - text: 1 Level 4 Fire spell has a total spell level of
+- text: The total ritual levels for a Tower Mage’s School must be at least three times the total ritual
+    levels of all the other Schools combined.
+tax: 10%
+advanced_training:
+- text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to any level (his
+    primary school only).
+- text: Enchant Item in the School of Air/Earth/Fire/General/Light/Water to any level (his primary school
+    only).
+- text: Magic Adepts in the School of Air/Earth/Fire/General/Light/Water (his primary school only).
+bonuses:
+- tag: lose
+  text: He may use the title <x> up to Guild Rank 20, High <x> up to Guild Rank 50 and Arch <x> above
+    Guild Rank 50. Where <x> is based on their Primary School e.g. Metamancer, Pyromancer etc. (see Magic
+    section).
+- tag: keep_bought
+  text: He can learn spells from his own School as if they were one level less. Level 0 spells are at
+    half cost.
+- tag: keep_bought
+  text: He may learn Magic Ritual Level 0 for his own School at half cost.
+- tag: keep_restricted
+  text: At Guild Rank 20, the Tower Mage can choose to specialise in a particular spell chain (which includes
+    the mass versions of the spell) for his primary school, provided that he knows all the spells in the
+    chain up to Level 4 (he can delay this bonus, until this criteria is met). Due to his improved knowledge,
+    he can optionally cast the spell as if it was one level higher. Thus, a Fire Mage who has specialised
+    in Flame Blade can cast a Flame Blade 0 as a Flame Blade 1. This ability can take the spell effect
+    above the Level 10 boundary, so a specialised Flame Blade 10 would act as a Flame Blade 11, even though
+    such a spell is normally not possible without a ritual. When specialising in a spell chain that is
+    not continuous, such as the Earth spell Strength, the extra level will not have any real effect. This
+    includes casting via items.
+  kept_while:
+  - The total spell levels for a Tower Mage’s School must be at least three times the total spell levels
+    of all the other Schools combined.
+  - The total ritual levels for a Tower Mage’s School must be at least three times the total ritual levels
+    of all the other Schools combined.
+- tag: keep_restricted
+  text: At Guild Rank 50, the Tower Mage can master his specialised spell chain, provided that he knows
+    all the spells in the chain to level 8 (he can delay this bonus, until this criteria is met). Due
+    to his superior knowledge, he can optionally cast the spell as if it was two levels higher. Thus,
+    a Fire Mage who has mastered Flame Blade can cast a Flame Blade 0 as a Flame Blade 2. This ability
+    can take the spell effect above the Level 10 boundary, so a mastered Flame Blade 10 would act as a
+    Flame Blade 12, even though such a spell is normally not possible without a ritual. When mastering
+    a spell chain that is not continuous, the extra two levels may not have any real effect. However,
+    if the gaps are only one level, such as for the Earth spell Strength, the mastered spell will be cast
+    at the next highest effect. This includes casting via items.
+  kept_while:
+  - The total spell levels for a Tower Mage’s School must be at least three times the total spell levels
+    of all the other Schools combined.
+  - The total ritual levels for a Tower Mage’s School must be at least three times the total ritual levels
+    of all the other Schools combined.
+- tag: lose
+  text: They are treated as having the Work with Cabal skill with other members of their Tower.

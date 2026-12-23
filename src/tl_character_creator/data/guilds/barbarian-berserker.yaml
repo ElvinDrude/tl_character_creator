@@ -1,0 +1,72 @@
+name: Barbarian Berserker
+kind: outkingdom_class
+availability: player
+group: Barbarians
+requirements:
+- text: be Human,
+- text: show disdain and disapproval for those who have the potential to be combatants, but choose not
+    to,
+- text: show mistrust of non-Humans,
+- text: show fear, uncertainty and doubt of known spell users,
+- text: refuse all beneficial spells from non-Barbarians
+- text: Immediately attempt to kill any non-Barbarian who casts a spell on them or their possessions.
+    If an Anarchy follower deflects a spell cast at them onto a Barbarian, the Barbarian should attempt
+    to kill the Anarchy follower, they do not need to attempt to kill (though can if they want) the actual
+    caster of the spell and they may even be unaware of who actually cast it. This is an immediate and
+    instinctive reaction to the casting, not deliberate malice on the part of the Barbarian. The urge
+    to kill lasts for until the caster is dead, until the Barbarian is rendered unconscious through non-magical
+    means, or after being unaware of the caster’s presence for 15 minutes. A caster who survives will
+    never be trusted by the Barbarian again, and the Barbarian should show obvious hatred towards the
+    caster in future.
+bonuses:
+- tag: untagged
+  text: They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as
+    an in Background skill for the purposes of free Background skills.
+- tag: untagged
+  text: Increased Life Point Threshold to 45, instead of the normal Human Life Threshold of 30.
+- tag: untagged
+  text: Base Life Points of 33, instead of 30.
+- tag: untagged
+  text: Instantly recognise a spell (as opposed to a miracle) when cast on them or their possessions.
+    Note the Barbarian does not automatically know the identity of the caster.
+- tag: untagged
+  text: 'Barbarians can enter a Berserk Rage a number of times per day equal to their Rank divided by
+    5 (rounded down). The Rage lasts until there are no standing enemies in sight. Note that known party
+    Mages can be considered enemies, though this is a decision left to the individual Barbarian. During
+    the Rage, Barbarians can activate Items and cause Subdual damage, but doing so maybe deemed poor roleplay.
+    The Barbarian gains the following:'
+  items:
+  - text: An effective Willpower increase of 1 (this stacks with spell/miracle bonus Willpower).
+  - text: A Strength increase of 1 category (i.e. a Barbarian with Strength effectively has Double Strength).
+  - text: The ability to remain active even if his Life Points drop below 0, though they will still die
+      when their Death Threshold is reached.
+  - text: The ability to ignore pain and keep using a location even if its Body Points drop to 0 or below,
+      including if that location is broken. However, any location that drops to -10 is still severed or
+      crushed.
+  - text: An Natural Endurance 15, which disappears when the rage ends.
+  - text: The ability to use an additional use of Rage to gain an additional Natural Endurance 6. This
+      stacks with the Natural Endurance 15 from Rage.
+  - text: The ability to use an additional use of Rage to call Bounce in response to any Spell cast at
+      the Barbarian. This should be accompanied by a suitably angry outburst.
+- tag: untagged
+  text: 'At Rank 40, Barbarians can enter a Greater Berserk Rage, a stronger version of Berserk Rage,
+    which counts as 3 uses of the Berserk Rage ability. As with Rage, the Greater Rage lasts until there
+    are no standing enemies in sight and known party Mages can be considered enemies, though this is a
+    decision left to the individual Barbarian. Whilst in a Greater Rage, the Barbarian gains all the abilities
+    of Rage given above (except where superseded) and also gain the following:'
+  items:
+  - text: An effective Willpower increase of 2 (this stacks with spell/miracle bonus Willpower).
+  - text: A Strength increase of 2 categories (i.e. a Barbarian with Triple Strength effectively has Quintuple
+      Strength). (This replaces the Strength bonus from Berserk Rage.)
+  - text: An effective Natural Endurance 30 Life Points. (This replaces the Natural Endurance 15 from
+      Berserk Rage.)
+  - text: An effective Toughness increase of 2, as the Barbarian is able to shrug off more physical damage
+      (this stacks with spell/miracle bonus Toughness).
+  - text: The ability to use an additional use of Rage to gain an additional Natural Endurance 6. This
+      stacks with the Natural Endurance 30 from Greater Rage.
+  - text: The ability to use an additional use of Rage to call Bounce in response to any Spell cast at
+      the Barbarian. This should be accompanied by a suitably angry outburst.
+  - text: The ability to use an additional use of Rage to use either the Disarm or Knockback special strikes
+      once. The Barbarian must already have purchased at least 1 use of the strike.
+  - text: The ability to use 3 additional uses of rage to use the True Strike special strike once. The
+      Barbarian must already have purchased at least 1 use of True Strike.

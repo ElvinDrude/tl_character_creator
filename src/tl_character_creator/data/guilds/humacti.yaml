@@ -1,0 +1,46 @@
+name: Humacti
+availability: player
+guildmaster:
+- 'Kingdom: High Humacti Buffy Barony Van Heusen: Humacti Dawn'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove their worth before joining the Humacti. The usual test is for the
+  character to defeat an Undead of higher Rank, or by destroying many Undead with total Ranks exceeding
+  twice the character’s Rank. Only after proving their devotion are they inducted as full members of the
+  Humacti. The Character Ref will decide if/when they are ready.
+requirements:
+- text: hunt down and destroy all Undead.
+- text: hunt down and destroy all Necromancers and Priests of Death known to raise Undead.
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom/Might/Balance
+    above level 4.
+- text: Miracle adepts in Path of Order/Justice/Life/Freedom/Might/Balance
+bonuses:
+- tag: lose
+  text: He can use the title Humacti.
+- tag: keep_bought
+  text: He can learn the Detect Undead miracles at half cost.
+- tag: lose
+  text: They gain the benefits of Creature Lore when the Humacti casts Detect Undead of a level equal
+    to that of the Recognise Undead granted by the casting. This does not stack with other Creature Lore,
+    but other Creature Lore may be active at the same time.
+- tag: keep_bought
+  text: He can learn Turn Undead miracles at half cost.
+- tag: lose
+  text: He gains a bonus of Guild Rank/10 to the amount of Willpower added to Turn/Destroy Undead miracles
+- tag: keep_restricted
+  text: He gains Normal and Power armour equal to his Guild Rank/10 effective only against Undead attacks
+    (melee, ranged and magical). This is armour (See Avoiding Damage). Spells, Miracles or physical armour
+    which provide armour have their effects added to this value. This does not impose a Dexterity penalty
+  kept_while:
+  - Hunt down and destroy all Undead.
+  - Hunt down and destroy all Necromancers and Priests of Death known to raise Undead.
+- tag: lose
+  text: He is immune to Death and Necromantic Fear.
+- tag: lose
+  text: He gains a bonus to Willpower equal to his Rank divided 10 when resisting effects from Undead
+    or Necromancers (this does not include Life Ward).
+- tag: lose
+  text: He gains a bonus to Toughness equal to his Rank divided 10 when resisting Paralysis effects from
+    Undead or Necromancers.

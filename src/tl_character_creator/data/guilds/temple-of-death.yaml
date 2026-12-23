@@ -1,0 +1,36 @@
+name: Temple of Death
+availability: not_for_pcs
+group: Proscribed Temples
+guildmaster:
+- Dark Father Lucien (Vampire)
+requirements:
+- text: be a follower of the Path of Death.
+- text: never learn any Medical skills.
+- text: refuse healing of any sort (natural, miraculous or magical).
+- text: kill a sentient creature at least once per month (preferably one of the member’s own race).
+tax: 0%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Death above level 4.
+- text: Miracle Masteries.
+- text: Armour Masteries.
+- text: Backstab to Mastery.
+bonuses:
+- tag: lose
+  text: They may use the title Dark Brother.
+- tag: keep_bought
+  text: They can learn Fear and Freeze with Fear miracles at half cost.
+- tag: keep_gained
+  text: All Fear miracles gain a bonus of Guild Rank/15 (rounded down) to their effect (i.e. a level 20
+    Dark Brother casts the miracle Fear 2 as Fear 3, Freeze with Fear 1 as Freeze with Fear 2, etc.)
+- tag: lose
+  text: They gain additional Standing equal to their Guild Rank.
+- tag: lose
+  text: When they die they may return as an Undead. If the character was of Guild Rank 20 or more, then
+    they will return as an Undead of equal rank to their Guild Rank 60 seconds after their death. The
+    type of Undead may be chosen from Zombie, Skeleton, Ghoul, Vampire, Ghost, Death Knight or Lich, as
+    long as the minimum level is reached. They will remember all skills and continue to gain Character
+    Points, which they can spend on Undead abilities as well as normal skills. Skills which the undead
+    they become is incapable of learning or using are refunded and the points may be spent immediately
+    on Undead abilities.
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

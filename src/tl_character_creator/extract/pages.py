@@ -23,8 +23,12 @@ LEVEL_GATE = re.compile(r"Level\s+(\d+)\+")
 
 
 def text(tag: Tag) -> str:
-    """A tag's visible text with whitespace collapsed to single spaces."""
-    return " ".join(tag.get_text(" ").split())
+    """A tag's visible text with whitespace collapsed to single spaces.
+
+    No separator is added between child tags, so inline markup doesn't gain stray
+    spaces ("(<span>NCO</span>)" stays "(NCO)").
+    """
+    return " ".join(tag.get_text().split())
 
 
 def css_classes(tag: Tag) -> list[str]:

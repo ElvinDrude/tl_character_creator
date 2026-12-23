@@ -1,0 +1,84 @@
+name: Bladesingers
+availability: player
+guildmaster:
+- 'Kingdom: High Bladesinger Stormwalker Barony Van Heusen:'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+leaving:
+- The only way to leave the Bladesingers is by permanent death.
+requirements:
+- text: be an Elf.
+- text: defend all those of Elven descent with their lives if necessary (this does not apply to Drow).
+- text: kill all Drow.
+- text: not teach or give access to Spellsword spells (via magic items, for example) to any person who
+    is not a Bladesinger doing so will mean you will be hunted down and killed, as will the recipient(s).
+    Elves aren’t always ‘nice people’. Bladesinger items are carefully controlled by the Bladesingers.
+    Any items made are usually for personal use only, or to be used by another Bladesinger. Very occasionally,
+    an important elf who is being guarded by a Bladesinger will be given a charged or one use item, but
+    this is only allowed if the guild leaders agree.
+- text: only learn spells from the Schools of Spellsword & General.
+tax: 10%
+advanced_training:
+- text: Weapon skills to Legendary Mastery.
+- text: Weapon Adepts.
+- text: Shield skills to Legendary Mastery.
+- text: Armour skills to Legendary Mastery.
+- text: Spells, Magic Ritual and Enchant Item in the School of Spellsword to any level.
+- text: Spells, Magic Ritual and Enchant Item in the School of General to level 6.
+bonuses:
+- tag: untagged
+  text: They may use the title Bladesinger.
+- tag: untagged
+  text: They gain access to the Spellsword spell list.
+- tag: untagged
+  text: They have the choice of either 1H (including dagger) or 2H (including staff) weapon skills at
+    half cost, including specialist skills (Subdue, Weapon Adepts, Favoured/Chosen Weapon etc.). This
+    cannot take the cost below Warrior cost.
+- tag: untagged
+  text: They gain the ability to cast higher level Spellsword or General spells with only a single hand
+    free as long as they have a weapon in their other hand. At least one hand must be free for all castings,
+    the Bladesinger cannot cast Level 0 spells with a weapon in both hands). Basically, the weapon becomes
+    part of the spell casting gestures. There is no limit on the level of spells the Bladesinger can cast
+    in this manner.
+- tag: untagged
+  text: They can purchase the Enhance Life skill at half cost. This cannot take the cost below Warrior
+    cost.
+- tag: untagged
+  text: Ability to modify Mystic Blade to increase Normal damage by 1 by reducing its Power damage by
+    1. This modification can be performed as the spell is cast or if the spell is active if you Concentrate
+    for 30 seconds (for any amount of modification). The modification cannot be done on permanent items.
+    This ability can only increase a weapons Normal damage to twice its maximum (e.g. a 1H Sword which
+    does 4 points of damage can only have its damage improved by up to 4). A Mystic Blade 0 cannot be
+    used to increase Normal damage, just to protect the weapon. Hence when any Mystic Blade is being modified
+    to provide Normal damage the weapon is always protected (since there is always effectively at least
+    a Mystic Blade 0 running).
+- tag: untagged
+  text: Ability to modify Mystic Armour to increase Normal protection by 1 by reducing its Power protection
+    by 1. This modification can be performed as the spell is cast or if the spell is active if you Concentrate
+    for 30 seconds (for any amount of modification). The modification cannot be done on permanent items.
+- tag: untagged
+  text: They gain the Self Healing ability once per day. This ability requires you to Concentrate for
+    a minute and restores the Bladesinger to full Life and full Wounds on all present locations. Broken
+    locations are healed during this process if they have been set with the Set Broken Bone skill (although
+    note that the Bladesinger cannot concentrate with a broken location unless under the effects of Sacrifice).
+- tag: untagged
+  text: They gain the Bestow Life ability, which allows them to transfer Life Points and Body Points from
+    themself to another Elf they are touching. This ability requires you to Concentrate and at the end
+    of each minute (there is no proportional healing), the Bladesinger can bestow up to Guild Rank Life
+    Points and Guild Rank Body Points. The Bladesinger can choose whether to bestow Life Points, Body
+    Points or both. Body Points are taken from the Bladesinger’s healthiest locations and given to the
+    recipient’s most damaged locations. There is no limit to the number of times that Bestow Life can
+    be used beyond the limits imposed by the Bladesinger’s Life and Body Points. Bestow Life can be used
+    to give Life Points until the Bladesinger reaches the negative of their Death Threshold and Body Points
+    until all locations reach 0. Bestow Life can be used to heal a broken location (assuming it has been
+    set with the Set Broken Bone skill).
+- tag: untagged
+  text: They gain the Sacrifice and Noble Sacrifice abilities, which are usually used as a last resort
+    to defend the Elves in his care.
+- tag: untagged
+  text: At Guild Rank 20, the Noble Sacrifice ability improves to Heroic Sacrifice.
+- tag: untagged
+  text: At Guild Rank 50, the Heroic Sacrifice ability improves to Supreme Sacrifice.

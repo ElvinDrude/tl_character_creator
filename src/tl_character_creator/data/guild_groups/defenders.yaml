@@ -1,0 +1,148 @@
+name: Defenders
+ranks:
+- title: Lance Corporal
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Usually gained at Guild Rank 10.
+- title: Corporal
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Usually gained at Guild Rank 20.
+  bonuses:
+  - tag: keep
+    text: Bonus 5 CPs.
+  - tag: lose
+    text: Remove Fear(R) on one Defender – 1/day.
+- title: Sergeant
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Usually gained at Guild Rank 45.
+  bonuses:
+  - tag: keep
+    text: Bonus 10 CPs.
+  - tag: lose
+    text: Remove Fear(R) on up to two Defenders – 2/day.
+- title: Lead Sergeant
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Usually gained at Guild Rank 75.
+  bonuses:
+  - tag: keep
+    text: Bonus 15 CPs.
+  - tag: lose
+    text: Remove Fear(R) on up to three Defenders – 3/day.
+  - tag: lose
+    text: Clear Mind(T) on one Defender – 1/day.
+- title: Master Sergeant
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Usually gained at Guild Rank 100.
+  bonuses:
+  - tag: keep
+    text: Bonus 20 CPs.
+  - tag: lose
+    text: Remove Fear(R) on up to three Defenders – 3/day.
+  - tag: lose
+    text: Clear Mind(R) on up to two Defenders – 2/day.
+- title: Sergeant Major
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Usually gained at Guild Rank 125.
+  bonuses:
+  - tag: keep
+    text: Bonus 25 CPs.
+  - tag: lose
+    text: Remove Fear(R) on up to three Defenders – 3/day.
+  - tag: lose
+    text: Clear Mind(R) on up to two Defenders – 2/day.
+- title: Division Sergeant Major
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: Each branch of the Defenders has one Division Sergeant Major, with a minimum Guild Rank of 150.
+  bonuses:
+  - tag: keep
+    text: Bonus 35 CPs.
+  - tag: lose
+    text: Remove Fear(R) on up to three Defenders – 3/day.
+  - tag: lose
+    text: Clear Mind(R) on up to three Defenders – 3/day.
+- title: Defender Sergeant Major
+  track: Non Commissioned Officer (NCO) Ranks
+  gained: There is only one Defender Sergeant Major, who is selected from one of the Division Sergeant
+    Majors, with a minimum Guild Rank of 200 and usually much higher.
+  bonuses:
+  - tag: keep
+    text: Bonus 50 CPs.
+  - tag: lose
+    text: Remove Fear(R) on up to five Defenders – 3/day.
+  - tag: lose
+    text: Clear Mind(R) on up to five Defenders – 3/day.
+- title: Lieutenant
+  track: Commissioned Officer (CO) Ranks
+  gained: The first CO rank. Usually gained around Guild Rank 45, if the local Lieutenant- Commander believes
+    that the character would make a good officer.
+  bonuses:
+  - tag: lose
+    text: The character gains a Superior weapon, Superior shield or a suit of Superior armour.
+  - tag: lose
+    text: Inspire – Willpower 1 – 1/day
+  - tag: lose
+    text: Self Preservation – Dexterity 1 – 1/day.
+- title: Captain
+  track: Commissioned Officer (CO) Ranks
+  gained: Granted by the local Lieutenant-Commander when they believe the character is ready. Minimum
+    Guild Rank 75.
+  bonuses:
+  - tag: lose
+    text: The character gains a Superior weapon, Superior shield or a suit of Superior armour.
+  - tag: lose
+    text: Inspire – Willpower 1 – 2/day
+  - tag: lose
+    text: Self Preservation – Dexterity 1 – 1/day; Toughness 1 – 1/day
+- title: Overcaptain
+  track: Commissioned Officer (CO) Ranks
+  gained: Granted by the local Lieutenant-Commander when they believe the character is ready. Minimum
+    Guild Rank 100.
+  bonuses:
+  - tag: lose
+    text: The character gains a Master weapon, Master shield or a suit of Master armour.
+  - tag: lose
+    text: Inspire – Willpower 1 – 2/day; Toughness 1 – 1/day.
+  - tag: lose
+    text: Self Preservation – Dexterity 1 – 1/day; Toughness 1 – 1/day; Willpower 1 – 1/day.
+- title: Lieutenant-Major
+  track: Commissioned Officer (CO) Ranks
+  gained: Granted by the local Lieutenant-Commander when they believe the character is ready and a position
+    is available. Minimum Guild Rank 125.
+  bonuses:
+  - tag: lose
+    text: The character gains a Master weapon, Master shield, or a suit of Master armour.
+  - tag: lose
+    text: Inspire – Willpower 1 – 3/day; Toughness 1 – 2/day; Dexterity 1 – 1/day.
+  - tag: lose
+    text: Self Preservation – Dexterity 2 – 2/day; Toughness 1 – 1/day; Willpower 1 – 1/day.
+- title: Major
+  track: Commissioned Officer (CO) Ranks
+  gained: Granted by the local Lieutenant-Commander when they believe the character is ready and a position
+    is available. Minimum Guild Rank 150.
+  bonuses:
+  - tag: lose
+    text: The character gains a Master weapon, Master shield, or a suit of Master armour.
+  - tag: lose
+    text: Inspire – Willpower 2 – 3/day; Toughness 1 – 3/day; Dexterity 1 – 2/day.
+  - tag: lose
+    text: Self Preservation – Dexterity 2 – 2/day; Toughness 2 – 2/day; Willpower 1 – 1/day.
+- title: Lieutenant-Commander
+  track: Commissioned Officer (CO) Ranks
+  gained: Granted by the Commander when they believe the character is ready and a position becomes available.
+    Minimum Guild Rank 200.
+  bonuses:
+  - tag: lose
+    text: The character gains a Legendary weapon, Legendary shield or a suit of Legendary armour.
+  - tag: lose
+    text: Inspire – Willpower 2 – 3/day; Toughness 2 – 3/day; Dexterity 1 – 3/day.
+  - tag: lose
+    text: Self Preservation – Dexterity 2 – 2/day; Toughness 2 – 2/day; Willpower 2 – 2/day.
+- title: Commander
+  track: Commissioned Officer (CO) Ranks
+  gained: There is only one Commander, appointed by the Prince usually from the Lieutenant-Commanders.
+  bonuses:
+  - tag: lose
+    text: The character gains a Legendary weapon, Legendary shield or a suit of Legendary armour.
+  - tag: lose
+    text: Inspire – Willpower 2 – 3/day; Toughness 2 – 3/day; Dexterity 2 – 3/day.
+  - tag: lose
+    text: Self Preservation – Dexterity 3 – 3/day; Toughness 2 – 2/day; Willpower 2 – 2/day.

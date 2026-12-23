@@ -1,0 +1,41 @@
+name: Archers
+availability: player
+group: Defenders
+guildmaster:
+- 'Kingdom: Knight Archer Commander Greenwood Barony Van Heusen: Archer Major Hood'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately. The Kingdom’s armed forces are always looking
+  for new recruits.
+requirements:
+- text: defend all subjects of the Kingdom (can be overridden by a higher ranking Defender).
+- text: never flee battle if it places or leaves a subject of the Kingdom in danger (can be overridden
+    by a higher ranking Defender).
+- text: never wear heavy armour,
+- text: never use any shield other than a small shield,
+tax: 0%
+advanced_training:
+- text: Melee Weapon skills to Advanced Mastery (provided by the Guards).
+- text: Missile Weapon skills to Legendary Mastery.
+- text: Missile Weapon Adepts.
+- text: Shield skills to Advanced Mastery (provided by the Guards).
+- text: Armour skills to Advanced Mastery (provided by the Guards).
+- text: Sniping to Advanced Mastery
+- text: Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to level
+    5 (provided by the Wardens).
+- text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to level 5 (provided
+    by the Wardens).
+- text: Recognise Creature/Smell/Tracks up to Advanced Mastery (provided by the Pathfinders).
+- text: Creature Lore and Forager Lore Advanced Mastery (provided by the Pathfinders).
+- text: Advanced Training from one other Branch of the Defenders, chosen by the Archer on joining the
+    Guild.
+bonuses:
+- tag: lose
+  text: Title appropriate to their Guild Rank.
+- tag: keep
+  text: 'They gain one Armour Proficiency of their choice from: Fur, Leather and Reinforced Leather.'
+- tag: keep_bought
+  text: They may learn one of Longbow, 1H Crossbow or 2H Crossbow skills at half cost, including Weapon
+    Adepts.
+- tag: keep_bought
+  text: They can learn the Sniping skill at half cost.

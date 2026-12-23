@@ -1,0 +1,26 @@
+name: Temple of Anarchy
+availability: not_for_pcs
+group: Proscribed Temples
+guildmaster:
+- N/A
+requirements:
+- text: be a follower of the Path of Anarchy.
+- text: never learn any Manufacture skills.
+- text: never learn any spells which repair or mend.
+- text: never learn any Medical skills.
+tax: 0%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Anarchy above level 4.
+- text: Miracle Masteries.
+- text: Armour Masteries.
+- text: Spells from any of the Elemental Schools that destroy or cause damage directly to level 8.
+- text: Lethal Strike.
+- text: Backstab to Mastery.
+bonuses:
+- tag: keep_bought
+  text: They can learn Lethal Strike and the Backstab skills at half cost.
+- tag: keep_bought
+  text: They can learn spells which cause damage directly (such as Fire Dart, but not Fire Blade) at half
+    cost.
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

@@ -1,0 +1,27 @@
+name: Brethren
+availability: not_for_pcs
+guildmaster:
+- The Upright Man (identity unknown).
+joining:
+- Characters must prove their worth before joining the Brethren, usually by stealing money equal to ten
+  times their Rank. Once they have done so, the are fully inducted into the Guild. Failing to do so within
+  a reasonable time scale usually results in death.
+leaving:
+- Once a character joins the Brethren, they cannot leave. All infringements are punishable by death.
+requirements:
+- text: never betray another member of the Brethren.
+- text: always be available to help in projects devised by a higher Rank member.
+tax: 20%
+advanced_training:
+- text: Melee Weapon skills to Advanced Mastery.
+- text: Missile Weapon skills to Advanced Mastery.
+- text: Armour skills to Advanced Mastery.
+- text: Lethal Strike.
+- text: Backstab and Sniping to Legendary Mastery.
+- text: Recognise Creature, Smell and Tracks to Legendary Mastery.
+- text: Traps to level 5 (Legendary Mastery).
+bonuses:
+- tag: untagged
+  text: Learn non-trap Subterfuge skills at half cost.
+- tag: untagged
+  text: Learn traps as though they were one level lower. Level 0 traps are half cost.

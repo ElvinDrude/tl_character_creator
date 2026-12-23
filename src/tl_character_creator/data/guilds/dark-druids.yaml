@@ -1,0 +1,27 @@
+name: Dark Druids
+availability: not_for_pcs
+guildmaster:
+- The Dark Druids, like their light counterparts, recognise no formal command structure. Some claim ‘Richard’
+  to be the overall leader, which is almost certainly a pseudonym.
+requirements:
+- text: be a Human, Elf or Half-Elf
+- text: not use/manufacture any metal weapon or wear/manufacture any metal armour
+- text: learn Death as their Primary Sect
+tax: 0% The Druids have no need for money.
+advanced_training:
+- text: Miracles, Miracle Masteries, Religious Ceremony and Consecrate Item in the Sect of Death above
+    level 4.
+- text: Miracles, Miracle Masteries, Religious Ceremony and Consecrate Item in a Sect of their choice
+    (chosen at admission to the guild) above level 4.
+- text: Armour Masteries.
+bonuses:
+- tag: lose
+  text: They may use the title Acolyte up to Guild Rank 10, Druid above Guild Rank 10 and Hierophant above
+    Guild Rank 100.
+- tag: lose
+  text: The ability to add half the level of their Unholy Symbol to Fear miracles.
+- tag: keep_bought
+  text: They may learn Recognise Creature, Recognise Smell and Recognise Tracks at 2/3 cost up to and
+    including the Mastery skill.
+- tag: keep_bought
+  text: The ability to learn the following extra miracles, which form part of the Death list.

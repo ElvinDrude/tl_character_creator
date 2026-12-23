@@ -1,4 +1,4 @@
-"""Rules data: cost formulas and typed models for races, skill costs and castings."""
+"""Rules data: cost formulas and typed models for races, skills, castings, guilds."""
 
 from .castings import (
     Availability,
@@ -12,6 +12,17 @@ from .castings import (
 )
 from .dataset import DATA_SCHEMA_VERSION, DataSet
 from .formulas import CostFormula, Formula, FormulaKind, parse_formula
+from .guilds import (
+    BonusTag,
+    Guild,
+    GuildBonus,
+    GuildGroup,
+    GuildKind,
+    GuildOption,
+    GuildRank,
+    GuildSubtype,
+    TextItem,
+)
 from .loading import BUNDLED_DATA_DIR, load_dataset
 from .models import (
     Race,
@@ -22,6 +33,15 @@ from .models import (
 )
 
 __all__ = [
+    "BonusTag",
+    "Guild",
+    "GuildBonus",
+    "GuildGroup",
+    "GuildKind",
+    "GuildOption",
+    "GuildRank",
+    "GuildSubtype",
+    "TextItem",
     "Availability",
     "CastingDescription",
     "CastingEntry",

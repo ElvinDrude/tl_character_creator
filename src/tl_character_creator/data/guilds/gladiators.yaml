@@ -1,0 +1,37 @@
+name: Gladiators
+availability: player
+guildmaster:
+- 'Kingdom: High Champion Slash Barony Van Heusen: Champion Maximus Decimus Meridius'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately.
+requirements:
+- text: never refuse a challenge to combat.
+- text: never learn any magic, religious or subterfuge skills.
+- text: never allow spells or miracles which enhance their natural fighting abilities to be cast on them
+    (A Mage/Priest who casts such a spell/miracle must be killed). As an example, Strengthen 0 enhances
+    their natural fighting abilities, as does Float. Basically, the restriction on Gladiators goes beyond
+    simply boosting them to do more damage with their attacks or gain greater protection. The only help
+    that a Gladiator will grudgingly accept is healing and even then a well played Gladiator in the middle
+    of a fight will never ask for it and may even be angry at the healer who’s butted in. A Gladiator
+    may accept Creature Lore from others at their own discretion.
+- text: never use any salves or allow any salves to be used on them or their equipment which enhance their
+    natural fighting abilities (Sleep, Coma, Weakness, Courage, Reduce Weakness, Lantern).
+tax: 10%
+advanced_training:
+- text: Melee Weapon skills to Legendary Mastery.
+- text: Melee Weapon Adepts.
+- text: Shield skills to Legendary Mastery.
+- text: Armour skills to Legendary Mastery.
+- text: Armour Adepts.
+bonuses:
+- tag: lose
+  text: May use the title Gladiator up to Rank 15, Champion above Rank 15.
+- tag: keep_bought
+  text: Learn all melee (not thrown or missile) weapon skills at half CP cost, including specialist skills
+    (Subdue, Weapon Adepts, Favoured/Chosen Weapon etc.).
+- tag: keep_restricted
+  text: The Gladiator gains Gladiator Points to use on exceptional physical & mental feats.
+  kept_while:
+  - Never learn any magic, religious or subterfuge skills.
+  - Never allow spells or miracles which enhance their natural fighting abilities to be cast on them.

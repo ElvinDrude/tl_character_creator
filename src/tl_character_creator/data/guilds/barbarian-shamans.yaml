@@ -1,0 +1,57 @@
+name: Barbarian Shamans
+kind: outkingdom_class
+availability: player
+group: Barbarians
+requirements:
+- text: be Human,
+- text: show mistrust of non-Humans,
+- text: refuse all beneficial spells from non-Barbarians
+- text: show fear, uncertainty and doubt of known spell users,
+- text: Immediately attempt to kill any non-Barbarian who casts a spell on them or their possessions.
+    If an Anarchy follower deflects a spell cast at them onto a Barbarian, the Barbarian should attempt
+    to kill the Anarchy follower, they do not need to attempt to kill (though can if they want) the actual
+    caster of the spell and they may even be unaware of who actually cast it. This is an immediate and
+    instinctive reaction to the casting, not deliberate malice on the part of the Barbarian. The urge
+    to kill lasts for until the caster is dead, until the Barbarian is rendered unconscious through non-magical
+    means, or after being unaware of the caster’s presence for 15 minutes. A caster who survives will
+    never be trusted by the Barbarian again, and the Barbarian should show obvious hatred towards the
+    caster in future.
+bonuses:
+- tag: untagged
+  text: They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as
+    an in Background skill for the purposes of free Background skills.
+- tag: untagged
+  text: Instantly recognise a spell (as opposed to a miracle) when cast on them or their possessions.
+    Note the Barbarian does not automatically know the identity of the caster.
+- tag: untagged
+  text: 'At Rank 5, the Shaman can call for a Spirit Guide by performing a Ceremony. This is an Undead
+    spirit, normally an ancestor, who guides, protects and helps the Shaman. (The base statistics for
+    the Spirit Guide are given below.) Initially the Spirit Guide gives the following benefits:'
+  details:
+  - '1. The Shaman can borrow an ability from the Spirit Guide. Initially, the Shaman can borrow only
+    one of the following:'
+  - 'Life Points: 3 Standing: 3 Dexterity: 1 Willpower: 1 Toughness: 1'
+  - For every 5 Ranks, the Shaman can borrow one extra ability.
+  - The Shaman can choose the ability to borrow at the beginning of the day and immediately after Praying.
+    The Shaman gains the selected abilities and the Spirit Guide loses them for 24 hours or until the
+    Shaman selects new abilities to borrow. The Shaman cannot borrow an ability that their Spirit Guide
+    does not posses or for Life/Standing that would reduce the Spirit Guide maximum or current value below
+    0.
+  - 2. The Spirit Guide can intercept miraculous Power attacks (this does not include Enervate, Shrivel
+    & Drain Wounds), but not any other type of Power damage.
+  - The Spirit Guide takes the damage instead of the Shaman. Any Life Points lost are recovered after
+    the Shaman has slept for at least two hours. Note that the Spirit Guide cannot intercept only part
+    of the damage. Intercepted damage is either all taken by the Spirit Guide or all taken by the Shaman.
+  - If an attack consists of several types of damage, all non-miraculous based Power damage is taken by
+    the Shaman.
+  - If the Spirit Guide is asked to intercept an attack which is purely a miraculous Power damage attack
+    and an attached effect, then the Spirit Guide takes the effect (even if the Spirit Guide is unaffected).
+  - A Spirit Guide can be healed by the Shaman. Every Life Point healed requires the Shaman to Concentrate
+    (and additionally cannot move or talk) for 1 minute and uses 2 Standing from the Shaman. If a Spirit
+    Guide is reduced to less than 0 Life Points it returns to its home and will not reappear for 24 hours.
+    During this time, the Shaman loses all the benefits from the Spirit Guide.
+  - 3. The Spirit Guide can also take on casting damage from rituals, but not instant cast miracles.
+  - 4. Power Sight. The Shaman can Concentrate (and additionally cannot move or talk) for 1 minute and
+    then can look through their Spirit Guide’s eyes. The Power Sight lasts for 15 minutes, or until the
+    Shaman stops concentrating.
+  - 5. The Spirit Guide provides advanced training that may not normally be available to the Shaman.

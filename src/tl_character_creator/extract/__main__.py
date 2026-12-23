@@ -22,7 +22,8 @@ def main() -> None:
     entries = sum(len(line.entries) for c in dataset.castings for line in c.lines)
     print(
         f"wrote {len(dataset.races)} races ({skills} skill rows) and "
-        f"{len(dataset.castings)} casting lists ({entries} entries) to {args.out}"
+        f"{len(dataset.castings)} casting lists ({entries} entries) and "
+        f"{len(dataset.guilds)} guilds to {args.out}"
     )
 
 

@@ -1,0 +1,49 @@
+name: Temple of Life
+availability: player
+group: Temples
+guildmaster:
+- 'Kingdom: Following the recent schism of the Temple of Life into the new Healers Guild, the position
+  of Guildmaster is currently vacant. Barony Van Heusen:'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a follower of the Path of Life.
+- text: never cause the death of any living creature (they are also vegetarians).
+- text: never refuse healing to an innocent (i.e. one who has not caused the death of another).
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Life above level 4.
+- text: Miracle Adepts.
+- text: Armour Adepts.
+bonuses:
+- tag: lose
+  text: They may use the title Sage.
+- tag: keep_bought
+  text: They can learn Medical skills at half cost.
+- tag: keep_restricted
+  text: They gain additional Standing equal to their Guild Rank.
+  kept_while:
+  - Never refuse healing to an innocent.
+- tag: keep_restricted
+  text: They gain Power and Normal armour equal to his Guild Rank/10 (rounded down). This is armour (See
+    Avoiding Damage). Spells, Miracles or physical armour which provide armour have their effects added
+    to this value. This does not impose a Dexterity penalty
+  kept_while:
+  - Never cause the death of any living creature (they are also vegetarians)
+- tag: lose
+  text: Life Shield bonus. By Concentrating for 30 seconds, a Sage may modify the options of a Life Shield
+    cast on themselves to change the types of damage it provides DR against. The Sage must specify the
+    types (and so cannot modify it to the Undefined option below).
+- tag: lose
+  text: Life Shield bonus. A Sage may choose to not define what options they choose for Life Shield when
+    they cast it. Undefined options will automatically assign themselves to whichever type of power damage
+    or bleeding hits the target next. This happens before any armour is applied (so happens even if the
+    target takes no damage). The Sage may choose multiple undefined options as usual for the casting.
+    Once assigned, the types remain fixed for the duration of the casting (unless changed with the above
+    bonus). The Life Shield will not assign itself to a power type against which it will have no effect
+    (So will not be triggered by Steal Life or Steal Mana).
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

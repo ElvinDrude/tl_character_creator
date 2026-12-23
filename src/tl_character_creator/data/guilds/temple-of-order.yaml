@@ -1,0 +1,44 @@
+name: Temple of Order
+availability: player
+group: Temples
+guildmaster:
+- 'Kingdom: High Judge Grayson Barony Van Heusen:'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a follower of the Path of Order.
+- text: never knowingly tell a lie.
+- text: never cause damage or destruction as this aids the forces of entropy and decay, thus increasing
+    the power of Chaos1.
+- text: rule on all disputes of law.
+- text: see that the laws of the Kingdom are always upheld.
+- text: obey the orders of his superiors, unless they contradict the laws of the Kingdom.
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Order above level 4.
+- text: Miracle Adepts.
+- text: Armour Adepts.
+- text: Spells from any School that mend or repair to any level.
+bonuses:
+- tag: lose
+  text: They may use the title Judge.
+- tag: keep_bought
+  text: They can learn Medical skills at half cost.
+- tag: keep_bought
+  text: They can learn spells which repair or mend at half cost.
+- tag: keep_restricted
+  text: They gain Power and Normal armour equal to their Guild Rank/5 (rounded up). This is armour (See
+    Avoiding Damage). Spells, Miracles or physical armour which provide armour have their effects added
+    to this value. This does not impose a Dexterity penalty
+  kept_while:
+  - Never cause damage or destruction as this aids the forces of entropy and decay, thus increasing the
+    power of Chaos.
+- tag: keep_restricted
+  text: They gain additional Standing equal to his Guild Rank.
+  kept_while:
+  - Never knowingly tell a lie.
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

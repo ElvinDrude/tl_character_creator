@@ -1,0 +1,69 @@
+name: Barbarian Witch Doctors
+kind: outkingdom_class
+availability: player
+group: Barbarians
+requirements:
+- text: be Human,
+- text: show mistrust of non-Humans,
+- text: refuse all beneficial spells from non-Barbarians
+- text: show fear, uncertainty and doubt of known spell users,
+- text: Immediately attempt to kill any non-Barbarian who casts a spell on them or their possessions.
+    If an Anarchy follower deflects a spell cast at them onto a Barbarian, the Barbarian should attempt
+    to kill the Anarchy follower, they do not need to attempt to kill (though can if they want) the actual
+    caster of the spell and they may even be unaware of who actually cast it. This is an immediate and
+    instinctive reaction to the casting, not deliberate malice on the part of the Barbarian. The urge
+    to kill lasts for until the caster is dead, until the Barbarian is rendered unconscious through non-magical
+    means, or after being unaware of the caster’s presence for 15 minutes. A caster who survives will
+    never be trusted by the Barbarian again, and the Barbarian should show obvious hatred towards the
+    caster in future.
+bonuses:
+- tag: untagged
+  text: They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as
+    an in Background skill for the purposes of free Background skills.
+- tag: untagged
+  text: Instantly recognise a spell (as opposed to a miracle) when cast on them or their possessions.
+    Note the Barbarian does not automatically know the identity of the caster.
+- tag: untagged
+  text: 'At Rank 5, the Witch Doctor can call for a Fetch by performing a Ritual. This is a magic creature
+    that usually takes the form of an animal, who guides, protects and helps the Witch Doctor. Initially
+    the Fetch gives the following benefits:'
+  details:
+  - '1. The Witch Doctor can borrow an ability from the Fetch. Initially, the Witch Doctor can borrow
+    only one of the following:'
+  - 'Life Points: 3 Mana: 3 Dexterity: 1 Willpower: 1 Toughness: 1'
+  - For every 5 Ranks, the Witch Doctor can borrow one extra ability.
+  - The Witch Doctor can choose the ability to borrow at the beginning of the day and immediately after
+    Meditating. The Witch Doctor gains the selected abilities and the Fetch loses them for 24 hours or
+    until the Witch Doctor selects new abilities to borrow. The Witch Doctor cannot borrow an ability
+    that their Fetch does not posses or for Life/Mana that would reduce the Fetches maximum or current
+    value below 0.
+  - 2. Spell store. The Witch Doctor can teach their Fetch spells, which the Witch Doctor can then cast
+    using the standard rules for instant spells (i.e. use 3 words per level, have required hands free,
+    spend the required Mana and take casting damage). Note the Witch Doctor always counts as the caster
+    of the spell, and hence it is their Mana that is used and they take any casting damage (not the Fetch).
+    This can include player created spells (which do not necessarily have to have been refined to instant
+    cast spells) if the Barbarian makes or has access to ritual scripts for these.
+  - To teach their Fetch a spell, the Witch Doctor performs the Magic Ritual version using the standard
+    ritual rules.
+  - The Fetch remembers all spells until the Witch Doctor decides to teach it a new one. Initially, the
+    Fetch can only remember one level 0 spell and one level 1 spell.
+  - You do not have to have prerequisites stored in a Spell store.
+  - 3. The Fetch can intercept Power attacks (this does not include Enervate, Shrivel, Drain Wounds, Shocking
+    Grasp & Mana Lace/Steal Mana), taking the damage from the attack instead of the Witch Doctor. Any
+    Life Points lost are recovered after the Witch Doctor has slept for at least two hours. (Note that
+    the Fetch cannot intercept only part of the damage. Intercepted damage is either all taken by the
+    Fetch or all taken by the Witch Doctor.)
+  - If an attack consists of Normal and Power damage, all Normal damage is taken by the Witch Doctor.
+  - If the Fetch is asked to intercept an attack, it cannot use its Dexterity or Toughness against the
+    attack, only its Power protection (which includes the special protection granted by its Toughness).
+  - If the Fetch is asked to intercept an attack which is purely a Power damage attack and an attached
+    effect, then the Fetch takes the effect (even if the Fetch is unaffected).
+  - A Fetch can be healed by the Witch Doctor. Every Life Point healed requires the Witch Doctor to Concentrate
+    (and additionally cannot move or talk) for 1 minute and uses 2 Mana from the Witch Doctor. If a Fetch
+    is reduced to less than 0 Life Points it returns to its home and will not reappear for 24 hours. During
+    this time, the Witch Doctor loses all the benefits from the Fetch.
+  - 4. The Fetch can take on casting damage from rituals.
+  - 5. Magic Sight. The Witch Doctor can Concentrate (and additionally cannot move or talk) for 1 minute
+    and then can look through his Fetch’s eyes. The Magic Sight lasts for 15 minutes, or until the Witch
+    Doctor stops concentrating.
+  - 6. The Fetch provides advanced training that may not normally be available to the Witch Doctor.

@@ -1,0 +1,39 @@
+name: Artificers
+availability: player
+guildmaster:
+- 'Kingdom: High Artificer Smith Barony Van Heusen: Artificer Dremel'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can construct a magical/miraculous item before being allowed
+  to join the guild.
+requirements:
+- text: never impede another Artificer’s work.
+tax: 20%
+advanced_training:
+- text: Enchant Item in Light/General/Air/Earth/Fire/Water to any level.
+- text: Consecrate Item to any level.
+- text: Religious Ceremonies in Life/Freedom/Justice/Order/Balance/Might to level 8.
+- text: Magic Ritual in Light/General/Air/Earth/Fire/Water to level 8.
+bonuses:
+- tag: lose
+  text: He may use the title Artificer.
+- tag: keep_bought
+  text: He can learn Enchant Item and Consecrate Item at two-thirds cost.
+- tag: keep_bought
+  text: He can learn Consecrate Item for adjacent Paths, not just his own Path. The Paths available are
+    as follows
+  items:
+  - text: 'Justice: Justice, Order, Life'
+  - text: 'Order: Order, Justice, Might, Balance'
+  - text: 'Might: Might, Death, Order'
+  - text: 'Life: Life, Justice, Freedom, Balance'
+  - text: 'Balance: Balance, Order, Life, Chaos, Death'
+  - text: 'Death: Death, Might, Anarchy, Balance'
+  - text: 'Freedom: Freedom, Life, Chaos'
+  - text: 'Chaos: Chaos, Freedom, Anarchy, Balance'
+  - text: 'Anarchy: Anarchy, Chaos, Death'
+- tag: lose
+  text: For every 5 levels that he gains in Enchant Item and Consecrate Item, he can improve his expertise
+    with one type of item (Potion, Scroll, etc). This allows him to increase the effective item quality
+    for the purposes of preparing and embedding effects by one step, as long as it is of sufficient quality
+    to meet the minimum quality requirements.

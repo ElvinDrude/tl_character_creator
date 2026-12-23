@@ -1,0 +1,192 @@
+name: Druids
+availability: player
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a Human, Elf or Half-Elf.
+- text: be a follower of the Path of Nature.
+- text: never learn miracles from the Sect of Death
+- text: not use/manufacturer any metal weapon or wear/manufacturer any metal armour.
+- text: never learn spells which needlessly destroy nature (e.g. Radiate/Immolate).
+- text: never accept aid from an Orc, Half-Orc, Ogre, Half-Ogre or Goblin (N.B. you are allowed to patrol
+    with them, but should not allow them to assist you by for instance letting them casting beneficial
+    magic/miracles on you).
+- text: oppose all Dark Druids and their plans.
+tax: 0% The Druids have no need for money.
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Sects of Tree/Animal/Weather/Seasonal
+    above level 4.
+- text: Miracle adepts in the Sects of Tree/Animal/Weather/Seasonal
+- text: Armour Adepts.
+bonuses:
+- tag: lose
+  text: They may use the title Acolyte up to Guild Rank 10, Druid above Guild Rank 10 and Hierophant above
+    Guild Rank 100.
+- tag: keep_bought
+  text: Every 15 Guild Ranks, they can reduce the level increase for learning Miracles from a Sect by
+    1 (to a minimum of 0). The Druid can only choose a Sect from which he has learnt miracles and the
+    reduction only applies to any new miracles learnt. Note that this bonus cannot be delayed (so you
+    cannot learn a new Sect at Guild Rank 15 and then immediately take the bonus on that Sect).
+subtypes:
+- name: Tree
+  description:
+  - Tree Druids are mainly concerned with the welfare of plants, defending them from needless destruction
+    and exploitation.
+  - Above Guild Rank 10, they can choose a particular tree, taking the name of the tree in their title
+    (e.g. Oak Druid, Elm Druid).
+  - 'A Tree Druid gains the following bonuses:'
+  bonuses:
+  - tag: lose
+    text: On joining the Druid Guild, immediately gains Innate Plant Walk. Plants will simply not deliberately
+      impede a Tree Druid.
+  - tag: lose
+    text: Talk with Plant bonus.
+    details:
+    - A Tree Druid may use the Talk with Plant miracle on their chosen tree as an Innate miracle with
+      no standing cost.
+  - tag: keep_restricted
+    text: Innate Bark Skin equal to Guild Rank/20 (rounded down). This stacks with the Bark Skin miracle.
+      Other defensive miracles can also be cast on the Druid, but the normal rules apply (i.e. only the
+      best defensive miracle/effect is used). This normal protection can be converted to power protection
+      the same as the Bark Skin miracle if you Concentrate (and additionally cannot move or talk) for
+      30 seconds.
+    kept_while:
+    - Not use/manufacturer any metal weapon or wear/manufacturer any metal armour.
+    - Never learn spells which needlessly destroy nature (e.g. Radiate/Immolate).
+  - tag: lose
+    text: Innate Tree Charm 1 once/day at Guild Rank 20. This ability improves by 1 for every 10 Guild
+      Ranks, allowing the Tree Druid to either use the ability more than once/day or increase its effect.
+      Thus a Guild Rank 30 Tree Druid can either use Tree Charm 1 twice in a day or Tree Charm 2 once.
+  - tag: lose
+    text: Tree Heal bonus
+    details:
+    - Tree Heal miracles heal 1 point extra life and wounds when used on the Tree Druid’s chosen tree
+  - tag: lose
+    text: Barkskin bonus
+    details:
+    - The ability to modify the protection of Barkskin to provide power protection. If cast on a Tree
+      Druid, the caster can choose to assign some of the defensive bonus as Power protection on a 2:1
+      basis. For example, a Bark Skin 4 can provide 2 points of Normal protection and 1 point of Power
+      protection. This modification can be performed as the Bark Skin is cast or if already active if
+      you Concentrate (and additionally cannot move or talk) for 30 seconds.
+    - The Dexterity penalty of the Bark Skin is equal to the Normal protection provided by the Bark Skin.
+- name: Animal
+  description:
+  - Animal Druids identify with the wild animals of the world and seek to keep them free in their natural
+    environment.
+  - Above Guild Rank 10, they can choose a particular animal, taking the name of the animal in their title
+    (eg. Bear Druid, Wildcat Druid).
+  - 'An Animal Druid gains the following bonuses:'
+  bonuses:
+  - tag: lose
+    text: Animal Empathy and Talk with Animal bonus
+    details:
+    - An Animal Druid may use the Animal Empathy and Talk with Animal miracles on their chosen animal
+      as Innate miracles with no standing cost.
+  - tag: lose
+    text: Claw Hands bonus
+    details:
+    - If cast on an Animal Druid whose chosen animal has claws then Claw Hand does <n+1> points of Normal
+      damage per hit.
+  - tag: lose
+    text: Fur Skin bonus
+    details:
+    - If cast on an Animal Druid then Fur Skin Armour Penalty is modified to be the minimum of (Normal
+      armour provided by the Fur Skin, Your Dexterity).
+  - tag: keep_restricted
+    text: A special ability based on their chosen animal.
+    kept_while:
+    - Not use/manufacturer any metal weapon or wear/manufacturer any metal armour.
+    - Never learn spells which needlessly destroy nature (e.g. Radiate/Immolate).
+  options:
+  - name: Bear
+    bonuses:
+    - Strength
+    - Double Strength at Guild Rank 40
+    - Triple Strength at Guild Rank 80
+  - name: Deer
+    bonuses:
+    - Innate Animal Leap 0 Once/day at Guild Rank 10, with an additional use every 10 Guild Ranks. Uses
+      may be combined to increase the level.
+    - One Knockback attack with primary hand/claw at Guild Rank 40, increasing by 1/15 Guild Ranks.
+  - name: Magpie
+    bonuses:
+    - Evaluate
+    - 'Starting at Guild Rank 10 and then every 5 Guild Ranks: +1 use of Power Sight'
+    - 'Starting at Guild Rank 15 and then every 5 Guild Ranks: +1 use of Magic Sight'
+  - name: Snake
+    bonuses:
+    - Immunity to Poison
+    - Poison Touch (Drain Wounds 4) Guild Rank/10 times per day. Several uses can be combined e.g. a Guild
+      Rank 20 Snake Druid can either do Poison Touch (Drain Wounds 4) twice, or Poison Touch (Drain Wounds
+      9) once.
+  - name: Wildcat
+    bonuses:
+    - Dexterity bonus equal to Guild Rank/20 (rounded down). This is only effective if the Animal Druid
+      is wearing Furs (including Fur Skin miracle) or no armour (thus any defensive miracle that counts
+      as armour also makes this ability ineffective).
+    - One Swift attack with primary hand/claw at Guild Rank 40, increasing by 1/15 Guild Ranks.
+  - name: Wombat
+    bonuses:
+    - 'Starting at Guild Rank 10 and then every 10 Guild Ranks: +1 use of Earth Withdraw'
+    - 'Starting at Guild Rank 10 and then every 10 Guild Ranks: +1 Fur Skin back only (only if have Fur
+      Skin cast up)'
+  - name: Drokken
+    bonuses:
+    - Natural Flaming Breath 2 Guild Rank/10 times per day. Several uses can be combined e.g. a Guild
+      Rank 20 Drokken Druid can either do Natural Flaming Breath 2 twice, or Natural Flaming Breath 4
+      once.
+  - name: Cassowary
+    bonuses:
+    - Toughness Bonus equal to Guild Rank/20 (rounded down).
+    - One Piercing attack with hand/claw or natural weapon (Druid’s choice) at Guild Rank 40, increasing
+      by 1/15 Guild Ranks.
+- name: Weather
+  description:
+  - Weather Druids identify most closely with the power that the weather has over the environment. They
+    are the most aloof of all druids and known for settling disputes amongst the others.
+  - At Guild Rank 10, they can choose a particular weather, taking the name of the weather in their title
+    (e.g. Storm Druid, Sun Druid).
+  bonuses:
+  - tag: lose
+    text: Lightning Dart bonus
+    details:
+    - When cast by a Weather Druid, Lightning Dart can be chained to mutiple targets. The Lightning Dart
+      can be reduced by 2 to attack an additional target in range.
+  - tag: lose
+    text: Eye of the Storm bonus
+    details:
+    - If cast on a Weather Druid, then Eye of the Storm provides <n+1> Normal and Power Armour.
+- name: Seasonal
+  description:
+  - Seasonal Druids worship the four seasons of the year.
+  - Above Guild Rank 10, they can choose a particular season, taking the name of the season in their title
+    (e.g. Spring Druid, Summer Druid).
+  - 'A Seasonal Druid gains the following bonuses:'
+  bonuses:
+  - tag: lose
+    text: Seasonal Hands bonus
+    details:
+    - A seasonal druid can always do their own Season’s Hands regardless of the time of year at <n-2>.
+      When it is their own season it is cast at <n+2>.
+  - tag: lose
+    text: Seasonal Enhancement bonus
+    details:
+    - A seasonal druid can always do their own Season’s Enhancement on themselves regardless of the time
+      of year at <n-1>. When it is their own season it is cast at <n+1> on themselves.
+  - tag: keep_restricted
+    text: Innate Elemental Protection equal to Guild Rank/10 (rounded down).
+    details:
+    - This stacks with the Elemental Protection miracle. Other defensive miracles can also be cast on
+      the Druid, but the normal rules apply (i.e. only the best defensive miracle/effect is used).
+  - tag: lose
+    text: Elemental Protection bonus.
+    details:
+    - A seasonal druid can modify the element that an elemental protection protects against if cast on
+      a seasonal druid. This modification can be performed as the Elemental Protection is cast or if already
+      active if you Concentrate (and additionally cannot move or talk) for 30 seconds.
+  - tag: keep_bought
+    text: A special ability based on their chosen season.

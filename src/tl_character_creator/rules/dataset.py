@@ -1,4 +1,4 @@
-"""A complete, versioned set of rules data: races and casting lists."""
+"""A complete, versioned set of rules data: races, casting lists and guilds."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
+from .guilds import Guild, GuildGroup
 from .models import Race
 
 DATA_SCHEMA_VERSION = 1
@@ -28,6 +29,8 @@ class DataSet(BaseModel):
     uses the Death Path list)."""
     casting_rank_to_learn: list[RankToLearn]
     """Minimum Rank to learn each spell/miracle level (the same for every list)."""
+    guilds: list[Guild]
+    guild_groups: list[GuildGroup]
 
     @model_validator(mode="after")
     def _check_schema_version(self) -> DataSet:
@@ -55,6 +58,19 @@ class DataSet(BaseModel):
                 raise ValueError(f"unknown Nature sect list {sect!r}")
         return self
 
+    @model_validator(mode="after")
+    def _check_guild_references(self) -> DataSet:
+        """Guild names are unique, and every guild's group exists."""
+        names = [g.name for g in self.guilds]
+        duplicates = {n for n in names if names.count(n) > 1}
+        if duplicates:
+            raise ValueError(f"duplicate guilds: {sorted(duplicates)}")
+        groups = {g.name for g in self.guild_groups}
+        for guild in self.guilds:
+            if guild.group is not None and guild.group not in groups:
+                raise ValueError(f"{guild.name} is in unknown group {guild.group!r}")
+        return self
+
     def race(self, name: str) -> Race:
         """Look up a race by name."""
         for race in self.races:
@@ -68,6 +84,20 @@ class DataSet(BaseModel):
             if casting_list.name == name:
                 return casting_list
         raise KeyError(f"no casting list {name!r}")
+
+    def guild(self, name: str) -> Guild:
+        """Look up a guild by name."""
+        for guild in self.guilds:
+            if guild.name == name:
+                return guild
+        raise KeyError(f"no guild {name!r}")
+
+    def guild_group(self, name: str) -> GuildGroup:
+        """Look up a guild group by name."""
+        for group in self.guild_groups:
+            if group.name == name:
+                return group
+        raise KeyError(f"no guild group {name!r}")
 
     def miracle_lists(self) -> list[CastingList]:
         """Every non-guild list of miracles (Paths and Sects)."""

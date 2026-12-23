@@ -1,0 +1,67 @@
+name: Wardens
+availability: player
+group: Defenders
+guildmaster:
+- 'Kingdom: Knight Arch Wizard Sarith, Air Elementalist and the Mind of the Kingdom. Barony Van Heusen:
+  Warden Major Hodges'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately. The Kingdom’s armed forces are always looking
+  for new recruits.
+requirements:
+- text: defend all subjects of the Kingdom (can be overridden by a higher ranking Defender).
+- text: never flee battle if it places or leaves a subject of the Kingdom in danger (can be overridden
+    by a higher ranking Defender).
+tax: 0%
+advanced_training:
+- text: Melee Weapon skills to Advanced Mastery (provided by the Guards).
+- text: Missile Weapon skills to Advanced Mastery (provided by the Archers).
+- text: Shield skills to Advanced Mastery (provided by the Guards).
+- text: Armour skills to Advanced Mastery (provided by the Guards).
+- text: Armour Adepts.
+- text: Recognise Creature/Smell/Tracks up to Advanced Mastery (provided by the Pathfinders).
+- text: Creature Lore and Forager Lore Advanced Mastery (provided by the Pathfinders).
+- text: 'On joining a choice of access to:'
+  items:
+  - text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to any level (their
+      primary school only).
+  - text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to level 5 (non-primary
+      schools).
+  - text: Enchant Item in the School of Air/Earth/Fire/General/Light/Water to level 6 (their primary school
+      only).
+  - text: Magic Adepts in the School of Air/Earth/Fire/General/Light/Water (their primary school only).
+  - text: Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to level
+      5.
+- text: 'Or:'
+  items:
+  - text: Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to any
+      level.
+  - text: Consecrate Item in the Path of Order/Justice/Life/Freedom/Might/Balance to level 6.
+  - text: Miracle Adepts in the Path of Order/Justice/Life/Freedom/Might/Balance.
+  - text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to level 5.
+bonuses:
+- tag: lose
+  text: Title appropriate to their Guild Rank.
+- tag: keep
+  text: They gain one Armour Proficiency of their choice.
+- tag: keep_bought
+  text: They may learn one weapon skill chain at half cost. Only basic weapon skills (Proficiency…Advanced
+    Mastery, Subdue and Favoured/Chosen Weapon) can be learnt at half cost. Weapon Adepts are learnt at
+    normal cost.
+- tag: keep_bought
+  text: Priests and multiclasses thereof may either learn healing miracles or defensive miracles as if
+    they were one level lower (level 0 miracles are at half cost). The choice is made when the character
+    first joins the Wardens and cannot be changed afterwards.
+- tag: keep_bought
+  text: Mages and multiclasses thereof may either learn weapon enhancing spells or defensive spells as
+    if they were one level lower (level 0 spells are at half cost). The choice is made when the character
+    first joins the Wardens and cannot be changed afterwards.
+- tag: keep_bought
+  text: Scouts and Warriors may choose either the Priest or Mage bonus listed above.
+  details:
+  - 'Priest Defensive: Harden (Order), Bless (Life), Life Shield (Life) Healing: Heal Wounds (Order),
+    Heal Life (Life), Raise Dead (Life), True Raise Dead (Life), Regrow (Balance), Resurrection (Justice),
+    True Resurrection (Justice)'
+  - 'Mage Defensive: Storm Skin (Air), Wall of Air (Air), Iron Skin (Earth), Fire Skin (Fire), Displacement
+    (Light), Invisibility (Light) Weapon Enhancing: Flame Blade (Fire), Ice Blade (Water), Bludgeon (Earth),
+    Blade Sharp (Earth)'

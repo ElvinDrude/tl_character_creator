@@ -1,0 +1,39 @@
+name: Temple of Might
+availability: player
+group: Temples
+guildmaster:
+- 'Kingdom: Knight High Grand Master Maul Barony Van Heusen:'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a follower of the Path of Might.
+- text: always obey a superior.
+- text: always take responsibility for their inferiors.
+- text: never aid another unless it improves their own position.
+- text: never call on the aid of another.
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Might above level 4.
+- text: Weapon skills to Legendary Mastery.
+- text: Weapon Adepts.
+- text: Miracle Adepts.
+- text: Armour Adepts.
+bonuses:
+- tag: lose
+  text: They may use the title Master up to Guild Rank 15, High Master above Guild Rank 15, Great Master
+    above Guild Rank 45 and Grand Master above Guild Rank 90.
+- tag: keep
+  text: They gain two Armour Proficiency skills of his choice.
+- tag: keep_bought
+  text: They can learn Toughness at two-thirds cost.
+- tag: keep_bought
+  text: They can gain basic weapon skills (Proficiency…Legendary Mastery, Subdue and Favoured/Chosen Weapon)
+    and the Knockback skill at two thirds cost. Other Weapon Adepts are learnt at normal cost.
+- tag: keep_bought
+  text: They can learn Death miracles as if they were one level lower (this cancels out the effective
+    level increase).
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

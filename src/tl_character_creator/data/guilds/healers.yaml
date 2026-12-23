@@ -1,0 +1,46 @@
+name: Healers
+availability: player
+guildmaster:
+- 'Kingdom: Healer Francis'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: never refuse healing to a Kingdom Citizen.
+- text: aid and assist all Kingdom Patrols in following their lawful orders.
+- text: prevent the spead of disease and poison to the best of their abilities.
+- text: spread knowledge of medical skills to all who wish to learn.
+tax: 10%
+advanced_training:
+- text: Spells and Miracles which heal or prevent bleeding (as listed below) to any level.
+- text: Spell and Miracle Masteries in Spells and Miracles which heal or prevent bleeding (as listed below).
+bonuses:
+- tag: lose
+  text: They can use the title Healer.
+- tag: keep_bought
+  text: They may learn spells/miracles which heal as if they were one level less. Level 0 spells and miracles
+    are at half cost.
+- tag: keep_bought
+  text: They may purchase spell and miracle masteries in spells and miracles which heal (as listed above)
+    at half cost.
+- tag: keep_bought
+  text: They get the Discern Wounds and Bind Wounds skills for free. They may learn other medical skills
+    at half cost.
+- tag: lose
+  text: Healers share knowledge of medicinal plant life with each other. If a Healer forages for Clear
+    Mind, Clear Sight, Remove Slow, Remove Paralysis, Remove Petrification, Release Body 1 , Stasis or
+    Regrow salves, they gain an additional salve.
+- tag: lose
+  text: Healing provided by a Healer cures all ills. Any Miraculous Life or Wounds healing provided to
+    a target by a Healer to a target can be converted into the opposite intelligent healing at a rate
+    of 2:1. This will fix Broken Bones if present and set if possible. This option is chosen at the time
+    of casting. This includes casting via items.
+- tag: lose
+  text: Healers are particularly adept in the curing of broken bones. A Healer can heal a broken bone
+    with 20 simultaneous points of Life healing, wounds healing or any combination of the above.
+- tag: keep_bought
+  text: Ability to purchase the Triage miracle, which can be purchased from any miraculous list.
+- tag: keep_bought
+  text: Ability to purchase the Asylum and Incubate miracles, which form part of the Life list.

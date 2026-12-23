@@ -1,0 +1,71 @@
+name: Temple of Freedom
+availability: player
+group: Temples
+guildmaster:
+- 'Kingdom: Knight High Seeker Tomas Barony Van Heusen: Seeker Heat'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: be a follower of the Path of Freedom.
+- text: preserve knowledge above all other considerations.
+- text: actively search for new knowledge.
+- text: must fight physical and mental oppression wherever they find it.
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Freedom above level 4.
+- text: Miracle Adepts
+- text: Weapon skills to Advanced Mastery.
+- text: Shield skills to Advanced Mastery.
+- text: Armour skills to Advanced Mastery.
+- text: Armour Adepts.
+- text: Spells, Magic Rituals and Enchant Item in the School of Air/Earth/Fire/Light/Water to level 6.
+- text: Spells, Magic Rituals and Enchant Item in the School of General to level 8.
+- text: Recognise Creature/Tracks/Smell to any level.
+bonuses:
+- tag: lose
+  text: They may use the title Seeker.
+- tag: lose
+  text: They automatically gain Read/Write Freedom Runes.
+- tag: keep_bought
+  text: They can learn Read/Write Path Runes for all Paths and buy them at half cost.
+- tag: keep_bought
+  text: They can learn Read/Write School Runes for all Schools and buy them at half cost.
+- tag: keep_bought
+  text: They can learn Chaos miracles as if they were one level lower (this cancels out the effective
+    level increase).
+- tag: lose
+  text: If they know the correct Path Runes, they can cast Life and Chaos miracles from Scrolls consecrated
+    to Justice, Life, Chaos, Anarchy and Balance.
+- tag: keep_bought
+  text: They may learn one skill chosen from Medical, Magic, Knowledge and Manufacture at half the normal
+    cost (not including the ones given above) for every 10 Guild Ranks. This cannot take Magic costs below
+    Mage cost, Knowledge costs below Scout costs or Manufacture costs below Warrior cost.
+  details:
+  - If using this ability to learn instant-cast spells, the half cost can either be taken in one spell
+    chain (e.g. Fire Dart) or in one level (e.g. level 0 Fire spells). If using this ability to learn
+    ritual levels or enchant item, the half cost applies per level. The normal restrictions on learning
+    spells also apply (e.g. learning any prerequisites etc.).
+  - This ability can be used on Enhance Mana to reduce the cost of all Mana subsequently bought.
+  - The Seeker must have access to the skill, so this ability could be used to learn up to Level 6 in
+    Fire Dart, but not above Level 6.
+- tag: keep_bought
+  text: Within the many libraries maintained by the Temple of Freedom is contained all the knowledge in
+    the world, or so it is claimed. Though much of this knowledge is scattered throughout various tomes
+    and written in languages that have long fallen into disuse, with time and dedication a Seeker can
+    use it to learn any skill.
+  details:
+  - With the permission of their Guild Master to access the libraries, a Seeker can learn skills beyond
+    the normal limitations by spending double the usual CPs required. The player must request the skill
+    from the Character Ref. The time taken to learn is equal to the doubled CP cost in days. The character
+    must also follow any other rules associated with learning the skill, such as already knowing any pre-requisite
+    skill(s).
+  - This ability does not allow a character to learn spells from opposing Schools.
+  - For skills that only particular Guilds or other groups can access, the time taken may be much longer.
+    In addition, there may be other consequences such as the character becoming a target for assassination.
+  - You can use the restricted skill bonus combined with the half-cost skill bonus on Medical, Magic and
+    Manufacture skills, so effectively getting it at normal cost and not taking as long to learn.
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

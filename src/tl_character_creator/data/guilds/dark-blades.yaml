@@ -1,0 +1,28 @@
+name: Dark Blades
+availability: not_for_pcs
+guildmaster:
+- Shadow Wolf (identity unknown).
+joining:
+- Characters must prove their worth before joining the Dark Blades. They are given the task of assassinating
+  a character of higher Rank and only if they succeed are they inducted as full members of the Guild.
+  Failing to carry out the task within a reasonable time scale usually results in death.
+leaving:
+- Once a character joins the Dark Blades, they cannot leave. All infringements are punishable by death.
+requirements:
+- text: not be a follower of Order, Justice, Life or Freedom.
+- text: never betray another member of the Dark Blades.
+- text: always complete an assassination or die trying.
+tax: 0%
+advanced_training:
+- text: Melee Weapon skills to Legendary Mastery.
+- text: Melee Weapon Adepts.
+- text: Armour skills to Advanced Mastery.
+- text: Lethal Strike.
+- text: Backstab and Sniping to any level.
+- text: Rec Creature, Smell and Tracks to any level.
+- text: Creature Lore to any level.
+bonuses:
+- tag: untagged
+  text: Learn all one handed weapon skills at half cost.
+- tag: untagged
+  text: Learn Lethal Strike and Backstab skills at half cost.

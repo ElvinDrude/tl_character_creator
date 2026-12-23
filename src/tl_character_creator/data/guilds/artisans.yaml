@@ -1,0 +1,63 @@
+name: Artisans
+availability: player
+guildmaster:
+- 'Kingdom: Legendary Craftsman Roger Bosch Barony Van Heusen: Master Craftsman Jack Hill'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: Never learn any magical, miraculous or mundane skills which degrades or destroys an item.
+tax: 20%
+advanced_training:
+- text: Basic skills in using the product of their trade to Legendary Mastery.
+- text: Melee Weapon skills to Advanced Mastery.
+- text: Missile Weapon skills to Advanced Mastery.
+- text: Armour skills to Advanced Mastery.
+bonuses:
+- tag: lose
+  text: They may use the title Craftsman when they have created a normal item, High Craftsman when they
+    have created a Superior item, Master Craftsman when they have created a Masterwork item and Legendary
+    Craftsman when they have created a Legendary item.
+- tag: keep
+  text: Mastery in a single background skill relevant to their trade for free, in addition to the background
+    skills granted as part of their background.
+- tag: keep_bought
+  text: 'Their specific trade at 2/3 cost:'
+  items:
+  - text: Weaponsmith – Make Superior Melee Weapon.
+  - text: Bowyer – Make Superior Missile Weapon.
+  - text: Armoursmith – Make Superior Heavy Armour.
+  - text: Leather-worker – Make Superior Light Armour.
+- tag: keep_bought
+  text: 'Skills in using their specific trade’s products at 3/4 cost:'
+  items:
+  - text: Weaponsmith – Melee Weapon Skills & Shield Skills (Weapon Adepts are bought at normal cost)
+  - text: Bowyer – Missile Weapon Skills (Weapon Adepts are bought at normal cost)
+  - text: Armoursmith – Chain, Banded and Plate Armour Skills
+  - text: Leather-worker- Furs, Leather and Studded/Reinforced Leather Armour Skills
+- tag: keep_bought
+  text: 'All other trades manufacturing skills, and relevant background skills, at 3/4 cost:'
+- tag: keep_gained
+  text: 'May make a Masterwork item every 50 Guild Ranks (N.B. this will normally require the character
+    to go on a special mission to gather materials to construct the item, learn a new forging technique
+    etc.):'
+  items:
+  - text: Weaponsmith – Melee Weapon or Shield.
+  - text: Bowyer – Missile Weapon.
+  - text: Armoursmith – Suit of Heavy Armour.
+  - text: Leather-worker – Suit of Light Armour.
+- tag: keep_gained
+  text: 'May make a Legendary item every 80 Guild Ranks (N.B. this will normally require the character
+    to go on a special mission to gather materials to construct the item, learn a new forging technique
+    etc.):'
+  items:
+  - text: Weaponsmith – Melee Weapon or Shield.
+  - text: Bowyer – Missile Weapon.
+  - text: Armoursmith – Suit of Heavy Armour.
+  - text: Leather-worker – Suit of Light Armour.
+- tag: keep_gained
+  text: When an Artisan uses the Kingdom Favour option Gift of Wealth to acquire weapons or armour, they
+    may gain two layers of armour, two one handed weapons, or a one handed weapon and a shield instead
+    of a single option.

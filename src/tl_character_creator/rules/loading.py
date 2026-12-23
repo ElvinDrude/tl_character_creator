@@ -1,7 +1,8 @@
 """Load and save rules data sets as YAML.
 
-A data set is a directory holding ``dataset.yaml`` (version info and file lists), one
-file per race under ``races/`` and one file per casting list under ``castings/``. The
+A data set is a directory holding ``dataset.yaml`` (version info and file lists) and
+one file per race, casting list, guild and guild group, in ``races/``, ``castings/``,
+``guilds/`` and ``guild_groups/``. The
 app ships with a bundled data set; newer ones can be loaded from any directory with the
 same layout.
 """
@@ -16,11 +17,17 @@ from pydantic import BaseModel
 
 from .castings import CastingList
 from .dataset import DataSet
+from .guilds import Guild, GuildGroup
 from .models import Race
 
 BUNDLED_DATA_DIR = Path(__file__).parent.parent / "data"
 
-_SECTIONS = {"races": "race_files", "castings": "casting_files"}
+_SECTIONS = {
+    "races": "race_files",
+    "castings": "casting_files",
+    "guilds": "guild_files",
+    "guild_groups": "guild_group_files",
+}
 """Data set field → the ``dataset.yaml`` key listing its files (in order)."""
 
 
@@ -62,7 +69,9 @@ def save_dataset(dataset: DataSet, directory: Path) -> None:
     """
     header = dataset.model_dump(mode="json", exclude=set(_SECTIONS))
     for section, files_key in _SECTIONS.items():
-        items: list[Race] | list[CastingList] = getattr(dataset, section)
+        items: list[Race] | list[CastingList] | list[Guild] | list[GuildGroup] = (
+            getattr(dataset, section)
+        )
         folder = directory / section
         folder.mkdir(parents=True, exist_ok=True)
         stems = [_slug(item.name) for item in items]

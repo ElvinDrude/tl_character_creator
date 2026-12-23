@@ -1,0 +1,45 @@
+name: Demon Hunters
+availability: player
+guildmaster:
+- 'Kingdom: Barony Van Heusen: Demon Hunter Naismith'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove their worth before joining the Demon Hunters. The usual test is
+  for the character to defeat a Demon of higher Rank, or by destroying many Demon with total Ranks exceeding
+  twice the character’s Rank. Only after proving their devotion are they inducted as full members of the
+  Demon Hunters. The Character Ref will decide if/when they are ready.
+requirements:
+- text: hunt down and dismiss all Demons.
+- text: hunt down and destroy all Demonologists and others known to summon Demons.
+- text: not teach or give access to Demon Hunter specific spells or miracles (via magic or miraculous
+    items) to any person who is not a Demon Hunter.
+tax: 10%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom/Might/Balance
+    above level 4.
+- text: Miracle adepts in Path of Order/Justice/Life/Freedom/Might/Balance
+- text: Spells in the School of General Magic above level 4.
+- text: Spell adepts in the School of General Magic.
+bonuses:
+- tag: lose
+  text: They can use the title Demon Hunter.
+- tag: keep_bought
+  text: They can learn the Detect Demon miracle as a miracle from a Path of their choice.
+- tag: keep_bought
+  text: They can learn the Demonology spells Dismiss Demon and Mass Dismiss Demon as part of the General
+    List.
+- tag: lose
+  text: They gain a bonus of Guild Rank/10 to the amount of Willpower added to Dismiss Demon spells
+- tag: keep_restricted
+  text: They gain Normal and Power armour equal to their Guild Rank/10 effective only against Demon attacks
+    (melee, ranged and magical). This is armour (See Avoiding Damage). Spells, Miracles or physical armour
+    which provide armour have their effects added to this value. This does not impose a Dexterity penalty
+  kept_while:
+  - Hunt down and destroy all Demons.
+  - hunt down and destroy all Demonologists and others known to summon Demons.
+- tag: lose
+  text: They are immune the Wrack spell.
+- tag: lose
+  text: They gain Demon Resistance equal to their Guild Rank/10 (Rounded up). This works as Path/School
+    resistance, but on all castings cast by a demon. This stacks with, and is used before, any other Path/School
+    resistance where relevant. It refreshes once per hour.

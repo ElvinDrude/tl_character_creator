@@ -1,0 +1,39 @@
+name: Guards
+availability: player
+group: Defenders
+guildmaster:
+- 'Kingdom: Knight Guard Commander Ignaceous (Iggy), the Sword of the Kingdom. Barony Van Heusen: Guard
+  Major Gamora'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately. The Kingdom’s armed forces are always looking
+  for new recruits.
+requirements:
+- text: defend all subjects of the Kingdom (can be overridden by a higher ranking Defender).
+- text: never flee battle if it places or leaves a subject of the Kingdom in danger (can be overridden
+    by a higher ranking Defender).
+tax: 0%
+advanced_training:
+- text: Melee Weapon skills to Legendary Mastery.
+- text: Melee Weapon Adepts.
+- text: Missile Weapon skills to Advanced Mastery (provided by the Archers).
+- text: Shield skills to Legendary Mastery.
+- text: Armour skills to Legendary Mastery.
+- text: Armour Adepts.
+- text: Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to level
+    5 (provided by the Wardens).
+- text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to level 5 (provided
+    by the Wardens).
+- text: Recognise Creature/Smell/Tracks up to Advanced Mastery (provided by the Pathfinders).
+- text: Creature Lore and Forager Lore Advanced Mastery (provided by the Pathfinders).
+bonuses:
+- tag: lose
+  text: Title appropriate to their Guild Rank.
+- tag: keep
+  text: They gain two Armour Proficiencies of their choice.
+- tag: keep_bought
+  text: They can learn Armour skills (including Combination/Enhanced Combination) at half cost.
+- tag: keep_bought
+  text: They can learn Shield skills at two-thirds cost.
+- tag: keep_bought
+  text: They can learn Toughness skills at three-quarter cost.

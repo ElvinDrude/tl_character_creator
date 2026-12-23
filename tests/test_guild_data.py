@@ -1,0 +1,157 @@
+"""Checks on the bundled guild text, against values read by hand from the pages."""
+
+from datetime import date
+
+import pytest
+
+from tl_character_creator.rules import (
+    Availability,
+    BonusTag,
+    DataSet,
+    Guild,
+    GuildKind,
+    load_dataset,
+)
+
+
+@pytest.fixture(scope="module")
+def data() -> DataSet:
+    return load_dataset()
+
+
+def test_guild_names(data: DataSet) -> None:
+    names = {g.name for g in data.guilds}
+    assert {"Towers", "Gladiators", "Healers", "Druids"} <= names
+    assert {"Guards", "Pathfinders", "Wardens", "Archers"} <= names  # Defenders
+    assert {"Temple of Justice", "Temple of Freedom"} <= names
+    assert "Barbarian Berserker" in names  # "Beserker" on the site
+    assert len(data.guilds) == 35
+
+
+def test_groups(data: DataSet) -> None:
+    assert data.guild("Guards").group == "Defenders"
+    assert data.guild("Temple of Life").group == "Temples"
+    assert data.guild("Temple of Death").group == "Proscribed Temples"
+    assert data.guild("Towers").group is None
+
+
+def test_availability_and_kind(data: DataSet) -> None:
+    assert data.guild("Towers").availability is Availability.PLAYER
+    for name in ["Shadow Masters", "Brethren", "Dark Blades", "Temple of Anarchy"]:
+        assert data.guild(name).availability is Availability.NOT_FOR_PCS
+    assert data.guild("Barbarian Shamans").kind is GuildKind.OUTKINGDOM_CLASS
+    assert data.guild("Guards").kind is GuildKind.GUILD
+
+
+def test_guards_fields(data: DataSet) -> None:
+    guards = data.guild("Guards")
+    assert guards.tax == "0%"
+    assert guards.requirements[0].text.startswith("defend all subjects of the Kingdom")
+    assert (
+        guards.advanced_training[0].text == "Melee Weapon skills to Legendary Mastery."
+    )
+    assert [(b.tag, b.text) for b in guards.bonuses[1:3]] == [
+        (BonusTag.KEEP, "They gain two Armour Proficiencies of their choice."),
+        (
+            BonusTag.KEEP_BOUGHT,
+            "They can learn Armour skills (including Combination/Enhanced "
+            "Combination) at half cost.",
+        ),
+    ]
+
+
+def test_keep_restricted_lists_its_restrictions(data: DataSet) -> None:
+    points = data.guild("Gladiators").bonuses[2]
+    assert points.tag is BonusTag.KEEP_RESTRICTED
+    assert points.text.startswith("The Gladiator gains Gladiator Points")
+    assert points.kept_while == [
+        "Never learn any magic, religious or subterfuge skills.",
+        "Never allow spells or miracles which enhance their natural fighting "
+        "abilities to be cast on them.",
+    ]
+
+
+def test_nested_choices(data: DataSet) -> None:
+    # Wardens: "On joining a choice of access to: ... Or: ..."
+    choice, alternative = data.guild("Wardens").advanced_training[-2:]
+    assert choice.text == "On joining a choice of access to:"
+    assert len(choice.items) == 5
+    assert alternative.text == "Or:"
+    # Artisans: trades listed in a separate bullet list after the bonus.
+    trade = data.guild("Artisans").bonuses[3]
+    assert trade.text.startswith("Skills in using their specific trade")
+    assert [i.text.split()[0] for i in trade.items] == [
+        "Weaponsmith",
+        "Bowyer",
+        "Armoursmith",
+        "Leather-worker-",
+    ]
+
+
+def test_notes_after_a_bonus_are_nested_not_bonuses(data: DataSet) -> None:
+    paladins = data.guild("Paladins")
+    assert all(b.tag is not BonusTag.UNTAGGED for b in paladins.bonuses)
+    aura = next(b for b in paladins.bonuses if "Aura of Courage" in b.text)
+    assert aura.items[0].text == "Does not stack with the Courage miracle."
+    assert aura.details == ["The Aura of Courage:"]
+
+
+def test_untagged_pages_keep_their_bonuses(data: DataSet) -> None:
+    bladesingers = data.guild("Bladesingers")
+    assert len(bladesingers.bonuses) == 12
+    assert bladesingers.bonuses[0].text == "They may use the title Bladesinger."
+
+
+def test_druid_subtypes_and_options(data: DataSet) -> None:
+    druids = data.guild("Druids")
+    assert [s.name for s in druids.subtypes] == [
+        "Tree",
+        "Animal",
+        "Weather",
+        "Seasonal",
+    ]
+    weather = druids.subtype("Weather")
+    assert [(b.tag, b.text) for b in weather.bonuses] == [
+        (BonusTag.LOSE, "Lightning Dart bonus"),
+        (BonusTag.LOSE, "Eye of the Storm bonus"),
+    ]
+    assert weather.bonuses[1].details == [
+        "If cast on a Weather Druid, then Eye of the Storm provides <n+1> Normal and "
+        "Power Armour."
+    ]
+    bear = druids.subtype("Animal").options[0]
+    assert (bear.name, bear.bonuses) == (
+        "Bear",
+        [
+            "Strength",
+            "Double Strength at Guild Rank 40",
+            "Triple Strength at Guild Rank 80",
+        ],
+    )
+
+
+def test_defender_ranks(data: DataSet) -> None:
+    ranks = data.guild_group("Defenders").ranks
+    assert [r.title for r in ranks[:3]] == ["Lance Corporal", "Corporal", "Sergeant"]
+    corporal = ranks[1]
+    assert corporal.gained == "Usually gained at Guild Rank 20."
+    assert corporal.track == "Non Commissioned Officer (NCO) Ranks"
+    assert (corporal.bonuses[0].tag, corporal.bonuses[0].text) == (
+        BonusTag.KEEP,
+        "Bonus 5 CPs.",
+    )
+    assert ranks[-1].title == "Commander"
+
+
+def test_unknown_group_is_rejected(data: DataSet) -> None:
+    lost = Guild(name="Lost", group="Nowhere")
+    with pytest.raises(ValueError, match="unknown group 'Nowhere'"):
+        DataSet(
+            rules_snapshot=date(2026, 1, 1),
+            races=[],
+            castings=[],
+            nature_sects=[],
+            casting_rank_to_learn=[],
+            guilds=[lost],
+            guild_groups=[],
+        )

@@ -1,0 +1,59 @@
+name: Circle
+availability: player
+guildmaster:
+- 'Kingdom: Arch Wizard Madrigor, High Wizard of General magic. The Circle is run by the Council, and
+  Arch Wizard Magridor is its current Leader. Barony Van Heusen:'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately. Membership is open to all who qualify and who
+  wish to learn about magic.
+requirements:
+- text: always help another member of the Circle if he is in trouble.
+- text: keep a balance of spells from all the Schools he can learn. A circle mage MUST learn at least
+    2 schools. Hence you must start with several ‘balanced’ spell lists, at least two. The only exception
+    is if a character knows only one spell, the second one must, however, be from another list. If you
+    play a Light or General Circle mage, then you can balance with either Light, General or an Elemental
+    school. Though remember if you take an elemental school, the following schools you take must be the
+    nearest elemental lists.
+restrictions:
+- text: The total spell levels for any of a Circle Mage’s Schools can never exceed twice the total spell
+    levels of all the other available Schools combined. When calculating the total spell levels in a School,
+    the amount added to the sum for each spell is equal to its level + 1. For example, a Circle Fire Mage
+    who has
+  items:
+  - text: 4 Level 0 Fire spells
+  - text: 2 Level 1 Fire spells
+  - text: 2 Level 2 Fire spells
+  - text: 1 Level 3 Fire spell
+  - text: 1 Level 4 Fire spell
+- text: A Circle Mage must also learn Magic Ritual skills such that his skill with one School cannot exceed
+    twice that of all the other School’s combined.
+tax: 10%
+advanced_training:
+- text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to any level.
+- text: Enchant Item in the School of Air/Earth/Fire/General/Light/Water to level 8.
+- text: Magic Adepts in the School of Air/Earth/Fire/General/Light/Water.
+bonuses:
+- tag: lose
+  text: He may use the title Wizard up to Guild Rank 20, High Wizard up to Guild Rank 50 and Arch Wizard
+    above Guild Rank 50.
+- tag: keep_restricted
+  text: He gains additional Mana equal to his Guild Rank.
+  kept_while:
+  - The total spell levels for any of a Circle Mage’s Schools can never exceed twice the total spell levels
+    of all the other available Schools combined.
+  - A Circle Mage must also learn Magic Ritual skills such that his skill with one School cannot exceed
+    twice that of all the other School’s combined.
+- tag: lose
+  text: Due to his deeper knowledge of opposing Schools of magic, he can dispel spells from one School
+    by using a spell from the opposing School. The spell used to dispel the target spell must be at least
+    two levels higher. For example, a Circle Fire Mage can use any level 2 Earth spell to dispel a level
+    0 Air spell.
+- tag: keep_bought
+  text: Every 15 Guild Ranks, he can reduce the level increase for learning spells from a School by 1
+    (to a minimum of 0). The Mage can only choose a School from which he has learnt spells and the reduction
+    only applies to any new spells learnt. Note that this bonus cannot be delayed (so you cannot learn
+    a new School at Guild Rank 15 and then immediately take the bonus on that School).
+- tag: keep_bought
+  text: From Guild Rank 50 he can learn the opposing Elemental School (as per Advanced Training). Spells
+    from the new spell list can be learnt as if they were one level higher, as the standard rules.

@@ -1,0 +1,46 @@
+name: Pathfinders
+availability: player
+group: Defenders
+guildmaster:
+- 'Kingdom: Knight Pathfinder Commander Drift Barony Van Heusen: Pathfinder Major Paizo'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character can join the guild immediately. The Kingdom’s armed forces are always looking
+  for new recruits.
+requirements:
+- text: defend all subjects of the Kingdom (can be overridden by a higher ranking Defender).
+- text: never flee battle if it places or leaves a subject of the Kingdom in danger (can be overridden
+    by a higher ranking Defender).
+- text: never wear heavy armour.
+- text: never use any shield other than a small shield.
+tax: 0%
+advanced_training:
+- text: Melee Weapon skills to Advanced Mastery (provided by the Guards).
+- text: Melee Weapon Adepts (In their chosen weapon chain only) (provided by the Guards).
+- text: Missile Weapon skills to Advanced Mastery (provided by the Archers).
+- text: Shield skills to Advanced Mastery (provided by the Guards).
+- text: Armour skills to Advanced Mastery (provided by the Guards).
+- text: Armour Adepts in Leather or Studded Leather (provided by the Guards).
+- text: Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to level
+    5 (provided by the Wardens).
+- text: Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to level 5 (provided
+    by the Wardens).
+- text: Recognise Creature/Smell/Tracks to Legendary Mastery.
+- text: Creature Lore and Forager Lore to Legendary Mastery.
+- text: Traps to level 4 (Advanced Mastery).
+- text: Disabled Trap to level 5 (Legendary Mastery).
+- text: Lethal Strike.
+- text: Backstab and Sniping skills to Advanced Mastery.
+bonuses:
+- tag: lose
+  text: Title appropriate to their Guild Rank.
+- tag: keep
+  text: 'They gain two Armour Proficiencies of their choice from: Fur, Leather and Reinforced Leather.'
+- tag: keep_bought
+  text: They may learn one weapon skill chain (from Dagger, One Handed Weapon or Throwing) at half cost.
+    Only basic weapon skills (Proficiency…Advanced Mastery, Subdue and Favoured/Chosen Weapon) can be
+    learnt at half cost. Weapon Adepts are learnt at normal cost.
+- tag: keep_bought
+  text: They may learn Recognise Creature, Recognise Smell and Recognise Tracks at half cost.
+- tag: keep_bought
+  text: They may learn Creature Lore at half cost.

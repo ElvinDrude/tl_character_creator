@@ -1,0 +1,30 @@
+name: Temple of Chaos
+availability: not_for_pcs
+group: Proscribed Temples
+guildmaster:
+- N/A
+requirements:
+- text: be a follower of the Path of Chaos.
+- text: never learn any Manufacture skills.
+- text: never learn any spell which repairs or mends.
+- text: oppose any plans that will spread order.
+tax: 0%
+advanced_training:
+- text: Miracles, Religious Ceremony and Consecrate Item in the Path of Chaos above level 4.
+- text: Miracle Masteries.
+- text: Armour Masteries.
+- text: Spells from any of the Elemental Schools that destroy or cause damage directly to level 8.
+bonuses:
+- tag: lose
+  text: They gain additional Standing equal to their Guild Rank.
+- tag: keep_bought
+  text: They can learn spells which destroy objects or cause damage directly (such as Fire Dart) at half
+    cost.
+- tag: keep_bought
+  text: They can temporarily learn a skill by spending one half of the Character Point cost. The number
+    of skills that can be learnt in this way is equal to Guild Rank/10 (rounded down), and the knowledge
+    will last for up to a month. The character must find someone who is willing and able to teach them
+    the skill. Points spent this way are recovered after three games or one month after forgetting the
+    skill, whichever takes the longer.
+- tag: lose
+  text: They are treated as having the Work with Conclave skill with other members of the Temple.

@@ -1,0 +1,55 @@
+name: Illuminati
+availability: player
+guildmaster:
+- 'Kingdom: High Illumnati Dawnstrider. Barony Van Heusen:'
+joining:
+- A starting character can join the guild immediately.
+- A non-starting character must prove they can adhere to the guild requirements; this will take a minimum
+  of 5 ranks where they must have no guild affiliation. The Character Ref will decide if/when they are
+  ready.
+requirements:
+- text: oppose all Shadow Masters & Drow and their plans.
+- text: help any other member of the Illuminati to the best of their ability.
+- text: not teach or give access to Light spells (via magic items, ritual scripts or spellbooks) to any
+    person who is not an Illuminati. It is ok to cast Light spells on people who are not members of the
+    Illuminati.
+tax: 10%
+advanced_training:
+- text: Weapon skills to Advanced Mastery.
+- text: Shield skills to Advanced Mastery.
+- text: Armour skills to Advanced Mastery.
+- text: Spells, Magic Ritual and Enchant Item in the School of Light to any level.
+- text: Magic Adepts in the School of Light.
+- text: Spells, Magic Rituals and Enchant Item in the School of General to level 6.
+bonuses:
+- tag: lose
+  text: They may use the title Illuminati.
+- tag: keep_gained
+  text: Improved Mana in natural light.
+  details:
+  - The Illuminati gains an additional pool of Mana equal to their Guild Rank. They can use this Mana
+    whist in natural sunlight. Mana from this pool is consumed first and is regained during Meditation
+    as long as the Illuminati is in natural sunlight. They do not need to meditate in the sunlight directly.The
+    sunlight Mana can be Mana gifted to anybody who’s primary school is not Darkness, with the recipient
+    having no restrictions on its use. It cannot be used to create magic items.
+- tag: lose
+  text: Healing Sunlight ability.
+  details:
+  - When in natural sunlight, the Illuminati can Concentrate to exchange Mana for Life Points. For each
+    full minute, the Illuminati can exchange 1 Mana for Life Points and Intelligent Body Points equal
+    to their natural Toughness + 1. Thus an Illuminati with 0 natural Toughness who concentrates for 10
+    minutes can use 10 Mana to gain 10 Life Points and 10 intelligent Body Points. An Illuminati with
+    3 natural Toughness would regain 40 Life Points and 40 intelligent Body Points.
+  - The Illuminati does not need to concentrate in the sunlight directly.
+- tag: keep_restricted
+  text: Ability to negate or reduce the effect of Dark spells.
+  items:
+  - text: For every 10 Guild Ranks (rounded down), the Illuminati gains a +1 dexterity bonus to avoiding
+      Dark Dart spells.
+  - text: For every 10 Guild Ranks (rounded down), the Illuminati gains a +1 willpower bonus to resist
+      the Dark Fear spells.
+  - text: For every 20 Guild Ranks (rounded down), the Illuminati can reduce the effect of the Shadow
+      Web or Dark Weakness spells by one level. A Dark Weakness reduction can be removed by a ‘lower level’
+      Reduce Weakness light spell.
+- tag: keep_bought
+  text: Ability to learn the following extra spells, which form part of the Light list.

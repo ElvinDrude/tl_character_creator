@@ -1,0 +1,41 @@
+name: Shadow Masters
+availability: not_for_pcs
+guildmaster:
+- Dark Mistress Dre’Kali.
+joining:
+- Characters must prove their worth before joining the Shadow Masters, usually by acting as an assistant
+  to a full member of the Guild. Only after proving their devotion are they inducted as full members.
+requirements:
+- text: be a Drow.
+- text: obey their superiors.
+- text: defend all Drow who are not traitors.
+- text: advance the Drow goal of returning to the surface.
+- text: learn Dark as their first school (they can then go on to learn other schools as per the standard
+    rules).
+- text: not teach or give access to Dark spells (via magic items, ritual scripts or spellbooks) to any
+    person who is not a Shadow Master.
+tax: 0%
+advanced_training:
+- text: Spells, Magic Ritual and Enchant Item in the School of Dark to any level.
+- text: Magic Adepts in the School of Dark.
+bonuses:
+- tag: keep_gained
+  text: Improved Mana recovery in natural darkness.
+  details:
+  - The Shadow Master recovers Rank/15 (rounded down) extra Mana while resting in darkness, either at
+    night or underground.
+- tag: lose
+  text: Healing Darkness ability.
+  details:
+  - When in natural darkness, the Shadow Master can Concentrate (and additionally cannot move or talk)
+    to exchange Mana for Life Points. For each full minute, the Shadow Master can exchange 2 Mana for
+    1 Life Point and 1 intelligent Body Point. Thus a Shadow Master who concentrates for 10 minutes can
+    use 20 Mana to gain 10 Life Points and 10 Intelligent Body Points.
+  - Healing Darkness ability cannot be used at the same time as Improved Mana recovery.
+- tag: lose
+  text: Swift/Undodgeable Dark Dart
+  details:
+  - When casting Dark Dart in darkness (natural or otherwise), the spell is treated as Swift. The Shadow
+    Master calls “Swift Dark Dart”. For every 10 Ranks (rounded down) the Shadow Master can upgrade a
+    casting of Dark Dart to Undodgeable each night. For example, a Rank 20 Shadow Master can cast two
+    Undodgeable Dark Darts in a single night.
