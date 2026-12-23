@@ -1,0 +1,62 @@
+---
+name: update-rules
+description: Re-download the TonyLARP rules from bathlarp.co.uk (System menu) into rules/, report what changed since the last committed snapshot, and (after asking) commit the new snapshot. Use when the user asks to update, refresh, re-fetch or check the rules, or asks whether the rules have changed.
+---
+
+# Update the TonyLARP rules snapshot
+
+The rules live on <https://www.bathlarp.co.uk> under the sidebar **System** menu and change
+over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refreshes it.
+
+## Steps
+
+1. **Check the working tree.** Run `git status --short rules/`. If `rules/` has
+   uncommitted changes, tell the user, because the report compares against `HEAD`.
+   Ask how to proceed.
+
+2. **Download.** From the repo root:
+
+   ```bash
+   uv run rules/fetch_rules.py
+   ```
+
+   Takes about 2–3 minutes (one request per second, to be polite to the club's server).
+   If uv can't write its cache or Python install directory (read-only sandbox), set
+   `UV_CACHE_DIR` and `UV_PYTHON_INSTALL_DIR` to a writable temp directory.
+   If the script fails because the menu layout changed (e.g. "menu 'System' not found"),
+   stop and tell the user. Don't guess at a new structure.
+
+3. **Report.** Run `python3 rules/report_changes.py`. It lists pages added, removed and
+   renamed, precedence changes, and changed pages (cost-critical ones first).
+
+4. **Summarise for the user.** For each **COST** page that changed, read
+   `git diff HEAD -- rules/md/<file>` and explain the change in rules terms
+   (e.g. "Elf Chain Proficiency for Scouts went from 12 to 10 CP"; "Guards now get
+   Shield skills at half cost instead of two-thirds"). Call out:
+   - any new "X (New)" page, because it now supersedes "X"
+   - `{++added++}` / `{--removed--}` wording, which marks rule changes in progress
+   - new or removed `[RESTRICTED]` / `[REQUEST]` markers
+   Keep non-cost pages to a one-line mention each. If nothing changed, say so.
+   Ask the user about anything ambiguous: the rules have many gotchas.
+
+5. **Commit: only if the user says yes.** Show the summary, then ask. If they agree:
+
+   ```bash
+   git add rules/
+   git commit -m "Update TonyLARP rules snapshot (<fetched_at date>)" -m "<one-line summary of rule changes>"
+   ```
+
+   Follow the repo's attribution rules for commit messages. Never push unless asked.
+
+6. **Follow-ups.** Once the app has structured rules data and tests, list which data
+   files and tests the changes affect, and offer to update them.
+
+## Notes
+
+- A page titled "X (New)" supersedes "X". `manifest.json` records this as
+  `superseded_by` / `supersedes`.
+- The per-race cost tables (pages 532–536) sit under the old "Skills" page, but the user
+  has confirmed they are current.
+- Both Player Rules and GM Rules are in scope.
+- `uv run rules/fetch_rules.py --offline` re-converts saved HTML to Markdown without
+  downloading. Use it after changing the converter.
