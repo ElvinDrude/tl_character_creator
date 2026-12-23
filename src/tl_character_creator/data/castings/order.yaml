@@ -1,0 +1,779 @@
+name: Order
+casting_kind: miracle
+list_kind: path
+availability: player
+lines:
+- entries:
+  - name: Discern Chaos
+    level: 0
+    description: Discern Chaos
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Dispel Chaos 0
+    level: 0
+    description: Dispel Chaos
+  - name: Dispel Chaos 1
+    level: 1
+    description: Dispel Chaos
+  - name: Dispel Chaos 2
+    level: 2
+    description: Dispel Chaos
+  - name: Dispel Chaos 3
+    level: 3
+    description: Dispel Chaos
+  - name: Dispel Chaos 4
+    level: 4
+    description: Dispel Chaos
+  - name: Dispel Chaos 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dispel Chaos
+  - name: Dispel Chaos 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Dispel Chaos
+  - name: Dispel Chaos 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dispel Chaos
+  - name: Dispel Chaos 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Dispel Chaos
+  - name: Dispel Chaos 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dispel Chaos
+  - name: Dispel Chaos 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Dispel Chaos
+- entries:
+  - name: Mass Dispel Chaos 0
+    level: 4
+    description: Mass Dispel Chaos <n>
+  - name: Mass Dispel Chaos 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Dispel Chaos <n>
+  - name: Mass Dispel Chaos 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Dispel Chaos <n>
+  - name: Mass Dispel Chaos 3
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Dispel Chaos <n>
+  - name: Mass Dispel Chaos 4
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Dispel Chaos <n>
+  - name: Mass Dispel Chaos 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Dispel Chaos <n>
+  - name: Mass Dispel Chaos 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Dispel Chaos <n>
+- entries:
+  - name: Heal Wounds 4
+    level: 0
+    description: Heal Wounds <n>
+  - name: Heal Wounds 9
+    level: 1
+    description: Heal Wounds <n>
+  - name: Heal Wounds 14
+    level: 2
+    description: Heal Wounds <n>
+  - name: Heal Wounds 20
+    level: 3
+    description: Heal Wounds <n>
+  - name: Heal Wounds 26
+    level: 4
+    description: Heal Wounds <n>
+  - name: Heal Wounds 32
+    level: 5
+    restrictions:
+    - kind: request
+    description: Heal Wounds <n>
+  - name: Heal Wounds 39
+    level: 6
+    restrictions:
+    - kind: request
+    description: Heal Wounds <n>
+  - name: Heal Wounds 46
+    level: 7
+    restrictions:
+    - kind: request
+    description: Heal Wounds <n>
+  - name: Heal Wounds 53
+    level: 8
+    restrictions:
+    - kind: request
+    description: Heal Wounds <n>
+  - name: Heal Wounds 60
+    level: 9
+    restrictions:
+    - kind: request
+    description: Heal Wounds <n>
+  - name: Heal Wounds 68
+    level: 10
+    restrictions:
+    - kind: request
+    description: Heal Wounds <n>
+- entries:
+  - name: Protection
+    level: 0
+    description: Protection
+- entries:
+  - name: Mend (T)
+    level: 0
+    description: Mend (T)/(R)
+  - name: Mend (R)
+    level: 1
+    description: Mend (T)/(R)
+  - name: Gather and Mend
+    level: 3
+    description: Gather and Mend
+- entries:
+  - name: Strengthen 0
+    level: 0
+    description: Strengthen <n>
+  - name: Strengthen 1
+    level: 1
+    description: Strengthen <n>
+  - name: Strengthen 2
+    level: 2
+    description: Strengthen <n>
+  - name: Strengthen 3
+    level: 3
+    description: Strengthen <n>
+  - name: Strengthen 4
+    level: 4
+    description: Strengthen <n>
+  - name: Strengthen 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Strengthen <n>
+  - name: Strengthen 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Strengthen <n>
+  - name: Strengthen 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Strengthen <n>
+  - name: Strengthen 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Strengthen <n>
+  - name: Strengthen 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Strengthen <n>
+  - name: Strengthen 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Strengthen <n>
+- entries:
+  - name: Toughness 1
+    level: 1
+    description: Toughness <n>
+  - name: Toughness 2
+    level: 3
+    description: Toughness <n>
+  - name: Toughness 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Toughness <n>
+  - name: Toughness 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Toughness <n>
+  - name: Toughness 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Toughness <n>
+- entries:
+  - name: Harden 1
+    level: 1
+    description: Harden <n>
+  - name: Harden 2
+    level: 2
+    description: Harden <n>
+  - name: Harden 3
+    level: 3
+    description: Harden <n>
+  - name: Harden 4
+    level: 4
+    description: Harden <n>
+  - name: Harden 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Harden <n>
+  - name: Harden 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Harden <n>
+  - name: Harden 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Harden <n>
+  - name: Harden 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Harden <n>
+  - name: Harden 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Harden <n>
+  - name: Harden 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Harden <n>
+- entries:
+  - name: Strength
+    level: 2
+    description: <Strength> Strength
+  - name: Double Strength
+    level: 4
+    description: <Strength> Strength
+  - name: Triple Strength
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quadruple Strength
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quintuple Strength
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+- entries:
+  - name: Order Withdraw (S)
+    level: 1
+    description: Order Withdraw (S)/(T)
+  - name: Order Withdraw (T)
+    level: 3
+    description: Order Withdraw (S)/(T)
+- entries:
+  - name: Repel Demon
+    level: 2
+    description: Repel Demon
+- entries:
+  - name: Neutralise Poison 0
+    level: 1
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 1
+    level: 2
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 2
+    level: 3
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 3
+    level: 4
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 4
+    level: 5
+    restrictions:
+    - kind: request
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 5
+    level: 6
+    restrictions:
+    - kind: request
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 6
+    level: 7
+    restrictions:
+    - kind: request
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 7
+    level: 8
+    restrictions:
+    - kind: request
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 8
+    level: 9
+    restrictions:
+    - kind: request
+    description: Neutralise Poison <n>
+  - name: Neutralise Poison 9
+    level: 10
+    restrictions:
+    - kind: request
+    description: Neutralise Poison <n>
+- entries:
+  - name: Extend 0
+    level: 0
+    description: Extend <n>
+  - name: Extend 1
+    level: 1
+    description: Extend <n>
+  - name: Extend 2
+    level: 2
+    description: Extend <n>
+  - name: Extend 3
+    level: 3
+    description: Extend <n>
+  - name: Extend 4
+    level: 4
+    description: Extend <n>
+  - name: Extend 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Extend <n>
+  - name: Extend 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Extend <n>
+  - name: Extend 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Extend <n>
+  - name: Extend 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Extend <n>
+  - name: Extend 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Extend <n>
+  - name: Extend 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Extend <n>
+- entries:
+  - name: Chaos Resistance 1
+    level: 1
+    description: Chaos Resistance <n>
+  - name: Chaos Resistance 2
+    level: 3
+    description: Chaos Resistance <n>
+  - name: Chaos Resistance 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Chaos Resistance <n>
+  - name: Chaos Resistance 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Chaos Resistance <n>
+  - name: Chaos Resistance 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Chaos Resistance <n>
+- entries:
+  - name: Order Gift 1
+    level: 0
+    description: Order Gift <n>
+  - name: Order Gift 2
+    level: 2
+    description: Order Gift <n>
+  - name: Order Gift 4
+    level: 4
+    description: Order Gift <n>
+  - name: Order Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Order Gift <n>
+  - name: Order Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Order Gift <n>
+  - name: Order Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Order Gift <n>
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Order Lace 4
+    level: 0
+    description: Order Lace <n>
+  - name: Order Lace 8
+    level: 1
+    description: Order Lace <n>
+  - name: Order Lace 12
+    level: 2
+    description: Order Lace <n>
+  - name: Order Lace 16
+    level: 3
+    description: Order Lace <n>
+  - name: Order Lace 20
+    level: 4
+    description: Order Lace <n>
+  - name: Order Lace 24
+    level: 5
+    restrictions:
+    - kind: request
+    description: Order Lace <n>
+  - name: Order Lace 28
+    level: 6
+    restrictions:
+    - kind: request
+    description: Order Lace <n>
+  - name: Order Lace 32
+    level: 7
+    restrictions:
+    - kind: request
+    description: Order Lace <n>
+  - name: Order Lace 36
+    level: 8
+    restrictions:
+    - kind: request
+    description: Order Lace <n>
+  - name: Order Lace 40
+    level: 9
+    restrictions:
+    - kind: request
+    description: Order Lace <n>
+  - name: Order Lace 44
+    level: 10
+    restrictions:
+    - kind: request
+    description: Order Lace <n>
+- entries:
+  - name: Halt 1
+    level: 1
+    description: Halt <n>
+  - name: Halt 2
+    level: 3
+    description: Halt <n>
+  - name: Halt 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Halt <n>
+  - name: Halt 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Halt <n>
+  - name: Halt 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Halt <n>
+- entries:
+  - name: Mass Heal Wounds 4
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Heal Wounds <n>
+  - name: Mass Heal Wounds 9
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Heal Wounds <n>
+  - name: Mass Heal Wounds 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Heal Wounds <n>
+  - name: Mass Heal Wounds 20
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Heal Wounds <n>
+  - name: Mass Heal Wounds 26
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Heal Wounds <n>
+  - name: Mass Heal Wounds 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Heal Wounds <n>
+- entries:
+  - name: Reattach 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Reattach <n>
+  - name: Reattach 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Reattach <n>
+  - name: Reattach 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Reattach <n>
+- entries:
+  - name: Mass Mend
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Mend
+- entries:
+  - name: Repulse Demon
+    level: 7
+    restrictions:
+    - kind: request
+    description: Repulse Demon
+- entries:
+  - name: Mass Halt 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Halt <n>
+  - name: Mass Halt 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Halt <n>
+  - name: Mass Halt 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Halt <n>
+descriptions:
+- title: Discern Chaos
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person, Object
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Dispel Chaos
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person, Object
+  resisted_by: '-'
+- title: Mass Dispel Chaos <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area
+  prerequisite: Dispel Chaos <n>
+- title: Heal Wounds <n>
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Protection
+  range: 20’
+  duration: 15 minutes
+  type: –
+  target: Object
+- title: Mend (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: –
+  target: Object
+- title: Gather and Mend
+  range: Touch
+  duration: Instantaneous
+  type: –
+  target: Object
+- title: Strengthen <n>
+  range: Touch
+  duration: 15 minutes
+  type: Protective
+  target: Object
+- title: Toughness <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Harden <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive, Armouring, Optional
+  target: Person
+- title: <Strength> Strength
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Order Withdraw (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Repel Demon
+  range: Self
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Triple Strength
+- title: Neutralise Poison <n>
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Extend <n>
+  range: Touch
+  duration: Variable
+  type: —
+  target: Spell, Miracle
+- title: Chaos Resistance <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Order Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Order Lace <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  power: Mystic
+- title: Halt <n>
+  range: 20’
+  duration: 10 seconds or until damaged
+  type: Offensive
+  target: Person
+  resisted_by: Willpower
+- title: Mass Heal Wounds <n>
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Area
+  prerequisite: Heal Wounds <n>
+- title: Reattach <n>
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Person/Dead Body
+- title: Mass Mend
+  range: 20’
+  duration: Instantaneous
+  type: –
+  target: Object
+  prerequisite: Mend (R)
+- title: Repulse Demon
+  range: Self
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: –
+- title: Mass Halt <n>
+  range: 20’
+  duration: 10 seconds or until damaged
+  type: Offensive
+  target: Area
+  resisted_by: Willpower
+  prerequisite: Halt <n>

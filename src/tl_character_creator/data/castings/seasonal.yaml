@@ -1,0 +1,422 @@
+name: Seasonal
+casting_kind: miracle
+list_kind: sect
+availability: player
+lines:
+- entries:
+  - name: Discern Nature
+    level: 0
+    description: Discern Nature
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Magic Resistance 1
+    level: 1
+    description: Magic Resistance <n>
+  - name: Magic Resistance 2
+    level: 3
+    description: Magic Resistance <n>
+  - name: Magic Resistance 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Magic Resistance <n>
+  - name: Magic Resistance 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Magic Resistance <n>
+  - name: Magic Resistance 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Magic Resistance <n>
+- entries:
+  - name: Seasonal Hands 2
+    level: 2
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 4
+    level: 3
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 6
+    level: 4
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 8
+    level: 5
+    restrictions:
+    - kind: request
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 10
+    level: 6
+    restrictions:
+    - kind: request
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 12
+    level: 7
+    restrictions:
+    - kind: request
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 14
+    level: 8
+    restrictions:
+    - kind: request
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 16
+    level: 9
+    restrictions:
+    - kind: request
+    description: Seasonal Hands <n>
+  - name: Seasonal Hands 18
+    level: 10
+    restrictions:
+    - kind: request
+    description: Seasonal Hands <n>
+- entries:
+  - name: Seasonal Enhancement 1
+    level: 1
+    description: Seasonal Enhancement <n>
+  - name: Seasonal Enhancement 2
+    level: 3
+    description: Seasonal Enhancement <n>
+  - name: Seasonal Enhancement 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Seasonal Enhancement <n>
+  - name: Seasonal Enhancement 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Seasonal Enhancement <n>
+  - name: Seasonal Enhancement 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Seasonal Enhancement <n>
+- entries:
+  - name: Elemental Protection 2
+    level: 1
+    description: Elemental Protection <n>
+  - name: Elemental Protection 4
+    level: 2
+    description: Elemental Protection <n>
+  - name: Elemental Protection 6
+    level: 3
+    description: Elemental Protection <n>
+  - name: Elemental Protection 8
+    level: 4
+    description: Elemental Protection <n>
+  - name: Elemental Protection 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Elemental Protection <n>
+  - name: Elemental Protection 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Elemental Protection <n>
+  - name: Elemental Protection 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Elemental Protection <n>
+  - name: Elemental Protection 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Elemental Protection <n>
+  - name: Elemental Protection 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Elemental Protection <n>
+  - name: Elemental Protection 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Elemental Protection <n>
+- entries:
+  - name: Wither 1
+    level: 1
+    description: Wither <n>
+  - name: Wither 2
+    level: 3
+    description: Wither <n>
+  - name: Wither 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Wither <n>
+  - name: Wither 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Wither <n>
+  - name: Wither 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Wither <n>
+- entries:
+  - name: Mend (T)
+    level: 0
+    description: Mend (T)/(R)
+  - name: Mend (R)
+    level: 1
+    description: Mend (T)/(R)
+  - name: Gather and Mend
+    level: 3
+    description: Gather and Mend
+- entries:
+  - name: Stasis 1
+    level: 1
+    description: Stasis <n>
+  - name: Stasis 2
+    level: 3
+    description: Stasis <n>
+  - name: Stasis 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Stasis <n>
+  - name: Stasis 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Stasis <n>
+  - name: Stasis 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Stasis <n>
+- entries:
+  - name: Nature Gift 1
+    level: 0
+    description: Nature Gift <n>
+  - name: Nature Gift 2
+    level: 2
+    description: Nature Gift <n>
+  - name: Nature Gift 4
+    level: 4
+    description: Nature Gift <n>
+  - name: Nature Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+- entries:
+  - name: Seasonal Form 1
+    level: 4
+    description: Seasonal Form
+  - name: Seasonal Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Seasonal Form
+  - name: Seasonal Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Seasonal Form
+  - name: Seasonal Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Seasonal Form
+- entries:
+  - name: Mass Wither 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Wither <n>
+  - name: Mass Wither 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Wither <n>
+  - name: Mass Wither 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Wither <n>
+- entries:
+  - name: Mass Mend
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Mend
+- entries:
+  - name: Rebirth
+    level: 7
+    restrictions:
+    - kind: request
+    description: Rebirth
+  - name: True Rebirth
+    level: 10
+    restrictions:
+    - kind: request
+    description: True Rebirth
+descriptions:
+- title: Discern Nature
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 Minutes
+  type: —
+  target: Person
+- title: Magic Resistance <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Seasonal Hands <n>
+  range: Self
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Area (5’ Cone)
+  resisted_by: Power armour, Dexterity (halved)
+  power: Sap/Fire/Lightning/Ice
+- title: Seasonal Enhancement <n>
+  range: Touch
+  duration: 15 minutes
+  type: Optional
+  target: Person
+- title: Elemental Protection <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive, Armouring, Optional
+  target: Person
+- title: Wither <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+- title: Mend (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: –
+  target: Object
+- title: Gather and Mend
+  range: Touch
+  duration: Instantaneous
+  type: –
+  target: Object
+- title: Stasis <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Nature Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Seasonal Form
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Area (10’ Radius)
+- title: Mass Wither <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area
+  prerequisite: Wither <n>
+- title: Mass Mend
+  range: 20’
+  duration: Instantaneous
+  type: –
+  target: Object
+  prerequisite: Mend (R)
+- title: Rebirth
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Dead body
+- title: True Rebirth
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Dead body

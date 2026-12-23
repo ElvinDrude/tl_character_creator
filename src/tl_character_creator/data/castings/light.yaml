@@ -1,0 +1,386 @@
+name: Light
+casting_kind: spell
+list_kind: school
+availability: player
+lines:
+- entries:
+  - name: Light (S)
+    level: 0
+    description: Light (S)/(T)
+  - name: Light (T)
+    level: 2
+    description: Light (S)/(T)
+- entries:
+  - name: Lantern (S)
+    level: 2
+    description: Lantern (S)/(T)
+  - name: Lantern (T)
+    level: 4
+    description: Lantern (S)/(T)
+- entries:
+  - name: Flash 1
+    level: 1
+    description: Flash <n>
+  - name: Flash 2
+    level: 3
+    description: Flash <n>
+  - name: Flash 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Flash <n>
+  - name: Flash 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Flash <n>
+  - name: Flash 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Flash <n>
+- entries:
+  - name: Dazzle 1
+    level: 0
+    description: Dazzle <n>
+  - name: Dazzle 2
+    level: 1
+    description: Dazzle <n>
+  - name: Dazzle 3
+    level: 2
+    description: Dazzle <n>
+  - name: Dazzle 4
+    level: 3
+    description: Dazzle <n>
+  - name: Dazzle 5
+    level: 4
+    description: Dazzle <n>
+  - name: Dazzle 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dazzle <n>
+  - name: Dazzle 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Dazzle <n>
+  - name: Dazzle 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dazzle <n>
+  - name: Dazzle 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Dazzle <n>
+  - name: Dazzle 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dazzle <n>
+  - name: Dazzle 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Dazzle <n>
+- entries:
+  - name: Displacement 1
+    level: 0
+    description: Displacement <n>
+  - name: Displacement 2
+    level: 1
+    description: Displacement <n>
+  - name: Displacement 3
+    level: 2
+    description: Displacement <n>
+  - name: Displacement 4
+    level: 3
+    description: Displacement <n>
+  - name: Displacement 5
+    level: 4
+    description: Displacement <n>
+  - name: Displacement 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Displacement <n>
+  - name: Displacement 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Displacement <n>
+  - name: Displacement 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Displacement <n>
+  - name: Displacement 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Displacement <n>
+  - name: Displacement 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Displacement <n>
+  - name: Displacement 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Displacement <n>
+- entries:
+  - name: Invisibility
+    level: 4
+    description: Invisibility
+- entries:
+  - name: Light Form 1
+    level: 4
+    description: Light Form <n>
+  - name: Light Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Light Form <n>
+  - name: Light Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Light Form <n>
+  - name: Light Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Light Form <n>
+- entries:
+  - name: Mirror Image 1
+    level: 4
+    description: Mirror Image <n>
+  - name: Mirror Image 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mirror Image <n>
+  - name: Mirror Image 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mirror Image <n>
+  - name: Mirror Image 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mirror Image <n>
+- entries:
+  - name: Disguise Proficiency
+    level: 0
+    description: Disguise <n>
+  - name: Disguise Specialisation
+    level: 2
+    description: Disguise <n>
+  - name: Disguise Expertise
+    level: 4
+    description: Disguise <n>
+  - name: Disguise Mastery
+    level: 6
+    restrictions:
+    - kind: request
+    description: Disguise <n>
+  - name: Disguise Advanced Mastery
+    level: 8
+    restrictions:
+    - kind: request
+    description: Disguise <n>
+  - name: Disguise Legendary Mastery
+    level: 10
+    restrictions:
+    - kind: request
+    description: Disguise <n>
+- entries:
+  - name: Clear Sight (T)
+    level: 1
+    description: Clear Sight (T)/(R)
+  - name: Clear Sight (R)
+    level: 2
+    description: Clear Sight (T)/(R)
+- entries:
+  - name: Reduce Weakness
+    level: 1
+    description: Reduce <Strength> Weakness
+  - name: Reduce Double Weakness
+    level: 3
+    description: Reduce <Strength> Weakness
+  - name: Reduce Triple Weakness
+    level: 5
+    restrictions:
+    - kind: request
+    description: Reduce <Strength> Weakness
+  - name: Reduce Quadruple Weakness
+    level: 7
+    restrictions:
+    - kind: request
+    description: Reduce <Strength> Weakness
+  - name: Reduce Quintuple Weakness
+    level: 9
+    restrictions:
+    - kind: request
+    description: Reduce <Strength> Weakness
+- entries:
+  - name: Light Beam 3
+    level: 2
+    description: Light Beam <n>
+  - name: Light Beam 6
+    level: 3
+    description: Light Beam <n>
+  - name: Light Beam 9
+    level: 4
+    description: Light Beam <n>
+  - name: Light Beam 12
+    level: 5
+    restrictions:
+    - kind: request
+    description: Light Beam <n>
+  - name: Light Beam 15
+    level: 6
+    restrictions:
+    - kind: request
+    description: Light Beam <n>
+  - name: Light Beam 18
+    level: 7
+    restrictions:
+    - kind: request
+    description: Light Beam <n>
+  - name: Light Beam 21
+    level: 8
+    restrictions:
+    - kind: request
+    description: Light Beam <n>
+  - name: Light Beam 24
+    level: 9
+    restrictions:
+    - kind: request
+    description: Light Beam <n>
+  - name: Light Beam 27
+    level: 10
+    restrictions:
+    - kind: request
+    description: Light Beam <n>
+- entries:
+  - name: Mass Flash 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+  - name: Mass Flash 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+  - name: Mass Flash 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+- entries:
+  - name: Mass Disguise Proficiency
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Disguise <n>
+  - name: Mass Disguise Specialisation
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Disguise <n>
+- entries:
+  - name: Mass Clear Sight
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Clear Sight
+descriptions:
+- title: Light (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Lantern (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+  prerequisite: Light (S)/(T)
+- title: Flash <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Person
+  resisted_by: Toughness
+- title: Dazzle <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: '-'
+- title: Displacement <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive, DR <n>[Normal]
+  target: Person
+- title: Invisibility
+  range: Self
+  duration: 15 minutes
+  type: Defensive
+  target: Person
+  prerequisite: Displacement 5
+- title: Light Form <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-Stackable
+  target: Person
+- title: Mirror Image <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+  prerequisite: Invisibility
+- title: Disguise <n>
+  range: Self
+  duration: 15 minutes
+  type: Optional
+  target: Person
+- title: Clear Sight (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  target: Person
+- title: Reduce <Strength> Weakness
+  range: Touch
+  duration: 15 Minutes
+  type: —
+  target: Person
+- title: Light Beam <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Power armour, Dexterity
+  power: Light
+- title: Mass Flash <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Toughness
+  prerequisite: Flash <n>
+- title: Mass Disguise <n>
+  range: 20’
+  duration: 15 minutes
+  type: Optional
+  target: Area (10’ Radius)
+  prerequisite: Disguise <n>
+- title: Mass Clear Sight
+  range: 20’
+  duration: Instantaneous
+  target: Area (10’ Radius)

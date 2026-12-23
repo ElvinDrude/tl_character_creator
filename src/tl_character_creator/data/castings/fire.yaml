@@ -1,0 +1,620 @@
+name: Fire
+casting_kind: spell
+list_kind: school
+availability: player
+lines:
+- entries:
+  - name: Fire Dart 2
+    level: 1
+    description: Fire Dart <n>
+  - name: Fire Dart 4
+    level: 2
+    description: Fire Dart <n>
+  - name: Fire Dart 6
+    level: 3
+    description: Fire Dart <n>
+  - name: Fire Dart 8
+    level: 4
+    description: Fire Dart <n>
+  - name: Fire Dart 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Fire Dart <n>
+  - name: Fire Dart 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Fire Dart <n>
+  - name: Fire Dart 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Fire Dart <n>
+  - name: Fire Dart 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Fire Dart <n>
+  - name: Fire Dart 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Fire Dart <n>
+  - name: Fire Dart 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Fire Dart <n>
+- entries:
+  - name: Ignite
+    level: 0
+    description: Ignite
+  - name: Combust 2
+    level: 1
+    description: Combust <n>
+  - name: Combust 4
+    level: 2
+    description: Combust <n>
+  - name: Combust 6
+    level: 3
+    description: Combust <n>
+  - name: Combust 8
+    level: 4
+    description: Combust <n>
+  - name: Combust 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Combust <n>
+  - name: Combust 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Combust <n>
+  - name: Combust 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Combust <n>
+  - name: Combust 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Combust <n>
+  - name: Combust 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Combust <n>
+  - name: Combust 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Combust <n>
+- entries:
+  - name: Flaming Hands 2
+    level: 2
+    description: Flaming Hands <n>
+  - name: Flaming Hands 4
+    level: 3
+    description: Flaming Hands <n>
+  - name: Flaming Hands 6
+    level: 4
+    description: Flaming Hands <n>
+  - name: Flaming Hands 8
+    level: 5
+    restrictions:
+    - kind: request
+    description: Flaming Hands <n>
+  - name: Flaming Hands 10
+    level: 6
+    restrictions:
+    - kind: request
+    description: Flaming Hands <n>
+  - name: Flaming Hands 12
+    level: 7
+    restrictions:
+    - kind: request
+    description: Flaming Hands <n>
+  - name: Flaming Hands 14
+    level: 8
+    restrictions:
+    - kind: request
+    description: Flaming Hands <n>
+  - name: Flaming Hands 16
+    level: 9
+    restrictions:
+    - kind: request
+    description: Flaming Hands <n>
+  - name: Flaming Hands 18
+    level: 10
+    restrictions:
+    - kind: request
+    description: Flaming Hands <n>
+- entries:
+  - name: Radiate (S)
+    level: 1
+    description: Radiate (S)/(T)
+  - name: Radiate (T)
+    level: 3
+    description: Radiate (S)/(T)
+- entries:
+  - name: Fire Skin 1
+    level: 0
+    description: Fire Skin <n>
+  - name: Fire Skin 2
+    level: 1
+    description: Fire Skin <n>
+  - name: Fire Skin 3
+    level: 2
+    description: Fire Skin <n>
+  - name: Fire Skin 4
+    level: 3
+    description: Fire Skin <n>
+  - name: Fire Skin 5
+    level: 4
+    description: Fire Skin <n>
+  - name: Fire Skin 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Fire Skin <n>
+  - name: Fire Skin 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Fire Skin <n>
+  - name: Fire Skin 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Fire Skin <n>
+  - name: Fire Skin 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Fire Skin <n>
+  - name: Fire Skin 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Fire Skin <n>
+  - name: Fire Skin 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Fire Skin <n>
+- entries:
+  - name: Glowing Mark 1
+    level: 1
+    description: Glowing Mark <n>
+  - name: Glowing Mark 2
+    level: 3
+    description: Glowing Mark <n>
+  - name: Glowing Mark 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Glowing Mark <n>
+  - name: Glowing Mark 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Glowing Mark <n>
+  - name: Glowing Mark 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Glowing Mark <n>
+- entries:
+  - name: Destroy (T)
+    level: 0
+    description: Destroy (T)/(R)
+  - name: Destroy (R)
+    level: 1
+    description: Destroy (T)/(R)
+  - name: Disintegrate (T)
+    level: 3
+    description: Disintegrate (T)/(R)
+  - name: Disintegrate (R)
+    level: 4
+    description: Disintegrate (T)/(R)
+- entries:
+  - name: Heat Metal (T)
+    level: 2
+    description: Heat Metal (T)/(R)
+  - name: Heat Metal (R)
+    level: 3
+    description: Heat Metal (T)/(R)
+- entries:
+  - name: Flash 1
+    level: 1
+    description: Flash <n>
+  - name: Flash 2
+    level: 3
+    description: Flash <n>
+  - name: Flash 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Flash <n>
+  - name: Flash 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Flash <n>
+  - name: Flash 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Flash <n>
+- entries:
+  - name: Flame Blade 0
+    level: 0
+    description: Flame Blade <n>
+  - name: Flame Blade 1
+    level: 1
+    description: Flame Blade <n>
+  - name: Flame Blade 2
+    level: 2
+    description: Flame Blade <n>
+  - name: Flame Blade 3
+    level: 3
+    description: Flame Blade <n>
+  - name: Flame Blade 4
+    level: 4
+    description: Flame Blade <n>
+  - name: Flame Blade 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Flame Blade <n>
+  - name: Flame Blade 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Flame Blade <n>
+  - name: Flame Blade 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Flame Blade <n>
+  - name: Flame Blade 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Flame Blade <n>
+  - name: Flame Blade 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Flame Blade <n>
+  - name: Flame Blade 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Flame Blade <n>
+- entries:
+  - name: Fire Form 1
+    level: 4
+    description: Fire Form <n>
+  - name: Fire Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Fire Form <n>
+  - name: Fire Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Fire Form <n>
+  - name: Fire Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Fire Form <n>
+- entries:
+  - name: Fire Ball 2
+    level: 5
+    restrictions:
+    - kind: request
+    description: Fire Ball <n>
+  - name: Fire Ball 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Fire Ball <n>
+  - name: Fire Ball 6
+    level: 7
+    restrictions:
+    - kind: request
+    description: Fire Ball <n>
+  - name: Fire Ball 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Fire Ball <n>
+  - name: Fire Ball 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Fire Ball <n>
+  - name: Fire Ball 12
+    level: 10
+    restrictions:
+    - kind: request
+    description: Fire Ball <n>
+- entries:
+  - name: Scorch 2
+    level: 5
+    restrictions:
+    - kind: request
+    description: Scorch <n>
+  - name: Scorch 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Scorch <n>
+  - name: Scorch 6
+    level: 7
+    restrictions:
+    - kind: request
+    description: Scorch <n>
+  - name: Scorch 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Scorch <n>
+  - name: Scorch 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Scorch <n>
+  - name: Scorch 12
+    level: 10
+    restrictions:
+    - kind: request
+    description: Scorch <n>
+- entries:
+  - name: Flaming Breath 2
+    level: 5
+    restrictions:
+    - kind: request
+    description: Flaming Breath <n>
+  - name: Flaming Breath 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Flaming Breath <n>
+  - name: Flaming Breath 6
+    level: 7
+    restrictions:
+    - kind: request
+    description: Flaming Breath <n>
+  - name: Flaming Breath 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Flaming Breath <n>
+  - name: Flaming Breath 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Flaming Breath <n>
+  - name: Flaming Breath 12
+    level: 10
+    restrictions:
+    - kind: request
+    description: Flaming Breath <n>
+- entries:
+  - name: Immolate (S)
+    level: 6
+    restrictions:
+    - kind: request
+    description: Immolate (S)/(T)
+  - name: Immolate (T)
+    level: 8
+    restrictions:
+    - kind: request
+    description: Immolate (S)/(T)
+- entries:
+  - name: Mass Glowing Mark 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Glowing Mark <n>
+  - name: Mass Glowing Mark 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Glowing Mark <n>
+  - name: Mass Glowing Mark 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Glowing Mark <n>
+- entries:
+  - name: Shatter (T)
+    level: 6
+    restrictions:
+    - kind: request
+    description: Shatter (T)/(R)
+  - name: Shatter (R)
+    level: 7
+    restrictions:
+    - kind: request
+    description: Shatter (T)/(R)
+- entries:
+  - name: Mass Destroy
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Destroy
+  - name: Mass Disintegrate
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Disintegrate
+- entries:
+  - name: Mass Flash 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+  - name: Mass Flash 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+  - name: Mass Flash 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+descriptions:
+- title: Fire Dart <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Power armour, Dexterity
+  power: Fire
+- title: Ignite
+  range: Self/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Object
+  resisted_by: Power armour
+  power: Fire
+- title: Combust <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Power armour, Toughness
+  power: Fire
+- title: Flaming Hands <n>
+  range: Self
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Area (5’ Cone)
+  resisted_by: Power armour, Dexterity (halved)
+  power: Fire
+- title: Radiate (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: Obvious
+  target: Person
+- title: Fire Skin <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive
+  target: Person
+- title: Glowing Mark <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Obvious
+  target: Person
+  resisted_by: –
+- title: Destroy (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Object
+  resisted_by: Protective castings
+- title: Disintegrate (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Object
+  resisted_by: Protective castings
+- title: Heat Metal (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Object (metal)
+  resisted_by: Protective casting
+  power: Fire
+- title: Flash <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Person
+  resisted_by: Toughness
+- title: Flame Blade <n>
+  range: Touch
+  duration: 15 minutes
+  type: Protective (Weapon)
+  target: Weapon
+  power: Fire
+- title: Fire Form <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+  power: Fire
+- title: Fire Ball <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Area (10’ Radius)
+  resisted_by: Power armour, Dexterity (halved) if not target
+  power: Fire
+  prerequisite: Fire Dart <n + 8>
+- title: Scorch <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Area (10’ Radius)
+  resisted_by: Power armour, Toughness
+  power: Fire
+  prerequisite: Combust <n + 8>
+- title: Flaming Breath <n>
+  range: Self
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Area (20’ Cone)
+  resisted_by: Power armour, Dexterity (halved)
+  power: Fire
+  prerequisite: Flaming Hands <n + 6>
+- title: Immolate (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: Obvious
+  target: Person
+  power: Fire
+- title: Mass Glowing Mark <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Obvious
+  target: Area (10’ Radius)
+  resisted_by: '-'
+  prerequisite: Glowing Mark <n>
+- title: Shatter (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Object
+  resisted_by: Protective casting
+- title: Mass Destroy
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective casting
+  prerequisite: Destroy (R)
+- title: Mass Disintegrate
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective casting
+  prerequisite: Disintegrate (R)
+- title: Mass Flash <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Toughness
+  prerequisite: Flash <n>

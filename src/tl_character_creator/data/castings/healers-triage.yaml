@@ -1,0 +1,36 @@
+name: Healers (Triage)
+casting_kind: miracle
+list_kind: guild
+availability: guild_only
+guild: Healers
+extends:
+- Order
+- Life
+- Chaos
+- Death
+- Justice
+- Freedom
+- Might
+- Balance
+- Tree
+- Animal
+- Weather
+- Seasonal
+lines:
+- entries:
+  - name: Triage 1
+    level: 0
+    description: Triage <n>
+  - name: Triage 2
+    level: 2
+    description: Triage <n>
+  - name: Triage 3
+    level: 4
+    description: Triage <n>
+descriptions:
+- title: Triage <n>
+  range: Self
+  duration: 15 Minutes
+  type: Informational
+  target: Area
+  prerequisite: Discern Wounds

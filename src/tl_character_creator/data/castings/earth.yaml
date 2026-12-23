@@ -1,0 +1,478 @@
+name: Earth
+casting_kind: spell
+list_kind: school
+availability: player
+lines:
+- entries:
+  - name: Endurance 3
+    level: 0
+    description: Endurance <n>
+  - name: Endurance 6
+    level: 1
+    description: Endurance <n>
+  - name: Endurance 9
+    level: 2
+    description: Endurance <n>
+  - name: Endurance 12
+    level: 3
+    description: Endurance <n>
+  - name: Endurance 15
+    level: 4
+    description: Endurance <n>
+  - name: Endurance 18
+    level: 5
+    restrictions:
+    - kind: request
+    description: Endurance <n>
+  - name: Endurance 21
+    level: 6
+    restrictions:
+    - kind: request
+    description: Endurance <n>
+  - name: Endurance 24
+    level: 7
+    restrictions:
+    - kind: request
+    description: Endurance <n>
+  - name: Endurance 27
+    level: 8
+    restrictions:
+    - kind: request
+    description: Endurance <n>
+  - name: Endurance 30
+    level: 9
+    restrictions:
+    - kind: request
+    description: Endurance <n>
+  - name: Endurance 33
+    level: 10
+    restrictions:
+    - kind: request
+    description: Endurance <n>
+- entries:
+  - name: Strength
+    level: 2
+    description: <Strength> Strength
+  - name: Double Strength
+    level: 4
+    description: <Strength> Strength
+  - name: Triple Strength
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quadruple Strength
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quintuple Strength
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+- entries:
+  - name: Bludgeon 1
+    level: 1
+    description: Bludgeon <n>
+  - name: Bludgeon 2
+    level: 2
+    description: Bludgeon <n>
+  - name: Bludgeon 3
+    level: 3
+    description: Bludgeon <n>
+  - name: Bludgeon 4
+    level: 4
+    description: Bludgeon <n>
+  - name: Bludgeon 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Bludgeon <n>
+  - name: Bludgeon 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Bludgeon <n>
+  - name: Bludgeon 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Bludgeon <n>
+  - name: Bludgeon 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Bludgeon <n>
+  - name: Bludgeon 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Bludgeon <n>
+  - name: Bludgeon 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Bludgeon <n>
+- entries:
+  - name: Blade Sharp 1
+    level: 1
+    description: Blade Sharp <n>
+  - name: Blade Sharp 2
+    level: 2
+    description: Blade Sharp <n>
+  - name: Blade Sharp 3
+    level: 3
+    description: Blade Sharp <n>
+  - name: Blade Sharp 4
+    level: 4
+    description: Blade Sharp <n>
+  - name: Blade Sharp 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Blade Sharp <n>
+  - name: Blade Sharp 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Blade Sharp <n>
+  - name: Blade Sharp 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Blade Sharp <n>
+  - name: Blade Sharp 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Blade Sharp <n>
+  - name: Blade Sharp 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Blade Sharp <n>
+  - name: Blade Sharp 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Blade Sharp <n>
+- entries:
+  - name: Shattering Blow 1
+    level: 1
+    description: Shattering Blow <n>
+  - name: Shattering Blow 2
+    level: 3
+    description: Shattering Blow <n>
+  - name: Shattering Blow 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Shattering Blow <n>
+  - name: Shattering Blow 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Shattering Blow <n>
+  - name: Shattering Blow 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Shattering Blow <n>
+- entries:
+  - name: Grip (T)
+    level: 1
+    description: <Strength> Grip
+  - name: Grip (R)
+    level: 2
+    description: <Strength> Grip
+  - name: Double Grip (T)
+    level: 3
+    description: <Strength> Grip
+  - name: Double Grip (R)
+    level: 4
+    description: <Strength> Grip
+  - name: Triple Grip (T)
+    level: 5
+    restrictions:
+    - kind: request
+    description: <Strength> Grip
+  - name: Triple Grip (R)
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Grip
+  - name: Quadruple Grip (T)
+    level: 7
+    restrictions:
+    - kind: request
+    description: <Strength> Grip
+  - name: Quadruple Grip (R)
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Grip
+  - name: Quintuple Grip (T)
+    level: 9
+    restrictions:
+    - kind: request
+    description: <Strength> Grip
+  - name: Quintuple Grip (R)
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Grip
+- entries:
+  - name: Warp (T)
+    level: 0
+    description: Warp (T)/(R)
+  - name: Warp (R)
+    level: 1
+    description: Warp (T)/(R)
+- entries:
+  - name: Mend (T)
+    level: 0
+    description: Mend (T)/(R)
+  - name: Mend (R)
+    level: 1
+    description: Mend (T)/(R)
+  - name: Gather and Mend
+    level: 3
+    description: Gather and Mend
+- entries:
+  - name: Earth Withdraw (S)
+    level: 1
+    description: Earth Withdraw (S)/(T)
+  - name: Earth Withdraw (T)
+    level: 3
+    description: Earth Withdraw (S)/(T)
+- entries:
+  - name: Iron Skin 2
+    level: 1
+    description: Iron Skin <n>
+  - name: Iron Skin 4
+    level: 2
+    description: Iron Skin <n>
+  - name: Iron Skin 6
+    level: 3
+    description: Iron Skin <n>
+  - name: Iron Skin 8
+    level: 4
+    description: Iron Skin <n>
+  - name: Iron Skin 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Iron Skin <n>
+  - name: Iron Skin 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Iron Skin <n>
+  - name: Iron Skin 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Iron Skin <n>
+  - name: Iron Skin 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Iron Skin <n>
+  - name: Iron Skin 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Iron Skin <n>
+  - name: Iron Skin 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Iron Skin <n>
+- entries:
+  - name: Earth Form 1
+    level: 4
+    description: Earth Form <n>
+  - name: Earth Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Earth Form <n>
+  - name: Earth Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Earth Form <n>
+  - name: Earth Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Earth Form <n>
+- entries:
+  - name: Tremor 1
+    level: 1
+    description: Tremor <n>
+  - name: Tremor 2
+    level: 3
+    description: Tremor <n>
+  - name: Tremor 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Tremor <n>
+  - name: Tremor 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Tremor <n>
+  - name: Tremor 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Tremor <n>
+- entries:
+  - name: Mass Grip
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Grip
+  - name: Mass Double Grip
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Grip
+  - name: Mass Triple Grip
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Grip
+- entries:
+  - name: Mass Warp
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Warp
+- entries:
+  - name: Mass Mend
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Mend
+- entries:
+  - name: Metal Immunity (S)
+    level: 8
+    restrictions:
+    - kind: request
+    description: Metal Immunity (S)/(T)
+  - name: Metal Immunity (T)
+    level: 10
+    restrictions:
+    - kind: request
+    description: Metal Immunity (S)/(T)
+- entries:
+  - name: Earthquake
+    level: 7
+    restrictions:
+    - kind: request
+    description: Earthquake
+descriptions:
+- title: Endurance <n>
+  range: Touch
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: <Strength> Strength
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Bludgeon <n>
+  range: Touch
+  duration: 15 minutes
+  type: –
+  target: Weapon (Blunt)
+- title: Blade Sharp <n>
+  range: Touch
+  duration: 15 minutes
+  type: –
+  target: Weapon (Sharp)
+- title: Shattering Blow <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: <Strength> Grip
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: Strength
+- title: Warp (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Object (Non-Metal)
+  resisted_by: Protective casting
+- title: Mend (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: –
+  target: Object
+- title: Gather and Mend
+  range: Touch
+  duration: Instantaneous
+  type: –
+  target: Object
+- title: Earth Withdraw (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Iron Skin <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive, Armouring
+  target: Person
+- title: Earth Form <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Tremor <n>
+  range: Self
+  duration: 1 Minute
+  type: Offensive, Elemental
+  target: Area (10’ Cone)
+  resisted_by: Dexterity
+- title: Mass <Strength> Grip
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Strength
+  prerequisite: <Strength> Grip (R)
+- title: Mass Warp
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective casting
+  prerequisite: Warp (R)
+- title: Mass Mend
+  range: 20’
+  duration: Instantaneous
+  type: –
+  target: Area (10’ Radius)
+  prerequisite: Mend (R)
+- title: Metal Immunity (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: DR10 [Metal]
+  target: Person
+  prerequisite: Iron Skin 14/Iron Skin 20
+- title: Earthquake
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Dexterity 10

@@ -1,0 +1,963 @@
+name: Life
+casting_kind: miracle
+list_kind: path
+availability: player
+lines:
+- entries:
+  - name: Discern Death
+    level: 0
+    description: Discern Death
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Dispel Death 0
+    level: 0
+    description: Dispel Death <n>
+  - name: Dispel Death 1
+    level: 1
+    description: Dispel Death <n>
+  - name: Dispel Death 2
+    level: 2
+    description: Dispel Death <n>
+  - name: Dispel Death 3
+    level: 3
+    description: Dispel Death <n>
+  - name: Dispel Death 4
+    level: 4
+    description: Dispel Death <n>
+  - name: Dispel Death 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dispel Death <n>
+  - name: Dispel Death 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Dispel Death <n>
+  - name: Dispel Death 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dispel Death <n>
+  - name: Dispel Death 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Dispel Death <n>
+  - name: Dispel Death 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dispel Death <n>
+  - name: Dispel Death 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Dispel Death <n>
+- entries:
+  - name: Mass Dispel Death 0
+    level: 4
+    description: Mass Dispel Death <n>
+  - name: Mass Dispel Death 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Dispel Death <n>
+  - name: Mass Dispel Death 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Dispel Death <n>
+  - name: Mass Dispel Death 3
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Dispel Death <n>
+  - name: Mass Dispel Death 4
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Dispel Death <n>
+  - name: Mass Dispel Death 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Dispel Death <n>
+  - name: Mass Dispel Death 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Dispel Death <n>
+- entries:
+  - name: Detect Undead 1
+    level: 0
+    description: Detect Undead
+  - name: Detect Undead 2
+    level: 2
+    description: Detect Undead
+  - name: Detect Undead 3
+    level: 4
+    description: Detect Undead
+- entries:
+  - name: Heal Life 4
+    level: 0
+    description: Heal Life <n>
+  - name: Heal Life 9
+    level: 1
+    description: Heal Life <n>
+  - name: Heal Life 14
+    level: 2
+    description: Heal Life <n>
+  - name: Heal Life 20
+    level: 3
+    description: Heal Life <n>
+  - name: Heal Life 26
+    level: 4
+    description: Heal Life <n>
+  - name: Heal Life 32
+    level: 5
+    restrictions:
+    - kind: request
+    description: Heal Life <n>
+  - name: Heal Life 39
+    level: 6
+    restrictions:
+    - kind: request
+    description: Heal Life <n>
+  - name: Heal Life 46
+    level: 7
+    restrictions:
+    - kind: request
+    description: Heal Life <n>
+  - name: Heal Life 53
+    level: 8
+    restrictions:
+    - kind: request
+    description: Heal Life <n>
+  - name: Heal Life 60
+    level: 9
+    restrictions:
+    - kind: request
+    description: Heal Life <n>
+  - name: Heal Life 68
+    level: 10
+    restrictions:
+    - kind: request
+    description: Heal Life <n>
+- entries:
+  - name: Remove Fear (T)
+    level: 1
+    description: Remove Fear (T)/(R)
+  - name: Remove Fear (R)
+    level: 2
+    description: Remove Fear (T)/(R)
+- entries:
+  - name: Courage 1
+    level: 0
+    description: Courage <n>
+  - name: Courage 2
+    level: 2
+    description: Courage <n>
+  - name: Courage 3
+    level: 4
+    description: Courage <n>
+  - name: Courage 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Courage <n>
+  - name: Courage 5
+    level: 8
+    restrictions:
+    - kind: request
+    description: Courage <n>
+  - name: Courage 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Courage <n>
+- entries:
+  - name: Life Shield 1
+    level: 0
+    description: Life Shield <n>
+  - name: Life Shield 2
+    level: 1
+    description: Life Shield <n>
+  - name: Life Shield 3
+    level: 2
+    description: Life Shield <n>
+  - name: Life Shield 4
+    level: 3
+    description: Life Shield <n>
+  - name: Life Shield 5
+    level: 4
+    description: Life Shield <n>
+  - name: Life Shield 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Life Shield <n>
+  - name: Life Shield 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Life Shield <n>
+  - name: Life Shield 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Life Shield <n>
+  - name: Life Shield 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Life Shield <n>
+  - name: Life Shield 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Life Shield <n>
+  - name: Life Shield 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Life Shield <n>
+- entries:
+  - name: Cure Disease 0
+    level: 1
+    description: Cure Disease <n>
+  - name: Cure Disease 1
+    level: 2
+    description: Cure Disease <n>
+  - name: Cure Disease 2
+    level: 3
+    description: Cure Disease <n>
+  - name: Cure Disease 3
+    level: 4
+    description: Cure Disease <n>
+  - name: Cure Disease 4
+    level: 5
+    restrictions:
+    - kind: request
+    description: Cure Disease <n>
+  - name: Cure Disease 5
+    level: 6
+    restrictions:
+    - kind: request
+    description: Cure Disease <n>
+  - name: Cure Disease 6
+    level: 7
+    restrictions:
+    - kind: request
+    description: Cure Disease <n>
+  - name: Cure Disease 7
+    level: 8
+    restrictions:
+    - kind: request
+    description: Cure Disease <n>
+  - name: Cure Disease 8
+    level: 9
+    restrictions:
+    - kind: request
+    description: Cure Disease <n>
+  - name: Cure Disease 9
+    level: 10
+    restrictions:
+    - kind: request
+    description: Cure Disease <n>
+- entries:
+  - name: Holy Word 2
+    level: 0
+    description: Holy Word <n>
+  - name: Holy Word 4
+    level: 1
+    description: Holy Word <n>
+  - name: Holy Word 6
+    level: 2
+    description: Holy Word <n>
+  - name: Holy Word 8
+    level: 3
+    description: Holy Word <n>
+  - name: Holy Word 10
+    level: 4
+    description: Holy Word <n>
+  - name: Holy Word 12
+    level: 5
+    restrictions:
+    - kind: request
+    description: Holy Word <n>
+  - name: Holy Word 14
+    level: 6
+    restrictions:
+    - kind: request
+    description: Holy Word <n>
+  - name: Holy Word 16
+    level: 7
+    restrictions:
+    - kind: request
+    description: Holy Word <n>
+  - name: Holy Word 18
+    level: 8
+    restrictions:
+    - kind: request
+    description: Holy Word <n>
+  - name: Holy Word 20
+    level: 9
+    restrictions:
+    - kind: request
+    description: Holy Word <n>
+  - name: Holy Word 22
+    level: 10
+    restrictions:
+    - kind: request
+    description: Holy Word <n>
+- entries:
+  - name: Repel Undead
+    level: 2
+    description: Repel Undead
+- entries:
+  - name: Death Resistance 1
+    level: 1
+    description: Death Resistance <n>
+  - name: Death Resistance 2
+    level: 3
+    description: Death Resistance <n>
+  - name: Death Resistance 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Death Resistance <n>
+  - name: Death Resistance 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Death Resistance <n>
+  - name: Death Resistance 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Death Resistance <n>
+- entries:
+  - name: Life Gift 1
+    level: 0
+    description: Life Gift <n>
+  - name: Life Gift 2
+    level: 2
+    description: Life Gift <n>
+  - name: Life Gift 4
+    level: 4
+    description: Life Gift <n>
+  - name: Life Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Life Gift <n>
+  - name: Life Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Life Gift <n>
+  - name: Life Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Life Gift <n>
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Life Lace 4
+    level: 0
+    description: Life Lace <n>
+  - name: Life Lace 8
+    level: 1
+    description: Life Lace <n>
+  - name: Life Lace 12
+    level: 2
+    description: Life Lace <n>
+  - name: Life Lace 16
+    level: 3
+    description: Life Lace <n>
+  - name: Life Lace 20
+    level: 4
+    description: Life Lace <n>
+  - name: Life Lace 24
+    level: 5
+    restrictions:
+    - kind: request
+    description: Life Lace <n>
+  - name: Life Lace 28
+    level: 6
+    restrictions:
+    - kind: request
+    description: Life Lace <n>
+  - name: Life Lace 32
+    level: 7
+    restrictions:
+    - kind: request
+    description: Life Lace <n>
+  - name: Life Lace 36
+    level: 8
+    restrictions:
+    - kind: request
+    description: Life Lace <n>
+  - name: Life Lace 40
+    level: 9
+    restrictions:
+    - kind: request
+    description: Life Lace <n>
+  - name: Life Lace 44
+    level: 10
+    restrictions:
+    - kind: request
+    description: Life Lace <n>
+- entries:
+  - name: Bless 1
+    level: 0
+    description: Bless <n>
+  - name: Bless 2
+    level: 1
+    description: Bless <n>
+  - name: Bless 3
+    level: 2
+    description: Bless <n>
+  - name: Bless 4
+    level: 3
+    description: Bless <n>
+  - name: Bless 5
+    level: 4
+    description: Bless <n>
+  - name: Bless 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Bless <n>
+  - name: Bless 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Bless <n>
+  - name: Bless 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Bless <n>
+  - name: Bless 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Bless <n>
+  - name: Bless 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Bless <n>
+  - name: Bless 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Bless <n>
+- entries:
+  - name: Turn Undead 1
+    level: 0
+    description: Turn Undead <n>
+  - name: Turn Undead 2
+    level: 2
+    description: Turn Undead <n>
+  - name: Turn Undead 3
+    level: 4
+    description: Turn Undead <n>
+  - name: Turn Undead 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Turn Undead <n>
+  - name: Turn Undead 5
+    level: 8
+    restrictions:
+    - kind: request
+    description: Turn Undead <n>
+  - name: Turn Undead 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Turn Undead <n>
+- entries:
+  - name: Mass Turn Undead 1
+    level: 4
+    description: Mass Turn Undead <n>
+  - name: Mass Turn Undead 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Turn Undead <n>
+  - name: Mass Turn Undead 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Turn Undead <n>
+  - name: Mass Turn Undead 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Turn Undead <n>
+- entries:
+  - name: Death Ward 1
+    level: 1
+    description: Death Ward <n>
+  - name: Death Ward 2
+    level: 3
+    description: Death Ward <n>
+  - name: Death Ward 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Death Ward <n>
+  - name: Death Ward 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Death Ward <n>
+  - name: Death Ward 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Death Ward <n>
+- entries:
+  - name: Consecrate
+    level: 0
+    description: Consecrate
+- entries:
+  - name: Pacify 1
+    level: 1
+    description: Pacify <n>
+  - name: Pacify 2
+    level: 3
+    description: Pacify <n>
+  - name: Pacify 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Pacify <n>
+  - name: Pacify 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Pacify <n>
+  - name: Pacify 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Pacify <n>
+- entries:
+  - name: Strike Resistance 1
+    level: 1
+    description: Strike Resistance <n>
+  - name: Strike Resistance 2
+    level: 3
+    description: Strike Resistance <n>
+  - name: Strike Resistance 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Strike Resistance <n>
+  - name: Strike Resistance 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Strike Resistance <n>
+  - name: Strike Resistance 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Strike Resistance <n>
+- entries:
+  - name: Dexterity 1
+    level: 1
+    description: Dexterity <n>
+  - name: Dexterity 2
+    level: 3
+    description: Dexterity <n>
+  - name: Dexterity 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dexterity <n>
+  - name: Dexterity 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dexterity <n>
+  - name: Dexterity 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dexterity <n>
+- entries:
+  - name: Rouse (T)
+    level: 1
+    description: Rouse (T)/(R)
+  - name: Rouse (R)
+    level: 2
+    description: Rouse (T)/(R)
+- entries:
+  - name: Life Withdraw (S)
+    level: 1
+    description: Life Withdraw (S)/(T)
+  - name: Life Withdraw (T)
+    level: 3
+    description: Life Withdraw (S)/(T)
+- entries:
+  - name: Mass Heal Life 4
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Heal Life <n>
+  - name: Mass Heal Life 9
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Heal Life <n>
+  - name: Mass Heal Life 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Heal Life <n>
+  - name: Mass Heal Life 20
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Heal Life <n>
+  - name: Mass Heal Life 26
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Heal Life <n>
+  - name: Mass Heal Life 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Heal Life <n>
+- entries:
+  - name: Mass Remove Fear
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Remove Fear
+- entries:
+  - name: Mass Courage 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Courage <n>
+  - name: Mass Courage 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Courage <n>
+  - name: Mass Courage 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Courage <n>
+- entries:
+  - name: Repulse Undead
+    level: 7
+    restrictions:
+    - kind: request
+    description: Repulse Undead
+- entries:
+  - name: Raise Dead
+    level: 6
+    restrictions:
+    - kind: request
+    description: Raise Dead
+  - name: True Raise Dead
+    level: 9
+    restrictions:
+    - kind: request
+    description: True Raise Dead
+- entries:
+  - name: Permanent Consecrate
+    level: 6
+    restrictions:
+    - kind: request
+    description: Permanent Consecrate
+- entries:
+  - name: Mass Pacify 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Pacify <n>
+  - name: Mass Pacify 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Pacify <n>
+  - name: Mass Pacify 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Pacify <n>
+- entries:
+  - name: Mass Rouse
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Rouse
+descriptions:
+- title: Discern Death
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person, Object
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Dispel Death <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person, object
+- title: Mass Dispel Death <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area
+  prerequisite: Dispel Death <n>
+- title: Detect Undead
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Area
+- title: Heal Life <n>
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Remove Fear (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Mental
+  target: Person
+- title: Courage <n>
+  range: Touch
+  duration: 15 minutes
+  type: Mental
+  target: Person
+- title: Life Shield <n>
+  range: Touch
+  duration: 15 minutes
+  type: DR <n>[Power, Bleeding], Optional
+  target: Person
+- title: Cure Disease <n>
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Holy Word <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Undead
+  resisted_by: Power armour
+  power: Holy
+- title: Repel Undead
+  range: Self
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Triple Strength
+- title: Death Resistance <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Life Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Life Lace <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  power: Mystic
+- title: Bless <n>
+  range: Touch
+  duration: 15 minutes
+  type: see Effect
+  target: Person, Weapon
+  power: Holy
+- title: Turn Undead <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Undead
+  resisted_by: Willpower, Turn Resistance
+- title: Mass Turn Undead <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area
+  resisted_by: Willpower, Turn Resistance
+  prerequisite: Turn Undead <n>
+- title: Death Ward <n>
+  range: Touch
+  duration: 15 minutes
+  type: Offensive
+  target: Area
+  resisted_by: Willpower
+- title: Consecrate
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Dead body
+- title: Pacify <n>
+  range: 20’
+  duration: 15 Minutes
+  type: Offensive, Mental
+  target: Creature
+  resisted_by: Willpower
+- title: Strike Resistance <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Dexterity <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Rouse (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Mental
+  target: Person
+- title: Life Withdraw (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Living Person
+- title: Mass Heal Life <n>
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Area
+  prerequisite: Heal Life <n>
+- title: Mass Remove Fear
+  range: 20’
+  duration: Instantaneous
+  type: Mental
+  target: Area
+  prerequisite: Remove Fear (R)
+- title: Mass Courage <n>
+  range: 20’
+  duration: 15 minutes
+  type: Mental
+  target: Area
+  prerequisite: Courage <n>
+- title: Repulse Undead
+  range: Self
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: –
+- title: Raise Dead
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Dead body
+- title: True Raise Dead
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Dead body
+- title: Permanent Consecrate
+  range: Touch
+  duration: Instantaneous
+  type: —
+  target: Dead body
+- title: Mass Pacify <n>
+  range: 20’
+  duration: 15 Minutes
+  type: Offensive, Mental
+  target: Creature
+  resisted_by: Willpower
+  prerequisite: Pacify <n>
+- title: Mass Rouse
+  range: 20’
+  duration: Instantaneous
+  type: Mental
+  target: Area
+  prerequisite: Rouse (R)

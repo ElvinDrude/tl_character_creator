@@ -1,0 +1,635 @@
+name: Water
+casting_kind: spell
+list_kind: school
+availability: player
+lines:
+- entries:
+  - name: Condense
+    level: 0
+    description: Condense
+- entries:
+  - name: Ice Dart 2
+    level: 1
+    description: Ice Dart <n>
+  - name: Ice Dart 4
+    level: 2
+    description: Ice Dart <n>
+  - name: Ice Dart 6
+    level: 3
+    description: Ice Dart <n>
+  - name: Ice Dart 8
+    level: 4
+    description: Ice Dart <n>
+  - name: Ice Dart 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Ice Dart <n>
+  - name: Ice Dart 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Ice Dart <n>
+  - name: Ice Dart 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Ice Dart <n>
+  - name: Ice Dart 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Ice Dart <n>
+  - name: Ice Dart 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Ice Dart <n>
+  - name: Ice Dart 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Ice Dart <n>
+- entries:
+  - name: Freeze (T)
+    level: 1
+    description: Freeze (T)/(R)
+  - name: Freeze (R)
+    level: 2
+    description: Freeze (T)/(R)
+  - name: Slow (T)
+    level: 4
+    description: Slow (T)/(R)
+  - name: Slow (R)
+    level: 5
+    restrictions:
+    - kind: request
+    description: Slow (T)/(R)
+- entries:
+  - name: Coma 1
+    level: 1
+    description: Coma <n>
+  - name: Coma 2
+    level: 3
+    description: Coma <n>
+  - name: Coma 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Coma <n>
+  - name: Coma 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Coma <n>
+  - name: Coma 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Coma <n>
+- entries:
+  - name: Command 1
+    level: 1
+    description: Command <n>
+  - name: Command 2
+    level: 3
+    description: Command <n>
+  - name: Command 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Command <n>
+  - name: Command 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Command <n>
+  - name: Command 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Command <n>
+- entries:
+  - name: Suggestion 1
+    level: 3
+    description: Suggestion <n>
+  - name: Suggestion 2
+    level: 5
+    restrictions:
+    - kind: request
+    description: Suggestion <n>
+  - name: Suggestion 3
+    level: 7
+    restrictions:
+    - kind: request
+    description: Suggestion <n>
+  - name: Suggestion 4
+    level: 9
+    restrictions:
+    - kind: request
+    description: Suggestion <n>
+- entries:
+  - name: Clear Mind (T)
+    level: 1
+    description: Clear Mind (T)/(R)
+  - name: Clear Mind (R)
+    level: 2
+    description: Clear Mind (T)/(R)
+- entries:
+  - name: Willpower 1
+    level: 1
+    description: Willpower <n>
+  - name: Willpower 2
+    level: 3
+    description: Willpower <n>
+  - name: Willpower 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Willpower <n>
+  - name: Willpower 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Willpower <n>
+  - name: Willpower 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Willpower <n>
+- entries:
+  - name: Weaken Will 1
+    level: 1
+    description: Weaken Will <n>
+  - name: Weaken Will 2
+    level: 3
+    description: Weaken Will <n>
+  - name: Weaken Will 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Weaken Will <n>
+  - name: Weaken Will 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Weaken Will <n>
+  - name: Weaken Will 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Weaken Will <n>
+- entries:
+  - name: Trip
+    level: 0
+    description: Trip
+  - name: Entangle (T)
+    level: 1
+    description: <Strength> Entangle (T)/(R)
+  - name: Entangle (R)
+    level: 2
+    description: <Strength> Entangle (T)/(R)
+  - name: Double Entangle (T)
+    level: 3
+    description: <Strength> Entangle (T)/(R)
+  - name: Double Entangle (R)
+    level: 4
+    description: <Strength> Entangle (T)/(R)
+  - name: Triple Entangle (T)
+    level: 5
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Triple Entangle (R)
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quadruple Entangle (T)
+    level: 7
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quadruple Entangle (R)
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quintuple Entangle (T)
+    level: 9
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quintuple Entangle (R)
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+- entries:
+  - name: Mass Trip
+    level: 4
+    description: Mass Trip
+- entries:
+  - name: Plant Strength
+    level: 1
+    description: <Strength> Plant Strength
+  - name: Double Plant Strength
+    level: 4
+    description: <Strength> Plant Strength
+  - name: Triple Plant Strength
+    level: 7
+    restrictions:
+    - kind: request
+    description: <Strength> Plant Strength
+  - name: Quadruple Plant Strength
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Plant Strength
+- entries:
+  - name: Rust (T)
+    level: 0
+    description: Rust (T)/(R)
+  - name: Rust (R)
+    level: 1
+    description: Rust (T)/(R)
+- entries:
+  - name: Ice Blade 0
+    level: 0
+    description: Ice Blade <n>
+  - name: Ice Blade 1
+    level: 1
+    description: Ice Blade <n>
+  - name: Ice Blade 2
+    level: 2
+    description: Ice Blade <n>
+  - name: Ice Blade 3
+    level: 3
+    description: Ice Blade <n>
+  - name: Ice Blade 4
+    level: 4
+    description: Ice Blade <n>
+  - name: Ice Blade 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Ice Blade <n>
+  - name: Ice Blade 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Ice Blade <n>
+  - name: Ice Blade 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Ice Blade <n>
+  - name: Ice Blade 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Ice Blade <n>
+  - name: Ice Blade 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Ice Blade <n>
+  - name: Ice Blade 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Ice Blade <n>
+- entries:
+  - name: Water Form 1
+    level: 4
+    description: Water Form <n>
+  - name: Water Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Water Form <n>
+  - name: Water Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Water Form <n>
+  - name: Water Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Water Form <n>
+- entries:
+  - name: Mass Freeze
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Freeze
+  - name: Mass Slow
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Slow
+- entries:
+  - name: Mass Coma 1
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Coma <n>
+  - name: Mass Coma 2
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Coma <n>
+  - name: Mass Coma 3
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Coma <n>
+- entries:
+  - name: Mass Command 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Command <n>
+  - name: Mass Command 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Command <n>
+  - name: Mass Command 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Command <n>
+- entries:
+  - name: Mass Suggestion 1
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Suggestion <n>
+  - name: Mass Suggestion 2
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Suggestion <n>
+- entries:
+  - name: Charm 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Charm <n>
+  - name: Charm 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Charm <n>
+  - name: Charm 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Charm <n>
+- entries:
+  - name: Mass Charm 1
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Charm <n>
+- entries:
+  - name: Mass Clear Mind
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Clear Mind
+- entries:
+  - name: Mass Weaken Will 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Weaken Will <n>
+  - name: Mass Weaken Will 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Weaken Will <n>
+  - name: Mass Weaken Will 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Weaken Will <n>
+- entries:
+  - name: Mass Entangle
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Entangle
+  - name: Mass Double Entangle
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Entangle
+  - name: Mass Triple Entangle
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Entangle
+- entries:
+  - name: Trap Immunity 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Trap Immunity <n>
+  - name: Trap Immunity 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Trap Immunity <n>
+  - name: Trap Immunity 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Trap Immunity <n>
+- entries:
+  - name: Mass Rust
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Rust
+descriptions:
+- title: Condense
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Area/Bottle
+- title: Ice Dart <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Power armour, Dexterity
+  power: Ice
+- title: Freeze (T)/(R)
+  range: Touch/20’
+  duration: 10 seconds
+  type: Offensive
+  target: Person
+  resisted_by: Strength
+- title: Slow (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: Double Strength
+- title: Coma <n>
+  range: Touch
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower
+- title: Command <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower
+- title: Suggestion <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower
+  prerequisite: Command <n + 1>
+- title: Clear Mind (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Mental
+  target: Person
+- title: Willpower <n>
+  range: Touch
+  duration: 15 minutes
+  type: '-'
+  target: Person
+- title: Weaken Will <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+- title: Trip
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Dexterity
+- title: <Strength> Entangle (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: Strength
+- title: Mass Trip
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Dexterity
+  prerequisite: Trip
+- title: <Strength> Plant Strength
+  range: 20’
+  duration: 15 minutes
+  type: —
+  target: Plant
+- title: Rust (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Object (metal)
+  resisted_by: Protective casting
+- title: Ice Blade <n>
+  range: Touch
+  duration: 15 minutes
+  type: Protective
+  target: Weapon
+  power: Ice
+- title: Water Form <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Mass Freeze
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Strength
+  prerequisite: Freeze (R)
+- title: Mass Slow
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Double Strength
+  prerequisite: Slow (R)
+- title: Mass Coma <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Area (10’ Radius)
+  resisted_by: Willpower
+  prerequisite: Coma <n>
+- title: Mass Command <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive, Mental
+  target: Area (10’ Radius)
+  resisted_by: Willpower
+  prerequisite: Command <n>
+- title: Mass Suggestion <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive, Mental
+  target: Area (10’ Radius)
+  resisted_by: Willpower
+  prerequisite: Suggestion <n>
+- title: Charm <n>
+  range: Touch
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower
+  prerequisite: Suggestion <n + 1>
+- title: Mass Charm <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Area (10’ Radius)
+  resisted_by: Willpower
+  prerequisite: Charm <n>
+- title: Mass Clear Mind
+  range: 20’
+  duration: Instantaneous
+  type: Mental
+  target: Area (10’ Radius)
+  prerequisite: Clear Mind (R)
+- title: Mass Weaken Will <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  prerequisite: Weaken Will <n>
+- title: Mass <Strength> Entangle
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Strength
+  prerequisite: <Strength> Entangle (R)
+- title: Trap Immunity <n>
+  range: Touch
+  duration: 15 minutes
+  type: Optional
+  target: Person
+- title: Mass Rust
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective casting

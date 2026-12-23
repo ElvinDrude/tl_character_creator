@@ -16,22 +16,15 @@ levels from N.
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
-from datetime import date
-from pathlib import Path
 
 from bs4 import BeautifulSoup, Tag
 
-from tl_character_creator.rules.models import (
-    DataSet,
-    Race,
-    Restriction,
-    RestrictionKind,
-    SkillCost,
-    StatBlock,
-)
+from tl_character_creator.rules.models import Race, Restriction, SkillCost, StatBlock
+
+from . import pages as html
+from .pages import LEVEL_GATE, MARKER_KINDS, SnapshotPages
 
 
 @dataclass(frozen=True)
@@ -77,54 +70,8 @@ CLASS_NAME_FIXES = {
 STAT_ROWS = {"Life Points": "life", "Mana": "mana", "Standing": "standing"}
 """Starting/Threshold table row labels → :class:`Race` field names."""
 
-_MARKER_KINDS = {
-    "restrict": RestrictionKind.RESTRICTED,
-    "request": RestrictionKind.REQUEST,
-}
-"""Site CSS class → restriction kind."""
-
 _CATEGORY_LINK = re.compile(r"^529#")
-_LEVEL_GATE = re.compile(r"Level\s+(\d+)\+")
 _NOTE_ROW = re.compile(r"^[lp]\s*=")
-
-
-def _text(tag: Tag) -> str:
-    """A tag's visible text with whitespace collapsed to single spaces."""
-    return " ".join(tag.get_text(" ").split())
-
-
-def _css_classes(tag: Tag) -> list[str]:
-    """The tag's CSS classes (BeautifulSoup may give a string or a list)."""
-    value = tag.get("class")
-    if value is None:
-        return []
-    return [value] if isinstance(value, str) else list(value)
-
-
-def _cells(row: Tag) -> list[Tag]:
-    """A table row's direct ``td``/``th`` cells."""
-    return list(row.find_all(["td", "th"], recursive=False))
-
-
-class _Pages:
-    """Current (non-superseded) snapshot pages, looked up by title."""
-
-    def __init__(self, rules_dir: Path) -> None:
-        """Index the snapshot's manifest, skipping pages replaced by a "(New)" page."""
-        self.rules_dir = rules_dir
-        manifest = json.loads((rules_dir / "manifest.json").read_text(encoding="utf-8"))
-        self.snapshot = date.fromisoformat(manifest["fetched_at"][:10])
-        self._by_title: dict[str, dict[str, object]] = {}
-        for page in manifest["pages"]:
-            if page.get("superseded_by") or "html_file" not in page:
-                continue
-            self._by_title.setdefault(page["title"], page)
-
-    def soup(self, title: str) -> BeautifulSoup:
-        """Parse the saved HTML of the page with this title."""
-        page = self._by_title[title]
-        html = (self.rules_dir / str(page["html_file"])).read_text(encoding="utf-8")
-        return BeautifulSoup(html, "html.parser")
 
 
 def _stats(soup: BeautifulSoup, heading: str) -> dict[str, StatBlock | int]:
@@ -134,7 +81,7 @@ def _stats(soup: BeautifulSoup, heading: str) -> dict[str, StatBlock | int]:
     and ``life`` / ``mana`` / ``standing`` as :class:`StatBlock`.
     """
     for h in soup.find_all(["h2", "h3"]):
-        if _text(h) == heading:
+        if html.text(h) == heading:
             table = h.find_next("table")
             break
     else:
@@ -143,7 +90,7 @@ def _stats(soup: BeautifulSoup, heading: str) -> dict[str, StatBlock | int]:
         raise ValueError(f"no table under {heading!r}")
     values: dict[str, StatBlock | int] = {}
     for row in table.find_all("tr"):
-        cells = [_text(c) for c in _cells(row)]
+        cells = [html.text(c) for c in html.cells(row)]
         if len(cells) < 3 or not cells[1].isdigit():
             continue  # header row
         label, start, threshold = cells[0], int(cells[1]), cells[2]
@@ -164,17 +111,17 @@ def _restrictions(row: Tag, name_cell: Tag) -> list[Restriction]:
     """
     found = [
         Restriction(kind=kind)
-        for css, kind in _MARKER_KINDS.items()
-        if css in _css_classes(row)
+        for css, kind in MARKER_KINDS.items()
+        if css in html.css_classes(row)
     ]
     for span in name_cell.find_all("span"):
-        gate = _LEVEL_GATE.search(_text(span))
+        gate = LEVEL_GATE.search(html.text(span))
         if gate is None:
             continue
         found += [
             Restriction(kind=kind, from_level=int(gate.group(1)))
-            for css, kind in _MARKER_KINDS.items()
-            if css in _css_classes(span)
+            for css, kind in MARKER_KINDS.items()
+            if css in html.css_classes(span)
         ]
     return found
 
@@ -186,7 +133,7 @@ def _skill_name(name_cell: Tag) -> str:
         if (
             isinstance(child, Tag)
             and child.name == "span"
-            and _LEVEL_GATE.search(_text(child))
+            and LEVEL_GATE.search(html.text(child))
         ):
             continue
         parts.append(child.get_text(" ") if isinstance(child, Tag) else str(child))
@@ -202,8 +149,8 @@ def _category_header(cells: list[Tag]) -> tuple[str, list[str]] | None:
     link = cells[0].find("a", href=_CATEGORY_LINK)
     if not isinstance(link, Tag):
         return None
-    classes = [CLASS_NAME_FIXES.get(_text(c), _text(c)) for c in cells[1:]]
-    return _text(link), classes
+    classes = [CLASS_NAME_FIXES.get(html.text(c), html.text(c)) for c in cells[1:]]
+    return html.text(link), classes
 
 
 def _with_note(previous: SkillCost, row: Tag, name_cell: Tag) -> SkillCost:
@@ -228,7 +175,7 @@ def _skill_row(
     A single cost cell spanning every class column (e.g. "As Weapon Specialisation")
     applies to every class. OutKingdom skill names are mapped to the Kingdom name.
     """
-    values = [_text(c) for c in cells[1:]]
+    values = [html.text(c) for c in cells[1:]]
     if len(values) == 1:
         values = values * len(classes)
     site_name = _skill_name(cells[0])
@@ -263,7 +210,7 @@ def _cost_rows(soup: BeautifulSoup) -> tuple[list[str], list[SkillCost]]:
     category = ""
     for table in soup.find_all("table"):
         for row in table.find_all("tr"):
-            cells = _cells(row)
+            cells = html.cells(row)
             if not cells:
                 continue
             header = _category_header(cells)
@@ -274,7 +221,7 @@ def _cost_rows(soup: BeautifulSoup) -> tuple[list[str], list[SkillCost]]:
                 classes = section_classes
             elif not classes:
                 continue
-            elif _NOTE_ROW.match(_text(cells[0])) and rows:
+            elif _NOTE_ROW.match(html.text(cells[0])) and rows:
                 rows[-1] = _with_note(rows[-1], row, cells[0])
             else:
                 rows.append(_skill_row(row, cells, category, classes))
@@ -283,13 +230,12 @@ def _cost_rows(soup: BeautifulSoup) -> tuple[list[str], list[SkillCost]]:
     return classes, rows
 
 
-def extract_dataset(rules_dir: Path) -> DataSet:
-    """Build a :class:`DataSet` from the rules snapshot directory.
+def extract_races(pages: SnapshotPages) -> list[Race]:
+    """Build every race in :data:`RACE_SOURCES` from the snapshot pages.
 
     Raises ``ValueError`` if a page no longer has the expected layout, so a website
     change is noticed rather than producing wrong data.
     """
-    pages = _Pages(rules_dir)
     races: list[Race] = []
     for source in RACE_SOURCES:
         stats = _stats(pages.soup(source.stats_page), source.stats_heading)
@@ -305,4 +251,4 @@ def extract_dataset(rules_dir: Path) -> DataSet:
                 }
             )
         )
-    return DataSet(rules_snapshot=pages.snapshot, races=races)
+    return races

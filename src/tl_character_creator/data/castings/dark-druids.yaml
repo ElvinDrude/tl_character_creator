@@ -1,0 +1,150 @@
+name: Dark Druids
+casting_kind: miracle
+list_kind: guild
+availability: not_for_pcs
+guild: Dark Druids
+extends:
+- Death
+lines:
+- entries:
+  - name: Tree Drain 10
+    level: 0
+    description: Tree Drain <n>
+  - name: Tree Drain 20
+    level: 1
+    description: Tree Drain <n>
+  - name: Tree Drain 30
+    level: 2
+    description: Tree Drain <n>
+  - name: Tree Drain 40
+    level: 3
+    description: Tree Drain <n>
+  - name: Tree Drain 50
+    level: 4
+    description: Tree Drain <n>
+  - name: Tree Drain 60
+    level: 5
+    description: Tree Drain <n>
+  - name: Tree Drain 70
+    level: 6
+    description: Tree Drain <n>
+  - name: Tree Drain 80
+    level: 7
+    description: Tree Drain <n>
+  - name: Tree Drain 90
+    level: 8
+    description: Tree Drain <n>
+  - name: Tree Drain 100
+    level: 9
+    description: Tree Drain <n>
+  - name: Tree Drain 110
+    level: 10
+    description: Tree Drain <n>
+- entries:
+  - name: Instant Tree Drain 10
+    level: 3
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 20
+    level: 4
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 30
+    level: 5
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 40
+    level: 6
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 50
+    level: 7
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 60
+    level: 8
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 70
+    level: 9
+    description: Instant Tree Drain <n>
+  - name: Instant Tree Drain 80
+    level: 10
+    description: Instant Tree Drain <n>
+- entries:
+  - name: Control Animal 1
+    level: 1
+    description: Control Animal <n>
+  - name: Control Animal 2
+    level: 3
+    description: Control Animal <n>
+  - name: Control Animal 3
+    level: 5
+    description: Control Animal <n>
+  - name: Control Animal 4
+    level: 7
+    description: Control Animal <n>
+  - name: Control Animal 5
+    level: 9
+    description: Control Animal <n>
+- entries:
+  - name: Control Plant 1
+    level: 1
+    description: Control Plant <n>
+  - name: Control Plant 2
+    level: 3
+    description: Control Plant <n>
+  - name: Control Plant 3
+    level: 5
+    description: Control Plant <n>
+  - name: Control Plant 4
+    level: 7
+    description: Control Plant <n>
+  - name: Control Plant 5
+    level: 9
+    description: Control Plant <n>
+- entries:
+  - name: Dire Form 1
+    level: 4
+    description: Dire Form <n>
+  - name: Dire Form 2
+    level: 6
+    description: Dire Form <n>
+  - name: Dire Form 3
+    level: 8
+    description: Dire Form <n>
+  - name: Dire Form 4
+    level: 10
+    description: Dire Form <n>
+- entries:
+  - name: Rot
+    level: 6
+    description: Rot
+descriptions:
+- title: Tree Drain <n>
+  range: ': Self'
+  duration: ': 1 Minute'
+  type: ': —'
+  target: Tree
+- title: Instant Tree Drain <n>
+  range: ': Self'
+  duration: ': Instantaneous'
+  type: ': —'
+  target: Tree
+  prerequisite: Tree Drain <n>
+- title: Control Animal <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Animal
+  resisted_by: Willpower
+- title: Control Plant <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Plant
+  resisted_by: Willpower
+- title: Dire Form <n>
+  range: Self
+  duration: 15 Minutes
+  type: Non-stackable
+  target: Person
+- title: Rot
+  range: Touch
+  duration: Instantaneous
+  type: Offensive
+  target: Person

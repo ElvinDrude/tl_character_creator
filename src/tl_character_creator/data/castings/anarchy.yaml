@@ -1,0 +1,118 @@
+name: Anarchy
+casting_kind: miracle
+list_kind: path
+availability: not_for_pcs
+lines:
+- entries:
+  - name: Hide Path
+    level: 1
+    description: Hide Path
+  - name: Mislead Path
+    level: 3
+    description: Mislead Path
+- entries:
+  - name: Dark Bless 1
+    level: 0
+    description: Dark Bless <n>
+  - name: Dark Bless 2
+    level: 1
+    description: Dark Bless <n>
+  - name: Dark Bless 3
+    level: 2
+    description: Dark Bless <n>
+  - name: Dark Bless 4
+    level: 3
+    description: Dark Bless <n>
+  - name: Dark Bless 5
+    level: 4
+    description: Dark Bless <n>
+  - name: Dark Bless 6
+    level: 5
+    description: Dark Bless <n>
+  - name: Dark Bless 7
+    level: 6
+    description: Dark Bless <n>
+  - name: Dark Bless 8
+    level: 7
+    description: Dark Bless <n>
+  - name: Dark Bless 9
+    level: 8
+    description: Dark Bless <n>
+  - name: Dark Bless 10
+    level: 9
+    description: Dark Bless <n>
+  - name: Dark Bless 11
+    level: 10
+    description: Dark Bless <n>
+- entries:
+  - name: Retribution 1
+    level: 0
+    description: Retribution <n>
+  - name: Retribution 2
+    level: 2
+    description: Retribution <n>
+  - name: Retribution 3
+    level: 4
+    description: Retribution <n>
+  - name: Retribution 4
+    level: 6
+    description: Retribution <n>
+  - name: Retribution 5
+    level: 8
+    description: Retribution <n>
+  - name: Retribution 6
+    level: 10
+    description: Retribution <n>
+- entries:
+  - name: Reflection 1
+    level: 4
+    description: Reflection <n>
+  - name: Reflection 2
+    level: 6
+    description: Reflection <n>
+  - name: Reflection 3
+    level: 8
+    description: Reflection <n>
+  - name: Reflection 4
+    level: 10
+    description: Reflection <n>
+- entries:
+  - name: Deflection 1
+    level: 8
+    description: Deflection <n>
+  - name: Deflection 2
+    level: 10
+    description: Deflection <n>
+descriptions:
+- title: Hide Path
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': —'
+  target: ': Person'
+- title: Mislead Path
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': —'
+  target: ': Person'
+- title: Dark Bless <n>
+  range: ': Touch'
+  duration: ': 15 minutes'
+  type: ': —'
+  target: ': Person'
+- title: Retribution <n>
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': Not Stackable'
+  target: ': Person'
+- title: Reflection <n>
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': Not Stackable'
+  target: ': Person'
+  prerequisite: ': Retribution <n+2>'
+- title: Deflection <n>
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': Not Stackable'
+  target: ': Person'
+  prerequisite: ': Reflection <n+2>'

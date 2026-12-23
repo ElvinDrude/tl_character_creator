@@ -1,5 +1,60 @@
 schema_version: 1
 rules_snapshot: '2026-12-23'
+nature_sects:
+- Tree
+- Animal
+- Weather
+- Seasonal
+- Death
+casting_rank_to_learn:
+- level: 0
+  instant_cast: 2
+  ritual: 2
+- level: 1
+  instant_cast: 2
+  ritual: 2
+- level: 2
+  instant_cast: 2
+  ritual: 2
+- level: 3
+  instant_cast: 2
+  ritual: 2
+- level: 4
+  instant_cast: 2
+  ritual: 2
+- level: 5
+  instant_cast: 15
+  ritual: 15
+- level: 6
+  instant_cast: 20
+  ritual: 20
+- level: 7
+  instant_cast: 30
+  ritual: 30
+- level: 8
+  instant_cast: 40
+  ritual: 40
+- level: 9
+  instant_cast: 55
+  ritual: 55
+- level: 10
+  instant_cast: 70
+  ritual: 70
+- level: 11
+  instant_cast: null
+  ritual: 85
+- level: 12
+  instant_cast: null
+  ritual: 100
+- level: 13
+  instant_cast: null
+  ritual: 120
+- level: 14
+  instant_cast: null
+  ritual: 140
+- level: 15
+  instant_cast: null
+  ritual: 160
 race_files:
 - human
 - elf
@@ -8,3 +63,33 @@ race_files:
 - half-ogre
 - amazon
 - barbarian
+casting_files:
+- general
+- fire
+- earth
+- water
+- air
+- light
+- spellsword
+- order
+- life
+- chaos
+- death
+- justice
+- freedom
+- might
+- balance
+- tree
+- animal
+- weather
+- seasonal
+- illuminati
+- demon-hunters
+- druids
+- healers-life
+- healers-triage
+- dark
+- necromancy
+- demonology
+- anarchy
+- dark-druids

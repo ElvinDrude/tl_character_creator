@@ -179,7 +179,7 @@ _PATTERNS: list[tuple[re.Pattern[str], type[_FormulaBase]]] = [
     (re.compile(r"p\s*x\s*\(\s*(?P<n>\d+)\s*\+\s*l\s*\)"), PrinciplesTimesPlusLevel),
     (re.compile(r"As\s+(?P<skill>.+)", re.IGNORECASE), AsSkill),
     (re.compile(r"Variable", re.IGNORECASE), Variable),
-    (re.compile(r"[-–—]"), NotAvailable),
+    (re.compile(r"[-\u2013\u2014]"), NotAvailable),  # site uses en/em dashes,
 ]
 
 

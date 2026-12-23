@@ -1,0 +1,29 @@
+name: Druids
+casting_kind: miracle
+list_kind: guild
+availability: guild_only
+guild: Druids
+guild_subtype: Tree
+extends:
+- Tree
+lines:
+- entries:
+  - name: Tree Charm 1
+    level: 4
+    description: Tree Charm <n>
+  - name: Tree Charm 2
+    level: 6
+    description: Tree Charm <n>
+  - name: Tree Charm 3
+    level: 8
+    description: Tree Charm <n>
+  - name: Tree Charm 4
+    level: 10
+    description: Tree Charm <n>
+descriptions:
+- title: Tree Charm <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower

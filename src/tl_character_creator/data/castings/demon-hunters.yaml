@@ -1,0 +1,75 @@
+name: Demon Hunters
+casting_kind: spell
+list_kind: guild
+availability: guild_only
+guild: Demon Hunters
+extends:
+- General
+lines:
+- entries:
+  - name: Dismiss Demon 1
+    level: 1
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 2
+    level: 3
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dismiss Demon <n>
+- entries:
+  - name: Detect Demon 1
+    level: 0
+    description: Detect Demon
+  - name: Detect Demon 2
+    level: 2
+    description: Detect Demon
+  - name: Detect Demon 3
+    level: 4
+    description: Detect Demon
+- entries:
+  - name: Mass Dismiss Demon 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Dismiss Demon <n>
+  - name: Mass Dismiss Demon 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Dismiss Demon <n>
+  - name: Mass Dismiss Demon 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Dismiss Demon <n>
+descriptions:
+- title: Dismiss Demon <n>
+  range: ': 20’'
+  duration: ': Instantaneous'
+  type: ': Offensive'
+  target: ': Demon'
+  resisted_by: ': Willpower'
+- title: Detect Demon
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Area
+- title: Mass Dismiss Demon <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: ': Willpower'
+  prerequisite: Dismiss Demon <n>

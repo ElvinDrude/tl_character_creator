@@ -1,0 +1,247 @@
+name: Demonology
+casting_kind: spell
+list_kind: school
+availability: not_for_pcs
+lines:
+- entries:
+  - name: Summon Demon 2
+    level: 0
+    description: Summon Demon <n>
+  - name: Summon Demon 4
+    level: 1
+    description: Summon Demon <n>
+  - name: Summon Demon 8
+    level: 2
+    description: Summon Demon <n>
+  - name: Summon Demon 16
+    level: 3
+    description: Summon Demon <n>
+  - name: Summon Demon 32
+    level: 5
+    description: Summon Demon <n>
+  - name: Summon Demon 64
+    level: 7
+    description: Summon Demon <n>
+  - name: Summon Demon 128
+    level: 9
+    description: Summon Demon <n>
+- entries:
+  - name: Bind Demon 1
+    level: 1
+    description: Bind Demon <n>
+  - name: Bind Demon 2
+    level: 2
+    description: Bind Demon <n>
+  - name: Bind Demon 3
+    level: 3
+    description: Bind Demon <n>
+  - name: Bind Demon 4
+    level: 4
+    description: Bind Demon <n>
+  - name: Bind Demon 5
+    level: 5
+    description: Bind Demon <n>
+  - name: Bind Demon 6
+    level: 6
+    description: Bind Demon <n>
+  - name: Bind Demon 7
+    level: 7
+    description: Bind Demon <n>
+  - name: Bind Demon 8
+    level: 8
+    description: Bind Demon <n>
+  - name: Bind Demon 9
+    level: 9
+    description: Bind Demon <n>
+  - name: Bind Demon 10
+    level: 10
+    description: Bind Demon <n>
+- entries:
+  - name: Dismiss Demon 1
+    level: 1
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 2
+    level: 3
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 3
+    level: 5
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 4
+    level: 7
+    description: Dismiss Demon <n>
+  - name: Dismiss Demon 5
+    level: 9
+    description: Dismiss Demon <n>
+- entries:
+  - name: Control Demon 1
+    level: 2
+    description: Control Demon <n>
+  - name: Control Demon 2
+    level: 4
+    description: Control Demon <n>
+  - name: Control Demon 3
+    level: 6
+    description: Control Demon <n>
+  - name: Control Demon 4
+    level: 8
+    description: Control Demon <n>
+  - name: Control Demon 5
+    level: 10
+    description: Control Demon <n>
+- entries:
+  - name: Wrack 1
+    level: 1
+    description: Wrack <n>
+  - name: Wrack 2
+    level: 2
+    description: Wrack <n>
+  - name: Wrack 3
+    level: 3
+    description: Wrack <n>
+  - name: Wrack 4
+    level: 4
+    description: Wrack <n>
+  - name: Wrack 5
+    level: 5
+    description: Wrack <n>
+  - name: Wrack 6
+    level: 6
+    description: Wrack <n>
+  - name: Wrack 7
+    level: 7
+    description: Wrack <n>
+  - name: Wrack 8
+    level: 8
+    description: Wrack <n>
+  - name: Wrack 9
+    level: 9
+    description: Wrack <n>
+  - name: Wrack 10
+    level: 10
+    description: Wrack <n>
+- entries:
+  - name: Demon Mind 0
+    level: 0
+    description: Demon Mind <n>
+  - name: Demon Mind 1
+    level: 1
+    description: Demon Mind <n>
+  - name: Demon Mind 2
+    level: 2
+    description: Demon Mind <n>
+  - name: Demon Mind 3
+    level: 3
+    description: Demon Mind <n>
+  - name: Demon Mind 4
+    level: 4
+    description: Demon Mind <n>
+  - name: Demon Mind 5
+    level: 5
+    description: Demon Mind <n>
+  - name: Demon Mind 6
+    level: 6
+    description: Demon Mind <n>
+  - name: Demon Mind 7
+    level: 7
+    description: Demon Mind <n>
+  - name: Demon Mind 8
+    level: 8
+    description: Demon Mind <n>
+  - name: Demon Mind 9
+    level: 9
+    description: Demon Mind <n>
+  - name: Demon Mind 10
+    level: 10
+    description: Demon Mind <n>
+- entries:
+  - name: Demon Body 1
+    level: 2
+    description: Demon Body <n>
+  - name: Demon Body 2
+    level: 4
+    description: Demon Body <n>
+  - name: Demon Body 3
+    level: 6
+    description: Demon Body <n>
+  - name: Demon Body 4
+    level: 8
+    description: Demon Body <n>
+  - name: Demon Body 5
+    level: 10
+    description: Demon Body <n>
+- entries:
+  - name: Mass Dismiss Demon 1
+    level: 5
+    description: Mass Dismiss Demon <n>
+  - name: Mass Dismiss Demon 2
+    level: 7
+    description: Mass Dismiss Demon <n>
+  - name: Mass Dismiss Demon 3
+    level: 9
+    description: Mass Dismiss Demon <n>
+- entries:
+  - name: Mass Control Demon 1
+    level: 6
+    description: Mass Control Demon <n>
+  - name: Mass Control Demon 2
+    level: 8
+    description: Mass Control Demon <n>
+  - name: Mass Control Demon 3
+    level: 10
+    description: Mass Control Demon <n>
+descriptions:
+- title: Summon Demon <n>
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': —'
+  target: ': Area'
+- title: Bind Demon <n>
+  range: ': 20’'
+  duration: ': Variable'
+  type: ': Offensive'
+  target: ': Demon'
+  resisted_by: '-'
+- title: Dismiss Demon <n>
+  range: ': 20’'
+  duration: ': Instantaneous'
+  type: ': Offensive'
+  target: ': Demon'
+  resisted_by: ': Willpower'
+- title: Control Demon <n>
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive'
+  target: ': Demon'
+  resisted_by: ': Willpower'
+- title: Wrack <n>
+  range: ': 20’'
+  duration: ': Instantaneous plus 15 minutes'
+  type: ': Offensive'
+  target: ': Person, Demon'
+  resisted_by: ': Power Armour'
+  power: ': Chaos'
+- title: Demon Mind <n>
+  range: ': Touch'
+  duration: ': 24 Hours'
+  type: ': Non-Stackable'
+  target: ': Demon'
+- title: Demon Body <n>
+  range: ': Touch'
+  duration: ': 24 Hours'
+  type: ': Non-Stackable'
+  target: ': Demon'
+  resisted_by: ': Willpower'
+- title: Mass Dismiss Demon <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: ': Willpower'
+  prerequisite: Dismiss Demon <n>
+- title: Mass Control Demon <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area
+  resisted_by: ': Willpower'
+  prerequisite: Control Demon <n>

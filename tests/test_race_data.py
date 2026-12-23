@@ -103,6 +103,6 @@ def test_bundled_data_matches_the_rules_snapshot(data: DataSet) -> None:
 
     Fix with: python -m tl_character_creator.extract
     """
-    from tl_character_creator.extract.race_tables import extract_dataset
+    from tl_character_creator.extract.dataset import extract_dataset
 
     assert extract_dataset(RULES_DIR) == data

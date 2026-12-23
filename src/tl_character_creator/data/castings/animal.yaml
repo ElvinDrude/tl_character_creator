@@ -1,0 +1,393 @@
+name: Animal
+casting_kind: miracle
+list_kind: sect
+availability: player
+lines:
+- entries:
+  - name: Discern Nature
+    level: 0
+    description: Discern Nature
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Claw Hand 3
+    level: 0
+    description: Claw Hand <n>
+  - name: Claw Hand 6
+    level: 2
+    description: Claw Hand <n>
+  - name: Claw Hand 9
+    level: 4
+    description: Claw Hand <n>
+  - name: Claw Hand 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Claw Hand <n>
+  - name: Claw Hand 15
+    level: 8
+    restrictions:
+    - kind: request
+    description: Claw Hand <n>
+  - name: Claw Hand 18
+    level: 10
+    restrictions:
+    - kind: request
+    description: Claw Hand <n>
+- entries:
+  - name: Fur Skin 2
+    level: 1
+    description: Fur Skin <n>
+  - name: Fur Skin 4
+    level: 2
+    description: Fur Skin <n>
+  - name: Fur Skin 6
+    level: 3
+    description: Fur Skin <n>
+  - name: Fur Skin 8
+    level: 4
+    description: Fur Skin <n>
+  - name: Fur Skin 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Fur Skin <n>
+  - name: Fur Skin 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Fur Skin <n>
+  - name: Fur Skin 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Fur Skin <n>
+  - name: Fur Skin 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Fur Skin <n>
+  - name: Fur Skin 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Fur Skin <n>
+  - name: Fur Skin 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Fur Skin <n>
+- entries:
+  - name: Strength
+    level: 2
+    description: <Strength> Strength
+  - name: Double Strength
+    level: 4
+    description: <Strength> Strength
+  - name: Triple Strength
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quadruple Strength
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quintuple Strength
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+- entries:
+  - name: Recognise Smell
+    level: 0
+    description: Recognise Smell
+  - name: Enhanced Smell
+    level: 3
+    description: Enhanced Smell
+- entries:
+  - name: Animal Leap 0
+    level: 0
+    description: Animal Leap <n>
+  - name: Animal Leap 1
+    level: 2
+    description: Animal Leap <n>
+  - name: Animal Leap 2
+    level: 4
+    description: Animal Leap <n>
+  - name: Animal Leap 3
+    level: 6
+    restrictions:
+    - kind: request
+    description: Animal Leap <n>
+  - name: Animal Leap 4
+    level: 8
+    restrictions:
+    - kind: request
+    description: Animal Leap <n>
+  - name: Animal Leap 5
+    level: 10
+    restrictions:
+    - kind: request
+    description: Animal Leap <n>
+- entries:
+  - name: Befriend Animal 1
+    level: 0
+    description: Befriend Animal <n>
+  - name: Befriend Animal 2
+    level: 2
+    description: Befriend Animal <n>
+  - name: Befriend Animal 3
+    level: 4
+    description: Befriend Animal <n>
+  - name: Befriend Animal 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Befriend Animal <n>
+  - name: Befriend Animal 5
+    level: 8
+    restrictions:
+    - kind: request
+    description: Befriend Animal <n>
+  - name: Befriend Animal 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Befriend Animal <n>
+- entries:
+  - name: Mass Befriend Animal 1
+    level: 4
+    description: Mass Befriend Animal <n>
+  - name: Mass Befriend Animal 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Befriend Animal <n>
+  - name: Mass Befriend Animal 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Befriend Animal <n>
+  - name: Mass Befriend Animal 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Befriend Animal <n>
+- entries:
+  - name: Animal Empathy
+    level: 0
+    description: Animal Empathy
+- entries:
+  - name: Talk with Animal
+    level: 2
+    description: Talk with Animal
+- entries:
+  - name: Nature Gift 1
+    level: 0
+    description: Nature Gift <n>
+  - name: Nature Gift 2
+    level: 2
+    description: Nature Gift <n>
+  - name: Nature Gift 4
+    level: 4
+    description: Nature Gift <n>
+  - name: Nature Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+- entries:
+  - name: Were Form 1
+    level: 4
+    description: Were Form
+  - name: Were Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Were Form
+  - name: Were Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Were Form
+  - name: Were Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Were Form
+- entries:
+  - name: Camouflage 2
+    level: 5
+    restrictions:
+    - kind: request
+    description: Camouflage <n>
+  - name: Camouflage 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Camouflage <n>
+  - name: Camouflage 6
+    level: 9
+    restrictions:
+    - kind: request
+    description: Camouflage <n>
+descriptions:
+- title: Discern Nature
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 Minutes
+  type: —
+  target: Person
+- title: Claw Hand <n>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Fur Skin <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive, Armouring
+  target: Person
+- title: <Strength> Strength
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Recognise Smell
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Enhanced Smell
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+  prerequisite: Recognise Smell
+- title: Animal Leap <n>
+  range: Self
+  duration: Instantaneous
+  type: —
+  target: ': Person'
+- title: Befriend Animal <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: ': Animal'
+  resisted_by: Willpower
+- title: Mass Befriend Animal <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: ': Animal'
+  resisted_by: Willpower
+  prerequisite: Befriend Animal <n>
+- title: Animal Empathy
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Animal
+- title: Talk with Animal
+  range: 20’
+  duration: 15 minutes
+  type: Informational
+  target: Animal
+- title: Nature Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Were Form
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Camouflage <n>
+  range: Self
+  duration: 15 minutes
+  type: DR <n>[Normal]
+  target: ': Person'

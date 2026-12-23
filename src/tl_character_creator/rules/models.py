@@ -1,19 +1,15 @@
-"""Typed models for the TonyLARP rules data (races and their skill-cost tables).
+"""Typed models for races and their skill-cost tables.
 
 Data files are YAML and validated through these models on load.
 """
 
 from __future__ import annotations
 
-from datetime import date
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .formulas import Formula
-
-DATA_SCHEMA_VERSION = 1
-"""Bump when the shape of the data files changes incompatibly."""
 
 
 class _Model(BaseModel):
@@ -80,6 +76,7 @@ class Race(_Model):
 
     @model_validator(mode="after")
     def _every_skill_costs_every_class(self) -> Race:
+        """Every skill row must give a cost for exactly this race's classes."""
         for row in self.skills:
             missing = set(self.classes) - set(row.costs)
             extra = set(row.costs) - set(self.classes)
@@ -96,28 +93,3 @@ class Race(_Model):
             if row.skill == name:
                 return row
         raise KeyError(f"{self.name} has no skill {name!r}")
-
-
-class DataSet(_Model):
-    """A complete, versioned set of rules data."""
-
-    schema_version: int = DATA_SCHEMA_VERSION
-    rules_snapshot: date
-    """Date the source rules were fetched from the website."""
-    races: list[Race]
-
-    @model_validator(mode="after")
-    def _check_schema_version(self) -> DataSet:
-        if self.schema_version != DATA_SCHEMA_VERSION:
-            raise ValueError(
-                f"data schema version {self.schema_version} is not supported "
-                f"(this app reads version {DATA_SCHEMA_VERSION})"
-            )
-        return self
-
-    def race(self, name: str) -> Race:
-        """Look up a race by name."""
-        for race in self.races:
-            if race.name == name:
-                return race
-        raise KeyError(f"no race {name!r}")

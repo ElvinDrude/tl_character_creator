@@ -1,0 +1,316 @@
+name: Dark
+casting_kind: spell
+list_kind: school
+availability: not_for_pcs
+lines:
+- entries:
+  - name: Dark Extinguish
+    level: 0
+    description: Dark Extinguish
+- entries:
+  - name: Blindness 1
+    level: 1
+    description: Blindness <n>
+  - name: Blindness 2
+    level: 3
+    description: Blindness <n>
+  - name: Blindness 3
+    level: 5
+    description: Blindness <n>
+  - name: Blindness 4
+    level: 7
+    description: Blindness <n>
+  - name: Blindness 5
+    level: 9
+    description: Blindness <n>
+- entries:
+  - name: Darksight (S)
+    level: 1
+    description: Darksight (S)/(T)
+  - name: Darksight (T)
+    level: 3
+    description: Darksight (S)/(T)
+- entries:
+  - name: Shadow Withdraw (S)
+    level: 1
+    description: Shadow Withdraw (S)/(T)
+  - name: Shadow Withdraw (T)
+    level: 3
+    description: Shadow Withdraw (S)/(T)
+- entries:
+  - name: Shadow Blink 0
+    level: 0
+    description: Shadow Blink <n>
+  - name: Shadow Blink 1
+    level: 2
+    description: Shadow Blink <n>
+  - name: Shadow Blink 2
+    level: 4
+    description: Shadow Blink <n>
+  - name: Shadow Blink 3
+    level: 6
+    description: Shadow Blink <n>
+  - name: Shadow Blink 4
+    level: 8
+    description: Shadow Blink <n>
+  - name: Shadow Blink 5
+    level: 10
+    description: Shadow Blink <n>
+- entries:
+  - name: Dark Dart 2
+    level: 1
+    description: Dark Dart <n>
+  - name: Dark Dart 4
+    level: 2
+    description: Dark Dart <n>
+  - name: Dark Dart 6
+    level: 3
+    description: Dark Dart <n>
+  - name: Dark Dart 8
+    level: 4
+    description: Dark Dart <n>
+  - name: Dark Dart 10
+    level: 5
+    description: Dark Dart <n>
+  - name: Dark Dart 12
+    level: 6
+    description: Dark Dart <n>
+  - name: Dark Dart 14
+    level: 7
+    description: Dark Dart <n>
+  - name: Dark Dart 16
+    level: 8
+    description: Dark Dart <n>
+  - name: Dark Dart 18
+    level: 9
+    description: Dark Dart <n>
+  - name: Dark Dart 20
+    level: 10
+    description: Dark Dart <n>
+- entries:
+  - name: Shadow Blade 0
+    level: 0
+    description: Shadow Blade <n>
+  - name: Shadow Blade 1
+    level: 1
+    description: Shadow Blade <n>
+  - name: Shadow Blade 2
+    level: 2
+    description: Shadow Blade <n>
+  - name: Shadow Blade 3
+    level: 3
+    description: Shadow Blade <n>
+  - name: Shadow Blade 4
+    level: 4
+    description: Shadow Blade <n>
+  - name: Shadow Blade 5
+    level: 5
+    description: Shadow Blade <n>
+  - name: Shadow Blade 6
+    level: 6
+    description: Shadow Blade <n>
+  - name: Shadow Blade 7
+    level: 7
+    description: Shadow Blade <n>
+  - name: Shadow Blade 8
+    level: 8
+    description: Shadow Blade <n>
+  - name: Shadow Blade 9
+    level: 9
+    description: Shadow Blade <n>
+  - name: Shadow Blade 10
+    level: 10
+    description: Shadow Blade <n>
+- entries:
+  - name: Weakness
+    level: 2
+    description: <Strength> Weakness
+  - name: Double Weakness
+    level: 4
+    description: <Strength> Weakness
+  - name: Triple Weakness
+    level: 6
+    description: <Strength> Weakness
+  - name: Quadruple Weakness
+    level: 8
+    description: <Strength> Weakness
+  - name: Quintuple Weakness
+    level: 10
+    description: <Strength> Weakness
+- entries:
+  - name: Shadow Web
+    level: 2
+    description: <Strength> Shadow Web
+  - name: Double Shadow Web
+    level: 4
+    description: <Strength> Shadow Web
+  - name: Triple Shadow Web
+    level: 6
+    description: <Strength> Shadow Web
+  - name: Quadruple Shadow Web
+    level: 8
+    description: <Strength> Shadow Web
+  - name: Quintuple Shadow Web
+    level: 10
+    description: <Strength> Shadow Web
+- entries:
+  - name: Fear 1
+    level: 1
+    description: Fear <n>
+  - name: Fear 2
+    level: 3
+    description: Fear <n>
+  - name: Fear 3
+    level: 5
+    description: Fear <n>
+  - name: Fear 4
+    level: 7
+    description: Fear <n>
+  - name: Fear 5
+    level: 9
+    description: Fear <n>
+- entries:
+  - name: Hide in Shadows
+    level: 4
+    description: Hide in Shadows
+- entries:
+  - name: Dark Form 1
+    level: 4
+    description: Dark Form <n>
+  - name: Dark Form 2
+    level: 6
+    description: Dark Form <n>
+  - name: Dark Form 3
+    level: 8
+    description: Dark Form <n>
+  - name: Dark Form 4
+    level: 10
+    description: Dark Form <n>
+- entries:
+  - name: Mass Blindness 1
+    level: 5
+    description: Mass Blindness <n>
+  - name: Mass Blindness 2
+    level: 7
+    description: Mass Blindness <n>
+  - name: Mass Blindness 3
+    level: 9
+    description: Mass Blindness <n>
+- entries:
+  - name: Advanced Darksight
+    level: 8
+    description: Advanced Darksight
+- entries:
+  - name: Mass Shadow Web
+    level: 6
+    description: Mass <Strength> Shadow Web
+  - name: Mass Double Shadow Web
+    level: 8
+    description: Mass <Strength> Shadow Web
+  - name: Mass Triple Shadow Web
+    level: 10
+    description: Mass <Strength> Shadow Web
+- entries:
+  - name: Mass Fear 1
+    level: 5
+    description: Mass Fear <n>
+  - name: Mass Fear 2
+    level: 7
+    description: Mass Fear <n>
+  - name: Mass Fear 3
+    level: 9
+    description: Mass Fear <n>
+descriptions:
+- title: Dark Extinguish
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Light
+- title: Blindness <n>
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive, Sight'
+  target: ': Person'
+  resisted_by: ': Willpower'
+- title: Darksight (S)/(T)
+  range: ': Self/Touch'
+  duration: ': 15 minutes'
+  type: ': —'
+  target: ': Person'
+- title: Shadow Withdraw (S)/(T)
+  range: ': Self/Touch'
+  duration: ': 15 Minutes'
+  type: ': —'
+  target: ': Person'
+- title: Shadow Blink <n>
+  range: ': Self'
+  duration: ': Instantaneous'
+  type: ': —'
+  target: ': Person'
+- title: Dark Dart <n>
+  range: ': 20’'
+  duration: ': Instantaneous'
+  type: ': Offensive, Elemental'
+  target: ': Person'
+  resisted_by: ': Power Armour, Dexterity'
+  power: Dark
+- title: Shadow Blade <n>
+  range: ': Touch'
+  duration: ': 15 minutes'
+  type: ': Protective (Weapon)'
+  target: ': Weapon'
+  power: Dark
+- title: <Strength> Weakness
+  range: ': Touch'
+  duration: ': 15 minutes'
+  type: ': Offensive'
+  target: ': Person'
+  resisted_by: Strength
+- title: <Strength> Shadow Web
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive'
+  target: ': Person'
+  resisted_by: Strength, Radiate, Light
+- title: Fear <n>
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive, Mental'
+  target: ': Person'
+  resisted_by: ': Willpower'
+- title: Hide in Shadows
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': Defensive'
+  target: ': Person'
+- title: Dark Form <n>
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': Non-Stackable'
+  target: ': Person'
+- title: Mass Blindness <n>
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive'
+  target: ': Area (10’ Radius)'
+  resisted_by: ': Willpower'
+  prerequisite: Blindness <n>
+- title: Advanced Darksight
+  range: ': Self'
+  duration: ': 15 minutes'
+  type: ': —'
+  target: ': Person'
+- title: Mass <Strength> Shadow Web
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive'
+  target: ': Area (10’ Radius)'
+  resisted_by: Strength, Radiate, Light
+  prerequisite: <Strength> Shadow Web
+- title: Mass Fear <n>
+  range: ': 20’'
+  duration: ': 15 minutes'
+  type: ': Offensive, Mental'
+  target: ': Person'
+  resisted_by: ': Willpower'
+  prerequisite: Fear <n>

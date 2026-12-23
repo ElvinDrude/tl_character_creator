@@ -1,0 +1,898 @@
+name: Chaos
+casting_kind: miracle
+list_kind: path
+availability: player
+lines:
+- entries:
+  - name: Discern Order
+    level: 0
+    description: Discern Order
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Drain Wounds 4
+    level: 0
+    description: Drain Wounds <n>
+  - name: Drain Wounds 9
+    level: 1
+    description: Drain Wounds <n>
+  - name: Drain Wounds 14
+    level: 2
+    description: Drain Wounds <n>
+  - name: Drain Wounds 20
+    level: 3
+    description: Drain Wounds <n>
+  - name: Drain Wounds 26
+    level: 4
+    description: Drain Wounds <n>
+  - name: Drain Wounds 32
+    level: 5
+    restrictions:
+    - kind: request
+    description: Drain Wounds <n>
+  - name: Drain Wounds 39
+    level: 6
+    restrictions:
+    - kind: request
+    description: Drain Wounds <n>
+  - name: Drain Wounds 46
+    level: 7
+    restrictions:
+    - kind: request
+    description: Drain Wounds <n>
+  - name: Drain Wounds 53
+    level: 8
+    restrictions:
+    - kind: request
+    description: Drain Wounds <n>
+  - name: Drain Wounds 60
+    level: 9
+    restrictions:
+    - kind: request
+    description: Drain Wounds <n>
+  - name: Drain Wounds 68
+    level: 10
+    restrictions:
+    - kind: request
+    description: Drain Wounds <n>
+- entries:
+  - name: Disruption 2
+    level: 2
+    description: Disruption <n>
+  - name: Disruption 4
+    level: 3
+    description: Disruption <n>
+  - name: Disruption 6
+    level: 4
+    description: Disruption <n>
+  - name: Disruption 8
+    level: 5
+    restrictions:
+    - kind: request
+    description: Disruption <n>
+  - name: Disruption 10
+    level: 6
+    restrictions:
+    - kind: request
+    description: Disruption <n>
+  - name: Disruption 12
+    level: 7
+    restrictions:
+    - kind: request
+    description: Disruption <n>
+  - name: Disruption 14
+    level: 8
+    restrictions:
+    - kind: request
+    description: Disruption <n>
+  - name: Disruption 16
+    level: 9
+    restrictions:
+    - kind: request
+    description: Disruption <n>
+  - name: Disruption 18
+    level: 10
+    restrictions:
+    - kind: request
+    description: Disruption <n>
+- entries:
+  - name: Destroy (T)
+    level: 0
+    description: Destroy (T)/(R)
+  - name: Destroy (R)
+    level: 1
+    description: Destroy (T)/(R)
+  - name: Disintegrate (T)
+    level: 3
+    description: Disintegrate (T)/(R)
+  - name: Disintegrate (R)
+    level: 4
+    description: Disintegrate (T)/(R)
+- entries:
+  - name: Curse 1
+    level: 0
+    description: Curse <n>
+  - name: Curse 2
+    level: 1
+    description: Curse <n>
+  - name: Curse 3
+    level: 2
+    description: Curse <n>
+  - name: Curse 4
+    level: 3
+    description: Curse <n>
+  - name: Curse 5
+    level: 4
+    description: Curse <n>
+  - name: Curse 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Curse <n>
+  - name: Curse 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Curse <n>
+  - name: Curse 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Curse <n>
+  - name: Curse 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Curse <n>
+  - name: Curse 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Curse <n>
+  - name: Curse 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Curse <n>
+- entries:
+  - name: Mass Curse 1
+    level: 4
+    description: Mass Curse <n>
+  - name: Mass Curse 2
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Curse <n>
+  - name: Mass Curse 3
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Curse <n>
+  - name: Mass Curse 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Curse <n>
+  - name: Mass Curse 5
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Curse <n>
+  - name: Mass Curse 6
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Curse <n>
+  - name: Mass Curse 7
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Curse <n>
+- entries:
+  - name: Weakness
+    level: 2
+    description: <Strength> Weakness
+  - name: Double Weakness
+    level: 4
+    description: <Strength> Weakness
+  - name: Triple Weakness
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Weakness
+  - name: Quadruple Weakness
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Weakness
+  - name: Quintuple Weakness
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Weakness
+- entries:
+  - name: Poison Touch 0
+    level: 2
+    description: Poison Touch <n>
+  - name: Poison Touch 1
+    level: 3
+    description: Poison Touch <n>
+  - name: Poison Touch 2
+    level: 4
+    description: Poison Touch <n>
+  - name: Poison Touch 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Poison Touch <n>
+  - name: Poison Touch 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Poison Touch <n>
+  - name: Poison Touch 5
+    level: 7
+    restrictions:
+    - kind: request
+    description: Poison Touch <n>
+  - name: Poison Touch 6
+    level: 8
+    restrictions:
+    - kind: request
+    description: Poison Touch <n>
+  - name: Poison Touch 7
+    level: 9
+    restrictions:
+    - kind: request
+    description: Poison Touch <n>
+  - name: Poison Touch 8
+    level: 10
+    restrictions:
+    - kind: request
+    description: Poison Touch <n>
+- entries:
+  - name: Chaos Blade 1
+    level: 0
+    description: Chaos Blade <n>
+  - name: Chaos Blade 2
+    level: 1
+    description: Chaos Blade <n>
+  - name: Chaos Blade 3
+    level: 2
+    description: Chaos Blade <n>
+  - name: Chaos Blade 4
+    level: 3
+    description: Chaos Blade <n>
+  - name: Chaos Blade 5
+    level: 4
+    description: Chaos Blade <n>
+  - name: Chaos Blade 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Chaos Blade <n>
+  - name: Chaos Blade 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Chaos Blade <n>
+  - name: Chaos Blade 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Chaos Blade <n>
+  - name: Chaos Blade 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Chaos Blade <n>
+  - name: Chaos Blade 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Chaos Blade <n>
+  - name: Chaos Blade 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Chaos Blade <n>
+- entries:
+  - name: Dispel Miracle 0
+    level: 0
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 1
+    level: 1
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 2
+    level: 2
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 3
+    level: 3
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 4
+    level: 4
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dispel Miracle <n>
+  - name: Dispel Miracle 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Dispel Miracle <n>
+- entries:
+  - name: Mass Dispel Miracle 0
+    level: 4
+    description: Mass Dispel Miracle <n>
+  - name: Mass Dispel Miracle 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Dispel Miracle <n>
+  - name: Mass Dispel Miracle 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Dispel Miracle <n>
+  - name: Mass Dispel Miracle 3
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Dispel Miracle <n>
+  - name: Mass Dispel Miracle 4
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Dispel Miracle <n>
+  - name: Mass Dispel Miracle 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Dispel Miracle <n>
+  - name: Mass Dispel Miracle 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Dispel Miracle <n>
+- entries:
+  - name: Disruptive Aura 0
+    level: 2
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 1
+    level: 3
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 2
+    level: 4
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 5
+    level: 7
+    restrictions:
+    - kind: request
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 6
+    level: 8
+    restrictions:
+    - kind: request
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 7
+    level: 9
+    restrictions:
+    - kind: request
+    description: Disruptive Aura <n>
+  - name: Disruptive Aura 8
+    level: 10
+    restrictions:
+    - kind: request
+    description: Disruptive Aura <n>
+- entries:
+  - name: Order Resistance 1
+    level: 1
+    description: Order Resistance <n>
+  - name: Order Resistance 2
+    level: 3
+    description: Order Resistance <n>
+  - name: Order Resistance 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Order Resistance <n>
+  - name: Order Resistance 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Order Resistance <n>
+  - name: Order Resistance 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Order Resistance <n>
+- entries:
+  - name: Chaos Gift 1
+    level: 0
+    description: Chaos Gift <n>
+  - name: Chaos Gift 2
+    level: 2
+    description: Chaos Gift <n>
+  - name: Chaos Gift 4
+    level: 4
+    description: Chaos Gift <n>
+  - name: Chaos Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Chaos Gift <n>
+  - name: Chaos Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Chaos Gift <n>
+  - name: Chaos Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Chaos Gift <n>
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Chaos Lace 4
+    level: 0
+    description: Chaos Lace <n>
+  - name: Chaos Lace 8
+    level: 1
+    description: Chaos Lace <n>
+  - name: Chaos Lace 12
+    level: 2
+    description: Chaos Lace <n>
+  - name: Chaos Lace 16
+    level: 3
+    description: Chaos Lace <n>
+  - name: Chaos Lace 20
+    level: 4
+    description: Chaos Lace <n>
+  - name: Chaos Lace 24
+    level: 5
+    restrictions:
+    - kind: request
+    description: Chaos Lace <n>
+  - name: Chaos Lace 28
+    level: 6
+    restrictions:
+    - kind: request
+    description: Chaos Lace <n>
+  - name: Chaos Lace 32
+    level: 7
+    restrictions:
+    - kind: request
+    description: Chaos Lace <n>
+  - name: Chaos Lace 36
+    level: 8
+    restrictions:
+    - kind: request
+    description: Chaos Lace <n>
+  - name: Chaos Lace 40
+    level: 9
+    restrictions:
+    - kind: request
+    description: Chaos Lace <n>
+  - name: Chaos Lace 44
+    level: 10
+    restrictions:
+    - kind: request
+    description: Chaos Lace <n>
+- entries:
+  - name: (T)
+    level: 0
+    description: Remove Slow (T)/(R)
+  - name: (R)
+    level: 1
+    description: Remove Slow (T)/(R)
+  - name: (T)
+    level: 3
+    description: Remove Paralysis (T)/(R)
+  - name: (R)
+    level: 4
+    description: Remove Paralysis (T)/(R)
+  - name: (T)
+    level: 6
+    restrictions:
+    - kind: request
+    description: Remove Petrification (T)/(R)
+  - name: (R)
+    level: 7
+    restrictions:
+    - kind: request
+    description: Remove Petrification (T)/(R)
+  - name: (T)
+    level: 9
+    restrictions:
+    - kind: request
+    description: Remove Grip (T)/(R)
+  - name: (R)
+    level: 10
+    restrictions:
+    - kind: request
+    description: Remove Grip (T)/(R)
+- entries:
+  - name: Release Body (T)
+    level: 2
+    description: Release Body (T)/(R)
+  - name: Release Body (R)
+    level: 3
+    description: Release Body (T)/(R)
+- entries:
+  - name: Dexterity 1
+    level: 1
+    description: Dexterity <n>
+  - name: Dexterity 2
+    level: 3
+    description: Dexterity <n>
+  - name: Dexterity 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dexterity <n>
+  - name: Dexterity 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dexterity <n>
+  - name: Dexterity 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dexterity <n>
+- entries:
+  - name: Mass Drain Wounds 4
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Drain Wounds <n>
+  - name: Mass Drain Wounds 9
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Drain Wounds <n>
+  - name: Mass Drain Wounds 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Drain Wounds <n>
+  - name: Mass Drain Wounds 20
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Drain Wounds <n>
+  - name: Mass Drain Wounds 26
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Drain Wounds <n>
+  - name: Mass Drain Wounds 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Drain Wounds <n>
+- entries:
+  - name: Shrivel (T)
+    level: 6
+    restrictions:
+    - kind: request
+    description: Shrivel (T)/(R)
+  - name: Shrivel (R)
+    level: 7
+    restrictions:
+    - kind: request
+    description: Shrivel (T)/(R)
+  - name: Permanent Shrivel
+    level: 10
+    restrictions:
+    - kind: request
+    description: Permanent Shrivel
+- entries:
+  - name: Shatter (T)
+    level: 6
+    restrictions:
+    - kind: request
+    description: Shatter (T)/(R)
+  - name: Shatter (R)
+    level: 7
+    restrictions:
+    - kind: request
+    description: Shatter (T)/(R)
+- entries:
+  - name: Mass Destroy
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Destroy
+  - name: Mass Disintegrate
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Disintegrate
+- entries:
+  - name: Fracture
+    level: 9
+    restrictions:
+    - kind: request
+    description: Fracture
+descriptions:
+- title: Discern Order
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person, Object
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Drain Wounds <n>
+  range: Touch
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  power: Chaos
+- title: Disruption <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  power: Chaos
+- title: Destroy (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Object
+  resisted_by: Protective castings
+- title: Disintegrate (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Object
+  resisted_by: Protective castings
+- title: Curse <n>
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Optional
+  target: Person
+  resisted_by: –
+- title: Mass Curse <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Optional
+  target: Area (10’ Radius)
+  resisted_by: –
+  prerequisite: Curse <n>
+- title: <Strength> Weakness
+  range: ': Touch'
+  duration: ': 15 minutes'
+  type: ': Offensive'
+  target: ': Person'
+  resisted_by: Strength
+- title: Poison Touch <n>
+  range: Touch
+  duration: 24 hours
+  type: Offensive
+  target: Person
+  resisted_by: –
+- title: Chaos Blade <n>
+  range: Touch
+  duration: 15 minutes
+  type: –
+  target: Weapon
+  power: Chaos
+- title: Dispel Miracle <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person, Object
+  resisted_by: '-'
+- title: Mass Dispel Miracle <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area
+  resisted_by: '-'
+  prerequisite: Dispel Miracle <n>
+- title: Disruptive Aura <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Order Resistance <n>
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Chaos Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Chaos Lace <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  power: Mystic
+- title: Remove Slow (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Remove Paralysis (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Remove Petrification (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Remove Grip (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Release Body (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: —
+  target: Person
+- title: Dexterity <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Mass Drain Wounds <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Power armour
+  power: Chaos
+  prerequisite: Drain Wounds <n>
+- title: Shrivel (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  prerequisite: Drain Wounds 39/Drain Wounds 46; Drain Wounds 39; Drain Wounds 46
+- title: Permanent Shrivel
+  range: Touch
+  duration: Permanent
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  prerequisite: Drain Wounds 68
+- title: Shatter (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Object
+  resisted_by: Protective casting
+- title: Mass Destroy
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective casting
+  prerequisite: Destroy (R)
+- title: Mass Disintegrate
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective casting
+  prerequisite: Disintegrate (R)
+- title: Fracture
+  range: Touch
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: –
+  prerequisite: Shrivel(R), Shatter(R).; Shrivel(R) and Shatter(R)

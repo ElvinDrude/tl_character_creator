@@ -1,0 +1,434 @@
+name: Spellsword
+casting_kind: spell
+list_kind: school
+availability: guild_only
+guild: Bladesingers
+lines:
+- entries:
+  - name: 1H Weapon Proficiency
+    level: 0
+    restrictions:
+    - kind: restricted
+    description: 1H Weapon <skill>
+  - name: 1H Weapon Specialisation
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: 1H Weapon <skill>
+  - name: 1H Weapon Expertise
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: 1H Weapon <skill>
+  - name: 1H Weapon Mastery
+    level: 6
+    restrictions:
+    - kind: request
+    description: 1H Weapon <skill>
+  - name: 1H Weapon Advanced Mastery
+    level: 8
+    restrictions:
+    - kind: request
+    description: 1H Weapon <skill>
+  - name: 1H Weapon Legendary Mastery
+    level: 10
+    restrictions:
+    - kind: request
+    description: 1H Weapon <skill>
+- entries:
+  - name: 2H Weapon Proficiency
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: 2H Weapon <skill>
+  - name: 2H Weapon Specialisation
+    level: 3
+    restrictions:
+    - kind: restricted
+    description: 2H Weapon <skill>
+  - name: 2H Weapon Expertise
+    level: 5
+    restrictions:
+    - kind: request
+    description: 2H Weapon <skill>
+  - name: 2H Weapon Mastery
+    level: 7
+    restrictions:
+    - kind: request
+    description: 2H Weapon <skill>
+  - name: 2H Weapon Advanced Mastery
+    level: 9
+    restrictions:
+    - kind: request
+    description: 2H Weapon <skill>
+- entries:
+  - name: Throwing Proficiency
+    level: 0
+    restrictions:
+    - kind: restricted
+    description: Throwing <skill>
+  - name: Throwing Specialisation
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: Throwing <skill>
+  - name: Throwing Expertise
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: Throwing <skill>
+  - name: Throwing Mastery
+    level: 6
+    restrictions:
+    - kind: request
+    description: Throwing <skill>
+  - name: Throwing Advanced Mastery
+    level: 8
+    restrictions:
+    - kind: request
+    description: Throwing <skill>
+  - name: Throwing Legendary Mastery
+    level: 10
+    restrictions:
+    - kind: request
+    description: Throwing <skill>
+- entries:
+  - name: Shield Proficiency
+    level: 0
+    restrictions:
+    - kind: restricted
+    description: Shield <skill>
+  - name: Shield Specialisation
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: Shield <skill>
+  - name: Shield Expertise
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: Shield <skill>
+  - name: Shield Mastery
+    level: 6
+    restrictions:
+    - kind: request
+    description: Shield <skill>
+  - name: Shield Advanced Mastery
+    level: 8
+    restrictions:
+    - kind: request
+    description: Shield <skill>
+  - name: Shield Legendary Mastery
+    level: 10
+    restrictions:
+    - kind: request
+    description: Shield <skill>
+- entries:
+  - name: Mystic Life 3
+    level: 0
+    restrictions:
+    - kind: restricted
+    description: Mystic Life <n>
+  - name: Mystic Life 6
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: Mystic Life <n>
+  - name: Mystic Life 9
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: Mystic Life <n>
+  - name: Mystic Life 12
+    level: 3
+    restrictions:
+    - kind: restricted
+    description: Mystic Life <n>
+  - name: Mystic Life 15
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: Mystic Life <n>
+  - name: Mystic Life 18
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mystic Life <n>
+  - name: Mystic Life 21
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mystic Life <n>
+  - name: Mystic Life 24
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mystic Life <n>
+  - name: Mystic Life 27
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mystic Life <n>
+  - name: Mystic Life 30
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mystic Life <n>
+  - name: Mystic Life 33
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mystic Life <n>
+- entries:
+  - name: Strength
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: <Strength> Strength
+  - name: Double Strength
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: <Strength> Strength
+  - name: Triple Strength
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quadruple Strength
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+  - name: Quintuple Strength
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Strength
+- entries:
+  - name: Mystic Armour 1
+    level: 0
+    restrictions:
+    - kind: restricted
+    description: Mystic Armour <n>
+  - name: Mystic Armour 2
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: Mystic Armour <n>
+  - name: Mystic Armour 3
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: Mystic Armour <n>
+  - name: Mystic Armour 4
+    level: 3
+    restrictions:
+    - kind: restricted
+    description: Mystic Armour <n>
+  - name: Mystic Armour 5
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: Mystic Armour <n>
+  - name: Mystic Armour 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mystic Armour <n>
+  - name: Mystic Armour 7
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mystic Armour <n>
+  - name: Mystic Armour 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mystic Armour <n>
+  - name: Mystic Armour 9
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mystic Armour <n>
+  - name: Mystic Armour 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mystic Armour <n>
+  - name: Mystic Armour 11
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mystic Armour <n>
+- entries:
+  - name: Mystic Blade 0
+    level: 0
+    restrictions:
+    - kind: restricted
+    description: Mystic Blade <n>
+  - name: Mystic Blade 1
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: Mystic Blade <n>
+  - name: Mystic Blade 2
+    level: 2
+    restrictions:
+    - kind: restricted
+    description: Mystic Blade <n>
+  - name: Mystic Blade 3
+    level: 3
+    restrictions:
+    - kind: restricted
+    description: Mystic Blade <n>
+  - name: Mystic Blade 4
+    level: 4
+    restrictions:
+    - kind: restricted
+    description: Mystic Blade <n>
+  - name: Mystic Blade 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mystic Blade <n>
+  - name: Mystic Blade 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mystic Blade <n>
+  - name: Mystic Blade 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mystic Blade <n>
+  - name: Mystic Blade 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mystic Blade <n>
+  - name: Mystic Blade 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mystic Blade <n>
+  - name: Mystic Blade 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mystic Blade <n>
+- entries:
+  - name: Mystic Dexterity 1
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: Mystic Dexterity <n>
+  - name: Mystic Dexterity 2
+    level: 3
+    restrictions:
+    - kind: restricted
+    description: Mystic Dexterity <n>
+  - name: Mystic Dexterity 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mystic Dexterity <n>
+  - name: Mystic Dexterity 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mystic Dexterity <n>
+  - name: Mystic Dexterity 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mystic Dexterity <n>
+- entries:
+  - name: Mystic Toughness 1
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: Mystic Toughness <n>
+  - name: Mystic Toughness 2
+    level: 3
+    restrictions:
+    - kind: restricted
+    description: Mystic Toughness <n>
+  - name: Mystic Toughness 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mystic Toughness <n>
+  - name: Mystic Toughness 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mystic Toughness <n>
+  - name: Mystic Toughness 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mystic Toughness <n>
+- entries:
+  - name: Ambidexterity
+    level: 1
+    restrictions:
+    - kind: restricted
+    description: Ambidexterity
+descriptions:
+- title: 1H Weapon <skill>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: 2H Weapon <skill>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Throwing <skill>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Shield <skill>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Mystic Life <n>
+  range: Self
+  duration: 15 minutes/Instantaneous
+  type: '-'
+  target: Person
+- title: <Strength> Strength
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Mystic Armour <n>
+  range: Self
+  duration: 15 minutes
+  type: Defensive, Optional
+  target: Person
+- title: Mystic Blade <n>
+  range: Touch
+  duration: 15 minutes
+  type: Protective, Optional
+  target: Weapon
+  power: Mystic
+- title: Mystic Dexterity <n>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Mystic Toughness <n>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Ambidexterity
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person

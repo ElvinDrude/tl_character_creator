@@ -1,0 +1,60 @@
+name: Balance
+casting_kind: miracle
+list_kind: path
+availability: player
+lines:
+- entries:
+  - name: Regrow 1
+    level: 4
+    description: Regrow <n>
+  - name: Regrow 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Regrow <n>
+  - name: Regrow 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Regrow <n>
+  - name: Regrow 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Regrow <n>
+- entries:
+  - name: Balance Gift 2
+    level: 0
+    description: Balance Gift <n>
+  - name: Balance Gift 4
+    level: 2
+    description: Balance Gift <n>
+  - name: Balance Gift 8
+    level: 4
+    description: Balance Gift <n>
+  - name: Balance Gift 16
+    level: 6
+    restrictions:
+    - kind: request
+    description: Balance Gift <n>
+  - name: Balance Gift 32
+    level: 8
+    restrictions:
+    - kind: request
+    description: Balance Gift <n>
+  - name: Balance Gift 64
+    level: 10
+    restrictions:
+    - kind: request
+    description: Balance Gift <n>
+descriptions:
+- title: Regrow <n>
+  range: Touch
+  duration: Special
+  type: Non-Stackable
+  target: Person
+- title: Balance Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person

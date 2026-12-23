@@ -1,0 +1,598 @@
+name: Tree
+casting_kind: miracle
+list_kind: sect
+availability: player
+lines:
+- entries:
+  - name: Discern Nature
+    level: 0
+    description: Discern Nature
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Tree Heal (S) 5
+    level: 0
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 10
+    level: 1
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 15
+    level: 2
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 20
+    level: 3
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 25
+    level: 4
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 30
+    level: 5
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 35
+    level: 6
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 40
+    level: 7
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 45
+    level: 8
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 50
+    level: 9
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (S) 55
+    level: 10
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+- entries:
+  - name: Tree Heal (T) 5
+    level: 2
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 10
+    level: 3
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 15
+    level: 4
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 20
+    level: 5
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 25
+    level: 6
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 30
+    level: 7
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 35
+    level: 8
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 40
+    level: 9
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+  - name: Tree Heal (T) 45
+    level: 10
+    restrictions:
+    - kind: request
+    description: Tree Heal (S)/(T) <n>
+- entries:
+  - name: Trip
+    level: 0
+    description: Trip
+  - name: Entangle (T)
+    level: 1
+    description: <Strength> Entangle (T)/(R)
+  - name: Entangle (R)
+    level: 2
+    description: <Strength> Entangle (T)/(R)
+  - name: Double Entangle (T)
+    level: 3
+    description: <Strength> Entangle (T)/(R)
+  - name: Double Entangle (R)
+    level: 4
+    description: <Strength> Entangle (T)/(R)
+  - name: Triple Entangle (T)
+    level: 5
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Triple Entangle (R)
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quadruple Entangle (T)
+    level: 7
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quadruple Entangle (R)
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quintuple Entangle (T)
+    level: 9
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+  - name: Quintuple Entangle (R)
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Entangle (T)/(R)
+- entries:
+  - name: Mass Trip
+    level: 4
+    description: Mass Trip
+- entries:
+  - name: Plant Strength
+    level: 1
+    description: <Strength> Plant Strength
+  - name: Double Plant Strength
+    level: 4
+    description: <Strength> Plant Strength
+  - name: Triple Plant Strength
+    level: 7
+    restrictions:
+    - kind: request
+    description: <Strength> Plant Strength
+  - name: Quadruple Plant Strength
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Plant Strength
+- entries:
+  - name: Plant Walk (S)
+    level: 1
+    description: Plant Walk (S)/(T)
+  - name: Plant Walk (T)
+    level: 3
+    description: Plant Walk (S)/(T)
+- entries:
+  - name: Tree Withdraw (S)
+    level: 1
+    description: Tree Withdraw (S)/(T)
+  - name: Tree Withdraw (T)
+    level: 3
+    description: Tree Withdraw (S)/(T)
+- entries:
+  - name: Tree Recall 0
+    level: 0
+    description: Tree Recall <n>
+  - name: Tree Recall 1
+    level: 1
+    description: Tree Recall <n>
+  - name: Tree Recall 2
+    level: 2
+    description: Tree Recall <n>
+  - name: Tree Recall 3
+    level: 3
+    description: Tree Recall <n>
+  - name: Tree Recall 4
+    level: 4
+    description: Tree Recall <n>
+  - name: Tree Recall 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Tree Recall <n>
+  - name: Tree Recall 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Tree Recall <n>
+  - name: Tree Recall 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Tree Recall <n>
+  - name: Tree Recall 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Tree Recall <n>
+  - name: Tree Recall 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Tree Recall <n>
+  - name: Tree Recall 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Tree Recall <n>
+- entries:
+  - name: Warp (T)
+    level: 0
+    description: Warp (T)/(R)
+  - name: Warp (R)
+    level: 1
+    description: Warp (T)/(R)
+- entries:
+  - name: Shillelagh 0
+    level: 0
+    description: Shillelagh <n>
+  - name: Shillelagh 1
+    level: 1
+    description: Shillelagh <n>
+  - name: Shillelagh 2
+    level: 2
+    description: Shillelagh <n>
+  - name: Shillelagh 3
+    level: 3
+    description: Shillelagh <n>
+  - name: Shillelagh 4
+    level: 4
+    description: Shillelagh <n>
+  - name: Shillelagh 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Shillelagh <n>
+  - name: Shillelagh 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Shillelagh <n>
+  - name: Shillelagh 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Shillelagh <n>
+  - name: Shillelagh 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Shillelagh <n>
+  - name: Shillelagh 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Shillelagh <n>
+  - name: Shillelagh 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Shillelagh <n>
+- entries:
+  - name: Bark Skin 2
+    level: 1
+    description: Bark Skin <n>
+  - name: Bark Skin 4
+    level: 2
+    description: Bark Skin <n>
+  - name: Bark Skin 6
+    level: 3
+    description: Bark Skin <n>
+  - name: Bark Skin 8
+    level: 4
+    description: Bark Skin <n>
+  - name: Bark Skin 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Bark Skin <n>
+  - name: Bark Skin 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Bark Skin <n>
+  - name: Bark Skin 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Bark Skin <n>
+  - name: Bark Skin 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Bark Skin <n>
+  - name: Bark Skin 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Bark Skin <n>
+  - name: Bark Skin 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Bark Skin <n>
+- entries:
+  - name: Talk with Plant
+    level: 2
+    description: Talk With Plant
+- entries:
+  - name: Nature Gift 1
+    level: 0
+    description: Nature Gift <n>
+  - name: Nature Gift 2
+    level: 2
+    description: Nature Gift <n>
+  - name: Nature Gift 4
+    level: 4
+    description: Nature Gift <n>
+  - name: Nature Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+- entries:
+  - name: Tree Form 1
+    level: 4
+    description: Tree Form
+  - name: Tree Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Tree Form
+  - name: Tree Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Tree Form
+  - name: Tree Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Tree Form
+- entries:
+  - name: Mass Entangle
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Entangle
+  - name: Mass Double Entangle
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Entangle
+  - name: Mass Triple Entangle
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass <Strength> Entangle
+- entries:
+  - name: Trap Immunity 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Trap Immunity <n>
+  - name: Trap Immunity 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Trap Immunity <n>
+  - name: Trap Immunity 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Trap Immunity <n>
+- entries:
+  - name: Mass Warp
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Warp
+- entries:
+  - name: Wood Immunity (S)
+    level: 8
+    restrictions:
+    - kind: request
+    description: Wood Immunity (S)/(T)
+  - name: Wood Immunity (T)
+    level: 10
+    restrictions:
+    - kind: request
+    description: Wood Immunity (S)/(T)
+descriptions:
+- title: Discern Nature
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 Minutes
+  type: —
+  target: Person
+- title: Tree Heal (S)/(T) <n>
+  range: Self/Touch
+  duration: 1 minute
+  type: Non-Stackable
+  target: Person
+  prerequisite: ': Tree Heal (T) <n> requires Tree Heal (S) <n>'
+- title: Trip
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Dexterity
+- title: <Strength> Entangle (T)/(R)
+  range: Touch/20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: Strength
+- title: Mass Trip
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area
+  resisted_by: Dexterity
+  prerequisite: Trip
+- title: <Strength> Plant Strength
+  range: 20’
+  duration: 15 minutes
+  type: —
+  target: Plant
+- title: Plant Walk (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Tree Withdraw (S)/(T)
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Tree Recall <n>
+  range: Touch (target point), Self (teleport)
+  duration: 15 minutes (target point), Variable (teleport)
+  type: —
+  target: Tree (target point), Tree & Person (teleport)
+- title: Warp (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Non-metal object
+  resisted_by: Protective castings
+- title: Shillelagh <n>
+  range: Touch
+  duration: 15 minutes
+  type: Protective
+  target: Non-metal weapon
+  power: Sap
+- title: Bark Skin <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive, Armouring, Optional
+  target: Person
+- title: Talk With Plant
+  range: 20’
+  duration: 15 minutes
+  type: Informational
+  target: Plant
+- title: Nature Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Tree Form
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Mass <Strength> Entangle
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area
+  resisted_by: Strength
+  prerequisite: Entangle (R)
+- title: Trap Immunity <n>
+  range: Touch
+  duration: 15 minutes
+  type: Optional
+  target: Person
+- title: Mass Warp
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Non-metal object
+  resisted_by: Protective castings
+  prerequisite: Warp (R)
+- title: Wood Immunity (S)/(T)
+  range: Self/Touch
+  duration: 15 Minutes
+  type: DR10 [Wood]
+  target: Person
+  prerequisite: Barkskin 14/Barkskin 20

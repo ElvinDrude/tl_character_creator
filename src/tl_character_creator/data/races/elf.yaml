@@ -14,6 +14,7 @@ classes:
 - Priest
 - Scout
 - Mage
+can_multiclass: true
 skills:
 - skill: 1H Weapon Proficiency
   category: Weapons and Shields
@@ -1535,4 +1536,3 @@ skills:
     Priest: 160
     Scout: 80
     Mage: 240
-can_multiclass: true

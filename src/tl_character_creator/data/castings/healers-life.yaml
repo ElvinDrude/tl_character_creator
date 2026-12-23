@@ -1,0 +1,48 @@
+name: Healers (Life)
+casting_kind: miracle
+list_kind: guild
+availability: guild_only
+guild: Healers
+extends:
+- Life
+lines:
+- entries:
+  - name: Asylum 2
+    level: 1
+    description: Asylum <n>
+  - name: Asylum 4
+    level: 3
+    description: Asylum <n>
+  - name: Asylum 6
+    level: 5
+    restrictions:
+    - kind: request
+    description: Asylum <n>
+  - name: Asylum 8
+    level: 7
+    restrictions:
+    - kind: request
+    description: Asylum <n>
+  - name: Asylum 10
+    level: 9
+    restrictions:
+    - kind: request
+    description: Asylum <n>
+- entries:
+  - name: Incubate
+    level: 6
+    restrictions:
+    - kind: request
+    description: Incubate
+descriptions:
+- title: Asylum <n>
+  range: Special
+  duration: 15 Minutes
+  type: '-'
+  target: Area
+- title: Incubate
+  range: Touch
+  duration: Instant
+  type: '-'
+  target: Person
+  prerequisite: Heal Life 32

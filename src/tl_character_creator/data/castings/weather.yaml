@@ -1,0 +1,435 @@
+name: Weather
+casting_kind: miracle
+list_kind: sect
+availability: player
+lines:
+- entries:
+  - name: Discern Nature
+    level: 0
+    description: Discern Nature
+  - name: Power Sight
+    level: 1
+    description: Power Sight
+  - name: Discern Path
+    level: 2
+    description: Discern Path
+  - name: Divine Attunement
+    level: 3
+    description: Divine Attunement
+- entries:
+  - name: Miracle Gift 0
+    level: 0
+    description: Miracle Gift <n>
+  - name: Miracle Gift 1
+    level: 1
+    description: Miracle Gift <n>
+  - name: Miracle Gift 2
+    level: 2
+    description: Miracle Gift <n>
+  - name: Miracle Gift 3
+    level: 3
+    description: Miracle Gift <n>
+  - name: Miracle Gift 4
+    level: 4
+    description: Miracle Gift <n>
+  - name: Miracle Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+  - name: Miracle Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Miracle Gift <n>
+- entries:
+  - name: Lightning Dart 2
+    level: 1
+    description: Lightning Dart <n>
+  - name: Lightning Dart 4
+    level: 2
+    description: Lightning Dart <n>
+  - name: Lightning Dart 6
+    level: 3
+    description: Lightning Dart <n>
+  - name: Lightning Dart 8
+    level: 4
+    description: Lightning Dart <n>
+  - name: Lightning Dart 10
+    level: 5
+    restrictions:
+    - kind: request
+    description: Lightning Dart <n>
+  - name: Lightning Dart 12
+    level: 6
+    restrictions:
+    - kind: request
+    description: Lightning Dart <n>
+  - name: Lightning Dart 14
+    level: 7
+    restrictions:
+    - kind: request
+    description: Lightning Dart <n>
+  - name: Lightning Dart 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Lightning Dart <n>
+  - name: Lightning Dart 18
+    level: 9
+    restrictions:
+    - kind: request
+    description: Lightning Dart <n>
+  - name: Lightning Dart 20
+    level: 10
+    restrictions:
+    - kind: request
+    description: Lightning Dart <n>
+- entries:
+  - name: Storm Hand 1
+    level: 1
+    description: Storm Hand <n>
+  - name: Storm Hand 2
+    level: 2
+    description: Storm Hand <n>
+  - name: Storm Hand 3
+    level: 3
+    description: Storm Hand <n>
+  - name: Storm Hand 4
+    level: 4
+    description: Storm Hand <n>
+  - name: Storm Hand 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Storm Hand <n>
+  - name: Storm Hand 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Storm Hand <n>
+  - name: Storm Hand 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Storm Hand <n>
+  - name: Storm Hand 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Storm Hand <n>
+  - name: Storm Hand 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Storm Hand <n>
+  - name: Storm Hand 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Storm Hand <n>
+- entries:
+  - name: Flash 1
+    level: 1
+    description: Flash <n>
+  - name: Flash 2
+    level: 3
+    description: Flash <n>
+  - name: Flash 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Flash <n>
+  - name: Flash 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Flash <n>
+  - name: Flash 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Flash <n>
+- entries:
+  - name: Thunder Clap 1
+    level: 0
+    description: Thunder Clap <n>
+  - name: Thunder Clap 2
+    level: 2
+    description: Thunder Clap <n>
+  - name: Thunder Clap 3
+    level: 4
+    description: Thunder Clap <n>
+  - name: Thunder Clap 4
+    level: 6
+    restrictions:
+    - kind: request
+    description: Thunder Clap <n>
+  - name: Thunder Clap 5
+    level: 8
+    restrictions:
+    - kind: request
+    description: Thunder Clap <n>
+  - name: Thunder Clap 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Thunder Clap <n>
+- entries:
+  - name: Eye of the Storm 1
+    level: 1
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 2
+    level: 2
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 3
+    level: 3
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 4
+    level: 4
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Eye of the Storm <n>
+  - name: Eye of the Storm 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Eye of the Storm <n>
+- entries:
+  - name: Extinguish
+    level: 0
+    description: Extinguish
+  - name: Gale
+    level: 2
+    description: <Strength> Gale
+  - name: Double Gale
+    level: 4
+    description: <Strength> Gale
+  - name: Triple Gale
+    level: 6
+    restrictions:
+    - kind: request
+    description: <Strength> Gale
+  - name: Quadruple Gale
+    level: 8
+    restrictions:
+    - kind: request
+    description: <Strength> Gale
+  - name: Quintuple Gale
+    level: 10
+    restrictions:
+    - kind: request
+    description: <Strength> Gale
+- entries:
+  - name: Cloud Form 1
+    level: 4
+    description: Cloud Form
+  - name: Cloud Form 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Cloud Form
+  - name: Cloud Form 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Cloud Form
+  - name: Cloud Form 4
+    level: 10
+    restrictions:
+    - kind: request
+    description: Cloud Form
+- entries:
+  - name: Rust (T)
+    level: 0
+    description: Rust (T)/(R)
+  - name: Rust (R)
+    level: 1
+    description: Rust (T)/(R)
+- entries:
+  - name: Nature Gift 1
+    level: 0
+    description: Nature Gift <n>
+  - name: Nature Gift 2
+    level: 2
+    description: Nature Gift <n>
+  - name: Nature Gift 4
+    level: 4
+    description: Nature Gift <n>
+  - name: Nature Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+  - name: Nature Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Nature Gift <n>
+- entries:
+  - name: Mass Flash 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+  - name: Mass Flash 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+  - name: Mass Flash 3
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Flash <n>
+- entries:
+  - name: Mass Rust
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Rust
+descriptions:
+- title: Discern Nature
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Power Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Discern Path
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Divine Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Miracle Gift <n>
+  range: Touch
+  duration: 15 Minutes
+  type: —
+  target: Person
+- title: Lightning Dart <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: ': Person'
+  resisted_by: Dexterity
+  power: Lightning
+- title: Storm Hand <n>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
+  power: Lightning
+- title: Flash <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Person
+  resisted_by: Toughness
+- title: Thunder Clap <n>
+  range: Self
+  duration: 10 seconds
+  type: Offensive
+  target: 10’ radius around caster
+  resisted_by: Toughness
+- title: Eye of the Storm <n>
+  range: Touch
+  duration: 15 minutes
+  type: Defensive
+  target: Person
+- title: Extinguish
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Flame
+- title: <Strength> Gale
+  range: Self
+  duration: 1 minute
+  type: Offensive, Elemental
+  target: Area
+  resisted_by: Strength
+- title: Cloud Form
+  range: Self
+  duration: 15 minutes
+  type: Non-stackable
+  target: Person
+- title: Rust (T)/(R)
+  range: Touch/20’
+  duration: Instantaneous
+  type: Offensive
+  target: Metal object
+  resisted_by: Protective castings
+- title: Nature Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Mass Flash <n>
+  range: 20’
+  duration: 10 seconds
+  type: Offensive
+  target: Area
+  resisted_by: Toughness
+  prerequisite: Flash <n>
+- title: Mass Rust
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Protective castings
+  prerequisite: Rust (R)

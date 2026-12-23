@@ -1,0 +1,627 @@
+name: General
+casting_kind: spell
+list_kind: school
+availability: player
+lines:
+- entries:
+  - name: Detect Magic
+    level: 0
+    description: Detect Magic
+  - name: Magic Sight
+    level: 1
+    description: Magic Sight
+  - name: Magic Divination
+    level: 2
+    description: Magic Divination
+  - name: Magic Attunement
+    level: 3
+    description: Magic Attunement
+- entries:
+  - name: Dispel Magic 0
+    level: 0
+    description: Dispel Magic <n>
+  - name: Dispel Magic 1
+    level: 1
+    description: Dispel Magic <n>
+  - name: Dispel Magic 2
+    level: 2
+    description: Dispel Magic <n>
+  - name: Dispel Magic 3
+    level: 3
+    description: Dispel Magic <n>
+  - name: Dispel Magic 4
+    level: 4
+    description: Dispel Magic <n>
+  - name: Dispel Magic 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Dispel Magic <n>
+  - name: Dispel Magic 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Dispel Magic <n>
+  - name: Dispel Magic 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Dispel Magic <n>
+  - name: Dispel Magic 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Dispel Magic <n>
+  - name: Dispel Magic 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Dispel Magic <n>
+  - name: Dispel Magic 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Dispel Magic <n>
+- entries:
+  - name: Mass Dispel Magic 0
+    level: 4
+    description: Mass Dispel Magic <n>
+  - name: Mass Dispel Magic 1
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mass Dispel Magic <n>
+  - name: Mass Dispel Magic 2
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mass Dispel Magic <n>
+  - name: Mass Dispel Magic 3
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mass Dispel Magic <n>
+  - name: Mass Dispel Magic 4
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mass Dispel Magic <n>
+  - name: Mass Dispel Magic 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mass Dispel Magic <n>
+  - name: Mass Dispel Magic 6
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mass Dispel Magic <n>
+- entries:
+  - name: Extension 0
+    level: 0
+    description: Extension <n>
+  - name: Extension 1
+    level: 1
+    description: Extension <n>
+  - name: Extension 2
+    level: 2
+    description: Extension <n>
+  - name: Extension 3
+    level: 3
+    description: Extension <n>
+  - name: Extension 4
+    level: 4
+    description: Extension <n>
+  - name: Extension 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Extension <n>
+  - name: Extension 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Extension <n>
+  - name: Extension 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Extension <n>
+  - name: Extension 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Extension <n>
+  - name: Extension 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Extension <n>
+  - name: Extension 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Extension <n>
+- entries:
+  - name: Spell Prime 0
+    level: 0
+    description: Spell Prime <n>
+  - name: Spell Prime 1
+    level: 1
+    description: Spell Prime <n>
+  - name: Spell Prime 2
+    level: 2
+    description: Spell Prime <n>
+  - name: Spell Prime 3
+    level: 3
+    description: Spell Prime <n>
+  - name: Spell Prime 4
+    level: 4
+    description: Spell Prime <n>
+  - name: Spell Prime 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Spell Prime <n>
+  - name: Spell Prime 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Spell Prime <n>
+  - name: Spell Prime 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Spell Prime <n>
+  - name: Spell Prime 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Spell Prime <n>
+  - name: Spell Prime 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Spell Prime <n>
+  - name: Spell Prime 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Spell Prime <n>
+- entries:
+  - name: Mana Gift 1
+    level: 0
+    description: Mana Gift <n>
+  - name: Mana Gift 2
+    level: 2
+    description: Mana Gift <n>
+  - name: Mana Gift 4
+    level: 4
+    description: Mana Gift <n>
+  - name: Mana Gift 8
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mana Gift <n>
+  - name: Mana Gift 16
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mana Gift <n>
+  - name: Mana Gift 32
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mana Gift <n>
+- entries:
+  - name: Spell Gift 0
+    level: 0
+    description: Spell Gift <n>
+  - name: Spell Gift 1
+    level: 1
+    description: Spell Gift <n>
+  - name: Spell Gift 2
+    level: 2
+    description: Spell Gift <n>
+  - name: Spell Gift 3
+    level: 3
+    description: Spell Gift <n>
+  - name: Spell Gift 4
+    level: 4
+    description: Spell Gift <n>
+  - name: Spell Gift 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Spell Gift <n>
+  - name: Spell Gift 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Spell Gift <n>
+  - name: Spell Gift 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Spell Gift <n>
+  - name: Spell Gift 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Spell Gift <n>
+  - name: Spell Gift 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Spell Gift <n>
+  - name: Spell Gift 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Spell Gift <n>
+- entries:
+  - name: Mana Lace 4
+    level: 0
+    description: Mana Lace <n>
+  - name: Mana Lace 8
+    level: 1
+    description: Mana Lace <n>
+  - name: Mana Lace 12
+    level: 2
+    description: Mana Lace <n>
+  - name: Mana Lace 16
+    level: 3
+    description: Mana Lace <n>
+  - name: Mana Lace 20
+    level: 4
+    description: Mana Lace <n>
+  - name: Mana Lace 24
+    level: 5
+    restrictions:
+    - kind: request
+    description: Mana Lace <n>
+  - name: Mana Lace 28
+    level: 6
+    restrictions:
+    - kind: request
+    description: Mana Lace <n>
+  - name: Mana Lace 32
+    level: 7
+    restrictions:
+    - kind: request
+    description: Mana Lace <n>
+  - name: Mana Lace 36
+    level: 8
+    restrictions:
+    - kind: request
+    description: Mana Lace <n>
+  - name: Mana Lace 40
+    level: 9
+    restrictions:
+    - kind: request
+    description: Mana Lace <n>
+  - name: Mana Lace 44
+    level: 10
+    restrictions:
+    - kind: request
+    description: Mana Lace <n>
+- entries:
+  - name: Steal Mana 4
+    level: 2
+    description: Steal Mana <n>
+  - name: Steal Mana 8
+    level: 3
+    description: Steal Mana <n>
+  - name: Steal Mana 12
+    level: 4
+    description: Steal Mana <n>
+  - name: Steal Mana 16
+    level: 5
+    restrictions:
+    - kind: request
+    description: Steal Mana <n>
+  - name: Steal Mana 20
+    level: 6
+    restrictions:
+    - kind: request
+    description: Steal Mana <n>
+  - name: Steal Mana 24
+    level: 7
+    restrictions:
+    - kind: request
+    description: Steal Mana <n>
+  - name: Steal Mana 28
+    level: 8
+    restrictions:
+    - kind: request
+    description: Steal Mana <n>
+  - name: Steal Mana 32
+    level: 9
+    restrictions:
+    - kind: request
+    description: Steal Mana <n>
+  - name: Steal Mana 36
+    level: 10
+    restrictions:
+    - kind: request
+    description: Steal Mana <n>
+- entries:
+  - name: Spell Weave 0
+    level: 0
+    description: Spell Weave <n>
+  - name: Spell Weave 1
+    level: 1
+    description: Spell Weave <n>
+  - name: Spell Weave 2
+    level: 2
+    description: Spell Weave <n>
+  - name: Spell Weave 3
+    level: 3
+    description: Spell Weave <n>
+  - name: Spell Weave 4
+    level: 4
+    description: Spell Weave <n>
+  - name: Spell Weave 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Spell Weave <n>
+  - name: Spell Weave 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Spell Weave <n>
+  - name: Spell Weave 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Spell Weave <n>
+  - name: Spell Weave 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Spell Weave <n>
+  - name: Spell Weave 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Spell Weave <n>
+  - name: Spell Weave 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Spell Weave <n>
+- entries:
+  - name: Magic Pool 0
+    level: 0
+    description: Magic Pool <n>
+  - name: Magic Pool 1
+    level: 1
+    description: Magic Pool <n>
+  - name: Magic Pool 2
+    level: 2
+    description: Magic Pool <n>
+  - name: Magic Pool 3
+    level: 3
+    description: Magic Pool <n>
+  - name: Magic Pool 4
+    level: 4
+    description: Magic Pool <n>
+  - name: Magic Pool 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Magic Pool <n>
+  - name: Magic Pool 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Magic Pool <n>
+  - name: Magic Pool 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Magic Pool <n>
+  - name: Magic Pool 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Magic Pool <n>
+  - name: Magic Pool 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Magic Pool <n>
+  - name: Magic Pool 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Magic Pool <n>
+- entries:
+  - name: Spell Immunity 1
+    level: 1
+    description: Spell Immunity <n>
+  - name: Spell Immunity 2
+    level: 3
+    description: Spell Immunity <n>
+  - name: Spell Immunity 3
+    level: 5
+    restrictions:
+    - kind: request
+    description: Spell Immunity <n>
+  - name: Spell Immunity 4
+    level: 7
+    restrictions:
+    - kind: request
+    description: Spell Immunity <n>
+  - name: Spell Immunity 5
+    level: 9
+    restrictions:
+    - kind: request
+    description: Spell Immunity <n>
+- entries:
+  - name: Transcend Armour 1
+    level: 1
+    description: Transcend Armour <n>
+  - name: Transcend Armour 2
+    level: 2
+    description: Transcend Armour <n>
+  - name: Transcend Armour 3
+    level: 3
+    description: Transcend Armour <n>
+  - name: Transcend Armour 4
+    level: 4
+    description: Transcend Armour <n>
+  - name: Transcend Armour 5
+    level: 5
+    restrictions:
+    - kind: request
+    description: Transcend Armour <n>
+  - name: Transcend Armour 6
+    level: 6
+    restrictions:
+    - kind: request
+    description: Transcend Armour <n>
+  - name: Transcend Armour 7
+    level: 7
+    restrictions:
+    - kind: request
+    description: Transcend Armour <n>
+  - name: Transcend Armour 8
+    level: 8
+    restrictions:
+    - kind: request
+    description: Transcend Armour <n>
+  - name: Transcend Armour 9
+    level: 9
+    restrictions:
+    - kind: request
+    description: Transcend Armour <n>
+  - name: Transcend Armour 10
+    level: 10
+    restrictions:
+    - kind: request
+    description: Transcend Armour <n>
+- entries:
+  - name: Anti Magic Shell 0
+    level: 5
+    restrictions:
+    - kind: request
+    description: Anti Magic Shell <n>
+  - name: Anti Magic Shell 1
+    level: 6
+    restrictions:
+    - kind: request
+    description: Anti Magic Shell <n>
+  - name: Anti Magic Shell 2
+    level: 7
+    restrictions:
+    - kind: request
+    description: Anti Magic Shell <n>
+  - name: Anti Magic Shell 3
+    level: 8
+    restrictions:
+    - kind: request
+    description: Anti Magic Shell <n>
+  - name: Anti Magic Shell 4
+    level: 9
+    restrictions:
+    - kind: request
+    description: Anti Magic Shell <n>
+  - name: Anti Magic Shell 5
+    level: 10
+    restrictions:
+    - kind: request
+    description: Anti Magic Shell <n>
+descriptions:
+- title: Detect Magic
+  range: Self
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Magic Sight
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Person
+- title: Magic Divination
+  range: 20’
+  duration: Instantaneous
+  type: Informational
+  target: Person
+- title: Magic Attunement
+  range: Touch
+  duration: Instantaneous
+  type: Informational
+  target: Item
+- title: Dispel Magic <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person, Object
+  resisted_by: '-'
+- title: Mass Dispel Magic <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: '-'
+  prerequisite: Dispel Magic <n>
+- title: Extension <n>
+  range: Touch
+  duration: Variable
+  type: —
+  target: Spell, Miracle
+- title: Spell Prime <n>
+  range: Self
+  duration: 15 minutes
+  type: Optional
+  target: Person
+- title: Mana Gift <n>
+  range: Self
+  duration: 15 minutes
+  type: Not stackable
+  target: Person
+- title: Spell Gift <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Mana Lace <n>
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  resisted_by: Power armour
+  power: Mystic
+- title: Steal Mana <n>
+  range: Touch
+  duration: Instantaneous
+  type: Offensive
+  target: Person
+  prerequisite: Mana Lace <n>
+- title: Spell Weave <n>
+  range: Touch (weapon)/Self (protection)
+  duration: 15 minutes
+  type: —
+  target: Spell
+- title: Magic Pool <n>
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
+- title: Spell Immunity <n>
+  range: Touch
+  duration: 15 minutes
+  type: Optional
+  target: Person, Object
+- title: Transcend Armour <n>
+  range: Touch
+  duration: 15 Minutes
+  type: '-'
+  target: Person
+- title: Anti Magic Shell <n>
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
