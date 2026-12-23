@@ -208,6 +208,21 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Kingdom name with a `site_name`. The site's "Beserker" is corrected to **Berserker** on
     extraction (user decision).
 
+- M1/M2 second slice (awaiting review): casting lists.
+  - `rules/castings.py`: `CastingList` (kind spell/miracle; list kind school/path/sect/guild;
+    availability player/guild-only/not-for-PCs; guild; `extends`), `CastingLine` (a prerequisite
+    chain), `CastingEntry` (name, level, restrictions, description title), `CastingDescription`
+    (header fields), `RankToLearn`. `DataSet` moved to `rules/dataset.py` and now also holds the
+    casting lists, `nature_sects`, and the general rank-to-learn table.
+  - `extract/casting_tables.py`: 29 lists, 2001 entries. Low/High rows linked by chain name
+    (variant breaks ties). Struck entries dropped. Descriptions found by link, else by name.
+    Shared helpers moved to `extract/pages.py`; `extract/dataset.py` assembles the data set.
+  - Findings: the per-list "Rank to learn" rows are copies of one general table on Castings (New)
+    (levels 0–4 Rank 2, 5→15, 6→20, 7→30, 8→40, 9→55, 10→70; rituals continue to level 15 at
+    Rank 160). It's stored once, and the extractor fails if a list disagrees. That page also
+    confirms the row-chain rule ("to learn Combust 4 … must first learn Ignite and Combust 2").
+    Site quirks handled: Mass Clear Sight links to a misspelt id; some headings have no id.
+
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
   restrictions, cost formula types, versioned `DataSet`.
