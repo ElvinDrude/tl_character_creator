@@ -31,6 +31,9 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    Then run `uv run rules/find_prereq_gaps.py` to regenerate `rules/PREREQUISITE_GAPS.md`
    and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
    fixed on the site and which new ones appeared.
+   Then regenerate the app's bundled data set with `uv run python -m tl_character_creator.extract`
+   and run `uv run pytest`. `git diff HEAD -- src/tl_character_creator/data` shows the
+   cost changes as data. If extraction fails (the page layout changed), stop and tell the user.
 
 4. **Summarise for the user.** For each **COST** page that changed, read
    `git diff HEAD -- rules/md/<file>` and explain the change in rules terms

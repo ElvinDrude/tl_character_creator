@@ -186,6 +186,20 @@ pricing, live totals, and a character sheet with derived stats.
 Each milestone ends with passing tests and a commit. Ask the user before settling any rule
 interpretation (see the working rule at the top).
 
+**Progress**
+- M1/M2 first slice done: races + race skill-cost tables.
+  - `rules/formulas.py`: cost formula types parsed from table text (`9`, `free`, `n x level`,
+    `n + l`, `n x (l + k)`, `p x (n + l)`, `As <skill>`, `Variable`, `-`), each with `step_cost()`.
+  - `rules/models.py`: `Race`, `StatBlock`, `SkillCost`, `Restriction` (whole skill or from level N),
+    `DataSet` (schema version + rules snapshot date). `rules/loading.py`: YAML load/save.
+  - `extract/race_tables.py`: builds the data set from the snapshot
+    (`python -m tl_character_creator.extract`) → `src/tl_character_creator/data/` (7 races ×
+    196 skill rows). A test fails if the bundled data is stale relative to `rules/`.
+  - Findings: Barbarian starting stats equal Human's (as on the site). The Amazon page marks the
+    whole Learn Spell row `[REQUEST]` (all spells need Ref approval). OutKingdom tables name two skills
+    differently ("Read/Write Runes", "Read/Write Temple Runes"). Barbarian classes are spelled
+    "Beserker" on the site.
+
 **M1: Rules data model** (`src/tl_character_creator/rules/`)
 - Typed models (dataclasses or pydantic, see questions) for: Race (base stats, thresholds, allowed
   classes), Class (base + OutKingdom classes, Mage school / Priest path), Skill (category,
@@ -277,6 +291,10 @@ Answers get moved to **Decisions**.
 18. *Usability.* Undo/redo (falls out of an event timeline), keyboard use, high-DPI, dark mode.
 
 ## Decisions
+
+- **Formats and models:** rules data files and save files use **YAML**. Rules and character models
+  use **Pydantic** (validation on load, JSON schema, versioned formats).
+- **Start with M1** (rules data model), beginning with races and the race cost tables.
 
 - **Comparison (2a) is a Planner.** The user enters a list of wanted skills. The app prices it
   for every race × class/multi-class × guild combination as if bought from scratch, and shows a
