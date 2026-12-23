@@ -232,8 +232,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `extract/guild_pages.py`: 35 guilds and 5 groups from 23 pages (Temples and Defenders pages
     hold several guilds; proscribed guilds flagged not-for-PCs). In tagged bonus lists, an untagged
     bullet after a bonus is a nested point of it (Artisan trades, Paladin aura notes).
-  - Next: the effects overlay (effect vocabulary to be agreed with the user, then curated per
-    guild with a staleness check against the bonus text).
+  - Next: the effects overlay. Draft vocabulary and pilot (Guards, Gladiators, Defender ranks)
+    in `rules/GUILD_EFFECTS_DRAFT.md`, awaiting the user's review and rulings.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -445,7 +445,7 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **Guild effects: model everything** (cost reductions, level shifts, free skills, bonus CP,
   Advanced Training access, and also protections, innate abilities, immunities, titles, ...).
 - **Bonus tags:** `[KEEP]` kept after leaving; `[KEEP BOUGHT]` skills already bought at the guild
-  price are kept, but no new purchases at that price; `[KEEP RESTRICTED]` kept only while the
+  price are kept, but no new purchases at that price (user-confirmed); `[KEEP RESTRICTED]` kept only while the
   character still follows the guild's restrictions; `[KEEP GAINED]` keep what has been gained so
   far, but it stops improving; `[LOSE]` lost on leaving.
 - **Guild subtypes:** some guild castings and bonuses belong to part of a guild, not all of it
