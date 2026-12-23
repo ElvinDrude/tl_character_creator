@@ -90,6 +90,46 @@ same way: a Priest has a single **primary Path**, so Priest + Priest is not allo
 - Some reductions involve a choice (e.g. Pathfinders: one weapon chain at half cost;
   Wardens: healing *or* defensive miracles).
 
+## Example characters (`tests/example_characters/example_characters.xlsx`)
+
+The user's personal workbook: 20 tabs, mostly one character each. Older tabs may use outdated
+costs, but the mechanisms are correct. It shows how players build characters today: a long list
+of skills, a sum, and a check against total CP. It's a candidate source of test cases once
+extracted into a friendlier format.
+
+**Layouts**
+- *Formula template* (Elvin, Kelvor, Gaheris, Matthias ×3, Percy, Terciel, Bastian): race / class /
+  guild header, CP, Rank, an MP-spending table by rank band, Death Threshold / Life / Mana /
+  Standing (with race thresholds noted), then blocks for innate attributes, improvements,
+  talismans, weapons, armour, other skills, and spells/miracles with a school/path order.
+  Costs are formulas.
+- *Basic list* (Bryce ×3, Bryntag, Adamas Prints): "does not calculate anything automatically
+  except how much CP you have left". It's a flat Skill | Cost list, with the reminder *"if you buy a
+  higher level spell remember to include its lower levels too"* (the prerequisite chain, done by hand).
+- *Monsters* (Zephyrus the Air Demon, DemonMatthias, UndeadMatthias): point-buy lists with
+  monster-only skills (Immune to Normal, Power Armour n, DR10, Regeneration, Natural/Innate
+  castings). Rank = total spent.
+- *Other*: "Game record" (games, CP/MP earned, pay; the user's own tracking), "Sheet5" (line-by-line
+  comparison of two versions of the Demon skill cost table), "Bryntag maths" (armour / Dex penalty /
+  protection calculator).
+
+**Mechanics confirmed by the formulas** (all match the rules pages)
+- `n x level` skills are summed over levels: Elf Mage Dexterity `8 x level` → `4·G·(G+1)` for level G.
+  `n + l` skills likewise (Talisman `2 + l` → `½L(L+1) + 2L`).
+- Spell cost = race/class base × (level + **school-order modifier** + 1). Primary +0, secondary +1,
+  tertiary +2, … (Magic page). The elemental group makes both adjacent schools secondary
+  automatically. Miracles have the same column for **Path order**.
+- Guild "one level lower" bonuses (Wardens) appear as modifier −1; level 0 at half cost.
+- Multi-class averaging (Gaheris, Human Warrior/Scout): Dexterity `7 x level`, Willpower `10 x level`,
+  Toughness `12 x level`.
+- Guild discounts: Pathfinders' half-cost Dagger chain (1, 2, 4, 8) and a free Leather Proficiency.
+- Bonus CP added to the budget: Defenders NCO ranks (5 Corporal, 10 Sergeant, 15 Lead Sergeant).
+- Hand-entered overrides exist (a cost typed over the formula; notes like "Changed cost for
+  summer 2018 playtest", "Half cost double str from Baron's").
+
+**Things players track beyond CP:** money, armour per location, Dex penalty / Manoeuvre, wish lists
+("Definite Wants", planned purchases with subtotals), Hero Abilities, notes on spell choices.
+
 ## Open design questions
 
 Answers get moved to **Decisions**.
