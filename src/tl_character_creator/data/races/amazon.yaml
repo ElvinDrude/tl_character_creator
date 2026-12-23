@@ -1,0 +1,1356 @@
+name: Amazon
+death_threshold: 10
+life:
+  start: 30
+  threshold: 45
+mana:
+  start: 2
+  threshold: 60
+standing:
+  start: 5
+  threshold: 180
+classes:
+- Battlestrider
+- Wildshaper
+- Outrider
+can_multiclass: false
+skills:
+- skill: 1H Weapon Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 2
+    Wildshaper: 4
+    Outrider: 4
+- skill: 1H Weapon Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 8
+- skill: 1H Weapon Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 10
+    Wildshaper: 20
+    Outrider: 20
+- skill: 1H Weapon Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 24
+    Wildshaper: 48
+    Outrider: 48
+- skill: 1H Weapon Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 58
+    Wildshaper: 116
+    Outrider: 116
+  restrictions:
+  - kind: restricted
+- skill: 1H Weapon Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 140
+    Wildshaper: 280
+    Outrider: 280
+  restrictions:
+  - kind: request
+- skill: 2H Weapon Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 8
+- skill: 2H Weapon Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 16
+- skill: 2H Weapon Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 20
+    Wildshaper: 40
+    Outrider: 40
+- skill: 2H Weapon Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 48
+    Wildshaper: 96
+    Outrider: 96
+- skill: 2H Weapon Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 116
+    Wildshaper: 232
+    Outrider: 232
+  restrictions:
+  - kind: restricted
+- skill: 2H Weapon Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 280
+    Wildshaper: 560
+    Outrider: 560
+  restrictions:
+  - kind: request
+- skill: Fist Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 1
+    Wildshaper: 2
+    Outrider: 1
+- skill: Fist Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 2
+    Wildshaper: 4
+    Outrider: 2
+- skill: Fist Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 5
+    Wildshaper: 10
+    Outrider: 5
+  restrictions:
+  - kind: request
+- skill: Fist Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 12
+    Wildshaper: 24
+    Outrider: 12
+  restrictions:
+  - kind: request
+- skill: Fist Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 29
+    Wildshaper: 58
+    Outrider: 29
+  restrictions:
+  - kind: request
+- skill: Fist Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 70
+    Wildshaper: 140
+    Outrider: 70
+  restrictions:
+  - kind: request
+- skill: Dagger Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 1
+    Wildshaper: 2
+    Outrider: 1
+- skill: Dagger Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 2
+    Wildshaper: 4
+    Outrider: 2
+- skill: Dagger Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 5
+    Wildshaper: 10
+    Outrider: 5
+- skill: Dagger Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 12
+    Wildshaper: 24
+    Outrider: 12
+- skill: Dagger Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 29
+    Wildshaper: 58
+    Outrider: 29
+  restrictions:
+  - kind: restricted
+- skill: Dagger Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 70
+    Wildshaper: 140
+    Outrider: 70
+  restrictions:
+  - kind: request
+- skill: Staff Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 8
+- skill: Staff Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 16
+- skill: Staff Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 20
+    Wildshaper: 40
+    Outrider: 40
+- skill: Staff Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 48
+    Wildshaper: 96
+    Outrider: 96
+- skill: Staff Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 116
+    Wildshaper: 232
+    Outrider: 232
+  restrictions:
+  - kind: restricted
+- skill: Staff Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 280
+    Wildshaper: 560
+    Outrider: 560
+  restrictions:
+  - kind: request
+- skill: Subdue Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: As Weapon Specialisation
+    Wildshaper: As Weapon Specialisation
+    Outrider: As Weapon Specialisation
+- skill: Throwing Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 3
+    Wildshaper: 6
+    Outrider: 3
+- skill: Throwing Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 6
+    Wildshaper: 12
+    Outrider: 6
+- skill: Throwing Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 15
+    Wildshaper: 30
+    Outrider: 15
+- skill: Throwing Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 36
+    Wildshaper: 72
+    Outrider: 36
+- skill: Throwing Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 87
+    Wildshaper: 174
+    Outrider: 87
+  restrictions:
+  - kind: restricted
+- skill: Throwing Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 210
+    Wildshaper: 420
+    Outrider: 210
+  restrictions:
+  - kind: request
+- skill: Longbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 5
+    Wildshaper: 10
+    Outrider: 5
+- skill: Longbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 10
+    Wildshaper: 20
+    Outrider: 10
+- skill: Longbow Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 25
+    Wildshaper: 50
+    Outrider: 25
+- skill: Longbow Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 60
+    Wildshaper: 120
+    Outrider: 60
+- skill: Longbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 145
+    Wildshaper: 290
+    Outrider: 145
+  restrictions:
+  - kind: restricted
+- skill: Longbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 350
+    Wildshaper: 700
+    Outrider: 350
+  restrictions:
+  - kind: request
+- skill: 1H Crossbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 4
+- skill: 1H Crossbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 8
+- skill: 1H Crossbow Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 20
+    Wildshaper: 40
+    Outrider: 20
+- skill: 1H Crossbow Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 48
+    Wildshaper: 96
+    Outrider: 48
+- skill: 1H Crossbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 116
+    Wildshaper: 232
+    Outrider: 116
+  restrictions:
+  - kind: restricted
+- skill: 1H Crossbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 280
+    Wildshaper: 560
+    Outrider: 280
+  restrictions:
+  - kind: request
+- skill: 2H Crossbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 8
+- skill: 2H Crossbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 16
+    Wildshaper: 32
+    Outrider: 16
+- skill: 2H Crossbow Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 40
+    Wildshaper: 80
+    Outrider: 40
+- skill: 2H Crossbow Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 96
+    Wildshaper: 192
+    Outrider: 96
+- skill: 2H Crossbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 232
+    Wildshaper: 464
+    Outrider: 232
+  restrictions:
+  - kind: restricted
+- skill: 2H Crossbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 560
+    Wildshaper: 1120
+    Outrider: 560
+  restrictions:
+  - kind: request
+- skill: Favoured Weapon
+  category: Weapons and Shields
+  costs:
+    Battlestrider: As Weapon Expertise
+    Wildshaper: As Weapon Expertise
+    Outrider: As Weapon Expertise
+- skill: Chosen Weapon
+  category: Weapons and Shields
+  costs:
+    Battlestrider: As Advanced Weapon Mastery
+    Wildshaper: As Advanced Weapon Mastery
+    Outrider: As Advanced Weapon Mastery
+- skill: Weapon Adept (per level)
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 10 x level
+    Wildshaper: 20 x level
+    Outrider: 10 x level
+  restrictions:
+  - kind: restricted
+- skill: Small Shield Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 1
+    Wildshaper: 3
+    Outrider: 4
+- skill: Small Shield Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 3
+    Wildshaper: 6
+    Outrider: 9
+- skill: Small Shield Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 7
+    Wildshaper: 15
+    Outrider: 22
+- skill: Small Shield Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 18
+    Wildshaper: 36
+    Outrider: 54
+- skill: Small Shield Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 43
+    Wildshaper: 87
+    Outrider: 130
+  restrictions:
+  - kind: restricted
+- skill: Small Shield Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 105
+    Wildshaper: 210
+    Outrider: 315
+  restrictions:
+  - kind: request
+- skill: Large Shield Proficiency
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 6
+    Wildshaper: 12
+    Outrider: 18
+- skill: Large Shield Specialisation
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 12
+    Wildshaper: 24
+    Outrider: 36
+- skill: Large Shield Expertise
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 30
+    Wildshaper: 60
+    Outrider: 90
+- skill: Large Shield Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 72
+    Wildshaper: 144
+    Outrider: 216
+- skill: Large Shield Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 174
+    Wildshaper: 348
+    Outrider: 522
+  restrictions:
+  - kind: restricted
+- skill: Large Shield Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Battlestrider: 420
+    Wildshaper: 840
+    Outrider: 1260
+  restrictions:
+  - kind: request
+- skill: Furs/Leather Proficiency
+  category: Armour
+  costs:
+    Battlestrider: 1
+    Wildshaper: 2
+    Outrider: 1
+- skill: Furs/Leather Specialisation
+  category: Armour
+  costs:
+    Battlestrider: 2
+    Wildshaper: 4
+    Outrider: 2
+- skill: Furs/Leather Expertise
+  category: Armour
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 4
+- skill: Furs/Leather Mastery
+  category: Armour
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 8
+- skill: Furs/Leather Advanced Mastery
+  category: Armour
+  costs:
+    Battlestrider: 16
+    Wildshaper: 32
+    Outrider: 16
+  restrictions:
+  - kind: restricted
+- skill: Furs/Leather Legendary Mastery
+  category: Armour
+  costs:
+    Battlestrider: 32
+    Wildshaper: 64
+    Outrider: 32
+  restrictions:
+  - kind: request
+- skill: Reinforced Leather Proficiency
+  category: Armour
+  costs:
+    Battlestrider: 2
+    Wildshaper: 4
+    Outrider: 2
+- skill: Reinforced Leather Specialisation
+  category: Armour
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 4
+- skill: Reinforced Leather Expertise
+  category: Armour
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 8
+- skill: Reinforced Leather Mastery
+  category: Armour
+  costs:
+    Battlestrider: 16
+    Wildshaper: 32
+    Outrider: 16
+- skill: Reinforced Leather Advanced Mastery
+  category: Armour
+  costs:
+    Battlestrider: 32
+    Wildshaper: 64
+    Outrider: 32
+  restrictions:
+  - kind: restricted
+- skill: Reinforced Leather Legendary Mastery
+  category: Armour
+  costs:
+    Battlestrider: 64
+    Wildshaper: 128
+    Outrider: 64
+  restrictions:
+  - kind: request
+- skill: Chain Proficiency
+  category: Armour
+  costs:
+    Battlestrider: 4
+    Wildshaper: 8
+    Outrider: 12
+- skill: Chain Specialisation
+  category: Armour
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 24
+- skill: Chain Expertise
+  category: Armour
+  costs:
+    Battlestrider: 16
+    Wildshaper: 32
+    Outrider: 48
+- skill: Chain Mastery
+  category: Armour
+  costs:
+    Battlestrider: 32
+    Wildshaper: 64
+    Outrider: 96
+- skill: Chain Advanced Mastery
+  category: Armour
+  costs:
+    Battlestrider: 64
+    Wildshaper: 128
+    Outrider: 192
+  restrictions:
+  - kind: restricted
+- skill: Chain Legendary Mastery
+  category: Armour
+  costs:
+    Battlestrider: 128
+    Wildshaper: 256
+    Outrider: 384
+  restrictions:
+  - kind: request
+- skill: Banded Proficiency
+  category: Armour
+  costs:
+    Battlestrider: 6
+    Wildshaper: 12
+    Outrider: 18
+- skill: Banded Specialisation
+  category: Armour
+  costs:
+    Battlestrider: 12
+    Wildshaper: 24
+    Outrider: 36
+- skill: Banded Expertise
+  category: Armour
+  costs:
+    Battlestrider: 24
+    Wildshaper: 48
+    Outrider: 72
+- skill: Banded Mastery
+  category: Armour
+  costs:
+    Battlestrider: 48
+    Wildshaper: 96
+    Outrider: 144
+- skill: Banded Advanced Mastery
+  category: Armour
+  costs:
+    Battlestrider: 96
+    Wildshaper: 192
+    Outrider: 288
+  restrictions:
+  - kind: restricted
+- skill: Banded Legendary Mastery
+  category: Armour
+  costs:
+    Battlestrider: 192
+    Wildshaper: 384
+    Outrider: 576
+  restrictions:
+  - kind: request
+- skill: Plate Proficiency
+  category: Armour
+  costs:
+    Battlestrider: 8
+    Wildshaper: 16
+    Outrider: 24
+- skill: Plate Specialisation
+  category: Armour
+  costs:
+    Battlestrider: 16
+    Wildshaper: 32
+    Outrider: 48
+- skill: Plate Expertise
+  category: Armour
+  costs:
+    Battlestrider: 32
+    Wildshaper: 64
+    Outrider: 96
+- skill: Plate Mastery
+  category: Armour
+  costs:
+    Battlestrider: 64
+    Wildshaper: 128
+    Outrider: 192
+- skill: Plate Advanced Mastery
+  category: Armour
+  costs:
+    Battlestrider: 128
+    Wildshaper: 256
+    Outrider: 384
+  restrictions:
+  - kind: restricted
+- skill: Plate Legendary Mastery
+  category: Armour
+  costs:
+    Battlestrider: 256
+    Wildshaper: 512
+    Outrider: 768
+  restrictions:
+  - kind: request
+- skill: Combination
+  category: Armour
+  costs:
+    Battlestrider: 6
+    Wildshaper: 12
+    Outrider: 12
+- skill: Enhanced Combination
+  category: Armour
+  costs:
+    Battlestrider: 30
+    Wildshaper: 60
+    Outrider: 60
+- skill: Armour Adept (per level)
+  category: Armour
+  costs:
+    Battlestrider: 10 x level
+    Wildshaper: 10 x level
+    Outrider: 20 x level
+  restrictions:
+  - kind: restricted
+- skill: Enhance Life
+  category: Physical/Mental
+  costs:
+    Battlestrider: 1
+    Wildshaper: 2
+    Outrider: 2
+- skill: Ambidexterity
+  category: Physical/Mental
+  costs:
+    Battlestrider: 10
+    Wildshaper: 15
+    Outrider: 10
+- skill: Strength
+  category: Physical/Mental
+  costs:
+    Battlestrider: 20
+    Wildshaper: 30
+    Outrider: 30
+- skill: Double Strength
+  category: Physical/Mental
+  costs:
+    Battlestrider: 30
+    Wildshaper: 45
+    Outrider: 45
+- skill: Triple Strength
+  category: Physical/Mental
+  costs:
+    Battlestrider: 45
+    Wildshaper: 67
+    Outrider: 67
+- skill: Quadruple Strength
+  category: Physical/Mental
+  costs:
+    Battlestrider: 90
+    Wildshaper: 134
+    Outrider: 134
+- skill: Quintuple Strength
+  category: Physical/Mental
+  costs:
+    Battlestrider: 180
+    Wildshaper: 268
+    Outrider: 268
+- skill: Dexterity (per level)
+  category: Physical/Mental
+  costs:
+    Battlestrider: 9 x level
+    Wildshaper: 12 x level
+    Outrider: 6 x level
+- skill: Manoeuvre in Armour (per level)
+  category: Physical/Mental
+  costs:
+    Battlestrider: 3 x level
+    Wildshaper: 6 x level
+    Outrider: 9 x level
+- skill: Toughness (per level)
+  category: Physical/Mental
+  costs:
+    Battlestrider: 10 x level
+    Wildshaper: 15 x level
+    Outrider: 15 x level
+- skill: Willpower (per level)
+  category: Physical/Mental
+  costs:
+    Battlestrider: 9 x level
+    Wildshaper: 9 x level
+    Outrider: 12 x level
+- skill: Bind Wounds
+  category: Medical
+  costs:
+    Battlestrider: 3
+    Wildshaper: 3
+    Outrider: 6
+- skill: Set Broken Bone
+  category: Medical
+  costs:
+    Battlestrider: 9
+    Wildshaper: 3
+    Outrider: 6
+- skill: Discern Wounds
+  category: Medical
+  costs:
+    Battlestrider: 3
+    Wildshaper: 3
+    Outrider: 6
+- skill: Discern Disease
+  category: Medical
+  costs:
+    Battlestrider: 9
+    Wildshaper: 3
+    Outrider: 6
+- skill: Discern Spiritual Influence
+  category: Medical
+  costs:
+    Battlestrider: 9
+    Wildshaper: 3
+    Outrider: 6
+- skill: Discern Spiritual Strength
+  category: Medical
+  costs:
+    Battlestrider: 9
+    Wildshaper: 3
+    Outrider: 6
+- skill: Discern Poisoning
+  category: Medical
+  costs:
+    Battlestrider: 9
+    Wildshaper: 3
+    Outrider: 3
+- skill: Discern Paralysis
+  category: Medical
+  costs:
+    Battlestrider: 9
+    Wildshaper: 3
+    Outrider: 6
+- skill: Recognise Magic
+  category: Magic
+  costs:
+    Battlestrider: 9
+    Wildshaper: 9
+    Outrider: 6
+  restrictions:
+  - kind: request
+- skill: Read/Write School Runes
+  site_name: Read/Write Runes
+  category: Magic
+  costs:
+    Battlestrider: 9
+    Wildshaper: 9
+    Outrider: 6
+  restrictions:
+  - kind: request
+- skill: Enhance Mana
+  category: Magic
+  costs:
+    Battlestrider: 6
+    Wildshaper: 6
+    Outrider: 4
+  restrictions:
+  - kind: request
+- skill: Meditate
+  category: Magic
+  costs:
+    Battlestrider: 24
+    Wildshaper: 24
+    Outrider: 16
+  restrictions:
+  - kind: request
+- skill: Learn Spell
+  category: Magic
+  costs:
+    Battlestrider: 12 x (l + 1)
+    Wildshaper: 12 x (l + 1)
+    Outrider: 8 x (l + 1)
+  restrictions:
+  - kind: request
+  note: l = spell level
+- skill: Multicast
+  category: Magic
+  costs:
+    Battlestrider: Variable
+    Wildshaper: Variable
+    Outrider: Variable
+  restrictions:
+  - kind: request
+- skill: Magic Adept (per level)
+  category: Magic
+  costs:
+    Battlestrider: 30 x level
+    Wildshaper: 20 x level
+    Outrider: 20 x level
+  restrictions:
+  - kind: request
+- skill: Create Talisman
+  category: Magic
+  costs:
+    Battlestrider: 12 + l
+    Wildshaper: 12 + l
+    Outrider: 8 + l
+  restrictions:
+  - kind: request
+  note: l = level
+- skill: Transcend Armour
+  category: Magic
+  costs:
+    Battlestrider: 12 + l
+    Wildshaper: 12 + l
+    Outrider: 8 + l
+  restrictions:
+  - kind: request
+  note: l = level
+- skill: Enchant Item
+  category: Magic
+  costs:
+    Battlestrider: 48 + l
+    Wildshaper: 48 + l
+    Outrider: 32 + l
+  restrictions:
+  - kind: request
+  note: l = level
+- skill: Magic Ritual
+  category: Magic
+  costs:
+    Battlestrider: 48 + l
+    Wildshaper: 48 + l
+    Outrider: 32 + l
+  restrictions:
+  - kind: request
+  note: l = ritual level
+- skill: Work with Cabal
+  category: Magic
+  costs:
+    Battlestrider: 48
+    Wildshaper: 48
+    Outrider: 32
+  restrictions:
+  - kind: request
+- skill: Recognise Miracle
+  category: Religious
+  costs:
+    Battlestrider: 3
+    Wildshaper: 1
+    Outrider: 2
+- skill: Read/Write Path Runes
+  site_name: Read/Write Temple Runes
+  category: Religious
+  costs:
+    Battlestrider: 3
+    Wildshaper: 1
+    Outrider: 2
+- skill: Improve Standing
+  category: Religious
+  costs:
+    Battlestrider: 2
+    Wildshaper: 1
+    Outrider: 1
+- skill: Prayer
+  category: Religious
+  costs:
+    Battlestrider: 12
+    Wildshaper: 4
+    Outrider: 8
+- skill: Learn Miracle
+  category: Religious
+  costs:
+    Battlestrider: 6 x (l + 1)
+    Wildshaper: 2 x (l + 1)
+    Outrider: 4 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = miracle level
+- skill: Combined Prayer
+  category: Religious
+  costs:
+    Battlestrider: Variable
+    Wildshaper: Variable
+    Outrider: Variable
+- skill: Miracle Adept (per level)
+  category: Religious
+  costs:
+    Battlestrider: 30 x level
+    Wildshaper: 10 x level
+    Outrider: 20 x level
+  restrictions:
+  - kind: restricted
+- skill: Create Holy Symbol
+  category: Religious
+  costs:
+    Battlestrider: 6 + l
+    Wildshaper: 2 + l
+    Outrider: 4 + l
+  note: l = level
+- skill: Consecrate Item
+  category: Religious
+  costs:
+    Battlestrider: p x (24 + l)
+    Wildshaper: p x (8 + l)
+    Outrider: p x (16 + l)
+  restrictions:
+  - kind: restricted
+    from_level: 5
+  note: l = level, p = principles
+- skill: Religious Ceremony
+  category: Religious
+  costs:
+    Battlestrider: p x (24 + l)
+    Wildshaper: p x (8 + l)
+    Outrider: p x (16 + l)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = ceremony level, p = principles
+- skill: Work with Conclave
+  category: Religious
+  costs:
+    Battlestrider: 24
+    Wildshaper: 8
+    Outrider: 16
+- skill: Recognise Creature Proficiency
+  category: Knowledge
+  costs:
+    Battlestrider: free
+    Wildshaper: free
+    Outrider: free
+- skill: Recognise Creature Specialisation
+  category: Knowledge
+  costs:
+    Battlestrider: 6
+    Wildshaper: 6
+    Outrider: 3
+- skill: Recognise Creature Expertise
+  category: Knowledge
+  costs:
+    Battlestrider: 12
+    Wildshaper: 12
+    Outrider: 6
+- skill: Recognise Creature Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 24
+    Wildshaper: 24
+    Outrider: 12
+- skill: Recognise Creature Advanced Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 48
+    Wildshaper: 48
+    Outrider: 24
+  restrictions:
+  - kind: restricted
+- skill: Recognise Creature Legendary Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 96
+    Wildshaper: 96
+    Outrider: 48
+  restrictions:
+  - kind: request
+- skill: Creature Lore Proficiency
+  category: Knowledge
+  costs:
+    Battlestrider: 15
+    Wildshaper: 20
+    Outrider: 10
+- skill: Creature Lore Specialisation
+  category: Knowledge
+  costs:
+    Battlestrider: 22
+    Wildshaper: 30
+    Outrider: 15
+- skill: Creature Lore Expertise
+  category: Knowledge
+  costs:
+    Battlestrider: 33
+    Wildshaper: 45
+    Outrider: 22
+- skill: Creature Lore Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 49
+    Wildshaper: 67
+    Outrider: 33
+- skill: Creature Lore Advanced Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 74
+    Wildshaper: 100
+    Outrider: 49
+  restrictions:
+  - kind: restricted
+- skill: Creature Lore Legendary Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 110
+    Wildshaper: 150
+    Outrider: 74
+  restrictions:
+  - kind: request
+- skill: Recognise Smell Proficiency
+  category: Knowledge
+  costs:
+    Battlestrider: 3
+    Wildshaper: 3
+    Outrider: 2
+- skill: Recognise Smell Specialisation
+  category: Knowledge
+  costs:
+    Battlestrider: 6
+    Wildshaper: 6
+    Outrider: 3
+- skill: Recognise Smell Expertise
+  category: Knowledge
+  costs:
+    Battlestrider: 12
+    Wildshaper: 12
+    Outrider: 6
+- skill: Recognise Smell Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 24
+    Wildshaper: 24
+    Outrider: 12
+- skill: Recognise Smell Advanced Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 48
+    Wildshaper: 48
+    Outrider: 24
+  restrictions:
+  - kind: restricted
+- skill: Recognise Smell Legendary Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 96
+    Wildshaper: 96
+    Outrider: 48
+  restrictions:
+  - kind: request
+- skill: Forager Lore Proficiency
+  category: Knowledge
+  costs:
+    Battlestrider: 4
+    Wildshaper: 6
+    Outrider: 3
+- skill: Forager Lore Specialisation
+  category: Knowledge
+  costs:
+    Battlestrider: 9
+    Wildshaper: 12
+    Outrider: 6
+- skill: Forager Lore Expertise
+  category: Knowledge
+  costs:
+    Battlestrider: 18
+    Wildshaper: 24
+    Outrider: 12
+- skill: Forager Lore Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 36
+    Wildshaper: 48
+    Outrider: 24
+- skill: Forager Lore Advanced Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 72
+    Wildshaper: 96
+    Outrider: 48
+  restrictions:
+  - kind: restricted
+- skill: Forager Lore Legendary Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 144
+    Wildshaper: 192
+    Outrider: 96
+  restrictions:
+  - kind: request
+- skill: Recognise Tracks Proficiency
+  category: Knowledge
+  costs:
+    Battlestrider: 3
+    Wildshaper: 3
+    Outrider: 2
+- skill: Recognise Tracks Specialisation
+  category: Knowledge
+  costs:
+    Battlestrider: 6
+    Wildshaper: 6
+    Outrider: 3
+- skill: Recognise Tracks Expertise
+  category: Knowledge
+  costs:
+    Battlestrider: 12
+    Wildshaper: 12
+    Outrider: 6
+- skill: Recognise Tracks Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 24
+    Wildshaper: 24
+    Outrider: 12
+- skill: Recognise Tracks Advanced Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 48
+    Wildshaper: 48
+    Outrider: 24
+  restrictions:
+  - kind: restricted
+- skill: Recognise Tracks Legendary Mastery
+  category: Knowledge
+  costs:
+    Battlestrider: 96
+    Wildshaper: 96
+    Outrider: 48
+  restrictions:
+  - kind: request
+- skill: Evaluate
+  category: Knowledge
+  costs:
+    Battlestrider: 12
+    Wildshaper: 18
+    Outrider: 6
+- skill: Background Skills
+  category: Knowledge
+  costs:
+    Battlestrider: 5
+    Wildshaper: 5
+    Outrider: 5
+- skill: Lethal Strike
+  category: Subterfuge
+  costs:
+    Battlestrider: 20
+    Wildshaper: 30
+    Outrider: 10
+  restrictions:
+  - kind: request
+- skill: Create Trap
+  category: Subterfuge
+  costs:
+    Battlestrider: 4 x (l + 1)
+    Wildshaper: 6 x (l + 1)
+    Outrider: 2 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 5
+- skill: Multitrap
+  category: Subterfuge
+  costs:
+    Battlestrider: Variable
+    Wildshaper: Variable
+    Outrider: Variable
+- skill: Backstab Proficiency
+  category: Subterfuge
+  costs:
+    Battlestrider: 20
+    Wildshaper: 30
+    Outrider: 10
+- skill: Backstab Specialisation
+  category: Subterfuge
+  costs:
+    Battlestrider: 40
+    Wildshaper: 60
+    Outrider: 20
+  restrictions:
+  - kind: restricted
+- skill: Backstab Expertise
+  category: Subterfuge
+  costs:
+    Battlestrider: 80
+    Wildshaper: 120
+    Outrider: 40
+  restrictions:
+  - kind: restricted
+- skill: Backstab Mastery
+  category: Subterfuge
+  costs:
+    Battlestrider: 160
+    Wildshaper: 240
+    Outrider: 80
+  restrictions:
+  - kind: restricted
+- skill: Backstab Advanced Mastery
+  category: Subterfuge
+  costs:
+    Battlestrider: 320
+    Wildshaper: 480
+    Outrider: 160
+  restrictions:
+  - kind: restricted
+- skill: Backstab Legendary Mastery
+  category: Subterfuge
+  costs:
+    Battlestrider: 640
+    Wildshaper: 960
+    Outrider: 320
+  restrictions:
+  - kind: request
+- skill: Sniping Proficiency
+  category: Subterfuge
+  costs:
+    Battlestrider: 30
+    Wildshaper: 45
+    Outrider: 15
+- skill: Sniping Specialisation
+  category: Subterfuge
+  costs:
+    Battlestrider: 60
+    Wildshaper: 90
+    Outrider: 30
+  restrictions:
+  - kind: restricted
+- skill: Sniping Expertise
+  category: Subterfuge
+  costs:
+    Battlestrider: 120
+    Wildshaper: 180
+    Outrider: 60
+  restrictions:
+  - kind: restricted
+- skill: Sniping Mastery
+  category: Subterfuge
+  costs:
+    Battlestrider: 240
+    Wildshaper: 360
+    Outrider: 120
+  restrictions:
+  - kind: restricted
+- skill: Sniping Advanced Mastery
+  category: Subterfuge
+  costs:
+    Battlestrider: 480
+    Wildshaper: 720
+    Outrider: 240
+  restrictions:
+  - kind: restricted
+- skill: Sniping Legendary Mastery
+  category: Subterfuge
+  costs:
+    Battlestrider: 960
+    Wildshaper: 1440
+    Outrider: 480
+  restrictions:
+  - kind: request
+- skill: Make Superior Light Armour
+  category: Manufacture
+  costs:
+    Battlestrider: 20
+    Wildshaper: 40
+    Outrider: 20
+- skill: Make Superior Heavy Armour
+  category: Manufacture
+  costs:
+    Battlestrider: 100
+    Wildshaper: 200
+    Outrider: 300
+- skill: Make Superior Melee Weapon
+  category: Manufacture
+  costs:
+    Battlestrider: 100
+    Wildshaper: 200
+    Outrider: 200
+- skill: Make Superior Missile Weapon
+  category: Manufacture
+  costs:
+    Battlestrider: 100
+    Wildshaper: 200
+    Outrider: 100

@@ -1,0 +1,1538 @@
+name: Human
+death_threshold: 10
+life:
+  start: 30
+  threshold: 30
+mana:
+  start: 2
+  threshold: 60
+standing:
+  start: 5
+  threshold: 180
+classes:
+- Warrior
+- Priest
+- Scout
+- Mage
+skills:
+- skill: 1H Weapon Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 3
+    Priest: 6
+    Scout: 6
+    Mage: 9
+- skill: 1H Weapon Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 12
+    Mage: 18
+- skill: 1H Weapon Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 24
+    Mage: 36
+- skill: 1H Weapon Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 48
+    Mage: 72
+- skill: 1H Weapon Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 96
+    Mage: 144
+  restrictions:
+  - kind: restricted
+- skill: 1H Weapon Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 192
+    Mage: 288
+  restrictions:
+  - kind: request
+- skill: 2H Weapon Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 12
+    Mage: 18
+- skill: 2H Weapon Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 24
+    Mage: 36
+- skill: 2H Weapon Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 48
+    Mage: 72
+- skill: 2H Weapon Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 96
+    Mage: 144
+- skill: 2H Weapon Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 192
+    Mage: 288
+  restrictions:
+  - kind: restricted
+- skill: 2H Weapon Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 192
+    Priest: 384
+    Scout: 384
+    Mage: 576
+  restrictions:
+  - kind: request
+- skill: Fist Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 2
+    Priest: 4
+    Scout: 2
+    Mage: 6
+- skill: Fist Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 4
+    Priest: 8
+    Scout: 4
+    Mage: 12
+- skill: Fist Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 8
+    Priest: 16
+    Scout: 8
+    Mage: 24
+  restrictions:
+  - kind: request
+- skill: Fist Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 16
+    Priest: 32
+    Scout: 16
+    Mage: 48
+  restrictions:
+  - kind: request
+- skill: Fist Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 32
+    Priest: 64
+    Scout: 32
+    Mage: 96
+  restrictions:
+  - kind: request
+- skill: Fist Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 64
+    Priest: 128
+    Scout: 64
+    Mage: 192
+  restrictions:
+  - kind: request
+- skill: Dagger Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 2
+    Priest: 4
+    Scout: 2
+    Mage: 6
+- skill: Dagger Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 4
+    Priest: 8
+    Scout: 4
+    Mage: 12
+- skill: Dagger Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 8
+    Priest: 16
+    Scout: 8
+    Mage: 24
+- skill: Dagger Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 16
+    Priest: 32
+    Scout: 16
+    Mage: 48
+- skill: Dagger Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 32
+    Priest: 64
+    Scout: 32
+    Mage: 96
+  restrictions:
+  - kind: restricted
+- skill: Dagger Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 64
+    Priest: 128
+    Scout: 64
+    Mage: 192
+  restrictions:
+  - kind: request
+- skill: Staff Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 12
+    Mage: 9
+- skill: Staff Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 24
+    Mage: 18
+- skill: Staff Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 48
+    Mage: 36
+- skill: Staff Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 96
+    Mage: 72
+- skill: Staff Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 192
+    Mage: 144
+  restrictions:
+  - kind: restricted
+- skill: Staff Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 192
+    Priest: 384
+    Scout: 384
+    Mage: 288
+  restrictions:
+  - kind: request
+- skill: Subdue Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: As Weapon Specialisation
+    Priest: As Weapon Specialisation
+    Scout: As Weapon Specialisation
+    Mage: As Weapon Specialisation
+- skill: Throwing Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 3
+    Priest: 6
+    Scout: 3
+    Mage: 9
+- skill: Throwing Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 6
+    Mage: 18
+- skill: Throwing Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 12
+    Mage: 36
+- skill: Throwing Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 24
+    Mage: 72
+- skill: Throwing Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 48
+    Mage: 144
+  restrictions:
+  - kind: restricted
+- skill: Throwing Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 96
+    Mage: 288
+  restrictions:
+  - kind: request
+- skill: Longbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 6
+    Mage: 18
+- skill: Longbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 12
+    Mage: 36
+- skill: Longbow Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 24
+    Mage: 72
+- skill: Longbow Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 48
+    Mage: 144
+- skill: Longbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 96
+    Mage: 288
+  restrictions:
+  - kind: restricted
+- skill: Longbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 192
+    Priest: 384
+    Scout: 192
+    Mage: 576
+  restrictions:
+  - kind: request
+- skill: 1H Crossbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 4
+    Priest: 8
+    Scout: 4
+    Mage: 12
+- skill: 1H Crossbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 8
+    Priest: 16
+    Scout: 8
+    Mage: 24
+- skill: 1H Crossbow Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 16
+    Priest: 32
+    Scout: 16
+    Mage: 48
+- skill: 1H Crossbow Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 32
+    Priest: 64
+    Scout: 32
+    Mage: 96
+- skill: 1H Crossbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 64
+    Priest: 128
+    Scout: 64
+    Mage: 192
+  restrictions:
+  - kind: restricted
+- skill: 1H Crossbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 128
+    Priest: 256
+    Scout: 128
+    Mage: 384
+  restrictions:
+  - kind: request
+- skill: 2H Crossbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 8
+    Priest: 16
+    Scout: 8
+    Mage: 24
+- skill: 2H Crossbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 16
+    Priest: 32
+    Scout: 16
+    Mage: 48
+- skill: 2H Crossbow Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 32
+    Priest: 64
+    Scout: 32
+    Mage: 96
+- skill: 2H Crossbow Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 64
+    Priest: 128
+    Scout: 64
+    Mage: 192
+- skill: 2H Crossbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 128
+    Priest: 256
+    Scout: 128
+    Mage: 384
+  restrictions:
+  - kind: restricted
+- skill: 2H Crossbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 256
+    Priest: 512
+    Scout: 256
+    Mage: 768
+  restrictions:
+  - kind: request
+- skill: Favoured Weapon
+  category: Weapons and Shields
+  costs:
+    Warrior: As Weapon Expertise
+    Priest: As Weapon Expertise
+    Scout: As Weapon Expertise
+    Mage: As Weapon Expertise
+- skill: Chosen Weapon
+  category: Weapons and Shields
+  costs:
+    Warrior: As Advanced Weapon Mastery
+    Priest: As Advanced Weapon Mastery
+    Scout: As Advanced Weapon Mastery
+    Mage: As Advanced Weapon Mastery
+- skill: Weapon Adept (per level)
+  category: Weapons and Shields
+  costs:
+    Warrior: 10 x level
+    Priest: 20 x level
+    Scout: 10 x level
+    Mage: 30 x level
+  restrictions:
+  - kind: restricted
+- skill: Small Shield Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 1
+    Priest: 3
+    Scout: 4
+    Mage: 4
+- skill: Small Shield Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 3
+    Priest: 6
+    Scout: 9
+    Mage: 9
+- skill: Small Shield Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 18
+    Mage: 18
+- skill: Small Shield Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 36
+    Mage: 36
+- skill: Small Shield Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 72
+    Mage: 72
+  restrictions:
+  - kind: restricted
+- skill: Small Shield Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 144
+    Mage: 144
+  restrictions:
+  - kind: request
+- skill: Large Shield Proficiency
+  category: Weapons and Shields
+  costs:
+    Warrior: 4
+    Priest: 9
+    Scout: 13
+    Mage: 13
+- skill: Large Shield Specialisation
+  category: Weapons and Shields
+  costs:
+    Warrior: 9
+    Priest: 18
+    Scout: 27
+    Mage: 27
+- skill: Large Shield Expertise
+  category: Weapons and Shields
+  costs:
+    Warrior: 18
+    Priest: 36
+    Scout: 54
+    Mage: 54
+- skill: Large Shield Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 36
+    Priest: 72
+    Scout: 108
+    Mage: 108
+- skill: Large Shield Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 72
+    Priest: 144
+    Scout: 216
+    Mage: 216
+  restrictions:
+  - kind: restricted
+- skill: Large Shield Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Warrior: 144
+    Priest: 288
+    Scout: 432
+    Mage: 432
+  restrictions:
+  - kind: request
+- skill: Furs/Leather Proficiency
+  category: Armour
+  costs:
+    Warrior: 2
+    Priest: 4
+    Scout: 2
+    Mage: 6
+- skill: Furs/Leather Specialisation
+  category: Armour
+  costs:
+    Warrior: 4
+    Priest: 8
+    Scout: 4
+    Mage: 12
+- skill: Furs/Leather Expertise
+  category: Armour
+  costs:
+    Warrior: 8
+    Priest: 16
+    Scout: 8
+    Mage: 24
+- skill: Furs/Leather Mastery
+  category: Armour
+  costs:
+    Warrior: 16
+    Priest: 32
+    Scout: 16
+    Mage: 48
+- skill: Furs/Leather Advanced Mastery
+  category: Armour
+  costs:
+    Warrior: 32
+    Priest: 64
+    Scout: 32
+    Mage: 96
+  restrictions:
+  - kind: restricted
+- skill: Furs/Leather Legendary Mastery
+  category: Armour
+  costs:
+    Warrior: 64
+    Priest: 128
+    Scout: 64
+    Mage: 192
+  restrictions:
+  - kind: request
+- skill: Reinforced Leather Proficiency
+  category: Armour
+  costs:
+    Warrior: 3
+    Priest: 6
+    Scout: 3
+    Mage: 9
+- skill: Reinforced Leather Specialisation
+  category: Armour
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 6
+    Mage: 18
+- skill: Reinforced Leather Expertise
+  category: Armour
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 12
+    Mage: 36
+- skill: Reinforced Leather Mastery
+  category: Armour
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 24
+    Mage: 72
+- skill: Reinforced Leather Advanced Mastery
+  category: Armour
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 48
+    Mage: 144
+  restrictions:
+  - kind: restricted
+- skill: Reinforced Leather Legendary Mastery
+  category: Armour
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 96
+    Mage: 288
+  restrictions:
+  - kind: request
+- skill: Chain Proficiency
+  category: Armour
+  costs:
+    Warrior: 4
+    Priest: 8
+    Scout: 12
+    Mage: 12
+- skill: Chain Specialisation
+  category: Armour
+  costs:
+    Warrior: 8
+    Priest: 16
+    Scout: 24
+    Mage: 24
+- skill: Chain Expertise
+  category: Armour
+  costs:
+    Warrior: 16
+    Priest: 32
+    Scout: 48
+    Mage: 48
+- skill: Chain Mastery
+  category: Armour
+  costs:
+    Warrior: 32
+    Priest: 64
+    Scout: 96
+    Mage: 96
+- skill: Chain Advanced Mastery
+  category: Armour
+  costs:
+    Warrior: 64
+    Priest: 128
+    Scout: 192
+    Mage: 192
+  restrictions:
+  - kind: restricted
+- skill: Chain Legendary Mastery
+  category: Armour
+  costs:
+    Warrior: 128
+    Priest: 256
+    Scout: 384
+    Mage: 384
+  restrictions:
+  - kind: request
+- skill: Banded Proficiency
+  category: Armour
+  costs:
+    Warrior: 5
+    Priest: 10
+    Scout: 15
+    Mage: 15
+- skill: Banded Specialisation
+  category: Armour
+  costs:
+    Warrior: 10
+    Priest: 20
+    Scout: 30
+    Mage: 30
+- skill: Banded Expertise
+  category: Armour
+  costs:
+    Warrior: 20
+    Priest: 40
+    Scout: 60
+    Mage: 60
+- skill: Banded Mastery
+  category: Armour
+  costs:
+    Warrior: 40
+    Priest: 80
+    Scout: 120
+    Mage: 120
+- skill: Banded Advanced Mastery
+  category: Armour
+  costs:
+    Warrior: 80
+    Priest: 160
+    Scout: 240
+    Mage: 240
+  restrictions:
+  - kind: restricted
+- skill: Banded Legendary Mastery
+  category: Armour
+  costs:
+    Warrior: 160
+    Priest: 320
+    Scout: 480
+    Mage: 480
+  restrictions:
+  - kind: request
+- skill: Plate Proficiency
+  category: Armour
+  costs:
+    Warrior: 6
+    Priest: 12
+    Scout: 18
+    Mage: 18
+- skill: Plate Specialisation
+  category: Armour
+  costs:
+    Warrior: 12
+    Priest: 24
+    Scout: 36
+    Mage: 36
+- skill: Plate Expertise
+  category: Armour
+  costs:
+    Warrior: 24
+    Priest: 48
+    Scout: 72
+    Mage: 72
+- skill: Plate Mastery
+  category: Armour
+  costs:
+    Warrior: 48
+    Priest: 96
+    Scout: 144
+    Mage: 144
+- skill: Plate Advanced Mastery
+  category: Armour
+  costs:
+    Warrior: 96
+    Priest: 192
+    Scout: 288
+    Mage: 288
+  restrictions:
+  - kind: restricted
+- skill: Plate Legendary Mastery
+  category: Armour
+  costs:
+    Warrior: 192
+    Priest: 384
+    Scout: 576
+    Mage: 576
+  restrictions:
+  - kind: request
+- skill: Combination
+  category: Armour
+  costs:
+    Warrior: 5
+    Priest: 10
+    Scout: 10
+    Mage: 15
+- skill: Enhanced Combination
+  category: Armour
+  costs:
+    Warrior: 20
+    Priest: 40
+    Scout: 40
+    Mage: 60
+- skill: Armour Adept (per level)
+  category: Armour
+  costs:
+    Warrior: 10 x level
+    Priest: 10 x level
+    Scout: 20 x level
+    Mage: 30 x level
+  restrictions:
+  - kind: restricted
+- skill: Enhance Life
+  category: Physical/Mental
+  costs:
+    Warrior: 1
+    Priest: 2
+    Scout: 2
+    Mage: 3
+- skill: Ambidexterity
+  category: Physical/Mental
+  costs:
+    Warrior: 10
+    Priest: 15
+    Scout: 10
+    Mage: 20
+- skill: Strength
+  category: Physical/Mental
+  costs:
+    Warrior: 20
+    Priest: 30
+    Scout: 30
+    Mage: 40
+- skill: Double Strength
+  category: Physical/Mental
+  costs:
+    Warrior: 30
+    Priest: 45
+    Scout: 45
+    Mage: 60
+- skill: Triple Strength
+  category: Physical/Mental
+  costs:
+    Warrior: 45
+    Priest: 67
+    Scout: 67
+    Mage: 90
+- skill: Quadruple Strength
+  category: Physical/Mental
+  costs:
+    Warrior: 90
+    Priest: 134
+    Scout: 134
+    Mage: 180
+- skill: Quintuple Strength
+  category: Physical/Mental
+  costs:
+    Warrior: 180
+    Priest: 268
+    Scout: 268
+    Mage: 360
+- skill: Dexterity (per level)
+  category: Physical/Mental
+  costs:
+    Warrior: 9 x level
+    Priest: 12 x level
+    Scout: 6 x level
+    Mage: 12 x level
+- skill: Manoeuvre in Armour (per level)
+  category: Physical/Mental
+  costs:
+    Warrior: 3 x level
+    Priest: 6 x level
+    Scout: 9 x level
+    Mage: 12 x level
+- skill: Toughness (per level)
+  category: Physical/Mental
+  costs:
+    Warrior: 10 x level
+    Priest: 15 x level
+    Scout: 15 x level
+    Mage: 20 x level
+- skill: Willpower (per level)
+  category: Physical/Mental
+  costs:
+    Warrior: 9 x level
+    Priest: 9 x level
+    Scout: 12 x level
+    Mage: 6 x level
+- skill: Bind Wounds
+  category: Medical
+  costs:
+    Warrior: 3
+    Priest: 3
+    Scout: 6
+    Mage: 6
+- skill: Set Broken Bone
+  category: Medical
+  costs:
+    Warrior: 9
+    Priest: 3
+    Scout: 6
+    Mage: 6
+- skill: Discern Wounds
+  category: Medical
+  costs:
+    Warrior: 3
+    Priest: 3
+    Scout: 6
+    Mage: 6
+- skill: Discern Disease
+  category: Medical
+  costs:
+    Warrior: 9
+    Priest: 3
+    Scout: 6
+    Mage: 6
+- skill: Discern Spiritual Influence
+  category: Medical
+  costs:
+    Warrior: 9
+    Priest: 3
+    Scout: 6
+    Mage: 3
+- skill: Discern Spiritual Strength
+  category: Medical
+  costs:
+    Warrior: 9
+    Priest: 3
+    Scout: 6
+    Mage: 3
+- skill: Discern Poisoning
+  category: Medical
+  costs:
+    Warrior: 9
+    Priest: 3
+    Scout: 3
+    Mage: 6
+- skill: Discern Paralysis
+  category: Medical
+  costs:
+    Warrior: 9
+    Priest: 3
+    Scout: 6
+    Mage: 6
+- skill: Recognise Magic
+  category: Magic
+  costs:
+    Warrior: 6
+    Priest: 6
+    Scout: 4
+    Mage: 2
+- skill: Read/Write School Runes
+  category: Magic
+  costs:
+    Warrior: 6
+    Priest: 6
+    Scout: 4
+    Mage: 2
+- skill: Enhance Mana
+  category: Magic
+  costs:
+    Warrior: 3
+    Priest: 3
+    Scout: 2
+    Mage: 1
+- skill: Meditate
+  category: Magic
+  costs:
+    Warrior: 18
+    Priest: 18
+    Scout: 12
+    Mage: 6
+- skill: Learn Spell
+  category: Magic
+  costs:
+    Warrior: 9 x (l + 1)
+    Priest: 9 x (l + 1)
+    Scout: 6 x (l + 1)
+    Mage: 3 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = spell level
+- skill: Multicast
+  category: Magic
+  costs:
+    Warrior: Variable
+    Priest: Variable
+    Scout: Variable
+    Mage: Variable
+- skill: Magic Adept (per level)
+  category: Magic
+  costs:
+    Warrior: 30 x level
+    Priest: 30 x level
+    Scout: 20 x level
+    Mage: 10 x level
+  restrictions:
+  - kind: restricted
+- skill: Create Talisman
+  category: Magic
+  costs:
+    Warrior: 9 + l
+    Priest: 9 + l
+    Scout: 6 + l
+    Mage: 3 + l
+  note: l = level
+- skill: Transcend Armour
+  category: Magic
+  costs:
+    Warrior: 12 + l
+    Priest: 12 + l
+    Scout: 8 + l
+    Mage: 4 + l
+  note: l = level
+- skill: Enchant Item
+  category: Magic
+  costs:
+    Warrior: 36 + l
+    Priest: 36 + l
+    Scout: 24 + l
+    Mage: 12 + l
+  restrictions:
+  - kind: restricted
+    from_level: 5
+  note: l = level
+- skill: Magic Ritual
+  category: Magic
+  costs:
+    Warrior: 36 + l
+    Priest: 36 + l
+    Scout: 24 + l
+    Mage: 12 + l
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = ritual level
+- skill: Work with Cabal
+  category: Magic
+  costs:
+    Warrior: 36
+    Priest: 36
+    Scout: 24
+    Mage: 12
+- skill: Recognise Miracle
+  category: Religious
+  costs:
+    Warrior: 3
+    Priest: 1
+    Scout: 2
+    Mage: 3
+- skill: Read/Write Path Runes
+  category: Religious
+  costs:
+    Warrior: 3
+    Priest: 1
+    Scout: 2
+    Mage: 3
+- skill: Improve Standing
+  category: Religious
+  costs:
+    Warrior: 2
+    Priest: 1
+    Scout: 1
+    Mage: 2
+- skill: Prayer
+  category: Religious
+  costs:
+    Warrior: 12
+    Priest: 4
+    Scout: 8
+    Mage: 12
+- skill: Learn Miracle
+  category: Religious
+  costs:
+    Warrior: 6 x (l + 1)
+    Priest: 2 x (l + 1)
+    Scout: 4 x (l + 1)
+    Mage: 6 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = miracle level
+- skill: Combined Prayer
+  category: Religious
+  costs:
+    Warrior: Variable
+    Priest: Variable
+    Scout: Variable
+    Mage: Variable
+- skill: Miracle Adept (per level)
+  category: Religious
+  costs:
+    Warrior: 30 x level
+    Priest: 10 x level
+    Scout: 20 x level
+    Mage: 30 x level
+  restrictions:
+  - kind: restricted
+- skill: Create Holy Symbol
+  category: Religious
+  costs:
+    Warrior: 6 + l
+    Priest: 2 + l
+    Scout: 4 + l
+    Mage: 6 + l
+  note: l = level
+- skill: Consecrate Item
+  category: Religious
+  costs:
+    Warrior: p x (24 + l)
+    Priest: p x (8 + l)
+    Scout: p x (16 + l)
+    Mage: p x (24 + l)
+  restrictions:
+  - kind: restricted
+    from_level: 5
+  note: l = level, p = principles
+- skill: Religious Ceremony
+  category: Religious
+  costs:
+    Warrior: p x (24 + l)
+    Priest: p x (8 + l)
+    Scout: p x (16 + l)
+    Mage: p x (24 + l)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = ceremony level, p = principles
+- skill: Work with Conclave
+  category: Religious
+  costs:
+    Warrior: 24
+    Priest: 8
+    Scout: 16
+    Mage: 24
+- skill: Recognise Creature Proficiency
+  category: Knowledge
+  costs:
+    Warrior: free
+    Priest: free
+    Scout: free
+    Mage: free
+- skill: Recognise Creature Specialisation
+  category: Knowledge
+  costs:
+    Warrior: 6
+    Priest: 9
+    Scout: 3
+    Mage: 6
+- skill: Recognise Creature Expertise
+  category: Knowledge
+  costs:
+    Warrior: 12
+    Priest: 18
+    Scout: 6
+    Mage: 12
+- skill: Recognise Creature Mastery
+  category: Knowledge
+  costs:
+    Warrior: 24
+    Priest: 36
+    Scout: 12
+    Mage: 24
+- skill: Recognise Creature Advanced Mastery
+  category: Knowledge
+  costs:
+    Warrior: 48
+    Priest: 72
+    Scout: 24
+    Mage: 48
+  restrictions:
+  - kind: restricted
+- skill: Recognise Creature Legendary Mastery
+  category: Knowledge
+  costs:
+    Warrior: 96
+    Priest: 144
+    Scout: 48
+    Mage: 96
+  restrictions:
+  - kind: request
+- skill: Creature Lore Proficiency
+  category: Knowledge
+  costs:
+    Warrior: 15
+    Priest: 20
+    Scout: 10
+    Mage: 15
+- skill: Creature Lore Specialisation
+  category: Knowledge
+  costs:
+    Warrior: 22
+    Priest: 30
+    Scout: 15
+    Mage: 22
+- skill: Creature Lore Expertise
+  category: Knowledge
+  costs:
+    Warrior: 33
+    Priest: 45
+    Scout: 22
+    Mage: 33
+- skill: Creature Lore Mastery
+  category: Knowledge
+  costs:
+    Warrior: 49
+    Priest: 67
+    Scout: 33
+    Mage: 49
+- skill: Creature Lore Advanced Mastery
+  category: Knowledge
+  costs:
+    Warrior: 74
+    Priest: 100
+    Scout: 49
+    Mage: 74
+  restrictions:
+  - kind: restricted
+- skill: Creature Lore Legendary Mastery
+  category: Knowledge
+  costs:
+    Warrior: 110
+    Priest: 150
+    Scout: 74
+    Mage: 110
+  restrictions:
+  - kind: request
+- skill: Recognise Smell Proficiency
+  category: Knowledge
+  costs:
+    Warrior: 3
+    Priest: 5
+    Scout: 2
+    Mage: 3
+- skill: Recognise Smell Specialisation
+  category: Knowledge
+  costs:
+    Warrior: 6
+    Priest: 9
+    Scout: 3
+    Mage: 6
+- skill: Recognise Smell Expertise
+  category: Knowledge
+  costs:
+    Warrior: 12
+    Priest: 18
+    Scout: 6
+    Mage: 12
+- skill: Recognise Smell Mastery
+  category: Knowledge
+  costs:
+    Warrior: 24
+    Priest: 36
+    Scout: 12
+    Mage: 24
+- skill: Recognise Smell Advanced Mastery
+  category: Knowledge
+  costs:
+    Warrior: 48
+    Priest: 72
+    Scout: 24
+    Mage: 48
+  restrictions:
+  - kind: restricted
+- skill: Recognise Smell Legendary Mastery
+  category: Knowledge
+  costs:
+    Warrior: 96
+    Priest: 144
+    Scout: 48
+    Mage: 96
+  restrictions:
+  - kind: request
+- skill: Forager Lore Proficiency
+  category: Knowledge
+  costs:
+    Warrior: 4
+    Priest: 6
+    Scout: 3
+    Mage: 4
+- skill: Forager Lore Specialisation
+  category: Knowledge
+  costs:
+    Warrior: 9
+    Priest: 12
+    Scout: 6
+    Mage: 9
+- skill: Forager Lore Expertise
+  category: Knowledge
+  costs:
+    Warrior: 18
+    Priest: 24
+    Scout: 12
+    Mage: 18
+- skill: Forager Lore Mastery
+  category: Knowledge
+  costs:
+    Warrior: 36
+    Priest: 48
+    Scout: 24
+    Mage: 36
+- skill: Forager Lore Advanced Mastery
+  category: Knowledge
+  costs:
+    Warrior: 72
+    Priest: 96
+    Scout: 48
+    Mage: 72
+  restrictions:
+  - kind: restricted
+- skill: Forager Lore Legendary Mastery
+  category: Knowledge
+  costs:
+    Warrior: 144
+    Priest: 192
+    Scout: 96
+    Mage: 144
+  restrictions:
+  - kind: request
+- skill: Recognise Tracks Proficiency
+  category: Knowledge
+  costs:
+    Warrior: 3
+    Priest: 5
+    Scout: 2
+    Mage: 3
+- skill: Recognise Tracks Specialisation
+  category: Knowledge
+  costs:
+    Warrior: 6
+    Priest: 9
+    Scout: 3
+    Mage: 6
+- skill: Recognise Tracks Expertise
+  category: Knowledge
+  costs:
+    Warrior: 12
+    Priest: 18
+    Scout: 6
+    Mage: 12
+- skill: Recognise Tracks Mastery
+  category: Knowledge
+  costs:
+    Warrior: 24
+    Priest: 36
+    Scout: 12
+    Mage: 24
+- skill: Recognise Tracks Advanced Mastery
+  category: Knowledge
+  costs:
+    Warrior: 48
+    Priest: 72
+    Scout: 24
+    Mage: 48
+  restrictions:
+  - kind: restricted
+- skill: Recognise Tracks Legendary Mastery
+  category: Knowledge
+  costs:
+    Warrior: 96
+    Priest: 144
+    Scout: 48
+    Mage: 96
+  restrictions:
+  - kind: request
+- skill: Evaluate
+  category: Knowledge
+  costs:
+    Warrior: 6
+    Priest: 9
+    Scout: 3
+    Mage: 6
+- skill: Background Skills
+  category: Knowledge
+  costs:
+    Warrior: 5
+    Priest: 5
+    Scout: 5
+    Mage: 5
+- skill: Lethal Strike
+  category: Subterfuge
+  costs:
+    Warrior: 20
+    Priest: 30
+    Scout: 10
+    Mage: 30
+  restrictions:
+  - kind: request
+- skill: Create Trap
+  category: Subterfuge
+  costs:
+    Warrior: 4 x (l + 1)
+    Priest: 6 x (l + 1)
+    Scout: 2 x (l + 1)
+    Mage: 6 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 4
+- skill: Multitrap
+  category: Subterfuge
+  costs:
+    Warrior: Variable
+    Priest: Variable
+    Scout: Variable
+    Mage: Variable
+- skill: Backstab Proficiency
+  category: Subterfuge
+  costs:
+    Warrior: 20
+    Priest: 30
+    Scout: 10
+    Mage: 30
+- skill: Backstab Specialisation
+  category: Subterfuge
+  costs:
+    Warrior: 40
+    Priest: 60
+    Scout: 20
+    Mage: 60
+  restrictions:
+  - kind: restricted
+- skill: Backstab Expertise
+  category: Subterfuge
+  costs:
+    Warrior: 80
+    Priest: 120
+    Scout: 40
+    Mage: 120
+  restrictions:
+  - kind: restricted
+- skill: Backstab Mastery
+  category: Subterfuge
+  costs:
+    Warrior: 160
+    Priest: 240
+    Scout: 80
+    Mage: 240
+  restrictions:
+  - kind: restricted
+- skill: Backstab Advanced Mastery
+  category: Subterfuge
+  costs:
+    Warrior: 320
+    Priest: 480
+    Scout: 160
+    Mage: 480
+  restrictions:
+  - kind: restricted
+- skill: Backstab Legendary Mastery
+  category: Subterfuge
+  costs:
+    Warrior: 640
+    Priest: 960
+    Scout: 320
+    Mage: 960
+  restrictions:
+  - kind: request
+- skill: Sniping Proficiency
+  category: Subterfuge
+  costs:
+    Warrior: 40
+    Priest: 60
+    Scout: 20
+    Mage: 60
+- skill: Sniping Specialisation
+  category: Subterfuge
+  costs:
+    Warrior: 80
+    Priest: 120
+    Scout: 40
+    Mage: 120
+  restrictions:
+  - kind: restricted
+- skill: Sniping Expertise
+  category: Subterfuge
+  costs:
+    Warrior: 160
+    Priest: 240
+    Scout: 80
+    Mage: 240
+  restrictions:
+  - kind: restricted
+- skill: Sniping Mastery
+  category: Subterfuge
+  costs:
+    Warrior: 320
+    Priest: 480
+    Scout: 160
+    Mage: 480
+  restrictions:
+  - kind: restricted
+- skill: Sniping Advanced Mastery
+  category: Subterfuge
+  costs:
+    Warrior: 640
+    Priest: 960
+    Scout: 320
+    Mage: 960
+  restrictions:
+  - kind: restricted
+- skill: Sniping Legendary Mastery
+  category: Subterfuge
+  costs:
+    Warrior: 1280
+    Priest: 1920
+    Scout: 640
+    Mage: 1920
+  restrictions:
+  - kind: request
+- skill: Make Superior Light Armour
+  category: Manufacture
+  costs:
+    Warrior: 40
+    Priest: 80
+    Scout: 40
+    Mage: 120
+- skill: Make Superior Heavy Armour
+  category: Manufacture
+  costs:
+    Warrior: 80
+    Priest: 160
+    Scout: 240
+    Mage: 240
+- skill: Make Superior Melee Weapon
+  category: Manufacture
+  costs:
+    Warrior: 80
+    Priest: 160
+    Scout: 160
+    Mage: 240
+- skill: Make Superior Missile Weapon
+  category: Manufacture
+  costs:
+    Warrior: 80
+    Priest: 160
+    Scout: 80
+    Mage: 240
+can_multiclass: true

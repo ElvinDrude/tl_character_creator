@@ -1,0 +1,10 @@
+schema_version: 1
+rules_snapshot: '2026-12-23'
+race_files:
+- human
+- elf
+- half-elf
+- half-orc
+- half-ogre
+- amazon
+- barbarian

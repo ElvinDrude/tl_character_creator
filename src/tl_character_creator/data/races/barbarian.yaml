@@ -1,0 +1,1338 @@
+name: Barbarian
+death_threshold: 10
+life:
+  start: 30
+  threshold: 30
+mana:
+  start: 2
+  threshold: 60
+standing:
+  start: 5
+  threshold: 180
+classes:
+- Berserker
+- Witch Doctor
+- Shaman
+can_multiclass: false
+skills:
+- skill: 1H Weapon Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 2
+    Witch Doctor: 6
+    Shaman: 4
+- skill: 1H Weapon Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 4
+    Witch Doctor: 12
+    Shaman: 8
+- skill: 1H Weapon Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 10
+    Witch Doctor: 30
+    Shaman: 20
+- skill: 1H Weapon Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 24
+    Witch Doctor: 72
+    Shaman: 48
+- skill: 1H Weapon Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 58
+    Witch Doctor: 174
+    Shaman: 116
+  restrictions:
+  - kind: restricted
+- skill: 1H Weapon Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 140
+    Witch Doctor: 420
+    Shaman: 280
+  restrictions:
+  - kind: request
+- skill: 2H Weapon Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 4
+    Witch Doctor: 12
+    Shaman: 8
+- skill: 2H Weapon Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 8
+    Witch Doctor: 24
+    Shaman: 16
+- skill: 2H Weapon Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 20
+    Witch Doctor: 60
+    Shaman: 40
+- skill: 2H Weapon Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 48
+    Witch Doctor: 144
+    Shaman: 96
+- skill: 2H Weapon Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 116
+    Witch Doctor: 348
+    Shaman: 232
+  restrictions:
+  - kind: restricted
+- skill: 2H Weapon Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 280
+    Witch Doctor: 840
+    Shaman: 560
+  restrictions:
+  - kind: request
+- skill: Fist Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 1
+    Witch Doctor: 3
+    Shaman: 2
+- skill: Fist Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 2
+    Witch Doctor: 6
+    Shaman: 4
+- skill: Fist Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 5
+    Witch Doctor: 15
+    Shaman: 10
+  restrictions:
+  - kind: request
+- skill: Fist Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+  restrictions:
+  - kind: request
+- skill: Fist Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 29
+    Witch Doctor: 87
+    Shaman: 58
+  restrictions:
+  - kind: request
+- skill: Fist Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 70
+    Witch Doctor: 210
+    Shaman: 140
+  restrictions:
+  - kind: request
+- skill: Dagger Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 1
+    Witch Doctor: 3
+    Shaman: 2
+- skill: Dagger Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 2
+    Witch Doctor: 6
+    Shaman: 4
+- skill: Dagger Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 5
+    Witch Doctor: 15
+    Shaman: 10
+- skill: Dagger Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+- skill: Dagger Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 29
+    Witch Doctor: 87
+    Shaman: 58
+  restrictions:
+  - kind: restricted
+- skill: Dagger Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 70
+    Witch Doctor: 210
+    Shaman: 140
+  restrictions:
+  - kind: request
+- skill: Staff Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 4
+    Witch Doctor: 6
+    Shaman: 8
+- skill: Staff Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 8
+    Witch Doctor: 12
+    Shaman: 16
+- skill: Staff Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 20
+    Witch Doctor: 30
+    Shaman: 40
+- skill: Staff Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 48
+    Witch Doctor: 72
+    Shaman: 96
+- skill: Staff Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 116
+    Witch Doctor: 174
+    Shaman: 232
+  restrictions:
+  - kind: restricted
+- skill: Staff Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 280
+    Witch Doctor: 420
+    Shaman: 560
+  restrictions:
+  - kind: request
+- skill: Subdue Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: As Weapon Specialisation
+    Witch Doctor: As Weapon Specialisation
+    Shaman: As Weapon Specialisation
+- skill: Throwing Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 3
+    Witch Doctor: 9
+    Shaman: 6
+- skill: Throwing Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 6
+    Witch Doctor: 18
+    Shaman: 12
+- skill: Throwing Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 15
+    Witch Doctor: 45
+    Shaman: 30
+- skill: Throwing Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 36
+    Witch Doctor: 108
+    Shaman: 72
+- skill: Throwing Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 87
+    Witch Doctor: 261
+    Shaman: 174
+  restrictions:
+  - kind: restricted
+- skill: Throwing Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 210
+    Witch Doctor: 630
+    Shaman: 420
+  restrictions:
+  - kind: request
+- skill: Longbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 6
+    Witch Doctor: 18
+    Shaman: 12
+- skill: Longbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+- skill: Longbow Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 30
+    Witch Doctor: 90
+    Shaman: 60
+- skill: Longbow Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 72
+    Witch Doctor: 216
+    Shaman: 144
+- skill: Longbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 174
+    Witch Doctor: 522
+    Shaman: 348
+  restrictions:
+  - kind: restricted
+- skill: Longbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 420
+    Witch Doctor: 1260
+    Shaman: 840
+  restrictions:
+  - kind: request
+- skill: 1H Crossbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 6
+    Witch Doctor: 18
+    Shaman: 12
+- skill: 1H Crossbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+- skill: 1H Crossbow Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 30
+    Witch Doctor: 90
+    Shaman: 60
+- skill: 1H Crossbow Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 72
+    Witch Doctor: 216
+    Shaman: 144
+- skill: 1H Crossbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 174
+    Witch Doctor: 522
+    Shaman: 348
+  restrictions:
+  - kind: restricted
+- skill: 1H Crossbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 420
+    Witch Doctor: 1260
+    Shaman: 840
+  restrictions:
+  - kind: request
+- skill: 2H Crossbow Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+- skill: 2H Crossbow Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 24
+    Witch Doctor: 72
+    Shaman: 48
+- skill: 2H Crossbow Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 60
+    Witch Doctor: 180
+    Shaman: 120
+- skill: 2H Crossbow Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 144
+    Witch Doctor: 432
+    Shaman: 288
+- skill: 2H Crossbow Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 348
+    Witch Doctor: 1044
+    Shaman: 696
+  restrictions:
+  - kind: restricted
+- skill: 2H Crossbow Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 840
+    Witch Doctor: 2520
+    Shaman: 1680
+  restrictions:
+  - kind: request
+- skill: Favoured Weapon
+  category: Weapons and Shields
+  costs:
+    Berserker: As Weapon Expertise
+    Witch Doctor: As Weapon Expertise
+    Shaman: As Weapon Expertise
+- skill: Chosen Weapon
+  category: Weapons and Shields
+  costs:
+    Berserker: As Advanced Weapon Mastery
+    Witch Doctor: As Advanced Weapon Mastery
+    Shaman: As Advanced Weapon Mastery
+- skill: Weapon Adept (per level)
+  category: Weapons and Shields
+  costs:
+    Berserker: 10 x level
+    Witch Doctor: 30 x level
+    Shaman: 20 x level
+  restrictions:
+  - kind: restricted
+- skill: Small Shield Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 1
+    Witch Doctor: 4
+    Shaman: 3
+- skill: Small Shield Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 3
+    Witch Doctor: 9
+    Shaman: 6
+- skill: Small Shield Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 7
+    Witch Doctor: 22
+    Shaman: 15
+- skill: Small Shield Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 18
+    Witch Doctor: 54
+    Shaman: 36
+- skill: Small Shield Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 43
+    Witch Doctor: 130
+    Shaman: 87
+  restrictions:
+  - kind: restricted
+- skill: Small Shield Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 105
+    Witch Doctor: 315
+    Shaman: 210
+  restrictions:
+  - kind: request
+- skill: Large Shield Proficiency
+  category: Weapons and Shields
+  costs:
+    Berserker: 6
+    Witch Doctor: 18
+    Shaman: 12
+- skill: Large Shield Specialisation
+  category: Weapons and Shields
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+- skill: Large Shield Expertise
+  category: Weapons and Shields
+  costs:
+    Berserker: 30
+    Witch Doctor: 90
+    Shaman: 60
+- skill: Large Shield Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 72
+    Witch Doctor: 216
+    Shaman: 144
+- skill: Large Shield Advanced Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 174
+    Witch Doctor: 522
+    Shaman: 348
+  restrictions:
+  - kind: restricted
+- skill: Large Shield Legendary Mastery
+  category: Weapons and Shields
+  costs:
+    Berserker: 420
+    Witch Doctor: 1260
+    Shaman: 840
+  restrictions:
+  - kind: request
+- skill: Furs/Leather Proficiency
+  category: Armour
+  costs:
+    Berserker: 1
+    Witch Doctor: 3
+    Shaman: 2
+- skill: Furs/Leather Specialisation
+  category: Armour
+  costs:
+    Berserker: 2
+    Witch Doctor: 6
+    Shaman: 4
+- skill: Furs/Leather Expertise
+  category: Armour
+  costs:
+    Berserker: 4
+    Witch Doctor: 12
+    Shaman: 8
+- skill: Furs/Leather Mastery
+  category: Armour
+  costs:
+    Berserker: 8
+    Witch Doctor: 24
+    Shaman: 16
+- skill: Furs/Leather Advanced Mastery
+  category: Armour
+  costs:
+    Berserker: 16
+    Witch Doctor: 48
+    Shaman: 32
+  restrictions:
+  - kind: restricted
+- skill: Furs/Leather Legendary Mastery
+  category: Armour
+  costs:
+    Berserker: 32
+    Witch Doctor: 96
+    Shaman: 64
+  restrictions:
+  - kind: request
+- skill: Reinforced Leather Proficiency
+  category: Armour
+  costs:
+    Berserker: 2
+    Witch Doctor: 6
+    Shaman: 4
+- skill: Reinforced Leather Specialisation
+  category: Armour
+  costs:
+    Berserker: 4
+    Witch Doctor: 12
+    Shaman: 8
+- skill: Reinforced Leather Expertise
+  category: Armour
+  costs:
+    Berserker: 8
+    Witch Doctor: 24
+    Shaman: 16
+- skill: Reinforced Leather Mastery
+  category: Armour
+  costs:
+    Berserker: 16
+    Witch Doctor: 48
+    Shaman: 32
+- skill: Reinforced Leather Advanced Mastery
+  category: Armour
+  costs:
+    Berserker: 32
+    Witch Doctor: 96
+    Shaman: 64
+  restrictions:
+  - kind: restricted
+- skill: Reinforced Leather Legendary Mastery
+  category: Armour
+  costs:
+    Berserker: 64
+    Witch Doctor: 192
+    Shaman: 128
+  restrictions:
+  - kind: request
+- skill: Chain Proficiency
+  category: Armour
+  costs:
+    Berserker: 4
+    Witch Doctor: 12
+    Shaman: 8
+- skill: Chain Specialisation
+  category: Armour
+  costs:
+    Berserker: 8
+    Witch Doctor: 24
+    Shaman: 16
+- skill: Chain Expertise
+  category: Armour
+  costs:
+    Berserker: 16
+    Witch Doctor: 48
+    Shaman: 32
+- skill: Chain Mastery
+  category: Armour
+  costs:
+    Berserker: 32
+    Witch Doctor: 96
+    Shaman: 64
+- skill: Chain Advanced Mastery
+  category: Armour
+  costs:
+    Berserker: 64
+    Witch Doctor: 192
+    Shaman: 128
+  restrictions:
+  - kind: restricted
+- skill: Chain Legendary Mastery
+  category: Armour
+  costs:
+    Berserker: 128
+    Witch Doctor: 384
+    Shaman: 256
+  restrictions:
+  - kind: request
+- skill: Banded Proficiency
+  category: Armour
+  costs:
+    Berserker: 6
+    Witch Doctor: 18
+    Shaman: 12
+- skill: Banded Specialisation
+  category: Armour
+  costs:
+    Berserker: 12
+    Witch Doctor: 36
+    Shaman: 24
+- skill: Banded Expertise
+  category: Armour
+  costs:
+    Berserker: 24
+    Witch Doctor: 72
+    Shaman: 48
+- skill: Banded Mastery
+  category: Armour
+  costs:
+    Berserker: 48
+    Witch Doctor: 144
+    Shaman: 96
+- skill: Banded Advanced Mastery
+  category: Armour
+  costs:
+    Berserker: 96
+    Witch Doctor: 288
+    Shaman: 192
+  restrictions:
+  - kind: restricted
+- skill: Banded Legendary Mastery
+  category: Armour
+  costs:
+    Berserker: 192
+    Witch Doctor: 576
+    Shaman: 384
+  restrictions:
+  - kind: request
+- skill: Plate Proficiency
+  category: Armour
+  costs:
+    Berserker: 8
+    Witch Doctor: 24
+    Shaman: 16
+- skill: Plate Specialisation
+  category: Armour
+  costs:
+    Berserker: 16
+    Witch Doctor: 48
+    Shaman: 32
+- skill: Plate Expertise
+  category: Armour
+  costs:
+    Berserker: 32
+    Witch Doctor: 96
+    Shaman: 64
+- skill: Plate Mastery
+  category: Armour
+  costs:
+    Berserker: 64
+    Witch Doctor: 192
+    Shaman: 128
+- skill: Plate Advanced Mastery
+  category: Armour
+  costs:
+    Berserker: 128
+    Witch Doctor: 384
+    Shaman: 256
+  restrictions:
+  - kind: restricted
+- skill: Plate Legendary Mastery
+  category: Armour
+  costs:
+    Berserker: 256
+    Witch Doctor: 768
+    Shaman: 512
+  restrictions:
+  - kind: request
+- skill: Combination
+  category: Armour
+  costs:
+    Berserker: 6
+    Witch Doctor: 18
+    Shaman: 12
+- skill: Enhanced Combination
+  category: Armour
+  costs:
+    Berserker: 30
+    Witch Doctor: 90
+    Shaman: 60
+- skill: Armour Adept (per level)
+  category: Armour
+  costs:
+    Berserker: 10 x level
+    Witch Doctor: 30 x level
+    Shaman: 10 x level
+  restrictions:
+  - kind: restricted
+- skill: Enhance Life
+  category: Physical/Mental
+  costs:
+    Berserker: 1
+    Witch Doctor: 2
+    Shaman: 1
+- skill: Ambidexterity
+  category: Physical/Mental
+  costs:
+    Berserker: 10
+    Witch Doctor: 20
+    Shaman: 15
+- skill: Strength
+  category: Physical/Mental
+  costs:
+    Berserker: 15
+    Witch Doctor: 30
+    Shaman: 22
+- skill: Double Strength
+  category: Physical/Mental
+  costs:
+    Berserker: 22
+    Witch Doctor: 45
+    Shaman: 33
+- skill: Triple Strength
+  category: Physical/Mental
+  costs:
+    Berserker: 33
+    Witch Doctor: 67
+    Shaman: 49
+- skill: Quadruple Strength
+  category: Physical/Mental
+  costs:
+    Berserker: 66
+    Witch Doctor: 114
+    Shaman: 98
+- skill: Quintuple Strength
+  category: Physical/Mental
+  costs:
+    Berserker: 132
+    Witch Doctor: 228
+    Shaman: 196
+- skill: Dexterity (per level)
+  category: Physical/Mental
+  costs:
+    Berserker: 8 x level
+    Witch Doctor: 10 x level
+    Shaman: 10 x level
+- skill: Manoeuvre in Armour (per level)
+  category: Physical/Mental
+  costs:
+    Berserker: 4 x level
+    Witch Doctor: 16 x level
+    Shaman: 8 x level
+- skill: Toughness (per level)
+  category: Physical/Mental
+  costs:
+    Berserker: 10 x level
+    Witch Doctor: 20 x level
+    Shaman: 15 x level
+- skill: Willpower (per level)
+  category: Physical/Mental
+  costs:
+    Berserker: 12 x level
+    Witch Doctor: 8 x level
+    Shaman: 12 x level
+- skill: Bind Wounds
+  category: Medical
+  costs:
+    Berserker: 3
+    Witch Doctor: 6
+    Shaman: 3
+- skill: Set Broken Bone
+  category: Medical
+  costs:
+    Berserker: 9
+    Witch Doctor: 6
+    Shaman: 3
+- skill: Discern Wounds
+  category: Medical
+  costs:
+    Berserker: 3
+    Witch Doctor: 6
+    Shaman: 3
+- skill: Discern Disease
+  category: Medical
+  costs:
+    Berserker: 9
+    Witch Doctor: 6
+    Shaman: 3
+- skill: Discern Spiritual Influence
+  category: Medical
+  costs:
+    Berserker: 9
+    Witch Doctor: 3
+    Shaman: 3
+- skill: Discern Spiritual Strength
+  category: Medical
+  costs:
+    Berserker: 9
+    Witch Doctor: 3
+    Shaman: 3
+- skill: Discern Poisoning
+  category: Medical
+  costs:
+    Berserker: 9
+    Witch Doctor: 6
+    Shaman: 3
+- skill: Discern Paralysis
+  category: Medical
+  costs:
+    Berserker: 9
+    Witch Doctor: 6
+    Shaman: 3
+- skill: Recognise Magic
+  category: Magic
+  costs:
+    Berserker: 6
+    Witch Doctor: 1
+    Shaman: 6
+- skill: Read/Write School Runes
+  site_name: Read/Write Runes
+  category: Magic
+  costs:
+    Berserker: 6
+    Witch Doctor: 1
+    Shaman: 6
+- skill: Enhance Mana
+  category: Magic
+  costs:
+    Berserker: 4
+    Witch Doctor: 1
+    Shaman: 4
+- skill: Meditate
+  category: Magic
+  costs:
+    Berserker: 24
+    Witch Doctor: 4
+    Shaman: 24
+- skill: Learn Spell
+  category: Magic
+  costs:
+    Berserker: '-'
+    Witch Doctor: '-'
+    Shaman: '-'
+  note: l = spell level
+- skill: Multicast
+  category: Magic
+  costs:
+    Berserker: '-'
+    Witch Doctor: '-'
+    Shaman: '-'
+- skill: Magic Adept (per level)
+  category: Magic
+  costs:
+    Berserker: '-'
+    Witch Doctor: '-'
+    Shaman: '-'
+- skill: Create Talisman
+  category: Magic
+  costs:
+    Berserker: 12 + l
+    Witch Doctor: 2 + l
+    Shaman: 12 + l
+  note: l = level
+- skill: Transcend Armour
+  category: Magic
+  costs:
+    Berserker: 24 + l
+    Witch Doctor: 4 + l
+    Shaman: 24 + l
+  note: l = level
+- skill: Enchant Item
+  category: Magic
+  costs:
+    Berserker: 48 + l
+    Witch Doctor: 8 + l
+    Shaman: 48 + l
+  restrictions:
+  - kind: restricted
+    from_level: 5
+  note: l = level
+- skill: Magic Ritual
+  category: Magic
+  costs:
+    Berserker: 48 + l
+    Witch Doctor: 8 + l
+    Shaman: 48 + l
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = ritual level
+- skill: Work with Cabal
+  category: Magic
+  costs:
+    Berserker: 48
+    Witch Doctor: 8
+    Shaman: 48
+- skill: Recognise Miracle
+  category: Religious
+  costs:
+    Berserker: 3
+    Witch Doctor: 3
+    Shaman: 1
+- skill: Read/Write Path Runes
+  site_name: Read/Write Temple Runes
+  category: Religious
+  costs:
+    Berserker: 3
+    Witch Doctor: 3
+    Shaman: 1
+- skill: Improve Standing
+  category: Religious
+  costs:
+    Berserker: 2
+    Witch Doctor: 2
+    Shaman: 1
+- skill: Prayer
+  category: Religious
+  costs:
+    Berserker: 12
+    Witch Doctor: 12
+    Shaman: 4
+- skill: Learn Miracle
+  category: Religious
+  costs:
+    Berserker: 18 x (l + 1)
+    Witch Doctor: 18 x (l + 1)
+    Shaman: 6 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = miracle level
+- skill: Combined Prayer
+  category: Religious
+  costs:
+    Berserker: Variable
+    Witch Doctor: Variable
+    Shaman: Variable
+- skill: Miracle Adept (per level)
+  category: Religious
+  costs:
+    Berserker: 30 x level
+    Witch Doctor: 30 x level
+    Shaman: 10 x level
+  restrictions:
+  - kind: restricted
+- skill: Create Holy Symbol
+  category: Religious
+  costs:
+    Berserker: 6 + l
+    Witch Doctor: 6 + l
+    Shaman: 2 + l
+  note: l = level
+- skill: Consecrate Item
+  category: Religious
+  costs:
+    Berserker: p x (24 + l)
+    Witch Doctor: p x (24 + l)
+    Shaman: p x (8 + l)
+  restrictions:
+  - kind: restricted
+    from_level: 5
+  note: l = level, p = principles
+- skill: Religious Ceremony
+  category: Religious
+  costs:
+    Berserker: p x (24 + l)
+    Witch Doctor: p x (24 + l)
+    Shaman: p x (8 + l)
+  restrictions:
+  - kind: request
+    from_level: 5
+  note: l = ceremony level, p = principles
+- skill: Work with Conclave
+  category: Religious
+  costs:
+    Berserker: 24
+    Witch Doctor: 24
+    Shaman: 8
+- skill: Recognise Creature Proficiency
+  category: Knowledge
+  costs:
+    Berserker: free
+    Witch Doctor: free
+    Shaman: free
+- skill: Recognise Creature Specialisation
+  category: Knowledge
+  costs:
+    Berserker: 6
+    Witch Doctor: 6
+    Shaman: 9
+- skill: Recognise Creature Expertise
+  category: Knowledge
+  costs:
+    Berserker: 12
+    Witch Doctor: 12
+    Shaman: 18
+- skill: Recognise Creature Mastery
+  category: Knowledge
+  costs:
+    Berserker: 24
+    Witch Doctor: 24
+    Shaman: 36
+- skill: Recognise Creature Advanced Mastery
+  category: Knowledge
+  costs:
+    Berserker: 48
+    Witch Doctor: 48
+    Shaman: 72
+  restrictions:
+  - kind: restricted
+- skill: Recognise Creature Legendary Mastery
+  category: Knowledge
+  costs:
+    Berserker: 96
+    Witch Doctor: 96
+    Shaman: 144
+  restrictions:
+  - kind: request
+- skill: Creature Lore Proficiency
+  category: Knowledge
+  costs:
+    Berserker: 15
+    Witch Doctor: 15
+    Shaman: 20
+- skill: Creature Lore Specialisation
+  category: Knowledge
+  costs:
+    Berserker: 22
+    Witch Doctor: 22
+    Shaman: 30
+- skill: Creature Lore Expertise
+  category: Knowledge
+  costs:
+    Berserker: 33
+    Witch Doctor: 33
+    Shaman: 45
+- skill: Creature Lore Mastery
+  category: Knowledge
+  costs:
+    Berserker: 49
+    Witch Doctor: 49
+    Shaman: 67
+- skill: Creature Lore Advanced Mastery
+  category: Knowledge
+  costs:
+    Berserker: 74
+    Witch Doctor: 74
+    Shaman: 100
+  restrictions:
+  - kind: restricted
+- skill: Creature Lore Legendary Mastery
+  category: Knowledge
+  costs:
+    Berserker: 110
+    Witch Doctor: 110
+    Shaman: 150
+  restrictions:
+  - kind: request
+- skill: Recognise Smell Proficiency
+  category: Knowledge
+  costs:
+    Berserker: 3
+    Witch Doctor: 3
+    Shaman: 5
+- skill: Recognise Smell Specialisation
+  category: Knowledge
+  costs:
+    Berserker: 6
+    Witch Doctor: 6
+    Shaman: 9
+- skill: Recognise Smell Expertise
+  category: Knowledge
+  costs:
+    Berserker: 12
+    Witch Doctor: 12
+    Shaman: 18
+- skill: Recognise Smell Mastery
+  category: Knowledge
+  costs:
+    Berserker: 24
+    Witch Doctor: 24
+    Shaman: 36
+- skill: Recognise Smell Advanced Mastery
+  category: Knowledge
+  costs:
+    Berserker: 48
+    Witch Doctor: 48
+    Shaman: 72
+  restrictions:
+  - kind: restricted
+- skill: Recognise Smell Legendary Mastery
+  category: Knowledge
+  costs:
+    Berserker: 96
+    Witch Doctor: 96
+    Shaman: 144
+  restrictions:
+  - kind: request
+- skill: Forager Lore Proficiency
+  category: Knowledge
+  costs:
+    Berserker: 4
+    Witch Doctor: 4
+    Shaman: 6
+- skill: Forager Lore Specialisation
+  category: Knowledge
+  costs:
+    Berserker: 9
+    Witch Doctor: 9
+    Shaman: 12
+- skill: Forager Lore Expertise
+  category: Knowledge
+  costs:
+    Berserker: 18
+    Witch Doctor: 18
+    Shaman: 24
+- skill: Forager Lore Mastery
+  category: Knowledge
+  costs:
+    Berserker: 36
+    Witch Doctor: 36
+    Shaman: 48
+- skill: Forager Lore Advanced Mastery
+  category: Knowledge
+  costs:
+    Berserker: 72
+    Witch Doctor: 72
+    Shaman: 96
+  restrictions:
+  - kind: restricted
+- skill: Forager Lore Legendary Mastery
+  category: Knowledge
+  costs:
+    Berserker: 144
+    Witch Doctor: 144
+    Shaman: 192
+  restrictions:
+  - kind: request
+- skill: Recognise Tracks Proficiency
+  category: Knowledge
+  costs:
+    Berserker: 3
+    Witch Doctor: 3
+    Shaman: 5
+- skill: Recognise Tracks Specialisation
+  category: Knowledge
+  costs:
+    Berserker: 6
+    Witch Doctor: 6
+    Shaman: 9
+- skill: Recognise Tracks Expertise
+  category: Knowledge
+  costs:
+    Berserker: 12
+    Witch Doctor: 12
+    Shaman: 18
+- skill: Recognise Tracks Mastery
+  category: Knowledge
+  costs:
+    Berserker: 24
+    Witch Doctor: 24
+    Shaman: 36
+- skill: Recognise Tracks Advanced Mastery
+  category: Knowledge
+  costs:
+    Berserker: 48
+    Witch Doctor: 48
+    Shaman: 72
+  restrictions:
+  - kind: restricted
+- skill: Recognise Tracks Legendary Mastery
+  category: Knowledge
+  costs:
+    Berserker: 96
+    Witch Doctor: 96
+    Shaman: 144
+  restrictions:
+  - kind: request
+- skill: Evaluate
+  category: Knowledge
+  costs:
+    Berserker: 12
+    Witch Doctor: 12
+    Shaman: 18
+- skill: Background Skills
+  category: Knowledge
+  costs:
+    Berserker: 5
+    Witch Doctor: 5
+    Shaman: 5
+- skill: Lethal Strike
+  category: Subterfuge
+  costs:
+    Berserker: 30
+    Witch Doctor: 45
+    Shaman: 45
+  restrictions:
+  - kind: request
+- skill: Create Trap
+  category: Subterfuge
+  costs:
+    Berserker: 4 x (l + 1)
+    Witch Doctor: 6 x (l + 1)
+    Shaman: 6 x (l + 1)
+  restrictions:
+  - kind: request
+    from_level: 5
+- skill: Multitrap
+  category: Subterfuge
+  costs:
+    Berserker: Variable
+    Witch Doctor: Variable
+    Shaman: Variable
+- skill: Backstab Proficiency
+  category: Subterfuge
+  costs:
+    Berserker: 20
+    Witch Doctor: 30
+    Shaman: 30
+- skill: Backstab Specialisation
+  category: Subterfuge
+  costs:
+    Berserker: 40
+    Witch Doctor: 60
+    Shaman: 60
+  restrictions:
+  - kind: restricted
+- skill: Backstab Expertise
+  category: Subterfuge
+  costs:
+    Berserker: 80
+    Witch Doctor: 120
+    Shaman: 120
+  restrictions:
+  - kind: restricted
+- skill: Backstab Mastery
+  category: Subterfuge
+  costs:
+    Berserker: 160
+    Witch Doctor: 240
+    Shaman: 240
+  restrictions:
+  - kind: restricted
+- skill: Backstab Advanced Mastery
+  category: Subterfuge
+  costs:
+    Berserker: 320
+    Witch Doctor: 480
+    Shaman: 480
+  restrictions:
+  - kind: restricted
+- skill: Backstab Legendary Mastery
+  category: Subterfuge
+  costs:
+    Berserker: 640
+    Witch Doctor: 960
+    Shaman: 960
+  restrictions:
+  - kind: request
+- skill: Sniping Proficiency
+  category: Subterfuge
+  costs:
+    Berserker: 40
+    Witch Doctor: 60
+    Shaman: 60
+- skill: Sniping Specialisation
+  category: Subterfuge
+  costs:
+    Berserker: 80
+    Witch Doctor: 120
+    Shaman: 120
+  restrictions:
+  - kind: restricted
+- skill: Sniping Expertise
+  category: Subterfuge
+  costs:
+    Berserker: 160
+    Witch Doctor: 240
+    Shaman: 240
+  restrictions:
+  - kind: restricted
+- skill: Sniping Mastery
+  category: Subterfuge
+  costs:
+    Berserker: 320
+    Witch Doctor: 480
+    Shaman: 480
+  restrictions:
+  - kind: restricted
+- skill: Sniping Advanced Mastery
+  category: Subterfuge
+  costs:
+    Berserker: 640
+    Witch Doctor: 960
+    Shaman: 960
+  restrictions:
+  - kind: restricted
+- skill: Sniping Legendary Mastery
+  category: Subterfuge
+  costs:
+    Berserker: 1280
+    Witch Doctor: 1920
+    Shaman: 1920
+  restrictions:
+  - kind: request
+- skill: Make Superior Light Armour
+  category: Manufacture
+  costs:
+    Berserker: 20
+    Witch Doctor: 60
+    Shaman: 40
+- skill: Make Superior Heavy Armour
+  category: Manufacture
+  costs:
+    Berserker: 100
+    Witch Doctor: 300
+    Shaman: 200
+- skill: Make Superior Melee Weapon
+  category: Manufacture
+  costs:
+    Berserker: 100
+    Witch Doctor: 300
+    Shaman: 200
+- skill: Make Superior Missile Weapon
+  category: Manufacture
+  costs:
+    Berserker: 100
+    Witch Doctor: 300
+    Shaman: 200
