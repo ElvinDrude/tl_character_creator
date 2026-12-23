@@ -294,6 +294,10 @@ Decided questions are struck through; their answers are under **Decisions**.
     doesn't block it. (GM/Ref override mode is decided alongside this.)
 12. *Rules content licensing* (parked, to revisit before any distribution). Check with the club
     (committee / Character Refs) what rules text/data the app may distribute.
+19. *"Already spent your CPs" for casting Rank* (Castings page: "You have to have already spent
+    your CPs to take you up to these ranks as well"; a level 5 spell needs 150 CP already spent on
+    other skills). Probably: CP spent before this purchase, not total CP earned. To discuss with
+    the user before building the cost engine.
 
 **General development**
 13. *Testing strategy.* In use: unit tests from the rules' worked examples, and a staleness test
@@ -418,6 +422,15 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **Spellsword skill entries are spells.** The Spellsword list's weapon/shield proficiencies,
   Strength, Ambidexterity and Mystic X entries are bought as spells (Learn Spell cost at their
   table level). The spell grants that skill's effect for its duration.
+- **Guild subtypes:** some guild castings and bonuses belong to part of a guild, not all of it
+  (e.g. Tree Charm is for Tree Druids only). Guild membership needs a subtype, and casting lists
+  carry `guild_subtype`.
+- **Triage** (Healers, "from any miraculous list") is priced with the order surcharge of whichever
+  list the character buys it from.
+- **Page lookup uses base titles:** extractors name pages without "(New)" and get the "(New)" page
+  while it exists, else the plain page, so accepting a rules change on the site needs no code
+  change. Pages that share a title (e.g. "Animal" in Religion and in the Monster Manual) are
+  picked by menu heading.
 - **Explicit prerequisites add to the row chain, they don't replace it.** Permanent Enervate
   needs both Enervate (R) (the earlier entry in its row) *and* Drain Life 68 (stated). Same for
   Permanent Shrivel, Mass Slow and Mass Disintegrate.
