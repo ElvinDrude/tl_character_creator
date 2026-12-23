@@ -1,0 +1,687 @@
+<div id="content-space">
+<div class="container">
+<!-- Show any warnings, errors or other messages. -->
+<!-- Show any admin notifications. -->
+<!-- Show the actual page content. -->
+<h1 class="alt">School of Necromancy</h1>
+<p>Necromancers explore the mysteries of death and the spirit planes which house deceased souls.</p>
+<p>Necromancers are usually considered to be the foulest of people, dabbling in things which should be left well alone. Creating an Undead creature banishes the soul which originally inhabited the body to the Plane of Tortured Souls (one of the Planes of Death), where it is held prisoner and kept in perpetual torment. Thus Necromancers commit a crime worse than murder. Nearly all civilised peoples will kill a Necromancer on sight.</p>
+<p>The raising and control of Undead involves summoning and binding souls of the dead.  These are usually taken from one of the Planes of Death, or related Paths, as the controllers of these realms actively encourage souls being returned and used to cause more suffering and death.</p>
+<p>The main goal in life for Necromancers is to discover the very high level ritual Living Death, which will transform the caster into an intelligent Undead with 1 level for every 5 Ranks they had.</p>
+<table>
+<tr class="title">
+<td><cite><strong>Low Level</strong></cite></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="title">
+<td><strong>Level 0</strong></td>
+<td><strong>Level 1</strong></td>
+<td><strong>Level 2</strong></td>
+<td><strong>Level 3</strong></td>
+<td><strong>Level 4</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#detectundead">Detect Undead 1</a></td>
+<td></td>
+<td>Detect Undead 2</td>
+<td></td>
+<td>Detect Undead 3</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><a href="#stealwounds">Steal Wounds</a> 4</td>
+<td>Steal Wounds 8</td>
+<td>Steal Wounds 12</td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><a href="#steallife">Steal Life</a> 4</td>
+<td>Steal Life 8</td>
+<td>Steal Life 12</td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#fear">Fear</a> 1</td>
+<td></td>
+<td>Fear 2</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><a href="#freezewithfear">Freeze with Fear</a> 1</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><a href="#paralysis">Paralysis</a> 1</td>
+<td></td>
+<td>Paralysis 2</td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><a href="#bindthesoul">Bind the Soul</a> 1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#animate">Animate Dead</a> 2</td>
+<td>Animate Dead 4</td>
+<td>Animate Dead 8</td>
+<td>Animate Dead 16</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><a href="#massanimate">Mass Animate Undead</a> 2</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#control">Control Undead</a> 1</td>
+<td></td>
+<td>Control Undead 2</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#fleshrot">Flesh Rot</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td><a href="#speakwithdead">Speak with Dead</a> 1</td>
+<td></td>
+<td>Speak with Dead 2</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><a href="#talkwithundead">Talk with Undead</a></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="title">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="title">
+<td><cite><strong>High Level</strong></cite></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="title">
+<td><strong>Level 5</strong></td>
+<td><strong>Level 6</strong></td>
+<td><strong>Level 7</strong></td>
+<td><strong>Level 8</strong></td>
+<td><strong>Level 9</strong></td>
+<td><strong>Level 10</strong></td>
+</tr>
+<tr class="reset">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Steal Wounds 16</td>
+<td>Steal Wounds 20</td>
+<td>Steal Wounds 24</td>
+<td>Steal Wounds 28</td>
+<td>Steal Wounds 32</td>
+<td>Steal Wounds 36</td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td><a href="#massstealwounds">Mass Steal Wounds</a> 4</td>
+<td>Mass Steal Wounds 8</td>
+<td>Mass Steal Wounds 12</td>
+<td>Mass Steal Wounds 16</td>
+</tr>
+<tr>
+<td>Steal Life 16</td>
+<td>Steal Life 20</td>
+<td>Steal Life 24</td>
+<td>Steal Life 28</td>
+<td>Steal Life 32</td>
+<td>Steal Life 36</td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td><a href="#masssteallife">Mass Steal Life</a> 4</td>
+<td>Mass Steal Life 8</td>
+<td>Mass Steal Life 12</td>
+<td>Mass Steal Life 16</td>
+</tr>
+<tr>
+<td>Fear 3</td>
+<td></td>
+<td>Fear 4</td>
+<td></td>
+<td>Fear 5</td>
+<td></td>
+</tr>
+<tr class="hold">
+<td><a href="#massfear">Mass Fear</a> 1</td>
+<td></td>
+<td>Mass Fear 2</td>
+<td></td>
+<td>Mass Fear 3</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>Freeze with Fear 2</td>
+<td></td>
+<td>Freeze with Fear 3</td>
+<td></td>
+<td>Freeze with Fear 4</td>
+</tr>
+<tr>
+<td></td>
+<td>Paralysis 3</td>
+<td></td>
+<td>Paralysis 4</td>
+<td></td>
+<td>Paralysis 5</td>
+</tr>
+<tr class="hold">
+<td></td>
+<td></td>
+<td><a href="#massparalysis">Mass Paralysis</a> 1</td>
+<td></td>
+<td>Mass Paralysis 2</td>
+<td></td>
+</tr>
+<tr>
+<td>Bind the Soul 2</td>
+<td></td>
+<td></td>
+<td>Bind the Soul 3</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Animate Dead 32</td>
+<td></td>
+<td>Animate Dead 64</td>
+<td></td>
+<td>Animate Dead 128</td>
+<td></td>
+</tr>
+<tr class="hold">
+<td>Mass Animate Dead 4</td>
+<td>Mass Animate Dead 8</td>
+<td>Mass Animate Dead 16</td>
+<td></td>
+<td>Mass Animate Dead 32</td>
+<td></td>
+</tr>
+<tr>
+<td>Control Undead 3</td>
+<td></td>
+<td>Control Undead 4</td>
+<td></td>
+<td>Control Undead 5</td>
+<td></td>
+</tr>
+<tr class="hold">
+<td><a href="#masscontrol">Mass Control Undead</a> 1</td>
+<td></td>
+<td>Mass Control Undead 2</td>
+<td></td>
+<td>Mass Control Undead 3</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="hold">
+<td><a href="#massfleshrot">Mass Flesh Rot</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td><a href="#immunetonormal">Immunity to Normal Damage</a></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Speak with Dead 3</td>
+<td></td>
+<td>Speak with Dead 4</td>
+<td></td>
+<td>Speak with Dead 5</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</table>
+<dl>
+<dt><span id="detectundead">Detect Undead</span></dt>
+<dd><p><cite>Range:</cite> Self<br/>
+<cite>Duration:</cite> 15 minutes<br/>
+<cite>Type:</cite> Informational<br/>
+<cite>Target:</cite> Person<br/>
+<cite>Effect:</cite></p>
+<p>For Detect Undead 1:</p>
+<ul>
+<li>The caster will be made aware of all Undead within 10’, even those that cannot be seen by normal eyesight. You can also determine whether an Undead will regenerate after being ‘killed’.</li>
+<li>This is a passive spell, it will not automatically warn you of undead in the area. In order to detect undead, you must <a href="531#concentration">Concentrate</a> and call “Detect Undead”.</li>
+</ul>
+<p>For Detect Undead 2:</p>
+<ul>
+<li>All effects from Detect Undead 1.</li>
+<li>Additionally the caster will be made aware of the type of any Undead that they can see (this is analogous to the caster having Recognise Creature Mastery for Undead only) by calling “Recognise Undead Mastery”.</li>
+</ul>
+<p>For Detect Undead 3:</p>
+<ul>
+<li>All effects from Detect Undead 2.</li>
+<li>Additionally the caster will be made aware of the type of any Undead that they can see (this is analogous to the caster having Recognise Creature Legendary Mastery for Undead only) by calling “Recognise Undead Legendary Mastery”.</li>
+<li><span class="caps">OPTIONALLY</span> if specified by the GM additional information about the Undead (this is not stats information, but could be age, how created etc.)</li>
+</ul>
+<blockquote>
+<p>Example: Lexi casts Detect Undead 2, before encountering 2 Skeletons and a Death Knight. She calls “Recognise Undead Mastery”. The monsters reply Skeleton and Death Knight appropriately.</p>
+</blockquote>
+<blockquote>
+<p>Later once they have been killed, while standing within 10’ of the Death Knight she calls “Detect Undead”. The Death Knight responds “Yes” as he will regenerate.</p>
+</blockquote>
+<p>Once a character has successfully identified an undead with Detect Undead, they remain visible within line of sight to the caster for the remainder of the duration of the casting regardless of any Incorporeal or Invisibility effects, and can be targeted directly with further castings.</p></dd>
+</dl>
+<dl>
+<dt><span id="stealwounds">Steal Wounds</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: Touch<br/>
+<cite>Duration</cite>: Instantaneous<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Effect</cite>:<br/>
+Steals &lt;n&gt; Body Points from the location of a character the caster is touching, giving them to the most injured location of the caster. This cannot take the caster above their maximum Body and cannot take the touched characters location below -10, as there’s effectively no location beyond that point.</p>
+<p>Normal/Power Armour does not protect against Steal Wounds.</p>
+<p>If some/all a Steal Wounds is absorbed by Endurance, the caster still gets the full amount of Body Points.</p>
+<p>Steal Wounds does not work on Undead creatures.</p></dd>
+</dl>
+<dl>
+<dt><span id="massstealwounds">Mass Steal Wounds</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: Instantaneous<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Area (10’ Radius)<br/>
+<cite>Prerequisite:</cite> Steal Wounds &lt;n&gt;<br/>
+<cite>Effect</cite>:<br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Steal Wound &lt;n&gt; (the damage going to their least injured location).</p></dd>
+</dl>
+<dl>
+<dt><span id="steallife">Steal Life</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: Touch<br/>
+<cite>Duration</cite>: Instantaneous<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Effect</cite>:<br/>
+Steals &lt;n&gt; Life Points from a character the caster is touching, giving them to the caster. This cannot take the caster above their maximum Life and cannot take the touched character below their Death Threshold, as there’s no more life to steal beyond that point. Though if taken below 0 Life, they will still bleed to death as normal.</p>
+<p>Normal/Power Armour does not protect against Steal Life.</p>
+<p>If some/all a Steal Life is absorbed by Endurance, the caster still gets the full amount of Life Points.</p>
+<p>Steal Life does not work on Undead creatures.</p></dd>
+</dl>
+<dl>
+<dt><span id="masssteallife">Mass Steal Life</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: Instantaneous<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Area (10’ Radius)<br/>
+<cite>Prerequisite:</cite> Steal Life &lt;n&gt;<br/>
+<cite>Effect</cite>:<br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Steal Life &lt;n&gt;.</p></dd>
+</dl>
+<dl>
+<dt><span id="fear">Fear</span> &lt;n&gt;</dt>
+<dd><p><cite>Range:</cite> 20’<br/>
+<cite>Duration:</cite> 15 minutes <br/>
+<cite>Type:</cite> Offensive, Mental <br/>
+<cite>Target:</cite> Person<br/>
+<cite>Resisted by:</cite> Willpower<br/>
+<cite>Effect:</cite><br/>
+A target character who fails to resist must flee the caster immediately (even if they haven’t seen the caster) until they are out of sight. The effect lasts for 15 minutes (or until the caster is dead), during which time the effected character flees whenever they see the caster.</p>
+<p>Note the target character is afraid of the caster, even if the caster has disguised themself or become invisible (in which case they are afraid of the general area of the caster, they are unaware of the exact position of the caster).</p></dd>
+</dl>
+<dl>
+<dt><span id="massfear">Mass Fear</span> &lt;n&gt;</dt>
+<dd><p><cite>Range:</cite> 20’<br/>
+<cite>Duration:</cite> 15 minutes <br/>
+<cite>Type:</cite> Offensive, Mental<br/>
+<cite>Target:</cite> Area (10’ Radius)<br/>
+<cite>Resisted by:</cite> Willpower<br/>
+<cite>Prerequisite:</cite> Fear &lt;n&gt;<br/>
+<cite>Effect:</cite><br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Fear &lt;n&gt;.</p></dd>
+</dl>
+<dl>
+<dt><span id="freezewithfear">Freeze with Fear</span> &lt;n&gt;</dt>
+<dd><p><cite>Range:</cite> 20’<br/>
+<cite>Duration:</cite> 15 minutes<br/>
+<cite>Type:</cite> Offensive, Mental<br/>
+<cite>Target:</cite> Person<br/>
+<cite>Resisted by:</cite> Willpower<br/>
+<cite>Prerequisite:</cite> Fear &lt;n&gt;<br/>
+<cite>Effect:</cite><br/>
+A target character who fails to resist is frozen with fear. The effect lasts for 15 minutes (or until the caster is dead). Remove Fear or any other effect that removes Mental effects will release the character. If the character is attacked (by anyone) they become unfrozen, but the Fear effect remains. Similarly, a Remove Slow or similar effect will unfreeze the character, but the Fear effect remains.</p>
+<p>You cannot break the freeze with strength like the water spell.</p></dd>
+</dl>
+<dl>
+<dt><span id="paralysis">Paralysis</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: Touch<br/>
+<cite>Duration</cite>: 15 minutes<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Resisted By</cite>: Toughness<br/>
+<cite>Effect</cite>:<br/>
+A target character touched by the caster and with Toughness less than &lt;n&gt; is Paralysed for 15 minutes.</p>
+<blockquote>
+<p>Example: G’Mord, with 2 Toughness, is attacked by a small Ghoul doing Paralysis 2. As his Toughness equals the Paralysis effect, he ignores it and pounds the Ghoul into the floor.</p></blockquote></dd>
+</dl>
+<dl>
+<dt><span id="massparalysis">Mass Paralysis</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: 15 minutes<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Area (10’ Radius)<br/>
+<cite>Resisted By</cite>: Toughness<br/>
+<cite>Prerequisite:</cite> Paralysis &lt;n&gt;<br/>
+<cite>Effect</cite>:<br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Paralysis &lt;n&gt;.</p></dd>
+</dl>
+<dl>
+<dt><span id="bindthesoul">Bind the Soul</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: Self<br/>
+<cite>Duration</cite>: Permanent<br/>
+<cite>Type</cite>: —<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Effect</cite>:<br/>
+Necromancers learn how to summon, bind and control the souls of the dead, and this knowledge can be extended to their own soul. In order to cast Bind the Soul, the Necromancer must sacrifice another, intelligent being who is not a follower of Death. The victim is offered up to the Lords of the Planes of Death in place of the Necromancer, which is why it cannot already be a follower as presumably their soul is<br/>
+already bound to them.</p>
+<p>If the Necromancer dies, their body will be healed with an amount equal to their sacrifice’s maximum Life Points (up to their original maximum Life Points) and their soul recalled and bound back into their body.</p>
+<p>Severing the Necromancer’s head stops this spell working.</p>
+<p>A Necromancer can only have &lt;n&gt; Bind the Soul spells active. Thus, a Necromancer can only cast Bind the Soul 1 once (and thus return from the dead only once).</p>
+<blockquote>
+<p>Example: Scarp the Human Necromancer has 30 Life Points and has sacrificed a peasant (also with 30 Life Points) while casting Bind the Soul. Later, he is ambushed and is reduced below -10 Life Points, thus dying.<br/>
+Immediately, his body is healed for 30 Life Points putting him on 20 Life Points, and 13 Body Points on the Chest and 6 Body Points on all other locations.<br/>
+If his sacrifice had more than 50 Life Points, he would have been fully healed to 30 Life Points and the excess lost.</p>
+</blockquote>
+<p>Bind the Soul cannot be cast on Undead.</p>
+<p>Bind the Soul 2 and Bind the Soul 3 allow the Necromancer to sacrifice additional victims, so they can return from the dead more than once. The Life Points are regained when the Necromancer is returned from the dead in the same order in which the victims were sacrificed.</p>
+<p>Alternatively, the higher level spells can be cast down and allow the Necromancer to return if their head is severed as a Ghost for a limited amount of time. If cast down one level, the Necromancer is allowed to stay for 7 days and if cast down two levels, they are allowed to stay for 49 days. At the end of this time, if they have not found a body to inhabit, they are dragged back to the Plane of Death.</p>
+<p>As a Ghost, the Necromancer cannot manipulate physical objects in any way. However, they are immune to Normal damage and can cast spells and miracles.</p>
+<p>In order to inhabit a new body, they must</p>
+<ul>
+<li>find a living member of their own race,</li>
+<li>personally kill the victim using Steal Life,</li>
+<li>within 24 hours of the victim’s death, cast Bind the Soul (of any level) on the body.</li>
+</ul>
+<p>When a Necromancer uses Bind the Soul and rises from the ‘dead’ any spells/miracles that were cast on them before they ‘died’ remain in effect.</p></dd>
+</dl>
+<dl>
+<dt><span id="fleshrot">Flesh Rot</span></dt>
+<dd><p><cite>Range</cite>: Touch<br/>
+<cite>Duration</cite>: Instant<br/>
+<cite>Type</cite>: —<br/>
+<cite>Target</cite>: Person (Dead)<br/>
+<cite>Effect</cite>:<br/>
+Flesh Rot is used on a dead body to remove all its flesh prior to animating it as a Skeleton.</p></dd>
+</dl>
+<dl>
+<dt><span id="massfleshrot">Mass Flesh Rot</span></dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: Instant<br/>
+<cite>Type</cite>: —<br/>
+<cite>Target</cite>: Area (10’ Radius)<br/>
+<cite>Prerequisite:</cite> Flesh Rot<br/>
+<cite>Effect</cite>:<br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and every dead body within 10’ is targeted by a Flesh Rot.</p></dd>
+</dl>
+<dl>
+<dt><span id="animate">Animate Dead</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: Instantaneous<br/>
+<cite>Type</cite>: —<br/>
+<cite>Target</cite>: Person (Dead)<br/>
+<cite>Effect</cite>:<br/>
+Animate Dead 1 creates a basic Undead which can be either a Skeleton or a Zombie. In order to create a Skeleton, Flesh Rot must have first been cast on the body. Once animated, the Undead will continue to function until is is destroyed.</p>
+<p>Each increase in the level of the spell increases the Undead’s rank, thus giving the initial creature more Character Points to spend on skills from the relevant table or on the Undead powers found in the Creatures section.</p>
+<p>The animated Undead is not controlled in any way. If the Necromancer wishes to issue orders, they must cast Control Undead. Alternatively, if the Undead is intelligent, the Necromancer may be able to negotiate with it, as most of them will be grateful for the chance to leave the Plane of Tortured Souls and cause more death. (Note that Animate Dead and Control Undead can be combined using Multicast skill in the normal way.)</p>
+<p>Animate Dead 4 and above can be used to create a Shadow instead of a Skeleton or Zombie. Animate Dead 8 and above can be used to create a Ghoul instead of a Skeleton or Zombie.</p>
+<p>Note that Animate Dead cannot be dispelled because it is not a permanent effect (this is analogous to not being able to dispel Heal Wounds to undo any curing).</p>
+<p>The level of the spell determines the maximum Rank of undead that can be made with the spell. Lower ranking undead are possible depending on the body and tortured souls available.</p></dd>
+</dl>
+<dl>
+<dt><span id="massanimate">Mass Animate Dead</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: Instantaneous<br/>
+<cite>Type</cite>: —<br/>
+<cite>Target</cite>: Area (10’ Radius)<br/>
+<cite>Prerequisite:</cite> Animate Dead &lt;n&gt;<br/>
+<cite>Effect</cite>:<br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and every dead body within 10’ is targeted by a Animate Dead &lt;n&gt;.</p></dd>
+</dl>
+<dl>
+<dt><span id="control">Control Undead</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: 15 minutes<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Undead<br/>
+<cite>Resisted By</cite>: Willpower<br/>
+<cite>Effect</cite>:<br/>
+The targeted Undead creature must obey the commands of the caster if it fails to resist. Control is immediately broken if:</p>
+<ul>
+<li>the caster ever attacks the Undead,</li>
+<li>the Undead is killed (the Control Undead will not still be functioning if the Undead regenerates),</li>
+<li>another character casts a Control Undead of the required level or higher.</li>
+</ul>
+<p>Unintelligent Undead are willing to attack even if they face certain destruction. However, if the Caster orders an intelligent Undead into a situation where it will obviously be destroyed, their control will be broken.</p>
+<p>After the duration of the spell, control reverts back to a previously cast Control Undead (if its duration has not expired). Otherwise, the Undead becomes free willed.</p></dd>
+</dl>
+<dl>
+<dt><span id="masscontrol">Mass Control Undead</span> &lt;n&gt;</dt>
+<dd><p><cite>Range</cite>: 20’<br/>
+<cite>Duration</cite>: 15 minutes<br/>
+<cite>Type</cite>: Offensive<br/>
+<cite>Target</cite>: Area (10’ Radius)<br/>
+<cite>Resisted By</cite>: Willpower<br/>
+<cite>Prerequisite:</cite> Control Undead &lt;n&gt;<br/>
+<cite>Effect</cite>:<br/>
+The caster nominates a point (which may be a person, object or anything else equally obvious) and every undead within 10’ is targeted by a Control Undead &lt;n&gt;.</p></dd>
+</dl>
+<dl>
+<dt><span id="immunetonormal">Immunity to Normal Damage</span></dt>
+<dd><p><cite>Range</cite>: Self<br/>
+<cite>Duration</cite>: 15 minutes<br/>
+<cite>Type</cite>: DR10[Normal]<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Effect</cite>:<br/>
+Immunity to Normal Damage provides DR10 [Normal] i.e. against Normal damage inflicted by any weapon/fist/claw and spell/miracle.</p>
+<p>Power damage still harms the recipient of the spell as usual.</p></dd>
+</dl>
+<dl>
+<dt><span id="speakwithdead">Speak with Dead</span> &lt;n&gt;</dt>
+<dd><p><cite>Range:</cite> Touch <br/>
+<cite>Duration:</cite> 1 minute <br/>
+<cite>Type:</cite> Informational<br/>
+<cite>Target:</cite> Dead person<br/>
+<cite>Effect:</cite><br/>
+The caster can ask three questions of any intelligent creature killed within the following period of time:</p>
+<table style="width:40%;">
+<tr class="title">
+<td style="text-align:center;"><strong>Speak with Dead</strong></td>
+<td><strong>Period</strong></td>
+</tr>
+<tr>
+<td style="text-align:center;">1</td>
+<td>15 mins</td>
+</tr>
+<tr>
+<td style="text-align:center;">2</td>
+<td>1 hour</td>
+</tr>
+<tr>
+<td style="text-align:center;">3</td>
+<td>Since dawn of that day</td>
+</tr>
+<tr>
+<td style="text-align:center;">4</td>
+<td>1 week</td>
+</tr>
+<tr>
+<td style="text-align:center;">5</td>
+<td>1 month</td>
+</tr>
+</table>
+<p>The creature can reply with up to one sentence long answers.</p>
+<p>The dead body must tell the truth, though if the question is unclear it can twist the answer and it doesn’t have to volunteer any additional information not directly addressed by the question. For example, if asked “What killed you?”, the answer could be “A Goblin” but the fact that the Goblin stabbed them while two Trolls held them down does not have to be revealed. The dead will have the same personality and goals as when alive, and this will affect the attitude to the caster.</p>
+<p>Speak with Dead can be cast multiple times on the same creature to ask further questions.</p>
+<p>Speak with Dead will not work on a ‘killed’ Undead creature (their spirit no longer exists), on a body that is under the effects of a Bless or Consecrate the Dead or on the body of a character with a Death Threshold of 0.<br/>
+Speak with Dead will work on a body that is in the process of being Raised/Resurrected/Reborn.</p></dd>
+</dl>
+<dl>
+<dt><span id="talkwithundead">Talk with Undead</span></dt>
+<dd><p><cite>Range:</cite> Self<br/>
+<cite>Duration:</cite> 15 minutes<br/>
+<cite>Type:</cite> Informational<br/>
+<cite>Target:</cite> Person<br/>
+<cite>Effect:</cite><br/>
+This allows the character to converse with Undead, even those without the intelligence or ability to speak. Unintelligent Undead won’t have much to say and are limited to giving reports of what they’ve seen and done within the past day and droning on and on about brains and death and the inevitable call of the grave.</p></dd>
+</dl>
+<h2 class="alt">Necromantic Rituals</h2>
+<p>As with any other school, Necromancy is capable of rituals of power far beyond can be contained in an instant cast spell. Two of the more reliable rituals are listed below. These rituals require modification for their particular target. Traditionalist Necromancers favour using the target as a ritual sacrifice, killing them with the ritual that defiles their soul but other, darker methods have also been rumoured to be effective.</p>
+<dl>
+<dt>Soul Rip &lt;n&gt;</dt>
+<dd><p><cite>Level</cite>: 8 and every 3 levels thereafter (11, 14 etc.)<br/>
+<cite>Range</cite>: Touch<br/>
+<cite>Duration</cite>: Instant<br/>
+<cite>Type</cite>: Offensive, Ritual Only<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Effect</cite>:<br/>
+Soul Rip weakens the hold that the victim’s soul has on their body. This effectively lowers the touched victims Death Threshold by &lt;n&gt;. This ritual cannot lower a target’s Death Threshold below 0 (thus it cannot kill its victim).</p></dd>
+</dl>
+<dl>
+<dt>Soul Steal &lt;n&gt;</dt>
+<dd><p><cite>Level</cite>: 12 and every 3 levels thereafter (15, 18 etc.)<br/>
+<cite>Range</cite>: Touch<br/>
+<cite>Duration</cite>: Instant<br/>
+<cite>Type</cite>: Offensive, Ritual Only<br/>
+<cite>Target</cite>: Person<br/>
+<cite>Effect</cite>:<br/>
+Soul Steal is similar to Soul Rip, except that the caster gains a part of the target’s soul. The target loses &lt;n&gt; from his Death Threshold and the caster gains &lt;n&gt;, though his Death Threshold cannot be raised above the maximum value for his race. This ritual can lower a victim’s death threshold below 0 and can kill its victim.</p></dd>
+</dl>
+</div>
+</div>

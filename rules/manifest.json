@@ -1,0 +1,1899 @@
+{
+  "source": "https://www.bathlarp.co.uk",
+  "menu": "System",
+  "fetched_at": "2026-12-23T14:29:39+00:00",
+  "precedence_rule": "A page titled 'X (New)' supersedes the page titled 'X'.",
+  "pages": [
+    {
+      "id": 31,
+      "title": "Player Rules",
+      "menu_paths": [
+        [
+          "Player Rules"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/31",
+      "html_file": "html/31-player-rules.html",
+      "md_file": "md/31-player-rules.md"
+    },
+    {
+      "id": 32,
+      "title": "GM Rules",
+      "menu_paths": [
+        [
+          "GM Rules"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/32",
+      "html_file": "html/32-gm-rules.html",
+      "md_file": "md/32-gm-rules.md"
+    },
+    {
+      "id": 35,
+      "title": "Characters",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Characters"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/35",
+      "html_file": "html/35-characters.html",
+      "md_file": "md/35-characters.md"
+    },
+    {
+      "id": 43,
+      "title": "Castings",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 797,
+      "url": "https://www.bathlarp.co.uk/pages/43",
+      "html_file": "html/43-castings.html",
+      "md_file": "md/43-castings.md"
+    },
+    {
+      "id": 44,
+      "title": "Magic",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/44",
+      "html_file": "html/44-magic.html",
+      "md_file": "md/44-magic.md"
+    },
+    {
+      "id": 45,
+      "title": "Religion",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/45",
+      "html_file": "html/45-religion.html",
+      "md_file": "md/45-religion.md"
+    },
+    {
+      "id": 59,
+      "title": "Freedom",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Freedom"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/59",
+      "html_file": "html/59-freedom.html",
+      "md_file": "md/59-freedom.md"
+    },
+    {
+      "id": 60,
+      "title": "Might",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Might"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/60",
+      "html_file": "html/60-might.html",
+      "md_file": "md/60-might.md"
+    },
+    {
+      "id": 61,
+      "title": "Balance",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Balance"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/61",
+      "html_file": "html/61-balance.html",
+      "md_file": "md/61-balance.md"
+    },
+    {
+      "id": 68,
+      "title": "Seasonal",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Seasonal"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/68",
+      "html_file": "html/68-seasonal.html",
+      "md_file": "md/68-seasonal.md"
+    },
+    {
+      "id": 72,
+      "title": "Creating Items",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings",
+          "Creating Items"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/72",
+      "html_file": "html/72-creating-items.html",
+      "md_file": "md/72-creating-items.md"
+    },
+    {
+      "id": 73,
+      "title": "Rituals",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings",
+          "Rituals"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/73",
+      "html_file": "html/73-rituals.html",
+      "md_file": "md/73-rituals.md"
+    },
+    {
+      "id": 77,
+      "title": "Guilds",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/77",
+      "html_file": "html/77-guilds.html",
+      "md_file": "md/77-guilds.md"
+    },
+    {
+      "id": 78,
+      "title": "OutKingdom",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "OutKingdom"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/78",
+      "html_file": "html/78-outkingdom.html",
+      "md_file": "md/78-outkingdom.md"
+    },
+    {
+      "id": 80,
+      "title": "Towers",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Towers"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/80",
+      "html_file": "html/80-towers.html",
+      "md_file": "md/80-towers.md"
+    },
+    {
+      "id": 81,
+      "title": "Circle",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Circle"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/81",
+      "html_file": "html/81-circle.html",
+      "md_file": "md/81-circle.md"
+    },
+    {
+      "id": 82,
+      "title": "Temples",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Temples"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/82",
+      "html_file": "html/82-temples.html",
+      "md_file": "md/82-temples.md"
+    },
+    {
+      "id": 86,
+      "title": "Paladins",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Paladins"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/86",
+      "html_file": "html/86-paladins.html",
+      "md_file": "md/86-paladins.md"
+    },
+    {
+      "id": 87,
+      "title": "Bladesingers",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Bladesingers"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/87",
+      "html_file": "html/87-bladesingers.html",
+      "md_file": "md/87-bladesingers.md"
+    },
+    {
+      "id": 96,
+      "title": "Player-created Castings",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings",
+          "Player-created Castings"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 791,
+      "url": "https://www.bathlarp.co.uk/pages/96",
+      "html_file": "html/96-player-created-castings.html",
+      "md_file": "md/96-player-created-castings.md"
+    },
+    {
+      "id": 107,
+      "title": "GM Guidelines",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "GM Guidelines"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/107",
+      "html_file": "html/107-gm-guidelines.html",
+      "md_file": "md/107-gm-guidelines.md"
+    },
+    {
+      "id": 108,
+      "title": "Proscribed Castings",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Castings"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/108",
+      "html_file": "html/108-proscribed-castings.html",
+      "md_file": "md/108-proscribed-castings.md"
+    },
+    {
+      "id": 109,
+      "title": "Proscribed Guilds",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Guilds"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/109",
+      "html_file": "html/109-proscribed-guilds.html",
+      "md_file": "md/109-proscribed-guilds.md"
+    },
+    {
+      "id": 113,
+      "title": "Anarchy",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Castings",
+          "Anarchy"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/113",
+      "html_file": "html/113-anarchy.html",
+      "md_file": "md/113-anarchy.md"
+    },
+    {
+      "id": 117,
+      "title": "Brethren",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Guilds",
+          "Brethren"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/117",
+      "html_file": "html/117-brethren.html",
+      "md_file": "md/117-brethren.md"
+    },
+    {
+      "id": 118,
+      "title": "Dark Blades",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Guilds",
+          "Dark Blades"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/118",
+      "html_file": "html/118-dark-blades.html",
+      "md_file": "md/118-dark-blades.md"
+    },
+    {
+      "id": 120,
+      "title": "Creatures",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/120",
+      "html_file": "html/120-creatures.html",
+      "md_file": "md/120-creatures.md"
+    },
+    {
+      "id": 121,
+      "title": "Goblins",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Goblins"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/121",
+      "html_file": "html/121-goblins.html",
+      "md_file": "md/121-goblins.md"
+    },
+    {
+      "id": 122,
+      "title": "Hobgoblins",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Hobgoblins"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/122",
+      "html_file": "html/122-hobgoblins.html",
+      "md_file": "md/122-hobgoblins.md"
+    },
+    {
+      "id": 123,
+      "title": "Orcs",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Orcs"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/123",
+      "html_file": "html/123-orcs.html",
+      "md_file": "md/123-orcs.md"
+    },
+    {
+      "id": 124,
+      "title": "Ogres",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Ogres"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/124",
+      "html_file": "html/124-ogres.html",
+      "md_file": "md/124-ogres.md"
+    },
+    {
+      "id": 125,
+      "title": "Trolls",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Trolls"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/125",
+      "html_file": "html/125-trolls.html",
+      "md_file": "md/125-trolls.md"
+    },
+    {
+      "id": 126,
+      "title": "Sprites",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Sprites"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/126",
+      "html_file": "html/126-sprites.html",
+      "md_file": "md/126-sprites.md"
+    },
+    {
+      "id": 127,
+      "title": "Undead",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Undead"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/127",
+      "html_file": "html/127-undead.html",
+      "md_file": "md/127-undead.md"
+    },
+    {
+      "id": 128,
+      "title": "Unintelligent",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Undead",
+          "Unintelligent"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/128",
+      "html_file": "html/128-unintelligent.html",
+      "md_file": "md/128-unintelligent.md"
+    },
+    {
+      "id": 129,
+      "title": "Intelligent",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Undead",
+          "Intelligent"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/129",
+      "html_file": "html/129-intelligent.html",
+      "md_file": "md/129-intelligent.md"
+    },
+    {
+      "id": 130,
+      "title": "Demons",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Demons"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/130",
+      "html_file": "html/130-demons.html",
+      "md_file": "md/130-demons.md"
+    },
+    {
+      "id": 131,
+      "title": "The Hassani",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "The Hassani"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/131",
+      "html_file": "html/131-the-hassani.html",
+      "md_file": "md/131-the-hassani.md"
+    },
+    {
+      "id": 132,
+      "title": "Elementals",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Elementals"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/132",
+      "html_file": "html/132-elementals.html",
+      "md_file": "md/132-elementals.md"
+    },
+    {
+      "id": 133,
+      "title": "Treants",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Treants"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/133",
+      "html_file": "html/133-treants.html",
+      "md_file": "md/133-treants.md"
+    },
+    {
+      "id": 134,
+      "title": "Drow",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Drow"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/134",
+      "html_file": "html/134-drow.html",
+      "md_file": "md/134-drow.md"
+    },
+    {
+      "id": 135,
+      "title": "Small Humanoid Skills",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Small Humanoid Skills"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/135",
+      "html_file": "html/135-small-humanoid-skills.html",
+      "md_file": "md/135-small-humanoid-skills.md"
+    },
+    {
+      "id": 136,
+      "title": "Large Humanoid Skills",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Large Humanoid Skills"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/136",
+      "html_file": "html/136-large-humanoid-skills.html",
+      "md_file": "md/136-large-humanoid-skills.md"
+    },
+    {
+      "id": 137,
+      "title": "Demon Skills",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Creatures",
+          "Demon Skills"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/137",
+      "html_file": "html/137-demon-skills.html",
+      "md_file": "md/137-demon-skills.md"
+    },
+    {
+      "id": 213,
+      "title": "Changelog",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Changelog"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/213",
+      "html_file": "html/213-changelog.html",
+      "md_file": "md/213-changelog.md"
+    },
+    {
+      "id": 219,
+      "title": "Weather",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Weather"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/219",
+      "html_file": "html/219-weather.html",
+      "md_file": "md/219-weather.md"
+    },
+    {
+      "id": 221,
+      "title": "Necromancy",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Castings",
+          "Necromancy"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/221",
+      "html_file": "html/221-necromancy.html",
+      "md_file": "md/221-necromancy.md"
+    },
+    {
+      "id": 239,
+      "title": "Order",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Order"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 790,
+      "url": "https://www.bathlarp.co.uk/pages/239",
+      "html_file": "html/239-order.html",
+      "md_file": "md/239-order.md"
+    },
+    {
+      "id": 240,
+      "title": "Justice",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Justice"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/240",
+      "html_file": "html/240-justice.html",
+      "md_file": "md/240-justice.md"
+    },
+    {
+      "id": 242,
+      "title": "Darkness",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Castings",
+          "Darkness"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/242",
+      "html_file": "html/242-darkness.html",
+      "md_file": "md/242-darkness.md"
+    },
+    {
+      "id": 243,
+      "title": "Demonology",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Castings",
+          "Demonology"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 833,
+      "url": "https://www.bathlarp.co.uk/pages/243",
+      "html_file": "html/243-demonology.html",
+      "md_file": "md/243-demonology.md"
+    },
+    {
+      "id": 245,
+      "title": "Illuminati",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Illuminati"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/245",
+      "html_file": "html/245-illuminati.html",
+      "md_file": "md/245-illuminati.md"
+    },
+    {
+      "id": 246,
+      "title": "Shadow Masters",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Guilds",
+          "Shadow Masters"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/246",
+      "html_file": "html/246-shadow-masters.html",
+      "md_file": "md/246-shadow-masters.md"
+    },
+    {
+      "id": 250,
+      "title": "Dark Druids",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Guilds",
+          "Dark Druids"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/250",
+      "html_file": "html/250-dark-druids.html",
+      "md_file": "md/250-dark-druids.md"
+    },
+    {
+      "id": 253,
+      "title": "Future Rules Changes",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Future Rules Changes"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/253",
+      "html_file": "html/253-future-rules-changes.html",
+      "md_file": "md/253-future-rules-changes.md"
+    },
+    {
+      "id": 347,
+      "title": "Artisans",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Artisans"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/347",
+      "html_file": "html/347-artisans.html",
+      "md_file": "md/347-artisans.md"
+    },
+    {
+      "id": 486,
+      "title": "Bounty Hunters",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Bounty Hunters"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/486",
+      "html_file": "html/486-bounty-hunters.html",
+      "md_file": "md/486-bounty-hunters.md"
+    },
+    {
+      "id": 487,
+      "title": "Humacti",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Humacti"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/487",
+      "html_file": "html/487-humacti.html",
+      "md_file": "md/487-humacti.md"
+    },
+    {
+      "id": 488,
+      "title": "Druids",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Druids"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/488",
+      "html_file": "html/488-druids.html",
+      "md_file": "md/488-druids.md"
+    },
+    {
+      "id": 492,
+      "title": "Animal",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Animal"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/492",
+      "html_file": "html/492-animal.html",
+      "md_file": "md/492-animal.md"
+    },
+    {
+      "id": 493,
+      "title": "Life",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Life"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/493",
+      "html_file": "html/493-life.html",
+      "md_file": "md/493-life.md"
+    },
+    {
+      "id": 496,
+      "title": "Monster Manual (new)",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)"
+        ]
+      ],
+      "is_new": true,
+      "url": "https://www.bathlarp.co.uk/pages/496",
+      "html_file": "html/496-monster-manual-new.html",
+      "md_file": "md/496-monster-manual-new.md"
+    },
+    {
+      "id": 502,
+      "title": "Undead",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Undead"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/502",
+      "html_file": "html/502-undead.html",
+      "md_file": "md/502-undead.md"
+    },
+    {
+      "id": 503,
+      "title": "Goblinoid",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Goblinoid"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/503",
+      "html_file": "html/503-goblinoid.html",
+      "md_file": "md/503-goblinoid.md"
+    },
+    {
+      "id": 504,
+      "title": "Arcane",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Arcane"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/504",
+      "html_file": "html/504-arcane.html",
+      "md_file": "md/504-arcane.md"
+    },
+    {
+      "id": 505,
+      "title": "Plant",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Plant"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/505",
+      "html_file": "html/505-plant.html",
+      "md_file": "md/505-plant.md"
+    },
+    {
+      "id": 506,
+      "title": "Humanoid",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Humanoid"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/506",
+      "html_file": "html/506-humanoid.html",
+      "md_file": "md/506-humanoid.md"
+    },
+    {
+      "id": 514,
+      "title": "The Kingdom",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "The Kingdom"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/514",
+      "html_file": "html/514-the-kingdom.html",
+      "md_file": "md/514-the-kingdom.md"
+    },
+    {
+      "id": 516,
+      "title": "Artificers",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Artificers"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/516",
+      "html_file": "html/516-artificers.html",
+      "md_file": "md/516-artificers.md"
+    },
+    {
+      "id": 517,
+      "title": "Gladiators",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Gladiators"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/517",
+      "html_file": "html/517-gladiators.html",
+      "md_file": "md/517-gladiators.md"
+    },
+    {
+      "id": 518,
+      "title": "Defenders",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Defenders"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/518",
+      "html_file": "html/518-defenders.html",
+      "md_file": "md/518-defenders.md"
+    },
+    {
+      "id": 519,
+      "title": "Light",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "Light"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/519",
+      "html_file": "html/519-light.html",
+      "md_file": "md/519-light.md"
+    },
+    {
+      "id": 520,
+      "title": "Air",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "Air"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/520",
+      "html_file": "html/520-air.html",
+      "md_file": "md/520-air.md"
+    },
+    {
+      "id": 521,
+      "title": "Water",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "Water"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/521",
+      "html_file": "html/521-water.html",
+      "md_file": "md/521-water.md"
+    },
+    {
+      "id": 522,
+      "title": "Fire",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "Fire"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/522",
+      "html_file": "html/522-fire.html",
+      "md_file": "md/522-fire.md"
+    },
+    {
+      "id": 523,
+      "title": "Earth",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "Earth"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/523",
+      "html_file": "html/523-earth.html",
+      "md_file": "md/523-earth.md"
+    },
+    {
+      "id": 524,
+      "title": "General",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "General"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/524",
+      "html_file": "html/524-general.html",
+      "md_file": "md/524-general.md"
+    },
+    {
+      "id": 525,
+      "title": "Chaos",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Chaos"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 798,
+      "url": "https://www.bathlarp.co.uk/pages/525",
+      "html_file": "html/525-chaos.html",
+      "md_file": "md/525-chaos.md"
+    },
+    {
+      "id": 526,
+      "title": "Death",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Death"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 793,
+      "url": "https://www.bathlarp.co.uk/pages/526",
+      "html_file": "html/526-death.html",
+      "md_file": "md/526-death.md"
+    },
+    {
+      "id": 528,
+      "title": "Tree",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Tree"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/528",
+      "html_file": "html/528-tree.html",
+      "md_file": "md/528-tree.md"
+    },
+    {
+      "id": 529,
+      "title": "Skills",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 799,
+      "url": "https://www.bathlarp.co.uk/pages/529",
+      "html_file": "html/529-skills.html",
+      "md_file": "md/529-skills.md"
+    },
+    {
+      "id": 530,
+      "title": "Spiritual Influences",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Characters",
+          "Spiritual Influences"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/530",
+      "html_file": "html/530-spiritual-influences.html",
+      "md_file": "md/530-spiritual-influences.md"
+    },
+    {
+      "id": 531,
+      "title": "The System",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "The System"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 787,
+      "url": "https://www.bathlarp.co.uk/pages/531",
+      "html_file": "html/531-the-system.html",
+      "md_file": "md/531-the-system.md"
+    },
+    {
+      "id": 532,
+      "title": "Human",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills",
+          "Human"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/532",
+      "html_file": "html/532-human.html",
+      "md_file": "md/532-human.md"
+    },
+    {
+      "id": 533,
+      "title": "Elf",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills",
+          "Elf"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/533",
+      "html_file": "html/533-elf.html",
+      "md_file": "md/533-elf.md"
+    },
+    {
+      "id": 534,
+      "title": "Half-Elf",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills",
+          "Half-Elf"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/534",
+      "html_file": "html/534-half-elf.html",
+      "md_file": "md/534-half-elf.md"
+    },
+    {
+      "id": 535,
+      "title": "Half-Orc",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills",
+          "Half-Orc"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/535",
+      "html_file": "html/535-half-orc.html",
+      "md_file": "md/535-half-orc.md"
+    },
+    {
+      "id": 536,
+      "title": "Half-Ogre",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills",
+          "Half-Ogre"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/536",
+      "html_file": "html/536-half-ogre.html",
+      "md_file": "md/536-half-ogre.md"
+    },
+    {
+      "id": 537,
+      "title": "Amazons",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "OutKingdom",
+          "Amazons"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/537",
+      "html_file": "html/537-amazons.html",
+      "md_file": "md/537-amazons.md"
+    },
+    {
+      "id": 538,
+      "title": "Barbarians",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "OutKingdom",
+          "Barbarians"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/538",
+      "html_file": "html/538-barbarians.html",
+      "md_file": "md/538-barbarians.md"
+    },
+    {
+      "id": 539,
+      "title": "Skills - Small Humanoid",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Skills - Small Humanoid"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/539",
+      "html_file": "html/539-skills-small-humanoid.html",
+      "md_file": "md/539-skills-small-humanoid.md"
+    },
+    {
+      "id": 540,
+      "title": "Skills - Large Humanoid",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Skills - Large Humanoid"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/540",
+      "html_file": "html/540-skills-large-humanoid.html",
+      "md_file": "md/540-skills-large-humanoid.md"
+    },
+    {
+      "id": 541,
+      "title": "Skills - Demon",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Skills - Demon"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/541",
+      "html_file": "html/541-skills-demon.html",
+      "md_file": "md/541-skills-demon.md"
+    },
+    {
+      "id": 542,
+      "title": "Skills - Small Animal",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Skills - Small Animal"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/542",
+      "html_file": "html/542-skills-small-animal.html",
+      "md_file": "md/542-skills-small-animal.md"
+    },
+    {
+      "id": 543,
+      "title": "Skills - Large Animal",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Skills - Large Animal"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/543",
+      "html_file": "html/543-skills-large-animal.html",
+      "md_file": "md/543-skills-large-animal.md"
+    },
+    {
+      "id": 544,
+      "title": "Skills - Dwarf",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Skills - Dwarf"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/544",
+      "html_file": "html/544-skills-dwarf.html",
+      "md_file": "md/544-skills-dwarf.md"
+    },
+    {
+      "id": 545,
+      "title": "Equipment Costs",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Money",
+          "Equipment Costs"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/545",
+      "html_file": "html/545-equipment-costs.html",
+      "md_file": "md/545-equipment-costs.md"
+    },
+    {
+      "id": 546,
+      "title": "Money",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Money"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/546",
+      "html_file": "html/546-money.html",
+      "md_file": "md/546-money.md"
+    },
+    {
+      "id": 547,
+      "title": "Temples",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Proscribed Guilds",
+          "Temples"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/547",
+      "html_file": "html/547-temples.html",
+      "md_file": "md/547-temples.md"
+    },
+    {
+      "id": 548,
+      "title": "Foresters",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Foresters"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/548",
+      "html_file": "html/548-foresters.html",
+      "md_file": "md/548-foresters.md"
+    },
+    {
+      "id": 549,
+      "title": "Items",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings",
+          "Items"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/549",
+      "html_file": "html/549-items.html",
+      "md_file": "md/549-items.md"
+    },
+    {
+      "id": 550,
+      "title": "Spellsword",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Magic",
+          "Spellsword"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/550",
+      "html_file": "html/550-spellsword.html",
+      "md_file": "md/550-spellsword.md"
+    },
+    {
+      "id": 582,
+      "title": "Backgrounds",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Characters",
+          "Backgrounds"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/582",
+      "html_file": "html/582-backgrounds.html",
+      "md_file": "md/582-backgrounds.md"
+    },
+    {
+      "id": 638,
+      "title": "Scouting Lore",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Scouting Lore"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 794,
+      "url": "https://www.bathlarp.co.uk/pages/638",
+      "html_file": "html/638-scouting-lore.html",
+      "md_file": "md/638-scouting-lore.md"
+    },
+    {
+      "id": 650,
+      "title": "Kingdom Favour",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Characters",
+          "Kingdom Favour"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/650",
+      "html_file": "html/650-kingdom-favour.html",
+      "md_file": "md/650-kingdom-favour.md"
+    },
+    {
+      "id": 651,
+      "title": "Armour Standards",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "The System",
+          "Armour Standards"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/651",
+      "html_file": "html/651-armour-standards.html",
+      "md_file": "md/651-armour-standards.md"
+    },
+    {
+      "id": 685,
+      "title": "Demon Hunters",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Demon Hunters"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/685",
+      "html_file": "html/685-demon-hunters.html",
+      "md_file": "md/685-demon-hunters.md"
+    },
+    {
+      "id": 704,
+      "title": "Healers",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Healers"
+        ]
+      ],
+      "is_new": false,
+      "superseded_by": 805,
+      "url": "https://www.bathlarp.co.uk/pages/704",
+      "html_file": "html/704-healers.html",
+      "md_file": "md/704-healers.md"
+    },
+    {
+      "id": 742,
+      "title": "Example Hero Abilities",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Characters",
+          "Example Hero Abilities"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/742",
+      "html_file": "html/742-example-hero-abilities.html",
+      "md_file": "md/742-example-hero-abilities.md"
+    },
+    {
+      "id": 783,
+      "title": "Monster Only Effects",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Monster Only Effects"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/783",
+      "html_file": "html/783-monster-only-effects.html",
+      "md_file": "md/783-monster-only-effects.md"
+    },
+    {
+      "id": 787,
+      "title": "The System (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "The System (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "The System (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        531
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/787",
+      "html_file": "html/787-the-system-new.html",
+      "md_file": "md/787-the-system-new.md"
+    },
+    {
+      "id": 790,
+      "title": "Order (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Order (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Order (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        239
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/790",
+      "html_file": "html/790-order-new.html",
+      "md_file": "md/790-order-new.md"
+    },
+    {
+      "id": 791,
+      "title": "Player-created Castings (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings",
+          "Player-created Castings (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Player Created Castings (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        96
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/791",
+      "html_file": "html/791-player-created-castings-new.html",
+      "md_file": "md/791-player-created-castings-new.md"
+    },
+    {
+      "id": 793,
+      "title": "Death (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Death (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Death (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        526
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/793",
+      "html_file": "html/793-death-new.html",
+      "md_file": "md/793-death-new.md"
+    },
+    {
+      "id": 794,
+      "title": "Scouting Lore (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Scouting Lore (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Scouting Lore (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        638
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/794",
+      "html_file": "html/794-scouting-lore-new.html",
+      "md_file": "md/794-scouting-lore-new.md"
+    },
+    {
+      "id": 797,
+      "title": "Castings (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Castings (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Castings (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        43
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/797",
+      "html_file": "html/797-castings-new.html",
+      "md_file": "md/797-castings-new.md"
+    },
+    {
+      "id": 798,
+      "title": "Chaos (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Religion",
+          "Chaos (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Chaos (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        525
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/798",
+      "html_file": "html/798-chaos-new.html",
+      "md_file": "md/798-chaos-new.md"
+    },
+    {
+      "id": 799,
+      "title": "Skills (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Skills (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Skills (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        529
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/799",
+      "html_file": "html/799-skills-new.html",
+      "md_file": "md/799-skills-new.md"
+    },
+    {
+      "id": 805,
+      "title": "Healers (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Guilds",
+          "Healers (New)"
+        ],
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Healers (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        704
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/805",
+      "html_file": "html/805-healers-new.html",
+      "md_file": "md/805-healers-new.md"
+    },
+    {
+      "id": 829,
+      "title": "Animal",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Animal"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/829",
+      "html_file": "html/829-animal.html",
+      "md_file": "md/829-animal.md"
+    },
+    {
+      "id": 830,
+      "title": "Monstrosities",
+      "menu_paths": [
+        [
+          "GM Rules",
+          "Monster Manual (new)",
+          "Monstrosities"
+        ]
+      ],
+      "is_new": false,
+      "url": "https://www.bathlarp.co.uk/pages/830",
+      "html_file": "html/830-monstrosities.html",
+      "md_file": "md/830-monstrosities.md"
+    },
+    {
+      "id": 833,
+      "title": "Demonology (New)",
+      "menu_paths": [
+        [
+          "Player Rules",
+          "Future Rules Changes",
+          "Demonology (New)"
+        ]
+      ],
+      "is_new": true,
+      "supersedes": [
+        243
+      ],
+      "url": "https://www.bathlarp.co.uk/pages/833",
+      "html_file": "html/833-demonology-new.html",
+      "md_file": "md/833-demonology-new.md"
+    }
+  ]
+}
