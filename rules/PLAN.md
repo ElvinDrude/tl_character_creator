@@ -223,6 +223,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     confirms the row-chain rule ("to learn Combust 4 … must first learn Ignite and Combust 2").
     Site quirks handled: Mass Clear Sight links to a misspelt id; some headings have no id.
 
+- M1/M2 third slice (awaiting review): guild text.
+  - `rules/guilds.py`: `Guild` (kind guild / OutKingdom class section; availability; group;
+    guildmaster, joining, leaving, requirements, restrictions, tax, advanced training, bonuses,
+    subtypes), `GuildBonus` (tag, text, kept-while restrictions, nested items, details),
+    `GuildSubtype` + `GuildOption` (Druid Sects; Animal/Season choices), `GuildGroup` +
+    `GuildRank` (Defenders NCO/officer titles), `TextItem` (nested bullets), `BonusTag`.
+  - `extract/guild_pages.py`: 35 guilds and 5 groups from 23 pages (Temples and Defenders pages
+    hold several guilds; proscribed guilds flagged not-for-PCs). In tagged bonus lists, an untagged
+    bullet after a bonus is a nested point of it (Artisan trades, Paladin aura notes).
+  - Next: the effects overlay (effect vocabulary to be agreed with the user, then curated per
+    guild with a staleness check against the bonus text).
+
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
   restrictions, cost formula types, versioned `DataSet`.
