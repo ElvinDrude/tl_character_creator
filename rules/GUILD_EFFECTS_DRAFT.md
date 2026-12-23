@@ -321,25 +321,48 @@ ranks:
           choose: [weapon, shield, suit of armour]
 ```
 
-## 5. Questions for the user
+## 5. Rulings so far (user)
 
-1. **Melee vs thrown vs missile.** Gladiators say "melee (not thrown or missile)". Is
-   Throwing its own group, so "Missile Weapon skills" in Advanced Training means Longbow and
-   crossbows only? And are Fist, Dagger and Staff all melee weapons?
-2. **What "weapon skills" include by default.** When a bonus says "weapon skills" without
-   qualification (Dark Blades "all one handed weapon skills at half cost"), are Weapon
-   Adepts, Subdue and Favoured/Chosen Weapon included?
-3. **Armour skills.** Do "Armour skills" include Armour Adepts and Manoeuvre in Armour?
-   (Guards explicitly add Combination/Enhanced Combination, which suggests the default is
-   just the armour chains.)
-4. **Subdue weapons.** Which weapon chains "are capable of performing Subdue attacks"
-   (Bounty Hunters)?
-5. **Casting tags.** Several bonuses refer to kinds of casting the site never lists in full:
-   "spells/miracles which heal" (Healers lists them; Wardens list theirs), "defensive",
-   "weapon enhancing", "spells which repair or mend" (Temple of Order), "spells which destroy
-   objects or cause damage directly" (Temples of Chaos/Anarchy). Should these be a curated
-   tag list per casting chain (hand-written, reviewed by you), using the guild pages' own
-   lists where they exist?
+**Bonuses vs Advanced Training.** A bonus's cheaper cost applies only to the skills it
+names. Other skills in the chain can still be bought, at full cost (e.g. Pathfinders and
+Wardens get "Proficiency...Advanced Mastery" at half cost; Legendary Mastery is still
+available, at full cost, through Advanced Training).
+
+**Read bonuses literally.** Each bonus covers exactly what it says, and no more:
+
+| Bonus | Covers |
+| --- | --- |
+| Dark Blades "all one handed weapon skills" | the 1H Weapon chain only |
+| Bounty Hunters "Weapon skills for weapons capable of performing Subdue attacks" (3/4) | the melee weapon chains; Subdue Proficiency is covered by the next bonus (free with Weapon Specialisation) |
+| Artisans Weaponsmith "Melee Weapon Skills & Shield Skills" (3/4) | the chains; not Weapon Adepts, not Favoured/Chosen Weapon |
+| Artisans Bowyer "Missile Weapon Skills" (3/4) | the chains; not Favoured/Chosen Weapon |
+| Archers "Longbow, 1H Crossbow or 2H Crossbow skills ... including Weapon Adepts" (1/2) | the chosen chain and its Adepts; not Favoured/Chosen Weapon |
+| Guards "Armour skills (including Combination/Enhanced Combination)" (1/2) | armour chains + Combination + Enhanced Combination; not Armour Adepts |
+| Foresters "Fur/Leather Armour skills" (2/3) | the Furs and Leather chains only |
+| Artisans Armoursmith / Leather-worker armour skills (3/4) | the named chains only |
+
+**Advanced Training wording.** "Melee Weapon skills to Legendary Mastery" covers the chains
+plus Subdue and Favoured/Chosen Weapon; Weapon Adepts need their own item ("Melee Weapon
+Adepts"). Likewise "Armour skills" covers the chains plus Combination; Armour Adepts need
+their own item.
+
+**Furs and Leather are separate skills** (Furs base armour 1, Leather 2, Reinforced Leather 3),
+even though the race tables price them on one "Furs/Leather" row. A character can wear two
+layers of armour that stack, so an armour skill can be bought twice.
+
+**Casting kinds.** No general tag list is needed. Healers, Wardens and Bounty Hunters name their
+castings on the page; Temple of Order's "spells which repair or mend" is the Earth Mend chain
+(Mend (T), Mend (R), Gather and Mend, Mass Mend), named in its overlay entry. The Temple of
+Chaos / Anarchy "damage directly" bonuses are proscribed (monster) guilds and wait for the
+monster work.
+
+## 6. Questions for the user
+
+1. ~~Melee vs thrown vs missile~~: answered (Throwing is missile; Fist, Dagger, Staff melee).
+2. ~~What "weapon skills" include~~: answered per bonus, see section 5.
+3. ~~Armour skills~~: answered per bonus, see section 5 (never Manoeuvre in Armour).
+4. ~~Subdue weapons~~: answered (all melee; no missile).
+5. ~~Casting tags~~: answered, see section 5.
 6. **"Cannot take the cost below Warrior/Mage/Scout cost."** Is that the cost for the same
    race (Bladesingers are Elves, so the Elf Warrior cost)?
 7. **Rank vs Guild Rank in titles.** Gladiators: "up to Rank 15, Champion above Rank 15"
