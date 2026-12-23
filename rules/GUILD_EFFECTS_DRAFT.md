@@ -132,16 +132,15 @@ A small hand-written table, because the site uses these phrases without defining
 
 | Group | Chains |
 | --- | --- |
-| `melee_weapons` | 1H Weapon, 2H Weapon, Fist, Dagger, Staff (+ Claw for monsters) |
-| `thrown_weapons` | Throwing |
-| `missile_weapons` | Longbow, 1H Crossbow, 2H Crossbow |
+| `melee_weapons` | 1H Weapon, 2H Weapon, Fist, Dagger, Staff (+ Claw for monsters) (user-confirmed) |
+| `missile_weapons` | Throwing, Longbow, 1H Crossbow, 2H Crossbow (Throwing is missile: user-confirmed) |
 | `weapons` | all of the above |
 | `shields` | Small Shield, Large Shield |
 | `large_shields` | Large Shield |
 | `light_armour` | Furs/Leather, Reinforced Leather |
 | `heavy_armour` | Chain, Banded, Plate |
-| `armour` | light + heavy armour chains |
-| `subdue_weapons` | weapons that can make Subdue attacks (Bounty Hunters) |
+| `armour` | light + heavy armour chains; never Manoeuvre in Armour (user-confirmed) |
+| `subdue_weapons` | = `melee_weapons`: all melee attacks can Subdue, missile cannot (user-confirmed) |
 
 ## 3. Effect types
 
