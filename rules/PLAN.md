@@ -102,4 +102,10 @@ See the conversation. Answers get recorded here as **Decisions**.
   Each named trap (e.g. Spike Trap 15 = level 2) is bought separately at the race's
   Create Trap cost, `n x (l + 1)`. Some traps have trap prerequisites (Fracture Trap needs
   Spike Trap 20; Double Fracture needs Spike Trap 30; Shrivel needs 15; Double Shrivel needs 25).
-  Disable Trap sits in the same table, Proficiency–Legendary Mastery = levels 0–5.
+  Disable Trap sits in the same table, Proficiency–Legendary Mastery = levels 0–5. It is
+  bought at the same Create Trap cost (an "anti-trap").
+- **Table rows are prerequisite chains.** Within a row of a trap, spell or miracle table, every
+  earlier entry must be bought first (Spike Trap 5 → 10 → 15 …). The table layout is data, so
+  the parser must keep each row's order and its level columns.
+- **`[REQUEST]` always means asking the Character Ref,** even when the character's guild
+  offers that skill/level in its Advanced Training. Guild training does not replace the request.
