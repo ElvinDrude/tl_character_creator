@@ -27,7 +27,10 @@ restrictions. The rules change over time, so they must be easy to re-fetch and r
    and edge cases. Compare against the current rules.
 5. **Cost engine** (Python, `src/tl_character_creator/`), heavily unit-tested with the
    worked examples from the rules pages.
-6. **User interface**: to be decided.
+6. **Desktop GUI**: PySide6 (Qt). Packaged with PyInstaller as a single portable executable
+   per OS: Windows `.exe` first, then Linux and macOS if easy. Each OS must be built on its own
+   OS, so builds run in a GitHub Actions matrix (windows/ubuntu/macos runners). Keep the cost
+   engine independent of the GUI, so it can be tested without Qt.
 7. **Monsters**: Monster Manual support.
 
 ## My understanding of the rules (to be confirmed)
