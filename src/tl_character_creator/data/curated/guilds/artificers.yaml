@@ -1,0 +1,59 @@
+# Hand-curated effects for the Artificers. Each "text" quotes the site.
+guild: Artificers
+
+bonuses:
+  - text: "He may use the title Artificer."
+    effects:
+      - type: title
+        titles: [{title: Artificer}]
+
+  - text: "He can learn Enchant Item and Consecrate Item at two-thirds cost."
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Enchant Item, Consecrate Item]}
+
+  - text: "He can learn Consecrate Item for adjacent Paths, not just his own Path. The Paths available are as follows"
+    note: The adjacent Paths per Path are listed in the bonus's nested points.
+    effects:
+      - type: training_access
+        skills: {names: [Consecrate Item]}
+        condition: the Paths adjacent to their own (see the list)
+
+  - text: "For every 5 levels that he gains in Enchant Item and Consecrate Item, he can improve his expertise with one type of item (Potion, Scroll, etc). This allows him to increase the effective item quality for the purposes of preparing and embedding effects by one step, as long as it is of sufficient quality to meet the minimum quality requirements."
+    effects:
+      - type: ability
+        name: Item expertise
+        text: >-
+          For every 5 levels of Enchant Item and Consecrate Item, one item type (Potion,
+          Scroll, ...) counts one quality step higher for preparing and embedding effects.
+
+advanced_training:
+  - text: "Enchant Item in Light/General/Air/Earth/Fire/Water to any level."
+    effects:
+      - type: training_access
+        skills: {names: [Enchant Item]}
+        condition: Schools of Light, General, Air, Earth, Fire, Water
+
+  - text: "Consecrate Item to any level."
+    effects:
+      - type: training_access
+        skills: {names: [Consecrate Item]}
+
+  - text: "Religious Ceremonies in Life/Freedom/Justice/Order/Balance/Might to level 8."
+    effects:
+      - type: training_access
+        skills: {names: [Religious Ceremony]}
+        up_to: 8
+        condition: Paths of Life, Freedom, Justice, Order, Balance, Might
+
+  - text: "Magic Ritual in Light/General/Air/Earth/Fire/Water to level 8."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Ritual]}
+        up_to: 8
+        condition: Schools of Light, General, Air, Earth, Fire, Water
+
+requirements:
+  - text: "never impede another Artificer’s work."
+    effects: [{type: requirement}]

@@ -1,0 +1,137 @@
+# Hand-curated effects for the Bladesingers. Each "text" quotes the site.
+# The site gives these bonuses no KEEP / LOSE tags.
+guild: Bladesingers
+
+bonuses:
+  - text: "They may use the title Bladesinger."
+    effects:
+      - type: title
+        titles: [{title: Bladesinger}]
+
+  - text: "They gain access to the Spellsword spell list."
+    effects:
+      - type: casting_list_access
+        casting_list: Spellsword
+
+  - text: "They have the choice of either 1H (including dagger) or 2H (including staff) weapon skills at half cost, including specialist skills (Subdue, Weapon Adepts, Favoured/Chosen Weapon etc.). This cannot take the cost below Warrior cost."
+    note: '"Warrior cost" is the Warrior cost for the character''s own race (user ruling).'
+    effects:
+      - type: choice
+        id: bladesinger_weapons
+        made: on_joining
+        options:
+          - label: 1H (including Dagger)
+            effects:
+              - type: cost_multiplier
+                factor: 1/2
+                skills: {chain: [1H Weapon, Dagger], steps: all}
+                floor_class: Warrior
+          - label: 2H (including Staff)
+            effects:
+              - type: cost_multiplier
+                factor: 1/2
+                skills: {chain: [2H Weapon, Staff], steps: all}
+                floor_class: Warrior
+
+  - text: "They gain the ability to cast higher level Spellsword or General spells with only a single hand free as long as they have a weapon in their other hand. At least one hand must be free for all castings, the Bladesinger cannot cast Level 0 spells with a weapon in both hands). Basically, the weapon becomes part of the spell casting gestures. There is no limit on the level of spells the Bladesinger can cast in this manner."
+    effects:
+      - type: ability
+        name: Weapon casting
+        text: Cast Spellsword or General spells of any level with one hand free and a weapon in the other.
+
+  - text: "They can purchase the Enhance Life skill at half cost. This cannot take the cost below Warrior cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Enhance Life]}
+        floor_class: Warrior
+
+  - text: "Ability to modify Mystic Blade to increase Normal damage by 1 by reducing its Power damage by 1. This modification can be performed as the spell is cast or if the spell is active if you Concentrate for 30 seconds (for any amount of modification). The modification cannot be done on permanent items. This ability can only increase a weapons Normal damage to twice its maximum (e.g. a 1H Sword which does 4 points of damage can only have its damage improved by up to 4). A Mystic Blade 0 cannot be used to increase Normal damage, just to protect the weapon. Hence when any Mystic Blade is being modified to provide Normal damage the weapon is always protected (since there is always effectively at least a Mystic Blade 0 running)."
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Mystic Blade]}
+        change: Trade Power damage for Normal damage 1 for 1 (up to double the weapon's damage).
+
+  - text: "Ability to modify Mystic Armour to increase Normal protection by 1 by reducing its Power protection by 1. This modification can be performed as the spell is cast or if the spell is active if you Concentrate for 30 seconds (for any amount of modification). The modification cannot be done on permanent items."
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Mystic Armour]}
+        change: Trade Power protection for Normal protection 1 for 1.
+
+  - text: "They gain the Self Healing ability once per day. This ability requires you to Concentrate for a minute and restores the Bladesinger to full Life and full Wounds on all present locations. Broken locations are healed during this process if they have been set with the Set Broken Bone skill (although note that the Bladesinger cannot concentrate with a broken location unless under the effects of Sacrifice)."
+    effects:
+      - type: ability
+        name: Self Healing
+        uses_per_day: 1
+        text: Concentrate one minute to restore full Life and full Wounds on all present locations.
+
+  - text: "They gain the Bestow Life ability, which allows them to transfer Life Points and Body Points from themself to another Elf they are touching. This ability requires you to Concentrate and at the end of each minute (there is no proportional healing), the Bladesinger can bestow up to Guild Rank Life Points and Guild Rank Body Points. The Bladesinger can choose whether to bestow Life Points, Body Points or both. Body Points are taken from the Bladesinger’s healthiest locations and given to the recipient’s most damaged locations. There is no limit to the number of times that Bestow Life can be used beyond the limits imposed by the Bladesinger’s Life and Body Points. Bestow Life can be used to give Life Points until the Bladesinger reaches the negative of their Death Threshold and Body Points until all locations reach 0. Bestow Life can be used to heal a broken location (assuming it has been set with the Set Broken Bone skill)."
+    effects:
+      - type: ability
+        name: Bestow Life
+        pool: {per: guild_rank}
+        text: Each minute of Concentration, give a touched Elf up to Guild Rank Life and Body Points of their own.
+
+  - text: "They gain the Sacrifice and Noble Sacrifice abilities, which are usually used as a last resort to defend the Elves in his care."
+    effects:
+      - {type: ability, name: Sacrifice}
+      - {type: ability, name: Noble Sacrifice}
+
+  - text: "At Guild Rank 20, the Noble Sacrifice ability improves to Heroic Sacrifice."
+    effects:
+      - {type: ability, name: Heroic Sacrifice, from_guild_rank: 20}
+
+  - text: "At Guild Rank 50, the Heroic Sacrifice ability improves to Supreme Sacrifice."
+    effects:
+      - {type: ability, name: Supreme Sacrifice, from_guild_rank: 50}
+
+advanced_training:
+  - text: "Weapon skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: weapons, steps: basic}
+
+  - text: "Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+
+  - text: "Shield skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: shields}
+
+  - text: "Armour skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: armour, include: [Combination, Enhanced Combination]}
+
+  - text: "Spells, Magic Ritual and Enchant Item in the School of Spellsword to any level."
+    effects:
+      - type: training_access
+        castings: {lists: [Spellsword]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        condition: School of Spellsword
+
+  - text: "Spells, Magic Ritual and Enchant Item in the School of General to level 6."
+    effects:
+      - type: training_access
+        castings: {lists: [General]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        up_to: 6
+        condition: School of General
+
+requirements:
+  - text: "be an Elf."
+    effects: [{type: require_race, races: [Elf]}]
+  - text: "defend all those of Elven descent with their lives if necessary (this does not apply to Drow)."
+    effects: [{type: requirement}]
+  - text: "kill all Drow."
+    effects: [{type: requirement}]
+  - text: "not teach or give access to Spellsword spells (via magic items, for example) to any person who is not a Bladesinger doing so will mean you will be hunted down and killed, as will the recipient(s). Elves aren’t always ‘nice people’. Bladesinger items are carefully controlled by the Bladesingers. Any items made are usually for personal use only, or to be used by another Bladesinger. Very occasionally, an important elf who is being guarded by a Bladesinger will be given a charged or one use item, but this is only allowed if the guild leaders agree."
+    effects: [{type: requirement}]
+  - text: "only learn spells from the Schools of Spellsword & General."
+    note: A warning if spells from any other player school are bought.
+    effects:
+      - type: forbid_skills
+        castings: {lists: [Air, Earth, Fire, Water, Light]}

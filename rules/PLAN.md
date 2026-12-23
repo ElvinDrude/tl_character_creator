@@ -244,6 +244,25 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `data/curated/`: `skill_groups.yaml` (user rulings) and the pilot: Guards, Gladiators,
     Defender ranks, fully curated. 33 guilds left to curate.
   - Also fixed: casting description values that started with ": " (colon outside the label).
+- Guild curation in batches (awaiting review/commit since `4f37945`):
+  - Curated (19 + Defender ranks): Guards, Gladiators, Pathfinders, Wardens, Archers, the six
+    player Temples, Towers, Circle, Illuminati, Bladesingers, Artificers, Paladins, Humacti,
+    Healers, Demon Hunters, Druids (all subtypes, animal and season choices).
+  - Left (14): Artisans, Bounty Hunters, Foresters; the four OutKingdom class sections; the
+    proscribed guilds (Shadow Masters, Brethren, Dark Blades, Dark Druids, Temples of Death /
+    Chaos / Anarchy).
+  - Vocabulary added while curating: `training_from_guild`, `require_path`, `require_race`,
+    `school_balance`; choices declared once (`choices`, `requires_choice`), choice option
+    `classes`, choice `count`; casting selector `casting_kind` and `other_than_primary_school`
+    (lists + chains = intersection); `Scale.maximum`; `ability.level`. All in
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+  - Data fixes: Seasonal Druid options extracted (one-paragraph layout); Demon Hunters casting
+    list split into Dismiss Demon (spells, General) and Detect Demon (miracle, any player Path).
+  - Check: `python -m tl_character_creator.rules` (stale / invalid / uncurated). A "follower of
+    the Path" requirement must have `require_path`.
+  - Incident: a generated file (`data/castings/tree.yaml`) had one flipped bit after it was
+    written; git didn't notice (same size/mtime). Restored by regenerating. If data looks wrong,
+    check every tracked file with `git hash-object` against `git ls-files -s`.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with

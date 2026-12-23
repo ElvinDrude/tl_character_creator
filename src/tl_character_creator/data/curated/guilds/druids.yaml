@@ -1,0 +1,351 @@
+# Hand-curated effects for the Druids. Each "text" quotes the site.
+# A Druid belongs to one subtype (Tree, Animal, Weather or Seasonal); subtype bonuses only
+# apply to that subtype. Animal and Seasonal Druids also pick an animal / a season.
+guild: Druids
+
+choices:
+  - id: druid_animal
+    made: at_guild_rank
+    from_guild_rank: 10
+    options:
+      - {label: Bear}
+      - {label: Deer}
+      - {label: Magpie}
+      - {label: Snake}
+      - {label: Wildcat}
+      - {label: Wombat}
+      - {label: Drokken}
+      - {label: Cassowary}
+  - id: druid_season
+    made: at_guild_rank
+    from_guild_rank: 10
+    options:
+      - {label: Spring}
+      - {label: Summer}
+      - {label: Autumn}
+      - {label: Winter}
+
+bonuses:
+  - text: "They may use the title Acolyte up to Guild Rank 10, Druid above Guild Rank 10 and Hierophant above Guild Rank 100."
+    effects:
+      - type: title
+        titles:
+          - {title: Acolyte}
+          - {title: Druid, from_guild_rank: 11}
+          - {title: Hierophant, from_guild_rank: 101}
+
+  - text: "Every 15 Guild Ranks, they can reduce the level increase for learning Miracles from a Sect by 1 (to a minimum of 0). The Druid can only choose a Sect from which he has learnt miracles and the reduction only applies to any new miracles learnt. Note that this bonus cannot be delayed (so you cannot learn a new Sect at Guild Rank 15 and then immediately take the bonus on that Sect)."
+    effects:
+      - type: order_surcharge_reduction
+        every: 15
+        list_kind: sect
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Sects of Tree/Animal/Weather/Seasonal above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Tree, Animal, Weather, Seasonal]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Sects of Tree, Animal, Weather, Seasonal
+
+  - text: "Miracle adepts in the Sects of Tree/Animal/Weather/Seasonal"
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+        condition: Sects of Tree, Animal, Weather, Seasonal
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "be a Human, Elf or Half-Elf."
+    effects: [{type: require_race, races: [Human, Elf, Half-Elf]}]
+
+  - text: "be a follower of the Path of Nature."
+    note: Druids must follow one of the Nature Sects; no Path is not allowed (user ruling).
+    effects: [{type: require_path, paths: [Nature]}]
+
+  - text: "never learn miracles from the Sect of Death"
+    effects:
+      - type: forbid_skills
+        castings: {lists: [Death]}
+
+  - text: "not use/manufacturer any metal weapon or wear/manufacturer any metal armour."
+    note: >-
+      Metal armour is the heavy armour chains; buying those warns, as for the Pathfinders.
+      Weapons are ignored: the character is assumed to use non-metal versions (user ruling).
+    effects:
+      - type: requirement
+      - type: forbid_skills
+        skills: {group: heavy_armour}
+
+  - text: "never learn spells which needlessly destroy nature (e.g. Radiate/Immolate)."
+    note: The named examples warn; other spells are a matter of judgement (shown).
+    effects:
+      - type: requirement
+      - type: forbid_skills
+        castings: {chains: [Radiate, Immolate]}
+
+  - text: "never accept aid from an Orc, Half-Orc, Ogre, Half-Ogre or Goblin (N.B. you are allowed to patrol with them, but should not allow them to assist you by for instance letting them casting beneficial magic/miracles on you)."
+    effects: [{type: requirement}]
+
+  - text: "oppose all Dark Druids and their plans."
+    effects: [{type: requirement}]
+
+subtypes:
+  Tree:
+    bonuses:
+      - text: "On joining the Druid Guild, immediately gains Innate Plant Walk. Plants will simply not deliberately impede a Tree Druid."
+        effects:
+          - {type: innate_casting, casting: Plant Walk}
+
+      - text: "Talk with Plant bonus."
+        effects:
+          - type: innate_casting
+            casting: Talk with Plant
+            condition: on their chosen tree only, with no Standing cost
+
+      - text: "Innate Bark Skin equal to Guild Rank/20 (rounded down). This stacks with the Bark Skin miracle. Other defensive miracles can also be cast on the Druid, but the normal rules apply (i.e. only the best defensive miracle/effect is used). This normal protection can be converted to power protection the same as the Bark Skin miracle if you Concentrate (and additionally cannot move or talk) for 30 seconds."
+        effects:
+          - type: innate_casting
+            casting: Bark Skin
+            level: {per: guild_rank, every: 20}
+
+      - text: "Innate Tree Charm 1 once/day at Guild Rank 20. This ability improves by 1 for every 10 Guild Ranks, allowing the Tree Druid to either use the ability more than once/day or increase its effect. Thus a Guild Rank 30 Tree Druid can either use Tree Charm 1 twice in a day or Tree Charm 2 once."
+        effects:
+          - type: innate_casting
+            casting: Tree Charm
+            level: 1
+            uses_per_day: {per: guild_rank, start: 20, every: 10, initial: 1}
+            from_guild_rank: 20
+            condition: uses may be combined for a higher level
+
+      - text: "Tree Heal bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Tree Heal]}
+            change: Heals 1 extra Life and Wounds on the Tree Druid's chosen tree.
+
+      - text: "Barkskin bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Bark Skin]}
+            change: When cast on a Tree Druid, protection can be given as Power at 2:1; its Dexterity penalty equals its Normal protection.
+
+  Animal:
+    bonuses:
+      - text: "Animal Empathy and Talk with Animal bonus"
+        effects:
+          - type: innate_casting
+            casting: Animal Empathy
+            condition: on their chosen animal only, with no Standing cost
+          - type: innate_casting
+            casting: Talk with Animal
+            condition: on their chosen animal only, with no Standing cost
+
+      - text: "Claw Hands bonus"
+        note: The miracle is "Claw Hand" on the Animal list.
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Claw Hand]}
+            change: Does <n+1> Normal damage per hit when cast on the Druid, if their chosen animal has claws.
+
+      - text: "Fur Skin bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Fur Skin]}
+            change: When cast on the Druid, its armour penalty is the lower of its Normal armour and the Druid's Dexterity.
+
+      - text: "A special ability based on their chosen animal."
+        note: See the druid_animal choice and the options below.
+        effects: []
+
+    options:
+      Bear:
+        - text: "Strength"
+          effects: [{type: stat_bonus, stat: strength, amount: 1, requires_choice: {id: druid_animal, option: Bear}}]
+        - text: "Double Strength at Guild Rank 40"
+          note: One more Strength step on top of the first (Double Strength in total).
+          effects: [{type: stat_bonus, stat: strength, amount: 1, from_guild_rank: 40, requires_choice: {id: druid_animal, option: Bear}}]
+        - text: "Triple Strength at Guild Rank 80"
+          effects: [{type: stat_bonus, stat: strength, amount: 1, from_guild_rank: 80, requires_choice: {id: druid_animal, option: Bear}}]
+      Deer:
+        - text: "Innate Animal Leap 0 Once/day at Guild Rank 10, with an additional use every 10 Guild Ranks. Uses may be combined to increase the level."
+          effects:
+            - type: innate_casting
+              casting: Animal Leap
+              level: 0
+              uses_per_day: {per: guild_rank, start: 10, every: 10, initial: 1}
+              from_guild_rank: 10
+              condition: uses may be combined for a higher level
+              requires_choice: {id: druid_animal, option: Deer}
+        - text: "One Knockback attack with primary hand/claw at Guild Rank 40, increasing by 1/15 Guild Ranks."
+          effects:
+            - type: ability
+              name: Knockback attack
+              uses_per_day: {per: guild_rank, start: 40, every: 15, initial: 1}
+              from_guild_rank: 40
+              text: With the primary hand/claw.
+              requires_choice: {id: druid_animal, option: Deer}
+      Magpie:
+        - text: "Evaluate"
+          effects: [{type: free_skill, skills: {names: [Evaluate]}, requires_choice: {id: druid_animal, option: Magpie}}]
+        - text: "Starting at Guild Rank 10 and then every 5 Guild Ranks: +1 use of Power Sight"
+          effects:
+            - type: innate_casting
+              casting: Power Sight
+              uses_per_day: {per: guild_rank, start: 10, every: 5, initial: 1}
+              from_guild_rank: 10
+              requires_choice: {id: druid_animal, option: Magpie}
+        - text: "Starting at Guild Rank 15 and then every 5 Guild Ranks: +1 use of Magic Sight"
+          effects:
+            - type: innate_casting
+              casting: Magic Sight
+              uses_per_day: {per: guild_rank, start: 15, every: 5, initial: 1}
+              from_guild_rank: 15
+              requires_choice: {id: druid_animal, option: Magpie}
+      Snake:
+        - text: "Immunity to Poison"
+          effects: [{type: immunity, to: Poison, requires_choice: {id: druid_animal, option: Snake}}]
+        - text: "Poison Touch (Drain Wounds 4) Guild Rank/10 times per day. Several uses can be combined e.g. a Guild Rank 20 Snake Druid can either do Poison Touch (Drain Wounds 4) twice, or Poison Touch (Drain Wounds 9) once."
+          effects:
+            - type: innate_casting
+              casting: Poison Touch (Drain Wounds 4)
+              uses_per_day: {per: guild_rank, every: 10}
+              condition: uses may be combined for a stronger touch
+              requires_choice: {id: druid_animal, option: Snake}
+      Wildcat:
+        - text: "Dexterity bonus equal to Guild Rank/20 (rounded down). This is only effective if the Animal Druid is wearing Furs (including Fur Skin miracle) or no armour (thus any defensive miracle that counts as armour also makes this ability ineffective)."
+          effects:
+            - type: stat_bonus
+              stat: dexterity
+              amount: {per: guild_rank, every: 20}
+              condition: only in Furs (including Fur Skin) or no armour
+              requires_choice: {id: druid_animal, option: Wildcat}
+        - text: "One Swift attack with primary hand/claw at Guild Rank 40, increasing by 1/15 Guild Ranks."
+          effects:
+            - type: ability
+              name: Swift attack
+              uses_per_day: {per: guild_rank, start: 40, every: 15, initial: 1}
+              from_guild_rank: 40
+              text: With the primary hand/claw.
+              requires_choice: {id: druid_animal, option: Wildcat}
+      Wombat:
+        - text: "Starting at Guild Rank 10 and then every 10 Guild Ranks: +1 use of Earth Withdraw"
+          effects:
+            - type: innate_casting
+              casting: Earth Withdraw
+              uses_per_day: {per: guild_rank, start: 10, every: 10, initial: 1}
+              from_guild_rank: 10
+              requires_choice: {id: druid_animal, option: Wombat}
+        - text: "Starting at Guild Rank 10 and then every 10 Guild Ranks: +1 Fur Skin back only (only if have Fur Skin cast up)"
+          effects:
+            - type: casting_modifier
+              castings: {chains: [Fur Skin]}
+              change: Extra Fur Skin on the back only, while Fur Skin is up.
+              level_bonus: {per: guild_rank, start: 10, every: 10, initial: 1}
+              from_guild_rank: 10
+              requires_choice: {id: druid_animal, option: Wombat}
+      Drokken:
+        - text: "Natural Flaming Breath 2 Guild Rank/10 times per day. Several uses can be combined e.g. a Guild Rank 20 Drokken Druid can either do Natural Flaming Breath 2 twice, or Natural Flaming Breath 4 once."
+          effects:
+            - type: innate_casting
+              casting: Flaming Breath
+              level: 2
+              uses_per_day: {per: guild_rank, every: 10}
+              natural: true
+              condition: uses may be combined for a higher level
+              requires_choice: {id: druid_animal, option: Drokken}
+      Cassowary:
+        - text: "Toughness Bonus equal to Guild Rank/20 (rounded down)."
+          effects:
+            - type: stat_bonus
+              stat: toughness
+              amount: {per: guild_rank, every: 20}
+              requires_choice: {id: druid_animal, option: Cassowary}
+        - text: "One Piercing attack with hand/claw or natural weapon (Druid’s choice) at Guild Rank 40, increasing by 1/15 Guild Ranks."
+          effects:
+            - type: ability
+              name: Piercing attack
+              uses_per_day: {per: guild_rank, start: 40, every: 15, initial: 1}
+              from_guild_rank: 40
+              text: With a hand/claw or natural weapon (the Druid's choice).
+              requires_choice: {id: druid_animal, option: Cassowary}
+
+  Weather:
+    bonuses:
+      - text: "Lightning Dart bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Lightning Dart]}
+            change: Can be chained; reduce it by 2 for each extra target in range.
+
+      - text: "Eye of the Storm bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Eye of the Storm]}
+            change: Gives <n+1> Normal and Power armour when cast on a Weather Druid.
+            level_bonus: 1
+
+  Seasonal:
+    bonuses:
+      - text: "Seasonal Hands bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Seasonal Hands]}
+            change: Their own season's Hands at any time of year at <n-2>, or <n+2> in their season.
+
+      - text: "Seasonal Enhancement bonus"
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Seasonal Enhancement]}
+            change: Their own season's Enhancement on themselves at any time at <n-1>, or <n+1> in their season.
+
+      - text: "Innate Elemental Protection equal to Guild Rank/10 (rounded down)."
+        effects:
+          - type: innate_casting
+            casting: Elemental Protection
+            level: {per: guild_rank, every: 10}
+
+      - text: "Elemental Protection bonus."
+        effects:
+          - type: casting_modifier
+            castings: {chains: [Elemental Protection]}
+            change: Can change the element it protects against when cast on them (or by Concentrating 30 seconds).
+
+      - text: "A special ability based on their chosen season."
+        note: See the druid_season choice and the options below.
+        effects: []
+
+    options:
+      Spring:
+        - text: "Can learn the Balance ‘Regrow’ miracle chain, this is learnt/cast as part of the Seasonal list."
+          effects:
+            - type: training_access
+              castings: {lists: [Balance], chains: [Regrow]}
+              condition: learnt and cast as part of the Seasonal list
+              requires_choice: {id: druid_season, option: Spring}
+      Summer:
+        - text: "Can learn the Light ‘Dazzle’ spell chain (including Mass), this is learnt/cast as part of the Seasonal list."
+          note: There is no Mass Dazzle on the current Light list, so only Dazzle is named.
+          effects:
+            - type: training_access
+              castings: {lists: [Light], chains: [Dazzle]}
+              condition: learnt and cast as part of the Seasonal list
+              requires_choice: {id: druid_season, option: Summer}
+      Autumn:
+        - text: "Can learn the Air ‘Sleep’ spell chain (including Mass), this is learnt/cast as part of the Seasonal list."
+          effects:
+            - type: training_access
+              castings: {lists: [Air], chains: [Sleep, Mass Sleep]}
+              condition: learnt and cast as part of the Seasonal list
+              requires_choice: {id: druid_season, option: Autumn}
+      Winter:
+        - text: "Can learn the Water ‘Freeze’ spell chain (including Mass), this is learnt/cast as part of the Seasonal list."
+          effects:
+            - type: training_access
+              castings: {lists: [Water], chains: [Freeze, Mass Freeze]}
+              condition: learnt and cast as part of the Seasonal list
+              requires_choice: {id: druid_season, option: Winter}

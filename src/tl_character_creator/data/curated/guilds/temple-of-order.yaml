@@ -1,0 +1,79 @@
+# Hand-curated effects for the Temple of Order (Temples page). Each "text" quotes the site.
+guild: Temple of Order
+
+bonuses:
+  - text: "They may use the title Judge."
+    effects:
+      - type: title
+        titles: [{title: Judge}]
+
+  - text: "They can learn Medical skills at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {category: Medical}
+
+  - text: "They can learn spells which repair or mend at half cost."
+    note: The Earth Mend chains (user decision); spells only, not the Order/Seasonal miracles.
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {chains: [Mend, Gather and Mend, Mass Mend], casting_kind: spell}
+
+  - text: "They gain Power and Normal armour equal to their Guild Rank/5 (rounded up). This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour have their effects added to this value. This does not impose a Dexterity penalty"
+    effects:
+      - type: armour
+        normal: {per: guild_rank, every: 5, round: up}
+        power: {per: guild_rank, every: 5, round: up}
+        stacks_with_castings: true
+
+  - text: "They gain additional Standing equal to his Guild Rank."
+    effects:
+      - type: stat_bonus
+        stat: standing
+        amount: {per: guild_rank}
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Order above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Order]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Order
+
+  - text: "Miracle Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Spells from any School that mend or repair to any level."
+    effects:
+      - type: training_access
+        castings: {chains: [Mend, Gather and Mend, Mass Mend], casting_kind: spell}
+
+requirements:
+  - text: "be a follower of the Path of Order."
+    note: An exact match is required to be a member (user ruling); no Path is not enough.
+    effects: [{type: require_path, paths: [Order]}]
+  - text: "never knowingly tell a lie."
+    effects: [{type: requirement}]
+  - text: "never cause damage or destruction as this aids the forces of entropy and decay, thus increasing the power of Chaos1."
+    note: The trailing "1" is a footnote marker on the site.
+    effects: [{type: requirement}]
+  - text: "rule on all disputes of law."
+    effects: [{type: requirement}]
+  - text: "see that the laws of the Kingdom are always upheld."
+    effects: [{type: requirement}]
+  - text: "obey the orders of his superiors, unless they contradict the laws of the Kingdom."
+    effects: [{type: requirement}]

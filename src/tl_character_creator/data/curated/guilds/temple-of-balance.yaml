@@ -1,0 +1,49 @@
+# Hand-curated effects for the Temple of Balance (Temples page). Each "text" quotes the site.
+guild: Temple of Balance
+
+bonuses:
+  - text: "They may use the title Guardian."
+    effects:
+      - type: title
+        titles: [{title: Guardian}]
+
+  - text: "They gain additional Standing equal to their Guild Rank."
+    effects:
+      - type: stat_bonus
+        stat: standing
+        amount: {per: guild_rank}
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Balance above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Balance]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Balance
+
+  - text: "Miracle Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "be a follower of the Path of Balance."
+    note: An exact match is required to be a member (user ruling); no Path is not enough.
+    effects: [{type: require_path, paths: [Balance]}]
+  - text: "maintain the balance of power between all the Paths within the Kingdom."
+    effects: [{type: requirement}]
+  - text: "never take anything without giving the price."
+    effects: [{type: requirement}]
+  - text: "never give anything without taking the price."
+    effects: [{type: requirement}]

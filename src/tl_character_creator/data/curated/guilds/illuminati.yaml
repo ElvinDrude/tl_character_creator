@@ -1,0 +1,95 @@
+# Hand-curated effects for the Illuminati. Each "text" quotes the site.
+guild: Illuminati
+
+bonuses:
+  - text: "They may use the title Illuminati."
+    effects:
+      - type: title
+        titles: [{title: Illuminati}]
+
+  - text: "Improved Mana in natural light."
+    effects:
+      - type: ability
+        name: Sunlight Mana
+        pool: {per: guild_rank}
+        text: >-
+          An extra Mana pool equal to Guild Rank, usable (and regained by Meditation) in natural
+          sunlight; used first; can be Mana gifted, not used to make items.
+
+  - text: "Healing Sunlight ability."
+    effects:
+      - type: ability
+        name: Healing Sunlight
+        text: >-
+          In natural sunlight, Concentrate: each full minute turns 1 Mana into Life Points and
+          intelligent Body Points equal to natural Toughness + 1.
+
+  - text: "Ability to negate or reduce the effect of Dark spells."
+    effects:
+      - type: stat_bonus
+        stat: dexterity
+        amount: {per: guild_rank, every: 10}
+        condition: avoiding Dark Dart spells
+      - type: stat_bonus
+        stat: willpower
+        amount: {per: guild_rank, every: 10}
+        condition: resisting the Dark Fear spells
+      - type: casting_modifier
+        castings: {lists: [Dark], chains: [Shadow Web, Weakness]}
+        change: >-
+          Reduce the effect of Shadow Web or Dark Weakness on them by one level per 20 Guild
+          Ranks. A Dark Weakness reduction can be removed by a lower level Reduce Weakness.
+        level_bonus: {per: guild_rank, every: 20}
+
+  - text: "Ability to learn the following extra spells, which form part of the Light list."
+    effects:
+      - type: extra_castings
+        casting_list: Illuminati
+
+advanced_training:
+  - text: "Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Shield skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: shields, up_to: Advanced Mastery}
+
+  - text: "Armour skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills:
+          group: armour
+          up_to: Advanced Mastery
+          include: [Combination, Enhanced Combination]
+
+  - text: "Spells, Magic Ritual and Enchant Item in the School of Light to any level."
+    effects:
+      - type: training_access
+        castings: {lists: [Light]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        condition: School of Light
+
+  - text: "Magic Adepts in the School of Light."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Adept]}
+        condition: School of Light
+
+  - text: "Spells, Magic Rituals and Enchant Item in the School of General to level 6."
+    effects:
+      - type: training_access
+        castings: {lists: [General]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        up_to: 6
+        condition: School of General
+
+requirements:
+  - text: "oppose all Shadow Masters & Drow and their plans."
+    effects: [{type: requirement}]
+  - text: "help any other member of the Illuminati to the best of their ability."
+    effects: [{type: requirement}]
+  - text: "not teach or give access to Light spells (via magic items, ritual scripts or spellbooks) to any person who is not an Illuminati. It is ok to cast Light spells on people who are not members of the Illuminati."
+    effects: [{type: requirement}]

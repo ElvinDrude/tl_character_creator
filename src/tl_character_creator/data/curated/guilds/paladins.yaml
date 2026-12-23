@@ -1,0 +1,125 @@
+# Hand-curated effects for the Paladins. Each "text" quotes the site.
+guild: Paladins
+
+bonuses:
+  - text: "They may use the title Paladin."
+    effects:
+      - type: title
+        titles: [{title: Paladin}]
+
+  - text: "They are immune to all fear inducing spells, miracles and effects."
+    effects:
+      - type: immunity
+        to: all fear inducing spells, miracles and effects
+
+  - text: "They can “Lay on Hands”. This cures a number of Life Points and Body Points equal to their Guild Rank on each location by touching the person to be cured, which can include themself. This curing can be spread over a number of uses. Thus a 10th Guild Rank Paladin can heal a total of 10 Life Points and 10 Body Points on all locations. This power is recovered after the Paladin has slept for at least 2 hours."
+    effects:
+      - type: ability
+        name: Lay on Hands
+        pool: {per: guild_rank}
+        text: Heal up to Guild Rank Life Points and Body Points on each location, spread over uses; recovered after 2 hours' sleep.
+
+  - text: "Cure Disease. At Guild Rank 5, the Paladin gains the ability to use the Cure Disease miracle. A Paladin can cast Cure Disease 0, which increases by 1 for every 5 Guild Ranks, up to a maximum of Cure Disease 9 at Rank 55, by spending Lay on Hands in place of Standing. This ability causes no casting damage, is not miraculous, but otherwise works in the same way as the Cure Disease miracle (and so can be cast down as Disease Resistance, if doing this any Lay on Hands active cannot be recovered)."
+    note: >-
+      Level 0 at Guild Rank 5, +1 per 5 Guild Ranks, capped at 9, so level 9 at Guild Rank
+      50. The site's "at Rank 55" is assumed to be a typo; follow the formula (user ruling).
+    effects:
+      - type: innate_casting
+        casting: Cure Disease
+        level: {per: guild_rank, start: 5, every: 5, maximum: 9}
+        from_guild_rank: 5
+        condition: costs Lay on Hands instead of Standing; no casting damage; not miraculous
+
+  - text: "At Guild Rank 15, the Paladin gains an Aura of Courage. All friendly characters within 10’ gain the effects of a Courage miracle of a level equal to the Paladin’s natural Willpower (i.e. the Paladin’s willpower is effectively added to theirs when resisting Fear inducing attacks)."
+    effects:
+      - type: ability
+        name: Aura of Courage
+        from_guild_rank: 15
+        text: Friendly characters within 10' have Courage at the Paladin's natural Willpower (see the notes).
+
+  - text: "At Guild Rank 20, the Paladin gains the ability to boost the bravery of their companions once per day. To use this ability the Paladin must make a speech and if sufficiently rousing (decided by the GM and general consensus) for 15 minutes all friendly characters who heard the speech can automatically resist the next Fear inducing attack. This ability resolves after Spell Immunity but before other Resistances."
+    note: '"Extra uses of this ability are gained every 10 Guild Ranks."'
+    effects:
+      - type: ability
+        name: Rousing speech
+        uses_per_day: {per: guild_rank, start: 20, every: 10, initial: 1}
+        from_guild_rank: 20
+        text: Listeners automatically resist the next Fear inducing attack within 15 minutes.
+
+  - text: "For every 10 Guild Ranks the Paladin’s Power and Normal armour increase by 1. This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour DO NOT have their effects added to this value. This does not impose a Dexterity penalty"
+    effects:
+      - type: armour
+        normal: {per: guild_rank, every: 10}
+        power: {per: guild_rank, every: 10}
+        stacks_with_castings: false
+
+  - text: "At Guild Rank 5, the Paladin gains their dedicated weapon, then every 10 Guild Ranks thereafter their dedicated weapon increases by 1 level. Spells and Miracles DO NOT have their effects added to this value."
+    note: Dedicated Weapon section - level 0 at first, +1 per 10 Guild Ranks, maximum 10; Strengthen (Order), Bless (Life, Freedom), either (Justice).
+    effects:
+      - type: ability
+        name: Dedicated weapon
+        level: {per: guild_rank, start: 5, every: 10, maximum: 10}
+        from_guild_rank: 5
+        text: A Superior weapon (Master at level 5) with a permanent Strengthen or Bless of this level.
+
+  - text: "They can purchase the Favoured and Chosen Weapon skills at the Warrior cost for their race."
+    effects:
+      - type: cost_as_class
+        skills: {names: [Favoured Weapon, Chosen Weapon]}
+        as_class: Warrior
+
+advanced_training:
+  - text: "Melee Weapon skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic}
+
+  - text: "Melee Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+        condition: melee weapons only
+
+  - text: "Shield skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: shields}
+
+  - text: "Armour skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: armour, include: [Combination, Enhanced Combination]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Order, Justice, Life, Freedom]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Paths of Order, Justice, Life, Freedom
+
+  - text: "Miracle Adepts in the Path of Order/Justice/Life/Freedom"
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+        condition: Paths of Order, Justice, Life, Freedom
+
+requirements:
+  - text: "be a follower of the Path of Order/Justice/Life/Freedom."
+    note: Paladins don't need a Path (user ruling); if they have one, it must be one of these.
+    effects:
+      - type: require_path
+        paths: [Order, Justice, Life, Freedom]
+        allow_no_path: true
+
+  - text: "never learn any subterfuge skills"
+    effects:
+      - type: forbid_skills
+        skills: {category: [Subterfuge]}
+
+  - text: "follow their Vows at all times"
+    effects: [{type: requirement}]

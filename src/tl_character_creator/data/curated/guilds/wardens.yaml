@@ -1,0 +1,199 @@
+# Hand-curated effects for the Wardens (Defenders page). Each "text" quotes the site.
+guild: Wardens
+
+# The Priest / Mage casting bonus: one choice made on joining, never changed. Priests (and
+# multi-classes including Priest) take a Priest option, Mages a Mage option; Scouts and
+# Warriors may take any of the four ("may choose either the Priest or Mage bonus"). A
+# Priest/Mage multi-class still makes only one choice (user ruling).
+choices:
+  - id: warden_casting_bonus
+    made: on_joining
+    options:
+      - label: Priest healing
+        classes: [Priest, Scout, Warrior]
+      - label: Priest defensive
+        classes: [Priest, Scout, Warrior]
+      - label: Mage weapon enhancing
+        classes: [Mage, Scout, Warrior]
+      - label: Mage defensive
+        classes: [Mage, Scout, Warrior]
+
+bonuses:
+  - text: "Title appropriate to their Guild Rank."
+    effects:
+      - type: title
+        from_group_ranks: true
+
+  - text: "They gain one Armour Proficiency of their choice."
+    effects:
+      - type: free_skill
+        choose:
+          count: 1
+          skills: {group: armour, steps: [Proficiency]}
+
+  - text: "They may learn one weapon skill chain at half cost. Only basic weapon skills (Proficiency…Advanced Mastery, Subdue and Favoured/Chosen Weapon) can be learnt at half cost. Weapon Adepts are learnt at normal cost."
+    note: >-
+      Any weapon chain. Legendary Mastery can still be bought, at full cost (user ruling f).
+      Missile chains can't Subdue (user), so their options leave Subdue out.
+    effects:
+      - type: choice
+        id: warden_weapon_chain
+        made: on_joining
+        options:
+          - label: 1H Weapon
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: 1H Weapon, steps: basic, up_to: Advanced Mastery}}
+          - label: 2H Weapon
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: 2H Weapon, steps: basic, up_to: Advanced Mastery}}
+          - label: Fist
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: Fist, steps: basic, up_to: Advanced Mastery}}
+          - label: Dagger
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: Dagger, steps: basic, up_to: Advanced Mastery}}
+          - label: Staff
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: Staff, steps: basic, up_to: Advanced Mastery}}
+          - label: Throwing
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: Throwing, steps: basic, up_to: Advanced Mastery, exclude: [Subdue Proficiency]}}
+          - label: Longbow
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: Longbow, steps: basic, up_to: Advanced Mastery, exclude: [Subdue Proficiency]}}
+          - label: 1H Crossbow
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: 1H Crossbow, steps: basic, up_to: Advanced Mastery, exclude: [Subdue Proficiency]}}
+          - label: 2H Crossbow
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {chain: 2H Crossbow, steps: basic, up_to: Advanced Mastery, exclude: [Subdue Proficiency]}}
+
+  - text: "Priests and multiclasses thereof may either learn healing miracles or defensive miracles as if they were one level lower (level 0 miracles are at half cost). The choice is made when the character first joins the Wardens and cannot be changed afterwards."
+    note: The miracles are listed after the Scouts and Warriors bonus on the site.
+    effects:
+      - type: level_shift
+        shift: -1
+        castings:
+          chains: [Heal Wounds, Heal Life, Raise Dead, True Raise Dead, Regrow, Resurrection, True Resurrection]
+        requires_choice: {id: warden_casting_bonus, option: Priest healing}
+      - type: level_shift
+        shift: -1
+        castings: {chains: [Harden, Bless, Life Shield]}
+        requires_choice: {id: warden_casting_bonus, option: Priest defensive}
+
+  - text: "Mages and multiclasses thereof may either learn weapon enhancing spells or defensive spells as if they were one level lower (level 0 spells are at half cost). The choice is made when the character first joins the Wardens and cannot be changed afterwards."
+    note: The spells are listed after the Scouts and Warriors bonus on the site.
+    effects:
+      - type: level_shift
+        shift: -1
+        castings: {chains: [Flame Blade, Ice Blade, Bludgeon, Blade Sharp]}
+        requires_choice: {id: warden_casting_bonus, option: Mage weapon enhancing}
+      - type: level_shift
+        shift: -1
+        castings:
+          chains: [Storm Skin, Wall of Air, Iron Skin, Fire Skin, Displacement, Invisibility]
+        requires_choice: {id: warden_casting_bonus, option: Mage defensive}
+
+  - text: "Scouts and Warriors may choose either the Priest or Mage bonus listed above."
+    note: Covered by the warden_casting_bonus choice, whose options are open to Scouts and Warriors.
+    effects: []
+
+advanced_training:
+  - text: "Melee Weapon skills to Advanced Mastery (provided by the Guards)."
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Missile Weapon skills to Advanced Mastery (provided by the Archers)."
+    effects:
+      - type: training_access
+        skills: {group: missile_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Shield skills to Advanced Mastery (provided by the Guards)."
+    effects:
+      - type: training_access
+        skills: {group: shields, up_to: Advanced Mastery}
+
+  - text: "Armour skills to Advanced Mastery (provided by the Guards)."
+    effects:
+      - type: training_access
+        skills:
+          group: armour
+          up_to: Advanced Mastery
+          include: [Combination, Enhanced Combination]
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Recognise Creature/Smell/Tracks up to Advanced Mastery (provided by the Pathfinders)."
+    effects:
+      - type: training_access
+        skills:
+          chain: [Recognise Creature, Recognise Smell, Recognise Tracks]
+          up_to: Advanced Mastery
+
+  - text: "Creature Lore and Forager Lore Advanced Mastery (provided by the Pathfinders)."
+    effects:
+      - type: training_access
+        skills: {chain: [Creature Lore, Forager Lore], up_to: Advanced Mastery}
+
+  - text: "On joining a choice of access to:"
+    note: The site's two bullets "On joining a choice of access to:" and "Or:" are one choice.
+    effects:
+      - type: choice
+        id: warden_training
+        made: on_joining
+        options:
+          - label: Magic (primary school to any level)
+            effects:
+              - type: training_access
+                castings: {own_primary_school: true}
+                skills: {names: [Magic Ritual]}
+                condition: primary school only, any level
+              - type: training_access
+                castings: {lists: [Air, Earth, Fire, General, Light, Water]}
+                skills: {names: [Magic Ritual]}
+                up_to: 5
+                condition: non-primary schools
+              - type: training_access
+                skills: {names: [Enchant Item]}
+                up_to: 6
+                condition: primary school only
+              - type: training_access
+                skills: {names: [Magic Adept]}
+                condition: primary school only
+              - type: training_access
+                castings: {lists: [Order, Justice, Life, Freedom, Might, Balance]}
+                skills: {names: [Religious Ceremony]}
+                up_to: 5
+          - label: Religion (Paths to any level)
+            effects:
+              - type: training_access
+                castings: {lists: [Order, Justice, Life, Freedom, Might, Balance]}
+                skills: {names: [Religious Ceremony]}
+              - type: training_access
+                skills: {names: [Consecrate Item]}
+                up_to: 6
+                condition: Paths of Order, Justice, Life, Freedom, Might, Balance
+              - type: training_access
+                skills: {names: [Miracle Adept]}
+                condition: Paths of Order, Justice, Life, Freedom, Might, Balance
+              - type: training_access
+                castings: {lists: [Air, Earth, Fire, General, Light, Water]}
+                skills: {names: [Magic Ritual]}
+                up_to: 5
+
+  - text: "Or:"
+    note: The second option of the choice above (warden_training).
+    effects: []
+
+requirements:
+  - text: "defend all subjects of the Kingdom (can be overridden by a higher ranking Defender)."
+    effects:
+      - type: requirement
+
+  - text: "never flee battle if it places or leaves a subject of the Kingdom in danger (can be overridden by a higher ranking Defender)."
+    effects:
+      - type: requirement

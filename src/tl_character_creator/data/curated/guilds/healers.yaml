@@ -1,0 +1,107 @@
+# Hand-curated effects for the Healers ("Healers (New)" page). Each "text" quotes the site.
+#
+# "Spells/miracles which heal" are listed on the page in a "Casting List | Castings" table:
+#   Any miraculous list: Triage
+#   Life: Heal Life, Mass Heal Life, Cure Disease, Remove Fear, Mass Remove Fear, Raise Dead,
+#         Asylum, Incubate, Rouse, Mass Rouse
+#   Justice: Resurrection          Order: Heal Wounds, Mass Heal Wounds, Neutralise Poison, Reattach
+#   Chaos: Release Body (the struck-out Remove Slow / Paralysis / Petrification are gone)
+#   Balance: Regrow                Tree: Tree Heal              Seasonal: Stasis, Rebirth
+#   Water: Clear Mind, Mass Clear Mind      Light: Clear Sight, Mass Clear Sight, Reduce Weakness
+# Asylum, Incubate and Triage are Healer-only (the Healers (Life) / (Triage) casting lists).
+guild: Healers
+
+bonuses:
+  - text: "They can use the title Healer."
+    effects:
+      - type: title
+        titles: [{title: Healer}]
+
+  - text: "They may learn spells/miracles which heal as if they were one level less. Level 0 spells and miracles are at half cost."
+    effects:
+      - {type: level_shift, shift: -1, castings: {lists: [Life], chains: [Heal Life, Mass Heal Life, Cure Disease, Remove Fear, Mass Remove Fear, Raise Dead, Rouse, Mass Rouse]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Healers (Life)], chains: [Asylum, Incubate]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Healers (Triage)], chains: [Triage]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Justice], chains: [Resurrection]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Order], chains: [Heal Wounds, Mass Heal Wounds, Neutralise Poison, Reattach]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Chaos], chains: [Release Body]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Balance], chains: [Regrow]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Tree], chains: [Tree Heal]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Seasonal], chains: [Stasis, Rebirth]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Water], chains: [Clear Mind, Mass Clear Mind]}}
+      - {type: level_shift, shift: -1, castings: {lists: [Light], chains: [Clear Sight, Mass Clear Sight, Reduce Weakness]}}
+
+  - text: "They may purchase spell and miracle masteries in spells and miracles which heal (as listed above) at half cost."
+    note: Spell / miracle masteries are the Magic / Miracle Adept skills.
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Magic Adept, Miracle Adept]}
+        condition: for the healing castings listed above only
+
+  - text: "They get the Discern Wounds and Bind Wounds skills for free. They may learn other medical skills at half cost."
+    effects:
+      - type: free_skill
+        skills: {names: [Discern Wounds, Bind Wounds]}
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {category: Medical, exclude: [Discern Wounds, Bind Wounds]}
+
+  - text: "Healers share knowledge of medicinal plant life with each other. If a Healer forages for Clear Mind, Clear Sight, Remove Slow, Remove Paralysis, Remove Petrification, Release Body 1 , Stasis or Regrow salves, they gain an additional salve."
+    effects:
+      - type: ability
+        name: Shared plant lore
+        text: One extra salve when foraging for the listed salves.
+
+  - text: "Healing provided by a Healer cures all ills. Any Miraculous Life or Wounds healing provided to a target by a Healer to a target can be converted into the opposite intelligent healing at a rate of 2:1. This will fix Broken Bones if present and set if possible. This option is chosen at the time of casting. This includes casting via items."
+    effects:
+      - type: ability
+        name: Cures all ills
+        text: Convert miraculous Life or Wounds healing into the other at 2:1; fixes set Broken Bones.
+
+  - text: "Healers are particularly adept in the curing of broken bones. A Healer can heal a broken bone with 20 simultaneous points of Life healing, wounds healing or any combination of the above."
+    effects:
+      - type: ability
+        name: Bone setter
+        text: Heal a broken bone with 20 simultaneous points of Life and/or Wounds healing.
+
+  - text: "Ability to purchase the Triage miracle, which can be purchased from any miraculous list."
+    effects:
+      - type: extra_castings
+        casting_list: Healers (Triage)
+
+  - text: "Ability to purchase the Asylum and Incubate miracles, which form part of the Life list."
+    effects:
+      - type: extra_castings
+        casting_list: Healers (Life)
+
+advanced_training:
+  - text: "Spells and Miracles which heal or prevent bleeding (as listed below) to any level."
+    effects:
+      - {type: training_access, castings: {lists: [Life], chains: [Heal Life, Mass Heal Life, Cure Disease, Remove Fear, Mass Remove Fear, Raise Dead, Rouse, Mass Rouse]}}
+      - {type: training_access, castings: {lists: [Healers (Life)], chains: [Asylum, Incubate]}}
+      - {type: training_access, castings: {lists: [Healers (Triage)], chains: [Triage]}}
+      - {type: training_access, castings: {lists: [Justice], chains: [Resurrection]}}
+      - {type: training_access, castings: {lists: [Order], chains: [Heal Wounds, Mass Heal Wounds, Neutralise Poison, Reattach]}}
+      - {type: training_access, castings: {lists: [Chaos], chains: [Release Body]}}
+      - {type: training_access, castings: {lists: [Balance], chains: [Regrow]}}
+      - {type: training_access, castings: {lists: [Tree], chains: [Tree Heal]}}
+      - {type: training_access, castings: {lists: [Seasonal], chains: [Stasis, Rebirth]}}
+      - {type: training_access, castings: {lists: [Water], chains: [Clear Mind, Mass Clear Mind]}}
+      - {type: training_access, castings: {lists: [Light], chains: [Clear Sight, Mass Clear Sight, Reduce Weakness]}}
+
+  - text: "Spell and Miracle Masteries in Spells and Miracles which heal or prevent bleeding (as listed below)."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Adept, Miracle Adept]}
+        condition: for the healing castings listed above only
+
+requirements:
+  - text: "never refuse healing to a Kingdom Citizen."
+    effects: [{type: requirement}]
+  - text: "aid and assist all Kingdom Patrols in following their lawful orders."
+    effects: [{type: requirement}]
+  - text: "prevent the spead of disease and poison to the best of their abilities."
+    effects: [{type: requirement}]
+  - text: "spread knowledge of medical skills to all who wish to learn."
+    effects: [{type: requirement}]

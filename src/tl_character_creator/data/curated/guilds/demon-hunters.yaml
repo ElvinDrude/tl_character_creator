@@ -1,0 +1,77 @@
+# Hand-curated effects for the Demon Hunters. Each "text" quotes the site.
+guild: Demon Hunters
+
+bonuses:
+  - text: "They can use the title Demon Hunter."
+    effects:
+      - type: title
+        titles: [{title: Demon Hunter}]
+
+  - text: "They can learn the Detect Demon miracle as a miracle from a Path of their choice."
+    effects:
+      - type: extra_castings
+        casting_list: Demon Hunters (Detect Demon)
+
+  - text: "They can learn the Demonology spells Dismiss Demon and Mass Dismiss Demon as part of the General List."
+    effects:
+      - type: extra_castings
+        casting_list: Demon Hunters (General)
+
+  - text: "They gain a bonus of Guild Rank/10 to the amount of Willpower added to Dismiss Demon spells"
+    effects:
+      - type: casting_modifier
+        castings: {lists: [Demon Hunters (General)], chains: [Dismiss Demon]}
+        change: Adds Guild Rank/10 to the Willpower Dismiss Demon adds.
+        level_bonus: {per: guild_rank, every: 10}
+
+  - text: "They gain Normal and Power armour equal to their Guild Rank/10 effective only against Demon attacks (melee, ranged and magical). This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour have their effects added to this value. This does not impose a Dexterity penalty"
+    effects:
+      - type: armour
+        normal: {per: guild_rank, every: 10}
+        power: {per: guild_rank, every: 10}
+        stacks_with_castings: true
+        condition: against Demon attacks only
+
+  - text: "They are immune the Wrack spell."
+    effects:
+      - type: immunity
+        to: the Wrack spell
+
+  - text: "They gain Demon Resistance equal to their Guild Rank/10 (Rounded up). This works as Path/School resistance, but on all castings cast by a demon. This stacks with, and is used before, any other Path/School resistance where relevant. It refreshes once per hour."
+    effects:
+      - type: resistance
+        against: all castings cast by a demon (refreshes once per hour)
+        amount: {per: guild_rank, every: 10, round: up}
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom/Might/Balance above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Order, Justice, Life, Freedom, Might, Balance]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Paths of Order, Justice, Life, Freedom, Might, Balance
+
+  - text: "Miracle adepts in Path of Order/Justice/Life/Freedom/Might/Balance"
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+        condition: Paths of Order, Justice, Life, Freedom, Might, Balance
+
+  - text: "Spells in the School of General Magic above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [General]}
+
+  - text: "Spell adepts in the School of General Magic."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Adept]}
+        condition: School of General
+
+requirements:
+  - text: "hunt down and dismiss all Demons."
+    effects: [{type: requirement}]
+  - text: "hunt down and destroy all Demonologists and others known to summon Demons."
+    effects: [{type: requirement}]
+  - text: "not teach or give access to Demon Hunter specific spells or miracles (via magic or miraculous items) to any person who is not a Demon Hunter."
+    effects: [{type: requirement}]

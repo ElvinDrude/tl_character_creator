@@ -1,0 +1,101 @@
+# Hand-curated effects for the Temple of Justice (Temples page). Each "text" quotes the site.
+guild: Temple of Justice
+
+bonuses:
+  - text: "They may use the title Marshal."
+    effects:
+      - type: title
+        titles: [{title: Marshal}]
+
+  - text: "They may learn Order miracles as if they were one level lower (this cancels out the effective level increase)."
+    note: Justice draws on Order at +1 level; this removes that surcharge.
+    effects:
+      - type: order_surcharge
+        lists: [Order]
+        shift: -1
+
+  - text: "They can learn Detect Lie and Truthful Aura at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {chains: [Detect Lie, Truthful Aura]}
+
+  - text: "They can learn the Pacify miracle at half cost."
+    note: Pacify is a Life miracle (Justice draws on Life and Order).
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {chains: [Pacify]}
+
+  - text: "They can learn the Subdue proficiency skill at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Subdue Proficiency]}
+
+  - text: "Detect Lie and Truthful Aura have the Willpower required to resist them increased by 1."
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Detect Lie, Truthful Aura]}
+        change: The Willpower needed to resist them is 1 higher.
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Justice above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Justice]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Justice
+
+  - text: "Miracle Adepts"
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Weapon skills to Legendary Mastery for a single weapon type, chosen by the Marshal."
+    effects:
+      - type: choice
+        id: marshal_weapon_type
+        made: on_joining
+        options:
+          - {label: 1H Weapon, effects: [{type: training_access, skills: {chain: 1H Weapon, steps: basic}}]}
+          - {label: 2H Weapon, effects: [{type: training_access, skills: {chain: 2H Weapon, steps: basic}}]}
+          - {label: Fist, effects: [{type: training_access, skills: {chain: Fist, steps: basic}}]}
+          - {label: Dagger, effects: [{type: training_access, skills: {chain: Dagger, steps: basic}}]}
+          - {label: Staff, effects: [{type: training_access, skills: {chain: Staff, steps: basic}}]}
+          - {label: Throwing, effects: [{type: training_access, skills: {chain: Throwing, steps: basic, exclude: [Subdue Proficiency]}}]}
+          - {label: Longbow, effects: [{type: training_access, skills: {chain: Longbow, steps: basic, exclude: [Subdue Proficiency]}}]}
+          - {label: 1H Crossbow, effects: [{type: training_access, skills: {chain: 1H Crossbow, steps: basic, exclude: [Subdue Proficiency]}}]}
+          - {label: 2H Crossbow, effects: [{type: training_access, skills: {chain: 2H Crossbow, steps: basic, exclude: [Subdue Proficiency]}}]}
+
+  - text: "Armour skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills:
+          group: armour
+          up_to: Advanced Mastery
+          include: [Combination, Enhanced Combination]
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "be a follower of the Path of Justice."
+    note: An exact match is required to be a member (user ruling); no Path is not enough.
+    effects: [{type: require_path, paths: [Justice]}]
+  - text: "never refuse a request to mediate a dispute."
+    effects: [{type: requirement}]
+  - text: "be fair and honest in all his dealings with others."
+    effects: [{type: requirement}]
+  - text: "bring all members of the Temple of Anarchy to justice."
+    effects: [{type: requirement}]
+  - text: "help and support any other member of the Temple of Justice."
+    effects: [{type: requirement}]

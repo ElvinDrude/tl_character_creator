@@ -15,14 +15,41 @@ from tl_character_creator.rules import (
 )
 from tl_character_creator.rules.effects import (
     BonusCp,
+    Choice,
     ChoiceRequirement,
     CostMultiplier,
     ForbidSkills,
+    Requirement,
+    RequirePath,
+    RequireRace,
+    SchoolBalance,
     Title,
     TitleStep,
+    TrainingFromGuild,
+    amount_value,
 )
 
-PILOT_GUILDS = ["Guards", "Gladiators"]
+CURATED_GUILDS = [
+    "Guards",
+    "Gladiators",
+    "Pathfinders",
+    "Wardens",
+    "Archers",
+    *(
+        f"Temple of {p}"
+        for p in ["Justice", "Order", "Might", "Life", "Balance", "Freedom"]
+    ),
+    "Towers",
+    "Circle",
+    "Illuminati",
+    "Bladesingers",
+    "Artificers",
+    "Paladins",
+    "Humacti",
+    "Healers",
+    "Demon Hunters",
+    "Druids",
+]
 
 
 @pytest.fixture(scope="module")
@@ -48,11 +75,11 @@ def test_bundled_overlay_has_nothing_stale_or_invalid(
     assert report.invalid == []
 
 
-def test_pilot_is_fully_curated(data: DataSet, curation: Curation) -> None:
+def test_curated_guilds_are_complete(data: DataSet, curation: Curation) -> None:
     uncurated = check_curation(data, curation).uncurated
-    for name in [*PILOT_GUILDS, "Defenders"]:
+    for name in [*CURATED_GUILDS, "Defenders"]:
         assert [line for line in uncurated if line.startswith(name)] == []
-    assert "Towers: not curated" in uncurated  # not done yet
+    assert "Artisans: not curated" in uncurated  # not done yet
 
 
 def test_guards_effects(curation: Curation) -> None:
@@ -203,3 +230,152 @@ def test_bad_choice_references_are_invalid(
     report = check_curation(data, _with_lieutenant_effect(curation, requires))
     assert len(report.invalid) == 1
     assert message in report.invalid[0]
+
+
+def test_warden_casting_bonus_options_are_limited_by_class(curation: Curation) -> None:
+    wardens = guild_curation(curation, "Wardens")
+    options = {o.label: o.classes for o in wardens.choices[0].options}
+    assert options["Priest healing"] == ["Priest", "Scout", "Warrior"]
+    assert options["Mage defensive"] == ["Mage", "Scout", "Warrior"]
+
+
+def test_unknown_class_in_a_choice_option_is_invalid(
+    data: DataSet, curation: Curation
+) -> None:
+    wardens = guild_curation(curation, "Wardens")
+    choice = wardens.choices[0]
+    bad = choice.options[0].model_copy(update={"classes": ["Necromancer"]})
+    edited = wardens.model_copy(
+        update={
+            "choices": [
+                choice.model_copy(update={"options": [bad, *choice.options[1:]]})
+            ]
+        }
+    )
+    guilds = [edited if g.guild == "Wardens" else g for g in curation.guilds]
+    report = check_curation(data, curation.model_copy(update={"guilds": guilds}))
+    assert report.invalid == [
+        "choice 'warden_casting_bonus' option 'Priest healing': unknown class "
+        "'Necromancer'"
+    ]
+
+
+def test_training_from_an_unknown_guild_is_invalid(
+    data: DataSet, curation: Curation
+) -> None:
+    archers = guild_curation(curation, "Archers")
+    item = archers.advanced_training[-1]
+    effect = TrainingFromGuild(guild="Rangers")
+    edited = archers.model_copy(
+        update={
+            "advanced_training": [
+                *archers.advanced_training[:-1],
+                item.model_copy(update={"effects": [effect]}),
+            ]
+        }
+    )
+    guilds = [edited if g.guild == "Archers" else g for g in curation.guilds]
+    report = check_curation(data, curation.model_copy(update={"guilds": guilds}))
+    assert len(report.invalid) == 1
+    assert "unknown guild 'Rangers'" in report.invalid[0]
+
+
+def test_freedom_half_cost_skill_is_picked_once_per_ten_guild_ranks(
+    curation: Curation,
+) -> None:
+    freedom = guild_curation(curation, "Temple of Freedom")
+    choice = next(
+        e for item in freedom.bonuses for e in item.effects if isinstance(e, Choice)
+    )
+    assert choice.id == "freedom_half_cost_skill"
+    assert amount_value(choice.count, guild_rank=35, rank=0) == 3
+    floors = [o.effects[0].floor_class for o in choice.options]  # type: ignore[union-attr]
+    assert floors == [None, "Mage", "Scout", "Warrior"]
+
+
+def _all_curated_effects(curation: Curation, guild: str) -> list[object]:
+    """Every effect curated for a guild (top level, not inside choices)."""
+    g = guild_curation(curation, guild)
+    items = [*g.bonuses, *g.advanced_training, *g.requirements, *g.restrictions]
+    return [e for item in items for e in item.effects]
+
+
+def test_temples_need_an_exact_path(curation: Curation) -> None:
+    for path in ["Justice", "Order", "Might", "Life", "Balance", "Freedom"]:
+        found = [
+            e
+            for e in _all_curated_effects(curation, f"Temple of {path}")
+            if isinstance(e, RequirePath)
+        ]
+        assert found == [RequirePath(paths=[path], allow_no_path=False)]
+
+
+def test_bladesingers_must_be_elves(curation: Curation) -> None:
+    effects = _all_curated_effects(curation, "Bladesingers")
+    assert RequireRace(races=["Elf"]) in effects
+
+
+def test_tower_and_circle_school_balance(curation: Curation) -> None:
+    towers = [
+        e
+        for e in _all_curated_effects(curation, "Towers")
+        if isinstance(e, SchoolBalance)
+    ]
+    assert {(e.measure.value, e.rule.value, e.ratio) for e in towers} == {
+        ("spell_levels", "primary_at_least", 3),
+        ("ritual_levels", "primary_at_least", 3),
+    }
+    circle = [
+        e
+        for e in _all_curated_effects(curation, "Circle")
+        if isinstance(e, SchoolBalance)
+    ]
+    assert {(e.rule.value, e.ratio) for e in circle} == {("none_above", 2)}
+
+
+@pytest.mark.parametrize(
+    "effect, message",
+    [
+        (RequirePath(paths=["Entropy"]), "unknown Path 'Entropy'"),
+        (RequireRace(races=["Dwarf"]), "unknown race 'Dwarf'"),
+    ],
+)
+def test_unknown_path_or_race_is_invalid(
+    data: DataSet, curation: Curation, effect: object, message: str
+) -> None:
+    towers = guild_curation(curation, "Towers")
+    item = towers.requirements[0].model_copy(update={"effects": [effect]})
+    edited = towers.model_copy(
+        update={"requirements": [item, *towers.requirements[1:]]}
+    )
+    guilds = [edited if g.guild == "Towers" else g for g in curation.guilds]
+    report = check_curation(data, curation.model_copy(update={"guilds": guilds}))
+    assert len(report.invalid) == 1
+    assert message in report.invalid[0]
+
+
+def test_druid_animal_options_depend_on_the_animal_choice(curation: Curation) -> None:
+    druids = guild_curation(curation, "Druids")
+    assert [c.id for c in druids.choices] == ["druid_animal", "druid_season"]
+    bear = druids.subtypes["Animal"].options["Bear"]
+    needed = [e.requires_choice for item in bear for e in item.effects]
+    assert needed == [ChoiceRequirement(id="druid_animal", option="Bear")] * 3
+
+
+def test_path_requirement_without_require_path_is_invalid(
+    data: DataSet, curation: Curation
+) -> None:
+    druids = guild_curation(curation, "Druids")
+    requirements = [
+        r.model_copy(update={"effects": [Requirement()]})
+        if "follower of the Path" in r.text
+        else r
+        for r in druids.requirements
+    ]
+    edited = druids.model_copy(update={"requirements": requirements})
+    guilds = [edited if g.guild == "Druids" else g for g in curation.guilds]
+    report = check_curation(data, curation.model_copy(update={"guilds": guilds}))
+    assert report.invalid == [
+        "Druids / requirements: 'be a follower of the Path of Nature.': "
+        "needs a require_path effect"
+    ]

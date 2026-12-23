@@ -1,0 +1,78 @@
+# Hand-curated effects for the Circle. Each "text" quotes the site.
+guild: Circle
+
+bonuses:
+  - text: "He may use the title Wizard up to Guild Rank 20, High Wizard up to Guild Rank 50 and Arch Wizard above Guild Rank 50."
+    effects:
+      - type: title
+        titles:
+          - {title: Wizard}
+          - {title: High Wizard, from_guild_rank: 21}
+          - {title: Arch Wizard, from_guild_rank: 51}
+
+  - text: "He gains additional Mana equal to his Guild Rank."
+    effects:
+      - type: stat_bonus
+        stat: mana
+        amount: {per: guild_rank}
+
+  - text: "Due to his deeper knowledge of opposing Schools of magic, he can dispel spells from one School by using a spell from the opposing School. The spell used to dispel the target spell must be at least two levels higher. For example, a Circle Fire Mage can use any level 2 Earth spell to dispel a level 0 Air spell."
+    effects:
+      - type: ability
+        name: Opposing School dispel
+        text: Dispel a spell with any spell of the opposing School at least two levels higher.
+
+  - text: "Every 15 Guild Ranks, he can reduce the level increase for learning spells from a School by 1 (to a minimum of 0). The Mage can only choose a School from which he has learnt spells and the reduction only applies to any new spells learnt. Note that this bonus cannot be delayed (so you cannot learn a new School at Guild Rank 15 and then immediately take the bonus on that School)."
+    effects:
+      - type: order_surcharge_reduction
+        every: 15
+        list_kind: school
+
+  - text: "From Guild Rank 50 he can learn the opposing Elemental School (as per Advanced Training). Spells from the new spell list can be learnt as if they were one level higher, as the standard rules."
+    note: Which school is opposing depends on the character (Fire/Water, Earth/Air).
+    effects:
+      - type: training_access
+        castings: {lists: [Air, Earth, Fire, Water]}
+        skills: {names: [Magic Ritual]}
+        from_guild_rank: 50
+        condition: the opposing Elemental School only
+
+advanced_training:
+  - text: "Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to any level."
+    effects:
+      - type: training_access
+        castings: {lists: [Air, Earth, Fire, General, Light, Water]}
+        skills: {names: [Magic Ritual]}
+
+  - text: "Enchant Item in the School of Air/Earth/Fire/General/Light/Water to level 8."
+    effects:
+      - type: training_access
+        skills: {names: [Enchant Item]}
+        up_to: 8
+
+  - text: "Magic Adepts in the School of Air/Earth/Fire/General/Light/Water."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Adept]}
+
+requirements:
+  - text: "always help another member of the Circle if he is in trouble."
+    effects: [{type: requirement}]
+  - text: "keep a balance of spells from all the Schools he can learn. A circle mage MUST learn at least 2 schools. Hence you must start with several ‘balanced’ spell lists, at least two. The only exception is if a character knows only one spell, the second one must, however, be from another list. If you play a Light or General Circle mage, then you can balance with either Light, General or an Elemental school. Though remember if you take an elemental school, the following schools you take must be the nearest elemental lists."
+    note: The ratio rules are under restrictions; "at least 2 schools" is shown here.
+    effects: [{type: requirement}]
+
+restrictions:
+  - text: "The total spell levels for any of a Circle Mage’s Schools can never exceed twice the total spell levels of all the other available Schools combined. When calculating the total spell levels in a School, the amount added to the sum for each spell is equal to its level + 1. For example, a Circle Fire Mage who has"
+    effects:
+      - type: school_balance
+        measure: spell_levels
+        rule: none_above
+        ratio: 2
+
+  - text: "A Circle Mage must also learn Magic Ritual skills such that his skill with one School cannot exceed twice that of all the other School’s combined."
+    effects:
+      - type: school_balance
+        measure: ritual_levels
+        rule: none_above
+        ratio: 2

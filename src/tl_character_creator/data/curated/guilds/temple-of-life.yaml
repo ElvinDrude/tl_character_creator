@@ -1,0 +1,72 @@
+# Hand-curated effects for the Temple of Life (Temples page). Each "text" quotes the site.
+guild: Temple of Life
+
+bonuses:
+  - text: "They may use the title Sage."
+    effects:
+      - type: title
+        titles: [{title: Sage}]
+
+  - text: "They can learn Medical skills at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {category: Medical}
+
+  - text: "They gain additional Standing equal to their Guild Rank."
+    effects:
+      - type: stat_bonus
+        stat: standing
+        amount: {per: guild_rank}
+
+  - text: "They gain Power and Normal armour equal to his Guild Rank/10 (rounded down). This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour have their effects added to this value. This does not impose a Dexterity penalty"
+    effects:
+      - type: armour
+        normal: {per: guild_rank, every: 10}
+        power: {per: guild_rank, every: 10}
+        stacks_with_castings: true
+
+  - text: "Life Shield bonus. By Concentrating for 30 seconds, a Sage may modify the options of a Life Shield cast on themselves to change the types of damage it provides DR against. The Sage must specify the types (and so cannot modify it to the Undefined option below)."
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Life Shield]}
+        change: Concentrate 30 seconds to change the damage types of a Life Shield on themselves.
+
+  - text: "Life Shield bonus. A Sage may choose to not define what options they choose for Life Shield when they cast it. Undefined options will automatically assign themselves to whichever type of power damage or bleeding hits the target next. This happens before any armour is applied (so happens even if the target takes no damage). The Sage may choose multiple undefined options as usual for the casting. Once assigned, the types remain fixed for the duration of the casting (unless changed with the above bonus). The Life Shield will not assign itself to a power type against which it will have no effect (So will not be triggered by Steal Life or Steal Mana)."
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Life Shield]}
+        change: May leave Life Shield options undefined; each fixes itself to the next power damage or bleeding type.
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Life above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Life]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Life
+
+  - text: "Miracle Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "be a follower of the Path of Life."
+    note: An exact match is required to be a member (user ruling); no Path is not enough.
+    effects: [{type: require_path, paths: [Life]}]
+  - text: "never cause the death of any living creature (they are also vegetarians)."
+    effects: [{type: requirement}]
+  - text: "never refuse healing to an innocent (i.e. one who has not caused the death of another)."
+    effects: [{type: requirement}]

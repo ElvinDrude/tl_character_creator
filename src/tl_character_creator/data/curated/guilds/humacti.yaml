@@ -1,0 +1,86 @@
+# Hand-curated effects for the Humacti. Each "text" quotes the site.
+guild: Humacti
+
+bonuses:
+  - text: "He can use the title Humacti."
+    effects:
+      - type: title
+        titles: [{title: Humacti}]
+
+  - text: "He can learn the Detect Undead miracles at half cost."
+    note: The miracles only (Detect Undead is also a Necromancy spell).
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {chains: [Detect Undead], casting_kind: miracle}
+
+  - text: "They gain the benefits of Creature Lore when the Humacti casts Detect Undead of a level equal to that of the Recognise Undead granted by the casting. This does not stack with other Creature Lore, but other Creature Lore may be active at the same time."
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Detect Undead], casting_kind: miracle}
+        change: Also grants Creature Lore at the level of the Recognise Undead it gives (doesn't stack with other Creature Lore).
+
+  - text: "He can learn Turn Undead miracles at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {chains: [Turn Undead, Mass Turn Undead]}
+
+  - text: "He gains a bonus of Guild Rank/10 to the amount of Willpower added to Turn/Destroy Undead miracles"
+    note: >-
+      Destroy Undead is Turn Undead cast as "Destroy Undead at <n-2>" (Turn Undead's
+      description), so the Turn Undead chains cover it and it gets the bonus too (user).
+    effects:
+      - type: casting_modifier
+        castings: {chains: [Turn Undead, Mass Turn Undead]}
+        change: Adds Guild Rank/10 to the Willpower these miracles add.
+        level_bonus: {per: guild_rank, every: 10}
+
+  - text: "He gains Normal and Power armour equal to his Guild Rank/10 effective only against Undead attacks (melee, ranged and magical). This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour have their effects added to this value. This does not impose a Dexterity penalty"
+    effects:
+      - type: armour
+        normal: {per: guild_rank, every: 10}
+        power: {per: guild_rank, every: 10}
+        stacks_with_castings: true
+        condition: against Undead attacks only
+
+  - text: "He is immune to Death and Necromantic Fear."
+    effects:
+      - type: immunity
+        to: Death and Necromantic Fear
+
+  - text: "He gains a bonus to Willpower equal to his Rank divided 10 when resisting effects from Undead or Necromancers (this does not include Life Ward)."
+    note: The site says "Rank"; it means Guild Rank (user ruling).
+    effects:
+      - type: stat_bonus
+        stat: willpower
+        amount: {per: guild_rank, every: 10}
+        condition: resisting effects from Undead or Necromancers (not Life Ward)
+
+  - text: "He gains a bonus to Toughness equal to his Rank divided 10 when resisting Paralysis effects from Undead or Necromancers."
+    note: The site says "Rank"; it means Guild Rank (user ruling).
+    effects:
+      - type: stat_bonus
+        stat: toughness
+        amount: {per: guild_rank, every: 10}
+        condition: resisting Paralysis effects from Undead or Necromancers
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom/Might/Balance above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Order, Justice, Life, Freedom, Might, Balance]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Paths of Order, Justice, Life, Freedom, Might, Balance
+
+  - text: "Miracle adepts in Path of Order/Justice/Life/Freedom/Might/Balance"
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+        condition: Paths of Order, Justice, Life, Freedom, Might, Balance
+
+requirements:
+  - text: "hunt down and destroy all Undead."
+    effects: [{type: requirement}]
+  - text: "hunt down and destroy all Necromancers and Priests of Death known to raise Undead."
+    effects: [{type: requirement}]

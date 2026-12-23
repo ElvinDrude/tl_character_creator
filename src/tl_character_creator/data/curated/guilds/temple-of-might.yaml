@@ -1,0 +1,90 @@
+# Hand-curated effects for the Temple of Might (Temples page). Each "text" quotes the site.
+guild: Temple of Might
+
+bonuses:
+  - text: "They may use the title Master up to Guild Rank 15, High Master above Guild Rank 15, Great Master above Guild Rank 45 and Grand Master above Guild Rank 90."
+    effects:
+      - type: title
+        titles:
+          - {title: Master}
+          - {title: High Master, from_guild_rank: 16}
+          - {title: Great Master, from_guild_rank: 46}
+          - {title: Grand Master, from_guild_rank: 91}
+
+  - text: "They gain two Armour Proficiency skills of his choice."
+    effects:
+      - type: free_skill
+        choose:
+          count: 2
+          skills: {group: armour, steps: [Proficiency]}
+
+  - text: "They can learn Toughness at two-thirds cost."
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Toughness]}
+
+  - text: "They can gain basic weapon skills (Proficiency…Legendary Mastery, Subdue and Favoured/Chosen Weapon) and the Knockback skill at two thirds cost. Other Weapon Adepts are learnt at normal cost."
+    note: Knockback is a Weapon Adept ability, so its reduction needs the player to confirm.
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {group: weapons, steps: basic}
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Weapon Adept]}
+        condition: Knockback only
+
+  - text: "They can learn Death miracles as if they were one level lower (this cancels out the effective level increase)."
+    note: Might draws on Death at +1 level; this removes that surcharge.
+    effects:
+      - type: order_surcharge
+        lists: [Death]
+        shift: -1
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Might above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Might]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Might
+
+  - text: "Weapon skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: weapons, steps: basic}
+
+  - text: "Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+
+  - text: "Miracle Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "be a follower of the Path of Might."
+    note: An exact match is required to be a member (user ruling); no Path is not enough.
+    effects: [{type: require_path, paths: [Might]}]
+  - text: "always obey a superior."
+    effects: [{type: requirement}]
+  - text: "always take responsibility for their inferiors."
+    effects: [{type: requirement}]
+  - text: "never aid another unless it improves their own position."
+    effects: [{type: requirement}]
+  - text: "never call on the aid of another."
+    effects: [{type: requirement}]

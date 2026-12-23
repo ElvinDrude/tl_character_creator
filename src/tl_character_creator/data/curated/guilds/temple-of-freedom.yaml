@@ -1,0 +1,148 @@
+# Hand-curated effects for the Temple of Freedom (Temples page). Each "text" quotes the site.
+guild: Temple of Freedom
+
+bonuses:
+  - text: "They may use the title Seeker."
+    effects:
+      - type: title
+        titles: [{title: Seeker}]
+
+  - text: "They automatically gain Read/Write Freedom Runes."
+    effects:
+      - type: free_skill
+        skills: {names: [Read/Write Path Runes]}
+        condition: Freedom runes
+
+  - text: "They can learn Read/Write Path Runes for all Paths and buy them at half cost."
+    effects:
+      - type: training_access
+        skills: {names: [Read/Write Path Runes]}
+        condition: any Path
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Read/Write Path Runes]}
+
+  - text: "They can learn Read/Write School Runes for all Schools and buy them at half cost."
+    effects:
+      - type: training_access
+        skills: {names: [Read/Write School Runes]}
+        condition: any School
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Read/Write School Runes]}
+
+  - text: "They can learn Chaos miracles as if they were one level lower (this cancels out the effective level increase)."
+    note: Freedom draws on Chaos at +1 level; this removes that surcharge.
+    effects:
+      - type: order_surcharge
+        lists: [Chaos]
+        shift: -1
+
+  - text: "If they know the correct Path Runes, they can cast Life and Chaos miracles from Scrolls consecrated to Justice, Life, Chaos, Anarchy and Balance."
+    effects:
+      - type: ability
+        name: Cast miracles from other Paths' scrolls
+        text: With the right Path Runes, cast Life and Chaos miracles from Justice, Life, Chaos, Anarchy and Balance scrolls.
+
+  - text: "They may learn one skill chosen from Medical, Magic, Knowledge and Manufacture at half the normal cost (not including the ones given above) for every 10 Guild Ranks. This cannot take Magic costs below Mage cost, Knowledge costs below Scout costs or Manufacture costs below Warrior cost."
+    note: >-
+      One pick per 10 Guild Ranks, each a single skill (for spells: one chain or one level;
+      for rituals / Enchant Item: per level - see the bonus details). The player names the
+      skill, so each option's reduction needs confirming.
+    effects:
+      - type: choice
+        id: freedom_half_cost_skill
+        made: each_time
+        count: {per: guild_rank, every: 10}
+        options:
+          - label: Medical skill
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Medical}, condition: the chosen skill only}
+          - label: Magic skill
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Magic}, floor_class: Mage, condition: the chosen skill only}
+          - label: Knowledge skill
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Knowledge}, floor_class: Scout, condition: the chosen skill only}
+          - label: Manufacture skill
+            effects:
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Manufacture}, floor_class: Warrior, condition: the chosen skill only}
+
+  - text: "Within the many libraries maintained by the Temple of Freedom is contained all the knowledge in the world, or so it is claimed. Though much of this knowledge is scattered throughout various tomes and written in languages that have long fallen into disuse, with time and dedication a Seeker can use it to learn any skill."
+    note: >-
+      Learn skills beyond the normal limits at double CP, with Guild Master permission and a
+      Character Ref request (see details). Kept as narrative (user decision).
+    effects:
+      - type: narrative
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Freedom above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Freedom]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Freedom
+
+  - text: "Miracle Adepts"
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Shield skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: shields, up_to: Advanced Mastery}
+
+  - text: "Armour skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills:
+          group: armour
+          up_to: Advanced Mastery
+          include: [Combination, Enhanced Combination]
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Spells, Magic Rituals and Enchant Item in the School of Air/Earth/Fire/Light/Water to level 6."
+    effects:
+      - type: training_access
+        castings: {lists: [Air, Earth, Fire, Light, Water]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        up_to: 6
+
+  - text: "Spells, Magic Rituals and Enchant Item in the School of General to level 8."
+    effects:
+      - type: training_access
+        castings: {lists: [General]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        up_to: 8
+
+  - text: "Recognise Creature/Tracks/Smell to any level."
+    effects:
+      - type: training_access
+        skills: {chain: [Recognise Creature, Recognise Tracks, Recognise Smell]}
+
+requirements:
+  - text: "be a follower of the Path of Freedom."
+    note: An exact match is required to be a member (user ruling); no Path is not enough.
+    effects: [{type: require_path, paths: [Freedom]}]
+  - text: "preserve knowledge above all other considerations."
+    effects: [{type: requirement}]
+  - text: "actively search for new knowledge."
+    effects: [{type: requirement}]
+  - text: "must fight physical and mental oppression wherever they find it."
+    effects: [{type: requirement}]

@@ -1,0 +1,101 @@
+# Hand-curated effects for the Towers. Each "text" quotes the site.
+guild: Towers
+
+bonuses:
+  - text: "He may use the title <x> up to Guild Rank 20, High <x> up to Guild Rank 50 and Arch <x> above Guild Rank 50. Where <x> is based on their Primary School e.g. Metamancer, Pyromancer etc. (see Magic section)."
+    note: <x> is the mage name for the primary school (Magic page, Types of Mage).
+    effects:
+      - type: title
+        titles:
+          - {title: "<primary school mage name>"}
+          - {title: "High <primary school mage name>", from_guild_rank: 21}
+          - {title: "Arch <primary school mage name>", from_guild_rank: 51}
+
+  - text: "He can learn spells from his own School as if they were one level less. Level 0 spells are at half cost."
+    note: Spells only; rituals get the separate level 0 half-cost bonus below (user).
+    effects:
+      - type: level_shift
+        shift: -1
+        level_zero: half_cost
+        castings: {own_primary_school: true, casting_kind: spell}
+
+  - text: "He may learn Magic Ritual Level 0 for his own School at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Magic Ritual]}
+        condition: level 0 for the primary school only
+
+  - text: "At Guild Rank 20, the Tower Mage can choose to specialise in a particular spell chain (which includes the mass versions of the spell) for his primary school, provided that he knows all the spells in the chain up to Level 4 (he can delay this bonus, until this criteria is met). Due to his improved knowledge, he can optionally cast the spell as if it was one level higher. Thus, a Fire Mage who has specialised in Flame Blade can cast a Flame Blade 0 as a Flame Blade 1. This ability can take the spell effect above the Level 10 boundary, so a specialised Flame Blade 10 would act as a Flame Blade 11, even though such a spell is normally not possible without a ritual. When specialising in a spell chain that is not continuous, such as the Earth spell Strength, the extra level will not have any real effect. This includes casting via items."
+    note: The chain is the character's pick, saved as a free-text choice in the character model.
+    effects:
+      - type: casting_modifier
+        castings: {own_primary_school: true}
+        change: May cast the specialised chain (and its mass versions) one level higher.
+        level_bonus: 1
+        from_guild_rank: 20
+        condition: the specialised chain only, once all of it up to level 4 is known
+
+  - text: "At Guild Rank 50, the Tower Mage can master his specialised spell chain, provided that he knows all the spells in the chain to level 8 (he can delay this bonus, until this criteria is met). Due to his superior knowledge, he can optionally cast the spell as if it was two levels higher. Thus, a Fire Mage who has mastered Flame Blade can cast a Flame Blade 0 as a Flame Blade 2. This ability can take the spell effect above the Level 10 boundary, so a mastered Flame Blade 10 would act as a Flame Blade 12, even though such a spell is normally not possible without a ritual. When mastering a spell chain that is not continuous, the extra two levels may not have any real effect. However, if the gaps are only one level, such as for the Earth spell Strength, the mastered spell will be cast at the next highest effect. This includes casting via items."
+    effects:
+      - type: casting_modifier
+        castings: {own_primary_school: true}
+        change: May cast the mastered chain two levels higher (replaces the specialisation's one).
+        level_bonus: 2
+        from_guild_rank: 50
+        condition: the specialised chain only, once all of it up to level 8 is known
+
+  - text: "They are treated as having the Work with Cabal skill with other members of their Tower."
+    effects:
+      - type: treated_as_having
+        skill: Work with Cabal
+        scope: with other members of their Tower
+
+advanced_training:
+  - text: "Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to any level (his primary school only)."
+    effects:
+      - type: training_access
+        castings: {own_primary_school: true}
+        skills: {names: [Magic Ritual]}
+        condition: primary school only
+
+  - text: "Enchant Item in the School of Air/Earth/Fire/General/Light/Water to any level (his primary school only)."
+    effects:
+      - type: training_access
+        skills: {names: [Enchant Item]}
+        condition: primary school only
+
+  - text: "Magic Adepts in the School of Air/Earth/Fire/General/Light/Water (his primary school only)."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Adept]}
+        condition: primary school only
+
+requirements:
+  - text: "always help another member of the Towers if he is in trouble."
+    effects: [{type: requirement}]
+  - text: "specialize on learning spells and ritual magic from his base School."
+    note: Enforced through the spell / ritual balance restrictions below.
+    effects: [{type: requirement}]
+
+restrictions:
+  - text: "A Tower Mage only has automatic access to spells from his own School. In order to learn spells from a different School, he must petition both the Master of his own Tower and the Master of the Tower for the different School. Only if both agree will he be taught the spell."
+    note: Buying a spell from another school gives a warning, like a Ref request (user ruling).
+    effects:
+      - type: forbid_skills
+        castings: {other_than_primary_school: true, casting_kind: spell}
+
+  - text: "The total spell levels for a Tower Mage’s School must be at least three times the total spell levels of all the other Schools combined. When calculating the total spell levels in a School, the amount added to the sum for each spell is equal to its level + 1. For example, a Tower Fire Mage who has"
+    note: Breaking it gives a warning (user ruling).
+    effects:
+      - type: school_balance
+        measure: spell_levels
+        rule: primary_at_least
+        ratio: 3
+
+  - text: "The total ritual levels for a Tower Mage’s School must be at least three times the total ritual levels of all the other Schools combined."
+    effects:
+      - type: school_balance
+        measure: ritual_levels
+        rule: primary_at_least
+        ratio: 3
