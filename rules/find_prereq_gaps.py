@@ -167,6 +167,7 @@ def main() -> None:
         "",
         "- **missing**: the description has no Prerequisite line.",
         "- **mismatch**: a Prerequisite is stated but does not name the earlier entry in the row.",
+        "  Both apply: the earlier row entry *and* the stated prerequisite are required.",
         "- **ok**: the stated Prerequisite names the earlier entry (listed for completeness).",
         "",
         "Until the site is fixed, the app treats the row order as the prerequisite chain.",
