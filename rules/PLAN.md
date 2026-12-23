@@ -148,6 +148,92 @@ extracted into a friendlier format.
 **Things players track beyond CP:** money, armour per location, Dex penalty / Manoeuvre, wish lists
 ("Definite Wants", planned purchases with subtotals), Hero Abilities, notes on spell choices.
 
+## Old app review (`BathLARP-Character-Creator`, C# WinForms, 2019–2022)
+
+An early prototype, about 3,000 lines (window title "Monster Generator"). Costs are years out of
+date and correctness isn't guaranteed, so it's a source of *ideas*, not of truth.
+
+**What it does**
+- JSON data files: `Skills.json` (categories → skills with a *purchase type*), `Spells.json` /
+  `Miracles.json` (school/path → spell chains → levels), `Races.json` (Human only: Death Threshold,
+  Life/Mana/Standing base + threshold).
+- Purchase types: `Levels` (Prof…Legendary), `Threshold` (Enhance Life/Mana), `Once` (Ambidexterity),
+  `CostPlusLevel` (Talisman), `CostTimesLevel` (Willpower), `CostTimesLevelPlusOne` (spells).
+- **Cumulative pricing**: choosing a level sums all lower levels in the chain (weapon Mastery =
+  Prof + Spec + Exp + Mastery; Fire Dart 6 = Fire Dart 2 + 4 + 6). This is the implicit
+  prerequisite chain. Per-level skills use the triangular sum; thresholds step the cost up by +1 per block.
+- GUI: a group box per category with add-a-row controls, a live CP total ("Rank"), and a text
+  "character sheet" with derived stats: weapon damage (base by weapon type + 2 per skill level
+  above Prof + Strength, capped at base damage, doubled for two-handed), shield break (13, +3 per
+  level), total armour, Life = race base + bought.
+
+**What it lacks:** class or race dimension in costs (one cost column), guilds, multi-class, school
+or path order, restrictions, prerequisites beyond the chain, save/load. Data is loaded from a
+hard-coded absolute path.
+
+**Bugs not to repeat:** cost logic lives inside GUI controls (`FindForm()` casts); "Enhance
+Standing" vs "Improve Standing" name mismatch (would throw); spell-level lists accumulate on
+reselect; re-picking a spell level re-`Add`s the same dictionary key (throws).
+
+**Already out of date:** weapon base damage is now per specific weapon (The System (New) weapon
+table: Dagger 2, Club 3, Sword 4 …), not per weapon type. Shields break on more than 12 damage.
+
+**Carry forward:** data-driven files, the purchase-type taxonomy (expanded), cumulative chain
+pricing, live totals, and a character sheet with derived stats.
+
+## Implementation plan
+
+Each milestone ends with passing tests and a commit. Ask the user before settling any rule
+interpretation (see the working rule at the top).
+
+**M1: Rules data model** (`src/tl_character_creator/rules/`)
+- Typed models (dataclasses or pydantic, see questions) for: Race (base stats, thresholds, allowed
+  classes), Class (base + OutKingdom classes, Mage school / Priest path), Skill (category,
+  chain of levels, per-level restriction `[RESTRICTED]`/`[REQUEST]` from level N, prerequisites),
+  CastingList (school/path/sect → rows of entries with level, variant, explicit prerequisites,
+  rank-to-learn), Guild (requirements, advanced-training access, bonuses: cost multipliers,
+  level shifts, free skills, bonus CP by guild rank, choices, KEEP/KEEP BOUGHT/LOSE).
+- Cost formula types, a superset of the old purchase types: `flat`, `free`, `n×level`,
+  `n×(l+1)`, `n+l`, `p×(n+l)`, `threshold` (Enhance Life/Mana, Improve Standing), `as <skill>`,
+  `variable` (Multicast = sum of the relevant Learn Spell costs, etc.).
+- A data set has `schema_version` and `rules_snapshot` date (updatable data decision).
+
+**M2: Data extraction** (`rules/` scripts → `src/tl_character_creator/data/`)
+- Parse the race cost tables (532–538) into race × class × skill formulas, with restriction markers.
+- Parse casting tables into chains (rows, Low/High linked by name, variants, rank-to-learn,
+  explicit prerequisites). Reuses the parsing in `find_prereq_gaps.py`.
+- Guilds and other irregular rules: hand-curated data files, checked against the snapshot.
+- A validation report (every skill in Skills (New) has a cost for every race/class, etc.).
+  `/update-rules` regenerates the data.
+
+**M3: Cost engine** (pure, no Qt)
+- `price(item, context)`: context = race, class(es), guild modifiers (with chosen options),
+  school/path/sect order, threshold progress. Order of operations: multi-class average (floor, min 1)
+  → guild reduction (floor, min 1) → threshold increment.
+- Chains priced cumulatively, but each step is its own purchase (so rounding and discounts apply per step).
+- Tests: the rules pages' worked examples, plus cases extracted from the example workbook (M3b).
+
+**M3b: Example-character test data:** extract the workbook tabs into a readable format
+(e.g. one YAML file per character: race, class, guild, purchases, expected costs). Then delete the
+workbook. Mismatches become questions for the user (outdated cost, rule change, or engine bug).
+
+**M4: Character model:** timeline events (created, buy, join/leave guild, change class, spend MP,
+adjustment), replay with validation (hard blocks vs warnings), derived stats (Life, Mana,
+Standing, Rank, Death Threshold, CP/MP accounting, weapon damage, shield break).
+
+**M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
+guild option, with notes and warnings (not taught, request, unbalanced miracles).
+
+**M6: Persistence:** JSON/YAML save files with `schema_version` and `rules_snapshot`, re-priced on load.
+
+**M7: GUI (PySide6):** character editor (skill browser by category, live totals, warnings panel,
+character sheet), then the planner view. Qt models wrap the engine; no rules logic in widgets.
+
+**M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
+bundled data plus an override location for newer data files.
+
+**Later:** monsters, GM/Ref override mode, printable/exported character sheet, licensing check.
+
 ## Open design questions
 
 Answers get moved to **Decisions**.
