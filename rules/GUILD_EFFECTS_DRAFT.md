@@ -1,6 +1,6 @@
 # Guild effects: draft vocabulary
 
-> **Status: draft for review.** Nothing here is implemented yet. Once agreed, it becomes
+> **Status: agreed (all questions answered); not implemented yet.** Once agreed, it becomes
 > Pydantic models in `src/tl_character_creator/rules/` and hand-curated YAML files.
 
 ## Purpose
@@ -274,7 +274,7 @@ bonuses:
   - text: "May use the title Gladiator up to Rank 15, Champion above Rank 15."
     effects:
       - type: title
-        titles: [{title: Gladiator}, {title: Champion, from_rank: 16}]   # character Rank (Q7)
+        titles: [{title: Gladiator}, {title: Champion, from_guild_rank: 16}]   # Guild Rank (Q7)
   - text: "Learn all melee (not thrown or missile) weapon skills at half CP cost, including specialist skills (Subdue, Weapon Adepts, Favoured/Chosen Weapon etc.)."
     effects:
       - type: cost_multiplier
@@ -372,13 +372,12 @@ monster work.
 3. ~~Armour skills~~: answered per bonus, see section 5 (never Manoeuvre in Armour).
 4. ~~Subdue weapons~~: answered (all melee; no missile).
 5. ~~Casting tags~~: answered, see section 5.
-6. **"Cannot take the cost below Warrior/Mage/Scout cost."** Is that the cost for the same
-   race (Bladesingers are Elves, so the Elf Warrior cost)?
-7. **Rank vs Guild Rank in titles.** Gladiators: "up to Rank 15, Champion above Rank 15"
-   says *Rank*, not *Guild Rank*. Is that character Rank, as written, or a site slip?
-8. **Requirements as data.** Should `forbid_skills` from requirements (e.g. Gladiators' "never
-   learn magic, religious or subterfuge skills") be enforced as *warnings* on a character,
-   like `[RESTRICTED]` skills? And `requirement` items just shown?
-9. **Granularity of `ability`.** Bespoke abilities (Lay on Hands, Gladiator Points, Berserk
-   Rage, Bestow Life, Fetch / Spirit Guide) would get their numbers (pool, uses per day) as
-   data and the rest as text. Is that enough, or do any need full modelling now?
+6. ~~Cost floor~~: answered. "Cannot take the cost below Warrior cost" means the Warrior cost
+   for the character's own race (Bladesingers are Elves: the Elf Warrior cost). `floor_class`
+   always uses the character's race.
+7. ~~Rank vs Guild Rank~~: answered. The Gladiator titles mean **Guild Rank** (the site's
+   "Rank" is a slip): Champion from Guild Rank 16.
+8. ~~Requirements as data~~: answered. `forbid_skills` gives a **warning** on the character (like
+   `[RESTRICTED]` skills); `requirement` items are shown, not enforced.
+9. ~~Granularity of `ability`~~: answered. Bespoke abilities store their numbers (pool, uses per
+   day) as data and the rest as text.
