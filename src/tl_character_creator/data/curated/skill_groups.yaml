@@ -1,0 +1,20 @@
+# Hand-curated. Groups of skill chains that guild bonuses and Advanced Training refer to
+# without defining. Each group records the user's rulings (rules/GUILD_EFFECTS_DRAFT.md).
+groups:
+  # Fist, Dagger and Staff are melee (user). All melee attacks can Subdue (user).
+  melee_weapons: [1H Weapon, 2H Weapon, Fist, Dagger, Staff]
+  # Throwing counts as a missile weapon (user). Missile weapons cannot Subdue (user).
+  missile_weapons: [Throwing, Longbow, 1H Crossbow, 2H Crossbow]
+  weapons: [1H Weapon, 2H Weapon, Fist, Dagger, Staff, Throwing, Longbow, 1H Crossbow, 2H Crossbow]
+  subdue_weapons: [1H Weapon, 2H Weapon, Fist, Dagger, Staff]
+  shields: [Small Shield, Large Shield]
+  large_shields: [Large Shield]
+  # Furs/Leather is one skill for buying purposes (user).
+  light_armour: [Furs/Leather, Reinforced Leather]
+  heavy_armour: [Chain, Banded, Plate]
+  # Armour skills never include Manoeuvre in Armour (user).
+  armour: [Furs/Leather, Reinforced Leather, Chain, Banded, Plate]
+
+# "Basic weapon skills" = the chain steps plus these (Temple of Might, Pathfinders, Wardens).
+basic_weapon_extras: [Subdue Proficiency, Favoured Weapon, Chosen Weapon]
+weapon_adept: Weapon Adept

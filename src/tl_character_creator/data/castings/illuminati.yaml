@@ -97,15 +97,15 @@ lines:
     description: Sun Blade <n>
 descriptions:
 - title: Sun Dart <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': Offensive, Elemental'
-  target: ': Person'
-  resisted_by: ': Power Armour, Dexterity'
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Power Armour, Dexterity
   power: Sun
 - title: Sun Blade <n>
-  range: ': Touch'
-  duration: ': 15 minutes'
-  type: ': Protective (Weapon)'
-  target: ': Weapon'
+  range: Touch
+  duration: 15 minutes
+  type: Protective (Weapon)
+  target: Weapon
   power: Sun

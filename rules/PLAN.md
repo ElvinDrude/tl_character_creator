@@ -232,8 +232,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `extract/guild_pages.py`: 35 guilds and 5 groups from 23 pages (Temples and Defenders pages
     hold several guilds; proscribed guilds flagged not-for-PCs). In tagged bonus lists, an untagged
     bullet after a bonus is a nested point of it (Artisan trades, Paladin aura notes).
-  - Next: the effects overlay. Draft vocabulary and pilot (Guards, Gladiators, Defender ranks)
-    in `rules/GUILD_EFFECTS_DRAFT.md`, awaiting the user's review and rulings.
+- M1/M2 fourth slice (awaiting review): guild effects overlay, agreed in
+  `rules/GUILD_EFFECTS_DRAFT.md`.
+  - `rules/effects.py`: the vocabulary (26 effect types, `EffectType` enum), `Factor` (fractions),
+    `Scale` (values growing with guild rank / Rank), `SkillSelector`, `CastingSelector`, `Choice`.
+  - `rules/selectors.py`: resolve selectors to race-table skills / casting entries, with the
+    curated `SkillGroups`. `rules/names.py`: `chain_name()` (moved out of the extractor) and
+    mastery steps.
+  - `rules/curation.py`: overlay models, loader, and `check_curation()` (stale / uncurated /
+    invalid). `python -m tl_character_creator.rules` prints the report; `/update-rules` runs it.
+  - `data/curated/`: `skill_groups.yaml` (user rulings) and the pilot: Guards, Gladiators,
+    Defender ranks, fully curated. 33 guilds left to curate.
+  - Also fixed: casting description values that started with ": " (colon outside the label).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with

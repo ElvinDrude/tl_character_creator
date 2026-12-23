@@ -1,0 +1,107 @@
+# Hand-curated effects for the Guards (Defenders page). Each "text" quotes the site.
+guild: Guards
+
+bonuses:
+  - text: "Title appropriate to their Guild Rank."
+    effects:
+      - type: title
+        from_group_ranks: true
+
+  - text: "They gain two Armour Proficiencies of their choice."
+    note: >-
+      Furs/Leather is one skill. The same proficiency may be chosen twice (two layers of
+      the same armour); a character may also own more than two armour skills, as different
+      body locations can wear different layers (user ruling).
+    effects:
+      - type: free_skill
+        choose:
+          count: 2
+          skills: {group: armour, steps: [Proficiency]}
+
+  - text: "They can learn Armour skills (including Combination/Enhanced Combination) at half cost."
+    note: Not Armour Adepts (user ruling h).
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {group: armour, include: [Combination, Enhanced Combination]}
+
+  - text: "They can learn Shield skills at two-thirds cost."
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {group: shields}
+
+  - text: "They can learn Toughness skills at three-quarter cost."
+    effects:
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Toughness]}
+
+advanced_training:
+  - text: "Melee Weapon skills to Legendary Mastery."
+    note: Covers Subdue and Favoured/Chosen Weapon; Adepts have their own item (user ruling g).
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic}
+
+  - text: "Melee Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+        condition: melee weapons only
+
+  - text: "Missile Weapon skills to Advanced Mastery (provided by the Archers)."
+    effects:
+      - type: training_access
+        skills: {group: missile_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Shield skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: shields}
+
+  - text: "Armour skills to Legendary Mastery."
+    note: Covers Combination/Enhanced Combination; Adepts have their own item (user ruling k).
+    effects:
+      - type: training_access
+        skills: {group: armour, include: [Combination, Enhanced Combination]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to level 5 (provided by the Wardens)."
+    effects:
+      - type: training_access
+        castings: {lists: [Order, Justice, Life, Freedom, Might, Balance]}
+        skills: {names: [Religious Ceremony]}
+        up_to: 5
+
+  - text: "Spells and Magic Ritual in the School of Air/Earth/Fire/General/Light/Water to level 5 (provided by the Wardens)."
+    effects:
+      - type: training_access
+        castings: {lists: [Air, Earth, Fire, General, Light, Water]}
+        skills: {names: [Magic Ritual]}
+        up_to: 5
+
+  - text: "Recognise Creature/Smell/Tracks up to Advanced Mastery (provided by the Pathfinders)."
+    effects:
+      - type: training_access
+        skills:
+          chain: [Recognise Creature, Recognise Smell, Recognise Tracks]
+          up_to: Advanced Mastery
+
+  - text: "Creature Lore and Forager Lore Advanced Mastery (provided by the Pathfinders)."
+    effects:
+      - type: training_access
+        skills: {chain: [Creature Lore, Forager Lore], up_to: Advanced Mastery}
+
+requirements:
+  - text: "defend all subjects of the Kingdom (can be overridden by a higher ranking Defender)."
+    effects:
+      - type: requirement
+
+  - text: "never flee battle if it places or leaves a subject of the Kingdom in danger (can be overridden by a higher ranking Defender)."
+    effects:
+      - type: requirement

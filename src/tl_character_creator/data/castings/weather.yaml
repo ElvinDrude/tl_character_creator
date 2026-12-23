@@ -366,7 +366,7 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
-  target: ': Person'
+  target: Person
   resisted_by: Dexterity
   power: Lightning
 - title: Storm Hand <n>

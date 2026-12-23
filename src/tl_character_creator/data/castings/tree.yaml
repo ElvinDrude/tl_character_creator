@@ -499,7 +499,7 @@ descriptions:
   duration: 1 minute
   type: Non-Stackable
   target: Person
-  prerequisite: ': Tree Heal (T) <n> requires Tree Heal (S) <n>'
+  prerequisite: Tree Heal (T) <n> requires Tree Heal (S) <n>
 - title: Trip
   range: 20’
   duration: Instantaneous

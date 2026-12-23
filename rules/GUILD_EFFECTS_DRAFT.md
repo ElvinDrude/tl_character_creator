@@ -1,7 +1,15 @@
 # Guild effects: draft vocabulary
 
-> **Status: agreed (all questions answered); not implemented yet.** Next, it becomes
-> Pydantic models in `src/tl_character_creator/rules/` and hand-curated YAML files.
+> **Status: agreed and implemented** in `src/tl_character_creator/rules/effects.py`
+> (vocabulary), `selectors.py` (resolving selectors) and `curation.py` (overlay and
+> checks). Curated files live in `src/tl_character_creator/data/curated/`. Run
+> `python -m tl_character_creator.rules` for the stale / invalid / uncurated report.
+>
+> Field names differ slightly from the first draft, to avoid Python keywords: `classes`
+> (not `class`) restricts an effect to classes; `as_class` names the class whose cost is
+> used; `choose: {count, skills}` (not `from`); `casting_list` (not `list`). Training
+> access caps skill chains with the selector's `up_to`, and casting levels with the
+> effect's `up_to`.
 
 ## Purpose
 
@@ -21,8 +29,10 @@ Druid subtypes and options, Defender ranks).
 
 ## 1. File layout: the overlay
 
-One hand-written file per guild in `src/tl_character_creator/data/guild_effects/`,
+One hand-written file per guild in `src/tl_character_creator/data/curated/guilds/`,
 separate from the generated `guilds/` files so re-extraction never overwrites curation.
+Group ranks go in `data/curated/guild_groups/`, skill groups in
+`data/curated/skill_groups.yaml`.
 
 ```yaml
 guild: Guards
@@ -37,7 +47,6 @@ advanced_training:
     effects:
       - type: training_access
         skills: {group: shields}
-        up_to: Legendary Mastery
 requirements:
   - text: "never use any shield other than a small shield."
     effects:
@@ -52,8 +61,8 @@ requirements:
     and `/update-rules` reports it, so the curation is reviewed after a rules change;
   - an extracted bonus with no overlay entry is **uncurated** -> listed in a report (not a
     failure), so curation can proceed guild by guild.
-- Subtypes, options and ranks get the same treatment (`subtypes: {Tree: {bonuses: [...]}}`,
-  `options: {Bear: [...]}`, and a `guild_group_effects/defenders.yaml` for ranks).
+- Subtypes, options and ranks get the same treatment (`subtypes: {Tree: {bonuses: [...],
+  options: {Bear: [...]}}}`, and `data/curated/guild_groups/defenders.yaml` for ranks).
 - An entry can say `effects: []` with a `note:` when a bonus has no mechanical effect worth
   modelling, so "curated, nothing to do" is distinguishable from "not curated yet".
 
@@ -209,9 +218,30 @@ When a bonus offers options, the effects sit inside a `choice`:
 The Planner tries each option and uses the cheapest (agreed earlier). The character
 editor asks the player.
 
+A choice that several bonuses depend on (e.g. a Defender officer's Inspire or Self
+Preservation, which improves rank by rank) is **declared once** in the file's `choices`
+list, and each dependent effect says `requires_choice: {id, option}`:
+
+```yaml
+choices:
+  - id: defender_officer_style
+    made: on_gaining              # at the first officer rank
+    options: [{label: Inspire}, {label: Self Preservation}]
+ranks:
+  Captain:
+    - text: "Inspire – Willpower 1 – 2/day"
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 1"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Inspire}
+```
+
+The curation check reports a `requires_choice` naming an undeclared choice or option.
+
 ## 4. Pilot curation
 
-### 4.1 Guards (`guild_effects/guards.yaml`)
+### 4.1 Guards (`data/curated/guilds/guards.yaml`, abridged; see the file)
 
 ```yaml
 guild: Guards
@@ -219,11 +249,11 @@ bonuses:
   - text: "Title appropriate to their Guild Rank."
     effects:
       - type: title
-        source: group_ranks          # titles come from the Defenders rank list
+        from_group_ranks: true       # titles come from the Defenders rank list
   - text: "They gain two Armour Proficiencies of their choice."
     effects:
       - type: free_skill
-        choose: {count: 2, from: {group: armour, steps: [Proficiency]}}
+        choose: {count: 2, skills: {group: armour, steps: [Proficiency]}}
   - text: "They can learn Armour skills (including Combination/Enhanced Combination) at half cost."
     effects:
       - type: cost_multiplier
@@ -241,15 +271,15 @@ bonuses:
         skills: {names: [Toughness]}
 advanced_training:
   - text: "Melee Weapon skills to Legendary Mastery."
-    effects: [{type: training_access, skills: {group: melee_weapons}, up_to: Legendary Mastery}]
+    effects: [{type: training_access, skills: {group: melee_weapons, steps: basic}}]
   - text: "Melee Weapon Adepts."
     effects: [{type: training_access, skills: {group: melee_weapons, names: [Weapon Adept]}}]
   - text: "Missile Weapon skills to Advanced Mastery (provided by the Archers)."
-    effects: [{type: training_access, skills: {group: missile_weapons}, up_to: Advanced Mastery}]
+    effects: [{type: training_access, skills: {group: missile_weapons, steps: basic, up_to: Advanced Mastery}}]
   - text: "Shield skills to Legendary Mastery."
-    effects: [{type: training_access, skills: {group: shields}, up_to: Legendary Mastery}]
+    effects: [{type: training_access, skills: {group: shields}}]
   - text: "Armour skills to Legendary Mastery."
-    effects: [{type: training_access, skills: {group: armour}, up_to: Legendary Mastery}]
+    effects: [{type: training_access, skills: {group: armour, include: [Combination, Enhanced Combination]}}]
   - text: "Armour Adepts."
     effects: [{type: training_access, skills: {names: [Armour Adept]}}]
   - text: "Miracles and Religious Ceremony in the Path of Order/Justice/Life/Freedom/Might/Balance to level 5 (provided by the Wardens)."
@@ -266,7 +296,7 @@ requirements:
     effects: [{type: requirement}]
 ```
 
-### 4.2 Gladiators (`guild_effects/gladiators.yaml`)
+### 4.2 Gladiators (`data/curated/guilds/gladiators.yaml`, abridged)
 
 ```yaml
 guild: Gladiators
@@ -295,11 +325,11 @@ requirements:
   # the two "never allow ... enhance their natural fighting abilities" items: requirement
 advanced_training:
   - text: "Melee Weapon skills to Legendary Mastery."
-    effects: [{type: training_access, skills: {group: melee_weapons}, up_to: Legendary Mastery}]
+    effects: [{type: training_access, skills: {group: melee_weapons, steps: basic}}]
   # ... as for Guards
 ```
 
-### 4.3 Defender ranks (`guild_group_effects/defenders.yaml`)
+### 4.3 Defender ranks (`data/curated/guild_groups/defenders.yaml`, abridged)
 
 ```yaml
 group: Defenders
@@ -354,6 +384,17 @@ Leather" is therefore a choice of Furs/Leather or Reinforced Leather.
 **Two layers of armour.** A character can wear two stacking layers. To wear two layers of the
 same armour (e.g. two layers of Leather) they must buy that armour skill twice, at full cost
 each time. So an armour skill can be bought up to twice.
+
+**Gladiator ban covers whole blocks.** "never learn any magic, religious or subterfuge skills"
+means the entire Magic, Religious and Subterfuge blocks of the skill tables (user ruling).
+
+**Armour skills can be owned in any number.** The same armour skill can be chosen or bought
+twice (two layers of the same armour), and a character may own more than two armour skills,
+because different body locations can wear different layers (e.g. plate and chain on the chest,
+leather and chain on the legs: plate, chain and leather skills).
+
+**Gladiator Points** come from the page's separate "Gladiator Points" section: one point per 3
+Guild Ranks (user-confirmed).
 
 **Literal readings may change.** Where a bonus doesn't mention Subdue or Favoured/Chosen Weapon
 (Bounty Hunters' Favoured/Chosen, Artisans Weaponsmith's Subdue), they're not included. The user

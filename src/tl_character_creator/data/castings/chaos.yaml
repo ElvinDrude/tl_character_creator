@@ -760,10 +760,10 @@ descriptions:
   resisted_by: –
   prerequisite: Curse <n>
 - title: <Strength> Weakness
-  range: ': Touch'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Person'
+  range: Touch
+  duration: 15 minutes
+  type: Offensive
+  target: Person
   resisted_by: Strength
 - title: Poison Touch <n>
   range: Touch

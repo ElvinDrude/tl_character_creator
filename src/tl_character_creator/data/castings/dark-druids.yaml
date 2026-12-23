@@ -116,14 +116,14 @@ lines:
     description: Rot
 descriptions:
 - title: Tree Drain <n>
-  range: ': Self'
-  duration: ': 1 Minute'
-  type: ': —'
+  range: Self
+  duration: 1 Minute
+  type: —
   target: Tree
 - title: Instant Tree Drain <n>
-  range: ': Self'
-  duration: ': Instantaneous'
-  type: ': —'
+  range: Self
+  duration: Instantaneous
+  type: —
   target: Tree
   prerequisite: Tree Drain <n>
 - title: Control Animal <n>

@@ -9,10 +9,10 @@ prerequisite chain; rows in the High section continue the Low row with the same 
 
 Site markup handled:
 
-- ``request`` / ``restrict`` class on a row: every entry in it is restricted.
-- ``oldtext`` (struck through): the entry is being removed and is left out.
-- ``newtext`` (green): the entry is new and is kept.
-- Descriptions: ``<dt><span id=...>Title</span></dt><dd>`` with ``<cite>Label:</cite>``
+- `request` / `restrict` class on a row: every entry in it is restricted.
+- `oldtext` (struck through): the entry is being removed and is left out.
+- `newtext` (green): the entry is new and is kept.
+- Descriptions: `<dt><span id=...>Title</span></dt><dd>` with `<cite>Label:</cite>`
   header fields. Only the header fields are kept, not the Effect text.
 """
 
@@ -34,6 +34,7 @@ from tl_character_creator.rules.castings import (
     RankToLearn,
 )
 from tl_character_creator.rules.models import Restriction
+from tl_character_creator.rules.names import VARIANT, chain_name
 
 from . import pages as html
 from .pages import MARKER_KINDS, SnapshotPages
@@ -48,7 +49,7 @@ class CastingSource:
     casting_kind: CastingKind
     list_kind: CastingListKind
     page: str = ""
-    """Snapshot page's base title (without "(New)"); defaults to ``name``."""
+    """Snapshot page's base title (without "(New)"); defaults to `name`."""
     menu: str | None = None
     """Menu heading to pick the page by, when several pages share its title."""
     availability: Availability = Availability.PLAYER
@@ -65,7 +66,7 @@ class CastingSource:
 
     @property
     def page_title(self) -> str:
-        """The page to read: ``page`` if given, else the list name."""
+        """The page to read: `page` if given, else the list name."""
         return self.page or self.name
 
 
@@ -190,12 +191,6 @@ NATURE_SECTS = ["Tree", "Animal", "Weather", "Seasonal", "Death"]
 """The five Sects of the Path of Nature, as casting list names (Religion page)."""
 
 _LEVEL_HEADER = re.compile(r"^Level\s+(\d+)$", re.IGNORECASE)
-_VARIANT = re.compile(r"\((?:[A-Z]|Single|Double)\)")
-_MULTIPLIER = re.compile(r"\b(?:Single|Double|Triple|Quadruple|Quintuple)\s+", re.I)
-_MASTERY = re.compile(
-    r"\s+(?:Proficiency|Specialisation|Expertise|(?:Advanced |Legendary )?Mastery)$",
-    re.IGNORECASE,
-)
 _DESCRIPTION_FIELDS = {
     "range": "range",
     "duration": "duration",
@@ -205,28 +200,12 @@ _DESCRIPTION_FIELDS = {
     "power": "power",
     "prerequisite": "prerequisite",
 }
-"""Normalised ``<cite>`` label -> :class:`CastingDescription` field."""
-
-
-def chain_name(entry: str) -> str:
-    """The name shared by every step of a chain, lower-cased.
-
-    Strips level numbers, range variants (anywhere in the name), "<n>", multipliers
-    and mastery steps: 'Fire Dart 4' -> 'fire dart'; 'Tree Heal (S) 5' -> 'tree heal';
-    'Destroy (T)/(R)' -> 'destroy'; 'Double Strength' -> 'strength';
-    'Disable Trap Expertise' -> 'disable trap'.
-    """
-    name = _VARIANT.sub("", entry).replace("/", " ")
-    name = re.sub(r"\s*\d+$", "", name.strip())
-    name = re.sub(r"<n>|\(n\)", "", name, flags=re.IGNORECASE)
-    name = _MULTIPLIER.sub("", name.strip())
-    name = _MASTERY.sub("", name.strip())
-    return " ".join(name.split()).lower()
+"""Normalised `<cite>` label -> `CastingDescription` field."""
 
 
 def _variants(entry: str) -> list[str]:
     """The range variants in a name: 'Tree Heal (S) 30' -> ['(S)']."""
-    return _VARIANT.findall(entry)
+    return VARIANT.findall(entry)
 
 
 @dataclass
@@ -359,20 +338,24 @@ def _link_rows(rows: list[list[_RawEntry]]) -> list[list[_RawEntry]]:
 
 
 def _cite_label(cite: Tag) -> str:
-    """Normalise a ``<cite>`` label: "Pre-requisites:" -> "prerequisite"."""
+    """Normalise a `<cite>` label: "Pre-requisites:" -> "prerequisite"."""
     label = html.text(cite).lower().rstrip(": ").replace("-", "")
     label = re.sub(r"\s+", " ", label)
     return "prerequisite" if label.startswith("prerequisite") else label
 
 
 def _cite_value(cite: Tag) -> str:
-    """The text after a ``<cite>`` label, up to the next line break or label."""
+    """The text after a `<cite>` label, up to the next line break or label.
+
+    Some labels leave their colon outside the `<cite>` ("<cite>Type</cite>: ..."), so
+    a leading colon is dropped.
+    """
     parts: list[str] = []
     for sibling in cite.next_siblings:
         if isinstance(sibling, Tag) and sibling.name in ("br", "cite"):
             break
         parts.append(sibling.get_text() if isinstance(sibling, Tag) else str(sibling))
-    return " ".join("".join(parts).split())
+    return " ".join("".join(parts).split()).removeprefix(":").strip()
 
 
 @dataclass
@@ -469,7 +452,7 @@ def _extract_list(
     every_miracle_list: list[str],
     general_ranks: list[RankToLearn],
 ) -> CastingList:
-    """Build one :class:`CastingList` from its page."""
+    """Build one `CastingList` from its page."""
     tables = _read_tables(soup)
     _check_rank_rows(source, tables.rank_to_learn, general_ranks)
     raw_lines = _link_rows(tables.rows)
@@ -545,9 +528,9 @@ def extract_rank_to_learn(pages: SnapshotPages) -> list[RankToLearn]:
 def extract_castings(
     pages: SnapshotPages, general_ranks: list[RankToLearn]
 ) -> list[CastingList]:
-    """Build every casting list in :data:`CASTING_SOURCES` from the snapshot pages.
+    """Build every casting list in `CASTING_SOURCES` from the snapshot pages.
 
-    Raises ``ValueError`` if a page no longer has the expected layout, so a website
+    Raises `ValueError` if a page no longer has the expected layout, so a website
     change is noticed rather than producing wrong data.
     """
     every_miracle_list = [

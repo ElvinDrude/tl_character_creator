@@ -352,18 +352,18 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: —
-  target: ': Person'
+  target: Person
 - title: Befriend Animal <n>
   range: 20’
   duration: 15 minutes
   type: Offensive
-  target: ': Animal'
+  target: Animal
   resisted_by: Willpower
 - title: Mass Befriend Animal <n>
   range: 20’
   duration: 15 minutes
   type: Offensive
-  target: ': Animal'
+  target: Animal
   resisted_by: Willpower
   prerequisite: Befriend Animal <n>
 - title: Animal Empathy
@@ -390,4 +390,4 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: DR <n>[Normal]
-  target: ': Person'
+  target: Person

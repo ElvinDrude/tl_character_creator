@@ -1,0 +1,348 @@
+"""The hand-curated overlay: machine-readable effects for each guild's text.
+
+Layout (`data/curated/`, hand-written, never touched by the extractor):
+
+- `skill_groups.yaml`: `SkillGroups`
+- `guilds/<guild>.yaml`: `GuildCuration`, one per guild
+- `guild_groups/<group>.yaml`: `GroupCuration` (e.g. the Defender ranks)
+
+Each curated item quotes the site text it describes. `check_curation` compares
+the overlay with the extracted guild data and reports:
+
+- **stale**: curated text no longer on the site (review it after a rules change),
+- **uncurated**: site text with no curated entry yet,
+- **invalid**: effects naming skills, chains, groups or lists that don't exist.
+
+Run `python -m tl_character_creator.rules` for the report.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from .dataset import DataSet
+from .effects import (
+    CastingListAccess,
+    Choice,
+    CostAsClass,
+    CostMultiplier,
+    Effect,
+    ExtraCastings,
+    FreeSkill,
+    OrderSurcharge,
+    Title,
+)
+from .guilds import Guild
+from .loading import BUNDLED_DATA_DIR
+from .selectors import SkillGroups, resolve_castings, resolve_skills
+
+BUNDLED_CURATION_DIR = BUNDLED_DATA_DIR / "curated"
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class CuratedItem(_Model):
+    """The effects of one piece of site text (a bonus, training item, ...)."""
+
+    text: str
+    """The site text, exactly as extracted."""
+    effects: list[Effect]
+    note: str | None = None
+    """Why it's curated this way (an interpretation, or "nothing to model")."""
+
+
+class SubtypeCuration(_Model):
+    """Curated effects for a guild subtype and its named options."""
+
+    bonuses: list[CuratedItem] = Field(default_factory=list[CuratedItem])
+    options: dict[str, list[CuratedItem]] = Field(
+        default_factory=dict[str, list[CuratedItem]]
+    )
+
+
+class GuildCuration(_Model):
+    """Curated effects for one guild."""
+
+    guild: str
+    bonuses: list[CuratedItem] = Field(default_factory=list[CuratedItem])
+    advanced_training: list[CuratedItem] = Field(default_factory=list[CuratedItem])
+    requirements: list[CuratedItem] = Field(default_factory=list[CuratedItem])
+    restrictions: list[CuratedItem] = Field(default_factory=list[CuratedItem])
+    subtypes: dict[str, SubtypeCuration] = Field(
+        default_factory=dict[str, SubtypeCuration]
+    )
+    choices: list[Choice] = Field(default_factory=list[Choice])
+    """Choices made once and referred to by several effects (`requires_choice`)."""
+
+
+class GroupCuration(_Model):
+    """Curated effects for a guild group's ranks (rank title -> items)."""
+
+    group: str
+    ranks: dict[str, list[CuratedItem]]
+    choices: list[Choice] = Field(default_factory=list[Choice])
+    """Choices made once and referred to by several effects (`requires_choice`),
+    e.g. a Defender officer's Inspire or Self Preservation."""
+
+
+class Curation(_Model):
+    """The whole overlay."""
+
+    skill_groups: SkillGroups
+    guilds: list[GuildCuration]
+    groups: list[GroupCuration]
+
+
+class CurationReport(BaseModel):
+    """Differences between the overlay and the extracted guild text (built up by
+    `check_curation`, so not frozen)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    stale: list[str] = Field(default_factory=list[str])
+    uncurated: list[str] = Field(default_factory=list[str])
+    invalid: list[str] = Field(default_factory=list[str])
+
+
+def _read_yaml(path: Path) -> Any:
+    """Parse one YAML file."""
+    with path.open(encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def load_curation(directory: Path = BUNDLED_CURATION_DIR) -> Curation:
+    """Load and validate the overlay directory."""
+    return Curation.model_validate(
+        {
+            "skill_groups": _read_yaml(directory / "skill_groups.yaml"),
+            "guilds": [
+                _read_yaml(p) for p in sorted((directory / "guilds").glob("*.yaml"))
+            ],
+            "groups": [
+                _read_yaml(p)
+                for p in sorted((directory / "guild_groups").glob("*.yaml"))
+            ],
+        }
+    )
+
+
+def _compare(
+    where: str, extracted: list[str], curated: list[CuratedItem], report: CurationReport
+) -> None:
+    """Record stale, uncurated and duplicated texts for one list of site text."""
+    texts = [item.text for item in curated]
+    for text in {t for t in texts if texts.count(t) > 1}:
+        report.invalid.append(f"{where}: curated twice: {text!r}")
+    report.stale.extend(f"{where}: {t!r}" for t in texts if t not in extracted)
+    report.uncurated.extend(f"{where}: {t!r}" for t in extracted if t not in texts)
+
+
+def _compare_guild(
+    guild: Guild, curation: GuildCuration, report: CurationReport
+) -> None:
+    """Compare one guild's curated items with its extracted text."""
+    name = guild.name
+    _compare(
+        f"{name} / bonuses", [b.text for b in guild.bonuses], curation.bonuses, report
+    )
+    for field in ("advanced_training", "requirements", "restrictions"):
+        extracted: list[str] = [item.text for item in getattr(guild, field)]
+        _compare(f"{name} / {field}", extracted, getattr(curation, field), report)
+    subtypes = {s.name: s for s in guild.subtypes}
+    for subtype_name, sub in curation.subtypes.items():
+        if subtype_name not in subtypes:
+            report.stale.append(f"{name}: no subtype {subtype_name!r}")
+            continue
+        subtype = subtypes[subtype_name]
+        where = f"{name} / {subtype_name}"
+        _compare(
+            f"{where} / bonuses", [b.text for b in subtype.bonuses], sub.bonuses, report
+        )
+        options = {o.name: o for o in subtype.options}
+        for option_name, items in sub.options.items():
+            if option_name not in options:
+                report.stale.append(f"{where}: no option {option_name!r}")
+                continue
+            _compare(
+                f"{where} / {option_name}", options[option_name].bonuses, items, report
+            )
+    for subtype in guild.subtypes:
+        if subtype.name not in curation.subtypes:
+            report.uncurated.append(f"{name}: subtype {subtype.name!r}")
+
+
+def _all_effects(effects: list[Effect]) -> Iterator[Effect]:
+    """Every effect, including those inside choices."""
+    for effect in effects:
+        yield effect
+        if isinstance(effect, Choice):
+            for option in effect.options:
+                yield from _all_effects(option.effects)
+
+
+def _check_effect(
+    effect: Effect, dataset: DataSet, groups: SkillGroups, guild: Guild | None
+) -> list[str]:
+    """Problems with one effect: unknown skills, castings, lists or classes, or a
+    title taken from group ranks when the guild's group has none."""
+    race = dataset.races[0]  # every race has the same skill names
+    list_names = {c.name for c in dataset.castings}
+    class_names = {c for r in dataset.races for c in r.classes}
+    problems: list[str] = []
+    skill_selectors = [getattr(effect, "skills", None)]
+    if isinstance(effect, FreeSkill) and effect.choose is not None:
+        skill_selectors.append(effect.choose.skills)
+    for selector in skill_selectors:
+        if selector is not None:
+            try:
+                resolve_skills(selector, race, groups)
+            except ValueError as error:
+                problems.append(str(error))
+    casting_selector = getattr(effect, "castings", None)
+    if casting_selector is not None:
+        try:
+            resolve_castings(casting_selector, dataset.castings)
+        except ValueError as error:
+            problems.append(str(error))
+    lists: list[str] = []
+    if isinstance(effect, CastingListAccess | ExtraCastings):
+        lists = [effect.casting_list]
+    elif isinstance(effect, OrderSurcharge):
+        lists = effect.lists
+    problems += [f"unknown casting list {n!r}" for n in lists if n not in list_names]
+    classes = list(effect.classes)
+    if isinstance(effect, CostAsClass):
+        classes.append(effect.as_class)
+    if isinstance(effect, CostMultiplier) and effect.floor_class is not None:
+        classes.append(effect.floor_class)
+    problems += [f"unknown class {c!r}" for c in classes if c not in class_names]
+    if isinstance(effect, Title) and effect.from_group_ranks:
+        group = guild.group if guild else None
+        if group is None or not dataset.guild_group(group).ranks:
+            problems.append(
+                "title from group ranks, but the guild's group has no ranks"
+            )
+    return problems
+
+
+def _guild_items(curation: GuildCuration) -> Iterator[tuple[str, CuratedItem]]:
+    """Every curated item of a guild, with where it is."""
+    for field in ("bonuses", "advanced_training", "requirements", "restrictions"):
+        for item in getattr(curation, field):
+            yield f"{curation.guild} / {field}", item
+    for subtype_name, sub in curation.subtypes.items():
+        for item in sub.bonuses:
+            yield f"{curation.guild} / {subtype_name}", item
+        for option_name, items in sub.options.items():
+            for item in items:
+                yield f"{curation.guild} / {subtype_name} / {option_name}", item
+
+
+def _group_items(curation: GroupCuration) -> Iterator[tuple[str, CuratedItem]]:
+    """Every curated item of a guild group's ranks, with where it is."""
+    for title, items in curation.ranks.items():
+        for item in items:
+            yield f"{curation.group} / {title}", item
+
+
+def _compare_text(dataset: DataSet, curation: Curation, report: CurationReport) -> None:
+    """First pass: curated text against site text (stale and uncurated entries)."""
+    guilds = {g.name: g for g in dataset.guilds}
+    for guild_curation in curation.guilds:
+        guild = guilds.get(guild_curation.guild)
+        if guild is None:
+            report.stale.append(f"no guild {guild_curation.guild!r}")
+        else:
+            _compare_guild(guild, guild_curation, report)
+    curated_guilds = {c.guild for c in curation.guilds}
+    report.uncurated += [
+        f"{g.name}: not curated" for g in dataset.guilds if g.name not in curated_guilds
+    ]
+
+    group_ranks = {g.name: {r.title: r for r in g.ranks} for g in dataset.guild_groups}
+    for group_curation in curation.groups:
+        ranks = group_ranks.get(group_curation.group)
+        if ranks is None:
+            report.stale.append(f"no guild group {group_curation.group!r}")
+            continue
+        for title, items in group_curation.ranks.items():
+            if title not in ranks:
+                report.stale.append(f"{group_curation.group}: no rank {title!r}")
+                continue
+            where = f"{group_curation.group} / {title}"
+            _compare(where, [b.text for b in ranks[title].bonuses], items, report)
+        report.uncurated += [
+            f"{group_curation.group}: rank {title!r}"
+            for title, rank in ranks.items()
+            if rank.bonuses and title not in group_curation.ranks
+        ]
+    curated_groups = {c.group for c in curation.groups}
+    report.uncurated += [
+        f"{name}: ranks not curated"
+        for name, ranks in group_ranks.items()
+        if name not in curated_groups and any(r.bonuses for r in ranks.values())
+    ]
+
+
+def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str]]:
+    """Every choice in the overlay (declared in `choices` or inline as an effect):
+    id -> option labels, plus any ids used more than once."""
+    choices: list[Choice] = [c for g in curation.guilds for c in g.choices]
+    choices += [c for g in curation.groups for c in g.choices]
+    items = [i for g in curation.guilds for _, i in _guild_items(g)]
+    items += [i for g in curation.groups for _, i in _group_items(g)]
+    choices += [
+        e for item in items for e in _all_effects(item.effects) if isinstance(e, Choice)
+    ]
+    ids = [c.id for c in choices]
+    repeated = sorted({i for i in ids if ids.count(i) > 1})
+    return {c.id: {o.label for o in c.options} for c in choices}, repeated
+
+
+def _choice_problem(effect: Effect, declared: dict[str, set[str]]) -> str | None:
+    """A `requires_choice` naming an undeclared choice or option, if any."""
+    needed = effect.requires_choice
+    if needed is None:
+        return None
+    if needed.id not in declared:
+        return f"requires undeclared choice {needed.id!r}"
+    if needed.option not in declared[needed.id]:
+        return f"choice {needed.id!r} has no option {needed.option!r}"
+    return None
+
+
+def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
+    """Compare the overlay with the extracted guild data (see module docstring)."""
+    report = CurationReport()
+    _compare_text(dataset, curation, report)
+
+    declared, repeated = _declared_choices(curation)
+    report.invalid += [f"choice id used twice: {i!r}" for i in repeated]
+    guilds = {g.name: g for g in dataset.guilds}
+    located: list[tuple[str, CuratedItem, Guild | None]] = [
+        (where, item, guilds.get(g.guild))
+        for g in curation.guilds
+        for where, item in _guild_items(g)
+    ]
+    located += [(w, i, None) for g in curation.groups for w, i in _group_items(g)]
+    for where, item, guild in located:
+        for effect in _all_effects(item.effects):
+            problems = _check_effect(effect, dataset, curation.skill_groups, guild)
+            choice_problem = _choice_problem(effect, declared)
+            if choice_problem is not None:
+                problems.append(choice_problem)
+            report.invalid += [f"{where}: {item.text!r}: {p}" for p in problems]
+    declarations = [c for g in curation.guilds for c in g.choices]
+    declarations += [c for g in curation.groups for c in g.choices]
+    for choice in declarations:
+        for effect in _all_effects([choice]):
+            problems = _check_effect(effect, dataset, curation.skill_groups, None)
+            report.invalid += [f"choice {choice.id!r}: {p}" for p in problems]
+    return report

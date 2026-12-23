@@ -1,0 +1,322 @@
+# Hand-curated effects for the Defender ranks (shared by Guards, Pathfinders, Wardens and
+# Archers). Each key quotes the site text, including its en dashes.
+group: Defenders
+
+# Officers choose Inspire or Self Preservation at their first officer rank; each rank's
+# Inspire / Self Preservation abilities apply only to the chosen option. (The Ranks section
+# also lets an officer change their choice later, restarting at the Lieutenant ability: a
+# rule for the character model, not modelled here.)
+choices:
+  - id: defender_officer_style
+    made: on_gaining
+    options:
+      - label: Inspire
+      - label: Self Preservation
+
+ranks:
+  Corporal:
+    - text: "Bonus 5 CPs."
+      effects:
+        - {type: bonus_cp, amount: 5}
+    - text: "Remove Fear(R) on one Defender – 1/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 1
+          target: one Defender
+  Sergeant:
+    - text: "Bonus 10 CPs."
+      effects:
+        - {type: bonus_cp, amount: 10}
+    - text: "Remove Fear(R) on up to two Defenders – 2/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 2
+          target: up to two Defenders
+  Lead Sergeant:
+    - text: "Bonus 15 CPs."
+      effects:
+        - {type: bonus_cp, amount: 15}
+    - text: "Remove Fear(R) on up to three Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 3
+          target: up to three Defenders
+    - text: "Clear Mind(T) on one Defender – 1/day."
+      effects:
+        - type: innate_casting
+          casting: Clear Mind (T)
+          uses_per_day: 1
+          target: one Defender
+  Master Sergeant:
+    - text: "Bonus 20 CPs."
+      effects:
+        - {type: bonus_cp, amount: 20}
+    - text: "Remove Fear(R) on up to three Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 3
+          target: up to three Defenders
+    - text: "Clear Mind(R) on up to two Defenders – 2/day."
+      effects:
+        - type: innate_casting
+          casting: Clear Mind (R)
+          uses_per_day: 2
+          target: up to two Defenders
+  Sergeant Major:
+    - text: "Bonus 25 CPs."
+      effects:
+        - {type: bonus_cp, amount: 25}
+    - text: "Remove Fear(R) on up to three Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 3
+          target: up to three Defenders
+    - text: "Clear Mind(R) on up to two Defenders – 2/day."
+      effects:
+        - type: innate_casting
+          casting: Clear Mind (R)
+          uses_per_day: 2
+          target: up to two Defenders
+  Division Sergeant Major:
+    - text: "Bonus 35 CPs."
+      effects:
+        - {type: bonus_cp, amount: 35}
+    - text: "Remove Fear(R) on up to three Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 3
+          target: up to three Defenders
+    - text: "Clear Mind(R) on up to three Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Clear Mind (R)
+          uses_per_day: 3
+          target: up to three Defenders
+  Defender Sergeant Major:
+    - text: "Bonus 50 CPs."
+      effects:
+        - {type: bonus_cp, amount: 50}
+    - text: "Remove Fear(R) on up to five Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Remove Fear (R)
+          uses_per_day: 3
+          target: up to five Defenders
+    - text: "Clear Mind(R) on up to five Defenders – 3/day."
+      effects:
+        - type: innate_casting
+          casting: Clear Mind (R)
+          uses_per_day: 3
+          target: up to five Defenders
+  Lieutenant:
+    - text: "The character gains a Superior weapon, Superior shield or a suit of Superior armour."
+      effects:
+        - type: equipment
+          quality: Superior
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 1 – 1/day"
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 1 – 1/day."
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+  Captain:
+    - text: "The character gains a Superior weapon, Superior shield or a suit of Superior armour."
+      effects:
+        - type: equipment
+          quality: Superior
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 1 – 2/day"
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 1"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 1 – 1/day; Toughness 1 – 1/day"
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Toughness 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+  Overcaptain:
+    - text: "The character gains a Master weapon, Master shield or a suit of Master armour."
+      effects:
+        - type: equipment
+          quality: Master
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 1 – 2/day; Toughness 1 – 1/day."
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 1"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Toughness 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 1 – 1/day; Toughness 1 – 1/day; Willpower 1 – 1/day."
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Toughness 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Willpower 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+  Lieutenant-Major:
+    - text: "The character gains a Master weapon, Master shield, or a suit of Master armour."
+      effects:
+        - type: equipment
+          quality: Master
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 1 – 3/day; Toughness 1 – 2/day; Dexterity 1 – 1/day."
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 1"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Toughness 1"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Dexterity 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 2 – 2/day; Toughness 1 – 1/day; Willpower 1 – 1/day."
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Toughness 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Willpower 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+  Major:
+    - text: "The character gains a Master weapon, Master shield, or a suit of Master armour."
+      effects:
+        - type: equipment
+          quality: Master
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 2 – 3/day; Toughness 1 – 3/day; Dexterity 1 – 2/day."
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 2"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Toughness 1"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Dexterity 1"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 2 – 2/day; Toughness 2 – 2/day; Willpower 1 – 1/day."
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Toughness 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Willpower 1"
+          uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+  Lieutenant-Commander:
+    - text: "The character gains a Legendary weapon, Legendary shield or a suit of Legendary armour."
+      effects:
+        - type: equipment
+          quality: Legendary
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 2 – 3/day; Toughness 2 – 3/day; Dexterity 1 – 3/day."
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 2"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Toughness 2"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Dexterity 1"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 2 – 2/day; Toughness 2 – 2/day; Willpower 2 – 2/day."
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Toughness 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Willpower 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+  Commander:
+    - text: "The character gains a Legendary weapon, Legendary shield or a suit of Legendary armour."
+      effects:
+        - type: equipment
+          quality: Legendary
+          choose: [weapon, shield, suit of armour]
+    - text: "Inspire – Willpower 2 – 3/day; Toughness 2 – 3/day; Dexterity 2 – 3/day."
+      effects:
+        - type: ability
+          name: "Inspire: Willpower 2"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Toughness 2"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+        - type: ability
+          name: "Inspire: Dexterity 2"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Inspire}
+    - text: "Self Preservation – Dexterity 3 – 3/day; Toughness 2 – 2/day; Willpower 2 – 2/day."
+      effects:
+        - type: ability
+          name: "Self Preservation: Dexterity 3"
+          uses_per_day: 3
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Toughness 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: ability
+          name: "Self Preservation: Willpower 2"
+          uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}

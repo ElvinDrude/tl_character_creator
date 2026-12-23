@@ -1,0 +1,588 @@
+"""The effect vocabulary: machine-readable meaning of guild bonuses.
+
+Guild bonuses are prose on the site ("They can learn Shield skills at two-thirds
+cost."). The hand-curated overlay (see `curation`) describes each one with the
+effects defined here. Agreed with the user in `rules/GUILD_EFFECTS_DRAFT.md`.
+
+Building blocks:
+
+- `Factor`: a fraction such as `1/2`, written as text in YAML.
+- `Scale`: a value that grows with guild rank or character Rank.
+- `SkillSelector` / `CastingSelector`: which skills or castings an
+  effect applies to.
+- Timing and conditions, shared by every effect (`_EffectBase`).
+"""
+
+from __future__ import annotations
+
+import math
+from enum import StrEnum
+from fractions import Fraction
+from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    PlainValidator,
+    model_validator,
+)
+
+from .castings import CastingListKind
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+def _parse_factor(value: object) -> Fraction:
+    """Read a cost factor written as `"1/2"` (or a number) in YAML."""
+    if isinstance(value, Fraction):
+        return value
+    # bool is a subclass of int, so a YAML slip like "factor: yes" would read as 1.
+    if isinstance(value, bool):
+        raise ValueError(f"cannot read a factor from {value!r}")
+    if isinstance(value, int | str):
+        factor = Fraction(value)
+        if factor <= 0:
+            raise ValueError(f"factor must be positive, not {value!r}")
+        return factor
+    raise ValueError(f"cannot read a factor from {value!r}")
+
+
+Factor = Annotated[Fraction, PlainValidator(_parse_factor), PlainSerializer(str)]
+"""A cost factor such as 1/2, 2/3 or 3/4; written as "n/d" text in data files."""
+
+
+class ScaleBasis(StrEnum):
+    """What a `Scale` grows with."""
+
+    GUILD_RANK = "guild_rank"
+    RANK = "rank"
+    """Character Rank (total CP / 10)."""
+
+
+class Rounding(StrEnum):
+    """How a `Scale` rounds a fractional step count."""
+
+    DOWN = "down"
+    UP = "up"
+
+
+class Scale(_Model):
+    """A value that grows with rank.
+
+    Value = 0 below `start`; otherwise `initial` plus one per `every` ranks above
+    `start` (rounded down unless `round: up`). Examples:
+
+    - "Guild Rank/10": `{per: guild_rank, every: 10}`
+    - "Guild Rank/5 (rounded up)": `{per: guild_rank, every: 5, round: up}`
+    - "equal to their Guild Rank": `{per: guild_rank, every: 1}`
+    - "1 at Guild Rank 20, improving by 1 every 10 Guild Ranks":
+      `{per: guild_rank, start: 20, every: 10, initial: 1}`
+    """
+
+    per: ScaleBasis
+    every: int = Field(default=1, ge=1)
+    start: int = 0
+    initial: int = 0
+    round: Rounding = Rounding.DOWN
+
+    def value(self, guild_rank: int, rank: int) -> int:
+        """The value for a character at this guild rank and character Rank."""
+        level = guild_rank if self.per is ScaleBasis.GUILD_RANK else rank
+        if level < self.start:
+            return 0
+        steps = (level - self.start) / self.every
+        rounded = math.ceil(steps) if self.round is Rounding.UP else math.floor(steps)
+        return self.initial + rounded
+
+
+Amount = int | Scale
+"""A plain number, or a `Scale` that grows with rank."""
+
+
+def amount_value(amount: Amount, guild_rank: int, rank: int) -> int:
+    """Evaluate an `Amount` for a character."""
+    return amount if isinstance(amount, int) else amount.value(guild_rank, rank)
+
+
+class StepSet(StrEnum):
+    """Named sets of steps within weapon skills."""
+
+    BASIC = "basic"
+    """Proficiency to Legendary Mastery, Subdue Proficiency, Favoured and Chosen Weapon
+    (the site's "basic weapon skills")."""
+    ALL = "all"
+    """`basic` plus Weapon Adepts."""
+
+
+class SkillSelector(_Model):
+    """Which skills an effect applies to. Every given field adds skills, except
+    `up_to` / `steps` (which limit chain steps) and `exclude`.
+
+    - `names`: exact skills ("Toughness"; the race tables' "(per level)" is optional)
+    - `category`: race-table categories ("Medical", "Magic")
+    - `group`: curated groups of chains ("melee_weapons", "armour")
+    - `chain`: one chain ("Dagger", "Furs/Leather")
+    - `steps`: which steps of the chains: a `StepSet` or a list of steps
+    - `up_to`: highest step of the chains ("Mastery")
+    - `include` / `exclude`: extra skills to add or remove
+    """
+
+    names: list[str] = Field(default_factory=list[str])
+    category: list[str] = Field(default_factory=list[str])
+    group: list[str] = Field(default_factory=list[str])
+    chain: list[str] = Field(default_factory=list[str])
+    steps: StepSet | list[str] | None = None
+    up_to: str | None = None
+    include: list[str] = Field(default_factory=list[str])
+    exclude: list[str] = Field(default_factory=list[str])
+
+    @model_validator(mode="before")
+    @classmethod
+    def _single_values_as_lists(cls, data: object) -> object:
+        """Allow `group: armour` as shorthand for `group: [armour]`."""
+        if isinstance(data, dict):
+            fields = ("names", "category", "group", "chain", "include", "exclude")
+            return {
+                key: [value] if key in fields and isinstance(value, str) else value
+                for key, value in data.items()  # pyright: ignore[reportUnknownVariableType]
+            }
+        return data
+
+    @model_validator(mode="after")
+    def _selects_something(self) -> SkillSelector:
+        """A selector must name at least one source of skills."""
+        if not (
+            self.names or self.category or self.group or self.chain or self.include
+        ):
+            raise ValueError("a skill selector needs names, category, group or chain")
+        return self
+
+
+class CastingSelector(_Model):
+    """Which spells/miracles an effect applies to.
+
+    - `lists`: every casting in these lists ("Order")
+    - `chains`: casting chains, in any list ("Detect Undead")
+    - `own_primary_school`: the character's primary school (resolved per character)
+    """
+
+    lists: list[str] = Field(default_factory=list[str])
+    chains: list[str] = Field(default_factory=list[str])
+    own_primary_school: bool = False
+
+    @model_validator(mode="after")
+    def _selects_something(self) -> CastingSelector:
+        """A selector must name at least one source of castings."""
+        if not (self.lists or self.chains or self.own_primary_school):
+            raise ValueError(
+                "a casting selector needs lists, chains or own_primary_school"
+            )
+        return self
+
+
+class EffectType(StrEnum):
+    """The kind of an effect: the `type` field in data files.
+
+    Each effect class types its field as `Literal[EffectType.X]` (one member of this
+    enum) rather than `EffectType`: `Effect` is a discriminated union, and
+    Pydantic picks the class by matching `type`, which needs each class to accept
+    exactly one value.
+    """
+
+    COST_MULTIPLIER = "cost_multiplier"
+    LEVEL_SHIFT = "level_shift"
+    ORDER_SURCHARGE = "order_surcharge"
+    ORDER_SURCHARGE_REDUCTION = "order_surcharge_reduction"
+    COST_AS_CLASS = "cost_as_class"
+    FREE_SKILL = "free_skill"
+    BONUS_CP = "bonus_cp"
+    TEMPORARY_SKILLS = "temporary_skills"
+    TRAINING_ACCESS = "training_access"
+    CASTING_LIST_ACCESS = "casting_list_access"
+    EXTRA_CASTINGS = "extra_castings"
+    FORBID_SKILLS = "forbid_skills"
+    REQUIREMENT = "requirement"
+    STAT_BONUS = "stat_bonus"
+    RACE_STAT_CHANGE = "race_stat_change"
+    ARMOUR = "armour"
+    RESISTANCE = "resistance"
+    IMMUNITY = "immunity"
+    INNATE_CASTING = "innate_casting"
+    CASTING_MODIFIER = "casting_modifier"
+    ABILITY = "ability"
+    TREATED_AS_HAVING = "treated_as_having"
+    EQUIPMENT = "equipment"
+    TITLE = "title"
+    NARRATIVE = "narrative"
+    CHOICE = "choice"
+
+
+class ChoiceRequirement(_Model):
+    """An effect that applies only when a declared `Choice` took one option."""
+
+    id: str
+    option: str
+
+
+class _EffectBase(_Model):
+    """Timing and conditions that any effect may have."""
+
+    from_guild_rank: int | None = None
+    """Applies only from this guild rank."""
+    from_rank: int | None = None
+    """Applies only from this character Rank."""
+    condition: str | None = None
+    """A circumstance, shown to the player but not enforced ("against Undead")."""
+    classes: list[str] = Field(default_factory=list[str])
+    """Applies only to these classes (and multi-classes that include one of them)."""
+    requires_choice: ChoiceRequirement | None = None
+    """Applies only if the character made this choice (declared once in the guild's
+    or group's `choices`), e.g. Defender officers who chose Inspire."""
+
+
+class _TargetsSkillsOrCastings(_EffectBase):
+    """An effect aimed at skills, castings, or both."""
+
+    skills: SkillSelector | None = None
+    castings: CastingSelector | None = None
+
+    @model_validator(mode="after")
+    def _has_a_target(self) -> _TargetsSkillsOrCastings:
+        """At least one of `skills` and `castings` must be given."""
+        if self.skills is None and self.castings is None:
+            raise ValueError(f"{type(self).__name__} needs skills or castings")
+        return self
+
+
+# Costs and purchases ---------------------------------------------------------------
+
+
+class CostMultiplier(_TargetsSkillsOrCastings):
+    """Learn some skills/castings at a fraction of the cost (rounded down, min 1)."""
+
+    type: Literal[EffectType.COST_MULTIPLIER] = EffectType.COST_MULTIPLIER
+    factor: Factor
+    floor_class: str | None = None
+    """The cost can't go below this class's cost for the character's own race
+    ("This cannot take the cost below Warrior cost")."""
+
+
+class LevelZero(StrEnum):
+    """What a level shift does to level 0 castings (which can't go lower)."""
+
+    HALF_COST = "half_cost"
+
+
+class LevelShift(_TargetsSkillsOrCastings):
+    """Learn castings (or traps) as if they were `shift` levels different."""
+
+    type: Literal[EffectType.LEVEL_SHIFT] = EffectType.LEVEL_SHIFT
+    shift: int
+    level_zero: LevelZero = LevelZero.HALF_COST
+
+
+class OrderSurcharge(_EffectBase):
+    """Change the school/path order surcharge for some lists ("this cancels out the
+    effective level increase")."""
+
+    type: Literal[EffectType.ORDER_SURCHARGE] = EffectType.ORDER_SURCHARGE
+    lists: list[str]
+    shift: int
+
+
+class OrderSurchargeReduction(_EffectBase):
+    """Every `every` guild ranks, reduce one school's/sect's surcharge by 1 (a choice
+    each time, only for lists already learnt, minimum 0)."""
+
+    type: Literal[EffectType.ORDER_SURCHARGE_REDUCTION] = (
+        EffectType.ORDER_SURCHARGE_REDUCTION
+    )
+    every: int
+    list_kind: CastingListKind
+
+
+class CostAsClass(_EffectBase):
+    """Buy some skills at another class's cost for the character's own race."""
+
+    type: Literal[EffectType.COST_AS_CLASS] = EffectType.COST_AS_CLASS
+    skills: SkillSelector
+    as_class: str
+
+
+class ChooseSkills(_Model):
+    """Choose `count` skills from those selected."""
+
+    count: int = Field(ge=1)
+    skills: SkillSelector
+
+
+class FreeSkill(_EffectBase):
+    """Gain skills for free: named ones, or a choice of some."""
+
+    type: Literal[EffectType.FREE_SKILL] = EffectType.FREE_SKILL
+    skills: SkillSelector | None = None
+    choose: ChooseSkills | None = None
+    when_bought: str | None = None
+    """Only granted when the character buys this skill ("Weapon Specialisation")."""
+
+    @model_validator(mode="after")
+    def _skills_or_choice(self) -> FreeSkill:
+        """Exactly one of `skills` and `choose`."""
+        if (self.skills is None) == (self.choose is None):
+            raise ValueError("free_skill needs exactly one of skills and choose")
+        return self
+
+
+class BonusCp(_EffectBase):
+    """Extra CP to spend. They don't count towards the character's Rank."""
+
+    type: Literal[EffectType.BONUS_CP] = EffectType.BONUS_CP
+    amount: Amount
+
+
+class TemporarySkills(_EffectBase):
+    """Learn skills temporarily at a fraction of the cost (Temple of Chaos)."""
+
+    type: Literal[EffectType.TEMPORARY_SKILLS] = EffectType.TEMPORARY_SKILLS
+    count: Amount
+    factor: Factor
+
+
+# Access and restrictions -----------------------------------------------------------
+
+
+class TrainingAccess(_TargetsSkillsOrCastings):
+    """Advanced Training: may learn restricted skills/castings (up to a level)."""
+
+    type: Literal[EffectType.TRAINING_ACCESS] = EffectType.TRAINING_ACCESS
+    up_to: int | None = None
+    """Highest casting / ritual / ceremony level ("to level 5"). Skill chains are
+    capped by the skill selector's own `up_to` ("to Advanced Mastery")."""
+
+
+class CastingListAccess(_EffectBase):
+    """May learn from a casting list that is otherwise closed (Spellsword)."""
+
+    type: Literal[EffectType.CASTING_LIST_ACCESS] = EffectType.CASTING_LIST_ACCESS
+    casting_list: str
+
+
+class ExtraCastings(_EffectBase):
+    """The guild's own extra castings (a guild casting list in the data)."""
+
+    type: Literal[EffectType.EXTRA_CASTINGS] = EffectType.EXTRA_CASTINGS
+    casting_list: str
+
+
+class ForbidSkills(_TargetsSkillsOrCastings):
+    """A guild requirement never to learn some skills: a warning on the character."""
+
+    type: Literal[EffectType.FORBID_SKILLS] = EffectType.FORBID_SKILLS
+
+
+class Requirement(_EffectBase):
+    """A requirement shown to the player but not enforced (the entry's text says it)."""
+
+    type: Literal[EffectType.REQUIREMENT] = EffectType.REQUIREMENT
+
+
+# Stats and protection --------------------------------------------------------------
+
+
+class Stat(StrEnum):
+    """Character statistics that bonuses change."""
+
+    LIFE = "life"
+    MANA = "mana"
+    STANDING = "standing"
+    WILLPOWER = "willpower"
+    TOUGHNESS = "toughness"
+    DEXTERITY = "dexterity"
+    STRENGTH = "strength"
+    DEATH_THRESHOLD = "death_threshold"
+
+
+class StatBonus(_EffectBase):
+    """Add to a statistic (Strength counts steps: 1 Strength, 2 Double Strength)."""
+
+    type: Literal[EffectType.STAT_BONUS] = EffectType.STAT_BONUS
+    stat: Stat
+    amount: Amount
+
+
+class RaceStatChange(_EffectBase):
+    """Replace a race's starting value and/or threshold for a stat."""
+
+    type: Literal[EffectType.RACE_STAT_CHANGE] = EffectType.RACE_STAT_CHANGE
+    stat: Stat
+    start: int | None = None
+    threshold: int | None = None
+
+
+class Armour(_EffectBase):
+    """Normal and/or Power armour. "This is armour" on the site."""
+
+    type: Literal[EffectType.ARMOUR] = EffectType.ARMOUR
+    normal: Amount | None = None
+    power: Amount | None = None
+    stacks_with_castings: bool = True
+    """Whether spells/miracles/physical armour add to it."""
+    dexterity_penalty: bool = False
+
+
+class Resistance(_EffectBase):
+    """Resistance to castings from a source (works like Path/School resistance)."""
+
+    type: Literal[EffectType.RESISTANCE] = EffectType.RESISTANCE
+    against: str
+    amount: Amount
+
+
+class Immunity(_EffectBase):
+    """Immune to an effect."""
+
+    type: Literal[EffectType.IMMUNITY] = EffectType.IMMUNITY
+    to: str
+
+
+# Abilities and castings ------------------------------------------------------------
+
+
+class InnateCasting(_EffectBase):
+    """Cast a spell/miracle innately (no Mana/Standing), at a level and uses per day."""
+
+    type: Literal[EffectType.INNATE_CASTING] = EffectType.INNATE_CASTING
+    casting: str
+    level: Amount | None = None
+    uses_per_day: Amount | None = None
+    natural: bool = False
+    target: str | None = None
+
+
+class CastingModifier(_EffectBase):
+    """Changes how a casting works when cast by or on the character."""
+
+    type: Literal[EffectType.CASTING_MODIFIER] = EffectType.CASTING_MODIFIER
+    castings: CastingSelector | None = None
+    change: str
+    level_bonus: Amount | None = None
+
+
+class Ability(_EffectBase):
+    """A bespoke ability: its numbers as data, the rest as text."""
+
+    type: Literal[EffectType.ABILITY] = EffectType.ABILITY
+    name: str
+    uses_per_day: Amount | None = None
+    pool: Amount | None = None
+    text: str | None = None
+
+
+class TreatedAsHaving(_EffectBase):
+    """Treated as having a skill within a scope ("with other members of a Tower")."""
+
+    type: Literal[EffectType.TREATED_AS_HAVING] = EffectType.TREATED_AS_HAVING
+    skill: str
+    scope: str
+
+
+class Equipment(_EffectBase):
+    """An item granted by the guild (Defender officers)."""
+
+    type: Literal[EffectType.EQUIPMENT] = EffectType.EQUIPMENT
+    quality: str
+    choose: list[str]
+
+
+class TitleStep(_Model):
+    """A title, held from a guild rank."""
+
+    title: str
+    from_guild_rank: int = 0
+
+
+class Title(_EffectBase):
+    """Titles by guild rank, or "appropriate to their Guild Rank" from group ranks."""
+
+    type: Literal[EffectType.TITLE] = EffectType.TITLE
+    titles: list[TitleStep] = Field(default_factory=list[TitleStep])
+    from_group_ranks: bool = False
+
+
+class Narrative(_EffectBase):
+    """No mechanical effect worth modelling; the text is shown."""
+
+    type: Literal[EffectType.NARRATIVE] = EffectType.NARRATIVE
+    text: str | None = None
+
+
+# Choices ---------------------------------------------------------------------------
+
+
+class ChoiceTiming(StrEnum):
+    """When a choice is made."""
+
+    ON_JOINING = "on_joining"
+    """When joining the guild (Pathfinders' weapon chain)."""
+    ON_GAINING = "on_gaining"
+    """When the bonus is first gained (Defender officers: Inspire or Self Preservation
+    at their first officer rank)."""
+    EACH_TIME = "each_time"
+    """Every time the bonus comes round (Circle / Druid surcharge reductions)."""
+    AT_GUILD_RANK = "at_guild_rank"
+
+
+class ChoiceOption(_Model):
+    """One option of a `Choice`."""
+
+    label: str
+    effects: list[Effect] = Field(default_factory=list["Effect"])
+    """Effects of taking this option. May be empty when other effects refer to the
+    option through `requires_choice` instead."""
+
+
+class Choice(_EffectBase):
+    """A choice between options, saved on the character under `id`."""
+
+    type: Literal[EffectType.CHOICE] = EffectType.CHOICE
+    id: str
+    made: ChoiceTiming
+    options: list[ChoiceOption] = Field(min_length=2)
+
+
+Effect = Annotated[
+    CostMultiplier
+    | LevelShift
+    | OrderSurcharge
+    | OrderSurchargeReduction
+    | CostAsClass
+    | FreeSkill
+    | BonusCp
+    | TemporarySkills
+    | TrainingAccess
+    | CastingListAccess
+    | ExtraCastings
+    | ForbidSkills
+    | Requirement
+    | StatBonus
+    | RaceStatChange
+    | Armour
+    | Resistance
+    | Immunity
+    | InnateCasting
+    | CastingModifier
+    | Ability
+    | TreatedAsHaving
+    | Equipment
+    | Title
+    | Narrative
+    | Choice,
+    Field(discriminator="type"),
+]
+"""Any effect, told apart by its `type` field."""
+
+ChoiceOption.model_rebuild()

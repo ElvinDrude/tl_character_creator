@@ -1,0 +1,74 @@
+# Hand-curated effects for the Gladiators. Each "text" quotes the site.
+guild: Gladiators
+
+bonuses:
+  - text: "May use the title Gladiator up to Rank 15, Champion above Rank 15."
+    note: The site says "Rank"; the user ruled it means Guild Rank.
+    effects:
+      - type: title
+        titles:
+          - {title: Gladiator}
+          - {title: Champion, from_guild_rank: 16}
+
+  - text: "Learn all melee (not thrown or missile) weapon skills at half CP cost, including specialist skills (Subdue, Weapon Adepts, Favoured/Chosen Weapon etc.)."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {group: melee_weapons, steps: all}
+
+  - text: "The Gladiator gains Gladiator Points to use on exceptional physical & mental feats."
+    note: '"The Gladiator gains one Gladiator point for every 3 Guild Ranks." (Gladiator Points section)'
+    effects:
+      - type: ability
+        name: Gladiator Points
+        pool: {per: guild_rank, every: 3}
+
+advanced_training:
+  - text: "Melee Weapon skills to Legendary Mastery."
+    note: Covers Subdue and Favoured/Chosen Weapon; Adepts have their own item (user ruling g).
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic}
+
+  - text: "Melee Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+        condition: melee weapons only
+
+  - text: "Shield skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: shields}
+
+  - text: "Armour skills to Legendary Mastery."
+    note: Covers Combination/Enhanced Combination; Adepts have their own item (user ruling k).
+    effects:
+      - type: training_access
+        skills: {group: armour, include: [Combination, Enhanced Combination]}
+
+  - text: "Armour Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "never refuse a challenge to combat."
+    effects:
+      - type: requirement
+
+  - text: "never learn any magic, religious or subterfuge skills."
+    note: >-
+      The whole Magic, Religious and Subterfuge blocks of the skill tables are off limits
+      (user ruling). A warning on the character, like a [RESTRICTED] skill.
+    effects:
+      - type: forbid_skills
+        skills: {category: [Magic, Religious, Subterfuge]}
+
+  - text: "never allow spells or miracles which enhance their natural fighting abilities to be cast on them (A Mage/Priest who casts such a spell/miracle must be killed). As an example, Strengthen 0 enhances their natural fighting abilities, as does Float. Basically, the restriction on Gladiators goes beyond simply boosting them to do more damage with their attacks or gain greater protection. The only help that a Gladiator will grudgingly accept is healing and even then a well played Gladiator in the middle of a fight will never ask for it and may even be angry at the healer who’s butted in. A Gladiator may accept Creature Lore from others at their own discretion."
+    effects:
+      - type: requirement
+
+  - text: "never use any salves or allow any salves to be used on them or their equipment which enhance their natural fighting abilities (Sleep, Coma, Weakness, Courage, Reduce Weakness, Lantern)."
+    effects:
+      - type: requirement

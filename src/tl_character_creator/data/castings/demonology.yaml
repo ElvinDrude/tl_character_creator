@@ -191,57 +191,57 @@ lines:
     description: Mass Control Demon <n>
 descriptions:
 - title: Summon Demon <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': —'
-  target: ': Area'
+  range: 20’
+  duration: 15 minutes
+  type: —
+  target: Area
 - title: Bind Demon <n>
-  range: ': 20’'
-  duration: ': Variable'
-  type: ': Offensive'
-  target: ': Demon'
+  range: 20’
+  duration: Variable
+  type: Offensive
+  target: Demon
   resisted_by: '-'
 - title: Dismiss Demon <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': Offensive'
-  target: ': Demon'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Demon
+  resisted_by: Willpower
 - title: Control Demon <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Demon'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Demon
+  resisted_by: Willpower
 - title: Wrack <n>
-  range: ': 20’'
-  duration: ': Instantaneous plus 15 minutes'
-  type: ': Offensive'
-  target: ': Person, Demon'
-  resisted_by: ': Power Armour'
-  power: ': Chaos'
+  range: 20’
+  duration: Instantaneous plus 15 minutes
+  type: Offensive
+  target: Person, Demon
+  resisted_by: Power Armour
+  power: Chaos
 - title: Demon Mind <n>
-  range: ': Touch'
-  duration: ': 24 Hours'
-  type: ': Non-Stackable'
-  target: ': Demon'
+  range: Touch
+  duration: 24 Hours
+  type: Non-Stackable
+  target: Demon
 - title: Demon Body <n>
-  range: ': Touch'
-  duration: ': 24 Hours'
-  type: ': Non-Stackable'
-  target: ': Demon'
-  resisted_by: ': Willpower'
+  range: Touch
+  duration: 24 Hours
+  type: Non-Stackable
+  target: Demon
+  resisted_by: Willpower
 - title: Mass Dismiss Demon <n>
   range: 20’
   duration: Instantaneous
   type: Offensive
   target: Area (10’ Radius)
-  resisted_by: ': Willpower'
+  resisted_by: Willpower
   prerequisite: Dismiss Demon <n>
 - title: Mass Control Demon <n>
   range: 20’
   duration: Instantaneous
   type: Offensive
   target: Area
-  resisted_by: ': Willpower'
+  resisted_by: Willpower
   prerequisite: Control Demon <n>

@@ -44,6 +44,12 @@ def test_str_round_trips(text: str) -> None:
     assert str(parse_formula(text)) == text
 
 
+def test_yes_is_not_a_cost() -> None:
+    # YAML reads "yes" as True, and bool is a subclass of int.
+    with pytest.raises(ValueError, match="cannot parse"):
+        parse_formula(True)
+
+
 def test_unrecognised_text_is_an_error() -> None:
     with pytest.raises(ValueError, match="unrecognised"):
         parse_formula("10 per fortnight")

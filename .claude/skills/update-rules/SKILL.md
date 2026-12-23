@@ -34,6 +34,10 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    Then regenerate the app's bundled data set with `uv run python -m tl_character_creator.extract`
    and run `uv run pytest`. `git diff HEAD -- src/tl_character_creator/data` shows the
    cost changes as data. If extraction fails (the page layout changed), stop and tell the user.
+   Then run `uv run python -m tl_character_creator.rules` for the curation report. Any
+   **stale** entry means a guild text the user's curated effects depend on has changed on the
+   site: show the old and new wording and ask how the curation should change (don't guess).
+   New **uncurated** texts on already-curated guilds should be mentioned too.
 
 4. **Summarise for the user.** For each **COST** page that changed, read
    `git diff HEAD -- rules/md/<file>` and explain the change in rules terms

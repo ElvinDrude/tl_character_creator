@@ -4,7 +4,6 @@ from datetime import date
 
 import pytest
 
-from tl_character_creator.extract.casting_tables import chain_name
 from tl_character_creator.rules import (
     Availability,
     CastingKind,
@@ -15,6 +14,7 @@ from tl_character_creator.rules import (
     RestrictionKind,
     load_dataset,
 )
+from tl_character_creator.rules.names import chain_name
 
 REQUEST = Restriction(kind=RestrictionKind.REQUEST)
 RESTRICTED = Restriction(kind=RestrictionKind.RESTRICTED)
@@ -26,7 +26,7 @@ def data() -> DataSet:
 
 
 def names(data: DataSet, list_name: str, entry: str) -> list[str]:
-    """Entry names in the line (prerequisite chain) containing ``entry``."""
+    """Entry names in the line (prerequisite chain) containing `entry`."""
     return [e.name for e in data.casting_list(list_name).line_of(entry).entries]
 
 

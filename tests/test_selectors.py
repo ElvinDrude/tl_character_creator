@@ -1,0 +1,130 @@
+"""Resolving skill and casting selectors against the bundled data."""
+
+import pytest
+
+from tl_character_creator.rules import (
+    CastingSelector,
+    Curation,
+    DataSet,
+    Race,
+    SkillSelector,
+    load_curation,
+    load_dataset,
+    resolve_castings,
+    resolve_skills,
+)
+
+
+@pytest.fixture(scope="module")
+def data() -> DataSet:
+    return load_dataset()
+
+
+@pytest.fixture(scope="module")
+def human(data: DataSet) -> Race:
+    return data.race("Human")
+
+
+@pytest.fixture(scope="module")
+def curation() -> Curation:
+    return load_curation()
+
+
+def skills(selector: dict[str, object], human: Race, curation: Curation) -> list[str]:
+    """Resolve a selector given as plain data."""
+    return resolve_skills(
+        SkillSelector.model_validate(selector), human, curation.skill_groups
+    )
+
+
+def test_names_accept_the_per_level_suffix_or_not(
+    human: Race, curation: Curation
+) -> None:
+    assert skills({"names": ["Toughness"]}, human, curation) == [
+        "Toughness (per level)"
+    ]
+
+
+def test_chain_with_cap(human: Race, curation: Curation) -> None:
+    assert skills(
+        {"chain": "Recognise Tracks", "up_to": "Expertise"}, human, curation
+    ) == [
+        "Recognise Tracks Proficiency",
+        "Recognise Tracks Specialisation",
+        "Recognise Tracks Expertise",
+    ]
+
+
+def test_basic_and_all_weapon_steps(human: Race, curation: Curation) -> None:
+    basic = skills(
+        {"chain": "Dagger", "steps": "basic", "up_to": "Advanced Mastery"},
+        human,
+        curation,
+    )
+    # Pathfinders: "Proficiency...Advanced Mastery, Subdue and Favoured/Chosen Weapon"
+    assert "Dagger Legendary Mastery" not in basic
+    assert {"Subdue Proficiency", "Favoured Weapon", "Chosen Weapon"} <= set(basic)
+    assert "Weapon Adept (per level)" not in basic
+    every = skills({"group": "melee_weapons", "steps": "all"}, human, curation)
+    assert "Weapon Adept (per level)" in every  # Gladiators: "including ... Adepts"
+    assert "Throwing Proficiency" not in every  # Throwing is missile (user)
+
+
+def test_group_with_include(human: Race, curation: Curation) -> None:
+    armour = skills(
+        {"group": "armour", "include": ["Combination", "Enhanced Combination"]},
+        human,
+        curation,
+    )
+    assert len(armour) == 5 * 6 + 2  # five armour chains of six steps, plus two
+    assert "Manoeuvre in Armour (per level)" not in armour  # never armour (user)
+    assert "Armour Adept (per level)" not in armour
+
+
+def test_single_steps(human: Race, curation: Curation) -> None:
+    assert skills(
+        {"group": "light_armour", "steps": ["Proficiency"]}, human, curation
+    ) == ["Furs/Leather Proficiency", "Reinforced Leather Proficiency"]
+
+
+def test_category_and_exclude(human: Race, curation: Curation) -> None:
+    medical = skills(
+        {"category": "Medical", "exclude": ["Bind Wounds"]}, human, curation
+    )
+    assert "Discern Wounds" in medical
+    assert "Bind Wounds" not in medical
+
+
+@pytest.mark.parametrize(
+    "selector, message",
+    [
+        ({"names": ["Teleport"]}, "unknown skill 'Teleport'"),
+        ({"chain": "Lance"}, "unknown skill chain 'Lance'"),
+        ({"group": "polearms"}, "unknown skill group 'polearms'"),
+        ({"category": "Cooking"}, "unknown skill category 'Cooking'"),
+        ({"chain": "Dagger", "up_to": "Grand Mastery"}, "unknown step"),
+    ],
+)
+def test_unknown_names_are_errors(
+    selector: dict[str, object], message: str, human: Race, curation: Curation
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        skills(selector, human, curation)
+
+
+def test_castings_by_list_and_chain(data: DataSet) -> None:
+    order = resolve_castings(
+        CastingSelector.model_validate({"lists": ["Order"]}), data.castings
+    )
+    assert len(order) == 144
+    detect = resolve_castings(
+        CastingSelector.model_validate({"chains": ["Detect Undead"]}), data.castings
+    )
+    assert detect and all(n.startswith("Detect Undead") for n in detect)
+
+
+def test_unknown_casting_names_are_errors(data: DataSet) -> None:
+    with pytest.raises(ValueError, match="unknown casting list 'Nope'"):
+        resolve_castings(CastingSelector(lists=["Nope"]), data.castings)
+    with pytest.raises(ValueError, match="unknown casting chain 'Nope Dart'"):
+        resolve_castings(CastingSelector(chains=["Nope Dart"]), data.castings)

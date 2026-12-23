@@ -271,15 +271,15 @@ descriptions:
   type: Informational
   target: Person
 - title: Steal Wounds <n>
-  range: ': Touch'
-  duration: ': Instantaneous'
-  type: ': Offensive'
-  target: ': Person'
+  range: Touch
+  duration: Instantaneous
+  type: Offensive
+  target: Person
 - title: Steal Life <n>
-  range: ': Touch'
-  duration: ': Instantaneous'
-  type: ': Offensive'
-  target: ': Person'
+  range: Touch
+  duration: Instantaneous
+  type: Offensive
+  target: Person
 - title: Fear <n>
   range: 20’
   duration: 15 minutes
@@ -294,38 +294,38 @@ descriptions:
   resisted_by: Willpower
   prerequisite: Fear <n>
 - title: Paralysis <n>
-  range: ': Touch'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Person'
-  resisted_by: ': Toughness'
+  range: Touch
+  duration: 15 minutes
+  type: Offensive
+  target: Person
+  resisted_by: Toughness
 - title: Bind the Soul <n>
-  range: ': Self'
-  duration: ': Permanent'
-  type: ': —'
-  target: ': Person'
+  range: Self
+  duration: Permanent
+  type: —
+  target: Person
 - title: Animate Dead <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': —'
-  target: ': Person (Dead)'
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Person (Dead)
 - title: Mass Animate Dead <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': —'
-  target: ': Area (10’ Radius)'
+  range: 20’
+  duration: Instantaneous
+  type: —
+  target: Area (10’ Radius)
   prerequisite: Animate Dead <n>
 - title: Control Undead <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Undead'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Undead
+  resisted_by: Willpower
 - title: Flesh Rot
-  range: ': Touch'
-  duration: ': Instant'
-  type: ': —'
-  target: ': Person (Dead)'
+  range: Touch
+  duration: Instant
+  type: —
+  target: Person (Dead)
 - title: Speak with Dead <n>
   range: Touch
   duration: 1 minute
@@ -337,16 +337,16 @@ descriptions:
   type: Informational
   target: Person
 - title: Mass Steal Wounds <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': Offensive'
-  target: ': Area (10’ Radius)'
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
   prerequisite: Steal Wounds <n>
 - title: Mass Steal Life <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': Offensive'
-  target: ': Area (10’ Radius)'
+  range: 20’
+  duration: Instantaneous
+  type: Offensive
+  target: Area (10’ Radius)
   prerequisite: Steal Life <n>
 - title: Mass Fear <n>
   range: 20’
@@ -356,27 +356,27 @@ descriptions:
   resisted_by: Willpower
   prerequisite: Fear <n>
 - title: Mass Paralysis <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Area (10’ Radius)'
-  resisted_by: ': Toughness'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Toughness
   prerequisite: Paralysis <n>
 - title: Mass Control Undead <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Area (10’ Radius)'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Willpower
   prerequisite: Control Undead <n>
 - title: Mass Flesh Rot
-  range: ': 20’'
-  duration: ': Instant'
-  type: ': —'
-  target: ': Area (10’ Radius)'
+  range: 20’
+  duration: Instant
+  type: —
+  target: Area (10’ Radius)
   prerequisite: Flesh Rot
 - title: Immunity to Normal Damage
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': DR10[Normal]'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: DR10[Normal]
+  target: Person

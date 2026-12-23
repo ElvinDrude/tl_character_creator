@@ -1,7 +1,7 @@
 """CP cost formulas, as written in the race skill-cost tables.
 
 Each table cell is one of a small set of forms. They are stored in data files as the
-original text (e.g. ``"9 x (l + 1)"``) and parsed into typed formula objects on load,
+original text (e.g. `"9 x (l + 1)"`) and parsed into typed formula objects on load,
 so the data stays readable and diffable.
 
 Every formula gives the cost of buying **one step** (one level) of a skill. Adding up
@@ -40,7 +40,7 @@ class _FormulaBase(BaseModel):
 
 
 class Flat(_FormulaBase):
-    """A fixed cost, e.g. ``9``."""
+    """A fixed cost, e.g. `9`."""
 
     kind: Literal[FormulaKind.FLAT] = FormulaKind.FLAT
     cost: int
@@ -53,7 +53,7 @@ class Flat(_FormulaBase):
 
 
 class Free(_FormulaBase):
-    """``free``: costs nothing."""
+    """`free`: costs nothing."""
 
     kind: Literal[FormulaKind.FREE] = FormulaKind.FREE
 
@@ -65,7 +65,7 @@ class Free(_FormulaBase):
 
 
 class PerLevel(_FormulaBase):
-    """``n x level``: level L costs n * L (Dexterity, Toughness, Adepts …)."""
+    """`n x level`: level L costs n * L (Dexterity, Toughness, Adepts …)."""
 
     kind: Literal[FormulaKind.PER_LEVEL] = FormulaKind.PER_LEVEL
     n: int
@@ -78,7 +78,7 @@ class PerLevel(_FormulaBase):
 
 
 class PlusLevel(_FormulaBase):
-    """``n + l``: level L costs n + L (Create Talisman, Enchant Item …)."""
+    """`n + l`: level L costs n + L (Create Talisman, Enchant Item …)."""
 
     kind: Literal[FormulaKind.PLUS_LEVEL] = FormulaKind.PLUS_LEVEL
     n: int
@@ -91,7 +91,7 @@ class PlusLevel(_FormulaBase):
 
 
 class TimesLevelPlus(_FormulaBase):
-    """``n x (l + k)``: level L costs n * (L + k).
+    """`n x (l + k)`: level L costs n * (L + k).
 
     Used by Learn Spell, Learn Miracle and Create Trap.
     """
@@ -108,7 +108,7 @@ class TimesLevelPlus(_FormulaBase):
 
 
 class PrinciplesTimesPlusLevel(_FormulaBase):
-    """``p x (n + l)``: p principles times (n + L).
+    """`p x (n + l)`: p principles times (n + L).
 
     Used by Consecrate Item and Religious Ceremony.
     """
@@ -128,7 +128,7 @@ class PrinciplesTimesPlusLevel(_FormulaBase):
 
 
 class AsSkill(_FormulaBase):
-    """``As <skill>``: costs the same as another skill (e.g. As Weapon Specialisation).
+    """`As <skill>`: costs the same as another skill (e.g. As Weapon Specialisation).
 
     The cost engine resolves the reference.
     """
@@ -141,7 +141,7 @@ class AsSkill(_FormulaBase):
 
 
 class Variable(_FormulaBase):
-    """``Variable``: depends on other purchases (e.g. Multicast); engine-resolved."""
+    """`Variable`: depends on other purchases (e.g. Multicast); engine-resolved."""
 
     kind: Literal[FormulaKind.VARIABLE] = FormulaKind.VARIABLE
 
@@ -150,7 +150,7 @@ class Variable(_FormulaBase):
 
 
 class NotAvailable(_FormulaBase):
-    """``-``: this class cannot learn the skill."""
+    """`-`: this class cannot learn the skill."""
 
     kind: Literal[FormulaKind.NOT_AVAILABLE] = FormulaKind.NOT_AVAILABLE
 
@@ -187,7 +187,10 @@ def parse_formula(value: object) -> CostFormula:
     """Parse a cost-table cell (or pass through an already-parsed formula)."""
     if isinstance(value, _FormulaBase):
         return value  # type: ignore[return-value]
-    if isinstance(value, int) and not isinstance(value, bool):
+    # bool is a subclass of int; a YAML slip like "cost: yes" must not read as 1.
+    if isinstance(value, bool):
+        raise ValueError(f"cannot parse cost formula from {value!r}")
+    if isinstance(value, int):
         return Flat(cost=value)
     if not isinstance(value, str):
         raise ValueError(f"cannot parse cost formula from {value!r}")

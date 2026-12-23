@@ -227,90 +227,90 @@ descriptions:
   type: —
   target: Light
 - title: Blindness <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive, Sight'
-  target: ': Person'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Sight
+  target: Person
+  resisted_by: Willpower
 - title: Darksight (S)/(T)
-  range: ': Self/Touch'
-  duration: ': 15 minutes'
-  type: ': —'
-  target: ': Person'
+  range: Self/Touch
+  duration: 15 minutes
+  type: —
+  target: Person
 - title: Shadow Withdraw (S)/(T)
-  range: ': Self/Touch'
-  duration: ': 15 Minutes'
-  type: ': —'
-  target: ': Person'
+  range: Self/Touch
+  duration: 15 Minutes
+  type: —
+  target: Person
 - title: Shadow Blink <n>
-  range: ': Self'
-  duration: ': Instantaneous'
-  type: ': —'
-  target: ': Person'
+  range: Self
+  duration: Instantaneous
+  type: —
+  target: Person
 - title: Dark Dart <n>
-  range: ': 20’'
-  duration: ': Instantaneous'
-  type: ': Offensive, Elemental'
-  target: ': Person'
-  resisted_by: ': Power Armour, Dexterity'
+  range: 20’
+  duration: Instantaneous
+  type: Offensive, Elemental
+  target: Person
+  resisted_by: Power Armour, Dexterity
   power: Dark
 - title: Shadow Blade <n>
-  range: ': Touch'
-  duration: ': 15 minutes'
-  type: ': Protective (Weapon)'
-  target: ': Weapon'
+  range: Touch
+  duration: 15 minutes
+  type: Protective (Weapon)
+  target: Weapon
   power: Dark
 - title: <Strength> Weakness
-  range: ': Touch'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Person'
+  range: Touch
+  duration: 15 minutes
+  type: Offensive
+  target: Person
   resisted_by: Strength
 - title: <Strength> Shadow Web
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Person'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Person
   resisted_by: Strength, Radiate, Light
 - title: Fear <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive, Mental'
-  target: ': Person'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower
 - title: Hide in Shadows
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': Defensive'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: Defensive
+  target: Person
 - title: Dark Form <n>
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': Non-Stackable'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: Non-Stackable
+  target: Person
 - title: Mass Blindness <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Area (10’ Radius)'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
+  resisted_by: Willpower
   prerequisite: Blindness <n>
 - title: Advanced Darksight
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': —'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
 - title: Mass <Strength> Shadow Web
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive'
-  target: ': Area (10’ Radius)'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive
+  target: Area (10’ Radius)
   resisted_by: Strength, Radiate, Light
   prerequisite: <Strength> Shadow Web
 - title: Mass Fear <n>
-  range: ': 20’'
-  duration: ': 15 minutes'
-  type: ': Offensive, Mental'
-  target: ': Person'
-  resisted_by: ': Willpower'
+  range: 20’
+  duration: 15 minutes
+  type: Offensive, Mental
+  target: Person
+  resisted_by: Willpower
   prerequisite: Fear <n>

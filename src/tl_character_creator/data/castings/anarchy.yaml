@@ -85,34 +85,34 @@ lines:
     description: Deflection <n>
 descriptions:
 - title: Hide Path
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': —'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
 - title: Mislead Path
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': —'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: —
+  target: Person
 - title: Dark Bless <n>
-  range: ': Touch'
-  duration: ': 15 minutes'
-  type: ': —'
-  target: ': Person'
+  range: Touch
+  duration: 15 minutes
+  type: —
+  target: Person
 - title: Retribution <n>
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': Not Stackable'
-  target: ': Person'
+  range: Self
+  duration: 15 minutes
+  type: Not Stackable
+  target: Person
 - title: Reflection <n>
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': Not Stackable'
-  target: ': Person'
-  prerequisite: ': Retribution <n+2>'
+  range: Self
+  duration: 15 minutes
+  type: Not Stackable
+  target: Person
+  prerequisite: Retribution <n+2>
 - title: Deflection <n>
-  range: ': Self'
-  duration: ': 15 minutes'
-  type: ': Not Stackable'
-  target: ': Person'
-  prerequisite: ': Reflection <n+2>'
+  range: Self
+  duration: 15 minutes
+  type: Not Stackable
+  target: Person
+  prerequisite: Reflection <n+2>
