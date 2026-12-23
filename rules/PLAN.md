@@ -9,29 +9,42 @@ A character (and later monster) creator for the TonyLARP rules used by BathLARP.
 calculates CP costs for skills from Race, Class (or multi-class), and Guild, and checks
 restrictions. The rules change over time, so they must be easy to re-fetch and re-check.
 
+## Architecture layers
+
+Each layer depends only on the layers above it. Nothing below the GUI imports Qt.
+
+1. **Rules data**: races, classes, skills/spells/miracles/traps with cost formulas,
+   prerequisites, restrictions, guilds. Generated from the `rules/` snapshot plus hand-curated
+   corrections. Versioned by snapshot date.
+2. **Cost engine** (pure functions): the price of one item for a given race / class(es) /
+   guild / current state (e.g. thresholds bought so far).
+3. **Character model with history** (user requirement 1a): a character is a *timeline of events*
+   (created, bought X, joined/left guild, changed class, spent MP, gained guild bonus CP …).
+   Each event is applied in order, so a purchase is priced by whatever guild/class held
+   at that point ("at rank X joined this guild; at rank Y joined that one").
+   This also fits the guild bonus tags: `[KEEP]`, `[KEEP BOUGHT]`, `[LOSE]`.
+4. **Persistence** (user requirement 2b): save/load. Format and versioning to be decided;
+   design for a schema version from day one.
+5. **GUI** (requirements 2, 2a): character sheet / stats view, skill browser, and quick
+   switching of race, class and guild to compare total cost of a skill set.
+
 ## Stages
 
 1. **Rules snapshot** (done): `rules/` holds HTML + Markdown of all 122 System-menu
    pages, a manifest, and "(New)" precedence. See `rules/README.md`.
-2. **Rules-refresh Skill** (done, uncommitted): `/update-rules`
-   (`.claude/skills/update-rules/SKILL.md`):
-   - runs `rules/fetch_rules.py` (also removes pages that left the menu)
-   - `rules/report_changes.py` compares with the last *committed* snapshot: pages
-     added, removed or renamed, "(New)" precedence changes, changed pages with cost-critical first
-   - Claude summarises cost-relevant changes in rules terms, then asks before committing
-   - Needs a first commit of `rules/` as the baseline (waiting on the user's go-ahead)
-3. **Structured rules data**: turn the Markdown/HTML into machine-readable data
-   (races, classes, skills with cost formulas, guilds with reductions/access). How:
-   parse or hand-curate (see questions).
-4. **Examine old app** (`BathLARP-Character-Creator`, C#) for cost-calculation logic
-   and edge cases. Compare against the current rules.
-5. **Cost engine** (Python, `src/tl_character_creator/`), heavily unit-tested with the
-   worked examples from the rules pages.
-6. **Desktop GUI**: PySide6 (Qt). Packaged with PyInstaller as a single portable executable
-   per OS: Windows `.exe` first, then Linux and macOS if easy. Each OS must be built on its own
-   OS, so builds run in a GitHub Actions matrix (windows/ubuntu/macos runners). Keep the cost
-   engine independent of the GUI, so it can be tested without Qt.
-7. **Monsters**: Monster Manual support.
+2. **Rules-refresh Skill** (done): `/update-rules` (`.claude/skills/update-rules/SKILL.md`)
+   re-downloads, reports changes against the last commit, regenerates
+   `PREREQUISITE_GAPS.md`, and asks before committing.
+3. **Examine old app** (`BathLARP-Character-Creator`, C#) for cost logic and edge cases.
+4. **Rules data model + extraction**: structured data from the snapshot; curated overrides.
+5. **Cost engine**: heavily unit-tested with the worked examples from the rules pages.
+6. **Character timeline + validation**: history events, prerequisites, restrictions,
+   derived stats (Life, Mana, Standing, Rank, CP/MP accounting).
+7. **Persistence**: save/load with schema versioning.
+8. **GUI**: PySide6 (Qt). Character editor first, then the comparison / what-if view.
+9. **Packaging**: PyInstaller single executable per OS. Windows `.exe` first, then Linux and
+   macOS if easy. Each OS is built on its own OS, so builds run in a GitHub Actions matrix.
+10. **Monsters**: Monster Manual support.
 
 ## My understanding of the rules (to be confirmed)
 
@@ -74,9 +87,53 @@ same class for multi-classing.
 - Some reductions involve a choice (e.g. Pathfinders: one weapon chain at half cost;
   Wardens: healing *or* defensive miracles).
 
-## Open questions
+## Open design questions
 
-See the conversation. Answers get recorded here as **Decisions**.
+Answers get moved to **Decisions**.
+
+**Specific to this app**
+1. *Planner vs record.* Is the what-if comparison (2a) a separate "planner" mode that prices a
+   *set of skills* with no history? Or does it re-run a real character's timeline under a
+   different race/class/guild? Changing race mid-history isn't possible in-game.
+2. *Locked vs recomputed prices.* When rules change, does a saved character keep the CP it
+   actually paid, or get re-priced under the new rules? Probably both: store what was paid
+   and flag any differences.
+3. *Rules data source at runtime.* Bundle rules data inside the `.exe` (new release for each
+   rules update), or ship it as a separate updatable data file?
+4. *Rules data creation.* Parse the snapshot automatically where possible (race tables, spell
+   tables), with hand-curated YAML for the rest (guild bonuses, special cases)?
+5. *Enforcement.* Block invalid choices, or allow them with warnings? Needed for `[REQUEST]`
+   skills (Ref approval), GM/Ref overrides, and "special circumstances" guild training.
+6. *Parameterised skills and choices.* Some skills need a choice: which weapon (Favoured
+   Weapon), Mage school, Path, number of principles (`p`), Background Skill name. Guild bonuses
+   also involve choices (Pathfinders' weapon chain, Wardens' healing or defensive). These must be
+   modelled and saved as data.
+7. *Guild Rank vs character Rank.* Guild Rank resets to 1 on joining a new guild, and bonuses
+   (bonus CP, protections) depend on it. Class changes are possible too (Defenders example).
+8. *Time and games.* The 30-CP-from-MP-between-games cap and the MP conversion rate need a
+   notion of "game" or "session" in the timeline. Track games, or just ranks?
+9. *Output.* What should the stats view show? Is a printable or exportable character sheet
+   (PDF/HTML) needed for the Character Ref?
+10. *Who uses it?* Just you, club members, or Character Refs checking submissions? This
+    affects validation strictness, the export format, and whether to import existing characters
+    from the website's "Existing Characters" pages.
+11. *Monsters.* Same engine, or a separate simpler mode? Keep it in mind now so the data model
+    doesn't block it.
+12. *Rules content licensing.* Distributing the rules text/data inside an app needs the club's
+    OK (committee / Character Refs).
+
+**General development**
+13. *Testing strategy.* Unit tests built from the rules' worked examples, cross-checks against
+    the old app, and "golden" saved characters whose totals must never change.
+14. *Save format and migrations.* JSON or YAML (human-readable, diffable) with
+    `schema_version` and `rules_version`, plus migration code for old saves.
+15. *Release and updates.* Versioning (the template uses setuptools-scm tags), a changelog, and
+    whether the app checks for new versions.
+16. *Quality gates.* The template's strict pyright, ruff, pre-commit and CI. Turn these on early
+    so they don't pile up.
+17. *MVP scope.* Smallest useful first release: probably one character, all races/classes,
+    Kingdom guilds, with no history UI yet (but the history model underneath).
+18. *Usability.* Undo/redo (falls out of an event timeline), keyboard use, high-DPI, dark mode.
 
 ## Decisions
 
