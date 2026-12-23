@@ -424,6 +424,18 @@ Decided questions are struck through; their answers are under **Decisions**.
   character has *spent before this purchase* must reach that level's minimum Rank x 10. E.g. a
   level 5 spell (Rank 15) needs 150 CP already spent on other things; if it costs 12 CP, the
   character is at least Rank 16.2 afterwards. Unspent CP don't count here (unlike normal Rank).
+- **Guild data = extracted text + curated effects.** Each guild's sections (joining, requirements,
+  tax, advanced training, bonus items with their tags) are extracted from the site as text. A
+  hand-written YAML overlay gives machine-readable effects for each bonus, and a check flags any
+  bonus whose site text has changed since it was curated.
+- **Guild scope:** all guilds, flagged like the casting lists: player guilds, proscribed guilds
+  (not for PCs), and the Amazon/Barbarian class sections (guild-style bonuses).
+- **Guild effects: model everything** (cost reductions, level shifts, free skills, bonus CP,
+  Advanced Training access, and also protections, innate abilities, immunities, titles, ...).
+- **Bonus tags:** `[KEEP]` kept after leaving; `[KEEP BOUGHT]` skills already bought at the guild
+  price are kept, but no new purchases at that price; `[KEEP RESTRICTED]` kept only while the
+  character still follows the guild's restrictions; `[KEEP GAINED]` keep what has been gained so
+  far, but it stops improving; `[LOSE]` lost on leaving.
 - **Guild subtypes:** some guild castings and bonuses belong to part of a guild, not all of it
   (e.g. Tree Charm is for Tree Druids only). Guild membership needs a subtype, and casting lists
   carry `guild_subtype`.
