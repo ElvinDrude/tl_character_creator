@@ -62,8 +62,11 @@ Threshold / Life / Mana / Standing and a *threshold* for Life, Mana and Standing
 - **OutKingdom**: Amazons and Barbarians have their own classes (e.g. Amazon
   Battlestrider / Wildshaper / Outrider), their own cost tables, and cannot multi-class.
 
-**Classes**: Warrior, Priest, Scout, Mage. Mage (Fire) and Mage (Earth) count as the
-same class for multi-classing.
+**Classes**: Warrior, Priest, Scout, Mage. "Mage (Fire)" (Characters page) means a Mage whose
+**primary school** is Fire (a Pyromancer; see Magic page "Types of Mage"). A multi-class must
+combine two *different* base classes: Mage (Fire) + Mage (Earth) is not allowed. Priests work the
+same way: a Priest has a single **primary Path**, so Priest + Priest is not allowed either.
+(Confirmed by the user.)
 - Multi-class cost = floor(mean of the two class costs), minimum 1. For "n × level"
   skills, average per level.
 
