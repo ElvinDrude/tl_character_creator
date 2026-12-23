@@ -196,9 +196,11 @@ interpretation (see the working rule at the top).
     (`python -m tl_character_creator.extract`) → `src/tl_character_creator/data/` (7 races ×
     196 skill rows). A test fails if the bundled data is stale relative to `rules/`.
   - Findings: Barbarian starting stats equal Human's (as on the site). The Amazon page marks the
-    whole Learn Spell row `[REQUEST]` (all spells need Ref approval). OutKingdom tables name two skills
-    differently ("Read/Write Runes", "Read/Write Temple Runes"). Barbarian classes are spelled
-    "Beserker" on the site.
+    whole Learn Spell row `[REQUEST]`, so every Amazon spell needs Ref approval (user: intended).
+    OutKingdom "Read/Write Runes" / "Read/Write Temple Runes" are the same skills as
+    "Read/Write School Runes" / "Read/Write Path Runes" (user-confirmed). They're stored under the
+    Kingdom name with a `site_name`. The site's "Beserker" is corrected to **Berserker** on
+    extraction (user decision).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`)
 - Typed models (dataclasses or pydantic, see questions) for: Race (base stats, thresholds, allowed
