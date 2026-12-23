@@ -280,13 +280,20 @@ def _rank(dt: Tag, dd: Tag, track: str | None) -> GuildRank | None:
 
 
 def _options(elements: list[Tag]) -> list[GuildOption]:
-    """Named options: a `<p><cite>Name</cite></p>` followed by a list of bonuses."""
+    """Named options, in either of the site's two layouts:
+
+    - `<p><cite>Bear</cite></p>` followed by a list of bonuses (Animal Druids);
+    - `<p><cite>Spring</cite><br/> bonus text</p>` in one paragraph (Seasonal Druids).
+    """
     options: list[GuildOption] = []
     name: str | None = None
     for element in elements:
         cite = element.find("cite") if element.name == "p" else None
         if isinstance(cite, Tag) and html.text(cite) == html.text(element):
             name = html.text(cite)
+        elif isinstance(cite, Tag):
+            rest = html.text(element).removeprefix(html.text(cite)).strip()
+            options.append(GuildOption(name=html.text(cite), bonuses=[rest]))
         elif element.name in ("ul", "ol") and name is not None:
             lines = [html.text(li) for li in element.find_all("li", recursive=False)]
             options.append(GuildOption(name=name, bonuses=lines))

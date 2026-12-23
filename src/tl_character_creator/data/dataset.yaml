@@ -84,7 +84,8 @@ casting_files:
 - weather
 - seasonal
 - illuminati
-- demon-hunters
+- demon-hunters-general
+- demon-hunters-detect-demon
 - druids
 - healers-life
 - healers-triage

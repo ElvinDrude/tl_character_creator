@@ -190,3 +190,19 @@ subtypes:
       active if you Concentrate (and additionally cannot move or talk) for 30 seconds.
   - tag: keep_bought
     text: A special ability based on their chosen season.
+  options:
+  - name: Spring
+    bonuses:
+    - Can learn the Balance ‘Regrow’ miracle chain, this is learnt/cast as part of the Seasonal list.
+  - name: Summer
+    bonuses:
+    - Can learn the Light ‘Dazzle’ spell chain (including Mass), this is learnt/cast as part of the Seasonal
+      list.
+  - name: Autumn
+    bonuses:
+    - Can learn the Air ‘Sleep’ spell chain (including Mass), this is learnt/cast as part of the Seasonal
+      list.
+  - name: Winter
+    bonuses:
+    - Can learn the Water ‘Freeze’ spell chain (including Mass), this is learnt/cast as part of the Seasonal
+      list.

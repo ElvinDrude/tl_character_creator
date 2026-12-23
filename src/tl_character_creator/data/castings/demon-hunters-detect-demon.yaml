@@ -1,0 +1,31 @@
+name: Demon Hunters (Detect Demon)
+casting_kind: miracle
+list_kind: guild
+availability: guild_only
+guild: Demon Hunters
+extends:
+- Order
+- Life
+- Chaos
+- Death
+- Justice
+- Freedom
+- Might
+- Balance
+lines:
+- entries:
+  - name: Detect Demon 1
+    level: 0
+    description: Detect Demon
+  - name: Detect Demon 2
+    level: 2
+    description: Detect Demon
+  - name: Detect Demon 3
+    level: 4
+    description: Detect Demon
+descriptions:
+- title: Detect Demon
+  range: Self
+  duration: 15 minutes
+  type: Informational
+  target: Area

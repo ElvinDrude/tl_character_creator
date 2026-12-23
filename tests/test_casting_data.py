@@ -181,3 +181,14 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
             guilds=[],
             guild_groups=[],
         )
+
+
+def test_demon_hunter_lists_are_split_by_kind(data: DataSet) -> None:
+    dismiss = data.casting_list("Demon Hunters (General)")
+    detect = data.casting_list("Demon Hunters (Detect Demon)")
+    assert (dismiss.casting_kind, dismiss.extends) == (CastingKind.SPELL, ["General"])
+    assert detect.casting_kind is CastingKind.MIRACLE  # "as a miracle from a Path"
+    assert "Justice" in detect.extends and "Tree" not in detect.extends
+    assert {
+        e.name.rsplit(" ", 1)[0] for line in detect.lines for e in line.entries
+    } == {"Detect Demon"}

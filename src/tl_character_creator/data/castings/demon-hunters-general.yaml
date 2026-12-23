@@ -1,4 +1,4 @@
-name: Demon Hunters
+name: Demon Hunters (General)
 casting_kind: spell
 list_kind: guild
 availability: guild_only
@@ -29,16 +29,6 @@ lines:
     - kind: request
     description: Dismiss Demon <n>
 - entries:
-  - name: Detect Demon 1
-    level: 0
-    description: Detect Demon
-  - name: Detect Demon 2
-    level: 2
-    description: Detect Demon
-  - name: Detect Demon 3
-    level: 4
-    description: Detect Demon
-- entries:
   - name: Mass Dismiss Demon 1
     level: 5
     restrictions:
@@ -61,11 +51,6 @@ descriptions:
   type: Offensive
   target: Demon
   resisted_by: Willpower
-- title: Detect Demon
-  range: Self
-  duration: 15 minutes
-  type: Informational
-  target: Area
 - title: Mass Dismiss Demon <n>
   range: 20’
   duration: Instantaneous
