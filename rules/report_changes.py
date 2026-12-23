@@ -18,11 +18,24 @@ from pathlib import Path
 RULES = Path(__file__).parent
 ROOT = RULES.parent
 
-# Pages that feed CP costs directly. Changes here almost certainly need data/test updates.
+# Pages that feed CP costs directly.
+# Changes here almost certainly need data/test updates.
 COST_CRITICAL_TITLES = {
-    "Characters", "Skills (New)", "Skills", "Guilds", "Castings (New)",
-    "Human", "Elf", "Half-Elf", "Half-Orc", "Half-Ogre", "Amazons", "Barbarians",
-    "OutKingdom", "Magic", "Religion",
+    "Characters",
+    "Skills (New)",
+    "Skills",
+    "Guilds",
+    "Castings (New)",
+    "Human",
+    "Elf",
+    "Half-Elf",
+    "Half-Orc",
+    "Half-Ogre",
+    "Amazons",
+    "Barbarians",
+    "OutKingdom",
+    "Magic",
+    "Religion",
 }
 GUILD_MENU = "Guilds"
 
@@ -61,7 +74,9 @@ def main() -> None:
 
     added = [n[i] for i in n.keys() - o.keys()]
     removed = [o[i] for i in o.keys() - n.keys()]
-    renamed = [(o[i], n[i]) for i in n.keys() & o.keys() if o[i]["title"] != n[i]["title"]]
+    renamed = [
+        (o[i], n[i]) for i in n.keys() & o.keys() if o[i]["title"] != n[i]["title"]
+    ]
     prec = [
         (n[i], o[i].get("superseded_by"), n[i].get("superseded_by"))
         for i in n.keys() & o.keys()
@@ -75,12 +90,18 @@ def main() -> None:
 
     section("Pages added", [f"- {p['id']} {p['title']}" for p in added])
     section("Pages removed", [f"- {p['id']} {p['title']}" for p in removed])
-    section("Pages renamed", [f"- {a['id']}: {a['title']} -> {b['title']}" for a, b in renamed])
+    section(
+        "Pages renamed",
+        [f"- {a['id']}: {a['title']} -> {b['title']}" for a, b in renamed],
+    )
     section(
         "Precedence changes",
         [f"- {p['id']} {p['title']}: superseded_by {a} -> {b}" for p, a, b in prec]
-        + [f"- NEW page {p['id']} {p['title']} supersedes {p['supersedes']}"
-           for p in added if p.get("supersedes")],
+        + [
+            f"- NEW page {p['id']} {p['title']} supersedes {p['supersedes']}"
+            for p in added
+            if p.get("supersedes")
+        ],
     )
 
     # Content changes in tracked files (new pages are listed under "Pages added").
@@ -93,8 +114,11 @@ def main() -> None:
     changed.sort(key=lambda x: (not is_cost_critical(x[0]), x[0]["id"]))
     section(
         "Content changed (cost-critical first)",
-        [f"- {'**COST** ' if is_cost_critical(p) else ''}{p['id']} {p['title']}"
-         f"  (+{a} / -{d} lines)  `{p['md_file']}`" for p, (a, d) in changed],
+        [
+            f"- {'**COST** ' if is_cost_critical(p) else ''}{p['id']} {p['title']}"
+            f"  (+{a} / -{d} lines)  `{p['md_file']}`"
+            for p, (a, d) in changed
+        ],
     )
     print("Inspect a page with:  git diff HEAD -- rules/md/<file>")
 

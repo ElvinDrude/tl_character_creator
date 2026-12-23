@@ -64,8 +64,11 @@ def annotate(content: Tag) -> None:
     """
     for el in content.find_all(class_=True):
         classes = set(el.get("class", []))
-        tags = [t for c, t in (("restrict", "RESTRICTED"), ("request", "REQUEST"))
-                if c in classes]
+        tags = [
+            t
+            for c, t in (("restrict", "RESTRICTED"), ("request", "REQUEST"))
+            if c in classes
+        ]
         if tags and el.name == "tr":
             cell = el.find(["td", "th"])
             if cell is not None:
@@ -164,7 +167,7 @@ def main() -> None:
         p["url"] = url
         p["html_file"] = f"html/{name}.html"
         p["md_file"] = f"md/{name}.md"
-        (OUT / p["html_file"]).write_text(str(content), encoding="utf-8")
+        (OUT / p["html_file"]).write_text(str(content) + "\n", encoding="utf-8")
         (OUT / p["md_file"]).write_text(
             to_markdown(content, url, p["title"]), encoding="utf-8"
         )
