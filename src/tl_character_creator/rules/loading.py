@@ -1,8 +1,8 @@
 """Load and save rules data sets as YAML.
 
-A data set is a directory holding ``dataset.yaml`` (version info and file lists) and
-one file per race, casting list, guild and guild group, in ``races/``, ``castings/``,
-``guilds/`` and ``guild_groups/``. The
+A data set is a directory holding `dataset.yaml` (version info and file lists) and
+one file per race, casting list, guild and guild group, in `races/`, `castings/`,
+`guilds/` and `guild_groups/`. The
 app ships with a bundled data set; newer ones can be loaded from any directory with the
 same layout.
 """
@@ -28,7 +28,7 @@ _SECTIONS = {
     "guilds": "guild_files",
     "guild_groups": "guild_group_files",
 }
-"""Data set field → the ``dataset.yaml`` key listing its files (in order)."""
+"""Data set field → the `dataset.yaml` key listing its files (in order)."""
 
 
 def _read_yaml(path: Path) -> Any:
@@ -86,7 +86,7 @@ def save_dataset(dataset: DataSet, directory: Path) -> None:
 def _dump(item: BaseModel) -> dict[str, Any]:
     """A model as plain data, leaving out fields that are at their default value.
 
-    Fields that are always useful to see (e.g. ``can_multiclass``) are kept.
+    Fields that are always useful to see (e.g. `can_multiclass`) are kept.
     """
     trimmed = item.model_dump(mode="json", exclude_defaults=True)
     full = item.model_dump(mode="json")

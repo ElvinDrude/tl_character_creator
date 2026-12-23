@@ -2,7 +2,7 @@
 
 A casting page's tables are laid out by level (Low Level 0-4, High Level 5-10). Each
 table row is a prerequisite chain: every entry needs the earlier entries in its row.
-The Low and High sections are joined into one :class:`CastingLine` per chain, linked by
+The Low and High sections are joined into one `CastingLine` per chain, linked by
 name (Fire Dart 8 → Fire Dart 10).
 """
 
@@ -36,7 +36,7 @@ class CastingListKind(StrEnum):
     SECT = "sect"
     """A Sect of the Path of Nature (primary / secondary / tertiary sect order)."""
     GUILD = "guild"
-    """Extra castings a guild teaches, which form part of other lists (``extends``)."""
+    """Extra castings a guild teaches, which form part of other lists (`extends`)."""
 
 
 class Availability(StrEnum):
@@ -73,7 +73,7 @@ class CastingEntry(_Model):
     level: int
     restrictions: list[Restriction] = Field(default_factory=list[Restriction])
     description: str | None = None
-    """Title of this entry's :class:`CastingDescription` in the same list, if any."""
+    """Title of this entry's `CastingDescription` in the same list, if any."""
 
 
 class CastingLine(_Model):

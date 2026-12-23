@@ -1,6 +1,6 @@
-"""Extract races and their skill-cost tables from the rules snapshot in ``rules/``.
+"""Extract races and their skill-cost tables from the rules snapshot in `rules/`.
 
-Sources (page titles from ``rules/manifest.json``):
+Sources (page titles from `rules/manifest.json`):
 
 - Starting stats and thresholds: the "Characters" page (Kingdom races) and the
   Amazons / Barbarians pages (OutKingdom races), each a table headed
@@ -9,8 +9,8 @@ Sources (page titles from ``rules/manifest.json``):
   first cell links to the Skills page category (e.g. "Weapons and Shields") and whose
   other cells are the class names.
 
-Coloured markers (CSS classes) become :class:`Restriction` entries: a ``restrict`` /
-``request`` class on a row restricts the whole skill; on a "Level N+" span, only
+Coloured markers (CSS classes) become `Restriction` entries: a `restrict` /
+`request` class on a row restricts the whole skill; on a "Level N+" span, only
 levels from N.
 """
 
@@ -57,7 +57,7 @@ RACE_SOURCES = [
 
 SKILL_NAME_ALIASES = {
     # OutKingdom tables use their own names for these; the user confirmed they are
-    # the same skills. Rows are stored under the Kingdom name, with ``site_name`` kept.
+    # the same skills. Rows are stored under the Kingdom name, with `site_name` kept.
     "Read/Write Runes": "Read/Write School Runes",
     "Read/Write Temple Runes": "Read/Write Path Runes",
 }
@@ -68,7 +68,7 @@ CLASS_NAME_FIXES = {
 }
 
 STAT_ROWS = {"Life Points": "life", "Mana": "mana", "Standing": "standing"}
-"""Starting/Threshold table row labels → :class:`Race` field names."""
+"""Starting/Threshold table row labels → `Race` field names."""
 
 _CATEGORY_LINK = re.compile(r"^529#")
 _NOTE_ROW = re.compile(r"^[lp]\s*=")
@@ -77,8 +77,8 @@ _NOTE_ROW = re.compile(r"^[lp]\s*=")
 def _stats(soup: BeautifulSoup, heading: str) -> dict[str, StatBlock | int]:
     """Read the Starting/Threshold table under the given heading.
 
-    Returns :class:`Race` fields: ``death_threshold`` (a number; it has no threshold)
-    and ``life`` / ``mana`` / ``standing`` as :class:`StatBlock`.
+    Returns `Race` fields: `death_threshold` (a number; it has no threshold)
+    and `life` / `mana` / `standing` as `StatBlock`.
     """
     for h in soup.find_all(["h2", "h3"]):
         if html.text(h) == heading:
@@ -143,7 +143,7 @@ def _skill_name(name_cell: Tag) -> str:
 def _category_header(cells: list[Tag]) -> tuple[str, list[str]] | None:
     """If this row starts a category section, return (category, class names).
 
-    Header rows look like ``Weapons and Shields | Warrior | Priest | Scout | Mage``,
+    Header rows look like `Weapons and Shields | Warrior | Priest | Scout | Mage`,
     with the first cell linking to that category on the Skills page.
     """
     link = cells[0].find("a", href=_CATEGORY_LINK)
@@ -170,7 +170,7 @@ def _with_note(previous: SkillCost, row: Tag, name_cell: Tag) -> SkillCost:
 def _skill_row(
     row: Tag, cells: list[Tag], category: str, classes: list[str]
 ) -> SkillCost:
-    """Build a :class:`SkillCost` from a skill row of a cost table.
+    """Build a `SkillCost` from a skill row of a cost table.
 
     A single cost cell spanning every class column (e.g. "As Weapon Specialisation")
     applies to every class. OutKingdom skill names are mapped to the Kingdom name.
@@ -231,9 +231,9 @@ def _cost_rows(soup: BeautifulSoup) -> tuple[list[str], list[SkillCost]]:
 
 
 def extract_races(pages: SnapshotPages) -> list[Race]:
-    """Build every race in :data:`RACE_SOURCES` from the snapshot pages.
+    """Build every race in `RACE_SOURCES` from the snapshot pages.
 
-    Raises ``ValueError`` if a page no longer has the expected layout, so a website
+    Raises `ValueError` if a page no longer has the expected layout, so a website
     change is noticed rather than producing wrong data.
     """
     races: list[Race] = []

@@ -1,4 +1,4 @@
-"""Interface for ``python -m tl_character_creator``."""
+"""Interface for `python -m tl_character_creator`."""
 
 from argparse import ArgumentParser
 from collections.abc import Sequence

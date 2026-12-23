@@ -29,7 +29,7 @@ class RestrictionKind(StrEnum):
 class Restriction(_Model):
     """A restriction on learning a skill, from the coloured markers on the site.
 
-    ``from_level``: if set, only levels at or above this are restricted ("Level 5+");
+    `from_level`: if set, only levels at or above this are restricted ("Level 5+");
     otherwise the whole skill is.
     """
 

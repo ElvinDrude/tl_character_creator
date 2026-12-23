@@ -56,7 +56,7 @@ class GuildBonus(_Model):
     text: str
     """The bonus as written, without its tag."""
     kept_while: list[str] = Field(default_factory=list[str])
-    """For ``KEEP_RESTRICTED``: the restrictions that must still be followed."""
+    """For `KEEP_RESTRICTED`: the restrictions that must still be followed."""
     items: list[TextItem] = Field(default_factory=list[TextItem])
     """Nested points: options to choose from (e.g. the Artisan trades) or notes on the
     bonus (e.g. what the Paladin's Aura of Courage does not do)."""
@@ -105,7 +105,7 @@ class Guild(_Model):
     kind: GuildKind = GuildKind.GUILD
     availability: Availability = Availability.PLAYER
     group: str | None = None
-    """The :class:`GuildGroup` this guild belongs to, if any (e.g. "Defenders")."""
+    """The `GuildGroup` this guild belongs to, if any (e.g. "Defenders")."""
     guildmaster: list[str] = Field(default_factory=list[str])
     joining: list[str] = Field(default_factory=list[str])
     leaving: list[str] = Field(default_factory=list[str])

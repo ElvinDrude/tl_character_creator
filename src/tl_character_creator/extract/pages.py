@@ -40,7 +40,7 @@ def css_classes(tag: Tag) -> list[str]:
 
 
 def cells(row: Tag) -> list[Tag]:
-    """A table row's direct ``td``/``th`` cells."""
+    """A table row's direct `td`/`th` cells."""
     return list(row.find_all(["td", "th"], recursive=False))
 
 
@@ -76,7 +76,7 @@ class SnapshotPages:
     def soup(self, title: str, menu: str | None = None) -> BeautifulSoup:
         """Parse the saved HTML of the current page with this base title.
 
-        ``menu`` picks between pages that share a title (e.g. "Animal" is both a
+        `menu` picks between pages that share a title (e.g. "Animal" is both a
         Religion page and a Monster Manual page): only pages with that heading in
         their menu path are considered. An ambiguous or missing page is an error.
         """

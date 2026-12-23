@@ -8,12 +8,12 @@ Page layouts handled:
   by its fields. The Defenders page also has a "Ranks" section of titles and bonuses
   shared by all four branches.
 - Subtypes (Druids): headings after the guild's fields, each with its own tagged
-  bonus bullets, and optionally named options (``<cite>Bear</cite>`` + bullets).
+  bonus bullets, and optionally named options (`<cite>Bear</cite>` + bullets).
 - OutKingdom class sections (Amazons, Barbarians): a heading per class section with
   Requirements and Bonuses fields.
 
 Bonus bullets start with a tag like "[KEEP BOUGHT]". Italic lines inside a bullet are
-the restrictions a ``[KEEP RESTRICTED]`` bonus depends on; a nested list is a choice;
+the restrictions a `[KEEP RESTRICTED]` bonus depends on; a nested list is a choice;
 paragraphs straight after a bullet explain it. Examples (block quotes) are left out.
 """
 
@@ -138,7 +138,7 @@ _FIELDS = {
     "Advanced Training": "advanced_training",
     "Bonuses": "bonuses",
 }
-"""Field label on the site -> :class:`Guild` field."""
+"""Field label on the site -> `Guild` field."""
 
 _TAGS = {
     "KEEP": BonusTag.KEEP,
@@ -245,7 +245,7 @@ def _paragraphs(dd: Tag) -> list[str]:
 
 
 def _field_value(name: str, dd: Tag) -> object:
-    """Convert a field's ``<dd>`` to the value for that :class:`Guild` field."""
+    """Convert a field's `<dd>` to the value for that `Guild` field."""
     if name in ("requirements", "restrictions", "advanced_training"):
         lists = dd.find_all(["ul", "ol"], recursive=False)
         if lists:
@@ -280,7 +280,7 @@ def _rank(dt: Tag, dd: Tag, track: str | None) -> GuildRank | None:
 
 
 def _options(elements: list[Tag]) -> list[GuildOption]:
-    """Named options: a ``<p><cite>Name</cite></p>`` followed by a list of bonuses."""
+    """Named options: a `<p><cite>Name</cite></p>` followed by a list of bonuses."""
     options: list[GuildOption] = []
     name: str | None = None
     for element in elements:
@@ -296,19 +296,19 @@ def _options(elements: list[Tag]) -> list[GuildOption]:
 
 @dataclass
 class _Section:
-    """Everything under one ``<h2>`` heading (or before the first one)."""
+    """Everything under one `<h2>` heading (or before the first one)."""
 
     heading: str | None
     fields: dict[str, object] = field(default_factory=dict[str, object])
     body: list[Tag] = field(default_factory=list[Tag])
-    """Elements directly under the heading, before any ``<h3>``."""
+    """Elements directly under the heading, before any `<h3>`."""
     options_body: list[Tag] = field(default_factory=list[Tag])
-    """Elements under ``<h3>`` sub-headings (named options)."""
+    """Elements under `<h3>` sub-headings (named options)."""
     ranks: list[GuildRank] = field(default_factory=list[GuildRank])
 
 
 def _sections(soup: BeautifulSoup) -> list[_Section]:
-    """Split a page's content into ``<h2>`` sections, reading field lists and ranks."""
+    """Split a page's content into `<h2>` sections, reading field lists and ranks."""
     root = soup.find(id="content-space")
     if not isinstance(root, Tag):
         raise ValueError("page has no content")
@@ -393,9 +393,9 @@ def _extract_page(
 
 
 def extract_guilds(pages: SnapshotPages) -> tuple[list[Guild], list[GuildGroup]]:
-    """Build every guild in :data:`GUILD_PAGES` (as text) from the snapshot pages.
+    """Build every guild in `GUILD_PAGES` (as text) from the snapshot pages.
 
-    Raises ``ValueError`` if a page no longer has the expected layout, so a website
+    Raises `ValueError` if a page no longer has the expected layout, so a website
     change is noticed rather than producing wrong data.
     """
     guilds: list[Guild] = []

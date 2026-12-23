@@ -1,9 +1,7 @@
 """Top level API.
 
-.. data:: __version__
-    :type: str
-
-    Version number as calculated by https://github.com/pypa/setuptools_scm
+`__version__` (str): the version number, as calculated by
+https://github.com/pypa/setuptools_scm
 """
 
 from ._version import __version__

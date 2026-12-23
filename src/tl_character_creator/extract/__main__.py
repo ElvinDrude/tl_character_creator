@@ -1,4 +1,4 @@
-"""Regenerate the bundled data set: ``python -m tl_character_creator.extract``."""
+"""Regenerate the bundled data set: `python -m tl_character_creator.extract`."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -9,7 +9,7 @@ from .dataset import extract_dataset
 
 
 def main() -> None:
-    """Extract the data set from ``--rules`` and write it to ``--out``."""
+    """Extract the data set from `--rules` and write it to `--out`."""
     parser = ArgumentParser(description=__doc__)
     parser.add_argument(
         "--rules", type=Path, default=Path("rules"), help="snapshot dir"

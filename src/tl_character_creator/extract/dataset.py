@@ -13,7 +13,7 @@ from .race_tables import extract_races
 
 
 def extract_dataset(rules_dir: Path) -> DataSet:
-    """Build a :class:`DataSet` (races, castings, guilds) from the snapshot dir."""
+    """Build a `DataSet` (races, castings, guilds) from the snapshot dir."""
     pages = SnapshotPages(rules_dir)
     rank_to_learn = extract_rank_to_learn(pages)
     guilds, guild_groups = extract_guilds(pages)
