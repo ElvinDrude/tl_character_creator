@@ -25,6 +25,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from .castings import CastingListKind
 from .dataset import DataSet
 from .effects import (
     CastingListAccess,
@@ -35,7 +36,10 @@ from .effects import (
     ExtraCastings,
     FreeSkill,
     OrderSurcharge,
+    RequirePath,
+    RequireRace,
     Title,
+    TrainingFromGuild,
 )
 from .guilds import Guild
 from .loading import BUNDLED_DATA_DIR
@@ -223,6 +227,17 @@ def _check_effect(
     if isinstance(effect, CostMultiplier) and effect.floor_class is not None:
         classes.append(effect.floor_class)
     problems += [f"unknown class {c!r}" for c in classes if c not in class_names]
+    if isinstance(effect, RequirePath):
+        paths = {
+            c.name for c in dataset.castings if c.list_kind is CastingListKind.PATH
+        } | {"Nature"}
+        problems += [f"unknown Path {p!r}" for p in effect.paths if p not in paths]
+    if isinstance(effect, RequireRace):
+        races = {r.name for r in dataset.races}
+        problems += [f"unknown race {r!r}" for r in effect.races if r not in races]
+    if isinstance(effect, TrainingFromGuild):
+        if effect.guild not in {g.name for g in dataset.guilds}:
+            problems.append(f"unknown guild {effect.guild!r}")
     if isinstance(effect, Title) and effect.from_group_ranks:
         group = guild.group if guild else None
         if group is None or not dataset.guild_group(group).ranks:
@@ -318,10 +333,26 @@ def _choice_problem(effect: Effect, declared: dict[str, set[str]]) -> str | None
     return None
 
 
+_PATH_REQUIREMENT = "follower of the Path"
+"""Requirement wording that must be curated as a `require_path` (a hard block)."""
+
+
+def _missing_path_requirements(curation: Curation) -> list[str]:
+    """Requirements saying "be a follower of the Path of ..." without `require_path`."""
+    return [
+        f"{c.guild} / requirements: {item.text!r}: needs a require_path effect"
+        for c in curation.guilds
+        for item in c.requirements
+        if _PATH_REQUIREMENT in item.text
+        and not any(isinstance(e, RequirePath) for e in item.effects)
+    ]
+
+
 def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     """Compare the overlay with the extracted guild data (see module docstring)."""
     report = CurationReport()
     _compare_text(dataset, curation, report)
+    report.invalid += _missing_path_requirements(curation)
 
     declared, repeated = _declared_choices(curation)
     report.invalid += [f"choice id used twice: {i!r}" for i in repeated]
@@ -341,6 +372,15 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
             report.invalid += [f"{where}: {item.text!r}: {p}" for p in problems]
     declarations = [c for g in curation.guilds for c in g.choices]
     declarations += [c for g in curation.groups for c in g.choices]
+    class_names = {c for r in dataset.races for c in r.classes}
+    inline = [e for _, i, _ in located for e in _all_effects(i.effects)]
+    for choice in [*declarations, *(e for e in inline if isinstance(e, Choice))]:
+        for option in choice.options:
+            report.invalid += [
+                f"choice {choice.id!r} option {option.label!r}: unknown class {c!r}"
+                for c in option.classes
+                if c not in class_names
+            ]
     for choice in declarations:
         for effect in _all_effects([choice]):
             problems = _check_effect(effect, dataset, curation.skill_groups, None)

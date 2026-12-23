@@ -59,6 +59,10 @@ def test_factor_must_be_positive() -> None:
         ({"per": "guild_rank", "start": 20, "every": 10, "initial": 1}, 30, 2),
         # Gladiator Points: one for every 3 Guild Ranks
         ({"per": "guild_rank", "every": 3}, 8, 2),
+        # Paladin dedication: level 0 at Guild Rank 5, +1 per 10, at most 10
+        ({"per": "guild_rank", "start": 5, "every": 10, "maximum": 10}, 4, 0),
+        ({"per": "guild_rank", "start": 5, "every": 10, "maximum": 10}, 25, 2),
+        ({"per": "guild_rank", "start": 5, "every": 10, "maximum": 10}, 200, 10),
     ],
 )
 def test_scale(scale: dict[str, object], guild_rank: int, value: int) -> None:

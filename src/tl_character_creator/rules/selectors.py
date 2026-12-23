@@ -92,23 +92,35 @@ def resolve_skills(
 
 def resolve_castings(
     selector: CastingSelector, castings: list[CastingList]
-) -> list[str]:
-    """The casting entry names a selector covers (empty for `own_primary_school`,
-    which depends on the character).
+) -> list[tuple[str, str]]:
+    """The castings a selector covers, as (list name, entry name) pairs; empty for
+    `own_primary_school` / `other_than_primary_school`, which depend on the character.
 
-    Raises `ValueError` for an unknown list or chain.
+    Pairs, because the same entry name can appear in several lists ("Mend (T)" is an
+    Earth spell and an Order miracle) and they are priced differently.
+
+    `lists` and `chains` together mean "these chains, within these lists";
+    `casting_kind` narrows either to spells or miracles. Raises `ValueError` for an
+    unknown list, or a chain with no match.
     """
     by_name = {c.name: c for c in castings}
-    entries: list[str] = []
-    for list_name in selector.lists:
-        if list_name not in by_name:
-            raise ValueError(f"unknown casting list {list_name!r}")
-        entries += [e.name for line in by_name[list_name].lines for e in line.entries]
+    unknown = [n for n in selector.lists if n not in by_name]
+    if unknown:
+        raise ValueError(f"unknown casting list {unknown[0]!r}")
+    pool = [by_name[n] for n in selector.lists] if selector.lists else castings
+    if selector.casting_kind is not None:
+        pool = [c for c in pool if c.casting_kind is selector.casting_kind]
+    if not selector.chains:
+        found = [
+            (c.name, e.name) for c in pool for line in c.lines for e in line.entries
+        ]
+        return list(dict.fromkeys(found)) if selector.lists else []
+    entries: list[tuple[str, str]] = []
     for chain in selector.chains:
         wanted = chain_name(chain)
         matches = [
-            e.name
-            for c in castings
+            (c.name, e.name)
+            for c in pool
             for line in c.lines
             for e in line.entries
             if chain_name(e.name) == wanted

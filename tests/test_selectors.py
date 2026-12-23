@@ -117,10 +117,11 @@ def test_castings_by_list_and_chain(data: DataSet) -> None:
         CastingSelector.model_validate({"lists": ["Order"]}), data.castings
     )
     assert len(order) == 144
+    assert {list_name for list_name, _ in order} == {"Order"}
     detect = resolve_castings(
         CastingSelector.model_validate({"chains": ["Detect Undead"]}), data.castings
     )
-    assert detect and all(n.startswith("Detect Undead") for n in detect)
+    assert detect and all(entry.startswith("Detect Undead") for _, entry in detect)
 
 
 def test_unknown_casting_names_are_errors(data: DataSet) -> None:
@@ -128,3 +129,19 @@ def test_unknown_casting_names_are_errors(data: DataSet) -> None:
         resolve_castings(CastingSelector(lists=["Nope"]), data.castings)
     with pytest.raises(ValueError, match="unknown casting chain 'Nope Dart'"):
         resolve_castings(CastingSelector(chains=["Nope Dart"]), data.castings)
+
+
+def test_chains_within_lists_and_by_kind(data: DataSet) -> None:
+    # The Mend chains are in Earth (spells) and in Order and Seasonal (miracles).
+    everywhere = resolve_castings(CastingSelector(chains=["Mend"]), data.castings)
+    in_order = resolve_castings(
+        CastingSelector(lists=["Order"], chains=["Mend"]), data.castings
+    )
+    spells = resolve_castings(
+        CastingSelector.model_validate({"chains": ["Mend"], "casting_kind": "spell"}),
+        data.castings,
+    )
+    assert {lst for lst, _ in everywhere} == {"Earth", "Order", "Seasonal"}
+    assert {lst for lst, _ in in_order} == {"Order"}
+    assert {lst for lst, _ in spells} == {"Earth"}
+    assert ("Earth", "Mend (T)") in spells

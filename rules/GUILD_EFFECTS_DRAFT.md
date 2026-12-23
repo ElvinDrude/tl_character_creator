@@ -87,6 +87,7 @@ amount: {per: guild_rank, every: 1}         # equal to Guild Rank
 amount: {per: guild_rank, start: 20, every: 10, initial: 1}
 #   0 below GR 20; 1 at GR 20; +1 for every further 10 GR (Tree Charm)
 amount: {per: rank, every: 5}               # character Rank, not guild rank (Berserk Rage)
+amount: {per: guild_rank, start: 5, every: 10, maximum: 10}   # capped (Paladin dedication)
 ```
 
 `per` is `guild_rank` or `rank` (character Rank). Default rounding is down.
@@ -131,8 +132,12 @@ castings: {own_primary_school: true}                 # Towers
 castings: {chains: [Detect Undead]}                  # chain names, any list
 castings: {chains: [Grip, Coma, Freeze, Trip, Sleep, Halt, Weakness]}   # Bounty Hunters
 castings: {tag: healing}                             # a curated casting tag (see Q5)
-castings: {kind: trap}                               # Create Trap (traps are castings-like)
+castings: {lists: [Order], chains: [Mend]}           # chains WITHIN lists (both given)
+castings: {chains: [Mend], casting_kind: spell}      # spells only (Temple of Order)
 ```
+
+Traps are bought with the Create Trap skill, so trap effects use
+`skills: {names: [Create Trap]}` with the trap level as `up_to` / `shift`.
 
 ### 2.6 Curated skill groups
 
@@ -171,9 +176,13 @@ A small hand-written table, because the site uses these phrases without defining
 | Type | Fields | Real examples |
 | --- | --- | --- |
 | `training_access` | `skills` or `castings`, `up_to` (level or step) | Advanced Training "Shield skills to Legendary Mastery", "Spells ... to level 5" |
+| `training_from_guild` | `guild` | Archers "Advanced Training from one other Branch of the Defenders" (inside a choice) |
 | `casting_list_access` | `list` | Bladesingers "access to the Spellsword spell list"; Circle opposing Elemental School from GR 50 |
 | `extra_castings` | `list`, `extends` | Illuminati extra Light spells (already in the casting data; this links the bonus to it) |
 | `forbid_skills` | `skills` or `castings` | Gladiators "never learn any magic, religious or subterfuge skills"; Pathfinders "never use any shield other than a small shield" |
+| `require_path` | `paths`, `allow_no_path` | Temples "be a follower of the Path of Justice": a hard block. Temples need an exact match (user); other guilds may allow no Path (Guilds page) |
+| `require_race` | `races` | Bladesingers "be an Elf" |
+| `school_balance` | `measure` (spell_levels / ritual_levels), `rule` (primary_at_least / none_above), `ratio` | Towers: primary school at least 3x the others; Circle: no school above 2x the others |
 | `requirement` | `text` only (shown, not enforced) | "never refuse a challenge to combat" |
 
 ### 3.3 Stats and protection (used by the character sheet)
@@ -192,7 +201,7 @@ A small hand-written table, because the site uses these phrases without defining
 | --- | --- | --- |
 | `innate_casting` | `casting`, `level` (Scale), `uses_per_day` (Scale), `natural: bool`, `target` | Tree Druids "Innate Plant Walk"; "Innate Tree Charm 1 once/day at Guild Rank 20 ... improves by 1 for every 10"; Corporal "Remove Fear(R) on one Defender 1/day" |
 | `casting_modifier` | `casting` (selector), `change` (text), optional `level_bonus` (Scale) | Temple of Death "All Fear miracles gain a bonus of Guild Rank/15"; Humacti "+GR/10 Willpower added to Turn/Destroy Undead"; Weather Druid Lightning Dart chaining |
-| `ability` | `name`, `uses` (Scale), `pool` (Scale), `text` | Paladins Lay on Hands (pool = Guild Rank); Gladiator Points; Bladesinger Self Healing; Berserk Rage (uses = Rank/5) |
+| `ability` | `name`, `level` (Scale), `uses_per_day` (Scale), `pool` (Scale), `text` | Paladins Lay on Hands (pool = Guild Rank); Gladiator Points; Bladesinger Self Healing; Berserk Rage (uses = Rank/5) |
 | `treated_as_having` | `skill`, `scope` | Towers "Work with Cabal skill with other members of their Tower" |
 | `equipment` | `choose` (items), `quality` | Defender Lieutenant "a Superior weapon, Superior shield or a suit of Superior armour" |
 | `title` | `titles`: list of `{title, from_guild_rank / from_rank}` | Druids "Acolyte up to GR 10, Druid above GR 10 and Hierophant above GR 100" |
@@ -238,6 +247,17 @@ ranks:
 ```
 
 The curation check reports a `requires_choice` naming an undeclared choice or option.
+
+A choice can be made several times with `count:` (an amount or scale), e.g. the Temple of
+Freedom's "one skill ... at half the normal cost ... for every 10 Guild Ranks" is
+`count: {per: guild_rank, every: 10}`.
+
+**Conditions on cost effects need the player to confirm.** A `condition` is free text the
+engine can't check ("Knockback only", "the chosen skill only"), so an effect with a condition
+that would change a cost is offered to the player rather than applied automatically.
+
+A choice option can be limited to classes with `classes:` (e.g. the Wardens' Priest options
+are open to Priests, Scouts and Warriors; their Mage options to Mages, Scouts and Warriors).
 
 ## 4. Pilot curation
 

@@ -29,7 +29,7 @@ from pydantic import (
     model_validator,
 )
 
-from .castings import CastingListKind
+from .castings import CastingKind, CastingListKind
 
 
 class _Model(BaseModel):
@@ -81,6 +81,9 @@ class Scale(_Model):
     - "equal to their Guild Rank": `{per: guild_rank, every: 1}`
     - "1 at Guild Rank 20, improving by 1 every 10 Guild Ranks":
       `{per: guild_rank, start: 20, every: 10, initial: 1}`
+    - Paladin dedication "starts at level 0 ... increases by 1 every 10 Guild ranks to
+      a maximum of level 10" (gained at Guild Rank 5):
+      `{per: guild_rank, start: 5, every: 10, maximum: 10}`
     """
 
     per: ScaleBasis
@@ -88,6 +91,8 @@ class Scale(_Model):
     start: int = 0
     initial: int = 0
     round: Rounding = Rounding.DOWN
+    maximum: int | None = None
+    """The value never goes above this."""
 
     def value(self, guild_rank: int, rank: int) -> int:
         """The value for a character at this guild rank and character Rank."""
@@ -96,7 +101,8 @@ class Scale(_Model):
             return 0
         steps = (level - self.start) / self.every
         rounded = math.ceil(steps) if self.round is Rounding.UP else math.floor(steps)
-        return self.initial + rounded
+        value = self.initial + rounded
+        return value if self.maximum is None else min(value, self.maximum)
 
 
 Amount = int | Scale
@@ -166,18 +172,29 @@ class CastingSelector(_Model):
     """Which spells/miracles an effect applies to.
 
     - `lists`: every casting in these lists ("Order")
-    - `chains`: casting chains, in any list ("Detect Undead")
+    - `chains`: casting chains ("Detect Undead"); in any list, or only in `lists` when
+      both are given
+    - `casting_kind`: only spells or only miracles ("spells which repair or mend")
     - `own_primary_school`: the character's primary school (resolved per character)
+    - `other_than_primary_school`: every school except the character's primary one
+      (resolved per character; Towers need a petition for these)
     """
 
     lists: list[str] = Field(default_factory=list[str])
     chains: list[str] = Field(default_factory=list[str])
+    casting_kind: CastingKind | None = None
     own_primary_school: bool = False
+    other_than_primary_school: bool = False
 
     @model_validator(mode="after")
     def _selects_something(self) -> CastingSelector:
         """A selector must name at least one source of castings."""
-        if not (self.lists or self.chains or self.own_primary_school):
+        if not (
+            self.lists
+            or self.chains
+            or self.own_primary_school
+            or self.other_than_primary_school
+        ):
             raise ValueError(
                 "a casting selector needs lists, chains or own_primary_school"
             )
@@ -202,9 +219,13 @@ class EffectType(StrEnum):
     BONUS_CP = "bonus_cp"
     TEMPORARY_SKILLS = "temporary_skills"
     TRAINING_ACCESS = "training_access"
+    TRAINING_FROM_GUILD = "training_from_guild"
     CASTING_LIST_ACCESS = "casting_list_access"
     EXTRA_CASTINGS = "extra_castings"
     FORBID_SKILLS = "forbid_skills"
+    REQUIRE_PATH = "require_path"
+    REQUIRE_RACE = "require_race"
+    SCHOOL_BALANCE = "school_balance"
     REQUIREMENT = "requirement"
     STAT_BONUS = "stat_bonus"
     RACE_STAT_CHANGE = "race_stat_change"
@@ -364,6 +385,14 @@ class TrainingAccess(_TargetsSkillsOrCastings):
     capped by the skill selector's own `up_to` ("to Advanced Mastery")."""
 
 
+class TrainingFromGuild(_EffectBase):
+    """Another guild's whole Advanced Training (Archers: "Advanced Training from one
+    other Branch of the Defenders")."""
+
+    type: Literal[EffectType.TRAINING_FROM_GUILD] = EffectType.TRAINING_FROM_GUILD
+    guild: str
+
+
 class CastingListAccess(_EffectBase):
     """May learn from a casting list that is otherwise closed (Spellsword)."""
 
@@ -382,6 +411,57 @@ class ForbidSkills(_TargetsSkillsOrCastings):
     """A guild requirement never to learn some skills: a warning on the character."""
 
     type: Literal[EffectType.FORBID_SKILLS] = EffectType.FORBID_SKILLS
+
+
+class RequirePath(_EffectBase):
+    """Membership needs the character to follow one of these Paths: a hard block.
+
+    `allow_no_path` follows the Guilds page's general rule (a character with no Path
+    may join, but their first miracle, ceremony, consecration or runes must then be for
+    the guild's Path). Temples need an exact match (user ruling), so don't allow it.
+    "Nature" names the Path of Nature (its Sects are the data set's `nature_sects`).
+    """
+
+    type: Literal[EffectType.REQUIRE_PATH] = EffectType.REQUIRE_PATH
+    paths: list[str]
+    allow_no_path: bool = False
+
+
+class RequireRace(_EffectBase):
+    """Membership needs the character to be one of these races ("be an Elf")."""
+
+    type: Literal[EffectType.REQUIRE_RACE] = EffectType.REQUIRE_RACE
+    races: list[str]
+
+
+class BalanceMeasure(StrEnum):
+    """What a `SchoolBalance` rule counts in each school."""
+
+    SPELL_LEVELS = "spell_levels"
+    """Each spell counts its level + 1 (Towers / Circle pages)."""
+    RITUAL_LEVELS = "ritual_levels"
+    """Magic Ritual levels bought for the school."""
+
+
+class BalanceRule(StrEnum):
+    """How a school's total must compare with all the other schools combined."""
+
+    PRIMARY_AT_LEAST = "primary_at_least"
+    """The primary school's total is at least `ratio` times the others (Towers)."""
+    NONE_ABOVE = "none_above"
+    """No school's total exceeds `ratio` times the others (Circle)."""
+
+
+class SchoolBalance(_EffectBase):
+    """A guild rule on how spell / ritual levels are spread over the schools.
+
+    Breaking it gives a warning on the character, not a block (user ruling).
+    """
+
+    type: Literal[EffectType.SCHOOL_BALANCE] = EffectType.SCHOOL_BALANCE
+    measure: BalanceMeasure
+    rule: BalanceRule
+    ratio: int = Field(ge=1)
 
 
 class Requirement(_EffectBase):
@@ -477,6 +557,7 @@ class Ability(_EffectBase):
 
     type: Literal[EffectType.ABILITY] = EffectType.ABILITY
     name: str
+    level: Amount | None = None
     uses_per_day: Amount | None = None
     pool: Amount | None = None
     text: str | None = None
@@ -540,6 +621,9 @@ class ChoiceOption(_Model):
     """One option of a `Choice`."""
 
     label: str
+    classes: list[str] = Field(default_factory=list[str])
+    """Only characters of these classes (or multi-classes including one) may take this
+    option (e.g. the Wardens' Priest options); empty means anyone."""
     effects: list[Effect] = Field(default_factory=list["Effect"])
     """Effects of taking this option. May be empty when other effects refer to the
     option through `requires_choice` instead."""
@@ -551,6 +635,9 @@ class Choice(_EffectBase):
     type: Literal[EffectType.CHOICE] = EffectType.CHOICE
     id: str
     made: ChoiceTiming
+    count: Amount = 1
+    """How many times the choice is made, e.g. "one skill ... for every 10 Guild Ranks"
+    (Temple of Freedom). Each pick may take a different option."""
     options: list[ChoiceOption] = Field(min_length=2)
 
 
@@ -564,9 +651,13 @@ Effect = Annotated[
     | BonusCp
     | TemporarySkills
     | TrainingAccess
+    | TrainingFromGuild
     | CastingListAccess
     | ExtraCastings
     | ForbidSkills
+    | RequirePath
+    | RequireRace
+    | SchoolBalance
     | Requirement
     | StatBonus
     | RaceStatChange
