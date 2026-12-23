@@ -288,7 +288,9 @@ Decided questions are struck through; their answers are under **Decisions**.
 15. *Release and updates.* Versioning (the template uses setuptools-scm tags), a changelog, and
     whether the app checks for new versions.
 16. *Quality gates.* pytest, ruff and strict pyright are run before handing code over for review.
-    The pre-commit hooks are not installed yet, and CI isn't set up for this repo yet.
+    The template's pre-commit hooks (file checks, ruff lint + format, uv sync, gitleaks) are
+    installed in the user's venv and pass on the whole repo. Still open: pyright and pytest
+    aren't hooks (run them by hand or via tox), and CI isn't set up for this repo yet.
 17. *MVP scope.* Smallest useful first release: probably one character, all races/classes,
     Kingdom guilds, with no history UI yet (but the history model underneath).
 18. *Usability.* Undo/redo (falls out of an event timeline), keyboard use, high-DPI, dark mode.
