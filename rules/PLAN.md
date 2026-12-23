@@ -142,6 +142,15 @@ Answers get moved to **Decisions**.
   rewriting a character's history (what-if on past events) and "what next" comparisons for
   existing characters are **out of scope**. The character timeline (1a) is still needed for
   real characters' records.
+- **Planner + guild choices:** when a guild bonus involves a choice (Pathfinders' weapon chain,
+  Wardens' healing/defensive, Archers' bow/crossbow), the Planner tries each option, uses the
+  cheapest for the wish-list, and shows which choice it assumed.
+- **Enforcement is mixed:** hard rules (e.g. prerequisites) are blocked. Approval-based rules
+  (`[RESTRICTED]` not taught by the guild, `[REQUEST]`) give warnings that can be marked approved,
+  and the approval is saved. Exact split of hard vs soft rules still to be confirmed.
+- **Users:** the user, club members, Character Refs and GMs (monsters). So the app must be
+  polished for non-developers, Refs need a clear exportable/printable sheet, and monsters
+  are a real (later) goal. Licensing (question 12) matters because it will be distributed.
 
 - Rules snapshot lives in `rules/` (HTML + Markdown + manifest), scripted by `rules/fetch_rules.py`.
 - "(New)" pages supersede their counterparts.
