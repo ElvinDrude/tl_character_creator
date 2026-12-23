@@ -1,0 +1,87 @@
+# TonyLARP Character Creator: plan
+
+> Living document. Updated as decisions are made. **Open questions** are at the bottom.
+> Working rule: ask the user often, because the rules have many gotchas.
+
+## Goal
+
+A character (and later monster) creator for the TonyLARP rules used by BathLARP. It
+calculates CP costs for skills from Race, Class (or multi-class), and Guild, and checks
+restrictions. The rules change over time, so they must be easy to re-fetch and re-check.
+
+## Stages
+
+1. **Rules snapshot** (done): `rules/` holds HTML + Markdown of all 122 System-menu
+   pages, a manifest, and "(New)" precedence. See `rules/README.md`.
+2. **Rules-refresh Skill** (done, uncommitted): `/update-rules`
+   (`.claude/skills/update-rules/SKILL.md`):
+   - runs `rules/fetch_rules.py` (also removes pages that left the menu)
+   - `rules/report_changes.py` compares with the last *committed* snapshot: pages
+     added, removed or renamed, "(New)" precedence changes, changed pages with cost-critical first
+   - Claude summarises cost-relevant changes in rules terms, then asks before committing
+   - Needs a first commit of `rules/` as the baseline (waiting on the user's go-ahead)
+3. **Structured rules data**: turn the Markdown/HTML into machine-readable data
+   (races, classes, skills with cost formulas, guilds with reductions/access). How:
+   parse or hand-curate (see questions).
+4. **Examine old app** (`BathLARP-Character-Creator`, C#) for cost-calculation logic
+   and edge cases. Compare against the current rules.
+5. **Cost engine** (Python, `src/tl_character_creator/`), heavily unit-tested with the
+   worked examples from the rules pages.
+6. **User interface**: to be decided.
+7. **Monsters**: Monster Manual support.
+
+## My understanding of the rules (to be confirmed)
+
+**Character basics** (`35-characters`)
+- Start with 20 CP. New players get 80 MP; MP can raise a new character to 100 CP.
+- MP→CP conversion worsens with rank (1:1 up to Rank 10, 2:1 up to 20, …). At most
+  30 CP gained from MP between games.
+- Rank = floor(total CP ÷ 10). Unspent CP still count. Guild bonus CP do not.
+
+**Races**: Human, Elf, Half-Elf, Half-Orc, Half-Ogre. Each has starting Death
+Threshold / Life / Mana / Standing and a *threshold* for Life, Mana and Standing.
+- Enhance Life / Enhance Mana / Improve Standing: the cost per point goes up by +1 for
+  each full threshold block bought. Guild-granted points don't count. Any guild
+  reduction is applied *before* adding the threshold increment.
+- **OutKingdom**: Amazons and Barbarians have their own classes (e.g. Amazon
+  Battlestrider / Wildshaper / Outrider), their own cost tables, and cannot multi-class.
+
+**Classes**: Warrior, Priest, Scout, Mage. Mage (Fire) and Mage (Earth) count as the
+same class for multi-classing.
+- Multi-class cost = floor(mean of the two class costs), minimum 1. For "n × level"
+  skills, average per level.
+
+**Skill costs** (race pages 532–536, one column per class). Formula forms found:
+- flat number; `free`
+- `n x level` (Dexterity, Toughness, Willpower, Adepts, …)
+- `n x (l + 1)` (Learn Spell / Miracle, Create Trap; l = level)
+- `n + l` (Create Talisman, Transcend Armour, Enchant Item, Magic Ritual, …)
+- `p x (n + l)` (Consecrate Item, Religious Ceremony; p = number of principles)
+- references: "As Weapon Specialisation", "As Weapon Expertise", "As Advanced Weapon Mastery"
+- `Variable` (Multicast = total of the relevant Learn Spell CPs; Combined Prayer, Multitrap)
+- Weapon/armour chains: Proficiency → Specialisation → Expertise → Mastery →
+  Advanced Mastery → Legendary Mastery
+- Rows are marked `[RESTRICTED]` (Guild must teach) or `[REQUEST]` (Character Ref approval).
+
+**Guilds** (`77-guilds` + per-guild pages)
+- Normally one guild. Cost reductions (½, ⅔, ¾ …) round down, minimum 1.
+- "Advanced Training" lists which restricted skills/levels the guild gives access to.
+- Bonuses are tagged `[KEEP]`, `[KEEP BOUGHT]` or `[LOSE]` (what survives leaving the guild).
+- Some give free skills (e.g. Guards: two Armour Proficiencies) or bonus CP by guild rank.
+- Some reductions involve a choice (e.g. Pathfinders: one weapon chain at half cost;
+  Wardens: healing *or* defensive miracles).
+
+## Open questions
+
+See the conversation. Answers get recorded here as **Decisions**.
+
+## Decisions
+
+- Rules snapshot lives in `rules/` (HTML + Markdown + manifest), scripted by `rules/fetch_rules.py`.
+- "(New)" pages supersede their counterparts.
+- The race cost tables (532–536) are still current, even though they sit under the old "Skills" page.
+- Multi-class + guild: **average the class costs first** (floor, min 1), **then** apply the guild
+  reduction (round down, min 1).
+- Snapshot scope: the whole System menu, GM Rules included (monsters come later).
+- Rules-refresh Skill: re-download, **show a change report**, and **commit the snapshot**
+  (after asking).
