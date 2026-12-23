@@ -1,7 +1,14 @@
 # TonyLARP Character Creator: plan
 
-> Living document. Updated as decisions are made. **Open questions** are at the bottom.
-> Working rule: ask the user often, because the rules have many gotchas.
+> Living document, updated as decisions are made. Open questions are near the end;
+> **Decisions** are at the bottom.
+>
+> Working rules:
+> - Ask the user often, because the rules have many gotchas.
+> - Code is left **uncommitted** for the user to review; only docs (like this file) are
+>   committed directly.
+> - Code style (from review): enums rather than string literals, docstrings on every function,
+>   `__all__` only in package `__init__.py` files, no "defensively" optional fields.
 
 ## Goal
 
@@ -15,63 +22,59 @@ Each layer depends only on the layers above it. Nothing below the GUI imports Qt
 
 1. **Rules data**: races, classes, skills/spells/miracles/traps with cost formulas,
    prerequisites, restrictions, guilds. Generated from the `rules/` snapshot plus hand-curated
-   corrections. Versioned by snapshot date.
+   YAML for irregular rules. Versioned (`schema_version`, `rules_snapshot`).
 2. **Cost engine** (pure functions): the price of one item for a given race / class(es) /
    guild / current state (e.g. thresholds bought so far).
 3. **Character model with history** (user requirement 1a): a character is a *timeline of events*
-   (created, bought X, joined/left guild, changed class, spent MP, gained guild bonus CP …).
+   (created, bought X, joined/left guild, changed class, spent MP, adjustment …).
    Each event is applied in order, so a purchase is priced by whatever guild/class held
    at that point ("at rank X joined this guild; at rank Y joined that one").
    This also fits the guild bonus tags: `[KEEP]`, `[KEEP BOUGHT]`, `[LOSE]`.
-4. **Persistence** (user requirement 2b): save/load. Format and versioning to be decided;
-   design for a schema version from day one.
-5. **GUI** (requirements 2, 2a): character sheet / stats view, skill browser, and quick
-   switching of race, class and guild to compare total cost of a skill set.
+4. **Persistence** (user requirement 2b): YAML save files validated by Pydantic models, with a
+   schema version from day one.
+5. **GUI** (requirements 2, 2a): character editor (skill browser, stats / character sheet) and the
+   **Planner**, which prices a wish list across races, classes and guilds.
 
-## Stages
+## Stages so far
 
 1. **Rules snapshot** (done): `rules/` holds HTML + Markdown of all 122 System-menu
    pages, a manifest, and "(New)" precedence. See `rules/README.md`.
 2. **Rules-refresh Skill** (done): `/update-rules` (`.claude/skills/update-rules/SKILL.md`)
    re-downloads, reports changes against the last commit, regenerates
-   `PREREQUISITE_GAPS.md`, and asks before committing.
-3. **Examine old app** (`BathLARP-Character-Creator`, C#) for cost logic and edge cases.
-4. **Rules data model + extraction**: structured data from the snapshot; curated overrides.
-5. **Cost engine**: heavily unit-tested with the worked examples from the rules pages.
-6. **Character timeline + validation**: history events, prerequisites, restrictions,
-   derived stats (Life, Mana, Standing, Rank, CP/MP accounting).
-7. **Persistence**: save/load with schema versioning.
-8. **GUI**: PySide6 (Qt). Character editor first, then the comparison / what-if view.
-9. **Packaging**: PyInstaller single executable per OS. Windows `.exe` first, then Linux and
-   macOS if easy. Each OS is built on its own OS, so builds run in a GitHub Actions matrix.
-10. **Monsters**: Monster Manual support.
+   `PREREQUISITE_GAPS.md` and the bundled data set, runs the tests, and asks before committing.
+3. **Old app examined** (done): see "Old app review" below.
+4. Then the milestones in **Implementation plan** below (M1 onwards).
 
-## My understanding of the rules (to be confirmed)
+## Rules understanding
 
-**Character basics** (`35-characters`)
+Confirmed by the user unless marked otherwise.
+
+**Character basics** (`35-characters`; read from the page, not yet checked with the user)
 - Start with 20 CP. New players get 80 MP; MP can raise a new character to 100 CP.
 - MP→CP conversion worsens with rank (1:1 up to Rank 10, 2:1 up to 20, …). At most
-  30 CP gained from MP between games.
+  30 CP gained from MP between games (not enforced: see Decisions, "No game tracking").
 - Rank = floor(total CP ÷ 10). Unspent CP still count. Guild bonus CP do not.
 
-**Races**: Human, Elf, Half-Elf, Half-Orc, Half-Ogre. Each has starting Death
-Threshold / Life / Mana / Standing and a *threshold* for Life, Mana and Standing.
+**Races**: Human, Elf, Half-Elf, Half-Orc, Half-Ogre (Kingdom), plus Amazon and Barbarian
+(OutKingdom). Each has a starting Death Threshold, and starting Life / Mana / Standing each
+with a *threshold*.
 - Enhance Life / Enhance Mana / Improve Standing: the cost per point goes up by +1 for
   each full threshold block bought. Guild-granted points don't count. Any guild
   reduction is applied *before* adding the threshold increment.
-- **OutKingdom**: Amazons and Barbarians have their own classes (e.g. Amazon
-  Battlestrider / Wildshaper / Outrider), their own cost tables, and cannot multi-class.
+- **OutKingdom**: Amazons and Barbarians have their own classes (Amazon Battlestrider /
+  Wildshaper / Outrider; Barbarian Berserker / Witch Doctor / Shaman), their own cost tables,
+  and cannot multi-class.
 
 **Classes**: Warrior, Priest, Scout, Mage. "Mage (Fire)" (Characters page) means a Mage whose
 **primary school** is Fire (a Pyromancer; see Magic page "Types of Mage"). A multi-class must
 combine two *different* base classes: Mage (Fire) + Mage (Earth) is not allowed. Priests work the
 same way: a Priest has a single **primary Path**, so Priest + Priest is not allowed either.
-(Confirmed by the user.)
 - Multi-class cost = floor(mean of the two class costs), minimum 1. For "n × level"
-  skills, average per level.
+  skills, average per level. Any guild reduction comes after the averaging.
 
-**Skill costs** (race pages 532–536, one column per class). Formula forms found:
-- flat number; `free`
+**Skill costs** (race pages 532–538, one column per class). Formula forms found (all parsed by
+`rules/formulas.py`):
+- flat number; `free`; `-` (class cannot learn it)
 - `n x level` (Dexterity, Toughness, Willpower, Adepts, …)
 - `n x (l + 1)` (Learn Spell / Miracle, Create Trap; l = level)
 - `n + l` (Create Talisman, Transcend Armour, Enchant Item, Magic Ritual, …)
@@ -80,9 +83,10 @@ same way: a Priest has a single **primary Path**, so Priest + Priest is not allo
 - `Variable` (Multicast = total of the relevant Learn Spell CPs; Combined Prayer, Multitrap)
 - Weapon/armour chains: Proficiency → Specialisation → Expertise → Mastery →
   Advanced Mastery → Legendary Mastery
-- Rows are marked `[RESTRICTED]` (Guild must teach) or `[REQUEST]` (Character Ref approval).
+- Rows are marked `[RESTRICTED]` (Guild must teach) or `[REQUEST]` (Character Ref approval),
+  for the whole skill or from level N.
 
-**Guilds** (`77-guilds` + per-guild pages)
+**Guilds** (`77-guilds` + per-guild pages; read from the pages, details still to be confirmed)
 - Normally one guild. Cost reductions (½, ⅔, ¾ …) round down, minimum 1.
 - "Advanced Training" lists which restricted skills/levels the guild gives access to.
 - Bonuses are tagged `[KEEP]`, `[KEEP BOUGHT]` or `[LOSE]` (what survives leaving the guild).
@@ -92,10 +96,10 @@ same way: a Priest has a single **primary Path**, so Priest + Priest is not allo
 
 ## Example characters (`tests/example_characters/example_characters.xlsx`)
 
-The user's personal workbook: 20 tabs, mostly one character each. Older tabs may use outdated
-costs, but the mechanisms are correct. It shows how players build characters today: a long list
-of skills, a sum, and a check against total CP. It's a candidate source of test cases once
-extracted into a friendlier format.
+The user's personal workbook (git-ignored; to be deleted after its data is extracted in M3b):
+20 tabs, mostly one character each. Older tabs may use outdated costs, but the mechanisms are
+correct. It shows how players build characters today: a long list of skills, a sum, and a check
+against total CP.
 
 **Layouts**
 - *Formula template* (Elvin, Kelvor, Gaheris, Matthias ×3, Percy, Terciel, Bastian): race / class /
@@ -183,15 +187,17 @@ pricing, live totals, and a character sheet with derived stats.
 
 ## Implementation plan
 
-Each milestone ends with passing tests and a commit. Ask the user before settling any rule
-interpretation (see the working rule at the top).
+Each milestone ends with passing tests (pytest, ruff, strict pyright). The code is then left
+uncommitted for the user to review. Ask the user before settling any rule interpretation.
 
 **Progress**
-- M1/M2 first slice done: races + race skill-cost tables.
+- M1/M2 first slice done (reviewed and committed): races + race skill-cost tables.
   - `rules/formulas.py`: cost formula types parsed from table text (`9`, `free`, `n x level`,
     `n + l`, `n x (l + k)`, `p x (n + l)`, `As <skill>`, `Variable`, `-`), each with `step_cost()`.
-  - `rules/models.py`: `Race`, `StatBlock`, `SkillCost`, `Restriction` (whole skill or from level N),
-    `DataSet` (schema version + rules snapshot date). `rules/loading.py`: YAML load/save.
+    The form is a `FormulaKind` enum.
+  - `rules/models.py`: `Race`, `StatBlock`, `SkillCost`, `Restriction` (`RestrictionKind`; whole skill
+    or from level N), `DataSet` (`schema_version` + `rules_snapshot`). `rules/loading.py`: YAML
+    load/save.
   - `extract/race_tables.py`: builds the data set from the snapshot
     (`python -m tl_character_creator.extract`) → `src/tl_character_creator/data/` (7 races ×
     196 skill rows). A test fails if the bundled data is stale relative to `rules/`.
@@ -202,25 +208,23 @@ interpretation (see the working rule at the top).
     Kingdom name with a `site_name`. The site's "Beserker" is corrected to **Berserker** on
     extraction (user decision).
 
-**M1: Rules data model** (`src/tl_character_creator/rules/`)
-- Typed models (dataclasses or pydantic, see questions) for: Race (base stats, thresholds, allowed
-  classes), Class (base + OutKingdom classes, Mage school / Priest path), Skill (category,
-  chain of levels, per-level restriction `[RESTRICTED]`/`[REQUEST]` from level N, prerequisites),
-  CastingList (school/path/sect → rows of entries with level, variant, explicit prerequisites,
-  rank-to-learn), Guild (requirements, advanced-training access, bonuses: cost multipliers,
-  level shifts, free skills, bonus CP by guild rank, choices, KEEP/KEEP BOUGHT/LOSE).
-- Cost formula types, a superset of the old purchase types: `flat`, `free`, `n×level`,
-  `n×(l+1)`, `n+l`, `p×(n+l)`, `threshold` (Enhance Life/Mana, Improve Standing), `as <skill>`,
-  `variable` (Multicast = sum of the relevant Learn Spell costs, etc.).
-- A data set has `schema_version` and `rules_snapshot` date (updatable data decision).
+**M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
+- Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
+  restrictions, cost formula types, versioned `DataSet`.
+- To do: Class details (Mage school / Priest path / Nature sect), CastingList (school/path/sect →
+  rows of entries with level, variant, explicit prerequisites, rank-to-learn), Skill chains and
+  prerequisites, Guild (requirements, advanced-training access, bonuses: cost multipliers, level
+  shifts, free skills, bonus CP by guild rank, choices, KEEP/KEEP BOUGHT/LOSE).
+- Threshold pricing (Enhance Life/Mana, Improve Standing) is the engine's job: the table gives a
+  flat per-point cost, and the race gives the threshold.
 
-**M2: Data extraction** (`rules/` scripts → `src/tl_character_creator/data/`)
-- Parse the race cost tables (532–538) into race × class × skill formulas, with restriction markers.
-- Parse casting tables into chains (rows, Low/High linked by name, variants, rank-to-learn,
-  explicit prerequisites). Reuses the parsing in `find_prereq_gaps.py`.
-- Guilds and other irregular rules: hand-curated data files, checked against the snapshot.
-- A validation report (every skill in Skills (New) has a cost for every race/class, etc.).
-  `/update-rules` regenerates the data.
+**M2: Data extraction** (`src/tl_character_creator/extract/` → `src/tl_character_creator/data/`)
+- Done: race cost tables (532–538) → race × class × skill formulas, with restriction markers.
+- To do: casting tables → chains (rows, Low/High linked by name, variants, rank-to-learn,
+  explicit prerequisites), reusing the parsing in `rules/find_prereq_gaps.py`.
+- To do: guilds and other irregular rules as hand-curated YAML, checked against the snapshot.
+- To do: a validation report (every skill in Skills (New) has a cost for every race/class, etc.).
+- `/update-rules` regenerates the data.
 
 **M3: Cost engine** (pure, no Qt)
 - `price(item, context)`: context = race, class(es), guild modifiers (with chosen options),
@@ -240,7 +244,8 @@ Standing, Rank, Death Threshold, CP/MP accounting, weapon damage, shield break).
 **M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
 guild option, with notes and warnings (not taught, request, unbalanced miracles).
 
-**M6: Persistence:** JSON/YAML save files with `schema_version` and `rules_snapshot`, re-priced on load.
+**M6: Persistence:** YAML save files (Pydantic models) with `schema_version` and `rules_snapshot`,
+re-priced on load, with migrations for older save versions.
 
 **M7: GUI (PySide6):** character editor (skill browser by category, live totals, warnings panel,
 character sheet), then the planner view. Qt models wrap the engine; no rules logic in widgets.
@@ -252,52 +257,66 @@ bundled data plus an override location for newer data files.
 
 ## Open design questions
 
-Answers get moved to **Decisions**.
+Decided questions are struck through; their answers are under **Decisions**.
 
 **Specific to this app**
-1. ~~Planner vs record~~: decided, see Decisions.
-2. ~~Locked vs recomputed prices~~: decided, see Decisions.
-3. ~~Rules data source at runtime~~: decided, see Decisions.
-4. *Rules data creation.* Parse the snapshot automatically where possible (race tables, spell
-   tables), with hand-curated YAML for the rest (guild bonuses, special cases)?
-5. *Enforcement.* Block invalid choices, or allow them with warnings? Needed for `[REQUEST]`
-   skills (Ref approval), GM/Ref overrides, and "special circumstances" guild training.
+1. ~~Planner vs record~~
+2. ~~Locked vs recomputed prices~~
+3. ~~Rules data source at runtime~~
+4. ~~Rules data creation~~ (parse where possible, hand-curate the rest)
+5. ~~Enforcement~~
 6. *Parameterised skills and choices.* Some skills need a choice: which weapon (Favoured
    Weapon), Mage school, Path, number of principles (`p`), Background Skill name. Guild bonuses
-   also involve choices (Pathfinders' weapon chain, Wardens' healing or defensive). These must be
-   modelled and saved as data.
+   also involve choices (Pathfinders' weapon chain, Wardens' healing or defensive). How to model
+   and save these is still to be designed (M1/M4).
 7. *Guild Rank vs character Rank.* Guild Rank resets to 1 on joining a new guild, and bonuses
    (bonus CP, protections) depend on it. Class changes are possible too (Defenders example).
-8. ~~Time and games~~: decided, see Decisions.
-9. *Output.* What should the stats view show? Is a printable or exportable character sheet
-   (PDF/HTML) needed for the Character Ref?
-10. *Who uses it?* Just you, club members, or Character Refs checking submissions? This
-    affects validation strictness, the export format, and whether to import existing characters
-    from the website's "Existing Characters" pages.
+8. ~~Time and games~~
+9. *Output.* What should the stats view show? What should the printable/exportable character
+   sheet for Character Refs contain, and in what format (PDF/HTML)?
+10. ~~Who uses it?~~
 11. *Monsters.* Same engine, or a separate simpler mode? Keep it in mind now so the data model
-    doesn't block it.
+    doesn't block it. (GM/Ref override mode is decided alongside this.)
 12. *Rules content licensing* (parked, to revisit before any distribution). Check with the club
     (committee / Character Refs) what rules text/data the app may distribute.
 
 **General development**
-13. *Testing strategy.* Unit tests built from the rules' worked examples, cross-checks against
-    the old app, and "golden" saved characters whose totals must never change.
-14. *Save format and migrations.* JSON or YAML (human-readable, diffable) with
-    `schema_version` and `rules_version`, plus migration code for old saves.
+13. *Testing strategy.* In use: unit tests from the rules' worked examples, and a staleness test
+    for the bundled data. Still to add: example-workbook cases (M3b) and "golden" saved characters
+    whose totals must never change.
+14. ~~Save format~~ (YAML + Pydantic). Migration code for old saves comes with M6.
 15. *Release and updates.* Versioning (the template uses setuptools-scm tags), a changelog, and
     whether the app checks for new versions.
-16. *Quality gates.* The template's strict pyright, ruff, pre-commit and CI. Turn these on early
-    so they don't pile up.
+16. *Quality gates.* pytest, ruff and strict pyright are run before handing code over for review.
+    The pre-commit hooks are not installed yet, and CI isn't set up for this repo yet.
 17. *MVP scope.* Smallest useful first release: probably one character, all races/classes,
     Kingdom guilds, with no history UI yet (but the history model underneath).
 18. *Usability.* Undo/redo (falls out of an event timeline), keyboard use, high-DPI, dark mode.
 
 ## Decisions
 
-- **Formats and models:** rules data files and save files use **YAML**. Rules and character models
-  use **Pydantic** (validation on load, JSON schema, versioned formats).
-- **Start with M1** (rules data model), beginning with races and the race cost tables.
+**Process and technology**
+- Code is reviewed by the user before it's committed; docs may be committed directly.
+- Rules data files and save files use **YAML**. Rules and character models use **Pydantic**
+  (validation on load, JSON schema, versioned formats).
+- Desktop GUI with **PySide6**, packaged with **PyInstaller** as a single executable per OS
+  (Windows first; Linux and macOS if easy).
+- Rules data creation: parse the snapshot automatically where possible (race tables, casting
+  tables); hand-curated YAML for irregular rules (guild bonuses, special cases).
 
+**Rules snapshot**
+- The snapshot lives in `rules/` (HTML + Markdown + manifest), scripted by `rules/fetch_rules.py`.
+- Snapshot scope: the whole System menu, GM Rules included (monsters come later).
+- "(New)" pages supersede their counterparts.
+- The Kingdom race cost tables (532–536) are still current, even though they sit under the old
+  "Skills" page. Amazons (537) and Barbarians (538) have their tables on their own pages.
+- Rules-refresh Skill: re-download, **show a change report**, regenerate derived files and data,
+  and **commit the snapshot** (after asking).
+
+**Product scope**
+- **Users:** the user, club members, Character Refs and GMs (monsters). So the app must be
+  polished for non-developers, Refs need a clear exportable/printable sheet, and monsters
+  are a real (later) goal. Licensing (question 12) matters because it will be distributed.
 - **Comparison (2a) is a Planner.** The user enters a list of wanted skills. The app prices it
   for every race × class/multi-class × guild combination as if bought from scratch, and shows a
   sorted table with notes (e.g. "not taught by this guild"). Pricing is still per purchase
@@ -308,44 +327,43 @@ Answers get moved to **Decisions**.
 - **Planner + guild choices:** when a guild bonus involves a choice (Pathfinders' weapon chain,
   Wardens' healing/defensive, Archers' bow/crossbow), the Planner tries each option, uses the
   cheapest for the wish-list, and shows which choice it assumed.
-- **Enforcement is mixed.**
-  - **Hard blocks:** prerequisites (row chain, explicit, Recognise Tracks for trap level), minimum
-    Rank ("Rank to learn"), and invalid class combinations (same base class twice; Amazons and
-    Barbarians multi-classing).
-  - **Warnings, can be marked approved (approval saved):** `[RESTRICTED]` skills the guild
-    doesn't teach, `[REQUEST]` skills (Ref approval), and not having enough CP.
-  - **GM/Ref override mode** (hard blocks become warnings): decide later, when working on monsters.
 - **Rule changes mean a full re-price.** A saved character stores *what* was bought and
   *when* (timeline events), not the CP paid. On load, every purchase is re-priced under the
   current rules data. If that leaves the character over budget, it's a "not enough CP" warning,
   not an error.
 - **Rules data is updatable without a new app release.** The app ships with a bundled data
-  set, and can also load newer data files supplied separately (delivery method TBD: e.g. a
-  user data folder or an imported data pack). Data files therefore need their own
-  `data_version` / rules snapshot date and a schema version the app can check for compatibility.
-  The app should show which data set is in use.
+  set, and can also load newer data sets supplied separately (delivery method TBD: e.g. a
+  user data folder or an imported data pack). Each data set carries a `schema_version` (checked
+  for compatibility on load) and its `rules_snapshot` date. The app should show which data set
+  is in use.
 - **No game tracking.** The app won't record individual games, because that needs integration
   with the website's game records, which is out of scope. So the "max 30 CP from MP between
   games" cap is not enforced (at most an informational note). MP spends are still timeline events
   recorded at a character Rank, because the MP→CP conversion rate depends on Rank.
-- **Users:** the user, club members, Character Refs and GMs (monsters). So the app must be
-  polished for non-developers, Refs need a clear exportable/printable sheet, and monsters
-  are a real (later) goal. Licensing (question 12) matters because it will be distributed.
 
-- Rules snapshot lives in `rules/` (HTML + Markdown + manifest), scripted by `rules/fetch_rules.py`.
-- "(New)" pages supersede their counterparts.
-- The race cost tables (532–536) are still current, even though they sit under the old "Skills" page.
+**Enforcement**
+- **Hard blocks:** prerequisites (row chain, explicit, Recognise Tracks for trap level), minimum
+  Rank ("Rank to learn"), and invalid class combinations (same base class twice; Amazons and
+  Barbarians multi-classing).
+- **Warnings, can be marked approved (approval saved):** `[RESTRICTED]` skills the guild
+  doesn't teach, `[REQUEST]` skills (Ref approval), not having enough CP, and the Principle
+  alternation rule.
+- **`[REQUEST]` always means asking the Character Ref,** even when the character's guild
+  offers that skill/level in its Advanced Training. Guild training does not replace the request.
+- **GM/Ref override mode** (hard blocks become warnings): decide later, when working on monsters.
+
+**Rules interpretation**
 - Multi-class + guild: **average the class costs first** (floor, min 1), **then** apply the guild
   reduction (round down, min 1).
-- Snapshot scope: the whole System menu, GM Rules included (monsters come later).
-- Rules-refresh Skill: re-download, **show a change report**, and **commit the snapshot**
-  (after asking).
 - **Level-gated restrictions:** a coloured "Level N+" note on a skill row (red `[REQUEST]` or
   brown `[RESTRICTED]`) means levels N and above are restricted. Levels below N are not.
   The cost formula is the same at every level. So restrictions are stored per level, not per skill.
 - **Create Trap gate differs by race:** Level 4+ for the five Kingdom races, Level 5+ for
   Amazons and Barbarians. Probably a site mistake (the user has asked the rules developers).
   Implement it as written; a future rules update will fix it.
+- **OutKingdom rune skills** "Read/Write Runes" / "Read/Write Temple Runes" are the same skills as
+  "Read/Write School Runes" / "Read/Write Path Runes". **Amazon spells** all need a Ref request
+  (whole Learn Spell row marked; intended). The site's "Beserker" is spelt **Berserker** in the app.
 - **Trap levels = mastery chain** (Scouting Lore (New), unchanged from the old page):
 
   | Trap level | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -374,5 +392,3 @@ Answers get moved to **Decisions**.
 - **Explicit prerequisites add to the row chain, they don't replace it.** Permanent Enervate
   needs both Enervate (R) (the earlier entry in its row) *and* Drain Life 68 (stated). Same for
   Permanent Shrivel, Mass Slow and Mass Disintegrate.
-- **`[REQUEST]` always means asking the Character Ref,** even when the character's guild
-  offers that skill/level in its Advanced Training. Guild training does not replace the request.
