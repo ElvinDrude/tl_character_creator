@@ -96,11 +96,8 @@ Answers get moved to **Decisions**.
 
 **Specific to this app**
 1. ~~Planner vs record~~: decided, see Decisions.
-2. *Locked vs recomputed prices.* When rules change, does a saved character keep the CP it
-   actually paid, or get re-priced under the new rules? Probably both: store what was paid
-   and flag any differences.
-3. *Rules data source at runtime.* Bundle rules data inside the `.exe` (new release for each
-   rules update), or ship it as a separate updatable data file?
+2. ~~Locked vs recomputed prices~~: decided, see Decisions.
+3. ~~Rules data source at runtime~~: decided, see Decisions.
 4. *Rules data creation.* Parse the snapshot automatically where possible (race tables, spell
    tables), with hand-curated YAML for the rest (guild bonuses, special cases)?
 5. *Enforcement.* Block invalid choices, or allow them with warnings? Needed for `[REQUEST]`
@@ -111,8 +108,7 @@ Answers get moved to **Decisions**.
    modelled and saved as data.
 7. *Guild Rank vs character Rank.* Guild Rank resets to 1 on joining a new guild, and bonuses
    (bonus CP, protections) depend on it. Class changes are possible too (Defenders example).
-8. *Time and games.* The 30-CP-from-MP-between-games cap and the MP conversion rate need a
-   notion of "game" or "session" in the timeline. Track games, or just ranks?
+8. ~~Time and games~~: decided, see Decisions.
 9. *Output.* What should the stats view show? Is a printable or exportable character sheet
    (PDF/HTML) needed for the Character Ref?
 10. *Who uses it?* Just you, club members, or Character Refs checking submissions? This
@@ -120,8 +116,8 @@ Answers get moved to **Decisions**.
     from the website's "Existing Characters" pages.
 11. *Monsters.* Same engine, or a separate simpler mode? Keep it in mind now so the data model
     doesn't block it.
-12. *Rules content licensing.* Distributing the rules text/data inside an app needs the club's
-    OK (committee / Character Refs).
+12. *Rules content licensing* (parked, to revisit before any distribution). Check with the club
+    (committee / Character Refs) what rules text/data the app may distribute.
 
 **General development**
 13. *Testing strategy.* Unit tests built from the rules' worked examples, cross-checks against
@@ -155,6 +151,19 @@ Answers get moved to **Decisions**.
   - **Warnings, can be marked approved (approval saved):** `[RESTRICTED]` skills the guild
     doesn't teach, `[REQUEST]` skills (Ref approval), and not having enough CP.
   - **GM/Ref override mode** (hard blocks become warnings): decide later, when working on monsters.
+- **Rule changes mean a full re-price.** A saved character stores *what* was bought and
+  *when* (timeline events), not the CP paid. On load, every purchase is re-priced under the
+  current rules data. If that leaves the character over budget, it's a "not enough CP" warning,
+  not an error.
+- **Rules data is updatable without a new app release.** The app ships with a bundled data
+  set, and can also load newer data files supplied separately (delivery method TBD: e.g. a
+  user data folder or an imported data pack). Data files therefore need their own
+  `data_version` / rules snapshot date and a schema version the app can check for compatibility.
+  The app should show which data set is in use.
+- **No game tracking.** The app won't record individual games, because that needs integration
+  with the website's game records, which is out of scope. So the "max 30 CP from MP between
+  games" cap is not enforced (at most an informational note). MP spends are still timeline events
+  recorded at a character Rank, because the MP→CP conversion rate depends on Rank.
 - **Users:** the user, club members, Character Refs and GMs (monsters). So the app must be
   polished for non-developers, Refs need a clear exportable/printable sheet, and monsters
   are a real (later) goal. Licensing (question 12) matters because it will be distributed.
