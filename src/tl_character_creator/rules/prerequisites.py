@@ -1,0 +1,157 @@
+"""Prerequisites stated in casting descriptions, resolved for one entry.
+
+Within a casting table row every entry needs the earlier ones (the row chain). On top
+of that, a description may state a prerequisite, often as a template shared by every
+level: "Fire Ball <n>" needs "Fire Dart <n + 8>", so Fire Ball 4 needs Fire Dart 12.
+Explicit prerequisites add to the row chain, they don't replace it (user ruling).
+
+Forms on the site:
+
+- `<n>` and `<n + k>`: the entry's number, plus k.
+- `<Strength>`: the multiplier in the entry's name ("Mass Double Grip" needs "Double
+  Grip (R)"; "Mass Grip" needs "Grip (R)").
+- Range variants paired with alternatives: "Metal Immunity (S)/(T)" needs "Iron Skin
+  14/Iron Skin 20", so (S) needs Iron Skin 14 and (T) Iron Skin 20.
+- Several prerequisites: "Shrivel(R), Shatter(R)" or "... and ...". Repeated statements
+  are joined with "; " by the extractor: the first is used.
+- "X requires Y": only entry X needs Y.
+- A prerequisite may be a skill rather than a casting ("Recognise Smell", "Discern
+  Wounds"): any step / level of it will do.
+
+Site quirks handled: `<n>` standing for a mastery step ("Mass Disguise <n>" covers Mass
+Disguise Proficiency); names spaced differently ("Barkskin 14" is Bark Skin 14); an
+entry whose name doesn't fit its description's title ("Mass Animate Undead 2" under
+"Mass Animate Dead <n>"), which falls back to the entry's trailing number.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .castings import CastingList
+from .dataset import DataSet
+from .names import MASTERY_STEPS, skill_base_name
+
+
+@dataclass(frozen=True)
+class CastingRequirement:
+    """A casting that must be learnt first."""
+
+    casting_list: str
+    entry: str
+
+
+@dataclass(frozen=True)
+class SkillRequirement:
+    """A skill (any step or level of it) that must be learnt first."""
+
+    skill: str
+
+
+Requirement = CastingRequirement | SkillRequirement
+
+
+class PrerequisiteError(ValueError):
+    """A stated prerequisite that can't be matched to a casting or skill."""
+
+
+_STRENGTH = r"(?P<strength>(?:(?:Single|Double|Triple|Quadruple|Quintuple) )?)"
+_VARIANTS = re.compile(r"((?:\([A-Z]\)/)+\([A-Z]\))")
+_N = re.compile(r"<\s*n\s*(?:\+\s*(\d+))?\s*>")
+_STEPS = "|".join(sorted(MASTERY_STEPS, key=len, reverse=True))
+_TRAILING_NUMBER = re.compile(r".*\s(?P<n>\d+)")
+
+
+def stated_prerequisites(
+    dataset: DataSet, casting_list: CastingList, entry_name: str
+) -> list[Requirement]:
+    """What an entry's description says must be learnt first (beyond its row)."""
+    entry = casting_list.entry(entry_name)
+    if entry.description is None:
+        return []
+    description = casting_list.description(entry.description)
+    if description.prerequisite is None:
+        return []
+    text = description.prerequisite.split(";")[0].strip()
+    match = _template(description.title).fullmatch(entry.name) or (
+        _TRAILING_NUMBER.fullmatch(entry.name) if "<n>" in description.title else None
+    )
+    if match is None:
+        raise PrerequisiteError(f"{entry.name!r} doesn't match {description.title!r}")
+    if " requires " in text:
+        who, text = text.split(" requires ", 1)
+        if _substitute(who, match, description.title) != entry.name:
+            return []
+    text = _substitute(text, match, description.title)
+    names = [n.strip(" .") for n in re.split(r",| and ", text) if n.strip(" .")]
+    return [_resolve(dataset, casting_list, name) for name in names]
+
+
+_TOKEN = re.compile(r"(<n>|<Strength> |(?:\([A-Z]\)/)+\([A-Z]\))")
+
+
+def _template(title: str) -> re.Pattern[str]:
+    """A regular expression matching the entry names a description title covers."""
+    parts: list[str] = []
+    for token in _TOKEN.split(title):
+        if token == "<n>":
+            parts.append(rf"(?P<n>\d+|{_STEPS})")
+        elif token == "<Strength> ":
+            parts.append(_STRENGTH)
+        elif _VARIANTS.fullmatch(token):
+            options = "|".join(re.escape(v) for v in token.split("/"))
+            parts.append(f"(?P<variant>{options})")
+        else:
+            parts.append(re.escape(token))
+    return re.compile("".join(parts))
+
+
+def _substitute(text: str, match: re.Match[str], title: str) -> str:
+    """Fill a prerequisite template in with the entry's number, multiplier, variant."""
+    groups = match.groupdict()
+    variants = _VARIANTS.search(title)
+    if (
+        variants
+        and groups.get("variant")
+        and "/" in text
+        and not _VARIANTS.search(text)
+    ):
+        index = variants.group(1).split("/").index(groups["variant"])
+        text = text.split("/")[index]
+    elif variants and groups.get("variant"):
+        text = text.replace(variants.group(1), groups["variant"])
+    if "<Strength> " in text or "<Strength>" in text:
+        text = text.replace("<Strength> ", groups.get("strength") or "")
+        text = text.replace("<Strength>", (groups.get("strength") or "").strip())
+    if _N.search(text):
+        if groups.get("n") is None:
+            raise PrerequisiteError(f"{text!r} needs a number the entry doesn't have")
+        value: str = groups["n"]
+        if not value.isdigit():  # a mastery step stands in for the number
+            text = _N.sub(value, text)
+        else:
+            text = _N.sub(lambda m: str(int(value) + int(m.group(1) or 0)), text)
+    return " ".join(re.sub(r"(\S)\(", r"\1 (", text).split())
+
+
+def _resolve(dataset: DataSet, casting_list: CastingList, name: str) -> Requirement:
+    """The casting (in this list first, then any list) or skill a name refers to."""
+    wanted = _squash(name)
+    lists = [casting_list, *(c for c in dataset.castings if c is not casting_list)]
+    for candidate in lists:
+        for line in candidate.lines:
+            for entry in line.entries:
+                if _squash(entry.name) == wanted:
+                    return CastingRequirement(candidate.name, entry.name)
+    lowered = name.lower()
+    for row in dataset.races[0].skills:
+        base = skill_base_name(row.skill).lower()
+        if base == lowered or base.startswith(f"{lowered} "):
+            return SkillRequirement(name)
+    raise PrerequisiteError(f"{casting_list.name}: no casting or skill {name!r}")
+
+
+def _squash(name: str) -> str:
+    """A name lower-cased without spaces, to match "Barkskin" with "Bark Skin"."""
+    return "".join(name.lower().split())
