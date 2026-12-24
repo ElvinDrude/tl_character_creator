@@ -641,6 +641,36 @@ Facts about the example characters in `tests/characters/`, not rules rulings.
     `src/tl_character_creator/data/curated/guilds/temple-of-chaos.yaml`,
     `src/tl_character_creator/data/curated/guilds/temple-of-anarchy.yaml`.
 
+## Purchase identity
+
+From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
+
+- **R119** — An armour skill's two copies (two layers) aren't tied to body locations:
+  "upper body" / "lower body" on a sheet is only the player's own label, and layers can
+  mix across locations.
+  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+- **R120** — Combination needs Expertise in two armour skills, and Enhanced Combination
+  needs Mastery in both armours of its pair, as hard prerequisites (blocks). The two must
+  be separately purchased skills: two different armours, or both copies of one armour.
+  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+- **R121** — Cause Disease and Poison Touch choose the disease or poison when casting
+  (the new text), so each is an ordinary casting bought once per level.
+  - Pages: Death (793), Chaos (798). Date: 2026-12-24. Applied in:
+    `rules/PURCHASE_IDENTITY_DRAFT.md`.
+- **R122** — A guild bonus naming a race-table row covers every weapon type in it: the
+  Pathfinders' half-cost "One Handed Weapon" chain covers both 1H Sharp and 1H Blunt.
+  - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+- **R123** — A purchase that doesn't say which weapon type, armour copy, ability, weapon
+  or name it's for gets a warning, not a block, so old sheets still load.
+  - Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+- **R124** — Background skill names are free text until the background skill tables
+  are data (M4b step 5); then they're checked against them.
+  - Pages: Backgrounds (582). Date: 2026-12-24. Applied in:
+    `rules/PURCHASE_IDENTITY_DRAFT.md`.
+- **R125** — Claw is a weapon type of its own, usually for monsters only; player
+  characters use it through the Claw Hand miracle, for Weapon Adepts (not Disarm).
+  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+
 ## Unclear: check with the user
 
 These look like rulings but aren't marked as the user's, or the sources disagree.

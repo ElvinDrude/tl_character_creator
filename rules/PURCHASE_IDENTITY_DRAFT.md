@@ -1,7 +1,7 @@
 # Purchase identity: draft for review
 
-> Status: **draft for review** (M4b step 2, 2026-12-24). Nothing here is built yet.
-> Questions for the user are in section 8.
+> Status: **reviewed** (M4b step 2, 2026-12-24). The user's answers to the questions are
+> in section 8 and in `rules/RULINGS.md` (R119–R125). Being built.
 
 ## 1. The problem
 
@@ -68,9 +68,9 @@ purchases and events are now.
 
 | Detail | Fields | Rows that need it |
 | --- | --- | --- |
-| `weapon` | `type`: one of 1H Sharp, 1H Blunt, 2H Sharp, 2H Blunt, 2H Polearm, Fist, Dagger, Staff, Throwing Sharp, Throwing Blunt, Longbow, 1H Crossbow, 2H Crossbow (Skills page lists) | every weapon chain step; Subdue Proficiency |
-| `armour` | `copy`: 1 or 2 (the layer); `label`: free text shown on the sheet ("upper body"), not part of the identity (Q1) | every armour chain step |
-| `armour_pair` | `armours`: two armour chains (may be the same armour twice?) | Enhanced Combination |
+| `weapon` | `type`: one of 1H Sharp, 1H Blunt, 2H Sharp, 2H Blunt, 2H Polearm, Fist, Dagger, Staff, Throwing Sharp, Throwing Blunt, Longbow, 1H Crossbow, 2H Crossbow (Skills page lists), and Claw for Weapon Adepts only (R125) | every weapon chain step; Subdue Proficiency |
+| `armour` | `copy`: 1 or 2 (the layer); `label`: optional free text shown on the sheet ("upper body"), not part of the identity (R119) | every armour chain step |
+| `armour_pair` | `armours`: two armour chains; the same armour twice means both its copies (R120) | Enhanced Combination |
 | `adept` | `ability` (from the adept table, section 4); plus `type` (Weapon Adept), or `casting_list` + `chain` (Magic / Miracle Adept), or nothing (Armour Adept) | the four Adept rows |
 | `favoured` | `weapon` (free-text name of the particular weapon), `type` (its style, a weapon type) | Favoured Weapon, Chosen Weapon |
 | `background` | `name` (free text until the background tables are data, M4b step 5) | Background Skills |
@@ -136,6 +136,9 @@ so a rules change to them is picked up automatically. The prose ones are curated
 - Subdue Proficiency needs that weapon type's Proficiency.
 - Lethal Strike needs Dagger Proficiency (and the Path rule, M4b step 5).
 - Chosen Weapon needs Favoured Weapon for the same weapon and style.
+- Combination needs Expertise in two armour skills; Enhanced Combination needs Mastery in
+  both armours of its pair. They must be separately purchased skills: two different
+  armours, or both copies of one (R120).
 - The Adept rules of section 4.
 
 Chain steps then match on the detail: 1H Blunt Specialisation needs 1H Blunt
@@ -179,27 +182,15 @@ The Pathfinders' and Archers' chain choices already work: their options are rows
 - **Character sheet (later):** weapon damage per weapon type, armour per layer, adept
   uses per hour, the Favoured Weapon's name.
 
-## 8. Questions for the user
+## 8. Answers (user, 2026-12-24)
 
-1. **Armour layers.** Several sheets buy "Banded (upper body)" and "Banded (lower body)"
-   separately at full cost. Is that the club's practice (an armour skill per body half),
-   or the sheets' way of naming the two copies for two layers (R22)? The proposal treats
-   the label as a note on copy 1 or 2.
-2. **Combination / Enhanced Combination.** The page says Expertise (Mastery) in both
-   armours is needed "for it to be effective". Is that a prerequisite for buying it
-   (block), or only for it to work (shown on the sheet)? And can Enhanced Combination's
-   pair be the same armour twice (two layers of Chain)?
-3. **Cause Disease / Poison Touch.** The new text chooses the disease or poison when
-   casting (damaging, or a known non-damaging casting), not when learning. So each is an
-   ordinary casting bought once per level, with no detail. Agreed? (The review listed
-   them as needing one chain per effect, from the old text.)
-4. **Guild bonuses on a split row.** A bonus naming a row, e.g. the Pathfinders'
-   "One Handed Weapon" chain at half cost, covers both 1H Sharp and 1H Blunt. Agreed?
-5. **Purchases with no detail** in old sheets or quick entries: allowed with a warning
-   ("say which weapon type") that can't be approved away, or a block? The proposal
-   suggests the warning, so old sheets still load. New purchases in the editor would
-   always ask.
-6. **Background skill names:** free text until the background tables are extracted
-   (M4b step 5), then checked against them?
-7. **Claw:** Weapon Adepts "can be bought for Fist or Claw". Is Claw a separate weapon
-   type for player characters (via the Claw Hand miracle), or part of Fist?
+1. **Armour layers:** "upper / lower body" is only the user's own sheet convention.
+   Layers aren't tied to locations and can mix across them. The label is optional (R119).
+2. **Combination / Enhanced Combination:** Expertise / Mastery are hard prerequisites,
+   in two separately purchased armour skills (R120).
+3. **Cause Disease / Poison Touch:** ordinary castings, no detail (R121).
+4. **Guild bonuses on a split row:** cover every weapon type in the row (R122).
+5. **No detail:** a warning (R123).
+6. **Background skill names:** free text until the tables are data (R124).
+7. **Claw:** its own weapon type, usually monster only; player characters use it for
+   Weapon Adepts through the Claw Hand miracle (R125).
