@@ -1,0 +1,20 @@
+# Transcribed from the "Terciel" tab of the example workbook (formula-template sheet).
+# Costs are as written on the sheet.
+name: Terciel
+source: example workbook, tab "Terciel"
+race: Human
+class: Priest
+guild: Humacti
+cp: 51
+path: Balance
+notes: |
+  The sheet's name cell says "Percy"; the tab is "Terciel". Nothing else is bought: the
+  sheet records only two miracles (CP spent 4 of 51). It also lists schools (Water
+  primary; Air, Earth secondary) but no spells, so they are left out. Base miracle cost 2.
+  Stats on the sheet: death thresholds 10, mana 2, standing 5.
+
+miracles:
+  Life:
+    - Heal Life 4: 4
+  Order:
+    - Heal Wounds 4: {cost: 0, note: "sheet formula uses an empty cell (AA42) for the base miracle cost instead of AA41, so it gives 0; with the base cost of 2 it would be 4"}

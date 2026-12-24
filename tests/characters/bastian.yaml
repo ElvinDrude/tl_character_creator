@@ -1,0 +1,35 @@
+# Transcribed from the "Bastian (W)" tab of the example workbook (formula-template sheet).
+# Costs are as written on the sheet; lines that record a chain's total use "X to Y".
+name: Bastian
+source: example workbook, tab "Bastian (W)"
+race: Human
+class: Warrior
+guild: Paladins
+cp: 332
+path: Justice
+notes: |
+  Guild rank not stated. The sheet's Path is Justice; its two miracles (Heal Life 4 from
+  Life, Heal Wounds 4 from Order) both have Mod 1, as Justice's adjacent Principles.
+  The sheet also lists Water/Air/Earth as schools but has no spells (the template's
+  defaults), so no schools are set. Death thresholds 10, Life 60, Mana 2, Standing 15.
+  The sheet records 295 CP spent, 37 remaining.
+
+skills:
+  - Toughness 1 to 3: 60
+  - Strength: 20
+  - Double Strength: 30
+  - Enhance Life 1 to 30: 30
+  - Improve Standing 1 to 10: {cost: 20, note: "sheet formula 10 x 2"}
+  - 2H Weapon (Hammer) Proficiency to Specialisation: {cost: 18, note: "sheet: 2H Hammer, formula 6 + 12"}
+  - 1H Weapon (Hammer) Proficiency: {cost: 3, note: "sheet: 1H Hammer"}
+  - Chain (lower body) Proficiency to Expertise: {cost: 28, note: "sheet formula 4 + 8 + 16"}
+  - Plate (upper body) Proficiency to Expertise: {cost: 42, note: "sheet formula 6 + 12 + 24"}
+  - Prayer: 12
+  - Recognise Miracle: {cost: 3, note: "sheet: Rec Miracle"}
+  - Combination: 5
+
+miracles:
+  Life:
+    - Heal Life 4: 12
+  Order:
+    - Heal Wounds 4: 12

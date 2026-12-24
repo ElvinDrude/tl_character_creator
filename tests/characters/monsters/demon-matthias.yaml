@@ -1,0 +1,49 @@
+# Transcribed from the "DemonMatthias" tab of the example workbook (monster build).
+# Monsters can't be priced by the app yet: every purchase is under `other:` with the
+# cost the sheet records.
+name: Demon Matthias
+source: example workbook, tab "DemonMatthias"
+race: Demon
+class: monster
+cp: 813
+notes: |
+  The tab holds two builds side by side, each with Rank = total CP spent and nothing
+  remaining: columns E/F "Rank: 81.3" (813 CP, =sum(F9:F70)) and columns A/B "Rank: 77.4"
+  (774 CP, =sum(B9:B71)). The stats block matches the Rank 81.3 build, so `cp` is 813;
+  both builds are listed below, the Rank 77.4 lines marked "Rank 77.4 build" in their
+  notes (don't add the two together).
+  The kind of demon isn't stated (Earthquake and Innate Earth Mend suggest Earth).
+  Stats block: W/T/D 5/5/6, Life 75, Mana 84, Armour "14 dex 6 power 4", Damage "Ambidex
+  Dagger 12's, 21 backstab", Castings: Innate Earth Mend (T). Sheet note beside
+  Combination: "Could up to Reinforced Leather".
+
+other:
+  # Rank 81.3 build (columns E/F)
+  - Power Armour 1 to 4: {cost: 100, note: "sheet's \"Power Armour 4\", =0.5 x 4 x 5 x 10"}
+  - Dagger Proficiency to Advanced Mastery: {cost: 124, note: "sheet's \"Dagger Adv Mastery\", =4+8+16+32+64"}
+  - Willpower 1 to 5: {cost: 45, note: "sheet's \"Willpower 5\", =0.5 x 5 x 6 x 3"}
+  - Ambidexterity: {cost: 5, note: "sheet's \"Ambidex\""}
+  - Strength and Double Strength: {cost: 37, note: "sheet's \"Double Strength\", =15+22"}
+  - Furs/Leather Proficiency to Expertise: {cost: 21, note: "half of the sheet's \"2x Leather Exp\" (42, =(3+6+12) x 2)"}
+  - Furs/Leather Proficiency to Expertise: {cost: 21, note: "other half of the sheet's \"2x Leather Exp\""}
+  - Manoeuvre in Armour 1 to 4: {cost: 50, note: "sheet's \"MiA 4\", =0.5 x 4 x 5 x 5"}
+  - Dexterity 1 to 6: {cost: 105, note: "sheet's \"Dex 6\", =0.5 x 6 x 7 x 5"}
+  - Combination: 6
+  - Toughness 1 to 5: {cost: 45, note: "sheet's \"Toughness 5\", =0.5 x 5 x 6 x 3"}
+  - Backstab Proficiency to Expertise: {cost: 70, note: "sheet's \"Backstab Exp\", =10+20+40"}
+  - Innate Earth Mend (T): 10
+  - Enhance Life 1 to 30: {cost: 30, note: "sheet's \"Life 30\""}
+  - Mana 1 to 84: {cost: 84, note: "sheet's \"Mana 84\""}
+  - Lethal Strike x3: 30
+  - Piercing x3: 30
+  # Rank 77.4 build (columns A/B)
+  - Immune to Normal: {cost: 90, note: "Rank 77.4 build"}
+  - Earthquake: {cost: 80, note: "Rank 77.4 build"}
+  - Mana: {cost: 78, note: "Rank 77.4 build"}
+  - Float (T): {cost: 60, note: "Rank 77.4 build; =20+40"}
+  - Dexterity 1 to 7: {cost: 140, note: "Rank 77.4 build; sheet's \"Dex 7\", =0.5 x 7 x 8 x 5"}
+  - Power Armour 1 to 5: {cost: 150, note: "Rank 77.4 build; =0.5 x 5 x 6 x 10"}
+  - Disruptive Touch 1 to 6: {cost: 105, note: "Rank 77.4 build; sheet's \"Disruptive Touch 6\", =0.5 x 6 x 7 x 5"}
+  - Cast Dexterity 1 to 3: {cost: 60, note: "Rank 77.4 build; sheet's \"Cast Dex 3\", =10+20+30"}
+  - Toughness 1 to 2: {cost: 9, note: "Rank 77.4 build; sheet's \"Toughness 2\", =0.5 x 2 x 3 x 3"}
+  - Life 47: {cost: 2, note: "Rank 77.4 build; as written"}

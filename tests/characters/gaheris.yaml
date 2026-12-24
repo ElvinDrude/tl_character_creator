@@ -1,0 +1,59 @@
+# Transcribed from the "Gaheris" tab of the example workbook (formula-template sheet).
+# Costs are as written on the sheet; lines that record a chain's total use "X to Y".
+name: Gaheris
+source: example workbook, tab "Gaheris"
+race: Human
+class: Warrior/Scout
+guild: Pathfinders
+guild_choices:
+  pathfinder_weapon_chain: Dagger
+cp: 466
+bonus_cp: 5
+schools: [Water, [Air, Earth]]
+path: Might
+notes: |
+  The sheet's class is "Warrior - Scout". It has the Defenders' Corporal rank bonus
+  (5 CP); guild rank isn't stated. The Pathfinders' half-cost weapon chain is taken to be
+  Dagger (Dagger to Mastery costs 1 + 2 + 4 + 8). The two free Pathfinder armour
+  proficiencies are taken to be Leather and Studded (Reinforced) Leather, whose chains
+  start at 0. The sheet lists schools (Water primary; Air, Earth secondary) but no spells.
+  Several costs come from the summer 2018 Scout playtest (see the line notes); a side
+  list "Cut skills from Scout playtest: Backstab Prof 15, Evaluate 4" sits outside the
+  CP-spent sum and repeats lines below. Armour notes on the sheet: penalties head 3,
+  chest 2, arms 3 + 3, legs 4 + 4 (total 19); wants a Superior Thick Chest and 2 Superior
+  Thin Bracers; several armour strategies are worked out. Sheet's CP spent: 452.
+
+skills:
+  - Dexterity 1 to 4: 70
+  - Willpower 1: 10
+  - Toughness 1 to 2: {cost: 36, note: "sheet: Changed cost for summer 2018 playtest"}
+  - Strength: {cost: 25, note: "sheet records Double Strength as 25 + 18"}
+  - Double Strength: {cost: 18, note: "sheet: Half cost double str from Baron's 24"}
+  - Manoeuvre in Armour 1 to 4: 60
+  - Enhance Life 1 to 15: 15
+  - Improve Standing 1 to 16: 16
+  - Dagger Proficiency to Mastery: {cost: 15, note: "sheet formula 1 + 2 + 4 + 8"}
+  - Furs/Leather Proficiency: {cost: 0, free: true, note: "one of the Pathfinders' two free Armour Proficiencies"}
+  - Furs/Leather Specialisation to Expertise: {cost: 12, note: "sheet: Leather Exp, formula 0 + 4 + 8"}
+  - Reinforced Leather Proficiency: {cost: 0, free: true, note: "one of the Pathfinders' two free Armour Proficiencies (sheet: Studded)"}
+  - Reinforced Leather Specialisation to Mastery: {cost: 42, note: "sheet: Studded Mast, formula 0 + 6 + 12 + 24"}
+  - Discern Wounds: {cost: 4, note: "sheet: Rec Wounds"}
+  - Forager Lore Proficiency: {cost: 3, note: "sheet: Forager Prof"}
+  - Ambidexterity: 10
+  - Lethal Strike: 15
+  - Combination: 7
+  - Creature Lore Proficiency to Expertise: {cost: 28, note: "sheet formula 6 + 9 + 13"}
+  - Evaluate: 4
+  - Backstab Proficiency: 15
+  - Recognise Creature Proficiency to Mastery: {cost: 15, note: "sheet formula 2 + 4 + 9"}
+  - Recognise Smell Proficiency: 1
+  - Recognise Tracks Proficiency: 1
+
+miracles:
+  Order:
+    - Heal Wounds 4: 10
+  Death:
+    - Unholy Word 2: {cost: 10, note: "hard-coded on the sheet"}
+
+other:
+  - Piercing: {cost: 10, note: "no such skill in the current rules"}

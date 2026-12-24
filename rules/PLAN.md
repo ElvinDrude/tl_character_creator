@@ -309,6 +309,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     (`require_race`, `require_path`, `school_balance`), the school order itself and
     `order_surcharge_reduction` (the timeline's job, M4), free skills.
 
+- M3b (in progress): example characters as test data.
+  - `tests/characters/`: one YAML file per character (format guide in its README, written for
+    club members to contribute their own sheets); `monsters/` holds the three monster tabs as
+    data for later. 14 player sheets from the workbook (Elvin, Kelvor, Gaheris, Terciel,
+    Percy, Bastian, Matthias x3, Bryce x3, Bryntag, Adamas Prints).
+  - `tl_character_creator.sheets`: reads a sheet (lines like `Dagger Proficiency to Mastery:
+    30`, `Magic Ritual (Fire) 0 to 2: 27`) and compares every recorded cost with the engine
+    (`python -m tl_character_creator.sheets tests/characters`). A test checks every line is
+    understood; cost differences are reported, not failed (they're questions for the user).
+  - First run: 515 lines match, 31 differ. Gaheris's per-level multi-class costs differ
+    because his sheet averaged the rate (7 x level); the Characters page averages each
+    level's cost (Kagan's 10, 21, 31, 42), as the engine does.
+  - Still to do: the user's answers on the remaining differences; then delete the workbook.
+
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
   restrictions, cost formula types, versioned `DataSet`.

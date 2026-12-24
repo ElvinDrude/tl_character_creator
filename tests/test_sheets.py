@@ -1,0 +1,196 @@
+"""Character sheet files: the line format, and every sheet in tests/characters."""
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from tl_character_creator.engine import (
+    CastingPurchase,
+    CombinedPurchase,
+    CostEngine,
+    SkillPurchase,
+    StatPurchase,
+)
+from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.sheets import (
+    Sheet,
+    SheetError,
+    Status,
+    check_sheet,
+    load_sheet,
+)
+from tl_character_creator.sheets.sheet import casting_purchase, skill_purchases
+
+SHEETS = Path(__file__).parent / "characters"
+
+
+@pytest.fixture(scope="module")
+def data() -> DataSet:
+    return load_dataset()
+
+
+@pytest.fixture(scope="module")
+def engine(data: DataSet) -> CostEngine:
+    return CostEngine(data, load_curation())
+
+
+def sheet(text: str) -> Sheet:
+    """A sheet from YAML text."""
+    return Sheet.model_validate(yaml.safe_load(text))
+
+
+MAGE = sheet(
+    """
+name: Test
+race: Elf
+class: Mage
+schools: [General, Fire, [Earth, Air]]
+spells:
+  Fire:
+    - Ignite: 2
+    - Fire Dart 2: 4
+"""
+)
+
+
+def purchases(text: str, data: DataSet, on: Sheet = MAGE) -> list[object]:
+    """The purchases a skill line stands for."""
+    return list(skill_purchases(text, on, data.race(on.race)))
+
+
+# The line format -------------------------------------------------------------------
+
+
+def test_single_steps_and_ranges(data: DataSet) -> None:
+    assert purchases("Recognise Creature Specialisation", data) == [
+        SkillPurchase(skill="Recognise Creature Specialisation")
+    ]
+    assert purchases("dagger proficiency to expertise", data) == [
+        SkillPurchase(skill=f"Dagger {s}")
+        for s in ("Proficiency", "Specialisation", "Expertise")
+    ]
+    assert purchases("Furs/Leather Advanced Mastery to Legendary Mastery", data) == [
+        SkillPurchase(skill="Furs/Leather Advanced Mastery"),
+        SkillPurchase(skill="Furs/Leather Legendary Mastery"),
+    ]
+
+
+def test_levels_and_threshold_points(data: DataSet) -> None:
+    assert purchases("Dexterity 3", data) == [
+        SkillPurchase(skill="Dexterity (per level)", level=3)
+    ]
+    assert len(purchases("Toughness 1 to 4", data)) == 4
+    assert purchases("Enhance Mana 1 to 3", data) == [
+        StatPurchase(stat="mana", bought_before=n)  # pyright: ignore[reportArgumentType]
+        for n in (0, 1, 2)
+    ]
+
+
+def test_details_in_brackets(data: DataSet) -> None:
+    assert purchases("Magic Ritual (Fire) 0 to 1", data) == [
+        SkillPurchase(skill="Magic Ritual", level=n, casting_list="Fire")
+        for n in (0, 1)
+    ]
+    assert purchases("Favoured Weapon (1H Weapon)", data) == [
+        SkillPurchase(skill="Favoured Weapon", weapon_chain="1H Weapon")
+    ]
+    assert purchases("Subdue Proficiency (1h weapon)", data) == [
+        SkillPurchase(skill="Subdue Proficiency", weapon_chain="1H Weapon")
+    ]
+    assert purchases("1H Weapon (Sword) Proficiency", data) == [
+        SkillPurchase(skill="1H Weapon Proficiency")
+    ]
+    assert purchases("Create Trap 2 (Spike Trap 15)", data) == [
+        SkillPurchase(skill="Create Trap", level=2)
+    ]
+    assert purchases("Religious Ceremony (Justice) 0", data) == [
+        SkillPurchase(
+            skill="Religious Ceremony", level=0, casting_list="Justice", principles=2
+        )
+    ]
+
+
+def test_multicast_parts_come_from_the_sheet(data: DataSet) -> None:
+    assert purchases("Multicast (Ignite + Fire Dart 2)", data) == [
+        CombinedPurchase(
+            skill="Multicast",
+            parts=[
+                CastingPurchase(casting_list="Fire", entry="Ignite"),
+                CastingPurchase(casting_list="Fire", entry="Fire Dart 2"),
+            ],
+        )
+    ]
+    with pytest.raises(SheetError, match="isn't among"):
+        purchases("Multicast (Ignite + Fire Ball 2)", data)
+
+
+def test_unknown_names_get_suggestions(data: DataSet) -> None:
+    with pytest.raises(SheetError, match="did you mean Ambidexterity"):
+        purchases("Ambidextrity", data)
+    with pytest.raises(SheetError, match="did you mean Fire Dart 2"):
+        casting_purchase("Fire", "Fire Dart2", data)
+    with pytest.raises(SheetError, match="say which list"):
+        purchases("Magic Ritual 2", data)
+
+
+def test_casting_order_from_schools_and_path() -> None:
+    assert MAGE.casting_order() == {"General": 0, "Fire": 1, "Earth": 2, "Air": 2}
+    priest = sheet("{name: P, race: Human, class: Priest, path: Balance}")
+    assert priest.casting_order() == {
+        "Balance": 0,
+        "Life": 1,
+        "Order": 1,
+        "Chaos": 1,
+        "Death": 1,
+    }
+    druid = sheet(
+        "{name: D, race: Human, class: Priest, path: Nature, sects: [Animal, Tree]}"
+    )
+    assert druid.casting_order() == {"Animal": 0, "Tree": 1}
+
+
+def test_report_compares_recorded_costs(engine: CostEngine, data: DataSet) -> None:
+    report = check_sheet(
+        sheet(
+            """
+name: Test
+race: Elf
+class: Mage
+schools: [Fire]
+skills:
+  - Ambidexterity: 999
+  - Dexterity 1 to 2: ~
+  - Combination: {cost: 0, free: true}
+  - Teleport: 5
+spells:
+  Fire:
+    - Ignite: 2
+"""
+        ),
+        engine,
+        data,
+    )
+    assert [r.status for r in report.lines] == [
+        Status.MISMATCH,
+        Status.UNKNOWN_COST,
+        Status.FREE,
+        Status.ERROR,
+        Status.MATCH,
+    ]
+    assert report.lines[0].price is not None
+    assert report.recorded_total == 999 + 2
+
+
+# The sheets in tests/characters ------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", sorted(SHEETS.glob("*.yaml")), ids=lambda p: p.stem)
+def test_every_sheet_reads_without_errors(
+    path: Path, engine: CostEngine, data: DataSet
+) -> None:
+    """Every line is understood (costs that differ from the app are reported by the
+    checker, not failed here: they're questions for the user)."""
+    report = check_sheet(load_sheet(path), engine, data)
+    errors = [f"{r.line.text}: {r.message}" for r in report.of(Status.ERROR)]
+    assert errors == []

@@ -1,0 +1,42 @@
+# Transcribed from the "Kelvor" tab of the example workbook (formula-template sheet).
+# Costs are as written on the sheet; lines that record a chain's total use "X to Y".
+name: Kelvor
+source: example workbook, tab "Kelvor"
+race: Elf
+class: Warrior
+guild: Guards
+guild_rank: 1
+cp: 551
+bonus_cp: 5
+schools: [Light]
+notes: |
+  The sheet's guild is "Defenders" (branch not stated; Guards assumed). It has the Corporal
+  rank bonus (5 CP). Armour (per location): arms 15, legs 15, chest 13, head 8;
+  Manoeuvre penalty 6.
+
+skills:
+  - Dexterity 1 to 4: 60
+  - Willpower 1 to 4: 60
+  - Toughness 1 to 3: 54
+  - Manoeuvre in Armour 1 to 6: 84
+  - Strength: 30
+  - Double Strength: 60
+  - Enhance Life 1 to 33: {cost: 45, note: "hard-coded on the sheet as 27 + (33 - 27) x 3"}
+  - 1H Weapon (Sword) Proficiency to Specialisation: 15
+  - Dagger Proficiency: 4
+  - 2H Weapon (Mace) Proficiency to Specialisation: 30
+  - Fist Proficiency: 4
+  - Furs/Leather (upper body) Proficiency to Mastery: {cost: 22, note: "sheet formula 1 + 9 + 12"}
+  - Furs/Leather (lower body) Proficiency to Mastery: {cost: 22, note: "sheet formula 1 + 9 + 12"}
+  - Chain (lower body) Proficiency: {cost: 0, free: true, note: "one of the Guards' two free Armour Proficiencies"}
+  - Ambidexterity: 5
+  - Evaluate: 6
+  - Combination: 3
+  - Make Superior Light Armour: {cost: 30, note: "the sheet's Make Superior Leather Armour"}
+
+spells:
+  Light:
+    - Displacement 1: 6
+
+other:
+  - Make Normal Leather Armour: {cost: 15, note: "skill since removed from the rules"}

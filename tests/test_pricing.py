@@ -118,6 +118,14 @@ def test_multi_class_averages_each_level(engine: CostEngine) -> None:
     assert cost(engine, SkillPurchase(skill="Toughness", level=3), gaheris) == 37
 
 
+def test_multi_class_per_level_costs_average_each_level(engine: CostEngine) -> None:
+    """Characters page: Kagan, a Human Warrior-Priest, buys Dexterity at 10, 21, 31,
+    42 (the mean of 9 x level and 12 x level at each level, rounded down)."""
+    kagan = PricingContext(race="Human", classes=["Warrior", "Priest"])
+    levels = [SkillPurchase(skill="Dexterity", level=n) for n in (1, 2, 3, 4)]
+    assert [p.cost for p in engine.price_all(levels, kagan)] == [10, 21, 31, 42]
+
+
 # Skills priced from other rows -----------------------------------------------------
 
 

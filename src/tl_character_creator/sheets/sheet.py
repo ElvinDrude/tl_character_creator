@@ -1,0 +1,343 @@
+"""Character sheets written by hand: a simple YAML summary of a character.
+
+Club members' characters are transcribed into this format (see
+`tests/characters/README.md`) and checked against the cost engine: every line's
+recorded cost is compared with the engine's price.
+
+A purchase line reads `<what>: <cost>`:
+
+- `Ambidexterity: 5`, `Recognise Creature Specialisation: 1` - one purchase.
+- `Dagger Proficiency to Mastery: 30`, `Dexterity 1 to 4: 60` - every step or level in
+  the range, for sheets that record a chain's total.
+- `Enhance Life 1 to 33: 45` - points 1 to 33 of a threshold stat.
+- `Magic Ritual (Fire) 0 to 2: 27`, `Favoured Weapon (1H Weapon): 12`,
+  `Create Trap 2 (Spike Trap 15): 6`, `1H Weapon (Sword) Proficiency: 5` - a detail
+  in brackets: the list for school / Sect skills, the weapon chain for "As Weapon"
+  skills, or just a description.
+- `Multicast (Fire Dart 6 + Ignite): 10` - the combined castings, which must be among
+  the character's own spells / miracles.
+
+The cost may be `~` (unknown), or a mapping `{cost: 5, note: "...", free: true}`;
+`free: true` marks a skill granted for nothing (e.g. by a guild), which isn't priced.
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from ..engine import (
+    CastingPurchase,
+    CombinedPurchase,
+    GuildMembership,
+    PricingContext,
+    Purchase,
+    SkillPurchase,
+    StatPurchase,
+    ThresholdStat,
+)
+from ..engine.context import THRESHOLD_SKILLS
+from ..rules.dataset import DataSet
+from ..rules.formulas import Variable
+from ..rules.models import Race
+from ..rules.names import MASTERY_STEPS, skill_base_name
+
+PATH_PRINCIPLES = {
+    "Order": ["Order"],
+    "Chaos": ["Chaos"],
+    "Life": ["Life"],
+    "Death": ["Death"],
+    "Justice": ["Life", "Order"],
+    "Freedom": ["Life", "Chaos"],
+    "Might": ["Order", "Death"],
+    "Anarchy": ["Chaos", "Death"],
+    "Balance": ["Life", "Order", "Chaos", "Death"],
+}
+"""The Principles each Path draws on (Religion page). The Sects of Nature count as one
+Principle each. (To move into the rules data with the character model.)"""
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Line(_Model):
+    """One purchase line as written: its text and recorded cost."""
+
+    text: str
+    cost: int | None = None
+    """The cost written on the sheet (None: not recorded)."""
+    note: str | None = None
+    free: bool = False
+    """Granted for nothing (e.g. a guild's free skill): not priced."""
+
+
+def _lines(value: object) -> list[Line]:
+    """Read a list of `- <text>: <cost>` entries."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError("expected a list of '- <purchase>: <cost>' lines")
+    lines: list[Line] = []
+    for item in value:  # pyright: ignore[reportUnknownVariableType]
+        if isinstance(item, str):
+            lines.append(Line(text=item))
+            continue
+        if not isinstance(item, dict) or len(item) != 1:  # pyright: ignore[reportUnknownArgumentType]
+            raise ValueError(f"expected '- <purchase>: <cost>', not {item!r}")
+        [(text, detail)] = item.items()  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType]
+        if isinstance(detail, dict):
+            lines.append(Line(text=str(text), **detail))  # pyright: ignore[reportUnknownArgumentType]
+        else:
+            lines.append(Line(text=str(text), cost=detail))  # pyright: ignore[reportUnknownArgumentType]
+    return lines
+
+
+class Sheet(_Model):
+    """A character sheet file."""
+
+    name: str
+    source: str | None = None
+    """Where it was transcribed from."""
+    race: str
+    class_: str = Field(alias="class")
+    """One class, or two as "Warrior/Scout"."""
+    guild: str | None = None
+    guild_rank: int | None = None
+    guild_subtype: str | None = None
+    guild_choices: dict[str, str | list[str]] = Field(
+        default_factory=dict[str, str | list[str]]
+    )
+    cp: int | None = None
+    """Total CP earned (Rank x 10)."""
+    bonus_cp: int = 0
+    """Extra CP to spend that don't count towards Rank (e.g. Defender ranks)."""
+    schools: list[str | list[str]] = Field(default_factory=list[str | list[str]])
+    """School order, primary first; schools learnt together share a list
+    (`[Fire, [Earth, Air], Light]`)."""
+    path: str | None = None
+    sects: list[str | list[str]] = Field(default_factory=list[str | list[str]])
+    """Sect order, for the Path of Nature."""
+    notes: str | None = None
+    skills: list[Line] = Field(default_factory=list[Line])
+    spells: dict[str, list[Line]] = Field(default_factory=dict[str, list[Line]])
+    miracles: dict[str, list[Line]] = Field(default_factory=dict[str, list[Line]])
+    other: list[Line] = Field(default_factory=list[Line])
+    """Things the app can't price yet (Hero abilities, wish lists, ...)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
+
+    @field_validator("skills", "other", mode="before")
+    @classmethod
+    def _read_lines(cls, value: object) -> list[Line]:
+        """Read `- <purchase>: <cost>` lines."""
+        return _lines(value)
+
+    @field_validator("spells", "miracles", mode="before")
+    @classmethod
+    def _read_castings(cls, value: object) -> dict[str, list[Line]]:
+        """Read `{list name: [lines]}`."""
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise ValueError("expected '<list name>:' followed by its lines")
+        return {str(k): _lines(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType,reportUnknownArgumentType]
+
+    @property
+    def classes(self) -> list[str]:
+        """The class, or the two classes of a multi-class."""
+        return [c.strip() for c in self.class_.split("/")]
+
+    def context(self) -> PricingContext:
+        """The engine context for this character."""
+        guild = None
+        if self.guild is not None:
+            guild = GuildMembership(
+                guild=self.guild,
+                guild_rank=self.guild_rank or 1,
+                subtype=self.guild_subtype,
+                choices={
+                    k: [v] if isinstance(v, str) else v
+                    for k, v in self.guild_choices.items()
+                },
+            )
+        cp = self.cp or 20
+        return PricingContext(
+            race=self.race,
+            classes=self.classes,
+            rank=cp // 10,
+            cp_spent=cp,
+            guild=guild,
+            casting_order=self.casting_order(),
+        )
+
+    def casting_order(self) -> dict[str, int]:
+        """List name -> order surcharge, from the schools, Path and Sects."""
+        order: dict[str, int] = {}
+        for sequence in (self.schools, self.sects):
+            for surcharge, step in enumerate(sequence):
+                for name in [step] if isinstance(step, str) else step:
+                    order[name] = surcharge
+        if self.path is not None and self.path != "Nature":
+            order[self.path] = 0
+            principles = PATH_PRINCIPLES.get(self.path, [self.path])
+            for principle in principles:
+                if principle != self.path:
+                    order[principle] = 1
+        return order
+
+
+def load_sheet(path: Path) -> Sheet:
+    """Read one character sheet file."""
+    with path.open(encoding="utf-8") as f:
+        data: Any = yaml.safe_load(f)
+    return Sheet.model_validate(data)
+
+
+# Reading purchase lines ------------------------------------------------------------
+
+_DETAIL = re.compile(r"\s*\(([^()]*)\)")
+_LEVELS = re.compile(r"(?P<name>.+?)\s+(?P<first>\d+)(?:\s+to\s+(?P<last>\d+))?")
+_STEP_NAMES = sorted(MASTERY_STEPS, key=len, reverse=True)
+
+
+class SheetError(ValueError):
+    """A line that can't be read as purchases."""
+
+
+def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
+    """The purchases one skill line stands for."""
+    details = _DETAIL.findall(text)
+    bare = " ".join(_DETAIL.sub("", text).split())
+    detail = details[0].strip() if details else None
+    # A weapon chain in brackets, for skills priced "As Weapon ..." (Subdue, Favoured).
+    weapon = _chain_name(detail, race) if detail else None
+
+    # A chain: "<chain> <step>" or "<chain> <step> to <step>".
+    for last in _STEP_NAMES:
+        if not bare.lower().endswith(" " + last.lower()):
+            continue
+        head = bare[: -len(last) - 1]
+        first = last
+        for step in _STEP_NAMES:
+            if head.lower().endswith(f" {step.lower()} to"):
+                first = step
+                head = head[: -len(step) - 4]
+                break
+        chain = _chain_name(head, race)
+        if chain is None:
+            continue
+        steps = MASTERY_STEPS[
+            MASTERY_STEPS.index(first) : MASTERY_STEPS.index(last) + 1
+        ]
+        return [SkillPurchase(skill=f"{chain} {s}", weapon_chain=weapon) for s in steps]
+
+    # Levels: "<skill> <n>" or "<skill> <n> to <m>".
+    match = _LEVELS.fullmatch(bare)
+    if match and _skill_name(match["name"], race) is not None:
+        name = _skill_name(match["name"], race)
+        assert name is not None
+        first = int(match["first"])
+        last = int(match["last"] or first)
+        if last < first:
+            raise SheetError(f"{text!r}: the range goes down")
+        return [_level_purchase(name, n, detail, sheet) for n in range(first, last + 1)]
+
+    name = _skill_name(bare, race)
+    if name is None:
+        raise SheetError(f"{text!r}: unknown skill{_suggest(bare, race)}")
+    row = race.skill(name)
+    if any(isinstance(f, Variable) for f in row.costs.values()):
+        return [_combined(name, detail, sheet, text)]
+    return [SkillPurchase(skill=name, weapon_chain=weapon)]
+
+
+def _level_purchase(
+    name: str, level: int, detail: str | None, sheet: Sheet
+) -> Purchase:
+    """One level (or threshold point) of a skill."""
+    for stat, skill in THRESHOLD_SKILLS.items():
+        if skill_base_name(name) == skill:
+            return StatPurchase(stat=ThresholdStat(stat), bought_before=level - 1)
+    base = skill_base_name(name)
+    casting_list = None
+    principles = None
+    if base in (
+        "Magic Ritual",
+        "Enchant Item",
+        "Religious Ceremony",
+        "Consecrate Item",
+    ):
+        if detail is None:
+            raise SheetError(
+                f"{name} {level}: say which list, e.g. '{base} (Fire) {level}'"
+            )
+        casting_list = detail
+        if base in ("Religious Ceremony", "Consecrate Item"):
+            principles = len(PATH_PRINCIPLES.get(detail, [detail]))
+    return SkillPurchase(
+        skill=name, level=level, casting_list=casting_list, principles=principles
+    )
+
+
+def _combined(name: str, detail: str | None, sheet: Sheet, text: str) -> Purchase:
+    """Multicast / Combined Prayer: parts found among the character's castings."""
+    if detail is None:
+        raise SheetError(f"{text!r}: list the combined castings, e.g. '{name} (A + B)'")
+    parts: list[CastingPurchase | SkillPurchase] = []
+    for part in (p.strip() for p in detail.split("+")):
+        found = [
+            CastingPurchase(casting_list=list_name, entry=line.text)
+            for lists in (sheet.spells, sheet.miracles)
+            for list_name, lines in lists.items()
+            for line in lines
+            if line.text.lower() == part.lower()
+        ]
+        if not found:
+            raise SheetError(f"{text!r}: {part!r} isn't among the character's castings")
+        parts.append(found[0])
+    return CombinedPurchase(skill=name, parts=parts)
+
+
+def casting_purchase(list_name: str, text: str, dataset: DataSet) -> CastingPurchase:
+    """A spell / miracle line (case-insensitive entry name)."""
+    casting_list = dataset.casting_list(list_name)
+    names = [e.name for line in casting_list.lines for e in line.entries]
+    for name in names:
+        if name.lower() == text.strip().lower():
+            return CastingPurchase(casting_list=list_name, entry=name)
+    close = difflib.get_close_matches(text, names, n=3, cutoff=0.6)
+    hint = f" (did you mean {', '.join(close)}?)" if close else ""
+    raise SheetError(f"{list_name}: unknown casting {text!r}{hint}")
+
+
+def _skill_name(text: str, race: Race) -> str | None:
+    """The race-table name for a skill (case-insensitive, "(per level)" optional)."""
+    wanted = skill_base_name(text.strip()).lower()
+    for row in race.skills:
+        if skill_base_name(row.skill).lower() == wanted:
+            return row.skill
+    return None
+
+
+def _chain_name(text: str, race: Race) -> str | None:
+    """The chain name (as in "<chain> Proficiency") for some text, if it is one."""
+    wanted = text.strip().lower()
+    for row in race.skills:
+        if row.skill.endswith(" Proficiency"):
+            chain = row.skill.removesuffix(" Proficiency")
+            if chain.lower() == wanted:
+                return chain
+    return None
+
+
+def _suggest(text: str, race: Race) -> str:
+    """ " (did you mean ...?)" for a misspelt skill, or nothing."""
+    names = [skill_base_name(row.skill) for row in race.skills]
+    close = difflib.get_close_matches(text, names, n=3, cutoff=0.5)
+    return f" (did you mean {', '.join(close)}?)" if close else ""

@@ -1,0 +1,57 @@
+# Transcribed from the "UndeadMatthias" tab of the example workbook (monster build).
+# Monsters can't be priced by the app yet: every purchase is under `other:` with the
+# cost the sheet records.
+name: Undead Matthias
+source: example workbook, tab "UndeadMatthias"
+race: Undead
+class: monster
+cp: 877
+notes: |
+  The sheet's Rank is total CP: 877 (its label still says "Rank: 77.4"). Spent 871
+  (=sum(B9:B71) + 117), 6 remaining. The hard-coded 117 is taken to be the base
+  abilities in column D (DR10 Normal, Strength, Claw Prof, Unholy Strike 2, Natural
+  Command 1, Natural Suggestion 1, Natural Charm 1, Natural Steal Life 4, Innate Fear 1,
+  Regeneration 1); the sheet doesn't itemise it.
+  Stats block: W/T/D 4/3/3, Life 63, Mana NA, Armour "3 DR30 D3 Power 7", Damage "1H 7
+  Unholy 2", "claw 3 unholy 2". Castings: Natural Command 5 as 7, Natural Suggestion 3 as
+  5, Natural Charm 3 as 5, Natural Steal Life 20, Innate Fear 1 as 2; 3x Regeneration;
+  Recognise Smell Expertise; Forager Lore Expertise.
+  Lines are one per step where the sheet has one per step; repeated "Dexterity" /
+  "Toughness" / "Willpower" lines are levels 1, 2, 3 (4).
+
+other:
+  - Base abilities (column D): {cost: 117, note: "hard-coded \"+ 117\" in the Spent formula; see notes"}
+  - Regeneration x2: {cost: 30, note: "=15 x 2"}
+  - Command 2: 4
+  - Command 3: 6
+  - Command 4: 8
+  - Command 5: 10
+  - Suggestion 2: 6
+  - Suggestion 3: 8
+  - Charm 2: 8
+  - Charm 3: 10
+  - Steal Life 8: 20
+  - Steal Life 12: 25
+  - Steal Life 16: 30
+  - Steal Life 20: 35
+  - DR10 x2: {cost: 80, note: "sheet's \"DR10 * N\", =40 x 2"}
+  - Power Armour 7: {cost: 210, note: "=10+20+30+40+50+60"}
+  - Enhance Life: 30
+  - Dexterity 1: 8
+  - Dexterity 2: 16
+  - Dexterity 3: 24
+  - Toughness 1: 12
+  - Toughness 2: 24
+  - Toughness 3: 36
+  - Willpower 1: 5
+  - Willpower 2: 10
+  - Willpower 3: 15
+  - Willpower 4: 20
+  - Recognise Smell Proficiency: 3
+  - Recognise Smell Specialisation: 6
+  - Recognise Smell Expertise: 12
+  - Forager Lore Proficiency: 4
+  - Forager Lore Specialisation: 9
+  - Forager Lore Expertise: 18
+  - 1H Weapon Proficiency: 4
+  - 1H Weapon Specialisation: 8

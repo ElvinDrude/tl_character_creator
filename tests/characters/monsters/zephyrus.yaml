@@ -1,0 +1,30 @@
+# Transcribed from the "Zephyrus" tab of the example workbook (monster build).
+# Monsters can't be priced by the app yet: every purchase is under `other:` with the
+# cost the sheet records.
+name: Zephyrus the Air Demon
+source: example workbook, tab "Zephyrus"
+race: Air Demon
+class: monster
+cp: 457
+notes: |
+  The sheet's Rank is the total CP spent: 457 (=SUM of both cost columns).
+  Stats block: Life 45, W/T/D 4/3/0, Useable Mana 74 (=FLOOR(Mana 120 - Rank/10)),
+  Max armour 15.
+  The sheet writes chains and levels as their total ("Willpower 4" = levels 1 to 4, with
+  the formula); the lines below keep those totals.
+
+other:
+  - Willpower 1 to 4: {cost: 30, note: "sheet's \"Willpower 4\", =3+6+9+12"}
+  - Furs/Leather Proficiency to Expertise: {cost: 21, note: "sheet's \"Leather Armour Exp\", =3+6+12"}
+  - Furs/Leather Proficiency to Expertise: {cost: 21, note: "sheet's second \"Leather Armour Exp\", =3+6+12"}
+  - Ambidexterity: 5
+  - Toughness 1 to 3: {cost: 18, note: "sheet's \"Toughness 3\", =3+6+9"}
+  - Mana: {cost: 120, note: "sheet's \"Mana\" (120 Mana)"}
+  - Talisman 1 to 8: {cost: 44, note: "sheet's \"Talisman 8\", =2+3+4+5+6+7+8+9"}
+  - Storm Hands 1 to 8: {cost: 88, note: "sheet's \"Storm Hands 8\", =4+6+8+10+12+14+16+18"}
+  - Innate Blink 1: {cost: 40, note: "=10+30"}
+  - Sleep 1 to 3: {cost: 24, note: "sheet's \"Sleep 3\", =4+8+12"}
+  - Mass Sleep 1: 12
+  - Recall 1: {cost: 6, note: "=2+4"}
+  - Float (S): 4
+  - Air Form 2: {cost: 24, note: "=10+14"}

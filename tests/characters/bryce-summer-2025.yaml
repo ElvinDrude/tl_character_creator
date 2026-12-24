@@ -1,0 +1,106 @@
+# Transcribed from the "Bryce Summer 2025" tab of the example workbook (basic-list sheet).
+# One line per purchase step, with the cost the sheet records.
+name: Bryce
+source: example workbook, tab "Bryce Summer 2025"
+race: Half-Elf
+class: Scout
+guild: Foresters
+cp: 600
+schools: [Water, [Air, Earth], General]
+notes: |
+  The same character as "Bryce" (bryce.yaml, Rank 43.6), later, at Rank 60 (summer 2025).
+  "BryceR100" (bryce-r100.yaml) is a plan for Rank 100 that builds on this sheet. The sheet
+  shows 7 CP unspent.
+  Stats summary: Life 30, Dexterity 4, Mana 20 (4 + Enhance Mana 16), Standing 4,
+  Death Thresholds 7, no armour.
+  School order: Water is primary (Clear Mind (T) and Read/Write Water Runes were bought
+  first, already on the earlier sheet); by the Elemental Group rule, Air and Earth then
+  become secondary together; General (Detect Magic etc.) is tertiary. Assumed from the
+  purchase order and the spell costs (+5 for Air/Earth spells, +10 for General).
+  Mend (T) is taken as the Earth spell, Clear Mind (T) as the Water one.
+  The sheet's "Trap: X + Y" traps are the current single traps "Trip and Entangle",
+  "Double Trip and Entangle" and "Mass Trip and Entangle" (Scouting Lore trap table);
+  their costs fit 3 x (level + 1). Disable Trap is on the trap table too, so its steps are
+  Create Trap purchases.
+  Recognise Creature Proficiency isn't listed (free for Half-Elves).
+  Wish lists on the sheet (not purchases): the same Great/Good spell and miracle lists as
+  on "Bryce", plus a costed OPTIONS list of planned castings: Condense 5, Freeze (T) 10,
+  Freeze (R) 15, Clear Mind (R) 15, Trip 5, Rust (T) 5, Rust (R) 10, Blink 1 20,
+  Recall 1 15, Float (S) 15, Mana Gift 1 15, Mana Lace 4 15, Steal Mana 4 25,
+  Spell Immunity 1 20, Warp (T) 10, Warp (R) 15, Earth Withdraw (S) 15,
+  Earth Withdraw (T) 25, Tremor 1 15, Strength 20, Detect Undead 1 5, Repel Life 15,
+  Speak with Dead 1 10, Discern Life 5, Power Sight 10, Tree Heal (S) 5 10,
+  Tree Withdraw (S) 15, Talk with Plant 20, Animal Leap 0 15, Animal Empathy 15,
+  Talk with Animal 25, Magic Resistance 1 25, Stasis 1 20.
+
+skills:
+  - Recognise Creature Specialisation: 1
+  - Recognise Creature Expertise: 3
+  - Recognise Creature Mastery: 6
+  - Recognise Creature Advanced Mastery: 12
+  - Recognise Creature Legendary Mastery: 24
+  - Creature Lore Proficiency: 10
+  - Creature Lore Specialisation: 15
+  - Creature Lore Expertise: 22
+  - Creature Lore Mastery: 33
+  - Recognise Smell Proficiency: 1
+  - Recognise Smell Specialisation: 1
+  - Recognise Smell Expertise: 3
+  - Recognise Smell Mastery: 6
+  - Recognise Smell Advanced Mastery: 12
+  - Recognise Smell Legendary Mastery: 24
+  - Recognise Tracks Proficiency: 1
+  - Recognise Tracks Specialisation: 1
+  - Recognise Tracks Expertise: 3
+  - Recognise Tracks Mastery: 6
+  - Recognise Tracks Advanced Mastery: 12
+  - Recognise Tracks Legendary Mastery: 24
+  - Forager Lore Proficiency: 2
+  - Forager Lore Specialisation: 4
+  - Forager Lore Expertise: 9
+  - Forager Lore Mastery: 18
+  - Forager Lore Advanced Mastery: 36
+  - Create Trap 0 (Entangle): {cost: 3, note: "sheet: Trap: Entangle"}
+  - Create Trap 1 (Trip and Entangle): {cost: 6, note: "sheet: Trap: Trip + Entangle"}
+  - Create Trap 2 (Double Trip and Entangle): {cost: 9, note: "sheet: Trap: Trip + Double Entangle"}
+  - Create Trap 3 (Mass Trip and Entangle): {cost: 12, note: "sheet: Trap: Mass Trip + Entangle"}
+  - Create Trap 0 (Thunder Clap 1): {cost: 3, note: "sheet: Trap: Thunderclap 1"}
+  - Create Trap 0 (Glowing Mark Trap 1): {cost: 3, note: "sheet: Trap: Glowing Mark 1"}
+  - Create Trap 0 (Disable Trap Proficiency): {cost: 3, note: "sheet: Disable Trap Prof"}
+  - Create Trap 1 (Disable Trap Specialisation): {cost: 6, note: "sheet: Disable Trap Spec"}
+  - Create Trap 2 (Disable Trap Expertise): {cost: 9, note: "sheet: Disable Trap Exp"}
+  - Create Trap 3 (Disable Trap Mastery): {cost: 12, note: "sheet: Disable Trap Mast"}
+  - Create Trap 4 (Disable Trap Advanced Mastery): {cost: 15, note: "sheet: Disable Trap Adv. Mast"}
+  - Dexterity 1: 5
+  - Dexterity 2: 10
+  - Dexterity 3: 15
+  - Dexterity 4: 20
+  - Recognise Magic: 3
+  - Recognise Miracle: 4
+  - Discern Poisoning: {cost: 1, note: "sheet: Discern Poison"}
+  - Discern Disease: 3
+  - Discern Wounds: 3
+  - Discern Spiritual Influence: 6
+  - Discern Spiritual Strength: 6
+  - Discern Paralysis: 6
+  - Bind Wounds: 4
+  - Set Broken Bone: 4
+  - Evaluate: 3
+  - Read/Write School Runes (Water): {cost: 3, note: "sheet: Read/Write Water Runes"}
+  - Read/Write School Runes (Air): {cost: 3, note: "sheet: Read/Write Air Runes"}
+  - Enhance Mana 1 to 16: {cost: 16, note: "sheet: Enhance Mana 16"}
+  - Meditate: 8
+  - Create Talisman 1: {cost: 5, note: "sheet: Talisman 1 (6 CP on the earlier Bryce sheet)"}
+
+spells:
+  Water:
+    - Clear Mind (T): {cost: 10, note: "sheet: Clear Mind T"}
+  Air:
+    - Blink 0: 10
+    - Recall 0: 10
+  General:
+    - Detect Magic: 15
+    - Magic Sight: 20
+    - Spell Immunity 1: {cost: 20, note: "sheet: Spell Immunity"}
+  Earth:
+    - Mend (T): 10
