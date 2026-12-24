@@ -337,8 +337,9 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `CharacterState` and returns each event's cost and findings. It works out Rank, CP
     available, MP conversion (point by point at the Rank's rate), Guild Rank, the school
     order (Elemental Group neighbours learnt together, opposite schools closed unless the
-    guild teaches them), the Path (from creation or the first miracle; other Paths
-    blocked) and Sect order, threshold points bought, prerequisites (chain steps, previous
+    guild teaches them), the Path (from creation, or the first miracle, ceremony,
+    Consecrate Item or Read/Write Path Runes bought: Runes lock the Path too (user);
+    other Paths blocked) and Sect order, threshold points bought, prerequisites (chain steps, previous
     levels, casting rows, Recognise Tracks for traps, Favoured before Chosen Weapon,
     combined parts) and "not enough CP". Engine findings come with each purchase.
   - `rules/paths.py`: Path Principles, the Elemental neighbours and opposite schools.
