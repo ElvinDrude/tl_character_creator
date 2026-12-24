@@ -489,7 +489,7 @@ before building further. **LATER** = a named later milestone.
   - "1H Weapon" stands for 1H Sharp and 1H Blunt (also 2H, Polearm, Fist/Claw);
   - a second armour layer of the same type, and Enhanced Combination (two armour types);
   - Weapon / Magic / Miracle Adepts (ability + weapon type or spell chain);
-  - Favoured / Chosen Weapon (a weapon + style; at most two; refocusing loses the old one);
+  - Favoured / Chosen Weapon (a weapon + style; at most two; a refocus changes the weapon, at no CP);
   - Cause Disease / Poison Touch (one chain per effect);
   - Summon Undead Servant (can be learnt several times);
   - background skills (skill name + level).
@@ -533,7 +533,6 @@ before building further. **LATER** = a named later milestone.
 - The Flexible Fighter refund.
 - Witch Doctors can change school (538): they lose the Fetch, the CP spent on it, and the old
   school's rituals.
-- Favoured Weapon refocus.
 - LATER: Temple of Chaos temporary skills (CP back after a month); Character Recycling (35: CP
   become MP for a new character).
 - *Rules-change policy:* the Changelog refunds generously when things are removed (Defender NCO
@@ -614,20 +613,26 @@ before building further. **LATER** = a named later milestone.
   - Pages 32 (GM Rules), 109 (Proscribed Guilds) and 120 (Creatures) were saved as the site's
     home page; they may be login-only.
 
-**Questions for the user (rulings needed)**
-1. Guild Path requirement: should the purchase stand with an automatic expulsion, or stay
-   blocked?
-2. Defender ranks: implement "the first bonuses received" (officer bonuses lag one title),
-   replacing the current ruling?
-3. Does a Path change add +1 only to class-based costs, or to everything?
-4. Multicast: price at the CP actually paid for the parts, or re-priced now?
-5. Creature / Forager Lore Rank to learn: Rank, or CP already spent (like traps)?
-6. Favoured Weapon refocus: pay the full CP again?
-7. Summon Undead Servant refused: are the CP spent? Do sacrificed Life points still count
-   towards the Life threshold?
-8. Rules changes that remove or rename skills: refund, keep, or flag?
-9. Kingdom Favour's design should also cover Hero Abilities from influences and GM grants,
-   and a general permanent-stat event. Agreed?
+**Rulings on the review's questions (user, 2026-12-24)**; also under Decisions.
+1. Guild Path requirement: the purchase **stays blocked**. The block explains that the page
+   says the character would be expelled from the guild.
+2. Defender ranks: **follow the page**, "the first bonuses received", so officer bonuses lag
+   one title. This replaces the "highest rank on each track" ruling.
+3. A Path change adds +1 to **class-based costs only**. Every race-table row is class-based
+   (Background Skills too: 5 for every class), so today's behaviour is already right. It
+   matters only for costs from outside the class columns when they arrive (the Fetch /
+   Spirit Guide tables).
+4. Multicast / Combined Prayer / Multitrap cost **what was actually paid** for the named
+   parts, as in the page's example. The parts are not re-priced.
+5. Creature / Forager Lore Rank to learn needs **CP already spent**, as for traps and castings.
+6. Favoured Weapon refocus: **no CP** are paid again. The only cost is 3 games without the
+   ability, which the app doesn't track. The purchase's weapon just changes.
+7. Summon Undead Servant: a refused grant still spends the CP and Life, but it is settled with
+   the Character Refs. The app doesn't model refused purchases.
+8. Skills removed or renamed by a rules change are **kept and flagged**, and the user can edit
+   them.
+9. **Agreed:** the Kingdom Favour design also covers Hero Abilities from Spiritual Influences
+   and GM grants, and a general permanent-stat event.
 
 ## Open design questions
 
@@ -739,8 +744,9 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **Threshold bands count bought points:** with Life Threshold 57, the first 57 points bought
   cost the base, the next 57 base + 1, ... (Characters page). Guild-granted points don't count.
 - **Read/Write Runes has no order surcharge** (a flat cost; buying it only sets the order).
-- **Multicast / Combined Prayer / Multitrap** cost the total of the named entries' prices for
-  the character (order surcharge and guild reductions included), not their chains.
+- **Multicast / Combined Prayer / Multitrap** cost the total CP actually paid for the named
+  entries, not for their chains (the page's example; 2026-12-24). The entries are not
+  re-priced in the current context, so a later Path or guild change doesn't alter the cost.
 - A "-" cost means the class can't buy the skill. Only the Barbarian table has "-" cells
   (Learn Spell, Multicast, Magic Adept), and Barbarians can't multi-class, so a multi-class
   never meets one; the engine refuses such a purchase rather than guessing.
@@ -778,11 +784,26 @@ Decided questions are struck through; their answers are under **Decisions**.
     comes before the Guild Rank it's usually gained at.
   - Kept bonuses (`[KEEP]`, `[KEEP GAINED]`, `[KEEP RESTRICTED]`) stay at their value on
     leaving the guild; they don't go on improving.
-  - Path change: +1 CP on the *final* price of every later purchase, per change (a free
-    skill stays free). Lost miracles are marked lost; until the new Principles are
-    balanced, other purchases get an approvable warning.
-  - Defender rank abilities: the highest rank on each track (NCO / officer) counts; an
-    NCO who becomes an officer keeps their highest NCO abilities; bonus CP add up.
+  - Path change: +1 CP on the *final* price of every later class-based purchase, per
+    change (a free skill stays free). Every race-table row is class-based. Lost miracles
+    are marked lost. Until the new Principles are balanced, other purchases get an
+    approvable warning.
+  - Defender ranks (2026-12-24, replacing "highest rank on each track"): at each Guild
+    Rank, a character gets the NCO or the officer bonuses, whichever they received first
+    (518). An NCO who transfers to officer keeps the NCO bonuses and gains each officer
+    title's bonuses one title late (the Kelvor example). Bonus CP are given once per title,
+    not again after a demotion and re-promotion.
+  - Guild Path requirement: a first miracle / ceremony / consecration / Runes for a Path
+    the guild doesn't allow stays **blocked**. The block explains that the page (77) says
+    the character would be expelled.
+  - Favoured Weapon refocus: no CP. The purchase's weapon changes; the 3 games without the
+    ability aren't tracked.
+  - Rank to learn for Creature / Forager Lore Mastery and above (Rank 20 / 40 / 70) needs
+    that many CP already spent, as for traps and castings.
+  - Skills removed or renamed by a rules change stay on the timeline, flagged, and the user
+    can edit them.
+  - Refused grants (e.g. Summon Undead Servant) aren't modelled; they're settled with the
+    Character Refs.
   - Every character has Recognise Creature Proficiency (free in every race table).
   - Circle / Druid surcharge reductions are timeline events, checked for their Guild Rank
     (one per 15), for delay, and for the list having been learnt before then.
