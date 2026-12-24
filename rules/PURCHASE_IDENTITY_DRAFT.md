@@ -2,7 +2,8 @@
 
 > Status: **reviewed** (M4b step 2, 2026-12-24). The user's answers to the questions are
 > in section 8 and in `rules/RULINGS.md` (R119–R125). Sections 2–5 and 7 are built
-> (awaiting review; see section 9); section 6 (guild choices with a free value) is next.
+> (committed `4608c07`, `520d6d4`; see section 9); section 6 (guild choices with a free
+> value) is next.
 
 ## 1. The problem
 
@@ -196,7 +197,7 @@ The Pathfinders' and Archers' chain choices already work: their options are rows
 7. **Claw:** its own weapon type, usually monster only; player characters use it for
    Weapon Adepts through the Claw Hand miracle (R125).
 
-## 9. As built (awaiting review)
+## 9. As built
 
 - `engine/details.py`: the detail types; `rules/weapons.py`: the weapon types and the
   chains they're bought on (the rules layer can't import the engine). The fields are

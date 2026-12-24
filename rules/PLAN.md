@@ -435,7 +435,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     spent (engine); the sheet timelines buy them late.
   - Bryce's first sheet: Forager Lore Advanced Mastery moved to `other:` (learnt under
     older rules; only 397 of the 400 CP were spent; user: fix the sheet).
-- M4b step 2, first slice (awaiting review): purchase identity, as designed in
+- M4b step 2, first slice (committed `4608c07`, `520d6d4`): purchase identity, as designed in
   `rules/PURCHASE_IDENTITY_DRAFT.md` (sections 2-5, 7; "As built" in its section 9).
   - A `detail` on skill purchases (weapon type, armour layer, Enhanced Combination
     pair, Adept ability + subject, Favoured Weapon, background skill name) and an
@@ -491,8 +491,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    - Multicast / Combined Prayer / Multitrap cost what was actually paid for the parts.
    - Creature / Forager Lore Mastery and above need Rank 20 / 40 / 70, with the CP already
      spent.
-2. *Purchase identity* (`rules/PURCHASE_IDENTITY_DRAFT.md`, reviewed; first slice built,
-   awaiting review; guild choices with a free value next): which weapon type (1H Sharp /
+2. *Purchase identity* (`rules/PURCHASE_IDENTITY_DRAFT.md`; first slice committed
+   `520d6d4`; guild choices with a free value next): which weapon type (1H Sharp /
    Blunt …), armour layer and Enhanced Combination pair, Adept (ability + weapon or chain),
    Favoured / Chosen Weapon (refocus changes the weapon), Cause Disease effect, background
    skill name, repeated Summon Undead Servant; no casting bought twice; and the guild choices
