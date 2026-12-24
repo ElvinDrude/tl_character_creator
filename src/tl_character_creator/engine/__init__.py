@@ -1,30 +1,34 @@
-"""The cost engine: CP prices for a character's purchases (pure, no Qt)."""
+"""The cost engine: CP prices and access checks for a character's purchases (pure,
+no Qt)."""
 
-from .pricing import (
+from .access import AccessResult, Check, Finding, Severity
+from .context import (
     CastingPurchase,
     CombinedPurchase,
-    ConditionalPrice,
-    CostEngine,
     GuildMembership,
-    NotPurchasableError,
-    Price,
     PricingContext,
     Purchase,
     SkillPurchase,
     StatPurchase,
     ThresholdStat,
 )
+from .engine import CostEngine
+from .pricing import ConditionalPrice, NotPurchasableError, Price
 
 __all__ = [
+    "AccessResult",
     "CastingPurchase",
+    "Check",
     "CombinedPurchase",
     "ConditionalPrice",
     "CostEngine",
+    "Finding",
     "GuildMembership",
     "NotPurchasableError",
     "Price",
     "PricingContext",
     "Purchase",
+    "Severity",
     "SkillPurchase",
     "StatPurchase",
     "ThresholdStat",

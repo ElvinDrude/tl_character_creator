@@ -1,0 +1,110 @@
+"""What the engine is asked about: the character (`PricingContext`) and a purchase."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class GuildMembership(_Model):
+    """The guild a character currently belongs to, and the choices made in it.
+
+    OutKingdom characters can't join guilds; their class section works as their guild
+    and is used automatically. They may still name it here to record its choices
+    (e.g. an Amazon's Fabled Enemy).
+    """
+
+    guild: str
+    guild_rank: int = Field(default=1, ge=1)
+    subtype: str | None = None
+    """e.g. "Tree" for a Tree Druid."""
+    choices: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
+    """Choice id -> the options picked (one per pick; a choice made several times,
+    like the Temple of Freedom's, lists each pick)."""
+
+
+class PricingContext(_Model):
+    """Everything about the character that a price or an access check depends on."""
+
+    race: str
+    classes: list[str] = Field(min_length=1, max_length=2)
+    """One class, or the two classes of a multi-class."""
+    rank: int = Field(default=2, ge=0)
+    """Character Rank (total CP / 10; a new character's 20 CP make Rank 2)."""
+    cp_spent: int = Field(default=0, ge=0)
+    """CP already spent before this purchase: castings and rituals of level 5+ need
+    this to reach their Rank to learn x 10 (Castings page)."""
+    guild: GuildMembership | None = None
+    casting_order: dict[str, int] = Field(default_factory=dict[str, int])
+    """School / Path / Sect list name -> its order surcharge (primary 0, secondary 1,
+    ...; a non-Principle Path's Principles are 1). The primary school is the school
+    list with surcharge 0."""
+
+
+class SkillPurchase(_Model):
+    """One step of a race-table skill, e.g. "Dagger Mastery" or "Toughness" level 3."""
+
+    skill: str
+    """The race-table name; "(per level)" may be left off."""
+    level: int = 0
+    """The level bought, for level-priced skills (Toughness 3, Magic Ritual 2,
+    Create Trap 4)."""
+    principles: int | None = None
+    """p, for Religious Ceremony and Consecrate Item."""
+    weapon_chain: str | None = None
+    """For skills priced "As Weapon ..." (Subdue Proficiency, Favoured / Chosen
+    Weapon): the weapon chain, e.g. "1H Weapon"."""
+    casting_list: str | None = None
+    """For school / Sect dependent skills (Magic Ritual, Enchant Item, Religious
+    Ceremony, Consecrate Item): the list, which sets the order surcharge."""
+
+
+class CastingPurchase(_Model):
+    """One spell or miracle, bought with Learn Spell / Learn Miracle."""
+
+    casting_list: str
+    entry: str
+    order_list: str | None = None
+    """The list whose order surcharge applies, if not this one (a guild list uses the
+    list it extends; Triage uses the list it's bought from)."""
+
+
+class ThresholdStat(StrEnum):
+    """The stats whose cost rises with the race's threshold."""
+
+    LIFE = "life"
+    MANA = "mana"
+    STANDING = "standing"
+
+
+THRESHOLD_SKILLS = {
+    ThresholdStat.LIFE: "Enhance Life",
+    ThresholdStat.MANA: "Enhance Mana",
+    ThresholdStat.STANDING: "Improve Standing",
+}
+"""The race-table skill that buys each threshold stat."""
+
+
+class StatPurchase(_Model):
+    """One point of Enhance Life, Enhance Mana or Improve Standing."""
+
+    stat: ThresholdStat
+    bought_before: int = Field(default=0, ge=0)
+    """Points of this stat already bought with CP (guild bonuses don't count)."""
+
+
+class CombinedPurchase(_Model):
+    """Multicast, Combined Prayer or Multitrap: costs the total of its parts' prices
+    ("the total CPs for the relevant Learn Spell skills")."""
+
+    skill: str
+    parts: list[CastingPurchase | SkillPurchase] = Field(min_length=2)
+
+
+Purchase = SkillPurchase | CastingPurchase | StatPurchase | CombinedPurchase
+"""Anything the engine can price or check."""

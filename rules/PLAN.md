@@ -283,7 +283,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     written; git didn't notice (same size/mtime). Restored by regenerating. If data looks wrong,
     check every tracked file with `git hash-object` against `git ls-files -s`.
 
-- M3 first slice (awaiting review): the cost engine, `engine/pricing.py`.
+- M3 first slice (committed `d85bd00`): the cost engine's pricing, `engine/pricing.py`.
   - `CostEngine(dataset, curation).price(purchase, context) -> Price` (cost, breakdown,
     conditional offers). `PricingContext`: race, classes (1-2), Rank, current
     `GuildMembership` (guild, Guild Rank, subtype, choices), casting order surcharges.
@@ -296,9 +296,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     more picks than the choice's count).
   - Tests: the rules pages' worked examples (Winterlight, Carlsberg, Tiddles, Axe, Adiuvo,
     Biscuit) and the workbook's Gaheris / Pathfinder numbers, plus guild cases.
-  - Not yet: access checks (restricted / request / training / forbid, Rank to learn), the
-    school order itself and `order_surcharge_reduction` (the timeline's job, M4), free
-    skills (granted by the timeline).
+- M3 second slice (awaiting review): access checks, `engine/access.py`.
+  - The engine is split into `context.py` (context and purchases), `base.py` (effects in
+    force, targets, selector matching), `pricing.py`, `access.py`; `CostEngine` offers both
+    `price()` and `check()`.
+  - `check(purchase, context) -> AccessResult` of `Finding`s (block / warning / note): Rank
+    to learn, not taught, request, taught-if (unchecked training condition), forbidden by
+    the guild, closed casting lists. `training_from_guild` and `casting_list_access` count.
+  - OutKingdom characters' class section is always in force as their guild; naming any
+    other guild is an error.
+  - Not yet: prerequisites (need the character's purchases), membership checks
+    (`require_race`, `require_path`, `school_balance`), the school order itself and
+    `order_surcharge_reduction` (the timeline's job, M4), free skills.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -461,6 +470,19 @@ Decided questions are struck through; their answers are under **Decisions**.
 - A "-" cost means the class can't buy the skill. Only the Barbarian table has "-" cells
   (Learn Spell, Multicast, Magic Adept), and Barbarians can't multi-class, so a multi-class
   never meets one; the engine refuses such a purchase rather than guessing.
+- **Access rules (cost engine):**
+  - `[RESTRICTED]` always needs Advanced Training, guild or not (approvable warning).
+  - `[REQUEST]` castings, rituals and ceremonies: a guild member also needs the guild's
+    Advanced Training; a character with no guild needs only the Ref request (Castings (New):
+    "Non guild aligned characters can learn any high-level spells/miracles that their
+    school/path allows"). Other `[REQUEST]` rows (Legendary Mastery, Create Trap 4+) need
+    training as well as the request.
+  - Guild-only casting lists for non-members, and lists not for PCs: approvable warnings.
+  - Advanced Training with a condition the engine can't check counts as taught, with a note.
+  - Rank to learn (hard block): castings use the instant-cast column, Magic Ritual and
+    Religious Ceremony the ritual column (not Enchant Item / Consecrate Item); levels 0-4
+    compare the character's Rank, level 5+ needs Rank x 10 CP already spent. Traps: Rank
+    20 / 40 / 70 for levels 3 / 4 / 5 (compared with the character's Rank).
 - **Level-gated restrictions:** a coloured "Level N+" note on a skill row (red `[REQUEST]` or
   brown `[RESTRICTED]`) means levels N and above are restricted. Levels below N are not.
   The cost formula is the same at every level. So restrictions are stored per level, not per skill.
