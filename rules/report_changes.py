@@ -49,6 +49,7 @@ def git(*args: str) -> str:
 def load_old() -> dict | None:
     if not git("rev-parse", "--verify", "HEAD").strip():
         return None
+
     text = git("show", "HEAD:rules/manifest.json")
     return json.loads(text) if text.strip() else None
 
@@ -67,6 +68,7 @@ def main() -> None:
         print("\nNo committed snapshot to compare against: this is the baseline.")
         print(f"{len(new['pages'])} pages captured.")
         return
+
     print(f"Previous snapshot:    {old['fetched_at']}\n")
 
     o = {p["id"]: p for p in old["pages"]}
@@ -109,6 +111,7 @@ def main() -> None:
     for line in git("diff", "--numstat", "HEAD", "--", "rules/md").splitlines():
         a, d, path = line.split("\t")
         stat[Path(path).name] = (a, d)
+
     by_file = {Path(p["md_file"]).name: p for p in new["pages"] if "md_file" in p}
     changed = [(by_file[f], s) for f, s in stat.items() if f in by_file]
     changed.sort(key=lambda x: (not is_cost_critical(x[0]), x[0]["id"]))

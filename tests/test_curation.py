@@ -101,6 +101,7 @@ def test_curated_guilds_are_complete(data: DataSet, curation: Curation) -> None:
     uncurated = check_curation(data, curation).uncurated
     for name in [*CURATED_GUILDS, "Defenders"]:
         assert [line for line in uncurated if line.startswith(name)] == []
+
     assert uncurated == []
 
 

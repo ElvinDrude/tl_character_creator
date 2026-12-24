@@ -58,6 +58,7 @@ def _at(grid: Grid, row: int, column: int) -> str | None:
     """The name at a place on a grid (None if empty or off the grid)."""
     if 0 <= row < len(grid) and 0 <= column < len(grid[row]):
         return grid[row][column]
+
     return None
 
 
@@ -84,9 +85,11 @@ def principles(path: str) -> tuple[str, ...]:
     place = _place(PATH_GRID, path)
     if place is None:
         return (path,)
+
     row, column = place
     if _is_principle(row, column):
         return (path,)
+
     beside = [
         (row - 1, column),
         (row, column - 1),
@@ -104,6 +107,7 @@ def adjacent_paths(path: str) -> tuple[str, ...]:
     place = _place(PATH_GRID, path)
     if place is None:
         return ()
+
     row, column = place
     beside = [_at(PATH_GRID, row + dr, column + dc) for dr, dc in _ORTHOGONAL]
     return tuple(name for name in beside if name is not None)
@@ -130,6 +134,7 @@ def opposite_school(school: str) -> str | None:
     place = _place(grid, school) if grid else None
     if grid is None or place is None:
         return None
+
     row, column = place
     return _at(grid, len(grid) - 1 - row, len(grid[row]) - 1 - column)
 
@@ -142,6 +147,7 @@ def learnt_together(school: str) -> tuple[str, ...]:
     place = _place(grid, school) if grid else None
     if grid is None or place is None:
         return ()
+
     row, column = place
     diagonals = [(row + dr, column + dc) for dr in (-1, 1) for dc in (-1, 1)]
     found = [_at(grid, r, c) for r, c in diagonals]

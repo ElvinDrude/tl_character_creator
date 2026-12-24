@@ -94,11 +94,14 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
             effect = bonus.active.effect
             if isinstance(effect, RaceStatChange) and effect.stat is stat:
                 start = effect.start if effect.start is not None else start
+
         add(stat, start, f"{race.name} start")
         add(stat, state.stat_points(stat.value, bought_only=False), "points owned")
+
     add(Stat.DEATH_THRESHOLD, race.death_threshold, f"{race.name}")
     for stat, skill in _LEVEL_STATS.items():
         add(stat, _highest_level(state, skill), skill)
+
     add(Stat.STRENGTH, _strength(state), "Strength skills")
     manoeuvre = _highest_level(state, "Manoeuvre in Armour")
 
@@ -124,6 +127,7 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
             for kind, value in (("normal", effect.normal), ("power", effect.power)):
                 if value is None:
                     continue
+
                 amount = amount_value(value, guild_rank, rank)
                 if effect.condition is None:
                     armour[kind] += amount
@@ -139,6 +143,7 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
                             source=active.source,
                         )
                     )
+
     return CharacterStats(
         life=values.get(Stat.LIFE, 0),
         mana=values.get(Stat.MANA, 0),
@@ -186,13 +191,16 @@ def bonuses_in_force(state: CharacterState, engine: CostEngine) -> list[BonusInF
             tag = tags.get(active.source)
             if tag not in _KEPT_TAGS:
                 continue
+
             if tag is BonusTag.KEEP_RESTRICTED:
                 active = _while_restricted(active, former.guild)
+
             found.append(
                 BonusInForce(
                     active, former.guild_rank, former.rank, former.guild, kept=True
                 )
             )
+
     return found
 
 
@@ -208,6 +216,7 @@ def _while_restricted(active: ActiveEffect, guild: str) -> ActiveEffect:
     condition = f"while following the {guild} requirements"
     if active.effect.condition:
         condition = f"{active.effect.condition}; {condition}"
+
     effect = active.effect.model_copy(update={"condition": condition})
     return ActiveEffect(effect, active.source)
 

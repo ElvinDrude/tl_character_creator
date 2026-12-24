@@ -91,6 +91,7 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
             return
         else:
             status = Status.MATCH
+
         results.append(
             LineResult(section=section, line=line, status=status, price=price)
         )
@@ -110,6 +111,7 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
         attempt(
             "skills", line, lambda line=line: skill_purchases(line.text, sheet, race)
         )
+
     for lists in (sheet.spells, sheet.miracles):
         for list_name, lines in lists.items():
             for line in lines:
@@ -120,6 +122,7 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
                         casting_purchase(list_name, line.text, dataset)
                     ],
                 )
+
     priced = [
         r
         for r in results
@@ -152,8 +155,10 @@ def format_report(report: SheetReport, *, verbose: bool = False) -> str:
     for result in report.lines:
         if result.status is Status.MATCH and not verbose:
             continue
+
         if result.status in (Status.FREE, Status.UNKNOWN_COST) and not verbose:
             continue
+
         where = f"[{result.section}] {result.line.text}"
         if result.status is Status.ERROR:
             out.append(f"- ERROR {where}: {result.message}")
@@ -164,4 +169,5 @@ def format_report(report: SheetReport, *, verbose: bool = False) -> str:
                 + (f" ({result.line.differs})" if result.line.differs else "")
                 + (f" ({result.line.note})" if result.line.note else "")
             )
+
     return "\n".join(out)

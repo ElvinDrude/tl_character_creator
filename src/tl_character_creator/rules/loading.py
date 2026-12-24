@@ -59,6 +59,7 @@ def load_dataset(directory: Path = BUNDLED_DATA_DIR) -> DataSet:
     for section, files_key in _SECTIONS.items():
         stems: list[str] = data.pop(files_key)
         data[section] = [_read_yaml(directory / section / f"{s}.yaml") for s in stems]
+
     return DataSet.model_validate(data)
 
 
@@ -78,8 +79,10 @@ def save_dataset(dataset: DataSet, directory: Path) -> None:
         header[files_key] = stems
         for stem, item in zip(stems, items, strict=True):
             _write_yaml(folder / f"{stem}.yaml", _dump(item))
+
         for stale in set(folder.glob("*.yaml")) - {folder / f"{s}.yaml" for s in stems}:
             stale.unlink()
+
     _write_yaml(directory / "dataset.yaml", header)
 
 

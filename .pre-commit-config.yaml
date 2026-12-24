@@ -17,6 +17,12 @@ repos:
         types: [python]
         require_serial: true
 
+      - id: blank-after-blocks
+        name: blank line after if / for / with blocks
+        language: system
+        entry: python tools/blank_after_blocks.py
+        types: [python]
+
       - id: ruff-format
         name: format with ruff
         language: system

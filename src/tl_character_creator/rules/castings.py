@@ -121,6 +121,7 @@ class CastingList(_Model):
             for entry in line.entries:
                 if entry.name == name:
                     return entry
+
         raise KeyError(f"{self.name} has no casting {name!r}")
 
     def line_of(self, name: str) -> CastingLine:
@@ -128,6 +129,7 @@ class CastingList(_Model):
         for line in self.lines:
             if any(entry.name == name for entry in line.entries):
                 return line
+
         raise KeyError(f"{self.name} has no casting {name!r}")
 
     def description(self, title: str) -> CastingDescription:
@@ -135,4 +137,5 @@ class CastingList(_Model):
         for description in self.descriptions:
             if description.title == title:
                 return description
+
         raise KeyError(f"{self.name} has no description {title!r}")

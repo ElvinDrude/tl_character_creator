@@ -38,12 +38,16 @@ def _chain_steps(selector: SkillSelector) -> list[str]:
         unknown = set(selector.steps) - set(MASTERY_STEPS)
         if unknown:
             raise ValueError(f"unknown chain steps {sorted(unknown)}")
+
         steps = list(selector.steps)
+
     if selector.up_to is not None:
         if selector.up_to not in MASTERY_STEPS:
             raise ValueError(f"unknown step {selector.up_to!r} in up_to")
+
         highest = MASTERY_STEPS.index(selector.up_to)
         steps = [s for s in steps if MASTERY_STEPS.index(s) <= highest]
+
     return steps
 
 
@@ -63,26 +67,33 @@ def resolve_skills(
         found = by_base.get(skill_base_name(name))
         if found is None:
             raise ValueError(f"unknown skill {name!r}")
+
         return found
 
     chosen: set[str] = {table_name(n) for n in [*selector.names, *selector.include]}
     for category in selector.category:
         if category not in categories:
             raise ValueError(f"unknown skill category {category!r}")
+
         chosen |= {row.skill for row in race.skills if row.category == category}
 
     chains = list(selector.chain)
     for group in selector.group:
         if group not in groups.groups:
             raise ValueError(f"unknown skill group {group!r}")
+
         chains += groups.groups[group]
+
     steps = _chain_steps(selector)
     for chain in chains:
         if f"{chain} Proficiency" not in by_base:
             raise ValueError(f"unknown skill chain {chain!r}")
+
         chosen |= {table_name(f"{chain} {step}") for step in steps}
+
     if chains and selector.steps in (StepSet.BASIC, StepSet.ALL):
         chosen |= {table_name(n) for n in groups.basic_weapon_extras}
+
     if chains and selector.steps is StepSet.ALL:
         chosen.add(table_name(groups.weapon_adept))
 
@@ -107,14 +118,17 @@ def resolve_castings(
     unknown = [n for n in selector.lists if n not in by_name]
     if unknown:
         raise ValueError(f"unknown casting list {unknown[0]!r}")
+
     pool = [by_name[n] for n in selector.lists] if selector.lists else castings
     if selector.casting_kind is not None:
         pool = [c for c in pool if c.casting_kind is selector.casting_kind]
+
     if not selector.chains:
         found = [
             (c.name, e.name) for c in pool for line in c.lines for e in line.entries
         ]
         return list(dict.fromkeys(found)) if selector.lists else []
+
     entries: list[tuple[str, str]] = []
     for chain in selector.chains:
         wanted = chain_name(chain)
@@ -127,5 +141,7 @@ def resolve_castings(
         ]
         if not matches:
             raise ValueError(f"unknown casting chain {chain!r}")
+
         entries += matches
+
     return list(dict.fromkeys(entries))

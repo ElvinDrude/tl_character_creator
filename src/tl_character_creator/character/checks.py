@@ -66,9 +66,11 @@ def membership_findings(
                     active.source,
                 )
             )
+
         if isinstance(effect, RequirePath):
             if state.path is None and effect.allow_no_path:
                 continue
+
             if state.path not in effect.paths:
                 follows = state.path or "no Path"
                 findings.append(
@@ -78,6 +80,7 @@ def membership_findings(
                         active.source,
                     )
                 )
+
     return findings
 
 
@@ -93,6 +96,7 @@ def school_balance_findings(
         effect = active.effect
         if not isinstance(effect, SchoolBalance) or not state.schools:
             continue
+
         totals = _school_totals(state, engine, effect.measure)
         what = effect.measure.value.replace("_", " ")
         if effect.rule is BalanceRule.PRIMARY_AT_LEAST:
@@ -119,6 +123,7 @@ def school_balance_findings(
                             active.source,
                         )
                     )
+
     return findings
 
 
@@ -135,6 +140,7 @@ def _school_totals(
             casting_list = engine.dataset.casting_list(purchase.casting_list)
             if casting_list.casting_kind is not CastingKind.SPELL:
                 continue
+
             school = (
                 casting_list.extends[0] if casting_list.extends else casting_list.name
             )
@@ -147,6 +153,7 @@ def _school_totals(
             and purchase.casting_list is not None
         ):
             totals[purchase.casting_list] = totals.get(purchase.casting_list, 0) + 1
+
     return totals
 
 
@@ -160,19 +167,23 @@ def alternation_findings(
     the purchase is added)."""
     if not isinstance(purchase, CastingPurchase) or state.path is None:
         return []
+
     path_principles = principles(state.path)
     principle = _principle_of(purchase, engine)
     if len(path_principles) < 2 or principle not in path_principles:
         return []
+
     counts = dict.fromkeys(path_principles, 0)
     for owned in state.owned:
         if isinstance(owned.purchase, CastingPurchase):
             other = _principle_of(owned.purchase, engine)
             if other in counts:
                 counts[other] += 1
+
     behind = [p for p in path_principles if counts[p] < counts[principle]]
     if not behind:
         return []
+
     return [
         warning(
             CharacterCheck.PRINCIPLE_ALTERNATION,
@@ -188,6 +199,7 @@ def _principle_of(purchase: CastingPurchase, engine: CostEngine) -> str | None:
     casting_list = engine.dataset.casting_list(purchase.casting_list)
     if casting_list.casting_kind is not CastingKind.MIRACLE:
         return None
+
     name = purchase.order_list or (
         casting_list.extends[0] if casting_list.extends else casting_list.name
     )
@@ -202,6 +214,7 @@ def principle_counts(state: CharacterState, engine: CostEngine) -> dict[str, int
             principle = _principle_of(owned.purchase, engine)
             if principle in counts:
                 counts[principle] += 1
+
     return counts
 
 
@@ -214,16 +227,19 @@ def path_balance_findings(
     number of miracles from all Principles")."""
     if not state.rebalancing:
         return []
+
     counts = principle_counts(state, engine)
     if len(set(counts.values())) <= 1:
         state.rebalancing = False
         return []
+
     behind = [p for p, n in counts.items() if n < max(counts.values())]
     if (
         isinstance(purchase, CastingPurchase)
         and _principle_of(purchase, engine) in behind
     ):
         return []
+
     return [
         warning(
             CharacterCheck.PATH_BALANCE,
@@ -246,8 +262,10 @@ def free_skill_findings(
     free skill) the entitlement it uses."""
     if source is FreeSource.BACKGROUND:
         return _free_background(purchase, state), None
+
     if source is FreeSource.GUILD:
         return _free_from_guild(purchase, state, engine)
+
     return [], None
 
 
@@ -263,10 +281,12 @@ def _free_background(purchase: Purchase, state: CharacterState) -> list[EventFin
                 f"{purchase_name(purchase)} isn't a background skill",
             )
         ]
+
     used = sum(1 for o in state.owned if o.free is FreeSource.BACKGROUND)
     allowed = free_background_allowance(state.rank)
     if used < allowed:
         return []
+
     return [
         warning(
             CharacterCheck.FREE_SKILL,
@@ -289,11 +309,13 @@ def _free_from_guild(
             effect = active.effect
             if not isinstance(effect, FreeSkill):
                 continue
+
             selector = effect.skills or (
                 effect.choose.skills if effect.choose else None
             )
             if selector is None:
                 continue
+
             covered = resolve_skills(selector, race, groups)
             if find := next(
                 (
@@ -310,11 +332,14 @@ def _free_from_guild(
                 same = [o for o in used if _same_skill(o.purchase, find)]
                 if len(used) >= capacity or (effect.choose is None and same):
                     continue
+
                 if effect.when_bought and not _bought(
                     effect.when_bought, purchase, state
                 ):
                     continue
+
                 return [], entitlement
+
     return (
         [
             warning(
@@ -339,6 +364,7 @@ def _bought(when_bought: str, purchase: SkillPurchase, state: CharacterState) ->
     step = when_bought.split()[-1]
     if purchase.weapon_chain is not None:
         return state.owns(SkillPurchase(skill=f"{purchase.weapon_chain} {step}"))
+
     return any(
         isinstance(o.purchase, SkillPurchase) and o.purchase.skill.endswith(f" {step}")
         for o in state.owned

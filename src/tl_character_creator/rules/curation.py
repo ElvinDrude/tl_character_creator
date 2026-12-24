@@ -147,6 +147,7 @@ def _read_guild_files(directory: Path) -> list[Any]:
             guilds += cast(list[Any], content)
         else:
             guilds.append(content)
+
     return guilds
 
 
@@ -171,6 +172,7 @@ def _compare(
     texts = [item.text for item in curated]
     for text in {t for t in texts if texts.count(t) > 1}:
         report.invalid.append(f"{where}: curated twice: {text!r}")
+
     report.stale.extend(f"{where}: {t!r}" for t in texts if t not in extracted)
     report.uncurated.extend(f"{where}: {t!r}" for t in extracted if t not in texts)
 
@@ -186,11 +188,13 @@ def _compare_guild(
     for field in ("advanced_training", "requirements", "restrictions"):
         extracted: list[str] = [item.text for item in getattr(guild, field)]
         _compare(f"{name} / {field}", extracted, getattr(curation, field), report)
+
     subtypes = {s.name: s for s in guild.subtypes}
     for subtype_name, sub in curation.subtypes.items():
         if subtype_name not in subtypes:
             report.stale.append(f"{name}: no subtype {subtype_name!r}")
             continue
+
         subtype = subtypes[subtype_name]
         where = f"{name} / {subtype_name}"
         _compare(
@@ -201,9 +205,11 @@ def _compare_guild(
             if option_name not in options:
                 report.stale.append(f"{where}: no option {option_name!r}")
                 continue
+
             _compare(
                 f"{where} / {option_name}", options[option_name].bonuses, items, report
             )
+
     for subtype in guild.subtypes:
         if subtype.name not in curation.subtypes:
             report.uncurated.append(f"{name}: subtype {subtype.name!r}")
@@ -230,47 +236,57 @@ def _check_effect(
     skill_selectors = [getattr(effect, "skills", None)]
     if isinstance(effect, FreeSkill) and effect.choose is not None:
         skill_selectors.append(effect.choose.skills)
+
     for selector in skill_selectors:
         if selector is not None:
             try:
                 resolve_skills(selector, race, groups)
             except ValueError as error:
                 problems.append(str(error))
+
     casting_selector = getattr(effect, "castings", None)
     if casting_selector is not None:
         try:
             resolve_castings(casting_selector, dataset.castings)
         except ValueError as error:
             problems.append(str(error))
+
     lists: list[str] = []
     if isinstance(effect, CastingListAccess | ExtraCastings):
         lists = [effect.casting_list]
     elif isinstance(effect, OrderSurcharge):
         lists = effect.lists
+
     problems += [f"unknown casting list {n!r}" for n in lists if n not in list_names]
     classes = list(effect.classes)
     if isinstance(effect, CostAsClass):
         classes.append(effect.as_class)
+
     if isinstance(effect, CostMultiplier) and effect.floor_class is not None:
         classes.append(effect.floor_class)
+
     problems += [f"unknown class {c!r}" for c in classes if c not in class_names]
     if isinstance(effect, RequirePath):
         paths = {
             c.name for c in dataset.castings if c.list_kind is CastingListKind.PATH
         } | {"Nature"}
         problems += [f"unknown Path {p!r}" for p in effect.paths if p not in paths]
+
     if isinstance(effect, RequireRace):
         races = {r.name for r in dataset.races}
         problems += [f"unknown race {r!r}" for r in effect.races if r not in races]
+
     if isinstance(effect, TrainingFromGuild):
         if effect.guild not in {g.name for g in dataset.guilds}:
             problems.append(f"unknown guild {effect.guild!r}")
+
     if isinstance(effect, Title) and effect.from_group_ranks:
         group = guild.group if guild else None
         if group is None or not dataset.guild_group(group).ranks:
             problems.append(
                 "title from group ranks, but the guild's group has no ranks"
             )
+
     return problems
 
 
@@ -279,9 +295,11 @@ def _guild_items(curation: GuildCuration) -> Iterator[tuple[str, CuratedItem]]:
     for field in ("bonuses", "advanced_training", "requirements", "restrictions"):
         for item in getattr(curation, field):
             yield f"{curation.guild} / {field}", item
+
     for subtype_name, sub in curation.subtypes.items():
         for item in sub.bonuses:
             yield f"{curation.guild} / {subtype_name}", item
+
         for option_name, items in sub.options.items():
             for item in items:
                 yield f"{curation.guild} / {subtype_name} / {option_name}", item
@@ -303,6 +321,7 @@ def _compare_text(dataset: DataSet, curation: Curation, report: CurationReport) 
             report.stale.append(f"no guild {guild_curation.guild!r}")
         else:
             _compare_guild(guild, guild_curation, report)
+
     curated_guilds = {c.guild for c in curation.guilds}
     report.uncurated += [
         f"{g.name}: not curated" for g in dataset.guilds if g.name not in curated_guilds
@@ -314,12 +333,15 @@ def _compare_text(dataset: DataSet, curation: Curation, report: CurationReport) 
         if ranks is None:
             report.stale.append(f"no guild group {group_curation.group!r}")
             continue
+
         for title, items in group_curation.ranks.items():
             if title not in ranks:
                 report.stale.append(f"{group_curation.group}: no rank {title!r}")
                 continue
+
             where = f"{group_curation.group} / {title}"
             _compare(where, [b.text for b in ranks[title].bonuses], items, report)
+
         report.uncurated += [
             f"{group_curation.group}: rank {title!r}"
             for title, rank in ranks.items()
@@ -337,6 +359,7 @@ def _compare_text(dataset: DataSet, curation: Curation, report: CurationReport) 
             for rules in group_curation.tracks.values()
             if rules.style_choice is not None and rules.style_choice not in choice_ids
         ]
+
     curated_groups = {c.group for c in curation.groups}
     report.uncurated += [
         f"{name}: ranks not curated"
@@ -362,6 +385,7 @@ def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str
     by_id: dict[str, list[Choice]] = {}
     for choice in choices:
         by_id.setdefault(choice.id, []).append(choice)
+
     repeated = sorted(i for i, same in by_id.items() if any(c != same[0] for c in same))
     return {c.id: {o.label for o in c.options} for c in choices}, repeated
 
@@ -371,10 +395,13 @@ def _choice_problem(effect: Effect, declared: dict[str, set[str]]) -> str | None
     needed = effect.requires_choice
     if needed is None:
         return None
+
     if needed.id not in declared:
         return f"requires undeclared choice {needed.id!r}"
+
     if needed.option not in declared[needed.id]:
         return f"choice {needed.id!r} has no option {needed.option!r}"
+
     return None
 
 
@@ -414,7 +441,9 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
             choice_problem = _choice_problem(effect, declared)
             if choice_problem is not None:
                 problems.append(choice_problem)
+
             report.invalid += [f"{where}: {item.text!r}: {p}" for p in problems]
+
     declarations = [c for g in curation.guilds for c in g.choices]
     declarations += [c for g in curation.groups for c in g.choices]
     class_names = {c for r in dataset.races for c in r.classes}
@@ -426,8 +455,10 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
                 for c in option.classes
                 if c not in class_names
             ]
+
     for choice in declarations:
         for effect in _all_effects([choice]):
             problems = _check_effect(effect, dataset, curation.skill_groups, None)
             report.invalid += [f"choice {choice.id!r}: {p}" for p in problems]
+
     return report

@@ -273,6 +273,7 @@ def test_outkingdom_characters_cannot_join_guilds(engine: CostEngine) -> None:
     )
     with pytest.raises(ValueError, match="can't join guilds"):
         engine.check(SkillPurchase(skill="Recognise Magic"), guard)
+
     own = guard.model_copy(
         update={"guild": GuildMembership(guild="Barbarian Berserker")}
     )

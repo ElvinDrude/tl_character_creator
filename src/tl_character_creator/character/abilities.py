@@ -84,6 +84,7 @@ def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet
             entries.append(
                 _entry(effect, bonus.active.source, where, bonus.guild_rank, bonus.rank)
             )
+
     for rank_title, items in rank_items(state, engine):
         for item_text, effect in items:
             if isinstance(effect, _LISTED):
@@ -96,6 +97,7 @@ def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet
                         state.rank,
                     )
                 )
+
     return CharacterSheet(title=title, entries=entries)
 
 
@@ -107,8 +109,10 @@ def _title(
         highest = display_title(state, engine)
         if highest is None or state.guild is None:
             return None
+
         branch = state.guild.guild.removesuffix("s")
         return f"{branch} {highest}"
+
     steps = [t for t in effect.titles if t.from_guild_rank <= guild_rank]
     return steps[-1].title if steps else None
 
@@ -145,6 +149,7 @@ def _entry(
         name = f"{effect.quality} {' or '.join(effect.choose)}"
     elif isinstance(effect, Narrative):
         name, text = "Note", effect.text or source
+
     return SheetEntry(
         kind=effect.type.value,
         name=name,

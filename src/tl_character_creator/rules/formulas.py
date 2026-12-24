@@ -121,6 +121,7 @@ class PrinciplesTimesPlusLevel(_FormulaBase):
     def step_cost(self, level: int = 0, principles: int | None = None) -> int:
         if principles is None:
             raise ValueError("this formula needs the number of principles (p)")
+
         return principles * (self.n + level)
 
     def __str__(self) -> str:
@@ -187,13 +188,17 @@ def parse_formula(value: object) -> CostFormula:
     """Parse a cost-table cell (or pass through an already-parsed formula)."""
     if isinstance(value, _FormulaBase):
         return value  # type: ignore[return-value]
+
     # bool is a subclass of int; a YAML slip like "cost: yes" must not read as 1.
     if isinstance(value, bool):
         raise ValueError(f"cannot parse cost formula from {value!r}")
+
     if isinstance(value, int):
         return Flat(cost=value)
+
     if not isinstance(value, str):
         raise ValueError(f"cannot parse cost formula from {value!r}")
+
     text = " ".join(value.split())
     for pattern, cls in _PATTERNS:
         match = pattern.fullmatch(text)
@@ -202,6 +207,7 @@ def parse_formula(value: object) -> CostFormula:
                 k: (int(v) if v.isdigit() else v) for k, v in match.groupdict().items()
             }
             return cls(**fields)  # type: ignore[return-value]
+
     raise ValueError(f"unrecognised cost formula {value!r}")
 
 

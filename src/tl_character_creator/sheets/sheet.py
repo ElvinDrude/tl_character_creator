@@ -72,20 +72,25 @@ def _lines(value: object) -> list[Line]:
     """Read a list of `- <text>: <cost>` entries."""
     if value is None:
         return []
+
     if not isinstance(value, list):
         raise ValueError("expected a list of '- <purchase>: <cost>' lines")
+
     lines: list[Line] = []
     for item in value:  # pyright: ignore[reportUnknownVariableType]
         if isinstance(item, str):
             lines.append(Line(text=item))
             continue
+
         if not isinstance(item, dict) or len(item) != 1:  # pyright: ignore[reportUnknownArgumentType]
             raise ValueError(f"expected '- <purchase>: <cost>', not {item!r}")
+
         [(text, detail)] = item.items()  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType]
         if isinstance(detail, dict):
             lines.append(Line(text=str(text), **detail))  # pyright: ignore[reportUnknownArgumentType]
         else:
             lines.append(Line(text=str(text), cost=detail))  # pyright: ignore[reportUnknownArgumentType]
+
     return lines
 
 
@@ -135,8 +140,10 @@ class Sheet(_Model):
         """Read `{list name: [lines]}`."""
         if value is None:
             return {}
+
         if not isinstance(value, dict):
             raise ValueError("expected '<list name>:' followed by its lines")
+
         return {str(k): _lines(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType,reportUnknownArgumentType]
 
     @property
@@ -157,6 +164,7 @@ class Sheet(_Model):
                     for k, v in self.guild_choices.items()
                 },
             )
+
         cp = self.cp or 20
         return PricingContext(
             race=self.race,
@@ -174,11 +182,13 @@ class Sheet(_Model):
             for surcharge, step in enumerate(sequence):
                 for name in [step] if isinstance(step, str) else step:
                     order[name] = surcharge
+
         if self.path is not None and self.path != "Nature":
             order[self.path] = 0
             for principle in principles(self.path):
                 if principle != self.path:
                     order[principle] = 1
+
         return order
 
 
@@ -186,6 +196,7 @@ def load_sheet(path: Path) -> Sheet:
     """Read one character sheet file."""
     with path.open(encoding="utf-8") as f:
         data: Any = yaml.safe_load(f)
+
     return Sheet.model_validate(data)
 
 
@@ -212,6 +223,7 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
     for last in _STEP_NAMES:
         if not bare.lower().endswith(" " + last.lower()):
             continue
+
         head = bare[: -len(last) - 1]
         first = last
         for step in _STEP_NAMES:
@@ -219,9 +231,11 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
                 first = step
                 head = head[: -len(step) - 4]
                 break
+
         chain = _chain_name(head, race)
         if chain is None:
             continue
+
         steps = MASTERY_STEPS[
             MASTERY_STEPS.index(first) : MASTERY_STEPS.index(last) + 1
         ]
@@ -236,14 +250,17 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
         last = int(match["last"] or first)
         if last < first:
             raise SheetError(f"{text!r}: the range goes down")
+
         return [_level_purchase(name, n, detail, sheet) for n in range(first, last + 1)]
 
     name = _skill_name(bare, race)
     if name is None:
         raise SheetError(f"{text!r}: unknown skill{_suggest(bare, race)}")
+
     row = race.skill(name)
     if any(isinstance(f, Variable) for f in row.costs.values()):
         return [_combined(name, detail, sheet, text)]
+
     runes = skill_base_name(name).startswith("Read/Write")
     return [
         SkillPurchase(
@@ -261,6 +278,7 @@ def _level_purchase(
     for stat, skill in THRESHOLD_SKILLS.items():
         if skill_base_name(name) == skill:
             return StatPurchase(stat=ThresholdStat(stat), bought_before=level - 1)
+
     base = skill_base_name(name)
     casting_list = None
     count = None
@@ -274,9 +292,11 @@ def _level_purchase(
             raise SheetError(
                 f"{name} {level}: say which list, e.g. '{base} (Fire) {level}'"
             )
+
         casting_list = detail
         if base in ("Religious Ceremony", "Consecrate Item"):
             count = len(principles(detail))
+
     return SkillPurchase(
         skill=name, level=level, casting_list=casting_list, principles=count
     )
@@ -286,6 +306,7 @@ def _combined(name: str, detail: str | None, sheet: Sheet, text: str) -> Purchas
     """Multicast / Combined Prayer: parts found among the character's castings."""
     if detail is None:
         raise SheetError(f"{text!r}: list the combined castings, e.g. '{name} (A + B)'")
+
     parts: list[CastingPurchase | SkillPurchase] = []
     for part in (p.strip() for p in detail.split("+")):
         found = [
@@ -297,7 +318,9 @@ def _combined(name: str, detail: str | None, sheet: Sheet, text: str) -> Purchas
         ]
         if not found:
             raise SheetError(f"{text!r}: {part!r} isn't among the character's castings")
+
         parts.append(found[0])
+
     return CombinedPurchase(skill=name, parts=parts)
 
 
@@ -308,6 +331,7 @@ def casting_purchase(list_name: str, text: str, dataset: DataSet) -> CastingPurc
     for name in names:
         if name.lower() == text.strip().lower():
             return CastingPurchase(casting_list=list_name, entry=name)
+
     close = difflib.get_close_matches(text, names, n=3, cutoff=0.6)
     hint = f" (did you mean {', '.join(close)}?)" if close else ""
     raise SheetError(f"{list_name}: unknown casting {text!r}{hint}")
@@ -319,6 +343,7 @@ def _skill_name(text: str, race: Race) -> str | None:
     for row in race.skills:
         if skill_base_name(row.skill).lower() == wanted:
             return row.skill
+
     return None
 
 
@@ -330,6 +355,7 @@ def _chain_name(text: str, race: Race) -> str | None:
             chain = row.skill.removesuffix(" Proficiency")
             if chain.lower() == wanted:
                 return chain
+
     return None
 
 

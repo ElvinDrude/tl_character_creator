@@ -85,6 +85,7 @@ class Race(_Model):
                     f"{self.name} / {row.skill}: classes missing {sorted(missing)}, "
                     f"unexpected {sorted(extra)}"
                 )
+
         return self
 
     def skill(self, name: str) -> SkillCost:
@@ -92,4 +93,5 @@ class Race(_Model):
         for row in self.skills:
             if row.skill == name:
                 return row
+
         raise KeyError(f"{self.name} has no skill {name!r}")

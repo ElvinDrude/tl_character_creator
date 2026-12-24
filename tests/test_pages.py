@@ -16,6 +16,7 @@ def make_snapshot(tmp_path: Path, pages: list[dict[str, object]]) -> SnapshotPag
         (tmp_path / str(page["html_file"])).write_text(
             f"<div id='content-space'>{page['title']}</div>", encoding="utf-8"
         )
+
     manifest = {"fetched_at": "2026-12-23T00:00:00+00:00", "pages": pages}
     (tmp_path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return SnapshotPages(tmp_path)
@@ -54,6 +55,7 @@ def test_menu_picks_between_pages_sharing_a_title(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="2 pages titled 'Animal'"):
         pages.soup("Animal")
+
     assert pages.soup("Animal", menu="Religion").get_text() == "Animal"
 
 

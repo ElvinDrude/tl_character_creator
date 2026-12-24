@@ -76,9 +76,11 @@ def annotate(content: Tag) -> None:
         elif tags:
             el.insert(0, f"[{' '.join(tags)}: ")
             el.append("]")
+
         if "oldtext" in classes:
             el.insert(0, "{--")
             el.append("--}")
+
         if "newtext" in classes:
             el.insert(0, "{++")
             el.append("++}")
@@ -98,12 +100,14 @@ def reconvert() -> None:
     for p in manifest["pages"]:
         if "html_file" not in p:
             continue
+
         content = BeautifulSoup(
             (OUT / p["html_file"]).read_text(encoding="utf-8"), "html.parser"
         ).find(id="content-space")
         (OUT / p["md_file"]).write_text(
             to_markdown(content, p["url"], p["title"]), encoding="utf-8"
         )
+
     print(f"reconverted {len(manifest['pages'])} pages")
 
 
@@ -112,10 +116,12 @@ def walk_menu(ul: Tag, path: list[str], out: list[dict]) -> None:
         a = li.find("a")
         if a is None:
             continue
+
         title = a.get_text(strip=True)
         pid = page_id(a.get("href", ""))
         if pid is not None:
             out.append({"id": pid, "title": title, "menu_path": path + [title]})
+
         sub = li.find("ul", recursive=False)
         if sub is not None:
             walk_menu(sub, path + [title], out)
@@ -143,11 +149,13 @@ def main() -> None:
     for p in pages.values():
         p["is_new"] = bool(NEW_SUFFIX.search(p["title"]))
         by_key.setdefault(norm(p["title"]), []).append(p)
+
     for group in by_key.values():
         news = [p for p in group if p["is_new"]]
         for p in group:
             if not p["is_new"] and news:
                 p["superseded_by"] = news[0]["id"]
+
             if p["is_new"]:
                 olds = [q["id"] for q in group if not q["is_new"]]
                 if olds:
@@ -163,6 +171,7 @@ def main() -> None:
         if content is None:
             p["error"] = "no content-space div"
             continue
+
         name = f"{p['id']}-{slug(p['title'])}"
         p["url"] = url
         p["html_file"] = f"html/{name}.html"

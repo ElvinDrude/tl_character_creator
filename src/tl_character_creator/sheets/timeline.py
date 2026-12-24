@@ -48,16 +48,19 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
     gains: list[tuple[Purchase, bool]] = []
     for line in sheet.skills:
         gains += [(p, line.free) for p in skill_purchases(line.text, sheet, race)]
+
     for lists in (sheet.spells, sheet.miracles):
         for list_name, lines in lists.items():
             gains += [
                 (casting_purchase(list_name, line.text, dataset), line.free)
                 for line in lines
             ]
+
     ordered = sorted(gains, key=lambda gain: _needs(gain[0], dataset))
     events: list[Event] = [created]
     if sheet.bonus_cp:
         events.append(Adjustment(cp=sheet.bonus_cp, note="bonus CP on the sheet"))
+
     events += [
         SpendCP(cp=line.cost, note=line.text)
         for line in sheet.other
@@ -68,6 +71,7 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
             events.append(GrantFree(purchase=purchase, source=FreeSource.OTHER))
         else:
             events.append(Buy(purchase=purchase))
+
     return Character(name=sheet.name, notes=sheet.notes, events=events)
 
 
@@ -92,6 +96,8 @@ def _needs(purchase: Purchase, dataset: DataSet) -> tuple[int, int]:
         elif base.startswith(tuple(f"{c} " for c in LORE_CHAINS)):
             step = MASTERY_STEPS.index(base.split(" ", 2)[2])
             spent = TRAP_RANK_TO_LEARN.get(step, 0) * 10
+
         if base == "Chosen Weapon":
             return spent, 1
+
     return spent, 0

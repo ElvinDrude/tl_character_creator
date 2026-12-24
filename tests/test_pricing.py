@@ -162,6 +162,7 @@ def test_school_dependent_skills_need_their_list(engine: CostEngine) -> None:
     mage = PricingContext(race="Elf", classes=["Mage"], casting_order={"Fire": 0})
     with pytest.raises(ValueError, match="casting_list"):
         engine.price(SkillPurchase(skill="Magic Ritual", level=1), mage)
+
     with pytest.raises(ValueError, match="no order surcharge"):
         engine.price(spell("Water", "Condense"), mage)
 
@@ -178,6 +179,7 @@ def test_invalid_class_combinations(engine: CostEngine) -> None:
     for classes in (["Warrior", "Warrior"], ["Knight"]):
         with pytest.raises(ValueError):
             engine.price(runes, PricingContext(race="Human", classes=classes))
+
     barbarian = PricingContext(race="Barbarian", classes=["Berserker", "Shaman"])
     with pytest.raises(ValueError, match="multi-class"):
         engine.price(runes, barbarian)
@@ -333,6 +335,7 @@ def test_choice_picks_follow_guild_rank_and_class(engine: CostEngine) -> None:
     assert engine.price(bind_wounds, freedom(10, ["Magic skill"])).conditional == []
     with pytest.raises(ValueError, match="allows 0 pick"):
         engine.price(bind_wounds, freedom(9, ["Medical skill"]))
+
     with pytest.raises(ValueError, match="allows 1 pick"):
         engine.price(bind_wounds, freedom(15, ["Medical skill", "Magic skill"]))
 

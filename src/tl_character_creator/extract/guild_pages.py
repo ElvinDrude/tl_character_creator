@@ -212,7 +212,9 @@ def _own_text(item: Tag) -> str:
     for child in item.children:
         if isinstance(child, Tag) and child.name in ("ul", "ol", "em"):
             continue
+
         parts.append(child.get_text(" ") if isinstance(child, Tag) else str(child))
+
     return " ".join("".join(parts).split())
 
 
@@ -227,6 +229,7 @@ def _text_items(container: Tag) -> list[TextItem]:
                 items=_text_items(nested) if isinstance(nested, Tag) else [],
             )
         )
+
     return items
 
 
@@ -238,6 +241,7 @@ def _bonus(item: Tag) -> GuildBonus:
     if match and match.group(1) in _TAGS:
         tag = _TAGS[match.group(1)]
         text = text[match.end() :]
+
     nested = item.find(["ul", "ol"], recursive=False)
     return GuildBonus(
         tag=tag,
@@ -290,6 +294,7 @@ def _bonus_list(elements: list[Tag]) -> tuple[list[str], list[GuildBonus]]:
                 bonuses[-1] = last.model_copy(update={"details": details})
             else:
                 description.append(html.text(element))
+
     return description, bonuses
 
 
@@ -305,11 +310,15 @@ def _field_value(name: str, dd: Tag) -> object:
         lists = dd.find_all(["ul", "ol"], recursive=False)
         if lists:
             return [item for ul in lists for item in _text_items(ul)]
+
         return [TextItem(text=p) for p in _paragraphs(dd)]
+
     if name == "bonuses":
         return _bonus_list([c for c in dd.children if isinstance(c, Tag)])[1]
+
     if name == "tax":
         return html.text(dd)
+
     return _paragraphs(dd)
 
 
@@ -324,6 +333,7 @@ def _rank(dt: Tag, dd: Tag, track: str | None) -> GuildRank | None:
     gained = html.text(first if isinstance(first, Tag) else dd) or None
     if not lists and not (gained and "Guild Rank" in gained):
         return None
+
     return GuildRank(
         title=html.text(dt),
         track=track,
@@ -353,6 +363,7 @@ def _options(elements: list[Tag]) -> list[GuildOption]:
             lines = [html.text(li) for li in element.find_all("li", recursive=False)]
             options.append(GuildOption(name=name, bonuses=lines))
             name = None
+
     return options
 
 
@@ -374,9 +385,11 @@ def _sections(soup: BeautifulSoup) -> list[_Section]:
     root = soup.find(id="content-space")
     if not isinstance(root, Tag):
         raise ValueError("page has no content")
+
     container = root.find("div", class_="container", recursive=False)
     if isinstance(container, Tag):  # the site wraps page content in a container
         root = container
+
     sections = [_Section(heading=None)]
     track: str | None = None
     for element in root.find_all(recursive=False):
@@ -390,6 +403,7 @@ def _sections(soup: BeautifulSoup) -> list[_Section]:
                 dd = dt.find_next_sibling("dd")
                 if not isinstance(dd, Tag):
                     continue
+
                 label = html.text(dt)
                 if sections[-1].heading == _RANKS_HEADING:
                     rank = _rank(dt, dd, track)
@@ -402,6 +416,7 @@ def _sections(soup: BeautifulSoup) -> list[_Section]:
             sections[-1].body.append(element)
         else:
             sections[-1].options_body.append(element)
+
     return sections
 
 
@@ -430,6 +445,7 @@ def _split(source: GuildPage, guilds: list[Guild]) -> list[Guild]:
     missing = set(source.split) - {g.name for g in guilds}
     if missing:
         raise ValueError(f"{source.page}: no section {sorted(missing)[0]!r} to split")
+
     return [
         g.model_copy(update={"name": name}) if g.name in source.split else g
         for g in guilds
@@ -450,9 +466,11 @@ def _access_lists(access: AccessLists, section: _Section) -> dict[str, list[Text
         elif element.name in ("ul", "ol") and intro is not None:
             found[intro] = _text_items(element)
             intro = None
+
     for wanted in [access.no_access, *access.access]:
         if wanted not in found:
             raise ValueError(f"{access.heading}: no list after {wanted!r}")
+
     return found
 
 
@@ -467,10 +485,12 @@ def _with_access(
     section = next((s for s in sections if s.heading == access.heading), None)
     if section is None:
         raise ValueError(f"no section {access.heading!r}")
+
     lists = _access_lists(access, section)
     unknown = set(access.access.values()) - {g.name for g in guilds}
     if unknown:
         raise ValueError(f"{access.heading}: no class section {sorted(unknown)[0]!r}")
+
     by_guild = {name: lists[intro] for intro, name in access.access.items()}
     return [
         g.model_copy(
@@ -494,6 +514,7 @@ def _extract_page(
     guild_sections = [s for s in sections if s.fields]
     if not guild_sections:
         raise ValueError(f"{source.page}: no guild fields found")
+
     single = len(guild_sections) == 1 and guild_sections[0].heading is None
     subtypes = [
         _subtype(s)
@@ -516,6 +537,7 @@ def _extract_page(
     guilds = _split(source, guilds)
     if source.access is not None:
         guilds = _with_access(source.access, sections, guilds)
+
     ranks = [rank for s in sections for rank in s.ranks]
     group = GuildGroup(name=source.group, ranks=ranks) if source.group else None
     return guilds, group
@@ -534,4 +556,5 @@ def extract_guilds(pages: SnapshotPages) -> tuple[list[Guild], list[GuildGroup]]
         guilds += page_guilds
         if group is not None:
             groups.append(group)
+
     return guilds, groups

@@ -71,6 +71,7 @@ class _Group:
         """A track's promotion rules (none curated: no special rules)."""
         if self.curation is None or track is None:
             return TrackRules()
+
         return self.curation.tracks.get(track, TrackRules())
 
     def titles_on(self, track: str | None) -> list[str]:
@@ -83,6 +84,7 @@ class _Group:
         rank = self.rank(title)
         if rank is None or self.curation is None:
             return []
+
         tags = {b.text: b.tag for b in rank.bonuses}
         return [
             (item.text, effect)
@@ -96,9 +98,11 @@ def _current_group(state: CharacterState, engine: CostEngine) -> _Group | None:
     """The group of the character's current guild, if it has one."""
     if state.guild is None:
         return None
+
     name = engine.dataset.guild(state.guild.guild).group
     if name is None:
         return None
+
     group = engine.dataset.guild_group(name)
     curation = next((g for g in engine.curation.groups if g.group == name), None)
     return _Group(group=group, curation=curation)
@@ -112,6 +116,7 @@ def promote(
     group = _current_group(state, engine)
     if group is None:
         return [block(CharacterCheck.GUILD, "not in a guild with ranks")]
+
     rank = group.rank(event.title)
     if rank is None:
         return [
@@ -121,6 +126,7 @@ def promote(
                 f"{event.title!r}",
             )
         ]
+
     findings: list[EventFinding] = []
     ranks = state.ranks
     track = rank.track
@@ -140,6 +146,7 @@ def promote(
                     f"{usual.group(1)} Groats",
                 )
             )
+
         ranks.bought_tracks.add(track)
     else:
         if track in ranks.bought_tracks:
@@ -149,6 +156,7 @@ def promote(
                     f"after a bought commission, {event.title} must be bought too",
                 )
             )
+
         if usual and guild_rank < int(usual.group(1)):
             findings.append(
                 note(
@@ -157,6 +165,7 @@ def promote(
                     f"(Guild Rank {guild_rank})",
                 )
             )
+
     if rules.request:
         findings.append(
             warning(
@@ -164,13 +173,16 @@ def promote(
                 f"promotion to {event.title} must be requested from the Character Ref",
             )
         )
+
     ranks.gained.append(event.title)
     ranks.held[track] = event.title
     if rules.style_choice is not None and ranks.style_changes:
         ranks.style_steps += 1
+
     received = _advance_bonus(ranks, track, event.title)
     if received is not None:
         _receive(state, group, received, guild_rank, bought=event.bought)
+
     return findings
 
 
@@ -186,8 +198,10 @@ def _advance_bonus(ranks: GroupRanks, track: str | None, title: str) -> str | No
         received = None
     else:
         received = title
+
     if received is not None:
         ranks.bonus[track] = received
+
     return received
 
 
@@ -200,8 +214,10 @@ def _receive(
     if not bought and any(isinstance(e, Equipment) for _, e in group.items(title)):
         if title not in ranks.equipment:
             ranks.equipment.append(title)
+
     if title in ranks.cp_given or group.curation is None:
         return
+
     ranks.cp_given.add(title)
     for item in group.curation.ranks.get(title, []):
         for effect in item.effects:
@@ -218,6 +234,7 @@ def demote(
     rank = group.rank(event.title) if group else None
     if group is None or rank is None:
         return [block(CharacterCheck.GUILD, f"no rank {event.title!r} to drop to")]
+
     ranks = state.ranks
     track = rank.track
     held = ranks.held.get(track)
@@ -228,12 +245,15 @@ def demote(
                 f"{event.title} isn't below the title held ({held or 'none'})",
             )
         ]
+
     ranks.held[track] = event.title
     if track in ranks.pending:
         ranks.pending[track] = event.title
+
     bonus = ranks.bonus.get(track)
     if bonus is not None and group.order(bonus) > group.order(event.title):
         ranks.bonus[track] = bonus = event.title
+
     ranks.equipment = [
         t
         for t in ranks.equipment
@@ -267,6 +287,7 @@ def display_title(state: CharacterState, engine: CostEngine) -> str | None:
     group = _current_group(state, engine)
     if group is None or not state.ranks.held:
         return None
+
     return max(state.ranks.held.values(), key=group.order)
 
 
@@ -281,6 +302,7 @@ def rank_items(
     ranks = state.ranks
     if group is None:
         return []
+
     found: list[tuple[str, list[tuple[str, Effect]]]] = []
     for track, bonus in sorted(ranks.bonus.items(), key=lambda b: group.order(b[1])):
         style_choice = group.rules(track).style_choice
@@ -294,11 +316,13 @@ def rank_items(
             ]
             if items:
                 found.append((f"{title} ({track})", items))
+
     for title in ranks.equipment:
         gifts: list[tuple[str, Effect]] = [
             (t, e) for t, e in group.items(title) if isinstance(e, Equipment)
         ]
         found.append((f"{title} ({group.track(title)})", gifts))
+
     return found
 
 
@@ -311,6 +335,7 @@ def _style_matches(
     is_style = required is not None and required.id == style_choice
     if is_style != styled:
         return False
+
     return required is None or required.option in state.group_choices.get(
         required.id, []
     )
@@ -322,6 +347,7 @@ def _style_title(ranks: GroupRanks, group: _Group, bonus: str) -> str:
     one after a second change), never past the bonus title."""
     if not ranks.style_changes:
         return bonus
+
     titles = group.titles_on(group.track(bonus))
     every = 1 if ranks.style_changes == 1 else 2
     return titles[min(ranks.style_steps // every, titles.index(bonus))]

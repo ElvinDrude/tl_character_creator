@@ -255,6 +255,7 @@ def _level_columns(cells: list[Tag]) -> dict[int, int]:
         match = _LEVEL_HEADER.match(html.text(cell))
         if match:
             found[column] = int(match.group(1))
+
     return found if len(found) >= 2 else {}
 
 
@@ -263,8 +264,10 @@ def _rank_row(cells: list[Tag], levels: dict[int, int]) -> dict[int, int] | None
     values = {c: html.text(cells[c]) for c in levels if c < len(cells)}
     if not any(v.isdigit() for v in values.values()):
         return None
+
     if not all(v.isdigit() or v in ("", "No Minimum") for v in values.values()):
         return None
+
     return {levels[c]: int(v) for c, v in values.items() if v.isdigit()}
 
 
@@ -274,9 +277,11 @@ def _cell_entry(
     """The entry in one table cell, or None if it's empty or struck through."""
     for struck in cell.find_all("span", class_="oldtext"):
         struck.decompose()
+
     name = html.text(cell)
     if not name:
         return None
+
     link = cell.find("a", href=re.compile(r"^#"))
     anchor = str(link["href"])[1:] if isinstance(link, Tag) else None
     return _RawEntry(name, level, anchor, list(restrictions))
@@ -298,14 +303,18 @@ def _read_tables(soup: BeautifulSoup) -> _Tables:
             if header:
                 levels = header
                 continue
+
             if not levels:
                 continue
+
             ranks = _rank_row(cells, levels)
             if ranks is not None:  # styled as a title row on the site
                 result.rank_to_learn.update(ranks)
                 continue
+
             if "title" in html.css_classes(row):
                 continue
+
             restrictions = [
                 Restriction(kind=kind)
                 for css, kind in MARKER_KINDS.items()
@@ -319,6 +328,7 @@ def _read_tables(soup: BeautifulSoup) -> _Tables:
             ]
             if entries:
                 result.rows.append(entries)
+
     return result
 
 
@@ -349,13 +359,16 @@ def _link_rows(rows: list[list[_RawEntry]]) -> list[list[_RawEntry]]:
                 for i in candidates
                 if _variants(lines[i][-1].name) == _variants(first.name)
             ]
+
         if len(candidates) > 1:
             raise ValueError(f"{first.name!r} could continue {len(candidates)} lines")
+
         if candidates:
             lines[candidates[0]].extend(row)
             continued.add(candidates[0])
         else:
             lines.append(list(row))
+
     return lines
 
 
@@ -376,7 +389,9 @@ def _cite_value(cite: Tag) -> str:
     for sibling in cite.next_siblings:
         if isinstance(sibling, Tag) and sibling.name in ("br", "cite"):
             break
+
         parts.append(sibling.get_text() if isinstance(sibling, Tag) else str(sibling))
+
     return " ".join("".join(parts).split()).removeprefix(":").strip()
 
 
@@ -399,6 +414,7 @@ class _Descriptions:
         """
         if anchor is not None and anchor in self.by_anchor:
             return self.by_anchor[anchor]
+
         return self.by_chain.get(chain_name(name))
 
 
@@ -413,22 +429,27 @@ def _descriptions(soup: BeautifulSoup) -> _Descriptions:
         dd = dt.find_next_sibling("dd")
         if not isinstance(dd, Tag):
             continue
+
         fields: dict[str, str] = {}
         for cite in dd.find_all("cite"):
             key = _DESCRIPTION_FIELDS.get(_cite_label(cite))
             value = _cite_value(cite)
             if key and value and key not in fields:
                 fields[key] = value
+
         prose = re.findall(r"must first (?:learn|know|have)\s+([^.]+)\.", html.text(dd))
         prerequisites = [fields.get("prerequisite", ""), *prose]
         joined = "; ".join(dict.fromkeys(p for p in prerequisites if p))
         if joined:
             fields["prerequisite"] = joined
+
         description = CastingDescription(title=html.text(dt), **fields)
         anchor = dt.find(id=True)
         if isinstance(anchor, Tag):
             found.by_anchor.setdefault(str(anchor["id"]), description)
+
         found.by_chain.setdefault(chain_name(description.title), description)
+
     return found
 
 
@@ -453,8 +474,10 @@ def _build_lines(
             ) == chain_name(raw.name)
             if raw.anchor is not None or not same_chain or current is None:
                 current = descriptions.find(raw.anchor, raw.name)
+
             if current is not None:
                 used.setdefault(current.title, current)
+
             entries.append(
                 CastingEntry(
                     name=raw.name,
@@ -464,7 +487,9 @@ def _build_lines(
                 )
             )
             previous = raw
+
         lines.append(CastingLine(entries=entries))
+
     return lines, list(used.values())
 
 
@@ -482,8 +507,10 @@ def _extract_list(
         raw_lines = [
             line for line in raw_lines if chain_name(line[0].name) in source.only_chains
         ]
+
     if not raw_lines:
         raise ValueError(f"{source.page_title}: no castings found for {source.name}")
+
     lines, descriptions = _build_lines(raw_lines, _descriptions(soup))
     extends = (
         every_miracle_list if source.extends_every_miracle_list else source.extends
@@ -529,6 +556,7 @@ def extract_rank_to_learn(pages: SnapshotPages) -> list[RankToLearn]:
         header = [html.text(c) for c in html.cells(table.find("tr") or table)]
         if not header or header[0] != "Character Rank":
             continue
+
         rows: list[RankToLearn] = []
         for row in table.find_all("tr")[1:]:
             rank, instant, ritual = (html.text(c) for c in html.cells(row))
@@ -543,7 +571,9 @@ def extract_rank_to_learn(pages: SnapshotPages) -> list[RankToLearn]:
                 raise ValueError(
                     f"{CASTINGS_PAGE}: instant {instant} != ritual {ritual}"
                 )
+
         return rows
+
     raise ValueError(f"{CASTINGS_PAGE}: no minimum-Rank table found")
 
 

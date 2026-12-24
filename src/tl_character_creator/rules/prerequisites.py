@@ -70,19 +70,23 @@ def stated_prerequisites(
     entry = casting_list.entry(entry_name)
     if entry.description is None:
         return []
+
     description = casting_list.description(entry.description)
     if description.prerequisite is None:
         return []
+
     text = description.prerequisite.split(";")[0].strip()
     match = _template(description.title).fullmatch(entry.name) or (
         _TRAILING_NUMBER.fullmatch(entry.name) if "<n>" in description.title else None
     )
     if match is None:
         raise PrerequisiteError(f"{entry.name!r} doesn't match {description.title!r}")
+
     if " requires " in text:
         who, text = text.split(" requires ", 1)
         if _substitute(who, match, description.title) != entry.name:
             return []
+
     text = _substitute(text, match, description.title)
     names = [n.strip(" .") for n in re.split(r",| and ", text) if n.strip(" .")]
     return [_resolve(dataset, casting_list, name) for name in names]
@@ -104,6 +108,7 @@ def _template(title: str) -> re.Pattern[str]:
             parts.append(f"(?P<variant>{options})")
         else:
             parts.append(re.escape(token))
+
     return re.compile("".join(parts))
 
 
@@ -121,17 +126,21 @@ def _substitute(text: str, match: re.Match[str], title: str) -> str:
         text = text.split("/")[index]
     elif variants and groups.get("variant"):
         text = text.replace(variants.group(1), groups["variant"])
+
     if "<Strength> " in text or "<Strength>" in text:
         text = text.replace("<Strength> ", groups.get("strength") or "")
         text = text.replace("<Strength>", (groups.get("strength") or "").strip())
+
     if _N.search(text):
         if groups.get("n") is None:
             raise PrerequisiteError(f"{text!r} needs a number the entry doesn't have")
+
         value: str = groups["n"]
         if not value.isdigit():  # a mastery step stands in for the number
             text = _N.sub(value, text)
         else:
             text = _N.sub(lambda m: str(int(value) + int(m.group(1) or 0)), text)
+
     return " ".join(re.sub(r"(\S)\(", r"\1 (", text).split())
 
 
@@ -144,11 +153,13 @@ def _resolve(dataset: DataSet, casting_list: CastingList, name: str) -> Requirem
             for entry in line.entries:
                 if _squash(entry.name) == wanted:
                     return CastingRequirement(candidate.name, entry.name)
+
     lowered = name.lower()
     for row in dataset.races[0].skills:
         base = skill_base_name(row.skill).lower()
         if base == lowered or base.startswith(f"{lowered} "):
             return SkillRequirement(name)
+
     raise PrerequisiteError(f"{casting_list.name}: no casting or skill {name!r}")
 
 

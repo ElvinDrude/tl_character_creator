@@ -133,8 +133,10 @@ def test_multicast_parts_come_from_the_sheet(data: DataSet) -> None:
 def test_unknown_names_get_suggestions(data: DataSet) -> None:
     with pytest.raises(SheetError, match="did you mean Ambidexterity"):
         purchases("Ambidextrity", data)
+
     with pytest.raises(SheetError, match="did you mean Fire Dart 2"):
         casting_purchase("Fire", "Fire Dart2", data)
+
     with pytest.raises(SheetError, match="say which list"):
         purchases("Magic Ritual 2", data)
 

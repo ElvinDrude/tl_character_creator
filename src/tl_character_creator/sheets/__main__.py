@@ -22,6 +22,7 @@ def main() -> None:
     files: list[Path] = []
     for path in args.paths:
         files += sorted(path.glob("*.yaml")) if path.is_dir() else [path]
+
     dataset = load_dataset()
     engine = CostEngine(dataset, load_curation())
     for report in check_files(files, engine, dataset):

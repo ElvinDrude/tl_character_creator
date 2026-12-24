@@ -121,4 +121,5 @@ class Guild(_Model):
         for subtype in self.subtypes:
             if subtype.name == name:
                 return subtype
+
         raise KeyError(f"{self.name} has no subtype {name!r}")

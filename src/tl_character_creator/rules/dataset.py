@@ -40,6 +40,7 @@ class DataSet(BaseModel):
                 f"data schema version {self.schema_version} is not supported "
                 f"(this app reads version {DATA_SCHEMA_VERSION})"
             )
+
         return self
 
     @model_validator(mode="after")
@@ -49,13 +50,16 @@ class DataSet(BaseModel):
         duplicates = {n for n in names if names.count(n) > 1}
         if duplicates:
             raise ValueError(f"duplicate casting lists: {sorted(duplicates)}")
+
         for casting_list in self.castings:
             for parent in casting_list.extends:
                 if parent not in names:
                     raise ValueError(f"{casting_list.name} extends unknown {parent!r}")
+
         for sect in self.nature_sects:
             if sect not in names:
                 raise ValueError(f"unknown Nature sect list {sect!r}")
+
         return self
 
     @model_validator(mode="after")
@@ -65,10 +69,12 @@ class DataSet(BaseModel):
         duplicates = {n for n in names if names.count(n) > 1}
         if duplicates:
             raise ValueError(f"duplicate guilds: {sorted(duplicates)}")
+
         groups = {g.name for g in self.guild_groups}
         for guild in self.guilds:
             if guild.group is not None and guild.group not in groups:
                 raise ValueError(f"{guild.name} is in unknown group {guild.group!r}")
+
         return self
 
     def race(self, name: str) -> Race:
@@ -76,6 +82,7 @@ class DataSet(BaseModel):
         for race in self.races:
             if race.name == name:
                 return race
+
         raise KeyError(f"no race {name!r}")
 
     def casting_list(self, name: str) -> CastingList:
@@ -83,6 +90,7 @@ class DataSet(BaseModel):
         for casting_list in self.castings:
             if casting_list.name == name:
                 return casting_list
+
         raise KeyError(f"no casting list {name!r}")
 
     def guild(self, name: str) -> Guild:
@@ -90,6 +98,7 @@ class DataSet(BaseModel):
         for guild in self.guilds:
             if guild.name == name:
                 return guild
+
         raise KeyError(f"no guild {name!r}")
 
     def guild_group(self, name: str) -> GuildGroup:
@@ -97,6 +106,7 @@ class DataSet(BaseModel):
         for group in self.guild_groups:
             if group.name == name:
                 return group
+
         raise KeyError(f"no guild group {name!r}")
 
     def miracle_lists(self) -> list[CastingList]:

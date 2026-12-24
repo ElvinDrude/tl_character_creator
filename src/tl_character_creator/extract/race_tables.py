@@ -86,13 +86,16 @@ def _stats(soup: BeautifulSoup, heading: str) -> dict[str, StatBlock | int]:
             break
     else:
         raise ValueError(f"no heading {heading!r}")
+
     if not isinstance(table, Tag):
         raise ValueError(f"no table under {heading!r}")
+
     values: dict[str, StatBlock | int] = {}
     for row in table.find_all("tr"):
         cells = [html.text(c) for c in html.cells(row)]
         if len(cells) < 3 or not cells[1].isdigit():
             continue  # header row
+
         label, start, threshold = cells[0], int(cells[1]), cells[2]
         if label == "Death Threshold":
             values["death_threshold"] = start
@@ -100,6 +103,7 @@ def _stats(soup: BeautifulSoup, heading: str) -> dict[str, StatBlock | int]:
             values[STAT_ROWS[label]] = StatBlock(start=start, threshold=int(threshold))
         else:
             raise ValueError(f"{heading}: {label} has no threshold ({threshold!r})")
+
     return values
 
 
@@ -118,11 +122,13 @@ def _restrictions(row: Tag, name_cell: Tag) -> list[Restriction]:
         gate = LEVEL_GATE.search(html.text(span))
         if gate is None:
             continue
+
         found += [
             Restriction(kind=kind, from_level=int(gate.group(1)))
             for css, kind in MARKER_KINDS.items()
             if css in html.css_classes(span)
         ]
+
     return found
 
 
@@ -136,7 +142,9 @@ def _skill_name(name_cell: Tag) -> str:
             and LEVEL_GATE.search(html.text(child))
         ):
             continue
+
         parts.append(child.get_text(" ") if isinstance(child, Tag) else str(child))
+
     return " ".join("".join(parts).split())
 
 
@@ -149,6 +157,7 @@ def _category_header(cells: list[Tag]) -> tuple[str, list[str]] | None:
     link = cells[0].find("a", href=_CATEGORY_LINK)
     if not isinstance(link, Tag):
         return None
+
     classes = [CLASS_NAME_FIXES.get(html.text(c), html.text(c)) for c in cells[1:]]
     return html.text(link), classes
 
@@ -178,9 +187,11 @@ def _skill_row(
     values = [html.text(c) for c in cells[1:]]
     if len(values) == 1:
         values = values * len(classes)
+
     site_name = _skill_name(cells[0])
     if len(values) != len(classes):
         raise ValueError(f"{site_name!r}: {len(values)} costs, {len(classes)} classes")
+
     name = SKILL_NAME_ALIASES.get(site_name, site_name)
     return SkillCost.model_validate(
         {
@@ -213,11 +224,13 @@ def _cost_rows(soup: BeautifulSoup) -> tuple[list[str], list[SkillCost]]:
             cells = html.cells(row)
             if not cells:
                 continue
+
             header = _category_header(cells)
             if header is not None:
                 category, section_classes = header
                 if classes and section_classes != classes:
                     raise ValueError(f"class columns changed: {classes} → {header}")
+
                 classes = section_classes
             elif not classes:
                 continue
@@ -225,8 +238,10 @@ def _cost_rows(soup: BeautifulSoup) -> tuple[list[str], list[SkillCost]]:
                 rows[-1] = _with_note(rows[-1], row, cells[0])
             else:
                 rows.append(_skill_row(row, cells, category, classes))
+
     if not rows:
         raise ValueError("no skill-cost table found")
+
     return classes, rows
 
 
@@ -251,4 +266,5 @@ def extract_races(pages: SnapshotPages) -> list[Race]:
                 }
             )
         )
+
     return races

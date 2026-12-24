@@ -76,8 +76,10 @@ class Finding:
     def status(self) -> str:
         if self.prereq is None:
             return "missing"
+
         if base_name(self.prev.text) in self.prereq.lower():
             return "ok"
+
         return "mismatch"
 
 
@@ -94,11 +96,14 @@ def descriptions(soup: BeautifulSoup) -> dict[str, tuple[str, str | None]]:
                     for sib in cite.next_siblings:
                         if isinstance(sib, Tag) and sib.name in ("br", "cite"):
                             break
+
                         parts.append(
                             sib.get_text() if isinstance(sib, Tag) else str(sib)
                         )
+
                     prereq = clean("".join(parts))
                     break
+
             # Prose form: "To learn X, a character must first learn Y."
             prose = re.findall(
                 r"must first (?:learn|know|have)\s+([^.]+)\.", clean(dd.get_text())
@@ -106,12 +111,15 @@ def descriptions(soup: BeautifulSoup) -> dict[str, tuple[str, str | None]]:
             if prose:
                 parts = [p for p in [prereq, *(clean(x) for x in prose)] if p]
                 prereq = "; ".join(dict.fromkeys(parts))
+
         title = clean(dt.get_text())
         value = (title, prereq)
         span = dt.find(id=True)
         if span is not None:
             out[span["id"]] = value
+
         out[base_name(title)] = value
+
     return out
 
 
@@ -134,17 +142,22 @@ def level_tables(soup: BeautifulSoup):
             if len(found) >= 2:
                 levels = found
                 continue
+
             if "title" in (tr.get("class") or []):
                 first = clean(cells[0].get_text()) if cells else ""
                 if first and "clarification" not in tr.get("class", []):
                     label = first
+
                 continue
+
             if not levels:
                 continue
+
             entries = []
             for c, cell in enumerate(cells):
                 for struck in cell.find_all("span", class_="oldtext"):
                     struck.decompose()  # struck through on the site: being removed
+
                 text = clean(cell.get_text())
                 if (
                     c not in levels
@@ -152,8 +165,10 @@ def level_tables(soup: BeautifulSoup):
                     or re.fullmatch(r"[\d\s\-\u2013]+|No Minimum", text)
                 ):
                     continue
+
                 a = cell.find("a", href=re.compile(r"^#"))
                 entries.append(Entry(text, levels[c], a["href"][1:] if a else None))
+
             if len(entries) >= 2:
                 yield label, entries
 
@@ -164,6 +179,7 @@ def main() -> None:
     for page in manifest["pages"]:
         if page.get("superseded_by") or "html_file" not in page:
             continue
+
         soup = BeautifulSoup(
             (RULES / page["html_file"]).read_text(encoding="utf-8"), "html.parser"
         )
@@ -172,6 +188,7 @@ def main() -> None:
             for prev, new in zip(row, row[1:], strict=False):
                 if base_name(prev.text) == base_name(new.text):
                     continue
+
                 desc = descs.get(new.anchor or "") or descs.get(base_name(new.text))
                 findings.append(
                     Finding(page, label, prev, new, desc[1] if desc else None)
@@ -206,6 +223,7 @@ def main() -> None:
         if not group:
             lines += ["- none", ""]
             continue
+
         lines += [
             "| Page | Table | Earlier entry (level) | Renamed entry (level) "
             "| Stated prerequisite |",
@@ -217,7 +235,9 @@ def main() -> None:
                 f"| {f.prev.text} ({f.prev.level}) "
                 f"| {f.new.text} ({f.new.level}) | {f.prereq or '-'} |"
             )
+
         lines.append("")
+
     (RULES / "PREREQUISITE_GAPS.md").write_text("\n".join(lines), encoding="utf-8")
     counts = {
         s: sum(f.status == s for f in findings) for s in ("missing", "mismatch", "ok")

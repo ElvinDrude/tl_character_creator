@@ -40,14 +40,18 @@ def _parse_factor(value: object) -> Fraction:
     """Read a cost factor written as `"1/2"` (or a number) in YAML."""
     if isinstance(value, Fraction):
         return value
+
     # bool is a subclass of int, so a YAML slip like "factor: yes" would read as 1.
     if isinstance(value, bool):
         raise ValueError(f"cannot read a factor from {value!r}")
+
     if isinstance(value, int | str):
         factor = Fraction(value)
         if factor <= 0:
             raise ValueError(f"factor must be positive, not {value!r}")
+
         return factor
+
     raise ValueError(f"cannot read a factor from {value!r}")
 
 
@@ -99,6 +103,7 @@ class Scale(_Model):
         level = guild_rank if self.per is ScaleBasis.GUILD_RANK else rank
         if level < self.start:
             return 0
+
         steps = (level - self.start) / self.every
         rounded = math.ceil(steps) if self.round is Rounding.UP else math.floor(steps)
         value = self.initial + rounded
@@ -156,6 +161,7 @@ class SkillSelector(_Model):
                 key: [value] if key in fields and isinstance(value, str) else value
                 for key, value in data.items()  # pyright: ignore[reportUnknownVariableType]
             }
+
         return data
 
     @model_validator(mode="after")
@@ -165,6 +171,7 @@ class SkillSelector(_Model):
             self.names or self.category or self.group or self.chain or self.include
         ):
             raise ValueError("a skill selector needs names, category, group or chain")
+
         return self
 
 
@@ -198,6 +205,7 @@ class CastingSelector(_Model):
             raise ValueError(
                 "a casting selector needs lists, chains or own_primary_school"
             )
+
         return self
 
 
@@ -277,6 +285,7 @@ class _TargetsSkillsOrCastings(_EffectBase):
         """At least one of `skills` and `castings` must be given."""
         if self.skills is None and self.castings is None:
             raise ValueError(f"{type(self).__name__} needs skills or castings")
+
         return self
 
 
@@ -356,6 +365,7 @@ class FreeSkill(_EffectBase):
         """Exactly one of `skills` and `choose`."""
         if (self.skills is None) == (self.choose is None):
             raise ValueError("free_skill needs exactly one of skills and choose")
+
         return self
 
 

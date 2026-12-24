@@ -54,6 +54,7 @@ def test_outkingdom_access_lists(data: DataSet) -> None:
     # What the race can't learn becomes every class's restrictions.
     for name in ["Amazon Outrider", "Barbarian Shamans"]:
         assert data.guild(name).restrictions[0].text == "Weapon skills above Mastery."
+
     assert data.guild("Amazon Wildshaper").restrictions[5].text == "ALL Magic skills."
     assert data.guild("Barbarian Berserker").restrictions[-1].text == (
         "Backstab and Sniping skills above Proficiency."
@@ -81,6 +82,7 @@ def test_availability_and_kind(data: DataSet) -> None:
     assert data.guild("Towers").availability is Availability.PLAYER
     for name in ["Shadow Masters", "Brethren", "Dark Blades", "Temple of Anarchy"]:
         assert data.guild(name).availability is Availability.NOT_FOR_PCS
+
     assert data.guild("Barbarian Shamans").kind is GuildKind.OUTKINGDOM_CLASS
     assert data.guild("Guards").kind is GuildKind.GUILD
 

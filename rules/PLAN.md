@@ -14,7 +14,11 @@
 >   applied. It's the register for reviewing all rulings at the end, with the user and later
 >   the Character Refs.
 > - Code style (from review): enums rather than string literals, docstrings on every function,
->   `__all__` only in package `__init__.py` files, no "defensively" optional fields.
+>   `__all__` only in package `__init__.py` files, no "defensively" optional fields. Not too
+>   dense: a blank line after every `if` / `for` / `while` / `with` / `try` / `match` block
+>   that's followed by more code (no standard formatter does this, so the pre-commit hook
+>   `tools/blank_after_blocks.py` adds them). Docs and examples don't assume the user's
+>   own sheet conventions (e.g. armour "upper / lower body").
 
 ## Goal
 

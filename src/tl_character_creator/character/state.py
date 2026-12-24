@@ -219,6 +219,7 @@ class CharacterState:
         """Guild Rank in the current guild: Rank since joining, at least 1."""
         if self.guild is None:
             return None
+
         return max(1, self.rank - self.guild.joined_at_rank)
 
     def casting_order(self) -> dict[str, int]:
@@ -233,16 +234,19 @@ class CharacterState:
             order[self.path] = 0
             for principle in principles(self.path):
                 order.setdefault(principle, 1)
+
         if self.guild is not None:  # reductions apply only while in the guild
             for name, taken in self.guild.reductions.items():
                 if name in order:
                     order[name] = max(0, order[name] - taken)
+
         return order
 
     def membership(self) -> GuildMembership | None:
         """The current guild as the engine sees it."""
         if self.guild is None:
             return None
+
         return GuildMembership(
             guild=self.guild.guild,
             guild_rank=self.guild_rank or 1,
@@ -266,6 +270,7 @@ class CharacterState:
         """Leave the current guild, remembering it as it stood."""
         if self.guild is None:
             return
+
         self.former_guilds.append(
             FormerGuild(
                 guild=self.guild.guild,
@@ -287,6 +292,7 @@ class CharacterState:
         for owned in self.owned:
             if owned.lost:
                 continue
+
             have = owned.purchase
             if isinstance(wanted, CastingPurchase) and isinstance(
                 have, CastingPurchase
@@ -296,6 +302,7 @@ class CharacterState:
                     wanted.entry,
                 ):
                     return owned
+
             if isinstance(wanted, SkillPurchase) and isinstance(have, SkillPurchase):
                 same = skill_base_name(have.skill) == skill_base_name(wanted.skill)
                 if (
@@ -305,6 +312,7 @@ class CharacterState:
                     and wanted.weapon_chain in (None, have.weapon_chain)
                 ):
                     return owned
+
         return None
 
     def stat_points(self, stat: str, *, bought_only: bool = True) -> int:
@@ -323,10 +331,13 @@ def purchase_name(purchase: Purchase) -> str:
     """A short readable name for a purchase."""
     if isinstance(purchase, CastingPurchase):
         return purchase.entry
+
     if isinstance(purchase, SkillPurchase):
         where = f" ({purchase.casting_list})" if purchase.casting_list else ""
         level = f" {purchase.level}" if purchase.level else ""
         return f"{skill_base_name(purchase.skill)}{where}{level}"
+
     if isinstance(purchase, StatPurchase):
         return f"{purchase.stat.value} point"
+
     return purchase.skill

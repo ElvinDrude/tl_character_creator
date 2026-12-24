@@ -101,6 +101,7 @@ def test_effect_needs_a_target() -> None:
 def test_free_skill_needs_skills_or_a_choice() -> None:
     with pytest.raises(ValidationError, match="exactly one of skills and choose"):
         EFFECT.validate_python({"type": "free_skill"})
+
     granted = EFFECT.validate_python(
         {"type": "free_skill", "choose": {"count": 2, "skills": {"group": "armour"}}}
     )

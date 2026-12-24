@@ -106,6 +106,7 @@ class Pricer(RulesView):
         ]
         if isinstance(purchase, CombinedPurchase):
             return self._price_combined(purchase, race, context)
+
         target = self.target(purchase, race)
         relevant = [e for e in effects if self._affects(e, target, race, context)]
         unconditional = [e for e in relevant if e.effect.condition is None]
@@ -115,6 +116,7 @@ class Pricer(RulesView):
             condition = extra.effect.condition
             if condition is None:
                 continue
+
             alternative = self._compute(
                 purchase, target, race, context, [*unconditional, extra]
             )
@@ -124,6 +126,7 @@ class Pricer(RulesView):
                         cost=alternative.cost, condition=condition, source=extra.source
                     )
                 )
+
         return price.model_copy(update={"conditional": offers})
 
     def price_all(
@@ -140,10 +143,12 @@ class Pricer(RulesView):
         if isinstance(effect, RaceStatChange):
             skill = _THRESHOLD_SKILL_BY_STAT.get(effect.stat.value)
             return effect.threshold is not None and skill == target.row.skill
+
         if isinstance(effect, OrderSurcharge):
             return target.casting is not None and bool(
                 lists_of(target.casting[0]) & set(effect.lists)
             )
+
         return self.covers(effect, target, race, context)
 
     def _compute(
@@ -187,6 +192,7 @@ class Pricer(RulesView):
                     and active.effect.threshold
                 ):
                     threshold = active.effect.threshold
+
             increment = purchase.bought_before // threshold
             if increment:
                 cost += increment
@@ -194,9 +200,11 @@ class Pricer(RulesView):
                     f"+{increment} for {purchase.bought_before} points already bought "
                     f"(threshold {threshold}): {cost}"
                 )
+
         if context.path_changes and cost:
             cost += context.path_changes
             notes.append(f"+{context.path_changes} for changing Path: {cost}")
+
         return Price(cost=cost, breakdown=notes)
 
     @staticmethod
@@ -211,6 +219,7 @@ class Pricer(RulesView):
         if target.order_list is not None:
             if target.order_list not in context.casting_order:
                 raise ValueError(f"no order surcharge given for {target.order_list!r}")
+
             surcharge = context.casting_order[target.order_list]
             for active in relevant:
                 if isinstance(active.effect, OrderSurcharge):
@@ -218,18 +227,23 @@ class Pricer(RulesView):
                     notes.append(
                         f"order surcharge changed by the guild to +{surcharge}"
                     )
+
             if surcharge:
                 notes.append(
                     f"level {level} + {surcharge} for {target.order_list} order"
                 )
+
             level += surcharge
+
         shifts = [e.effect.shift for e in relevant if isinstance(e.effect, LevelShift)]
         if shifts:
             shift = min(shifts)
             level += shift
             notes.append(f"guild level shift {shift:+d}: level {level}")
+
         if level < 0:
             return 0, True
+
         return level, False
 
     @staticmethod
@@ -242,19 +256,24 @@ class Pricer(RulesView):
         if isinstance(formula, AsSkill):
             if target.weapon_chain is None:
                 raise ValueError(f"{target.row.skill} needs the weapon_chain it is for")
+
             step = formula.skill.replace("Weapon ", "")
             reference = find_row(race, f"{target.weapon_chain} {step}")
             formula = reference.costs[klass]
             name = f"{target.row.skill} (as {reference.skill})"
+
         if isinstance(formula, NotAvailable):
             raise NotPurchasableError(
                 f"{race.name} {klass}s cannot learn {target.row.skill}"
             )
+
         if isinstance(formula, Variable):
             raise ValueError(f"{target.row.skill} is priced with a CombinedPurchase")
+
         if isinstance(formula, Free):
             notes.append(f"{race.name} {klass} {name}: free")
             return 0
+
         cost = formula.step_cost(level, target.principles)
         notes.append(f"{race.name} {klass} {name}: {formula} -> {cost}")
         return cost
@@ -275,6 +294,7 @@ class Pricer(RulesView):
             effect = active.effect
             if not isinstance(effect, CostMultiplier):
                 continue
+
             reduced = _reduce(cost, effect.factor.numerator, effect.factor.denominator)
             note = f"guild {effect.factor} cost: {reduced}"
             if effect.floor_class is not None:
@@ -282,10 +302,13 @@ class Pricer(RulesView):
                 if reduced < floor:
                     reduced = floor
                     note += f" (no lower than {effect.floor_class} cost {floor})"
+
             if reduced < best:
                 best, best_note = reduced, note
+
         if best_note:
             notes.append(best_note)
+
         return best
 
     def _price_combined(
@@ -299,8 +322,10 @@ class Pricer(RulesView):
                 raise NotPurchasableError(
                     f"{race.name} {klass}s cannot learn {row.skill}"
                 )
+
             if not isinstance(formula, Variable):
                 raise ValueError(f"{row.skill} is not priced by its parts")
+
         parts = [self.price(part, context) for part in purchase.parts]
         cost = sum(p.cost for p in parts)
         notes = [f"{row.skill}: total of the parts {[p.cost for p in parts]} = {cost}"]
@@ -312,6 +337,7 @@ def _average(costs: list[int]) -> int:
     skill free for both classes stays free."""
     if len(costs) == 1 or not any(costs):
         return costs[0]
+
     return max(1, math.floor(sum(costs) / len(costs)))
 
 
@@ -319,4 +345,5 @@ def _reduce(cost: int, numerator: int, denominator: int) -> int:
     """A guild reduction: rounded down, minimum 1 (a free skill stays free)."""
     if cost == 0:
         return 0
+
     return max(1, cost * numerator // denominator)

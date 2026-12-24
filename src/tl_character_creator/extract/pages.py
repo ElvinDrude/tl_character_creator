@@ -36,6 +36,7 @@ def css_classes(tag: Tag) -> list[str]:
     value = tag.get("class")
     if value is None:
         return []
+
     return [value] if isinstance(value, str) else list(value)
 
 
@@ -71,6 +72,7 @@ class SnapshotPages:
         for page in manifest["pages"]:
             if page.get("superseded_by") or "html_file" not in page:
                 continue
+
             self._by_title.setdefault(base_title(page["title"]), []).append(page)
 
     def soup(self, title: str, menu: str | None = None) -> BeautifulSoup:
@@ -88,5 +90,6 @@ class SnapshotPages:
         if len(candidates) != 1:
             where = f" under {menu!r}" if menu else ""
             raise ValueError(f"{len(candidates)} pages titled {title!r}{where}")
+
         path = self.rules_dir / str(candidates[0]["html_file"])
         return BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")

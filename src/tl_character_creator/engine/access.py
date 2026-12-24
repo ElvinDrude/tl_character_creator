@@ -153,7 +153,9 @@ class AccessChecker(RulesView):
             required = TRAP_RANK_TO_LEARN.get(level)
             if required is None:
                 return []
+
             return self._spent_check(target, required, context)
+
         lore = next((c for c in LORE_CHAINS if base.startswith(f"{c} ")), None)
         if lore is not None:
             step = MASTERY_STEPS.index(base.removeprefix(f"{lore} "))
@@ -161,21 +163,27 @@ class AccessChecker(RulesView):
             return (
                 [] if required is None else self._spent_check(target, required, context)
             )
+
         if target.casting is None and base not in _RITUAL_SKILLS:
             return []
+
         table = {r.level: r for r in self._dataset.casting_rank_to_learn}
         if level not in table:
             return [self._rank_block(target, f"a level {level} that doesn't exist")]
+
         row = table[level]
         required = row.instant_cast if target.casting is not None else row.ritual
         if required is None:
             return [
                 self._rank_block(target, "a ritual (no instant cast at this level)")
             ]
+
         if level < _HIGH_LEVEL:
             if context.rank >= required:
                 return []
+
             return [self._rank_block(target, f"Rank {required}")]
+
         return self._spent_check(target, required, context)
 
     def _spent_check(
@@ -184,6 +192,7 @@ class AccessChecker(RulesView):
         """A block unless the CP already spent reach the required Rank x 10."""
         if context.cp_spent >= required * 10:
             return []
+
         return [
             self._rank_block(
                 target,
@@ -262,6 +271,7 @@ class AccessChecker(RulesView):
                         source=teaching[0].source,
                     )
                 )
+
         if RestrictionKind.REQUEST in kinds:
             findings.append(
                 Finding(
@@ -270,6 +280,7 @@ class AccessChecker(RulesView):
                     message=f"{target.name} must be requested from the Character Ref",
                 )
             )
+
         return findings
 
     @staticmethod
@@ -279,6 +290,7 @@ class AccessChecker(RulesView):
         if target.casting is not None:
             casting_list, name = target.casting
             restrictions += casting_list.entry(name).restrictions
+
         return {
             r.kind
             for r in restrictions
@@ -305,15 +317,19 @@ class AccessChecker(RulesView):
                     )
                     if isinstance(e.effect, TrainingAccess)
                 ]
+
         teaching: list[ActiveEffect] = []
         for active in training:
             effect = active.effect
             assert isinstance(effect, TrainingAccess)
             if not self.covers(effect, target, race, context):
                 continue
+
             if effect.up_to is not None and target.level > effect.up_to:
                 continue
+
             teaching.append(active)
+
         return teaching
 
     # Closed lists ----------------------------------------------------------------
@@ -327,8 +343,10 @@ class AccessChecker(RulesView):
             casting_list = target.casting[0]
         elif target.order_list is not None:
             casting_list = self._dataset.casting_list(target.order_list)
+
         if casting_list is None:
             return []
+
         if casting_list.availability is Availability.NOT_FOR_PCS:
             return [
                 Finding(
@@ -337,8 +355,10 @@ class AccessChecker(RulesView):
                     message=f"{casting_list.name} is not for player characters",
                 )
             ]
+
         if casting_list.availability is not Availability.GUILD_ONLY:
             return []
+
         granted = any(
             isinstance(e.effect, CastingListAccess)
             and e.effect.casting_list == casting_list.name
@@ -351,9 +371,11 @@ class AccessChecker(RulesView):
         )
         if granted or member:
             return []
+
         who = casting_list.guild or "its guild"
         if casting_list.guild_subtype:
             who = f"{casting_list.guild_subtype} {who}"
+
         return [
             Finding(
                 check=Check.CLOSED_LIST,
@@ -374,6 +396,7 @@ def _unchecked_condition(active: ActiveEffect, target: Target) -> bool:
     effect = active.effect
     if effect.condition is None:
         return False
+
     castings = getattr(effect, "castings", None)
     list_checked = castings is not None and (
         target.casting is not None

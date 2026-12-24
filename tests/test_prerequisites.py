@@ -28,6 +28,7 @@ def test_every_stated_prerequisite_resolves(data: DataSet) -> None:
         for line in casting_list.lines:
             for entry in line.entries:
                 count += bool(stated_prerequisites(data, casting_list, entry.name))
+
     assert count > 250
 
 

@@ -127,6 +127,7 @@ def test_castings_by_list_and_chain(data: DataSet) -> None:
 def test_unknown_casting_names_are_errors(data: DataSet) -> None:
     with pytest.raises(ValueError, match="unknown casting list 'Nope'"):
         resolve_castings(CastingSelector(lists=["Nope"]), data.castings)
+
     with pytest.raises(ValueError, match="unknown casting chain 'Nope Dart'"):
         resolve_castings(CastingSelector(chains=["Nope Dart"]), data.castings)
 

@@ -72,6 +72,7 @@ class Target:
         """A readable name: the casting, or the skill (with its level, if any)."""
         if self.casting is not None:
             return self.casting[1]
+
         base = skill_base_name(self.row.skill)
         suffix = f" ({self.order_list})" if self.order_list else ""
         return f"{base}{suffix} {self.level}" if self.level else f"{base}{suffix}"
@@ -113,11 +114,14 @@ class RulesView:
         unknown = [c for c in context.classes if c not in race.classes]
         if unknown:
             raise ValueError(f"{race.name} has no class {unknown[0]!r}")
+
         if len(context.classes) == 2:
             if not race.can_multiclass:
                 raise ValueError(f"{race.name} characters cannot multi-class")
+
             if context.classes[0] == context.classes[1]:
                 raise ValueError("a multi-class needs two different classes")
+
         return race
 
     def section(self, context: PricingContext) -> Section | None:
@@ -130,17 +134,22 @@ class RulesView:
                     f"{context.race} characters can't join guilds "
                     f"(their class section is {class_section!r})"
                 )
+
             membership = membership or GuildMembership(guild=class_section)
+
         if membership is None:
             return None
+
         curation = self._guilds.get(membership.guild)
         if curation is None:
             raise KeyError(f"no curated guild {membership.guild!r}")
+
         if (
             membership.subtype is not None
             and membership.subtype not in curation.subtypes
         ):
             raise KeyError(f"{membership.guild} has no subtype {membership.subtype!r}")
+
         _check_choices(curation, membership, context)
         return Section(curation, membership)
 
@@ -153,6 +162,7 @@ class RulesView:
                 and context.classes[0] in guild.name
             ):
                 return guild.name
+
         return None
 
     def effects(
@@ -164,6 +174,7 @@ class RulesView:
         section = self.section(context)
         if section is None:
             return []
+
         return list(self._section_effects(section, context, sections))
 
     def _section_effects(
@@ -174,11 +185,13 @@ class RulesView:
         items: list[CuratedItem] = []
         for name in sections:
             items += getattr(curation, name)
+
         if "bonuses" in sections and membership.subtype is not None:
             subtype = curation.subtypes[membership.subtype]
             items += subtype.bonuses
             for option_items in subtype.options.values():
                 items += option_items  # each effect names its option (requires_choice)
+
         for item in items:
             for effect in _unfold(item.effects, membership):
                 if _applies_now(effect, context, membership):
@@ -204,6 +217,7 @@ class RulesView:
                 casting_list = self._dataset.casting_list(name)
                 if casting_list.list_kind is CastingListKind.SCHOOL:
                     return name
+
         return None
 
     # The purchase ----------------------------------------------------------------
@@ -216,11 +230,14 @@ class RulesView:
             if skill_base_name(row.skill) in ORDER_SKILLS:
                 if purchase.casting_list is None:
                     raise ValueError(f"{row.skill} needs the casting_list it is for")
+
                 self._dataset.casting_list(purchase.casting_list)  # must exist
                 order_list = purchase.casting_list
+
             count = purchase.principles
             if count is None and order_list and row.skill in PRINCIPLE_SKILLS:
                 count = len(principles(order_list))  # a Sect counts as one
+
             return Target(
                 row=row,
                 level=purchase.level,
@@ -228,6 +245,7 @@ class RulesView:
                 weapon_chain=purchase.weapon_chain,
                 order_list=order_list,
             )
+
         if isinstance(purchase, CastingPurchase):
             casting_list = self._dataset.casting_list(purchase.casting_list)
             entry = casting_list.entry(purchase.entry)
@@ -245,8 +263,10 @@ class RulesView:
                 order_list=order_list,
                 casting=(casting_list, entry.name),
             )
+
         if isinstance(purchase, StatPurchase):
             return Target(row=find_row(race, THRESHOLD_SKILLS[purchase.stat]), level=0)
+
         return Target(row=find_row(race, purchase.skill), level=0)  # combined
 
     def covers(
@@ -260,15 +280,19 @@ class RulesView:
             return castings is not None and casting_matches(
                 castings, *target.casting, primary_school=self.primary_school(context)
             )
+
         if skills is None:
             return False
+
         if target.row.skill not in resolve_skills(
             skills, race, self._curation.skill_groups
         ):
             return False
+
         if castings is not None and castings.lists and target.order_list is not None:
             parent = self._dataset.casting_list(target.order_list)
             return bool(lists_of(parent) & set(castings.lists))
+
         return True
 
 
@@ -281,6 +305,7 @@ def find_row(race: Race, skill: str) -> SkillCost:
     for row in race.skills:
         if skill_base_name(row.skill) == wanted:
             return row
+
     raise KeyError(f"{race.name} has no skill {skill!r}")
 
 
@@ -303,19 +328,24 @@ def casting_matches(
         and casting_list.casting_kind is not selector.casting_kind
     ):
         return False
+
     if selector.chains and chain_name(entry) not in {
         chain_name(c) for c in selector.chains
     }:
         return False
+
     if selector.lists:
         return bool(lists & set(selector.lists))
+
     if selector.own_primary_school:
         return primary_school is not None and primary_school in lists
+
     if selector.other_than_primary_school:
         return (
             casting_list.list_kind is CastingListKind.SCHOOL
             and primary_school not in lists
         )
+
     return bool(selector.chains)
 
 
@@ -340,10 +370,13 @@ def _applies_now(
         and membership.guild_rank < effect.from_guild_rank
     ):
         return False
+
     if effect.from_rank is not None and context.rank < effect.from_rank:
         return False
+
     if effect.classes and not set(effect.classes) & set(context.classes):
         return False
+
     required = effect.requires_choice
     return required is None or required.option in membership.choices.get(
         required.id, []
@@ -370,6 +403,7 @@ def _declared_choices(curation: GuildCuration) -> dict[str, Choice]:
         items += subtype.bonuses
         for option_items in subtype.options.values():
             items += option_items
+
     choices = [*curation.choices, *(c for i in items for c in walk(i.effects))]
     return {c.id: c for c in choices}
 
@@ -385,6 +419,7 @@ def _check_choices(
         choice = declared.get(choice_id)
         if choice is None:
             raise ValueError(f"{curation.guild} has no choice {choice_id!r}")
+
         options = {o.label: o for o in choice.options}
         for pick in picks:
             option = options.get(pick)
@@ -393,10 +428,12 @@ def _check_choices(
                     f"{curation.guild} choice {choice_id!r} has no option {pick!r} "
                     f"(options: {sorted(options)})"
                 )
+
             if option.classes and not set(option.classes) & set(context.classes):
                 raise ValueError(
                     f"{curation.guild} option {pick!r} is only for {option.classes}"
                 )
+
         allowed = amount_value(choice.count, membership.guild_rank, context.rank)
         if len(picks) > allowed:
             raise ValueError(
