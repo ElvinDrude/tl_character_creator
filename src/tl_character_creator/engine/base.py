@@ -89,6 +89,16 @@ class RulesView:
         self._curation = curation
         self._guilds: dict[str, GuildCuration] = {g.guild: g for g in curation.guilds}
 
+    @property
+    def dataset(self) -> DataSet:
+        """The rules data."""
+        return self._dataset
+
+    @property
+    def curation(self) -> Curation:
+        """The curated guild effects."""
+        return self._curation
+
     # The character -------------------------------------------------------------
 
     def race(self, context: PricingContext) -> Race:
@@ -106,7 +116,7 @@ class RulesView:
 
     def section(self, context: PricingContext) -> Section | None:
         """The guild in force: the current guild, or an OutKingdom class section."""
-        class_section = self._class_section(context)
+        class_section = self.class_section(context)
         membership = context.guild
         if class_section is not None:
             if membership is not None and membership.guild != class_section:
@@ -128,7 +138,7 @@ class RulesView:
         _check_choices(curation, membership, context)
         return Section(curation, membership)
 
-    def _class_section(self, context: PricingContext) -> str | None:
+    def class_section(self, context: PricingContext) -> str | None:
         """An OutKingdom character's class section (e.g. "Barbarian Shamans")."""
         for guild in self._dataset.guilds:
             if (
@@ -169,12 +179,16 @@ class RulesView:
                     yield ActiveEffect(effect, item.text)
 
     def guild_effects(
-        self, guild: str, context: PricingContext, sections: tuple[str, ...]
+        self,
+        membership: GuildMembership,
+        context: PricingContext,
+        sections: tuple[str, ...],
     ) -> list[ActiveEffect]:
-        """Another guild's effects (e.g. the Advanced Training an Archer takes from
-        another Branch), as if the character belonged to it with no choices."""
-        curation = self._guilds[guild]
-        section = Section(curation, GuildMembership(guild=guild))
+        """Another guild's effects as if the character belonged to it like this: e.g.
+        the Advanced Training an Archer takes from another Branch, or the bonuses kept
+        from a guild the character left (at the Guild Rank they left at)."""
+        curation = self._guilds[membership.guild]
+        section = Section(curation, membership)
         return list(self._section_effects(section, context, sections))
 
     def primary_school(self, context: PricingContext) -> str | None:

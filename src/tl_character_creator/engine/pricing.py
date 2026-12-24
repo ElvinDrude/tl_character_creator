@@ -19,6 +19,8 @@ Order of operations (Characters and Guilds pages, user rulings):
    below its `floor_class` cost.
 5. **Threshold increment** (Enhance Life / Mana, Improve Standing): +1 per full
    threshold of points already bought.
+6. **Path changes**: +1 per change of Path (on the final price, user ruling); a free
+   skill stays free.
 
 When several reductions or level shifts from the guild cover one purchase, only the
 best one applies. An effect with a `condition` the engine can't check is not applied:
@@ -32,11 +34,23 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..rules.effects import CostAsClass, CostMultiplier, LevelShift, OrderSurcharge
+from ..rules.effects import (
+    CostAsClass,
+    CostMultiplier,
+    LevelShift,
+    OrderSurcharge,
+    RaceStatChange,
+)
 from ..rules.formulas import AsSkill, CostFormula, Free, NotAvailable, Variable
 from ..rules.models import Race
 from .base import ActiveEffect, RulesView, Target, find_row, lists_of
-from .context import CombinedPurchase, PricingContext, Purchase, StatPurchase
+from .context import (
+    THRESHOLD_SKILLS,
+    CombinedPurchase,
+    PricingContext,
+    Purchase,
+    StatPurchase,
+)
 
 
 class _Model(BaseModel):
@@ -65,7 +79,16 @@ class NotPurchasableError(ValueError):
     """The character can't buy this at any price (e.g. the class's cost is "-")."""
 
 
-_COST_EFFECTS = (CostMultiplier, LevelShift, CostAsClass, OrderSurcharge)
+_THRESHOLD_SKILL_BY_STAT = {s.value: k for s, k in THRESHOLD_SKILLS.items()}
+"""Stat name -> the skill that buys it, for the threshold stats."""
+
+_COST_EFFECTS = (
+    CostMultiplier,
+    LevelShift,
+    CostAsClass,
+    OrderSurcharge,
+    RaceStatChange,
+)
 
 
 class Pricer(RulesView):
@@ -114,6 +137,9 @@ class Pricer(RulesView):
     ) -> bool:
         """Whether a cost-changing effect covers this target."""
         effect = active.effect
+        if isinstance(effect, RaceStatChange):
+            skill = _THRESHOLD_SKILL_BY_STAT.get(effect.stat.value)
+            return effect.threshold is not None and skill == target.row.skill
         if isinstance(effect, OrderSurcharge):
             return target.casting is not None and bool(
                 lists_of(target.casting[0]) & set(effect.lists)
@@ -155,6 +181,12 @@ class Pricer(RulesView):
 
         if isinstance(purchase, StatPurchase):
             threshold = getattr(race, purchase.stat.value).threshold
+            for active in relevant:  # e.g. a Barbarian Berserker's Life Threshold 45
+                if (
+                    isinstance(active.effect, RaceStatChange)
+                    and active.effect.threshold
+                ):
+                    threshold = active.effect.threshold
             increment = purchase.bought_before // threshold
             if increment:
                 cost += increment
@@ -162,6 +194,9 @@ class Pricer(RulesView):
                     f"+{increment} for {purchase.bought_before} points already bought "
                     f"(threshold {threshold}): {cost}"
                 )
+        if context.path_changes and cost:
+            cost += context.path_changes
+            notes.append(f"+{context.path_changes} for changing Path: {cost}")
         return Price(cost=cost, breakdown=notes)
 
     @staticmethod

@@ -41,6 +41,9 @@ class PricingContext(_Model):
     """CP already spent before this purchase: castings and rituals of level 5+ need
     this to reach their Rank to learn x 10 (Castings page)."""
     guild: GuildMembership | None = None
+    path_changes: int = Field(default=0, ge=0)
+    """Times the character has changed Path: each adds 1 CP to every price (Religion
+    page; on the final price, user ruling)."""
     casting_order: dict[str, int] = Field(default_factory=dict[str, int])
     """School / Path / Sect list name -> its order surcharge (primary 0, secondary 1,
     ...; a non-Principle Path's Principles are 1). The primary school is the school

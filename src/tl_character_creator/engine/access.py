@@ -41,7 +41,7 @@ from ..rules.effects import (
 from ..rules.models import Race, RestrictionKind
 from ..rules.names import skill_base_name
 from .base import ActiveEffect, RulesView, Section, Target
-from .context import PricingContext, Purchase
+from .context import GuildMembership, PricingContext, Purchase
 
 
 class _Model(BaseModel):
@@ -286,7 +286,9 @@ class AccessChecker(RulesView):
                 training += [
                     e
                     for e in self.guild_effects(
-                        active.effect.guild, context, ("advanced_training",)
+                        GuildMembership(guild=active.effect.guild),
+                        context,
+                        ("advanced_training",),
                     )
                     if isinstance(e.effect, TrainingAccess)
                 ]
