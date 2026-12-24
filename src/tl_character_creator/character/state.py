@@ -155,6 +155,9 @@ class CharacterState:
     titles: list[str] = field(default_factory=list[str])
     """Guild group ranks gained (a Defender's Corporal, ...); kept when changing
     Defender branch."""
+    group_choices: dict[str, list[str]] = field(default_factory=dict[str, list[str]])
+    """Choices declared by a guild group (a Defender officer's Inspire or Self
+    Preservation), by choice id."""
     owned: list[Owned] = field(default_factory=list[Owned])
     schools: list[list[str]] = field(default_factory=list[list[str]])
     """School order: each step lists the schools learnt together."""

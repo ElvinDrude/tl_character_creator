@@ -14,10 +14,13 @@ from tl_character_creator.character import (
     GrantFree,
     JoinGuild,
     LeaveGuild,
+    MakeChoice,
     Promoted,
     ReduceSurcharge,
     Replay,
     Replayer,
+    SpendCP,
+    character_sheet,
     character_stats,
     free_background_allowance,
 )
@@ -359,7 +362,8 @@ def test_path_change(replayer: Replayer) -> None:
     state = replay.state
     assert not state.owns(CastingPurchase(casting_list="Order", entry="Heal Wounds 4"))
     assert state.owns(CastingPurchase(casting_list="Life", entry="Heal Life 4"))
-    assert [o.lost for o in state.owned[:2]] == [True, False]
+    miracles = [o for o in state.owned if isinstance(o.purchase, CastingPurchase)]
+    assert [o.lost for o in miracles[:2]] == [True, False]
     before, after = replay.results[3].cost or 0, replay.results[5].cost or 0
     assert after == before + 1
     assert checks(replay, 5) == [(CharacterCheck.PATH_BALANCE, Severity.WARNING)]
@@ -432,3 +436,58 @@ def test_surcharge_reductions_cannot_be_delayed_or_for_new_lists(
     )
     wrong = play(replayer, druid_at(150), ReduceSurcharge(casting_list="Fire"))
     assert checks(wrong, 1) == [(CharacterCheck.SURCHARGE_REDUCTION, Severity.BLOCK)]
+
+
+# The character sheet ------------------------------------------------------------------
+
+
+def test_defender_title_and_rank_abilities(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """The highest rank on each track counts (user ruling): a Lieutenant keeps the
+    Sergeant's Remove Fear, and the officer abilities follow the chosen style."""
+    guard = Created(race="Human", classes=["Warrior"], cp=500, guild="Guards")
+    replay = play(
+        replayer,
+        guard,
+        Promoted(title="Corporal"),
+        Promoted(title="Sergeant"),
+        Promoted(title="Lieutenant"),
+        MakeChoice(choice="defender_officer_style", option="Inspire"),
+        MakeChoice(choice="defender_officer_style", option="Bravado"),
+    )
+    assert checks(replay, 5) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    sheet = character_sheet(replay.state, engine)
+    assert sheet.title == "Guard Lieutenant"
+    names = [(e.name, e.uses_per_day) for e in sheet.entries]
+    assert ("Remove Fear (R)", 2) in names  # Sergeant's, not Corporal's 1/day
+    assert ("Remove Fear (R)", 1) not in names
+    assert any(name.startswith("Inspire") for name, _ in names)
+    assert not any(name.startswith("Self Preservation") for name, _ in names)
+    left = play(replayer, guard, Promoted(title="Corporal"), LeaveGuild())
+    assert (
+        character_sheet(left.state, engine).entries == []
+    )  # rank abilities are [LOSE]
+
+
+def test_sheet_abilities_scale_with_rank(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """Barbarian Berserkers rage Rank / 5 times a day."""
+    berserker = play(replayer, Created(race="Barbarian", classes=["Berserker"], cp=450))
+    assert berserker.blocked == []  # Barbarians are Humans
+    rage = next(
+        e
+        for e in character_sheet(berserker.state, engine).entries
+        if e.name == "Berserk Rage"
+    )
+    assert (rage.uses_per_day, rage.origin) == (9, "Barbarian Berserker")
+
+
+def test_cp_spent_on_things_the_app_cannot_price(replayer: Replayer) -> None:
+    replay = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"]),
+        SpendCP(cp=12, note="a removed skill"),
+    )
+    assert (replay.results[1].cost, replay.state.cp_spent) == (12, 12)

@@ -35,6 +35,7 @@ class EventType(StrEnum):
     PROMOTED = "promoted"
     CHANGE_PATH = "change_path"
     REDUCE_SURCHARGE = "reduce_surcharge"
+    SPEND_CP = "spend_cp"
 
 
 class _Event(BaseModel):
@@ -98,6 +99,15 @@ class _Gain(_Event):
     """What was gained. A threshold stat's `bought_before` is worked out on replay."""
 
 
+class SpendCP(_Event):
+    """CP spent on something the app can't price (a skill since removed from the
+    rules, a Barbarian Spirit Guide's stats, ...); say what in `note`. It counts as CP
+    spent. (Hero abilities never cost CP: they're bought with Kingdom Favour.)"""
+
+    type: Literal[EventType.SPEND_CP] = EventType.SPEND_CP
+    cp: int = Field(ge=0)
+
+
 class Buy(_Gain):
     """A purchase with CP."""
 
@@ -117,6 +127,10 @@ class FreeSource(StrEnum):
     BACKGROUND = "background"
     """A free background skill level: 4 up to Rank 10, then one more every 10 Ranks
     (Backgrounds page). Background levels bought with CP don't count."""
+    RACE = "race"
+    """A skill the race's table gives free for the character's classes (Recognise
+    Creature Proficiency): every character has it from creation (user ruling), added by
+    the replay."""
     OTHER = "other"
     """Anything else agreed with the Character Ref (not checked)."""
 
@@ -192,7 +206,8 @@ Event = Annotated[
     | MakeChoice
     | Promoted
     | ChangePath
-    | ReduceSurcharge,
+    | ReduceSurcharge
+    | SpendCP,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

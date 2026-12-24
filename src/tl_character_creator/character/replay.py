@@ -22,8 +22,9 @@ Rules applied here (user rulings in `rules/PLAN.md`):
   Path. Later miracles must come from the Path or its Principles. Sect order works like
   school order; school Runes set the school order like any school-dependent skill.
 - Prerequisites: the earlier steps of a skill chain, the previous level of a level
-  skill, the earlier entries in a casting's row, Recognise Tracks for a trap's level,
-  Favoured Weapon before Chosen Weapon, and a combined casting's parts.
+  skill (not Adepts: each is one ability at its own level), the earlier entries in a
+  casting's row, Recognise Tracks for a trap's level, Favoured Weapon before Chosen
+  Weapon, and a combined casting's parts.
 - Prerequisites stated in casting descriptions (`rules.prerequisites`) as well as the
   row chain.
 - Path changes: +1 CP on every later price per change; miracles (and ceremonies,
@@ -55,8 +56,8 @@ from ..engine import (
 from ..engine.base import ORDER_SKILLS, find_row
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.dataset import DataSet
-from ..rules.effects import OrderSurchargeReduction, TrainingAccess
-from ..rules.formulas import FormulaKind
+from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
+from ..rules.formulas import FormulaKind, Free
 from ..rules.names import MASTERY_STEPS, skill_base_name
 from ..rules.paths import (
     NATURE,
@@ -84,12 +85,14 @@ from .events import (
     Created,
     EarnCP,
     Event,
+    FreeSource,
     GrantFree,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
     Promoted,
     ReduceSurcharge,
+    SpendCP,
     SpendMP,
 )
 from .state import (
@@ -191,6 +194,9 @@ class Replayer:
             state.cp_total += event.cp
         elif isinstance(event, SpendMP):
             self._spend_mp(event, state, findings)
+        elif isinstance(event, SpendCP):
+            state.cp_spent += event.cp
+            cost = event.cp
         elif isinstance(event, Adjustment):
             if event.counts_for_rank:
                 state.cp_total += event.cp
@@ -325,7 +331,13 @@ class Replayer:
                 subtype=event.guild_subtype,
                 choices={k: list(v) for k, v in event.guild_choices.items()},
             )
-        self._engine.race(state.context())  # unknown race / class combinations raise
+        race = self._engine.race(state.context())  # unknown races / classes raise
+        for row in race.skills:  # skills free for the classes: known from creation
+            if all(isinstance(row.costs[c], Free) for c in state.classes):
+                purchase = SkillPurchase(skill=row.skill)
+                state.owned.append(
+                    Owned(purchase=purchase, cost=0, index=0, free=FreeSource.RACE)
+                )
         self._check_guild(state, findings)
         findings += membership_findings(state, self._engine)
 
@@ -379,7 +391,22 @@ class Replayer:
     def _choose(
         self, event: MakeChoice, state: CharacterState, findings: list[EventFinding]
     ) -> None:
-        """Record a guild choice (an OutKingdom class section counts as the guild)."""
+        """Record a guild choice (an OutKingdom class section counts as the guild), or
+        a choice the guild's group declares (a Defender officer's style)."""
+        group_choice = self._group_choice(event.choice, state)
+        if group_choice is not None:
+            labels = [o.label for o in group_choice.options]
+            if event.option not in labels:
+                findings.append(
+                    block(
+                        CharacterCheck.GUILD,
+                        f"choice {event.choice!r} has no option {event.option!r} "
+                        f"(options: {labels})",
+                    )
+                )
+                return
+            state.group_choices[event.choice] = [event.option]
+            return
         if state.guild is None:
             section = self._engine.section(state.context())
             if section is None:
@@ -388,6 +415,20 @@ class Replayer:
             state.guild = Membership(guild=section.curation.guild, joined_at_rank=0)
         state.guild.choices.setdefault(event.choice, []).append(event.option)
         self._check_guild(state, findings)
+
+    def _group_choice(self, choice: str, state: CharacterState) -> Choice | None:
+        """A choice declared by the current guild's group, if it is one."""
+        if state.guild is None:
+            return None
+        group = self._dataset.guild(state.guild.guild).group
+        curation = next(
+            (g for g in self._engine.curation.groups if g.group == group), None
+        )
+        return (
+            next((c for c in curation.choices if c.id == choice), None)
+            if curation
+            else None
+        )
 
     def _check_guild(self, state: CharacterState, findings: list[EventFinding]) -> None:
         """A block if the guild, subtype or choices aren't valid for the character."""
@@ -612,7 +653,8 @@ class Replayer:
         """What a skill step or level needs first."""
         race = self._dataset.race(state.race)
         base = skill_base_name(purchase.skill)
-        for step in MASTERY_STEPS[1:]:
+        # Longest step names first: "Advanced Mastery" isn't "Advanced" + "Mastery".
+        for step in sorted(MASTERY_STEPS[1:], key=len, reverse=True):
             if base.endswith(f" {step}"):
                 chain = base.removesuffix(f" {step}")
                 previous = MASTERY_STEPS[MASTERY_STEPS.index(step) - 1]
@@ -635,7 +677,9 @@ class Replayer:
             FormulaKind.PRINCIPLES_TIMES_PLUS_LEVEL,
         }
         lowest = 0 if base in ORDER_SKILLS else 1
-        if levelled and purchase.level > lowest:
+        # An Adept is one ability at its own level, learnt as often as wanted (Skills
+        # page): no level chain.
+        if levelled and purchase.level > lowest and not base.endswith(" Adept"):
             wanted = purchase.model_copy(update={"level": purchase.level - 1})
             if not state.owns(wanted):
                 return [f"{purchase_name(wanted)}"]

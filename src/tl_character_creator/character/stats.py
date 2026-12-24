@@ -16,6 +16,8 @@ Furs") isn't added: it's listed in `conditional`.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..engine import CostEngine, SkillPurchase
@@ -77,7 +79,7 @@ class CharacterStats(BaseModel):
 def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats:
     """The character's statistics now."""
     race = engine.dataset.race(state.race)
-    bonuses = _bonuses_in_force(state, engine)
+    bonuses = bonuses_in_force(state, engine)
     values: dict[str, int] = {}
     breakdown: dict[str, list[str]] = {}
 
@@ -88,11 +90,10 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
 
     for stat in (Stat.LIFE, Stat.MANA, Stat.STANDING):
         start = getattr(race, stat.value).start
-        for active, _ in bonuses:
-            if isinstance(active.effect, RaceStatChange) and active.effect.stat is stat:
-                start = (
-                    active.effect.start if active.effect.start is not None else start
-                )
+        for bonus in bonuses:
+            effect = bonus.active.effect
+            if isinstance(effect, RaceStatChange) and effect.stat is stat:
+                start = effect.start if effect.start is not None else start
         add(stat, start, f"{race.name} start")
         add(stat, state.stat_points(stat.value, bought_only=False), "points owned")
     add(Stat.DEATH_THRESHOLD, race.death_threshold, f"{race.name}")
@@ -103,7 +104,8 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
 
     conditional: list[ConditionalBonus] = []
     armour = {"normal": 0, "power": 0}
-    for active, (guild_rank, rank) in bonuses:
+    for bonus in bonuses:
+        active, guild_rank, rank = bonus.active, bonus.guild_rank, bonus.rank
         effect = active.effect
         if isinstance(effect, StatBonus):
             amount = amount_value(effect.amount, guild_rank, rank)
@@ -154,14 +156,27 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
     )
 
 
-def _bonuses_in_force(
-    state: CharacterState, engine: CostEngine
-) -> list[tuple[ActiveEffect, tuple[int, int]]]:
-    """Bonus effects in force, each with the (Guild Rank, Rank) to scale it by: the
-    current guild's now, and former guilds' kept bonuses as on leaving."""
+@dataclass(frozen=True)
+class BonusInForce:
+    """A guild bonus effect in force, with what to scale it by and where it's from."""
+
+    active: ActiveEffect
+    guild_rank: int
+    rank: int
+    guild: str | None
+    """The guild (or class section) it comes from."""
+    kept: bool = False
+    """Kept from a guild the character left."""
+
+
+def bonuses_in_force(state: CharacterState, engine: CostEngine) -> list[BonusInForce]:
+    """Bonus effects in force: the current guild's (or class section's) now, and former
+    guilds' kept bonuses as on leaving."""
     context = state.context()
+    section = engine.section(context)
+    guild = section.curation.guild if section else None
     found = [
-        (active, (state.guild_rank or 1, state.rank))
+        BonusInForce(active, state.guild_rank or 1, state.rank, guild)
         for active in engine.effects(context)
     ]
     for former in state.former_guilds:
@@ -173,7 +188,11 @@ def _bonuses_in_force(
                 continue
             if tag is BonusTag.KEEP_RESTRICTED:
                 active = _while_restricted(active, former.guild)
-            found.append((active, (former.guild_rank, former.rank)))
+            found.append(
+                BonusInForce(
+                    active, former.guild_rank, former.rank, former.guild, kept=True
+                )
+            )
     return found
 
 

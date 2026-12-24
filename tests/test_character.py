@@ -167,6 +167,46 @@ def test_missing_prerequisites_are_applied_and_flagged(replayer: Replayer) -> No
     assert [r.index for r in replay.blocked] == [1, 3, 4]
 
 
+def test_advanced_and_legendary_mastery_follow_mastery(replayer: Replayer) -> None:
+    """Found replaying the example sheets: "Advanced Mastery" isn't read as an
+    "Advanced" chain's Mastery."""
+    steps = ["Proficiency", "Specialisation", "Expertise", "Mastery"]
+    steps += ["Advanced Mastery", "Legendary Mastery"]
+    replay = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"], cp=2000, guild="Guards"),
+        *[buy(f"Dagger {s}") for s in steps],
+    )
+    prerequisites = [
+        f for r in replay.results for f in r.findings if f.check == "prerequisite"
+    ]
+    assert prerequisites == []
+
+
+def test_everyone_knows_recognise_creature(replayer: Replayer) -> None:
+    """Recognise Creature Proficiency is free for every race and class: every
+    character has it (user ruling), so Specialisation needs nothing more."""
+    replay = play(
+        replayer,
+        Created(race="Half-Elf", classes=["Scout"]),
+        buy("Recognise Creature Specialisation"),
+    )
+    assert replay.state.owns(SkillPurchase(skill="Recognise Creature Proficiency"))
+    assert replay.blocked == []
+
+
+def test_adepts_have_no_level_chain(replayer: Replayer) -> None:
+    """Skills page: each Adept ability has its own level and can be learnt more than
+    once (Matthias buys a level 3 adept directly)."""
+    replay = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"], cp=500),
+        buy("Weapon Adept", 3),
+        buy("Weapon Adept", 3),
+    )
+    assert replay.blocked == []
+
+
 def test_casting_rows_are_chains(replayer: Replayer, data: DataSet) -> None:
     line = data.casting_list("Fire").line_of("Fire Dart 4")
     first, second = line.entries[0].name, line.entries[1].name
