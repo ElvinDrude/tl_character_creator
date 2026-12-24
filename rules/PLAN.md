@@ -411,7 +411,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     school / Path of Read/Write Runes.
   - Not yet: an officer changing style (restarting at the Lieutenant ability); now part of
     M4b step 1.
-- M4b step 1 (awaiting review): fixes from the rules review.
+- M4b step 1 (committed `a06cf21`): fixes from the rules review.
   - Path rules (`replay._follow`): Religious Ceremony and Consecrate Item for the
     character's own Path (or a Sect) only; p is worked out from the list when not given,
     and a wrong p blocks. Path Runes: the own Path's first, then the adjacent Paths'
@@ -464,7 +464,7 @@ Standing, Rank, Death Threshold, CP/MP accounting, weapon damage, shield break).
 
 **M4b: Finish the character model** (added 2026-12-24 from the rules review below; it must
 come before M6, so the first save format doesn't need migrating at once). In this order:
-1. *Fix what the code gets wrong* (done, awaiting review; see Progress):
+1. *Fix what the code gets wrong* (done, committed `a06cf21`; see Progress):
    - Read/Write Path Runes for the Paths next to the character's own (not diagonal), and
      Artificers' Consecrate Item for them: `replay._follow` blocks both today.
    - Religious Ceremony and Consecrate Item for the character's own Path or Sect only (not
