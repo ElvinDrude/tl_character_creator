@@ -1,0 +1,261 @@
+# Hand-curated effects for the Amazon classes. Each "text" quotes the site.
+# OutKingdom characters can't join guilds, so each class section is curated like a guild
+# (user ruling). What the race "does not have access to" is the restrictions list
+# (`restricted`: needs Advanced Training, like the race tables' [RESTRICTED]); what each
+# class "has access to" is its Advanced Training, which lifts them.
+# The three classes share most of their text, written once here as YAML anchors.
+
+- guild: Amazon Battlestrider
+
+  choices: &choices
+    - id: amazon_fabled_enemy
+      made: on_joining
+      options:
+        - {label: "Undead"}
+        - {label: "Planar (Including Demons and Fae)"}
+        - {label: "Beasts"}
+        - {label: "Civilised Peoples (Drow, Hassani, Dwarves)"}
+        - {label: "Goblinoids (Including Orcs and Trolls)"}
+        - {label: "Exotics (Anything not in the other categories)"}
+
+  bonuses: &bonuses
+    - text: "They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as an in Background skill for the purposes of free Background skills."
+      note: One Background Skills purchase (Proficiency) is free.
+      effects:
+        - type: free_skill
+          skills: {names: [Background Skills]}
+          condition: Hunter-gatherer at Proficiency; always counts as in Background for free Background skills
+
+    - text: "They gain one free Armour Proficiency of their choice from: Fur, Leather or Reinforced Leather."
+      note: Furs/Leather is one skill for buying purposes, so this is Furs/Leather or Reinforced Leather (user ruling).
+      effects:
+        - type: free_skill
+          choose:
+            count: 1
+            skills: {group: light_armour, steps: [Proficiency]}
+
+    - text: "They can identify their tribe’s Fabled Enemy on sight without requiring any Recognise Creature skill unless the Enemy is using a Disguise Spell, or mundane disguise."
+      effects:
+        - type: ability
+          name: Know the Fabled Enemy
+          text: >-
+            Identify the tribe's Fabled Enemy on sight without Recognise Creature, unless
+            it is disguised (by a Disguise Spell or mundanely).
+
+    - text: "At Rank 5 they gain +1 Willpower, Toughness and Dexterity against their tribe’s Fabled Enemy category from the following list. This does not count as ‘natural’ Willpower, Toughness or Dexterity for the purposes of boosting Willpower spells and miracles:"
+      note: The category is the declared choice amazon_fabled_enemy (made once, for the tribe). "Rank" is character Rank.
+      effects:
+        - type: stat_bonus
+          stat: willpower
+          amount: 1
+          from_rank: 5
+          condition: &against_enemy against the tribe's Fabled Enemy; not natural, so doesn't boost Willpower castings
+        - type: stat_bonus
+          stat: toughness
+          amount: 1
+          from_rank: 5
+          condition: *against_enemy
+        - type: stat_bonus
+          stat: dexterity
+          amount: 1
+          from_rank: 5
+          condition: *against_enemy
+
+    - text: "At Rank 10, and every 20 Ranks thereafter, the Amazon becomes immune to one effect regardless of source. This effect should be relevant to their tribe’s Fabled enemy. No form of Dispel may be chosen."
+      note: The pool is the number of immunities (1 at Rank 10, 2 at Rank 30, ...); each one is the player's choice.
+      effects:
+        - type: ability
+          name: Fabled Enemy immunities
+          pool: {per: rank, start: 10, every: 20, initial: 1}
+          text: >-
+            Immune to one effect per point, regardless of source, relevant to the Fabled
+            Enemy. No form of Dispel may be chosen.
+
+    - text: "At Rank 20, and every 20 Ranks thereafter, they gain an ability they can perform once an hour based on their Fabled Enemy. This should be an ability their Fabled Enemy does, or a direct counter, and refreshes as a Weapon Adept or Spell/Miracle Mastery and should ideally be something the Amazon has experienced personally. If this is a spell or miracle, this cannot be cast down to extend the duration. Beneficial spells or miracles with a 15 minute duration are Self Only. The level of the ability is determined by the Rank at which the Amazon chooses the ability. The abilities are Natural and Innate. An ability higher than Casting Level 10 cannot be chosen. Spell Immunity may not be chosen."
+      note: The pool is the number of abilities (1 at Rank 20, 2 at Rank 40, ...); each one is the player's choice.
+      effects:
+        - type: ability
+          name: Fabled Enemy abilities
+          pool: {per: rank, start: 20, every: 20, initial: 1}
+          text: >-
+            One ability per point, usable once an hour (refreshes like a Weapon Adept or
+            Spell/Miracle Mastery), Natural and Innate: something the Fabled Enemy does, or
+            a direct counter. Its level is set by the Rank when chosen, at most Casting
+            Level 10. Castings can't be cast down to extend the duration; beneficial 15
+            minute castings are Self Only. Spell Immunity may not be chosen.
+
+  requirements: &requirements
+    - text: "show discomfort in and distrust of static civilisation,"
+      effects: [{type: requirement}]
+    - text: "be confident in their superiority over their Tribe’s Fabled Enemy,"
+      effects: [{type: requirement}]
+    - text: "show at least distrust of all members of their Tribe’s Fabled Enemy,"
+      effects: [{type: requirement}]
+    - text: "never start a fight with another Amazon or other nomadic people."
+      effects: [{type: requirement}]
+
+  restrictions: &restrictions
+    - text: "Weapon skills above Mastery."
+      note: Read literally, the chain steps only (not Subdue or Favoured/Chosen Weapon).
+      effects:
+        - type: restricted
+          skills: {group: weapons, steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Weapon Adepts."
+      effects:
+        - type: restricted
+          skills: {names: [Weapon Adept]}
+    - text: "Armour skills above Mastery."
+      effects:
+        - type: restricted
+          skills: {group: armour, steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Shield skills above Mastery."
+      effects:
+        - type: restricted
+          skills: {group: shields, steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Armour Adepts."
+      effects:
+        - type: restricted
+          skills: {names: [Armour Adept]}
+    - text: "ALL Magic skills."
+      effects:
+        - type: restricted
+          skills: {category: Magic}
+    - text: "ALL Non-Nature Miracles, Religious Ceremony & Consecrate Item."
+      effects:
+        - type: restricted
+          castings: {lists: [Order, Justice, Life, Freedom, Might, Balance, Chaos, Anarchy, Death]}
+          skills: {names: [Religious Ceremony, Consecrate Item]}
+          condition: non-Nature Paths
+    - text: "Nature Miracles above level 4."
+      effects:
+        - type: restricted
+          castings: {lists: [Tree, Animal, Weather, Seasonal]}
+          above: 4
+    - text: "Nature Religious Ceremony above level 4."
+      effects:
+        - type: restricted
+          skills: {names: [Religious Ceremony]}
+          above: 4
+          condition: Nature Sects
+    - text: "Nature Consecrate Item above level 4."
+      effects:
+        - type: restricted
+          skills: {names: [Consecrate Item]}
+          above: 4
+          condition: Nature Sects
+    - text: "Miracle Adepts."
+      effects:
+        - type: restricted
+          skills: {names: [Miracle Adept]}
+    - text: "Recognise Creature/Smell/Tracks above Mastery."
+      effects:
+        - type: restricted
+          skills:
+            chain: [Recognise Creature, Recognise Smell, Recognise Tracks]
+            steps: [Advanced Mastery, Legendary Mastery]
+    - text: "Creature Lore and Forager Lore above Mastery"
+      effects:
+        - type: restricted
+          skills: {chain: [Creature Lore, Forager Lore], steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Traps above Level 3 (Mastery)."
+      effects:
+        - type: restricted
+          skills: {names: [Create Trap]}
+          above: 3
+    - text: "Lethal Strike."
+      effects:
+        - type: restricted
+          skills: {names: [Lethal Strike]}
+    - text: "Backstab and Sniping skills above Proficiency."
+      effects:
+        - type: restricted
+          skills:
+            chain: [Backstab, Sniping]
+            steps: [Specialisation, Expertise, Mastery, Advanced Mastery, Legendary Mastery]
+
+  advanced_training:
+    - text: "Weapon skills to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {group: weapons, steps: basic}
+    - text: "Weapon Adepts."
+      effects:
+        - type: training_access
+          skills: {names: [Weapon Adept]}
+    - text: "Shield skills to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {group: shields}
+    - text: "Armour skills to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {group: armour, include: [Combination, Enhanced Combination]}
+    - text: "Armour Adepts."
+      effects: &armour_adept_training
+        - type: training_access
+          skills: {names: [Armour Adept]}
+
+- guild: Amazon Outrider
+  choices: *choices
+  bonuses: *bonuses
+  requirements: *requirements
+  restrictions: *restrictions
+  advanced_training:
+    - text: "Weapon skills to Advanced Mastery."
+      effects:
+        - type: training_access
+          skills: {group: weapons, steps: basic, up_to: Advanced Mastery}
+    - text: "Level 1 Weapon Adepts"
+      effects:
+        - type: training_access
+          skills: {names: [Weapon Adept]}
+          up_to: 1
+    - text: "Level 1 Armour Adepts."
+      effects:
+        - type: training_access
+          skills: {names: [Armour Adept]}
+          up_to: 1
+    - text: "Shield skills to Advanced Mastery."
+      effects:
+        - type: training_access
+          skills: {group: shields, up_to: Advanced Mastery}
+    - text: "Armour skills to Advanced Mastery."
+      effects:
+        - type: training_access
+          skills: {group: armour, include: [Combination, Enhanced Combination], up_to: Advanced Mastery}
+    - text: "Recognise Creature/Smell/Tracks to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks]}
+    - text: "Creature Lore and Forager Lore to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {chain: [Creature Lore, Forager Lore]}
+    - text: "Traps to any level."
+      effects:
+        - type: training_access
+          skills: {names: [Create Trap]}
+    - text: "Lethal Strike."
+      effects:
+        - type: training_access
+          skills: {names: [Lethal Strike]}
+    - text: "Backstab and Sniping skills to Advanced Mastery."
+      effects:
+        - type: training_access
+          skills: {chain: [Backstab, Sniping], up_to: Advanced Mastery}
+
+- guild: Amazon Wildshaper
+  choices: *choices
+  bonuses: *bonuses
+  requirements: *requirements
+  restrictions: *restrictions
+  advanced_training:
+    - text: "Miracles, Miracle Adepts, Religious Ceremony and Consecrate Item in the Sects of Tree/Animal/Weather/Seasonal above level 4."
+      note: No upper limit is given, so any level.
+      effects:
+        - type: training_access
+          castings: {lists: [Tree, Animal, Weather, Seasonal]}
+          skills: {names: [Miracle Adept, Religious Ceremony, Consecrate Item]}
+          condition: Sects of Tree, Animal, Weather and Seasonal
+    - text: "Armour Adepts."
+      effects: *armour_adept_training

@@ -1,0 +1,258 @@
+# Hand-curated effects for the Barbarian classes. Each "text" quotes the site.
+# OutKingdom characters can't join guilds, so each class section is curated like a guild
+# (user ruling). What the race "does not have access to" is the restrictions list
+# (`restricted`: needs Advanced Training, like the race tables' [RESTRICTED]); what each
+# class "has access to" is its Advanced Training, which lifts them.
+# The three classes share most of their text, written once here as YAML anchors.
+
+- guild: Barbarian Berserker
+
+  bonuses:
+    - &hunter_gatherer
+      text: "They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as an in Background skill for the purposes of free Background skills."
+      note: One Background Skills purchase (Proficiency) is free.
+      effects:
+        - type: free_skill
+          skills: {names: [Background Skills]}
+          condition: Hunter-gatherer at Proficiency; always counts as in Background for free Background skills
+
+    - text: "Increased Life Point Threshold to 45, instead of the normal Human Life Threshold of 30."
+      effects:
+        - type: race_stat_change
+          stat: life
+          threshold: 45
+
+    - text: "Base Life Points of 33, instead of 30."
+      effects:
+        - type: race_stat_change
+          stat: life
+          start: 33
+
+    - &recognise_spell
+      text: "Instantly recognise a spell (as opposed to a miracle) when cast on them or their possessions. Note the Barbarian does not automatically know the identity of the caster."
+      effects:
+        - type: ability
+          name: Recognise spells
+          text: >-
+            Instantly recognise a spell (not a miracle) cast on them or their possessions,
+            but not who cast it.
+
+    - text: "Barbarians can enter a Berserk Rage a number of times per day equal to their Rank divided by 5 (rounded down). The Rage lasts until there are no standing enemies in sight. Note that known party Mages can be considered enemies, though this is a decision left to the individual Barbarian. During the Rage, Barbarians can activate Items and cause Subdual damage, but doing so maybe deemed poor roleplay. The Barbarian gains the following:"
+      note: The gains during the Rage are in the bonus's nested points; they're shown, not added to the sheet's stats.
+      effects:
+        - type: ability
+          name: Berserk Rage
+          uses_per_day: {per: rank, every: 5}
+          text: >-
+            Lasts until no standing enemies are in sight. During it: +1 effective
+            Willpower, +1 Strength category, active below 0 Life Points (still die at the
+            Death Threshold), ignore pain in locations at 0 or below (severed or crushed at
+            -10), Natural Endurance 15. An extra use gives Natural Endurance 6 more, or a
+            Bounce against a Spell.
+
+    - text: "At Rank 40, Barbarians can enter a Greater Berserk Rage, a stronger version of Berserk Rage, which counts as 3 uses of the Berserk Rage ability. As with Rage, the Greater Rage lasts until there are no standing enemies in sight and known party Mages can be considered enemies, though this is a decision left to the individual Barbarian. Whilst in a Greater Rage, the Barbarian gains all the abilities of Rage given above (except where superseded) and also gain the following:"
+      note: Uses come from the Berserk Rage pool (3 each).
+      effects:
+        - type: ability
+          name: Greater Berserk Rage
+          from_rank: 40
+          text: >-
+            Costs 3 uses of Berserk Rage. As Rage, but +2 effective Willpower, +2 Strength
+            categories, Natural Endurance 30 and +2 effective Toughness. An extra use gives
+            Natural Endurance 6 more, a Bounce against a Spell, or one Disarm or Knockback
+            (if at least one use is bought); 3 extra uses give one True Strike (if at least
+            one use is bought).
+
+  requirements:
+    - &be_human
+      text: "be Human,"
+      effects: [{type: require_race, races: [Human]}]
+    - text: "show disdain and disapproval for those who have the potential to be combatants, but choose not to,"
+      effects: [{type: requirement}]
+    - &mistrust
+      text: "show mistrust of non-Humans,"
+      effects: [{type: requirement}]
+    - &fear_casters
+      text: "show fear, uncertainty and doubt of known spell users,"
+      effects: [{type: requirement}]
+    - &refuse_spells
+      text: "refuse all beneficial spells from non-Barbarians"
+      effects: [{type: requirement}]
+    - &kill_casters
+      text: "Immediately attempt to kill any non-Barbarian who casts a spell on them or their possessions. If an Anarchy follower deflects a spell cast at them onto a Barbarian, the Barbarian should attempt to kill the Anarchy follower, they do not need to attempt to kill (though can if they want) the actual caster of the spell and they may even be unaware of who actually cast it. This is an immediate and instinctive reaction to the casting, not deliberate malice on the part of the Barbarian. The urge to kill lasts for until the caster is dead, until the Barbarian is rendered unconscious through non-magical means, or after being unaware of the caster’s presence for 15 minutes. A caster who survives will never be trusted by the Barbarian again, and the Barbarian should show obvious hatred towards the caster in future."
+      effects: [{type: requirement}]
+
+  restrictions: &restrictions
+    - text: "Weapon skills above Mastery."
+      note: Read literally, the chain steps only (not Subdue or Favoured/Chosen Weapon).
+      effects:
+        - type: restricted
+          skills: {group: weapons, steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Weapon Adepts."
+      effects:
+        - type: restricted
+          skills: {names: [Weapon Adept]}
+    - text: "Armour skills above Mastery."
+      effects:
+        - type: restricted
+          skills: {group: armour, steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Armour Adepts."
+      effects:
+        - type: restricted
+          skills: {names: [Armour Adept]}
+    - text: "Shield skills above Mastery."
+      effects:
+        - type: restricted
+          skills: {group: shields, steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Magic Ritual above level 4."
+      effects:
+        - type: restricted
+          skills: {names: [Magic Ritual]}
+          above: 4
+    - text: "Enchant Item above level 4."
+      effects:
+        - type: restricted
+          skills: {names: [Enchant Item]}
+          above: 4
+    - text: "Miracles above level 4."
+      note: Every Path and Nature Sect.
+      effects:
+        - type: restricted
+          castings:
+            lists: [Order, Justice, Life, Freedom, Might, Balance, Chaos, Anarchy, Death, Tree, Animal, Weather, Seasonal]
+          above: 4
+    - text: "Religious Ceremony above level 4."
+      effects:
+        - type: restricted
+          skills: {names: [Religious Ceremony]}
+          above: 4
+    - text: "Consecrate Item above level 4."
+      effects:
+        - type: restricted
+          skills: {names: [Consecrate Item]}
+          above: 4
+    - text: "Miracle Adepts."
+      effects:
+        - type: restricted
+          skills: {names: [Miracle Adept]}
+    - text: "Recognise Creature/Smell/Tracks above Mastery."
+      effects:
+        - type: restricted
+          skills:
+            chain: [Recognise Creature, Recognise Smell, Recognise Tracks]
+            steps: [Advanced Mastery, Legendary Mastery]
+    - text: "Creature Lore and Forager Lore above Mastery."
+      effects:
+        - type: restricted
+          skills: {chain: [Creature Lore, Forager Lore], steps: [Advanced Mastery, Legendary Mastery]}
+    - text: "Traps above Level 3 (Mastery)."
+      effects:
+        - type: restricted
+          skills: {names: [Create Trap]}
+          above: 3
+    - text: "Lethal Strike."
+      effects:
+        - type: restricted
+          skills: {names: [Lethal Strike]}
+    - text: "Backstab and Sniping skills above Proficiency."
+      effects:
+        - type: restricted
+          skills:
+            chain: [Backstab, Sniping]
+            steps: [Specialisation, Expertise, Mastery, Advanced Mastery, Legendary Mastery]
+
+  advanced_training:
+    - text: "Weapon skills to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {group: weapons, steps: basic}
+    - text: "Weapon Adepts."
+      effects:
+        - type: training_access
+          skills: {names: [Weapon Adept]}
+    - text: "Shield skills to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {group: shields}
+    - text: "Armour skills to Legendary Mastery."
+      effects:
+        - type: training_access
+          skills: {group: armour, include: [Combination, Enhanced Combination]}
+    - &armour_adepts
+      text: "Armour Adepts"
+      effects:
+        - type: training_access
+          skills: {names: [Armour Adept]}
+
+- guild: Barbarian Shamans
+
+  bonuses:
+    - *hunter_gatherer
+    - *recognise_spell
+    - text: "At Rank 5, the Shaman can call for a Spirit Guide by performing a Ceremony. This is an Undead spirit, normally an ancestor, who guides, protects and helps the Shaman. (The base statistics for the Spirit Guide are given below.) Initially the Spirit Guide gives the following benefits:"
+      note: >-
+        The pool is the number of abilities the Shaman can borrow: one at Rank 5, one more
+        for every 5 Ranks (Rank / 5). The Spirit Guide's Advanced Training is in the class's
+        Advanced Training (every Shaman gains one; user ruling).
+      effects:
+        - type: ability
+          name: Spirit Guide
+          from_rank: 5
+          pool: {per: rank, every: 5}
+          text: >-
+            Borrow one ability per point each day (Life Points 3, Standing 3, Dexterity 1,
+            Willpower 1 or Toughness 1). The Spirit Guide can take miraculous Power damage
+            and ritual casting damage for the Shaman, can be healed (1 minute and 2 Standing
+            per Life Point), and gives Power Sight through its eyes for 15 minutes.
+
+  requirements: [*be_human, *mistrust, *refuse_spells, *fear_casters, *kill_casters]
+
+  restrictions: *restrictions
+
+  advanced_training:
+    - text: "Miracles in the Path of Order/Justice/Life/Freedom/Chaos/Anarchy/Death/Might/Balance to level 8."
+      effects:
+        - type: training_access
+          castings: {lists: [Order, Justice, Life, Freedom, Chaos, Anarchy, Death, Might, Balance]}
+          up_to: 8
+    - text: "Religious Ceremony and Consecrate Item in the Path of Order/Justice/Life/Freedom/Chaos/Anarchy/Death/Might/Balance to any level."
+      effects:
+        - type: training_access
+          skills: {names: [Religious Ceremony, Consecrate Item]}
+          condition: Paths of Order, Justice, Life, Freedom, Chaos, Anarchy, Death, Might and Balance
+    - *armour_adepts
+
+- guild: Barbarian Witch Doctors
+
+  bonuses:
+    - *hunter_gatherer
+    - *recognise_spell
+    - text: "At Rank 5, the Witch Doctor can call for a Fetch by performing a Ritual. This is a magic creature that usually takes the form of an animal, who guides, protects and helps the Witch Doctor. Initially the Fetch gives the following benefits:"
+      note: >-
+        The pool is the number of abilities the Witch Doctor can borrow: one at Rank 5, one
+        more for every 5 Ranks (Rank / 5). The Fetch's Advanced Training is in the class's
+        Advanced Training (every Witch Doctor gains one; user ruling).
+      effects:
+        - type: ability
+          name: Fetch
+          from_rank: 5
+          pool: {per: rank, every: 5}
+          text: >-
+            Borrow one ability per point each day (Life Points 3, Mana 3, Dexterity 1,
+            Willpower 1 or Toughness 1). Spell store: the Witch Doctor teaches the Fetch
+            spells by Magic Ritual and casts them as instant spells (initially one level 0
+            and one level 1 spell). The Fetch can take Power damage and ritual casting damage
+            for the Witch Doctor, can be healed (1 minute and 2 Mana per Life Point), and
+            gives Magic Sight through its eyes for 15 minutes.
+
+  requirements: [*be_human, *mistrust, *refuse_spells, *fear_casters, *kill_casters]
+
+  restrictions: *restrictions
+
+  advanced_training:
+    - text: "Magic Ritual and Enchant Item in the School of Darkness/Demonology/Necromancy/Air/Earth/Fire/General/Light/Water to any level (their primary school only)."
+      note: The site's "Darkness" is the Dark school.
+      effects:
+        - type: training_access
+          skills: {names: [Magic Ritual, Enchant Item]}
+          condition: their primary school only (Dark, Demonology, Necromancy, Air, Earth, Fire, General, Light or Water)

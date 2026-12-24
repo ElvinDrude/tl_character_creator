@@ -223,6 +223,7 @@ class EffectType(StrEnum):
     CASTING_LIST_ACCESS = "casting_list_access"
     EXTRA_CASTINGS = "extra_castings"
     FORBID_SKILLS = "forbid_skills"
+    RESTRICTED = "restricted"
     REQUIRE_PATH = "require_path"
     REQUIRE_RACE = "require_race"
     SCHOOL_BALANCE = "school_balance"
@@ -411,6 +412,21 @@ class ForbidSkills(_TargetsSkillsOrCastings):
     """A guild requirement never to learn some skills: a warning on the character."""
 
     type: Literal[EffectType.FORBID_SKILLS] = EffectType.FORBID_SKILLS
+
+
+class Restricted(_TargetsSkillsOrCastings):
+    """Skills/castings that need Advanced Training, like the race tables'
+    `[RESTRICTED]` marker: a `training_access` effect lifts it.
+
+    The OutKingdom classes can't join guilds; their class section lists what the
+    race "does not have access to" (these) and what each class "has access to" (its
+    Advanced Training).
+    """
+
+    type: Literal[EffectType.RESTRICTED] = EffectType.RESTRICTED
+    above: int | None = None
+    """Only levels above this ("Nature Miracles above level 4", "Traps above Level
+    3"). Skill chains are limited by the skill selector's `steps` instead."""
 
 
 class RequirePath(_EffectBase):
@@ -655,6 +671,7 @@ Effect = Annotated[
     | CastingListAccess
     | ExtraCastings
     | ForbidSkills
+    | Restricted
     | RequirePath
     | RequireRace
     | SchoolBalance

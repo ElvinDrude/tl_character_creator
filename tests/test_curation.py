@@ -17,20 +17,27 @@ from tl_character_creator.rules import (
     load_dataset,
 )
 from tl_character_creator.rules.effects import (
+    Ability,
     BonusCp,
     Choice,
     ChoiceRequirement,
     CostMultiplier,
     ForbidSkills,
+    RaceStatChange,
     Requirement,
     RequirePath,
     RequireRace,
+    Restricted,
     SchoolBalance,
+    SkillSelector,
+    Stat,
     Title,
     TitleStep,
+    TrainingAccess,
     TrainingFromGuild,
     amount_value,
 )
+from tl_character_creator.rules.selectors import resolve_skills
 
 CURATED_GUILDS = [
     "Guards",
@@ -55,6 +62,8 @@ CURATED_GUILDS = [
     "Artisans",
     "Bounty Hunters",
     "Foresters",
+    *(f"Amazon {c}" for c in ["Battlestrider", "Outrider", "Wildshaper"]),
+    *(f"Barbarian {c}" for c in ["Berserker", "Shamans", "Witch Doctors"]),
 ]
 
 
@@ -459,3 +468,69 @@ def test_repeated_choice_id_needs_one_definition(
     assert invalid_with_guards_choice(reordered) == [
         "choice id defined differently twice: 'defender_officer_style'"
     ]
+
+
+def test_amazon_classes_share_the_race_restrictions(curation: Curation) -> None:
+    classes = [
+        guild_curation(curation, f"Amazon {c}")
+        for c in ["Battlestrider", "Outrider", "Wildshaper"]
+    ]
+    assert classes[0].restrictions == classes[1].restrictions
+    assert classes[0].restrictions == classes[2].restrictions
+    assert classes[0].bonuses == classes[2].bonuses
+    effects = _all_curated_effects(curation, "Amazon Battlestrider")
+    assert all(not isinstance(e, ForbidSkills) for e in effects)
+    traps = next(i for i in classes[0].restrictions if i.text.startswith("Traps"))
+    assert traps.effects == [
+        Restricted(skills=SkillSelector(names=["Create Trap"]), above=3)
+    ]
+
+
+def test_outkingdom_training_lifts_restricted_skills(
+    data: DataSet, curation: Curation
+) -> None:
+    amazon = next(r for r in data.races if r.name == "Amazon")
+    groups = curation.skill_groups
+
+    def covered(
+        guild: str, effect_type: type[Restricted] | type[TrainingAccess]
+    ) -> set[str]:
+        """Skills selected by one kind of effect in a class's curation."""
+        effects = _all_curated_effects(curation, guild)
+        selectors = [
+            e.skills
+            for e in effects
+            if isinstance(e, effect_type) and e.skills is not None
+        ]
+        return {s for sel in selectors for s in resolve_skills(sel, amazon, groups)}
+
+    restricted = covered("Amazon Battlestrider", Restricted)
+    assert "Dagger Legendary Mastery" in restricted
+    assert "Dagger Mastery" not in restricted
+    assert "Recognise Magic" in restricted  # ALL Magic skills
+    battlestrider = covered("Amazon Battlestrider", TrainingAccess)
+    outrider = covered("Amazon Outrider", TrainingAccess)
+    assert "Dagger Legendary Mastery" in battlestrider
+    assert "Dagger Legendary Mastery" not in outrider
+    assert "Backstab Advanced Mastery" in outrider
+    assert "Recognise Magic" not in battlestrider | outrider
+
+
+def test_berserker_life_and_rage(curation: Curation) -> None:
+    effects = _all_curated_effects(curation, "Barbarian Berserker")
+    assert RaceStatChange(stat=Stat.LIFE, threshold=45) in effects
+    assert RaceStatChange(stat=Stat.LIFE, start=33) in effects
+    assert RequireRace(races=["Human"]) in effects
+    rage = next(
+        e for e in effects if isinstance(e, Ability) and e.name == "Berserk Rage"
+    )
+    assert rage.uses_per_day is not None
+    assert amount_value(rage.uses_per_day, guild_rank=1, rank=24) == 4
+    # Shamans don't get the Berserker's Life changes.
+    shaman = _all_curated_effects(curation, "Barbarian Shamans")
+    assert not [e for e in shaman if isinstance(e, RaceStatChange)]
+
+
+def test_restricted_needs_skills_or_castings() -> None:
+    with pytest.raises(ValueError, match="needs skills or castings"):
+        Restricted(above=4)
