@@ -1,0 +1,670 @@
+# User rulings
+
+A **ruling** is a decision by the project owner on how to read a rules page that is
+unclear, contradicts another page, or doesn't say enough for the app to work it out. The
+app follows the ruling, not a guess.
+
+This file is the register of every ruling, so they can all be reviewed in one place: by
+the project owner, and later by the club's Character Refs. Each ruling has a stable ID
+(R1, R2, ...) to cite in code and docs. IDs are never reused or renumbered: a ruling that
+is replaced stays here, marked **Superseded by R*n***.
+
+**New rulings must be added here** (with the next free ID), as well as wherever they are
+applied.
+
+Page numbers are the site's page ids (e.g. 35 = Characters, as in `rules/md/35-characters.md`).
+"Review ruling *n*" refers to the numbered list "Rulings on the review's questions" in
+`rules/PLAN.md`; "draft" is `rules/GUILD_EFFECTS_DRAFT.md`.
+
+## Under discussion
+
+None at present.
+
+## Characters and CP
+
+- **R1** — One-off rewards and agreed changes outside the rules (e.g. "+7 Destiny" from a
+  game, "half cost double Strength from Baron's", playtest costs) are recorded as an
+  adjustment: extra CP, or an agreed cost on a purchase, each with a note.
+  - Pages: none (outside the rules). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`, `tests/characters/gaheris.yaml`.
+- **R2** — Life / Mana / Standing threshold bands count only points bought: with a Life
+  Threshold of 57, the first 57 points bought cost the base, the next 57 base + 1, and so
+  on. Guild-granted points don't count. A guild reduction is applied before the threshold
+  increase.
+  - Pages: Characters (35). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/pricing.py`.
+- **R3** — The app doesn't track games, so the "at most 30 CP from MP between games" cap is
+  not enforced (at most a note). MP spends are still recorded at a Rank, because the MP to
+  CP rate depends on Rank.
+  - Pages: Characters (35). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/replay.py`.
+- **R4** — When the rules change, a saved character is priced again under the new rules: it
+  stores what was bought and when, not the CP paid. If that leaves it over budget, it's a
+  "not enough CP" warning, not an error.
+  - Applied in: `rules/PLAN.md` (save files, M6).
+- **R5** — Skills removed or renamed by a rules change (Speed Cast, Shield Disarm,
+  Throatslit, old trap levels, old weapon names) stay on the timeline, flagged, and the
+  user can edit them.
+  - Pages: Changelog (213). Date: 2026-12-24 (review ruling 8). Applied in:
+    `rules/PLAN.md` (M4b step 6, not built yet).
+- **R6** — Refused grants (e.g. a refused Summon Undead Servant, which still spends the CP
+  and Life) aren't modelled; they're settled with the Character Refs.
+  - Date: 2026-12-24 (review ruling 7). Applied in: `rules/PLAN.md`.
+- **R7** — Hero Abilities never cost CP: they come from Kingdom Favour (KF). The app should
+  keep a list of how much KF a character has and what each point was spent on, and the
+  amount held must be editable (a character may not receive KF). The KF design also covers
+  Hero Abilities from Spiritual Influences and GM grants, and permanent stat changes.
+  - Pages: Kingdom Favour (650), Example Hero Abilities (742), Spiritual Influences (530).
+    Date: 2026-12-24 (review ruling 9). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`.
+- **R8** — Every character has Recognise Creature Proficiency from creation (it's free in
+  every race table).
+  - Pages: race tables (532-538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`, `tests/test_character.py`.
+
+## Classes and multi-classing
+
+- **R9** — "Mage (Fire)" means a Mage whose primary school is Fire. A multi-class must
+  combine two different base classes: Mage (Fire) + Mage (Earth) is not allowed, and
+  neither is Priest + Priest (a Priest has a single primary Path).
+  - Pages: Characters (35), Magic (44), Religion (45). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/base.py`.
+- **R10** — A multi-class pays the average of the two class costs, rounded down, minimum 1.
+  For "n x level" skills each level's cost is averaged (Kagan's example: 10, 21, 31, 42),
+  not the per-level rate. Any guild reduction comes after the averaging (rounded down,
+  minimum 1).
+  - Pages: Characters (35), Guilds (77). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/pricing.py`, `tests/characters/gaheris.yaml`.
+- **R11** — Characters can't change class (the Changelog removed class changes; the
+  Defenders page's example is old).
+  - Pages: Changelog (213), Defenders (518). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`.
+
+## Skill costs and pricing
+
+- **R12** — A chain is priced step by step: each step is its own purchase, so rounding and
+  discounts apply to each step.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/pricing.py`.
+- **R13** — A coloured "Level N+" note on a skill row means levels N and above are
+  restricted (`[REQUEST]` or `[RESTRICTED]`); lower levels are not. The cost formula is the
+  same at every level.
+  - Pages: race tables (532-538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/rules/models.py`.
+- **R14** — A "-" cost means the class can't buy the skill. Only the Barbarian table has
+  them, and Barbarians can't multi-class; the app refuses such a purchase rather than
+  guessing.
+  - Pages: Barbarians (538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/pricing.py`.
+- **R15** — Background skills cost a flat 5 CP per level bought (Proficiency, Expertise,
+  Mastery: one purchase each). Levels bought with CP don't count towards the limit on free
+  background skills.
+  - Pages: Backgrounds (582), race tables. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`,
+    `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+- **R16** — Spell Weave is a General-school spell. "Self to Touch" is a Magic Adept ability:
+  bought per spell chain at the Magic Adept cost, one use per hour per purchase, and it can
+  be bought again.
+  - Pages: Skills (529 / 799), Magic (44). Applied in: `rules/PLAN.md`.
+- **R17** — Refocusing a Favoured Weapon costs no CP: the purchase's weapon just changes.
+  The 3 games without the ability aren't tracked.
+  - Date: 2026-12-24 (review ruling 6). Applied in: `rules/PLAN.md` (M4b step 2, not built
+    yet).
+
+## Weapon and armour skills
+
+- **R18** — Melee weapons are 1H Weapon, 2H Weapon, Fist, Dagger and Staff (plus Claw for
+  monsters). Throwing is a missile weapon, with Longbow, 1H Crossbow and 2H Crossbow.
+  - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`, `tests/test_selectors.py`.
+- **R19** — All melee attacks can Subdue; missile weapons (Throwing included) cannot. So a
+  half-cost missile chain (Pathfinders' Throwing, Wardens' missile options) leaves Subdue
+  out.
+  - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
+    `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
+    `src/tl_character_creator/data/curated/guilds/wardens.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R20** — "Armour skills" never include Manoeuvre in Armour.
+  - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`, `tests/test_selectors.py`.
+- **R21** — Furs and Leather are different armours in play but one skill for buying
+  ("Furs/Leather", as in the race tables). A free proficiency "from Fur, Leather or
+  Reinforced Leather" is a choice of Furs/Leather or Reinforced Leather.
+  - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
+    `src/tl_character_creator/data/curated/guilds/amazons.yaml`,
+    `src/tl_character_creator/data/curated/guilds/guards.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R22** — To wear two layers of the same armour, the armour skill is bought twice, at full
+  cost each time (a free choice may also pick the same armour twice). A character may own
+  any number of armour skills, as different body locations can wear different layers.
+  - Applied in: `src/tl_character_creator/data/curated/guilds/guards.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+## Castings, schools, Paths and Sects
+
+- **R23** — A spell costs the race/class base x (level + school order + 1): primary school
+  +0, secondary +1, tertiary +2, and so on. The first elemental school makes both its
+  neighbours the next schools together.
+  - Pages: Magic (44). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/pricing.py`,
+    `src/tl_character_creator/character/replay.py`,
+    `src/tl_character_creator/rules/paths.py`.
+- **R24** — A non-Principle Path (Justice, Freedom, Balance, Might) also draws on its two
+  adjacent Principles, which act like automatic secondary Paths: their miracles are learnt
+  at level + 1; the Path's own miracles at their base level. The Path of Nature uses a Sect
+  order, like schools.
+  - Pages: Religion (45). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/context.py`,
+    `src/tl_character_creator/character/replay.py`,
+    `src/tl_character_creator/rules/paths.py`.
+- **R25** — Principle alternation (after a miracle from one Principle, one from every other
+  Principle of the Path before another from it) applies to any class buying miracles. On a
+  character it's a warning, not a block. The Planner allows it, with a warning that the
+  choices are unbalanced.
+  - Pages: Religion (45). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/checks.py`.
+- **R26** — A character's Path is set at creation, or by the first miracle, Religious
+  Ceremony, Consecrate Item or Read/Write Path Runes bought: Runes lock in the Path too.
+  Later miracles must come from the Path or its Principles.
+  - Pages: Religion (45). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/replay.py`.
+- **R27** — Religious Ceremony and Consecrate Item can be learnt only for the character's own
+  Path or Sect, not for its Principles' lists (Artificers excepted for Consecrate Item:
+  R61).
+  - Pages: Skills (New) (799). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/replay.py`, `tests/test_character.py`.
+- **R28** — Read/Write Path Runes: the character's own Path first, then the Paths beside it
+  on the Religion page's grid (not diagonal).
+  - Pages: Skills (New) (799), Religion (45). Date: 2026-12-24. Applied in:
+    `rules/PLAN.md`, `src/tl_character_creator/character/replay.py`,
+    `src/tl_character_creator/rules/paths.py`.
+- **R29** — Each change of Path adds +1 CP to the final price of every later class-based
+  purchase (a free skill stays free). Every race-table row is class-based, Background
+  Skills included. Miracles the new Path lacks are marked lost. Until the new Principles
+  are balanced, other purchases get a warning that can be approved.
+  - Pages: Religion (45). Date: 2026-12-24 ("class-based only": review ruling 3). Applied
+    in: `rules/PLAN.md`, `src/tl_character_creator/engine/pricing.py`,
+    `src/tl_character_creator/engine/context.py`,
+    `src/tl_character_creator/character/replay.py`.
+- **R30** — Read/Write Runes has no order surcharge (a flat cost); buying it only sets the
+  school or Path order.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/base.py`.
+- **R31** — Multicast, Combined Prayer and Multitrap cost the CP actually paid for the named
+  entries (not their whole chains), as in the page's example. The entries are not priced
+  again, so a later Path or guild change doesn't alter the cost.
+  - Pages: Skills (New) (799). Date: 2026-12-24 (review ruling 4). Applied in:
+    `rules/PLAN.md`, `src/tl_character_creator/character/replay.py`,
+    `tests/test_character.py`.
+- **R32** — Rank to learn for castings means CP already spent: for a level 5+ spell or
+  miracle, the CP spent before this purchase must reach that level's Rank x 10. Unspent CP
+  don't count. Levels 0-4 compare the character's Rank.
+  - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/access.py`,
+    `src/tl_character_creator/engine/context.py`.
+- **R33** — Rank to learn: castings use the instant-cast column; Magic Ritual and Religious
+  Ceremony use the ritual column. Enchant Item and Consecrate Item don't use it.
+  - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/access.py`.
+- **R34** — `[REQUEST]` castings, rituals and ceremonies: a guild member also needs the
+  guild's Advanced Training; a character with no guild needs only the Ref request.
+  - Pages: Castings (New) (797) over The Kingdom (514). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/access.py`.
+- **R35** — Table rows are prerequisite chains: within a row of a spell, miracle or trap
+  table, every earlier entry must be bought first.
+  - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/replay.py`.
+- **R36** — Low (0-4) and High (5-10) casting tables link by name: Fire Dart 10 continues
+  Fire Dart 8. A row that starts in the High table (e.g. Fire Ball 2) has no prerequisite.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/extract/casting_tables.py`.
+- **R37** — Range variants (S)/(T)/(R) are separate purchases at their own level, chained in
+  row order (Destroy (T) before Destroy (R)).
+  - Applied in: `rules/PLAN.md`.
+- **R38** — A prerequisite stated in a casting's description adds to the row chain; it
+  doesn't replace it (Permanent Enervate needs Enervate (R) and Drain Life 68).
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/rules/prerequisites.py`.
+- **R39** — Every casting list is kept, flagged: guild lists as guild-only extensions,
+  proscribed lists as not for player characters. Buying from a guild-only list without
+  the guild, or from a list not for PCs, is a warning that can be approved.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`.
+- **R40** — The Death Sect of the Path of Nature uses the Death Path list.
+  - Applied in: `rules/PLAN.md`.
+- **R41** — The Spellsword list's skill entries (weapon/shield proficiencies, Strength,
+  Ambidexterity, Mystic X) are spells, bought at the Learn Spell cost for their level; the
+  spell gives the skill's effect while it lasts.
+  - Pages: Spellsword (550). Applied in: `rules/PLAN.md`.
+
+## Traps and Scouting Lore
+
+- **R42** — Trap levels follow the mastery chain: level 0-5 = Proficiency to Legendary
+  Mastery, which is also the Recognise Tracks level needed. Each named trap is bought
+  separately at the race's Create Trap cost, n x (l + 1); some traps need other traps
+  first (Fracture Trap needs Spike Trap 20). Disable Trap is in the same table and bought
+  at the same cost.
+  - Pages: Scouting Lore (New) (794). Applied in: `rules/PLAN.md` (trap lists not yet in
+    the data: M4b step 3).
+- **R43** — Traps follow the castings' rule: levels 3 / 4 / 5 need Rank 20 / 40 / 70, with
+  that Rank's CP already spent before the purchase.
+  - Pages: Scouting Lore (New) (794). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/access.py`, `tests/test_access.py`.
+- **R44** — Creature Lore and Forager Lore Mastery, Advanced and Legendary Mastery need Rank
+  20 / 40 / 70, with that Rank's CP already spent, as for traps.
+  - Pages: Scouting Lore (New) (794). Date: 2026-12-24 (review ruling 5). Applied in:
+    `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`, `tests/test_access.py`,
+    `src/tl_character_creator/sheets/timeline.py`.
+- **R45** — The Create Trap request gate is Level 4+ for the five Kingdom races but Level 5+
+  for Amazons and Barbarians. Probably a site mistake (asked of the rules developers);
+  the app follows it as written until the site changes.
+  - Pages: race tables (532-538). Applied in: `rules/PLAN.md`.
+
+## Guilds in general
+
+- **R46** — Only the current guild's bonuses apply to prices (one guild at a time; changing
+  guild is allowed). If several of its reductions cover one purchase, only the best one
+  applies.
+  - Pages: Guilds (77). Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/base.py`,
+    `src/tl_character_creator/engine/pricing.py`.
+- **R47** — After leaving a guild, none of its cost reductions apply to new purchases,
+  whatever the tag (`[KEEP]` included); the tags matter for other bonuses.
+  - Pages: Guilds (77). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`.
+- **R48** — Bonus tags: `[KEEP]` kept after leaving; `[KEEP BOUGHT]` skills already bought at
+  the guild price are kept, but no new purchases at that price; `[KEEP RESTRICTED]` kept
+  only while the character follows the guild's restrictions; `[KEEP GAINED]` what has been
+  gained so far is kept, but stops improving; `[LOSE]` lost on leaving.
+  - Pages: Guilds (77). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/stats.py`.
+- **R49** — Kept bonuses stay at their value on leaving the guild; they don't go on
+  improving.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/character/stats.py`,
+    `src/tl_character_creator/character/state.py`.
+- **R50** — Guild Rank = Rank minus the Rank at joining (minimum 1), as in the Yriana
+  example; a guild joined at creation counts from Rank 0 (Guild Rank = Rank).
+  - Pages: Guilds (77). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/replay.py`.
+- **R51** — `[REQUEST]` always means asking the Character Ref, even when the guild's Advanced
+  Training offers the skill. Guild training doesn't replace the request. `[REQUEST]` rows
+  other than castings (Legendary Mastery, Create Trap 4+) need the training as well.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`.
+- **R52** — `[RESTRICTED]` always needs Advanced Training, guild or not (a warning that can be
+  approved). Advanced Training with a condition the app can't check counts as taught,
+  with a note.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`.
+- **R53** — A bonus's cheaper cost applies only to the skills it names. Other skills in the
+  chain can still be bought at full cost (e.g. Pathfinders' and Wardens' half-cost
+  "Proficiency...Advanced Mastery": Legendary Mastery is available at full cost through
+  Advanced Training).
+  - Applied in: `rules/GUILD_EFFECTS_DRAFT.md`,
+    `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
+    `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
+- **R54** — Guild bonuses are read literally: each covers exactly what it says. Where a bonus
+  doesn't mention Subdue or Favoured/Chosen Weapon, they're not included. Some of these
+  readings may be corrected later, so each is kept easy to find (the per-guild rulings
+  below).
+  - Applied in: `rules/GUILD_EFFECTS_DRAFT.md`, the curated guild files.
+- **R55** — Advanced Training "Melee Weapon skills to Legendary Mastery" covers the chains
+  plus Subdue and Favoured/Chosen Weapon; Weapon Adepts need their own item. Likewise
+  "Armour skills" covers the chains plus Combination / Enhanced Combination; Armour Adepts
+  need their own item.
+  - Applied in: `rules/GUILD_EFFECTS_DRAFT.md`,
+    `src/tl_character_creator/data/curated/guilds/guards.yaml`,
+    `src/tl_character_creator/data/curated/guilds/gladiators.yaml`.
+- **R56** — A guild's "never learn ..." rule gives a warning on the character (like a
+  `[RESTRICTED]` skill); other requirements ("never refuse a challenge") are shown, not
+  enforced.
+  - Applied in: `rules/GUILD_EFFECTS_DRAFT.md`, the curated guild files.
+- **R57** — Buying a first miracle, ceremony, consecration or Runes for a Path the guild
+  doesn't allow stays blocked. The block explains that the page says the character would
+  be expelled from the guild.
+  - Pages: Guilds (77). Date: 2026-12-24 (review ruling 1). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/checks.py`.
+- **R58** — A Temple needs an exact Path match to join: having no Path is not enough. Other
+  guilds may accept a character with no Path, as the Guilds page says.
+  - Pages: Guilds (77), Temples (547). Applied in: `src/tl_character_creator/rules/effects.py`,
+    `rules/GUILD_EFFECTS_DRAFT.md`, `src/tl_character_creator/data/curated/guilds/temple-of-*.yaml`
+    (all nine Temples).
+
+### Archers
+
+- **R59** — "Longbow, 1H Crossbow or 2H Crossbow skills ... including Weapon Adepts" at half
+  cost covers the chosen chain and its Adepts, not Favoured/Chosen Weapon.
+  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/archers.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R60** — "Never wear heavy armour" and "never use any shield other than a small shield"
+  are shown, and buying heavy armour or Large Shield skills gives a warning (Archers and
+  Pathfinders).
+  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/archers.yaml`,
+    `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`.
+
+### Artificers
+
+- **R61** — Artificers can learn Consecrate Item for the Paths beside their own on the
+  Religion page's grid, at an order surcharge of +1.
+  - Pages: Artificers (516), Religion (45). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/data/curated/guilds/artificers.yaml`,
+    `src/tl_character_creator/rules/effects.py`,
+    `src/tl_character_creator/character/replay.py`, `tests/test_character.py`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Artisans
+
+- **R62** — "Skills in using their specific trade's products at 3/4 cost" covers the chains
+  only: no Weapon Adepts, Favoured/Chosen Weapon, Subdue or Combination.
+  - Pages: Artisans (347). Applied in: `src/tl_character_creator/data/curated/guilds/artisans.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R63** — Which background skills are "relevant to their trade" (the free Mastery, and the
+  3/4 cost bonus) is the player's choice, approved by the Ref. The free Mastery is three
+  free Background Skills purchases in one skill.
+  - Pages: Artisans (347). Applied in: `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+- **R64** — Advanced Training "Basic skills in using the product of their trade to Legendary
+  Mastery" is the chains only, without Subdue, Favoured/Chosen Weapon, Adepts or
+  Combination.
+  - Pages: Artisans (347). Applied in: `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+- **R65** — "Never learn any skills which degrade or destroy an item" is shown only; no list of
+  such skills is kept.
+  - Pages: Artisans (347). Applied in: `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+
+### Bladesingers
+
+- **R66** — "This cannot take the cost below Warrior cost" means the Warrior cost for the
+  character's own race (Bladesingers are Elves: the Elf Warrior cost).
+  - Pages: Bladesingers (87). Applied in: `src/tl_character_creator/data/curated/guilds/bladesingers.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Bounty Hunters
+
+- **R67** — "Weapon skills for weapons capable of performing Subdue attacks" at 3/4 cost is
+  the melee weapon chains only. Subdue Proficiency comes free with the next bonus;
+  Favoured/Chosen Weapon aren't included.
+  - Pages: Bounty Hunters (486). Applied in: `src/tl_character_creator/data/curated/guilds/bounty-hunters.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R68** — "Make Trap" is Create Trap. The "one level less" bonus also covers Disable Trap,
+  which is bought at the Create Trap cost.
+  - Pages: Bounty Hunters (486). Applied in: `src/tl_character_creator/data/curated/guilds/bounty-hunters.yaml`.
+
+### Dark Blades
+
+- **R69** — "All one handed weapon skills" at half cost is the 1H Weapon chain only.
+  - Pages: Dark Blades (118). Applied in: `src/tl_character_creator/data/curated/guilds/dark-blades.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R70** — "Not be a follower of Order, Justice, Life or Freedom" is shown, not enforced.
+  - Pages: Dark Blades (118). Applied in: `src/tl_character_creator/data/curated/guilds/dark-blades.yaml`.
+
+### Dark Druids
+
+- **R71** — Dark Druids follow the Path of Nature, with Death as their primary Sect.
+  - Pages: Dark Druids (250). Applied in: `src/tl_character_creator/data/curated/guilds/dark-druids.yaml`.
+
+### Druids
+
+- **R72** — Druids must follow one of the Nature Sects; having no Path is not allowed.
+  - Pages: Druids (488). Applied in: `src/tl_character_creator/data/curated/guilds/druids.yaml`.
+- **R73** — "Not use any metal weapon or wear any metal armour": metal armour is the heavy
+  armour chains (buying them warns, as for Pathfinders). Weapons are ignored: the
+  character is assumed to use non-metal versions.
+  - Pages: Druids (488). Applied in: `src/tl_character_creator/data/curated/guilds/druids.yaml`.
+
+### Foresters
+
+- **R74** — "Fur/Leather Armour skills" at two-thirds cost is the Furs/Leather chain only,
+  not Reinforced Leather.
+  - Pages: Foresters (548). Applied in: `src/tl_character_creator/data/curated/guilds/foresters.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Gladiators
+
+- **R75** — "Never learn any magic, religious or subterfuge skills" means the whole Magic,
+  Religious and Subterfuge blocks of the skill tables (a warning on the character).
+  - Pages: Gladiators (517). Applied in: `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R76** — Gladiator Points come from the page's separate "Gladiator Points" section: one
+  point per 3 Guild Ranks.
+  - Pages: Gladiators (517). Applied in: `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+- **R77** — The Gladiator titles go by Guild Rank (the site's "Rank" is a slip): Champion
+  from Guild Rank 16.
+  - Pages: Gladiators (517). Applied in: `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Guards
+
+- **R78** — "Armour skills (including Combination/Enhanced Combination)" at half cost covers
+  the armour chains, Combination and Enhanced Combination, not Armour Adepts.
+  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/guards.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Healers
+
+- **R79** — Triage ("from any miraculous list") is priced with the order surcharge of
+  whichever list the character buys it from.
+  - Pages: Healers (New) (805). Applied in: `rules/PLAN.md`.
+
+### Humacti
+
+- **R80** — Destroy Undead is Turn Undead cast as "Destroy Undead at <n-2>", so the Turn
+  Undead chains cover it and it gets the Willpower bonus too.
+  - Pages: Humacti (487). Applied in: `src/tl_character_creator/data/curated/guilds/humacti.yaml`.
+- **R81** — The Willpower and Toughness bonuses "equal to his Rank divided by 10" mean Guild
+  Rank.
+  - Pages: Humacti (487). Applied in: `src/tl_character_creator/data/curated/guilds/humacti.yaml`.
+
+### Paladins
+
+- **R82** — Cure Disease: level 0 at Guild Rank 5, +1 per 5 Guild Ranks, up to 9, so level 9
+  at Guild Rank 50. The site's "at Rank 55" is taken as a typo.
+  - Pages: Paladins (86). Applied in: `src/tl_character_creator/data/curated/guilds/paladins.yaml`.
+- **R83** — Paladins don't need a Path; if they have one, it must be Order, Justice, Life or
+  Freedom.
+  - Pages: Paladins (86). Applied in: `src/tl_character_creator/data/curated/guilds/paladins.yaml`.
+
+### Shadow Masters
+
+- **R84** — "Be a Drow" is shown, not checked, until monster-only races (Drow, Demons, Golems,
+  Fae) exist with the monster work.
+  - Pages: Shadow Masters (246). Applied in: `src/tl_character_creator/data/curated/guilds/shadow-masters.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Temples of Chaos and Anarchy
+
+- **R85** — Their "spells that destroy or cause damage directly" aren't listed on the site,
+  so they're the schools' spells with a condition the player confirms on each purchase.
+  - Pages: Proscribed Guilds (109). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-chaos.yaml`,
+    `src/tl_character_creator/data/curated/guilds/temple-of-anarchy.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Temple of Freedom
+
+- **R86** — The libraries bonus (skills beyond the normal limits at double CP, with Guild
+  Master permission and a Character Ref request) is kept as narrative.
+  - Pages: Temples (547). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-freedom.yaml`.
+
+### Temple of Order
+
+- **R87** — "Spells which repair or mend" at half cost are the Earth Mend chains (Mend (T),
+  Mend (R), Gather and Mend, Mass Mend): spells only, not the Order or Seasonal miracles.
+  - Pages: Temples (547). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-order.yaml`,
+    `rules/GUILD_EFFECTS_DRAFT.md`.
+
+### Towers and Circle
+
+- **R88** — Towers' "spells from his own School as if one level less" covers spells only;
+  rituals get the separate level 0 half-cost bonus.
+  - Pages: Towers (80). Applied in: `src/tl_character_creator/data/curated/guilds/towers.yaml`.
+- **R89** — A Tower Mage buying a spell from another school gets a warning, like a Ref
+  request.
+  - Pages: Towers (80). Applied in: `src/tl_character_creator/data/curated/guilds/towers.yaml`.
+- **R90** — Breaking the Towers' or Circle's rule on spreading spell levels over the schools
+  gives a warning, not a block.
+  - Pages: Towers (80), Circle (81). Applied in: `src/tl_character_creator/data/curated/guilds/towers.yaml`,
+    `src/tl_character_creator/rules/effects.py`, `src/tl_character_creator/character/checks.py`.
+
+### Wardens
+
+- **R91** — The Priest / Mage casting bonus is one choice made on joining: Priests take a
+  Priest option, Mages a Mage option, Scouts and Warriors any. A Priest/Mage multi-class
+  still makes only one choice.
+  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
+- **R92** — "One weapon skill chain at half cost" may be any weapon chain (missile options
+  leave Subdue out: R19).
+  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
+
+## Defender ranks
+
+- **R93** — Defender ranks (Corporal, Sergeant, ... Lieutenant, ...) are timeline events, not
+  automatic, since they're "usually" gained at a Guild Rank or by appointment. The app
+  notes when one comes before the Guild Rank it's usually gained at.
+  - Pages: Defenders (518). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/events.py`,
+    `src/tl_character_creator/character/ranks.py`.
+- **R94** — On each track (NCO / officer) only the highest rank held counts, since each rank's
+  abilities replace the previous one's; rank abilities are `[LOSE]`. **Superseded by R95**
+  (2026-12-24).
+  - Pages: Defenders (518). Applied in (formerly): `src/tl_character_creator/character/abilities.py`.
+- **R95** — At each Guild Rank a character gets the NCO or the officer bonuses, whichever
+  they received first ("the first they receive"). An NCO who becomes an officer keeps the
+  NCO bonuses, alongside the officer ones once they start, and gets each officer title's
+  bonuses one title late, for good, having "spent one rank as an NCO" (Kelvor: Lieutenant
+  gains nothing, Captain gains the Lieutenant's bonuses, Overcaptain the Captain's).
+  - Pages: Defenders (518). Date: 2026-12-24 (review ruling 2). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/ranks.py`,
+    `src/tl_character_creator/character/state.py`,
+    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
+    `tests/test_character_rules.py`.
+- **R96** — A title's bonus CP are given once per title, not again after a demotion and
+  re-promotion. A demotion is its own event. The bonus CP come with the title's bonuses
+  (so one title late on a lagging track, R95).
+  - Pages: Defenders (518), Changelog (213). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/ranks.py`,
+    `src/tl_character_creator/character/events.py`.
+- **R97** — Officer promotions must be requested from the Character Ref (a warning that can
+  be approved).
+  - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/ranks.py`,
+    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`.
+- **R98** — An officer's commission bought with Groats has no minimum Guild Rank and no
+  superior equipment, and every later officer promotion must then be bought too (a
+  warning).
+  - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/ranks.py`,
+    `src/tl_character_creator/character/events.py`,
+    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`.
+- **R99** — An officer who changes style (Inspire / Self Preservation) restarts at the
+  Lieutenant ability, which then improves with every promotion; after a second or later
+  change, with every other promotion.
+  - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/ranks.py`,
+    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
+    `tests/test_character_rules.py`.
+- **R118** — Each officer title's equipment gift (Superior / Master weapon, shield or
+  armour) adds to the earlier ones. On demotion the gifts of the titles above are taken
+  back ("usually confiscated"), and given back on re-promotion.
+  - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/ranks.py`, `tests/test_character_rules.py`.
+
+## Character timeline
+
+- **R100** — Replaying an event that breaks a hard rule still applies it and flags it with a
+  block: a saved record is never silently changed. New purchases in the editor are
+  refused.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/character/replay.py`.
+- **R101** — Hard blocks: prerequisites, Rank to learn, and invalid class combinations.
+  Warnings, which can be approved (the approval is saved): `[RESTRICTED]` skills not taught,
+  `[REQUEST]` skills, not enough CP, Principle alternation. A GM/Ref override mode is
+  decided later, with monsters.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`,
+    `src/tl_character_creator/character/state.py`.
+- **R102** — Circle and Druid surcharge reductions are timeline events, checked for their
+  Guild Rank (one per 15), for being delayed, and for the list having been learnt before
+  then.
+  - Pages: Circle (81), Druids (488). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/character/replay.py`.
+
+## Example sheets
+
+Facts about the example characters in `tests/characters/`, not rules rulings.
+
+- **R103** — Bryce (`tests/characters/bryce.yaml`): Recognise Miracle at 4 is a mistake on the
+  sheet; Forager Lore Advanced Mastery was learnt under older rules (it now needs 400 CP
+  already spent, and only 397 were), so the sheet is fixed by moving it to `other:`.
+  Bryce's old Rank 100 plan was discarded.
+- **R104** — Bryce Summer 2025 (`tests/characters/bryce-summer-2025.yaml`): Recognise Miracle
+  at 4 and Create Talisman 1 at 5 (it costs 6) are mistakes on the sheet.
+- **R105** — Bryntag (`tests/characters/bryntag.yaml`): Religious Ceremony (Order) 7, 8 and 9
+  are mistakes on the sheet.
+- **R106** — Elvin (`tests/characters/elvin.yaml`): the Wardens' half-cost weapon chain is 2H
+  Weapon (for the Spear).
+- **R107** — Kelvor (`tests/characters/kelvor.yaml`): Double Strength and Make Superior Light
+  Armour are old costs (the sheet hasn't been updated in years); Enhance Life 1 to 33 is a
+  mistake on the sheet.
+
+## OutKingdom races and classes
+
+- **R108** — Amazons and Barbarians have their own classes and cost tables, and can't
+  multi-class.
+  - Pages: Amazons (537), Barbarians (538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/engine/base.py`.
+- **R109** — OutKingdom characters can't join guilds, so each class section is curated like a
+  guild and is always in force. What the race "does not have access to" needs Advanced
+  Training (like `[RESTRICTED]`); what the class "has access to" is its Advanced Training.
+  - Pages: Amazons (537), Barbarians (538). Applied in: `rules/PLAN.md`,
+    `rules/GUILD_EFFECTS_DRAFT.md`, `src/tl_character_creator/engine/base.py`,
+    `src/tl_character_creator/data/curated/guilds/amazons.yaml`,
+    `src/tl_character_creator/data/curated/guilds/barbarians.yaml`.
+- **R110** — The Amazon page marks the whole Learn Spell row `[REQUEST]`, so every Amazon spell
+  needs Ref approval. This is intended.
+  - Pages: Amazons (537). Applied in: `rules/PLAN.md`.
+- **R111** — The OutKingdom "Read/Write Runes" and "Read/Write Temple Runes" are the same
+  skills as "Read/Write School Runes" and "Read/Write Path Runes" (stored under the Kingdom
+  name).
+  - Pages: Amazons (537), Barbarians (538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/extract/race_tables.py`.
+- **R112** — The site's conditions "Witch Doctors with a Fetch" and "Shaman with a Spirit
+  Guide" are ignored: every Witch Doctor gains a Fetch, and every Shaman a Spirit Guide, at
+  the required Rank, so their Advanced Training is the class's.
+  - Pages: Barbarians (538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/data/curated/guilds/barbarians.yaml`.
+
+## Site quirks and spelling
+
+- **R113** — "(New)" pages supersede their counterparts. The Kingdom race cost tables
+  (532-536) are still current, though they sit under the old "Skills" page.
+  - Applied in: `rules/PLAN.md`, `rules/README.md`, `src/tl_character_creator/extract/pages.py`.
+- **R114** — Struck-through entries on casting tables are removed; green entries are in.
+  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/extract/casting_tables.py`.
+- **R115** — The site's "Beserker" is spelt **Berserker** in the app.
+  - Pages: Barbarians (538). Applied in: `rules/PLAN.md`,
+    `src/tl_character_creator/extract/guild_pages.py`,
+    `src/tl_character_creator/extract/race_tables.py`.
+- **R116** — "Studded Leather" is the old name for Reinforced Leather.
+  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`.
+- **R117** — Older pages' "Miracle Masteries" / "Armour Masteries" are the skill tables'
+  Miracle Adept / Armour Adept.
+  - Pages: Changelog (213), proscribed guilds. Applied in: `rules/GUILD_EFFECTS_DRAFT.md`,
+    `src/tl_character_creator/data/curated/guilds/temple-of-chaos.yaml`,
+    `src/tl_character_creator/data/curated/guilds/temple-of-anarchy.yaml`.
+
+## Unclear: check with the user
+
+These look like rulings but aren't marked as the user's, or the sources disagree.
+
+- **Character basics** (start with 20 CP, 80 MP for new players, MP rates by Rank, Rank =
+  total CP / 10 with unspent CP counting and guild bonus CP not): `rules/PLAN.md` says
+  "read from the page, not yet checked with the user".
+- **Off-rules CP don't count for Rank unless the adjustment says so**:
+  `src/tl_character_creator/character/events.py` (`Adjustment`); not marked as a ruling.
+- **Free background skill limit**: 4 free levels below Rank 10, then one more every 10
+  Ranks (5 at Rank 10, 6 at Rank 20, ...): `free_background_allowance` in
+  `src/tl_character_creator/character/checks.py`. Read from the Backgrounds page; not
+  marked as a ruling.
+- **Castings (New) over The Kingdom (514)** for `[REQUEST]` castings without a guild (R34):
+  the rules review asked to "just confirm the precedence"; no answer is recorded.
+- **Opposite elemental schools (and Light / Dark) are closed unless the guild teaches them**:
+  `src/tl_character_creator/character/replay.py`; not marked as a ruling.
+- **Adepts have no level chain** (each Adept is one ability at its own level): found by
+  replaying the sheets (`rules/PLAN.md`, M4 fourth slice; `character/replay.py`); not
+  marked as a ruling.
+- **The Barbarian classes' "be Human" accepts the Barbarian race**: commit b5f8797 and
+  `rules/PLAN.md` (M4 fourth slice); not marked as a ruling.
+- **An officer's style abilities never pass the title whose bonuses are in force**:
+  `src/tl_character_creator/character/ranks.py`; not in `rules/PLAN.md`.
+- **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
+  `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
+  marked.
