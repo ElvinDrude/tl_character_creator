@@ -474,7 +474,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    - Multicast / Combined Prayer / Multitrap cost what was actually paid for the parts.
    - Creature / Forager Lore Mastery and above need Rank 20 / 40 / 70, with the CP already
      spent.
-2. *Purchase identity* (design for review first, then build): which weapon type (1H Sharp /
+2. *Purchase identity* (design drafted in `rules/PURCHASE_IDENTITY_DRAFT.md`, awaiting
+   review; then build): which weapon type (1H Sharp /
    Blunt …), armour layer and Enhanced Combination pair, Adept (ability + weapon or chain),
    Favoured / Chosen Weapon (refocus changes the weapon), Cause Disease effect, background
    skill name, repeated Summon Undead Servant; no casting bought twice; and the guild choices
