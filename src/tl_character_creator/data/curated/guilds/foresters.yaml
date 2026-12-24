@@ -1,0 +1,124 @@
+# Hand-curated effects for the Foresters. Each "text" quotes the site.
+guild: Foresters
+
+bonuses:
+  - text: "They can use the title Forester"
+    effects:
+      - type: title
+        titles: [{title: Forester}]
+
+  - text: "They can learn Fur/Leather Armour skills at two-thirds cost."
+    note: The Furs/Leather chain only, not Reinforced Leather (user ruling).
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {chain: Furs/Leather}
+
+  - text: "They can learn Make Light Armour/Make Superior Light Armour at three-quarters cost."
+    note: Make Light Armour was removed from the rules (Changelog); only Make Superior Light Armour remains.
+    effects:
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Make Superior Light Armour]}
+
+  - text: "They can learn Discern Wounds/Disease/Poison at half cost, and Bind Wounds/Set Broken Bone at two-thirds cost."
+    note: The skill tables call Discern Poison "Discern Poisoning".
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Discern Wounds, Discern Disease, Discern Poisoning]}
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Bind Wounds, Set Broken Bone]}
+
+  - text: "They can learn Recognise Creature/Smell/Tracks at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks]}
+
+  - text: "They can learn Forager Lore at three quarters cost."
+    effects:
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {chain: Forager Lore}
+
+  - text: "They can learn the Tanning Background Skill at half cost"
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Background Skills]}
+        condition: Tanning only
+
+advanced_training:
+  - text: "Recognise Creature/Smell/Tracks to Legendary Mastery"
+    effects:
+      - type: training_access
+        skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks]}
+
+  - text: "Creature Lore and Forager Lore to Legendary Mastery"
+    effects:
+      - type: training_access
+        skills: {chain: [Creature Lore, Forager Lore]}
+
+  - text: "Traps to level 5 (Legendary Mastery)"
+    note: Trap levels follow the mastery chain; Disable Trap is included.
+    effects:
+      - type: training_access
+        skills: {names: [Create Trap]}
+        up_to: 5
+
+  - text: "Leather/Fur Armour skills to Advanced Mastery"
+    effects:
+      - type: training_access
+        skills: {chain: Furs/Leather, up_to: Advanced Mastery}
+
+  - text: "Miracles of the Sects of Animal, Tree, Weather and Seasonal to Level 6"
+    effects:
+      - type: training_access
+        castings: {lists: [Animal, Tree, Weather, Seasonal]}
+        up_to: 6
+
+  - text: "Backstab to Expertise"
+    effects:
+      - type: training_access
+        skills: {chain: Backstab, up_to: Expertise}
+
+  - text: "Sniping to Expertise"
+    effects:
+      - type: training_access
+        skills: {chain: Sniping, up_to: Expertise}
+
+requirements:
+  - text: "help to protect and tend the land and all that live in harmony with it (both sentients and animals)"
+    effects:
+      - type: requirement
+
+  - text: "not allow any living creature (including sentients) to die slowly – kills must be clean where possible, and creatures must never be left to suffer."
+    effects:
+      - type: requirement
+
+  - text: "show at least dislike and distrust of any who do not sufficiently respect and husband the land, and outright hatred of those who harm it – poachers, blood-sports participants and those who misuse fire in particular."
+    effects:
+      - type: requirement
+
+  - text: "not wear metal armour (this includes studded leather)."
+    note: >-
+      Shown, and buying heavy armour or Reinforced (Studded) Leather skills gives a warning
+      (as for the Pathfinders' armour rule).
+    effects:
+      - type: requirement
+      - type: forbid_skills
+        skills: {group: heavy_armour, chain: Reinforced Leather}
+
+  - text: "always assist a fellow Forester if he is in trouble."
+    effects:
+      - type: requirement
+
+  - text: "assist Druids, Amazons & other Nature followers if requested."
+    effects:
+      - type: requirement
+
+  - text: "oppose Dark Druids and their plans."
+    effects:
+      - type: requirement

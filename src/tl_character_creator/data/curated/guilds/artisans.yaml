@@ -1,0 +1,173 @@
+# Hand-curated effects for the Artisans. Each "text" quotes the site.
+#
+# An Artisan has one trade (Weaponsmith, Bowyer, Armoursmith or Leather-worker). Several
+# bonuses and the Advanced Training depend on it, so it is declared once as a choice.
+guild: Artisans
+
+choices:
+  - id: artisan_trade
+    made: on_joining
+    options:
+      - {label: Weaponsmith}
+      - {label: Bowyer}
+      - {label: Armoursmith}
+      - {label: Leather-worker}
+
+bonuses:
+  - text: "They may use the title Craftsman when they have created a normal item, High Craftsman when they have created a Superior item, Master Craftsman when they have created a Masterwork item and Legendary Craftsman when they have created a Legendary item."
+    note: The titles are earned by the quality of item made, not by Guild Rank.
+    effects:
+      - type: title
+        titles:
+          - {title: Craftsman}
+          - {title: High Craftsman}
+          - {title: Master Craftsman}
+          - {title: Legendary Craftsman}
+        condition: each title is earned by creating a normal / Superior / Masterwork / Legendary item
+
+  - text: "Mastery in a single background skill relevant to their trade for free, in addition to the background skills granted as part of their background."
+    note: >-
+      Background skills have three levels (Proficiency, Expertise, Mastery), each one
+      Background Skills purchase, so Mastery is three free purchases in one skill. Which
+      skill is relevant is the player's choice, approved by the Ref (user ruling).
+    effects:
+      - type: free_skill
+        choose:
+          count: 3
+          skills: {names: [Background Skills]}
+        condition: all three levels of one background skill relevant to the trade (player's choice, Ref approves)
+
+  - text: "Their specific trade at 2/3 cost:"
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Make Superior Melee Weapon]}
+        requires_choice: {id: artisan_trade, option: Weaponsmith}
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Make Superior Missile Weapon]}
+        requires_choice: {id: artisan_trade, option: Bowyer}
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Make Superior Heavy Armour]}
+        requires_choice: {id: artisan_trade, option: Armoursmith}
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {names: [Make Superior Light Armour]}
+        requires_choice: {id: artisan_trade, option: Leather-worker}
+
+  - text: "Skills in using their specific trade’s products at 3/4 cost:"
+    note: >-
+      Read literally: the chains only, no Weapon Adepts (the site says so), no
+      Favoured/Chosen Weapon or Subdue, no Combination (user ruling). Bowyer's "Missile
+      Weapon Skills" is the missile_weapons group, which includes Throwing.
+    effects:
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {group: [melee_weapons, shields]}
+        requires_choice: {id: artisan_trade, option: Weaponsmith}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {group: missile_weapons}
+        requires_choice: {id: artisan_trade, option: Bowyer}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {group: heavy_armour}
+        requires_choice: {id: artisan_trade, option: Armoursmith}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {group: light_armour}
+        requires_choice: {id: artisan_trade, option: Leather-worker}
+
+  - text: "All other trades manufacturing skills, and relevant background skills, at 3/4 cost:"
+    note: >-
+      The three Make Superior skills of the other trades. Which background skills are
+      relevant is the player's choice, approved by the Ref (user ruling).
+    effects:
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Make Superior Missile Weapon, Make Superior Heavy Armour, Make Superior Light Armour]}
+        requires_choice: {id: artisan_trade, option: Weaponsmith}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Make Superior Melee Weapon, Make Superior Heavy Armour, Make Superior Light Armour]}
+        requires_choice: {id: artisan_trade, option: Bowyer}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Make Superior Melee Weapon, Make Superior Missile Weapon, Make Superior Light Armour]}
+        requires_choice: {id: artisan_trade, option: Armoursmith}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Make Superior Melee Weapon, Make Superior Missile Weapon, Make Superior Heavy Armour]}
+        requires_choice: {id: artisan_trade, option: Leather-worker}
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {names: [Background Skills]}
+        condition: background skills relevant to a trade only (player's choice, Ref approves)
+
+  - text: "May make a Masterwork item every 50 Guild Ranks (N.B. this will normally require the character to go on a special mission to gather materials to construct the item, learn a new forging technique etc.):"
+    effects:
+      - type: ability
+        name: Make Masterwork item
+        pool: {per: guild_rank, every: 50}
+        text: >-
+          One Masterwork item of their trade per 50 Guild Ranks (Weaponsmith: melee weapon
+          or shield; Bowyer: missile weapon; Armoursmith: suit of heavy armour;
+          Leather-worker: suit of light armour). Usually needs a special mission.
+
+  - text: "May make a Legendary item every 80 Guild Ranks (N.B. this will normally require the character to go on a special mission to gather materials to construct the item, learn a new forging technique etc.):"
+    effects:
+      - type: ability
+        name: Make Legendary item
+        pool: {per: guild_rank, every: 80}
+        text: >-
+          One Legendary item of their trade per 80 Guild Ranks (Weaponsmith: melee weapon
+          or shield; Bowyer: missile weapon; Armoursmith: suit of heavy armour;
+          Leather-worker: suit of light armour). Usually needs a special mission.
+
+  - text: "When an Artisan uses the Kingdom Favour option Gift of Wealth to acquire weapons or armour, they may gain two layers of armour, two one handed weapons, or a one handed weapon and a shield instead of a single option."
+    effects:
+      - type: ability
+        name: Double Gift of Wealth
+        text: Gift of Wealth for weapons or armour gives two layers of armour, two one handed weapons, or a one handed weapon and a shield.
+
+advanced_training:
+  - text: "Basic skills in using the product of their trade to Legendary Mastery."
+    note: The chains only, without Subdue, Favoured/Chosen Weapon, Adepts or Combination (user ruling).
+    effects:
+      - type: training_access
+        skills: {group: [melee_weapons, shields]}
+        requires_choice: {id: artisan_trade, option: Weaponsmith}
+      - type: training_access
+        skills: {group: missile_weapons}
+        requires_choice: {id: artisan_trade, option: Bowyer}
+      - type: training_access
+        skills: {group: heavy_armour}
+        requires_choice: {id: artisan_trade, option: Armoursmith}
+      - type: training_access
+        skills: {group: light_armour}
+        requires_choice: {id: artisan_trade, option: Leather-worker}
+
+  - text: "Melee Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Missile Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: missile_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Armour skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills:
+          group: armour
+          up_to: Advanced Mastery
+          include: [Combination, Enhanced Combination]
+
+requirements:
+  - text: "Never learn any magical, miraculous or mundane skills which degrades or destroys an item."
+    note: Shown only; no list of item-destroying skills is kept (user ruling).
+    effects:
+      - type: requirement

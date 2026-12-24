@@ -1,0 +1,101 @@
+# Hand-curated effects for the Bounty Hunters. Each "text" quotes the site.
+guild: Bounty Hunters
+
+bonuses:
+  - text: "They can use the title Bounty Hunter."
+    effects:
+      - type: title
+        titles: [{title: Bounty Hunter}]
+
+  - text: "They may learn Recognise Tracks at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {chain: Recognise Tracks}
+
+  - text: "They may learn Recognise Creature at 2/3 cost."
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {chain: Recognise Creature}
+
+  - text: "They may learn Weapon skills for weapons capable of performing Subdue attacks at three-quarters cost. Weapon Adepts are bought at normal cost."
+    note: >-
+      Read literally: the melee weapon chains only. Subdue Proficiency comes free with the
+      next bonus; Favoured/Chosen Weapon aren't mentioned (user ruling).
+    effects:
+      - type: cost_multiplier
+        factor: 3/4
+        skills: {group: subdue_weapons}
+
+  - text: "They gain the Subdue Proficiency skill for free when they purchase Weapon Specialisation in any weapon capable of performing Subdue attacks."
+    effects:
+      - type: free_skill
+        skills: {names: [Subdue Proficiency]}
+        when_bought: Weapon Specialisation
+        condition: Specialisation in a weapon capable of Subdue attacks (any melee weapon)
+
+  - text: "They may learn spells/miracles which disable (this includes the following chains: Grip, Coma, Freeze, Trip, Sleep, Halt, Weakness) as if they were one level less. Level 0 spells are at half cost."
+    effects:
+      - type: level_shift
+        shift: -1
+        castings: {chains: [Grip, Coma, Freeze, Trip, Sleep, Halt, Weakness]}
+
+  - text: "They may learn the Make Trap skill as if the traps were one level less. Level 0 traps are at half cost."
+    note: >-
+      "Make Trap" is Create Trap. The shift also covers Disable Trap, which is bought at the
+      Create Trap cost (user ruling).
+    effects:
+      - type: level_shift
+        shift: -1
+        skills: {names: [Create Trap]}
+
+  - text: "Can automatically use the skill Recognise Creature/Smell/Tracks <Fugitive Name>. This skill allows the character to recognise the specified fugitive. It can ONLY be called if the characters skill + Fugitive Knowledge Bonus would give him Legendary Mastery i.e. enough to know the name of a creature. If it is, the fugitive should respond “Yes”."
+    effects:
+      - type: ability
+        name: Recognise <Fugitive Name>
+        text: Recognise a specified fugitive, if Recognise skill + Fugitive Knowledge Bonus reaches Legendary Mastery.
+
+advanced_training:
+  - text: "Melee Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Melee Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+        condition: melee weapons only
+
+  - text: "Backstab to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {chain: Backstab, up_to: Advanced Mastery}
+
+  - text: "Recognise Creature/Smell/Tracks to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks]}
+
+  - text: "Creature Lore and Forager Lore to Legendary Mastery"
+    effects:
+      - type: training_access
+        skills: {chain: [Creature Lore, Forager Lore]}
+
+  - text: "Spells and Miracles which disable (as listed below) to any level."
+    effects:
+      - type: training_access
+        castings: {chains: [Grip, Coma, Freeze, Trip, Sleep, Halt, Weakness]}
+
+  - text: "Traps to Level 5 (Legendary Mastery)."
+    note: Trap levels follow the mastery chain; Disable Trap is included.
+    effects:
+      - type: training_access
+        skills: {names: [Create Trap]}
+        up_to: 5
+
+requirements:
+  - text: "bring in all fugitives assigned to them alive (N.B. This only includes fugitives specifically assigned to them by the Bounty Hunters or other official Kingdom organisation or representative e.g. Defenders)."
+    effects:
+      - type: requirement

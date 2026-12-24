@@ -145,3 +145,15 @@ def test_chains_within_lists_and_by_kind(data: DataSet) -> None:
     assert {lst for lst, _ in in_order} == {"Order"}
     assert {lst for lst, _ in spells} == {"Earth"}
     assert ("Earth", "Mend (T)") in spells
+
+
+def test_bounty_hunter_disable_chains_cover_every_list(data: DataSet) -> None:
+    selector = CastingSelector(
+        chains=["Grip", "Coma", "Freeze", "Trip", "Sleep", "Halt", "Weakness"]
+    )
+    found = resolve_castings(selector, data.castings)
+    lists = {list_name for list_name, _ in found}
+    assert {"Earth", "Water", "Air", "Order", "Tree", "Chaos"} <= lists
+    assert ("Water", "Freeze (T)") in found
+    # "Freeze with Fear" is a different chain.
+    assert not [name for _, name in found if "Fear" in name]

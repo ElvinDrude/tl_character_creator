@@ -245,13 +245,13 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Defender ranks, fully curated. 33 guilds left to curate.
   - Also fixed: casting description values that started with ": " (colon outside the label).
 - Guild curation in batches (awaiting review/commit since `4f37945`):
-  - Curated (19 + Defender ranks): Guards, Gladiators, Pathfinders, Wardens, Archers, the six
+  - Curated (22 + Defender ranks): Guards, Gladiators, Pathfinders, Wardens, Archers, the six
     player Temples, Towers, Circle, Illuminati, Bladesingers, Artificers, Paladins, Humacti,
-    Healers, Demon Hunters, Druids (all subtypes, animal and season choices).
-  - Left (16): Artisans, Bounty Hunters, Foresters; the six OutKingdom classes (Amazon
-    Battlestrider / Outrider / Wildshaper; Barbarian Berserker / Witch Doctors / Shamans); the
-    proscribed guilds (Shadow Masters, Brethren, Dark Blades, Dark Druids, Temples of Death /
-    Chaos / Anarchy).
+    Healers, Demon Hunters, Druids (all subtypes, animal and season choices), Artisans (trade
+    declared once as a choice), Bounty Hunters, Foresters.
+  - Left (13): the six OutKingdom classes (Amazon Battlestrider / Outrider / Wildshaper;
+    Barbarian Berserker / Witch Doctors / Shamans); the proscribed guilds (Shadow Masters,
+    Brethren, Dark Blades, Dark Druids, Temples of Death / Chaos / Anarchy).
   - OutKingdom prep: the combined "Amazon Battlestrider/Outrider/Wildshaper" section is split
     into one guild per class (37 guilds now). Each page's skills section is extracted: what the
     race "does not have access to" becomes every class's restrictions, and what each class "has

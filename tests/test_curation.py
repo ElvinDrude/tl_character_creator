@@ -52,6 +52,9 @@ CURATED_GUILDS = [
     "Healers",
     "Demon Hunters",
     "Druids",
+    "Artisans",
+    "Bounty Hunters",
+    "Foresters",
 ]
 
 
@@ -82,7 +85,7 @@ def test_curated_guilds_are_complete(data: DataSet, curation: Curation) -> None:
     uncurated = check_curation(data, curation).uncurated
     for name in [*CURATED_GUILDS, "Defenders"]:
         assert [line for line in uncurated if line.startswith(name)] == []
-    assert "Artisans: not curated" in uncurated  # not done yet
+    assert "Shadow Masters: not curated" in uncurated  # not done yet
 
 
 def test_guards_effects(curation: Curation) -> None:
@@ -382,6 +385,22 @@ def test_path_requirement_without_require_path_is_invalid(
         "Druids / requirements: 'be a follower of the Path of Nature.': "
         "needs a require_path effect"
     ]
+
+
+def test_artisan_trade_bonuses_depend_on_the_trade_choice(curation: Curation) -> None:
+    artisans = guild_curation(curation, "Artisans")
+    trades = ["Weaponsmith", "Bowyer", "Armoursmith", "Leather-worker"]
+    assert [o.label for o in artisans.choices[0].options] == trades
+    trade_bonus = next(
+        b for b in artisans.bonuses if b.text.startswith("Their specific")
+    )
+    assert [e.requires_choice for e in trade_bonus.effects] == [
+        ChoiceRequirement(id="artisan_trade", option=t) for t in trades
+    ]
+    assert all(
+        isinstance(e, CostMultiplier) and e.factor == Fraction(2, 3)
+        for e in trade_bonus.effects
+    )
 
 
 def test_guild_file_can_hold_several_curations_sharing_items(
