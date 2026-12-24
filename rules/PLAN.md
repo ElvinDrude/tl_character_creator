@@ -391,8 +391,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     the group's choice.
   - Every character knows the skills its race table gives free for its classes
     (Recognise Creature Proficiency), from creation.
-  - `SpendCP` event: CP spent on something the app can't price (Hero abilities, removed
-    skills).
+  - `SpendCP` event: CP spent on something the app can't price (removed skills, a
+    Spirit Guide's stats). Hero abilities never cost CP (user): they're Kingdom Favour.
   - `sheets/timeline.py`: `sheet_to_character` turns a sheet into a timeline (CP spent on
     unpriceable lines first; purchases needing CP already spent last; Chosen after
     Favoured Weapon). A test replays every example sheet with no blocks.
