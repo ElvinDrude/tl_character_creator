@@ -46,9 +46,9 @@ skills:
   - Religious Ceremony (Order) 4: 12
   - Religious Ceremony (Order) 5: 13
   - Religious Ceremony (Order) 6: 14
-  - Religious Ceremony (Order) 7: 16
-  - Religious Ceremony (Order) 8: 18
-  - Religious Ceremony (Order) 9: 20
+  - Religious Ceremony (Order) 7: {cost: 16, differs: "a mistake on the sheet (user)"}
+  - Religious Ceremony (Order) 8: {cost: 18, differs: "a mistake on the sheet (user)"}
+  - Religious Ceremony (Order) 9: {cost: 20, differs: "a mistake on the sheet (user)"}
   - Improve Standing 1 to 142: {cost: 142, note: "sheet's \"Standing x142\""}
   - Recognise Miracle: 1
   - Willpower 1: 12

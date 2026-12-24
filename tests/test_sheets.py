@@ -163,6 +163,8 @@ skills:
   - Dexterity 1 to 2: ~
   - Combination: {cost: 0, free: true}
   - Teleport: 5
+  - Evaluate: {cost: 1, differs: "an old cost"}
+  - Enhance Life 1: {cost: 5, differs: "stale"}
 spells:
   Fire:
     - Ignite: 2
@@ -176,10 +178,13 @@ spells:
         Status.UNKNOWN_COST,
         Status.FREE,
         Status.ERROR,
+        Status.EXPLAINED,
+        Status.ERROR,
         Status.MATCH,
     ]
+    assert report.lines[5].message == "marked as differing, but the app now agrees"
     assert report.lines[0].price is not None
-    assert report.recorded_total == 999 + 2
+    assert report.recorded_total == 999 + 1 + 2  # the stale line isn't counted
 
 
 # The sheets in tests/characters ------------------------------------------------------
@@ -189,8 +194,14 @@ spells:
 def test_every_sheet_reads_without_errors(
     path: Path, engine: CostEngine, data: DataSet
 ) -> None:
-    """Every line is understood (costs that differ from the app are reported by the
-    checker, not failed here: they're questions for the user)."""
+    """Every line is understood, and every cost agrees with the app unless the line
+    says why it differs (`differs:`). A new difference is either an engine bug or a
+    sheet to annotate after asking the user."""
     report = check_sheet(load_sheet(path), engine, data)
     errors = [f"{r.line.text}: {r.message}" for r in report.of(Status.ERROR)]
     assert errors == []
+    unexplained = [
+        f"{r.line.text}: sheet {r.line.cost}, app {r.price}"
+        for r in report.of(Status.MISMATCH)
+    ]
+    assert unexplained == []

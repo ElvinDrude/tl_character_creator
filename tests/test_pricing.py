@@ -126,6 +126,16 @@ def test_multi_class_per_level_costs_average_each_level(engine: CostEngine) -> N
     assert [p.cost for p in engine.price_all(levels, kagan)] == [10, 21, 31, 42]
 
 
+def test_skill_free_for_both_classes_stays_free(engine: CostEngine) -> None:
+    """Found by Gaheris's sheet: Recognise Creature Proficiency is free for Human
+    Warriors and Scouts, so the multi-class's minimum of 1 CP doesn't apply."""
+    gaheris = PricingContext(race="Human", classes=["Warrior", "Scout"])
+    assert (
+        cost(engine, SkillPurchase(skill="Recognise Creature Proficiency"), gaheris)
+        == 0
+    )
+
+
 # Skills priced from other rows -----------------------------------------------------
 
 

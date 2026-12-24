@@ -7,6 +7,7 @@ class: Mage
 guild: Wardens
 guild_choices:
   warden_casting_bonus: Mage weapon enhancing
+  warden_weapon_chain: 2H Weapon   # the half-cost Spear (user)
 cp: 873
 bonus_cp: 37
 schools: [Earth, [Fire, Water], General, Light]
@@ -32,7 +33,7 @@ skills:
   - Enhance Life 1 to 3: 15
   - Enhance Mana 1 to 153: 153
   - Create Talisman 1 to 8: 52
-  - 2H Weapon (Spear) Proficiency: {cost: 15, note: "hard-coded on the sheet (=15)"}
+  - 2H Weapon (Spear) Proficiency: {cost: 15, note: "hard-coded on the sheet (=15): the Wardens' half-cost weapon chain"}
   - Furs/Leather Proficiency: {cost: 0, free: true, note: "the Wardens' free Armour Proficiency"}
   - Meditate: 4
   - Recognise Magic: 1
@@ -77,7 +78,7 @@ spells:
     - Blade Sharp 6: 12
     - Blade Sharp 7: 14
     - Blade Sharp 8: 16
-    - Bludgeon 1: {cost: 1, note: "hard-coded on the sheet; level 0, Mod -1"}
+    - Bludgeon 1: {cost: 1, note: "hard-coded on the sheet; level 0, Mod -1", differs: "the sheet has Bludgeon 1 at level 0; it is level 1 now"}
     - Endurance 3: 2
     - Endurance 6: 4
     - Endurance 9: 6

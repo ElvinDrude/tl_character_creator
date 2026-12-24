@@ -18,7 +18,8 @@ A purchase line reads `<what>: <cost>`:
   the character's own spells / miracles.
 
 The cost may be `~` (unknown), or a mapping `{cost: 5, note: "...", free: true}`;
-`free: true` marks a skill granted for nothing (e.g. by a guild), which isn't priced.
+`free: true` marks a skill granted for nothing (e.g. by a guild), which isn't priced,
+and `differs: <reason>` explains a cost known to differ from the app's.
 """
 
 from __future__ import annotations
@@ -75,6 +76,9 @@ class Line(_Model):
     note: str | None = None
     free: bool = False
     """Granted for nothing (e.g. a guild's free skill): not priced."""
+    differs: str | None = None
+    """Why the recorded cost is known to differ from the app's (a mistake on the
+    sheet, an old cost, an off-rules adjustment, ...)."""
 
 
 def _lines(value: object) -> list[Line]:

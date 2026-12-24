@@ -218,6 +218,7 @@ class Pricer(RulesView):
         if isinstance(formula, Variable):
             raise ValueError(f"{target.row.skill} is priced with a CombinedPurchase")
         if isinstance(formula, Free):
+            notes.append(f"{race.name} {klass} {name}: free")
             return 0
         cost = formula.step_cost(level, target.principles)
         notes.append(f"{race.name} {klass} {name}: {formula} -> {cost}")
@@ -272,8 +273,9 @@ class Pricer(RulesView):
 
 
 def _average(costs: list[int]) -> int:
-    """A multi-class cost: floor of the mean, minimum 1 (a single class: its cost)."""
-    if len(costs) == 1:
+    """A multi-class cost: floor of the mean, minimum 1 (a single class: its cost). A
+    skill free for both classes stays free."""
+    if len(costs) == 1 or not any(costs):
         return costs[0]
     return max(1, math.floor(sum(costs) / len(costs)))
 

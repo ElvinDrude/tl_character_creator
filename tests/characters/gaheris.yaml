@@ -24,11 +24,11 @@ notes: |
   Thin Bracers; several armour strategies are worked out. Sheet's CP spent: 452.
 
 skills:
-  - Dexterity 1 to 4: 70
+  - Dexterity 1 to 4: {cost: 70, differs: "the sheet averages the per-level rate (7 x level); the Characters page averages each level's cost (Kagan's example)"}
   - Willpower 1: 10
-  - Toughness 1 to 2: {cost: 36, note: "sheet: Changed cost for summer 2018 playtest"}
+  - Toughness 1 to 2: {cost: 36, note: "sheet: Changed cost for summer 2018 playtest", differs: "the sheet averages the per-level rate (7 x level); the Characters page averages each level's cost (Kagan's example)"}
   - Strength: {cost: 25, note: "sheet records Double Strength as 25 + 18"}
-  - Double Strength: {cost: 18, note: "sheet: Half cost double str from Baron's 24"}
+  - Double Strength: {cost: 18, note: "sheet: Half cost double str from Baron's 24", differs: "half cost from Baron's: an off-rules adjustment on the sheet"}
   - Manoeuvre in Armour 1 to 4: 60
   - Enhance Life 1 to 15: 15
   - Improve Standing 1 to 16: 16

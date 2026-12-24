@@ -17,4 +17,4 @@ miracles:
   Life:
     - Heal Life 4: 4
   Order:
-    - Heal Wounds 4: {cost: 0, note: "sheet formula uses an empty cell (AA42) for the base miracle cost instead of AA41, so it gives 0; with the base cost of 2 it would be 4"}
+    - Heal Wounds 4: {cost: 0, note: "sheet formula uses an empty cell (AA42) for the base miracle cost instead of AA41, so it gives 0; with the base cost of 2 it would be 4", differs: "a mistake on the sheet: its formula uses an empty cell"}

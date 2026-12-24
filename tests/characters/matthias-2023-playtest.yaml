@@ -35,7 +35,7 @@ skills:
   - Chosen Weapon (1H Weapon): {cost: 24, note: "sheet: 2x Chosen Weapon, 48 in total (weapon not stated; assumed the Masterwork Swords of his Favoured Weapon)"}
   - Banded (upper body) Proficiency to Expertise: {cost: 35, note: "sheet formula 5 + 10 + 20"}
   - Banded (lower body) Proficiency: 5
-  - Large Shield Proficiency to Specialisation: {cost: 18, note: "sheet formula 6 + 12"}
+  - Large Shield Proficiency to Specialisation: {cost: 18, note: "sheet formula 6 + 12", differs: "shield costs were reduced in 2025 (Changelog); the 2025 tab has 13"}
   - Plate (lower body) Proficiency to Expertise: {cost: 42, note: "sheet formula 6 + 12 + 24"}
   - Background Skills (Climbing): {cost: 5, note: "sheet: Climbing, Prof (in the armour section); assumed to be a Background Skill"}
   - Background Skills (Swimming): {cost: 5, note: "sheet: Swimming, Prof (in the armour section); assumed to be a Background Skill"}

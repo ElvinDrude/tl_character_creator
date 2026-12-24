@@ -5,8 +5,8 @@
 >
 > Working rules:
 > - Ask the user often, because the rules have many gotchas.
-> - Code is left **uncommitted** for the user to review; only docs (like this file) are
->   committed directly.
+> - Code, tests and test data are left **uncommitted** for the user to review; only docs
+>   (like this file) are committed directly.
 > - Code style (from review): enums rather than string literals, docstrings on every function,
 >   `__all__` only in package `__init__.py` files, no "defensively" optional fields.
 
@@ -318,10 +318,14 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     30`, `Magic Ritual (Fire) 0 to 2: 27`) and compares every recorded cost with the engine
     (`python -m tl_character_creator.sheets tests/characters`). A test checks every line is
     understood; cost differences are reported, not failed (they're questions for the user).
-  - First run: 515 lines match, 31 differ. Gaheris's per-level multi-class costs differ
-    because his sheet averaged the rate (7 x level); the Characters page averages each
-    level's cost (Kagan's 10, 21, 31, 42), as the engine does.
-  - Still to do: the user's answers on the remaining differences; then delete the workbook.
+  - First run: 515 lines match, 31 differ. Every difference is now explained on its line
+    (`differs:`): sheet mistakes and old costs (user), Gaheris averaging the per-level rate
+    (7 x level) where the Characters page averages each level's cost (Kagan's 10, 21, 31,
+    42), the 2025 shield and trap cost changes, an off-rules "half cost from Baron's". The
+    test fails on any unexplained difference, or a reason no longer needed.
+  - Found an engine bug: a skill free for both classes of a multi-class cost 1 (the
+    minimum); it now stays free.
+  - The workbook is deleted (user); Bryce's old Rank 100 plan was discarded (user).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -414,7 +418,8 @@ Decided questions are struck through; their answers are under **Decisions**.
 ## Decisions
 
 **Process and technology**
-- Code is reviewed by the user before it's committed; docs may be committed directly.
+- Code, tests and test data are reviewed by the user before they're committed; docs may be
+  committed directly.
 - Rules data files and save files use **YAML**. Rules and character models use **Pydantic**
   (validation on load, JSON schema, versioned formats).
 - Desktop GUI with **PySide6**, packaged with **PyInstaller** as a single executable per OS
@@ -507,6 +512,9 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **OutKingdom rune skills** "Read/Write Runes" / "Read/Write Temple Runes" are the same skills as
   "Read/Write School Runes" / "Read/Write Path Runes". **Amazon spells** all need a Ref request
   (whole Learn Spell row marked; intended). The site's "Beserker" is spelt **Berserker** in the app.
+- **Background skills** cost a flat 5 CP per level bought (Proficiency, Expertise, Mastery:
+  one purchase each). Bought levels don't count towards the background skill limit (the
+  free background skills): the character model (M4) must keep them apart.
 - **Trap levels = mastery chain** (Scouting Lore (New), unchanged from the old page):
 
   | Trap level | 0 | 1 | 2 | 3 | 4 | 5 |

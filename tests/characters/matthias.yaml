@@ -33,7 +33,7 @@ skills:
   - Fist Proficiency: 1
   - Banded (upper body) Proficiency to Expertise: {cost: 35, note: "sheet formula 5 + 10 + 20"}
   - Banded (lower body) Proficiency: 5
-  - Large Shield Proficiency to Specialisation: {cost: 18, note: "sheet formula 6 + 12"}
+  - Large Shield Proficiency to Specialisation: {cost: 18, note: "sheet formula 6 + 12", differs: "shield costs were reduced in 2025 (Changelog); the 2025 tab has 13"}
   - Plate (lower body) Proficiency to Expertise: {cost: 42, note: "sheet formula 6 + 12 + 24"}
   - Background Skills (Climbing): {cost: 5, note: "sheet: Climbing, Prof (in the armour section); assumed to be a Background Skill"}
   - Background Skills (Swimming): {cost: 5, note: "sheet: Swimming, Prof (in the armour section); assumed to be a Background Skill"}
@@ -55,4 +55,4 @@ skills:
   - Combination: {cost: 5, note: "sheet: Combination (Plate lower banded upper)"}
   - Favoured Weapon (1H Weapon): {cost: 6, note: "sheet: 2x Favoured weapon (Masterwork Swords), 12 in total"}
   - Favoured Weapon (1H Weapon): {cost: 6, note: "sheet: 2x Favoured weapon (Masterwork Swords), 12 in total"}
-  - Subdue Proficiency (1H Weapon): {cost: 1, note: "sheet: 1H Sword Subdue, Prof"}
+  - Subdue Proficiency (1H Weapon): {cost: 1, note: "sheet: 1H Sword Subdue, Prof", differs: "an old cost: the 2023 and 2025 tabs have 3"}

@@ -69,6 +69,3 @@ lockfiles/
 
 # ruff cache
 .ruff_cache/
-
-# Personal example character workbook: extract into test data, then delete
-tests/example_characters/

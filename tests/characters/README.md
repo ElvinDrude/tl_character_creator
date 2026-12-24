@@ -11,9 +11,9 @@ Check a file (or the whole folder) with:
 python -m tl_character_creator.sheets tests/characters/kelvor.yaml   # -v shows every line
 ```
 
-It prints every line whose cost differs from the app's price, and any line it can't
-read. A difference isn't necessarily a mistake on the sheet: costs change over time,
-and some differences are bugs in the app.
+It prints every line whose cost differs from the app's price (and whether the sheet
+explains why), and any line it can't read. A difference isn't necessarily a mistake on
+the sheet: costs change over time, and some differences are bugs in the app.
 
 ## The format
 
@@ -77,6 +77,9 @@ Each line is `- <what you bought>: <the cost on your sheet>`.
 - **The cost** is what your sheet says. Use `~` if you don't know it.
 - **Notes and free skills:** `- Chain Proficiency: {cost: 0, free: true, note: "Guards'
   free proficiency"}`. `free: true` means the skill was given to you, so it isn't priced.
+- **Known differences:** once a difference is understood, say why on the line:
+  `- Double Strength: {cost: 60, differs: "an old cost"}`. The tests fail on any
+  difference without a reason, and on a reason the app no longer needs.
 - **Skill names** are the ones in the race skill tables (`1H Weapon`, `Furs/Leather`,
   `Recognise Creature`, `Toughness` ...). Write steps in full (`Specialisation`, not
   `Spec`).

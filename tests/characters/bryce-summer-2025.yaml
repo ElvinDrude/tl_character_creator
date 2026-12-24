@@ -76,7 +76,7 @@ skills:
   - Dexterity 3: 15
   - Dexterity 4: 20
   - Recognise Magic: 3
-  - Recognise Miracle: 4
+  - Recognise Miracle: {cost: 4, differs: "a mistake on the sheet (user)"}
   - Discern Poisoning: {cost: 1, note: "sheet: Discern Poison"}
   - Discern Disease: 3
   - Discern Wounds: 3
@@ -90,7 +90,7 @@ skills:
   - Read/Write School Runes (Air): {cost: 3, note: "sheet: Read/Write Air Runes"}
   - Enhance Mana 1 to 16: {cost: 16, note: "sheet: Enhance Mana 16"}
   - Meditate: 8
-  - Create Talisman 1: {cost: 5, note: "sheet: Talisman 1 (6 CP on the earlier Bryce sheet)"}
+  - Create Talisman 1: {cost: 5, note: "sheet: Talisman 1 (6 CP on the earlier Bryce sheet)", differs: "a mistake on the sheet: a level 1 Talisman costs 6 (user)"}
 
 spells:
   Water:

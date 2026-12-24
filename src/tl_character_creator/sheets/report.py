@@ -29,6 +29,8 @@ class Status(StrEnum):
 
     MATCH = "match"
     MISMATCH = "mismatch"
+    EXPLAINED = "explained"
+    """Differs, for the reason given on the line (`differs:`)."""
     UNKNOWN_COST = "unknown_cost"
     """Nothing recorded on the sheet to compare with."""
     FREE = "free"
@@ -74,8 +76,21 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
             status = Status.FREE
         elif line.cost is None:
             status = Status.UNKNOWN_COST
+        elif price != line.cost:
+            status = Status.EXPLAINED if line.differs else Status.MISMATCH
+        elif line.differs:
+            results.append(
+                LineResult(
+                    section=section,
+                    line=line,
+                    status=Status.ERROR,
+                    price=price,
+                    message="marked as differing, but the app now agrees",
+                )
+            )
+            return
         else:
-            status = Status.MATCH if price == line.cost else Status.MISMATCH
+            status = Status.MATCH
         results.append(
             LineResult(section=section, line=line, status=status, price=price)
         )
@@ -105,7 +120,11 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
                         casting_purchase(list_name, line.text, dataset)
                     ],
                 )
-    priced = [r for r in results if r.status in (Status.MATCH, Status.MISMATCH)]
+    priced = [
+        r
+        for r in results
+        if r.status in (Status.MATCH, Status.MISMATCH, Status.EXPLAINED)
+    ]
     return SheetReport(
         name=sheet.name,
         lines=results,
@@ -142,6 +161,7 @@ def format_report(report: SheetReport, *, verbose: bool = False) -> str:
             out.append(
                 f"- {result.status.value} {where}: sheet {result.line.cost}, "
                 f"engine {result.price}"
+                + (f" ({result.line.differs})" if result.line.differs else "")
                 + (f" ({result.line.note})" if result.line.note else "")
             )
     return "\n".join(out)
