@@ -343,7 +343,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     levels, casting rows, Recognise Tracks for traps, Favoured before Chosen Weapon,
     combined parts) and "not enough CP". Engine findings come with each purchase.
   - `rules/paths.py`: Path Principles, the Elemental neighbours and opposite schools.
-- M4 second slice (awaiting review): guild rules, free skills, stats.
+- M4 second slice (committed `1be300c`): guild rules, free skills, stats.
   - The package is split: `state.py` (state, findings), `checks.py`, `stats.py`,
     `replay.py`.
   - `Promoted` event: a guild group rank (Defender Corporal, ...), checked against the
@@ -363,8 +363,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     guilds' `[KEEP]` / `[KEEP GAINED]` / `[KEEP RESTRICTED]` bonuses at their value on
     leaving (restricted ones conditional on following the guild's requirements).
   - Pricing: a class section's changed threshold (Barbarian Berserker Life 45).
-- M4 third slice (awaiting review, together with the second): prerequisites, Path
-  changes, surcharge reductions.
+- M4 third slice (committed `d3af834`, `1be300c`): prerequisites, Path changes,
+  surcharge reductions.
   - `rules/prerequisites.py`: the prerequisites stated in casting descriptions, resolved
     for an entry (`<n + k>` templates, `<Strength>`, (S)/(T) variants paired with A/B,
     several prerequisites, "X requires Y", skills as prerequisites; site quirks:
@@ -381,8 +381,26 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     the next step, or for a list learnt only after its Guild Rank; it lowers the list's
     surcharge for later purchases while in the guild.
   - Any event can carry approvals for its warnings.
-  - Not yet: officer choices (Inspire / Self Preservation), abilities on the sheet,
-    replaying the example sheets.
+- M4 fourth slice (awaiting review): the character sheet, and the example sheets as
+  timelines.
+  - `character_sheet(state, engine)`: the title (a guild's titles by Guild Rank, or the
+    Defender branch + highest rank) and the abilities, innate castings, immunities,
+    resistances, casting modifiers and other bonuses in force, with their numbers. Guild
+    group ranks: the highest rank per track (NCO / officer) counts; their abilities are
+    `[LOSE]`. Officer choices (Inspire / Self Preservation) are `MakeChoice` events for
+    the group's choice.
+  - Every character knows the skills its race table gives free for its classes
+    (Recognise Creature Proficiency), from creation.
+  - `SpendCP` event: CP spent on something the app can't price (Hero abilities, removed
+    skills).
+  - `sheets/timeline.py`: `sheet_to_character` turns a sheet into a timeline (CP spent on
+    unpriceable lines first; purchases needing CP already spent last; Chosen after
+    Favoured Weapon). A test replays every example sheet with no blocks.
+  - Found by replaying the sheets: "Advanced Mastery" was read as an "Advanced" chain's
+    Mastery (fixed); Adepts have no level chain (each is one ability at its own level);
+    the Barbarian classes' "be Human" now accepts the Barbarian race; sheets now pass the
+    school / Path of Read/Write Runes.
+  - Not yet: an officer changing style (restarting at the Lieutenant ability).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -583,6 +601,9 @@ Decided questions are struck through; their answers are under **Decisions**.
   - Path change: +1 CP on the *final* price of every later purchase, per change (a free
     skill stays free). Lost miracles are marked lost; until the new Principles are
     balanced, other purchases get an approvable warning.
+  - Defender rank abilities: the highest rank on each track (NCO / officer) counts; an
+    NCO who becomes an officer keeps their highest NCO abilities; bonus CP add up.
+  - Every character has Recognise Creature Proficiency (free in every race table).
   - Circle / Druid surcharge reductions are timeline events, checked for their Guild Rank
     (one per 15), for delay, and for the list having been learnt before then.
   - No class changes (removed in the Changelog; the Defenders page's example is old). Path
