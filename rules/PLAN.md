@@ -7,6 +7,9 @@
 > - Ask the user often, because the rules have many gotchas.
 > - Code, tests and test data are left **uncommitted** for the user to review; only docs
 >   (like this file) are committed directly.
+> - **Before committing any piece of work, check this plan is up to date** (progress labels,
+>   "awaiting review" / "in progress" markers, milestone order, open questions). It has
+>   drifted from reality more than once.
 > - Code style (from review): enums rather than string literals, docstrings on every function,
 >   `__all__` only in package `__init__.py` files, no "defensively" optional fields.
 
@@ -96,7 +99,8 @@ same way: a Priest has a single **primary Path**, so Priest + Priest is not allo
 
 ## Example characters (`tests/example_characters/example_characters.xlsx`)
 
-The user's personal workbook (git-ignored; to be deleted after its data is extracted in M3b):
+The user's personal workbook (deleted after its data was extracted in M3b; this section is
+kept as a record):
 20 tabs, mostly one character each. Older tabs may use outdated costs, but the mechanisms are
 correct. It shows how players build characters today: a long list of skills, a sum, and a check
 against total CP.
@@ -208,7 +212,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Kingdom name with a `site_name`. The site's "Beserker" is corrected to **Berserker** on
     extraction (user decision).
 
-- M1/M2 second slice (awaiting review): casting lists.
+- M1/M2 second slice (committed `b1877bc`): casting lists.
   - `rules/castings.py`: `CastingList` (kind spell/miracle; list kind school/path/sect/guild;
     availability player/guild-only/not-for-PCs; guild; `extends`), `CastingLine` (a prerequisite
     chain), `CastingEntry` (name, level, restrictions, description title), `CastingDescription`
@@ -223,7 +227,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     confirms the row-chain rule ("to learn Combust 4 … must first learn Ignite and Combust 2").
     Site quirks handled: Mass Clear Sight links to a misspelt id; some headings have no id.
 
-- M1/M2 third slice (awaiting review): guild text.
+- M1/M2 third slice (committed `716b74f`): guild text.
   - `rules/guilds.py`: `Guild` (kind guild / OutKingdom class section; availability; group;
     guildmaster, joining, leaving, requirements, restrictions, tax, advanced training, bonuses,
     subtypes), `GuildBonus` (tag, text, kept-while restrictions, nested items, details),
@@ -232,7 +236,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `extract/guild_pages.py`: 35 guilds and 5 groups from 23 pages (Temples and Defenders pages
     hold several guilds; proscribed guilds flagged not-for-PCs). In tagged bonus lists, an untagged
     bullet after a bonus is a nested point of it (Artisan trades, Paladin aura notes).
-- M1/M2 fourth slice (awaiting review): guild effects overlay, agreed in
+- M1/M2 fourth slice (committed `0521033`): guild effects overlay, agreed in
   `rules/GUILD_EFFECTS_DRAFT.md`.
   - `rules/effects.py`: the vocabulary (26 effect types, `EffectType` enum), `Factor` (fractions),
     `Scale` (values growing with guild rank / Rank), `SkillSelector`, `CastingSelector`, `Choice`.
@@ -296,7 +300,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     more picks than the choice's count).
   - Tests: the rules pages' worked examples (Winterlight, Carlsberg, Tiddles, Axe, Adiuvo,
     Biscuit) and the workbook's Gaheris / Pathfinder numbers, plus guild cases.
-- M3 second slice (awaiting review): access checks, `engine/access.py`.
+- M3 second slice (committed `454c5ab`): access checks, `engine/access.py`.
   - The engine is split into `context.py` (context and purchases), `base.py` (effects in
     force, targets, selector matching), `pricing.py`, `access.py`; `CostEngine` offers both
     `price()` and `check()`.
@@ -309,7 +313,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     (`require_race`, `require_path`, `school_balance`), the school order itself and
     `order_surcharge_reduction` (the timeline's job, M4), free skills.
 
-- M3b (in progress): example characters as test data.
+- M3b (done, committed `4cebe86`, `45cb7e6`): example characters as test data.
   - `tests/characters/`: one YAML file per character (format guide in its README, written for
     club members to contribute their own sheets); `monsters/` holds the three monster tabs as
     data for later. 14 player sheets from the workbook (Elvin, Kelvor, Gaheris, Terciel,
@@ -381,7 +385,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     the next step, or for a list learnt only after its Guild Rank; it lowers the list's
     surcharge for later purchases while in the guild.
   - Any event can carry approvals for its warnings.
-- M4 fourth slice (awaiting review): the character sheet, and the example sheets as
+- M4 fourth slice (committed `1ccacac`, `7cb9f29`): the character sheet, and the example sheets as
   timelines.
   - `character_sheet(state, engine)`: the title (a guild's titles by Guild Rank, or the
     Defender branch + highest rank) and the abilities, innate castings, immunities,
@@ -400,24 +404,22 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Mastery (fixed); Adepts have no level chain (each is one ability at its own level);
     the Barbarian classes' "be Human" now accepts the Barbarian race; sheets now pass the
     school / Path of Read/Write Runes.
-  - Not yet: an officer changing style (restarting at the Lieutenant ability).
+  - Not yet: an officer changing style (restarting at the Lieutenant ability); now part of
+    M4b step 1.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
-  restrictions, cost formula types, versioned `DataSet`.
-- To do: Class details (Mage school / Priest path / Nature sect), CastingList (school/path/sect →
-  rows of entries with level, variant, explicit prerequisites, rank-to-learn), Skill chains and
-  prerequisites, Guild (requirements, advanced-training access, bonuses: cost multipliers, level
-  shifts, free skills, bonus CP by guild rank, choices, KEEP/KEEP BOUGHT/LOSE).
+  restrictions, cost formula types, versioned `DataSet`, casting lists, guild text and the
+  curated guild effects (see Progress).
+- Still missing (now in M4b): trap lists, background skill tables.
 - Threshold pricing (Enhance Life/Mana, Improve Standing) is the engine's job: the table gives a
   flat per-point cost, and the race gives the threshold.
 
 **M2: Data extraction** (`src/tl_character_creator/extract/` → `src/tl_character_creator/data/`)
-- Done: race cost tables (532-538) → race × class × skill formulas, with restriction markers.
-- To do: casting tables → chains (rows, Low/High linked by name, variants, rank-to-learn,
-  explicit prerequisites), reusing the parsing in `rules/find_prereq_gaps.py`.
-- To do: guilds and other irregular rules as hand-curated YAML, checked against the snapshot.
-- To do: a validation report (every skill in Skills (New) has a cost for every race/class, etc.).
+- Done: race cost tables, casting tables, guild pages, the curated guild YAML and its check
+  (`python -m tl_character_creator.rules`).
+- Still to do: a validation report (every skill in Skills (New) has a cost for every
+  race/class, etc.); trap tables (M4b step 3).
 - `/update-rules` regenerates the data.
 
 **M3: Cost engine** (pure, no Qt)
@@ -431,9 +433,47 @@ uncommitted for the user to review. Ask the user before settling any rule interp
 (e.g. one YAML file per character: race, class, guild, purchases, expected costs). Then delete the
 workbook. Mismatches become questions for the user (outdated cost, rule change, or engine bug).
 
-**M4: Character model:** timeline events (created, buy, join/leave guild, change class, spend MP,
+**M4: Character model** (done; see Progress): timeline events (created, buy, join/leave guild, spend MP,
 adjustment), replay with validation (hard blocks vs warnings), derived stats (Life, Mana,
 Standing, Rank, Death Threshold, CP/MP accounting, weapon damage, shield break).
+
+**M4b: Finish the character model** (added 2026-12-24 from the rules review below; it must
+come before M6, so the first save format doesn't need migrating at once). In this order:
+1. *Fix what the code gets wrong* (the rulings settle these; no design needed):
+   - Read/Write Path Runes for the Paths next to the character's own (not diagonal), and
+     Artificers' Consecrate Item for them: `replay._follow` blocks both today.
+   - Religious Ceremony and Consecrate Item for the character's own Path or Sect only (not
+     its Principles' lists); Artificers excepted for Consecrate Item.
+   - Defender ranks: the first bonuses received at each Guild Rank (officer bonuses one title
+     late), bonus CP once per title, an officer changing style.
+   - Multicast / Combined Prayer / Multitrap cost what was actually paid for the parts.
+   - Creature / Forager Lore Mastery and above need Rank 20 / 40 / 70, with the CP already
+     spent.
+2. *Purchase identity* (design for review first, then build): which weapon type (1H Sharp /
+   Blunt …), armour layer and Enhanced Combination pair, Adept (ability + weapon or chain),
+   Favoured / Chosen Weapon (refocus changes the weapon), Cause Disease effect, background
+   skill name, repeated Summon Undead Servant; no casting bought twice; and the guild choices
+   `MakeChoice` can't record (Towers' chain, Temple of Freedom's picks, Amazon Fabled Enemy,
+   Artificer item expertise, Illuminati picks, Paladin Vows). The cross-skill prerequisites
+   (Creature / Forager Lore, Subdue, Lethal Strike, the Adept chains, Armour Adepts) come with
+   it.
+3. *Traps as data*: extract the trap tables (rows, levels, trap prerequisites), then check
+   trap prerequisites and Multitrap. Independent; can be done at any point.
+4. *Kingdom Favour, Hero Abilities and permanent stat changes*, designed together (see
+   "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
+   Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
+   items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor
+   changing school).
+5. *The remaining gaps* from the review: a Background event with each background's skill
+   table as data; Fetch / Spirit Guide companions (priced, no CP before Rank 5); joining
+   checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
+   choice fixed at first joining; Knights of the Kingdom and noble titles; Form spells need
+   their school / Sect as primary; Lethal Strike / Backstab / Sniping against Life, Justice
+   and Freedom (both ways); Witch Doctors' rituals from one school; player-created castings;
+   the replay using `Price.conditional`.
+6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
+   Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
+   (ruling 8). Needed before M6 loads older saves.
 
 **M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
 guild option, with notes and warnings (not taught, request, unbalanced miracles).
@@ -452,7 +492,7 @@ bundled data plus an override location for newer data files.
 ## Rules review: gaps found (2026-12-24)
 
 After Kingdom Favour (650) turned out to be missing, every System page was read in full
-against this plan and the code. Findings are checked against the pages and the code.
+against this plan and the code. The NOW items are scheduled as **M4b** above. Findings are checked against the pages and the code.
 Kingdom Favour itself is not repeated here. **NOW** = should shape the character model
 before building further. **LATER** = a named later milestone.
 
@@ -634,6 +674,38 @@ before building further. **LATER** = a named later milestone.
 9. **Agreed:** the Kingdom Favour design also covers Hero Abilities from Spiritual Influences
    and GM grants, and a general permanent-stat event.
 
+## Kingdom Favour (design input; to be designed in M4b step 4)
+
+From the user (2026-12-24): Hero Abilities never cost CP. The app should keep a list of how
+much Kingdom Favour (KF) a character has and what each point was spent on. A character may
+not receive KF (poor reputation or other reasons), so the amount actually held must be
+editable.
+
+From the page (650):
+- KF due by default = Rank / 20, whatever the guild. The rate can change with behaviour
+  (delayed by 10 Ranks; granted on the spot as a Hero Ability). So: a default due amount,
+  plus timeline events for KF granted, delayed or withheld, and spent.
+- Spent only in downtime; every boon costs 1 KF unless noted.
+- Boons that change prices or the sheet, so the replay must know them:
+  - Threshold Increase: Life Threshold +9, or Mana / Standing Threshold +20.
+  - Adept Skill: a Weapon / Spell / Miracle Adept of level = KF spent, no CP; prerequisites
+    met, and a legal Kingdom guild must offer the adept.
+  - Special Tuition: access to one skill not normally available (no Ref approval needed).
+    Restricted version (Ref approval): Lethal Strike, Legendary Mastery, castings / rituals
+    level 5+, one of: a ritual level, one level of a school / Path, one chain to level 10,
+    or three castings; a Kingdom guild must teach it.
+  - Arcane / Battle / Scouting Tuition: one casting / weapon-armour-shield skill /
+    knowledge-subterfuge skill at the race's Priest-or-Mage / Warrior / Scout base cost
+    (10 Mana or Standing points, or 6 Life points, at that rate); prerequisites and access
+    still needed; not combined with guild reductions.
+  - Background Apprenticeship: a background skill at Mastery, free, outside the background
+    limit and the background's table.
+- Boons recorded as free text with their KF: Gift of Wealth (items; minimum Rank 20 / 60 /
+  100 for 1 / 2 / 3 KF), Restoration of the Spirit (removes a Spiritual Influence), Hero
+  Ability (new or more potent).
+- Hero Abilities also come from Spiritual Influences and GM grants (ruling 9), so a Hero
+  Ability is its own sheet item with a source; some change CP prices (742).
+
 ## Open design questions
 
 Decided questions are struck through; their answers are under **Decisions**.
@@ -644,12 +716,9 @@ Decided questions are struck through; their answers are under **Decisions**.
 3. ~~Rules data source at runtime~~
 4. ~~Rules data creation~~ (parse where possible, hand-curate the rest)
 5. ~~Enforcement~~
-6. *Parameterised skills and choices.* Some skills need a choice: which weapon (Favoured
-   Weapon), Mage school, Path, number of principles (`p`), Background Skill name. Guild bonuses
-   also involve choices (Pathfinders' weapon chain, Wardens' healing or defensive). How to model
-   and save these is still to be designed (M1/M4).
-7. *Guild Rank vs character Rank.* Guild Rank resets to 1 on joining a new guild, and bonuses
-   (bonus CP, protections) depend on it. Class changes are possible too (Defenders example).
+6. *Parameterised skills and choices.* School, Path, `p` and enumerated guild choices are
+   done (`SkillPurchase`, `MakeChoice`). What's left is purchase identity: M4b step 2.
+7. ~~Guild Rank vs character Rank~~ (Guild Rank = Rank - Rank at joining; no class changes)
 8. ~~Time and games~~
 9. *Output.* What should the stats view show? What should the printable/exportable character
    sheet for Character Refs contain, and in what format (PDF/HTML)?
@@ -661,9 +730,9 @@ Decided questions are struck through; their answers are under **Decisions**.
 19. ~~"Already spent your CPs" for casting Rank~~
 
 **General development**
-13. *Testing strategy.* In use: unit tests from the rules' worked examples, and a staleness test
-    for the bundled data. Still to add: example-workbook cases (M3b) and "golden" saved characters
-    whose totals must never change.
+13. *Testing strategy.* In use: unit tests from the rules' worked examples, a staleness test
+    for the bundled data, and the example sheets (M3b) checked and replayed. Still to add:
+    "golden" saved characters whose totals must never change (M6).
 14. ~~Save format~~ (YAML + Pydantic). Migration code for old saves comes with M6.
 15. *Release and updates.* Versioning (the template uses setuptools-scm tags), a changelog, and
     whether the app checks for new versions.
