@@ -384,6 +384,9 @@ class TrainingAccess(_TargetsSkillsOrCastings):
     up_to: int | None = None
     """Highest casting / ritual / ceremony level ("to level 5"). Skill chains are
     capped by the skill selector's own `up_to` ("to Advanced Mastery")."""
+    adjacent_paths: bool = False
+    """The skills may also be learnt for the Paths adjacent to the character's own
+    (Artificers' Consecrate Item), at an order surcharge of 1 (user ruling)."""
 
 
 class TrainingFromGuild(_EffectBase):

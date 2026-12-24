@@ -2,9 +2,8 @@
 immunities, resistances and other bonuses, with their numbers worked out.
 
 They come from the current guild (or an OutKingdom class section), from bonuses kept
-from former guilds (at their value on leaving), and from guild group ranks: on each
-track (NCO / officer) only the highest rank held counts, since each rank's abilities
-replace the previous rank's (user ruling); a `[LOSE]` rank bonus needs membership of a
+from former guilds (at their value on leaving), and from guild group ranks: only
+the title in force counts (see `ranks`), and a `[LOSE]` rank bonus needs membership of a
 guild in that group.
 """
 
@@ -27,7 +26,7 @@ from ..rules.effects import (
     TreatedAsHaving,
     amount_value,
 )
-from ..rules.guilds import BonusTag, GuildRank
+from .ranks import display_title, rank_items
 from .state import CharacterState
 from .stats import bonuses_in_force
 
@@ -85,7 +84,7 @@ def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet
             entries.append(
                 _entry(effect, bonus.active.source, where, bonus.guild_rank, bonus.rank)
             )
-    for rank_title, items in _rank_items(state, engine):
+    for rank_title, items in rank_items(state, engine):
         for item_text, effect in items:
             if isinstance(effect, _LISTED):
                 entries.append(
@@ -105,56 +104,13 @@ def _title(
 ) -> str | None:
     """The title a Title effect gives now."""
     if effect.from_group_ranks:
-        highest = _highest_titles(state, engine)
-        if not highest or state.guild is None:
+        highest = display_title(state, engine)
+        if highest is None or state.guild is None:
             return None
         branch = state.guild.guild.removesuffix("s")
-        return f"{branch} {highest[-1].title}"
+        return f"{branch} {highest}"
     steps = [t for t in effect.titles if t.from_guild_rank <= guild_rank]
     return steps[-1].title if steps else None
-
-
-def _highest_titles(state: CharacterState, engine: CostEngine) -> list[GuildRank]:
-    """The highest rank held on each track of the guild's group, lowest track first."""
-    if state.guild is None:
-        return []
-    group_name = engine.dataset.guild(state.guild.guild).group
-    if group_name is None:
-        return []
-    ranks = engine.dataset.guild_group(group_name).ranks
-    highest: dict[str | None, GuildRank] = {}
-    for rank in ranks:  # in the group's order, lowest first
-        if rank.title in state.titles:
-            highest[rank.track] = rank
-    return sorted(highest.values(), key=ranks.index)
-
-
-def _rank_items(
-    state: CharacterState, engine: CostEngine
-) -> list[tuple[str, list[tuple[str, Effect]]]]:
-    """The effects of the highest rank held on each track (while in a guild of the
-    group: rank abilities are [LOSE]), with their site text."""
-    if state.guild is None:
-        return []
-    group_name = engine.dataset.guild(state.guild.guild).group
-    curation = next((g for g in engine.curation.groups if g.group == group_name), None)
-    if curation is None:
-        return []
-    found: list[tuple[str, list[tuple[str, Effect]]]] = []
-    for rank in _highest_titles(state, engine):
-        tags = {b.text: b.tag for b in rank.bonuses}
-        items: list[tuple[str, Effect]] = []
-        for item in curation.ranks.get(rank.title, []):
-            if tags.get(item.text) is BonusTag.KEEP:
-                continue  # bonus CP: already counted when promoted
-            for effect in item.effects:
-                required = effect.requires_choice
-                if required is None or required.option in state.group_choices.get(
-                    required.id, []
-                ):
-                    items.append((item.text, effect))
-        found.append((f"{rank.title} ({rank.track})", items))
-    return found
 
 
 def _entry(

@@ -4,8 +4,9 @@ A sheet lists what a character has, not when it was bought. The timeline creates
 character with all the sheet's CP, records the CP spent on things the app can't price
 (the sheet's costed `other:` lines) first, then buys everything in an order that is
 valid where possible: purchases that need CP already spent (castings and rituals of
-level 5+, traps of level 3+) come last, least demanding first, and Chosen Weapon after
-Favoured Weapon. Otherwise the sheet's order is kept (so chains stay in order).
+level 5+, traps of level 3+, Creature / Forager Lore Mastery and above) come last,
+least demanding first, and Chosen Weapon after Favoured Weapon. Otherwise the sheet's
+order is kept (so chains stay in order).
 """
 
 from __future__ import annotations
@@ -21,15 +22,13 @@ from ..character import (
     SpendCP,
 )
 from ..engine import CastingPurchase, Purchase, SkillPurchase
+from ..engine.access import LORE_CHAINS, TRAP_RANK_TO_LEARN
 from ..rules.dataset import DataSet
-from ..rules.names import skill_base_name
+from ..rules.names import MASTERY_STEPS, skill_base_name
 from .sheet import Sheet, casting_purchase, skill_purchases
 
 _HIGH_LEVEL = 5
 """Castings and rituals from this level need CP already spent (Castings page)."""
-
-_TRAP_RANKS = {3: 20, 4: 40, 5: 70}
-"""Trap levels that need CP already spent (Scouting Lore)."""
 
 
 def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
@@ -89,7 +88,10 @@ def _needs(purchase: Purchase, dataset: DataSet) -> tuple[int, int]:
         ):
             spent = table[purchase.level].ritual * 10 if purchase.level in table else 0
         elif base == "Create Trap":
-            spent = _TRAP_RANKS.get(purchase.level, 0) * 10
+            spent = TRAP_RANK_TO_LEARN.get(purchase.level, 0) * 10
+        elif base.startswith(tuple(f"{c} " for c in LORE_CHAINS)):
+            step = MASTERY_STEPS.index(base.split(" ", 2)[2])
+            spent = TRAP_RANK_TO_LEARN.get(step, 0) * 10
         if base == "Chosen Weapon":
             return spent, 1
     return spent, 0

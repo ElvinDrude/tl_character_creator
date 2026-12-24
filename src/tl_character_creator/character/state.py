@@ -46,6 +46,10 @@ class CharacterCheck(StrEnum):
     PATH_BALANCE = "path_balance"
     """After a Path change, new CP not spent on balancing the new Principles."""
     SURCHARGE_REDUCTION = "surcharge_reduction"
+    RANK_REQUEST = "rank_request"
+    """A guild group promotion that must be requested from the Character Ref."""
+    BOUGHT_RANK = "bought_rank"
+    """A promotion that should have been bought (after a bought commission)."""
 
 
 class EventFinding(BaseModel):
@@ -137,6 +141,39 @@ class FormerGuild:
 
 
 @dataclass
+class GroupRanks:
+    """A character's guild group ranks (Defender NCO / officer titles).
+
+    Each track's bonuses come from one title on it ("the first they receive",
+    Defenders page). A track whose bonuses started after another track's lags one
+    title, for good: Kelvor, a Sergeant, becomes a Lieutenant and gains nothing; as a
+    Captain he gains the Lieutenant's bonuses, as an Overcaptain the Captain's, and he
+    keeps the Sergeant's alongside (user rulings).
+    """
+
+    gained: list[str] = field(default_factory=list[str])
+    """Every title gained, in order."""
+    held: dict[str | None, str] = field(default_factory=dict[str | None, str])
+    """Track -> the title held on it now."""
+    bonus: dict[str | None, str] = field(default_factory=dict[str | None, str])
+    """Track -> the title whose bonuses are in force on it."""
+    lagging: set[str | None] = field(default_factory=set[str | None])
+    """Tracks whose bonuses come one title late."""
+    pending: dict[str | None, str] = field(default_factory=dict[str | None, str])
+    """Lagging track -> the title held whose bonuses arrive with its next promotion."""
+    equipment: list[str] = field(default_factory=list[str])
+    """Titles whose equipment gift the character has (gifts add up; user ruling)."""
+    cp_given: set[str] = field(default_factory=set[str])
+    """Titles whose bonus CP have been given (once per title, even after a demotion)."""
+    bought_tracks: set[str | None] = field(default_factory=set[str | None])
+    """Tracks where a title was bought: every later promotion there must be bought."""
+    style_changes: int = 0
+    """Times an officer has changed style (Inspire / Self Preservation)."""
+    style_steps: int = 0
+    """Promotions on the style's track since the last style change."""
+
+
+@dataclass
 class CharacterState:
     """The character after some events (mutated by the replay)."""
 
@@ -152,9 +189,9 @@ class CharacterState:
     mp_spent: int = 0
     guild: Membership | None = None
     former_guilds: list[FormerGuild] = field(default_factory=list[FormerGuild])
-    titles: list[str] = field(default_factory=list[str])
-    """Guild group ranks gained (a Defender's Corporal, ...); kept when changing
-    Defender branch."""
+    ranks: GroupRanks = field(default_factory=GroupRanks)
+    """Guild group ranks (a Defender's Corporal, ...); kept when changing Defender
+    branch."""
     group_choices: dict[str, list[str]] = field(default_factory=dict[str, list[str]])
     """Choices declared by a guild group (a Defender officer's Inspire or Self
     Preservation), by choice id."""
@@ -243,6 +280,10 @@ class CharacterState:
     def owns(self, wanted: Purchase) -> bool:
         """Whether the character has this purchase (or, for a skill, that step / level
         of it, whatever was given in brackets)."""
+        return self.find_owned(wanted) is not None
+
+    def find_owned(self, wanted: Purchase) -> Owned | None:
+        """The record of an owned purchase matching `wanted` (see `owns`)."""
         for owned in self.owned:
             if owned.lost:
                 continue
@@ -254,7 +295,7 @@ class CharacterState:
                     wanted.casting_list,
                     wanted.entry,
                 ):
-                    return True
+                    return owned
             if isinstance(wanted, SkillPurchase) and isinstance(have, SkillPurchase):
                 same = skill_base_name(have.skill) == skill_base_name(wanted.skill)
                 if (
@@ -263,8 +304,8 @@ class CharacterState:
                     and wanted.casting_list in (None, have.casting_list)
                     and wanted.weapon_chain in (None, have.weapon_chain)
                 ):
-                    return True
-        return False
+                    return owned
+        return None
 
     def stat_points(self, stat: str, *, bought_only: bool = True) -> int:
         """Points of a threshold stat owned (only those bought with CP, by default:

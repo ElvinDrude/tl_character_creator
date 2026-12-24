@@ -17,6 +17,7 @@ from .curation import (
     CurationReport,
     GroupCuration,
     GuildCuration,
+    TrackRules,
     check_curation,
     load_curation,
 )
@@ -57,6 +58,7 @@ __all__ = [
     "Scale",
     "SkillGroups",
     "SkillSelector",
+    "TrackRules",
     "check_curation",
     "load_curation",
     "resolve_castings",

@@ -18,6 +18,7 @@ from ..rules.effects import CastingSelector, Choice, Effect, amount_value
 from ..rules.guilds import GuildKind
 from ..rules.models import Race, SkillCost
 from ..rules.names import chain_name, skill_base_name
+from ..rules.paths import principles
 from ..rules.selectors import resolve_skills
 from .context import (
     THRESHOLD_SKILLS,
@@ -37,6 +38,11 @@ ORDER_SKILLS = (
 )
 """School / Sect dependent skills with a level, priced with the order surcharge. Read /
 Write Runes is school-dependent too but has no level, so no surcharge (user ruling)."""
+
+PRINCIPLE_SKILLS = ("Religious Ceremony", "Consecrate Item")
+"""Skills priced `p x (n + l)`, p being the number of Principles of the Path they're
+for (Religion page; a Sect counts as one). Learnt for the character's own Path or
+Sect only (Skills (New))."""
 
 
 @dataclass(frozen=True)
@@ -212,10 +218,13 @@ class RulesView:
                     raise ValueError(f"{row.skill} needs the casting_list it is for")
                 self._dataset.casting_list(purchase.casting_list)  # must exist
                 order_list = purchase.casting_list
+            count = purchase.principles
+            if count is None and order_list and row.skill in PRINCIPLE_SKILLS:
+                count = len(principles(order_list))  # a Sect counts as one
             return Target(
                 row=row,
                 level=purchase.level,
-                principles=purchase.principles,
+                principles=count,
                 weapon_chain=purchase.weapon_chain,
                 order_list=order_list,
             )

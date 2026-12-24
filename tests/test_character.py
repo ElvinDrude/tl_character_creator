@@ -5,6 +5,7 @@ import pytest
 from tl_character_creator.character import (
     Adjustment,
     Buy,
+    ChangePath,
     Character,
     CharacterCheck,
     Created,
@@ -23,6 +24,7 @@ from tl_character_creator.character import (
 from tl_character_creator.engine import (
     CastingPurchase,
     Check,
+    CombinedPurchase,
     CostEngine,
     Severity,
     SkillPurchase,
@@ -116,6 +118,82 @@ def test_path_runes_set_the_path(replayer: Replayer) -> None:
     assert checks(replay, 2) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
     tree = play(replayer, priest, buy("Read/Write Path Runes", casting_list="Tree"))
     assert (tree.state.path, tree.state.sects) == ("Nature", ["Tree"])
+
+
+def test_path_runes_own_path_first_then_adjacent(replayer: Replayer) -> None:
+    """Skills (New): a character's first Path Runes are their own Path's; then those of
+    the Paths closest to it, not diagonal (Flint, Order: Justice, Balance, Might)."""
+    order = Created(race="Human", classes=["Priest"], path="Order")
+    replay = play(
+        replayer,
+        order,
+        buy("Read/Write Path Runes", casting_list="Justice"),
+        buy("Read/Write Path Runes", casting_list="Order"),
+        buy("Read/Write Path Runes", casting_list="Balance"),
+        buy("Read/Write Path Runes", casting_list="Freedom"),
+    )
+    assert checks(replay, 1) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
+    assert checks(replay, 2) == []
+    assert checks(replay, 3) == []
+    assert checks(replay, 4) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
+    justice = order.model_copy(update={"path": "Justice"})
+    just = play(  # Just, Justice: Life and Order after Justice
+        replayer,
+        justice,
+        buy("Read/Write Path Runes", casting_list="Justice"),
+        buy("Read/Write Path Runes", casting_list="Life"),
+    )
+    assert just.blocked == []
+
+
+def test_ceremonies_for_the_own_path_only(replayer: Replayer) -> None:
+    """Skills (New): Religious Ceremony and Consecrate Item only for the character's
+    own Path or Sect; p is the Path's number of Principles (Religion page)."""
+    justice = Created(race="Human", classes=["Priest"], path="Justice", cp=100)
+    replay = play(
+        replayer,
+        justice,
+        buy("Religious Ceremony", casting_list="Justice"),
+        buy("Religious Ceremony", casting_list="Life"),
+        buy("Consecrate Item", casting_list="Order", principles=1),
+        buy("Consecrate Item", casting_list="Justice", principles=1),
+    )
+    assert replay.results[1].cost == 16  # p x (8 + 0), p = 2 worked out
+    assert checks(replay, 1) == []
+    assert checks(replay, 2) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
+    assert checks(replay, 3) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
+    assert checks(replay, 4) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
+    nature = Created(race="Human", classes=["Priest"], path="Nature", cp=100)
+    sects = play(
+        replayer,
+        nature,
+        buy("Religious Ceremony", casting_list="Tree"),
+        buy("Consecrate Item", casting_list="Animal"),
+    )
+    assert sects.blocked == []
+    assert sects.state.sects == ["Tree", "Animal"]
+
+
+def test_artificers_consecrate_for_adjacent_paths(replayer: Replayer) -> None:
+    """Artificers: Consecrate Item for adjacent Paths, at +1 surcharge (user ruling);
+    two-thirds cost. Not for other Paths, and not for non-members."""
+    artificer = Created(
+        race="Human", classes=["Priest"], path="Order", cp=100, guild="Artificers"
+    )
+    replay = play(
+        replayer,
+        artificer,
+        buy("Consecrate Item", casting_list="Order"),
+        buy("Consecrate Item", casting_list="Justice"),
+        buy("Consecrate Item", casting_list="Freedom"),
+    )
+    assert replay.results[1].cost == 5  # 1 x (8 + 0) = 8, x 2/3
+    assert replay.results[2].cost == 12  # 2 x (8 + 0 + 1) = 18, x 2/3
+    assert checks(replay, 2) == []
+    assert checks(replay, 3) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
+    priest = artificer.model_copy(update={"guild": None})
+    alone = play(replayer, priest, buy("Consecrate Item", casting_list="Justice"))
+    assert checks(alone, 1) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
 
 
 def test_school_runes_set_the_school_order(replayer: Replayer) -> None:
@@ -234,6 +312,27 @@ def test_chosen_weapon_needs_favoured_weapon(replayer: Replayer) -> None:
 
 
 # CP, MP and Rank ---------------------------------------------------------------------
+
+
+def test_multicast_costs_what_was_paid(replayer: Replayer, data: DataSet) -> None:
+    """Skills (New) / user ruling: Multicast costs the CP actually paid for its parts,
+    so a later Path change (+1 on every price) doesn't change it."""
+    first, second = (e.name for e in data.casting_list("General").lines[0].entries[:2])
+    parts: list[CastingPurchase | SkillPurchase] = [
+        CastingPurchase(casting_list="General", entry=first),
+        CastingPurchase(casting_list="General", entry=second),
+    ]
+    replay = play(
+        replayer,
+        ELF_MAGE.model_copy(update={"cp": 100}),
+        spell("General", first),
+        spell("General", second),
+        ChangePath(path="Order"),
+        Buy(purchase=CombinedPurchase(skill="Multicast", parts=parts)),
+    )
+    paid = sum(r.cost or 0 for r in replay.results[1:3])
+    assert paid
+    assert replay.results[4].cost == paid
 
 
 def test_cp_accounting_and_approvals(replayer: Replayer) -> None:

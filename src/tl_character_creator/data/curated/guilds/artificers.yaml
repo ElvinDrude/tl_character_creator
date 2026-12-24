@@ -14,11 +14,13 @@ bonuses:
         skills: {names: [Enchant Item, Consecrate Item]}
 
   - text: "He can learn Consecrate Item for adjacent Paths, not just his own Path. The Paths available are as follows"
-    note: The adjacent Paths per Path are listed in the bonus's nested points.
+    note: >-
+      The nested list of adjacent Paths is the Paths beside each Path on the Religion
+      page's grid (rules.paths.adjacent_paths).
     effects:
       - type: training_access
         skills: {names: [Consecrate Item]}
-        condition: the Paths adjacent to their own (see the list)
+        adjacent_paths: true
 
   - text: "For every 5 levels that he gains in Enchant Item and Consecrate Item, he can improve his expertise with one type of item (Potion, Scroll, etc). This allows him to increase the effective item quality for the purposes of preparing and embedding effects by one step, as long as it is of sufficient quality to meet the minimum quality requirements."
     effects:

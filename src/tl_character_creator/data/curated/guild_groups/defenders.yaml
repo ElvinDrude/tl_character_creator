@@ -3,15 +3,22 @@
 group: Defenders
 
 # Officers choose Inspire or Self Preservation at their first officer rank; each rank's
-# Inspire / Self Preservation abilities apply only to the chosen option. (The Ranks section
-# also lets an officer change their choice later, restarting at the Lieutenant ability: a
-# rule for the character model, not modelled here.)
+# Inspire / Self Preservation abilities apply only to the chosen option. An officer may
+# change it later, restarting at the Lieutenant ability (the track's style_choice).
 choices:
   - id: defender_officer_style
     made: on_gaining
     options:
       - label: Inspire
       - label: Self Preservation
+
+# "Promotion as a CO must be specifically requested to the Character Ref"; "it is also
+# possible to purchase a CO rank ... all future promotions will have to be purchased".
+tracks:
+  Commissioned Officer (CO) Ranks:
+    request: true
+    purchasable: true
+    style_choice: defender_officer_style
 
 ranks:
   Corporal:

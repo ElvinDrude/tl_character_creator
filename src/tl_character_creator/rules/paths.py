@@ -6,7 +6,8 @@ once, in its place on the grid; the relationships are read from the layout:
 
 - **Paths:** the Principles sit at the middle of each edge. A Path draws on the
   Principles beside it (left, right, above, below): a corner Path on two, Balance in
-  the centre on all four, a Principle on itself.
+  the centre on all four, a Principle on itself. The Paths beside a Path are its
+  adjacent Paths (Path Runes, Artificers' Consecrate Item).
 - **Schools:** the opposite of a school is its mirror image through the centre of its
   grid. In the Elemental Group the two schools diagonally beside a school are its
   neighbours, learnt together after it.
@@ -94,6 +95,22 @@ def principles(path: str) -> tuple[str, ...]:
     ]
     found = [_at(PATH_GRID, r, c) for r, c in beside if _is_principle(r, c)]
     return tuple(name for name in found if name is not None)
+
+
+def adjacent_paths(path: str) -> tuple[str, ...]:
+    """The Paths beside a Path on the grid (left, right, above, below; not diagonal):
+    the Paths "closest to their own" for Path Runes (Skills (New)), and the Artificers'
+    adjacent Paths for Consecrate Item, which list the same. Empty for Nature."""
+    place = _place(PATH_GRID, path)
+    if place is None:
+        return ()
+    row, column = place
+    beside = [_at(PATH_GRID, row + dr, column + dc) for dr, dc in _ORTHOGONAL]
+    return tuple(name for name in beside if name is not None)
+
+
+_ORTHOGONAL = ((-1, 0), (0, -1), (0, 1), (1, 0))
+"""Steps to the places above, left, right and below."""
 
 
 def _group(school: str) -> Grid | None:

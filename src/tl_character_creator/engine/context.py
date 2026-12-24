@@ -42,8 +42,9 @@ class PricingContext(_Model):
     this to reach their Rank to learn x 10 (Castings page)."""
     guild: GuildMembership | None = None
     path_changes: int = Field(default=0, ge=0)
-    """Times the character has changed Path: each adds 1 CP to every price (Religion
-    page; on the final price, user ruling)."""
+    """Times the character has changed Path: each adds 1 CP to every class-based price
+    (Religion page; on the final price, user ruling). Every race-table row is
+    class-based."""
     casting_order: dict[str, int] = Field(default_factory=dict[str, int])
     """School / Path / Sect list name -> its order surcharge (primary 0, secondary 1,
     ...; a non-Principle Path's Principles are 1). The primary school is the school

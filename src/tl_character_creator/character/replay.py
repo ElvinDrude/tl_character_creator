@@ -19,22 +19,28 @@ Rules applied here (user rulings in `rules/PLAN.md`):
 - Path: set at creation, or by the first miracle, ceremony level, Consecrate Item
   level or Read/Write Path Runes bought (Religion page, user ruling): that list's Path,
   or Nature for a Sect. Runes name the Path itself, so they can set a non-Principle
-  Path. Later miracles must come from the Path or its Principles. Sect order works like
-  school order; school Runes set the school order like any school-dependent skill.
+  Path. Later miracles must come from the Path or its Principles. Religious Ceremony
+  and Consecrate Item are for the Path itself (or a Sect) only, except an Artificer's
+  Consecrate Item for an adjacent Path (+1 surcharge); p must be the Path's number of
+  Principles. Path Runes: the Path's own first, then those of the Paths beside it.
+  Sect order works like school order; school Runes set the school order like any
+  school-dependent skill.
+- Multicast / Combined Prayer / Multitrap: the CP actually paid for the parts.
 - Prerequisites: the earlier steps of a skill chain, the previous level of a level
   skill (not Adepts: each is one ability at its own level), the earlier entries in a
   casting's row, Recognise Tracks for a trap's level, Favoured Weapon before Chosen
   Weapon, and a combined casting's parts.
 - Prerequisites stated in casting descriptions (`rules.prerequisites`) as well as the
   row chain.
-- Path changes: +1 CP on every later price per change; miracles (and ceremonies,
-  consecrations, runes) for lists the new Path lacks are marked lost; until the new
-  Principles are balanced, other purchases get a warning.
+- Path changes: +1 CP on every later class-based price per change; miracles (and
+  ceremonies, consecrations, runes) for lists the new Path lacks are marked lost; until
+  the new Principles are balanced, other purchases get a warning.
 - Surcharge reductions (Circle / Druids): one per `every` Guild Ranks, for a list
   learnt before that Guild Rank, taken before the next step (warnings otherwise);
   they lower that list's surcharge for later purchases while in the guild.
-- Guild requirements, school balance, Principle alternation, free-skill entitlements
-  and promotions: see `checks`. The character sheet's numbers: see `stats`.
+- Guild requirements, school balance, Principle alternation and free-skill
+  entitlements: see `checks`; guild group ranks: see `ranks`. The character sheet's
+  numbers: see `stats`.
 """
 
 from __future__ import annotations
@@ -53,7 +59,7 @@ from ..engine import (
     SkillPurchase,
     StatPurchase,
 )
-from ..engine.base import ORDER_SKILLS, find_row
+from ..engine.base import ORDER_SKILLS, PRINCIPLE_SKILLS, find_row
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
@@ -62,6 +68,7 @@ from ..rules.names import MASTERY_STEPS, skill_base_name
 from ..rules.paths import (
     NATURE,
     PATHS,
+    adjacent_paths,
     group_schools,
     learnt_together,
     opposite_school,
@@ -74,7 +81,6 @@ from .checks import (
     membership_findings,
     path_balance_findings,
     principle_counts,
-    promote,
     school_balance_findings,
 )
 from .events import (
@@ -83,6 +89,7 @@ from .events import (
     ChangePath,
     Character,
     Created,
+    Demoted,
     EarnCP,
     Event,
     FreeSource,
@@ -95,6 +102,7 @@ from .events import (
     SpendCP,
     SpendMP,
 )
+from .ranks import change_style, demote, promote
 from .state import (
     CharacterCheck,
     CharacterState,
@@ -153,7 +161,8 @@ class Replay:
         return [r for r in self.results if r.unapproved_warnings]
 
 
-_RUNES = ("Read/Write School Runes", "Read/Write Path Runes")
+_PATH_RUNES = "Read/Write Path Runes"
+_RUNES = ("Read/Write School Runes", _PATH_RUNES)
 """Runes skills: bought for one school / Path / Sect, which they add to the order (and
 the first Path Runes set the character's Path)."""
 
@@ -212,6 +221,8 @@ class Replayer:
             state.leave_guild()
         elif isinstance(event, Promoted):
             findings += promote(event, state, self._engine)
+        elif isinstance(event, Demoted):
+            findings += demote(event, state, self._engine)
         elif isinstance(event, ChangePath):
             self._change_path(event, state, findings)
         elif isinstance(event, ReduceSurcharge):
@@ -405,7 +416,7 @@ class Replayer:
                     )
                 )
                 return
-            state.group_choices[event.choice] = [event.option]
+            change_style(event.choice, event.option, state, self._engine)
             return
         if state.guild is None:
             section = self._engine.section(state.context())
@@ -459,7 +470,16 @@ class Replayer:
         if not had_path and state.path is not None:  # this purchase set the Path
             findings += membership_findings(state, self._engine)
         findings += self._prerequisites(purchase, state)
+        findings += self._principle_count(purchase, state)
         context = state.context()
+        if (
+            isinstance(purchase, SkillPurchase)
+            and purchase.casting_list is not None
+            and purchase.casting_list not in context.casting_order
+            and self._adjacent_access(purchase, state)
+        ):  # an Artificer's Consecrate Item for an adjacent Path: +1 (user ruling)
+            order = {**context.casting_order, purchase.casting_list: 1}
+            context = context.model_copy(update={"casting_order": order})
         free = isinstance(event, GrantFree)
         entitlement = None
         if isinstance(event, GrantFree):
@@ -480,6 +500,8 @@ class Replayer:
                 if not blocked:  # e.g. a miracle outside the Path has no order
                     raise
                 engine_findings = []
+            if isinstance(purchase, CombinedPurchase):
+                cost = self._paid_for_parts(purchase, state, cost)
             if event.cost_override is not None:
                 cost = event.cost_override
             for finding in engine_findings:
@@ -511,6 +533,16 @@ class Replayer:
         findings += school_balance_findings(state, self._engine)
         return cost
 
+    def _paid_for_parts(
+        self, purchase: CombinedPurchase, state: CharacterState, priced: int
+    ) -> int:
+        """A Multicast / Combined Prayer / Multitrap costs what was actually paid for
+        its parts (user ruling), not their price now. If a part isn't owned (already
+        blocked), the engine's price stands."""
+        records = [state.find_owned(part) for part in purchase.parts]
+        paid = [r.cost for r in records if r is not None]
+        return sum(paid) if len(paid) == len(records) else priced
+
     # School / Path / Sect order ----------------------------------------------------
 
     def _order(self, purchase: Purchase, state: CharacterState) -> list[EventFinding]:
@@ -521,7 +553,7 @@ class Replayer:
             return []
         if casting_list.casting_kind is CastingKind.SPELL:
             return self._learn_school(casting_list.name, state)
-        return self._follow(casting_list, state)
+        return self._follow(casting_list, purchase, state)
 
     def _order_list(self, purchase: Purchase) -> CastingList | None:
         """The school / Path / Sect a purchase belongs to, if any."""
@@ -580,7 +612,7 @@ class Replayer:
         )
 
     def _follow(
-        self, casting_list: CastingList, state: CharacterState
+        self, casting_list: CastingList, purchase: Purchase, state: CharacterState
     ) -> list[EventFinding]:
         """Check (and set, the first time) the Path for a miracle list."""
         name = casting_list.name
@@ -593,12 +625,85 @@ class Replayer:
             if name not in state.sects:
                 state.sects.append(name)
             return []
-        if name in {state.path, *principles(state.path)}:
+        path = state.path
+        base = (
+            skill_base_name(purchase.skill)
+            if isinstance(purchase, SkillPurchase)
+            else None
+        )
+        if name == path:
+            return []
+        if base in PRINCIPLE_SKILLS:
+            if base == "Consecrate Item" and self._adjacent_access(purchase, state):
+                return []
+            return [
+                block(
+                    CharacterCheck.NOT_YOUR_PATH,
+                    f"{base} is learnt for the character's own Path ({path}), "
+                    f"not {name}",
+                )
+            ]
+        if base == _PATH_RUNES:
+            if name not in adjacent_paths(path):
+                return [
+                    block(
+                        CharacterCheck.NOT_YOUR_PATH,
+                        f"{name} Path Runes aren't beside {path}",
+                    )
+                ]
+            own = SkillPurchase(skill=_PATH_RUNES, casting_list=path)
+            if state.owns(own):
+                return []
+            return [
+                block(
+                    CharacterCheck.PREREQUISITE, f"needs {_PATH_RUNES} ({path}) first"
+                )
+            ]
+        if name in principles(path):
             return []
         return [
             block(
                 CharacterCheck.NOT_YOUR_PATH,
-                f"{name} miracles aren't open to a follower of {state.path}",
+                f"{name} miracles aren't open to a follower of {path}",
+            )
+        ]
+
+    def _adjacent_access(self, purchase: Purchase, state: CharacterState) -> bool:
+        """Whether the guild lets the character learn this skill for a Path adjacent
+        to their own (Artificers' Consecrate Item)."""
+        if not isinstance(purchase, SkillPurchase) or state.path is None:
+            return False
+        if purchase.casting_list not in adjacent_paths(state.path):
+            return False
+        context = state.context()
+        race = self._engine.race(context)
+        target = self._engine.target(purchase, race)
+        return any(
+            isinstance(e.effect, TrainingAccess)
+            and e.effect.adjacent_paths
+            and self._engine.covers(e.effect, target, race, context)
+            for e in self._engine.effects(context)
+        )
+
+    def _principle_count(
+        self, purchase: Purchase, state: CharacterState
+    ) -> list[EventFinding]:
+        """A block if a ceremony / consecration gives the wrong p for its Path."""
+        if (
+            not isinstance(purchase, SkillPurchase)
+            or purchase.principles is None
+            or purchase.casting_list is None
+            or skill_base_name(purchase.skill) not in PRINCIPLE_SKILLS
+        ):
+            return []
+        expected = len(principles(purchase.casting_list))
+        if purchase.principles == expected:
+            return []
+        return [
+            block(
+                CharacterCheck.PREREQUISITE,
+                f"{purchase.casting_list} has {expected} Principle(s), "
+                f"not p = {purchase.principles}",
             )
         ]
 

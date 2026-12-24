@@ -11,37 +11,29 @@
 - **Free skills:** a guild's free skills must be ones it gives (and no more of them);
   free background skill levels are limited to 4 up to Rank 10, then one more every 10
   Ranks (warnings).
-- **Promotions:** a guild group rank (Defender Corporal, ...) must exist in the guild's
-  group; its bonus CP are added (kept after leaving); a note if it comes before the
-  Guild Rank it's usually gained at.
 """
 
 from __future__ import annotations
-
-import re
 
 from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
 from ..rules.castings import CastingKind
 from ..rules.effects import (
     BalanceMeasure,
     BalanceRule,
-    BonusCp,
     FreeSkill,
     RequirePath,
     RequireRace,
     SchoolBalance,
-    amount_value,
 )
 from ..rules.names import skill_base_name
 from ..rules.paths import PRINCIPLES, principles
 from ..rules.selectors import resolve_skills
-from .events import FreeSource, Promoted
+from .events import FreeSource
 from .state import (
     CharacterCheck,
     CharacterState,
     EventFinding,
     block,
-    note,
     purchase_name,
     warning,
 )
@@ -351,45 +343,3 @@ def _bought(when_bought: str, purchase: SkillPurchase, state: CharacterState) ->
         isinstance(o.purchase, SkillPurchase) and o.purchase.skill.endswith(f" {step}")
         for o in state.owned
     )
-
-
-# Promotions --------------------------------------------------------------------------
-
-_USUAL_GUILD_RANK = re.compile(r"Guild Rank (\d+)")
-
-
-def promote(
-    event: Promoted, state: CharacterState, engine: CostEngine
-) -> list[EventFinding]:
-    """Gain a guild group rank: its bonus CP, and a note if it's early."""
-    if state.guild is None:
-        return [block(CharacterCheck.GUILD, "not in a guild")]
-    guild = engine.dataset.guild(state.guild.guild)
-    group = engine.dataset.guild_group(guild.group) if guild.group else None
-    rank = (
-        next((r for r in group.ranks if r.title == event.title), None)
-        if group
-        else None
-    )
-    if group is None or rank is None:
-        return [
-            block(CharacterCheck.GUILD, f"{guild.name} has no rank {event.title!r}")
-        ]
-    findings: list[EventFinding] = []
-    usual = _USUAL_GUILD_RANK.search(rank.gained or "")
-    guild_rank = state.guild_rank or 1
-    if usual and guild_rank < int(usual.group(1)):
-        findings.append(
-            note(
-                CharacterCheck.RANK_DUE,
-                f"{event.title} is usually gained at Guild Rank {usual.group(1)} "
-                f"(Guild Rank {guild_rank})",
-            )
-        )
-    curation = next((g for g in engine.curation.groups if g.group == group.name), None)
-    for item in curation.ranks.get(event.title, []) if curation else []:
-        for effect in item.effects:
-            if isinstance(effect, BonusCp):
-                state.cp_bonus += amount_value(effect.amount, guild_rank, state.rank)
-    state.titles.append(event.title)
-    return findings

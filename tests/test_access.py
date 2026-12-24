@@ -105,6 +105,19 @@ def test_trap_levels_need_cp_already_spent(engine: CostEngine) -> None:
     assert engine.check(level_5, spent_699).of(Check.RANK_TO_LEARN)
 
 
+def test_lore_mastery_needs_cp_already_spent(engine: CostEngine) -> None:
+    """Scouting Lore (New): Creature / Forager Lore Mastery, Advanced and Legendary
+    Mastery need Rank 20 / 40 / 70, with that Rank's CP already spent (user ruling)."""
+    scout = PricingContext(race="Human", classes=["Scout"], rank=45, cp_spent=399)
+    expertise = SkillPurchase(skill="Creature Lore Expertise")
+    assert engine.check(expertise, scout.model_copy(update={"cp_spent": 0})).allowed
+    assert engine.check(SkillPurchase(skill="Creature Lore Mastery"), scout).allowed
+    advanced = SkillPurchase(skill="Forager Lore Advanced Mastery")
+    blocked = engine.check(advanced, scout)
+    assert "400 CP already spent" in blocked.of(Check.RANK_TO_LEARN)[0].message
+    assert engine.check(advanced, scout.model_copy(update={"cp_spent": 400})).allowed
+
+
 # Training and requests ---------------------------------------------------------------
 
 

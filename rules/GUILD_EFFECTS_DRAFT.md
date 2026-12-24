@@ -178,7 +178,7 @@ A small hand-written table, because the site uses these phrases without defining
 
 | Type | Fields | Real examples |
 | --- | --- | --- |
-| `training_access` | `skills` or `castings`, `up_to` (level or step) | Advanced Training "Shield skills to Legendary Mastery", "Spells ... to level 5" |
+| `training_access` | `skills` or `castings`, `up_to` (level or step), `adjacent_paths` | Advanced Training "Shield skills to Legendary Mastery", "Spells ... to level 5". `adjacent_paths: true`: the skills may also be learnt for the Paths beside the character's own on the Religion page's grid, at order surcharge +1 (Artificers' Consecrate Item; user ruling) |
 | `training_from_guild` | `guild` | Archers "Advanced Training from one other Branch of the Defenders" (inside a choice) |
 | `casting_list_access` | `list` | Bladesingers "access to the Spellsword spell list"; Circle opposing Elemental School from GR 50 |
 | `extra_castings` | `list`, `extends` | Illuminati extra Light spells (already in the casting data; this links the bonus to it) |
@@ -373,7 +373,15 @@ ranks:
         - type: equipment
           quality: Superior
           choose: [weapon, shield, suit of armour]
+tracks:                       # promotion rules per track (site's track name)
+  Commissioned Officer (CO) Ranks:
+    request: true             # promotion must be requested from the Character Ref
+    purchasable: true         # can be bought with Groats; then all later ones must be
+    style_choice: defender_officer_style   # a change restarts at the first title
 ```
+
+The curation check reports a track that doesn't exist (stale) and a `style_choice` that
+isn't declared in `choices` (invalid). How the character model applies them: `ranks.py`.
 
 ## 5. Rulings so far (user)
 

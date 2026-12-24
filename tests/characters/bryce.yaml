@@ -54,7 +54,6 @@ skills:
   - Forager Lore Specialisation: 4
   - Forager Lore Expertise: 9
   - Forager Lore Mastery: 18
-  - Forager Lore Advanced Mastery: 36
   - Create Trap 1 (Trip and Entangle): {cost: 9, note: "sheet: Trap: Trip + Entangle", differs: "an old trap cost, from before traps moved to the 0-5 level scale (2025 Changelog)"}
   - Create Trap 2 (Double Trip and Entangle): {cost: 15, note: "sheet: Trap: Trip + Double Entangle", differs: "an old trap cost, from before traps moved to the 0-5 level scale (2025 Changelog)"}
   - Create Trap 0 (Thunder Clap 1): {cost: 6, note: "sheet: Trap: Thunderclap 1", differs: "an old trap cost, from before traps moved to the 0-5 level scale (2025 Changelog)"}
@@ -88,3 +87,4 @@ spells:
 other:
   - Trap - Trip: {cost: 3, note: "sheet: Trap: Trip; older trap list, no current Trip trap (Entangle is the current level-0 trap)"}
   - Trigger Trap: {cost: 5, note: "old separate skill; now a use of Disable Trap at one level lower"}
+  - Forager Lore Advanced Mastery: {cost: 36, note: "learnt under older rules: it now needs 400 CP already spent (Rank 40), and only 397 were (user: fix the sheet)"}

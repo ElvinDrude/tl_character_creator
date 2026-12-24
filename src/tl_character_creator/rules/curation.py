@@ -88,11 +88,26 @@ class GuildCuration(_Model):
     """Choices made once and referred to by several effects (`requires_choice`)."""
 
 
+class TrackRules(_Model):
+    """How promotion works on one track of a guild group's ranks (Defenders page)."""
+
+    request: bool = False
+    """Promotion must be requested from the Character Ref (Defender officers)."""
+    purchasable: bool = False
+    """A title can be bought with Groats: no superior equipment, and every later
+    promotion on the track must be bought too."""
+    style_choice: str | None = None
+    """A choice whose abilities restart at the track's first title when it's changed
+    (a Defender officer's Inspire / Self Preservation)."""
+
+
 class GroupCuration(_Model):
     """Curated effects for a guild group's ranks (rank title -> items)."""
 
     group: str
     ranks: dict[str, list[CuratedItem]]
+    tracks: dict[str, TrackRules] = Field(default_factory=dict[str, TrackRules])
+    """Track name (as on the site) -> its promotion rules."""
     choices: list[Choice] = Field(default_factory=list[Choice])
     """Choices made once and referred to by several effects (`requires_choice`),
     e.g. a Defender officer's Inspire or Self Preservation."""
@@ -309,6 +324,18 @@ def _compare_text(dataset: DataSet, curation: Curation, report: CurationReport) 
             f"{group_curation.group}: rank {title!r}"
             for title, rank in ranks.items()
             if rank.bonuses and title not in group_curation.ranks
+        ]
+        tracks = {r.track for r in ranks.values()}
+        report.stale += [
+            f"{group_curation.group}: no track {track!r}"
+            for track in group_curation.tracks
+            if track not in tracks
+        ]
+        choice_ids = {c.id for c in group_curation.choices}
+        report.invalid += [
+            f"{group_curation.group}: unknown style choice {rules.style_choice!r}"
+            for rules in group_curation.tracks.values()
+            if rules.style_choice is not None and rules.style_choice not in choice_ids
         ]
     curated_groups = {c.group for c in curation.groups}
     report.uncurated += [

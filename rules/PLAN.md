@@ -10,6 +10,9 @@
 > - **Before committing any piece of work, check this plan is up to date** (progress labels,
 >   "awaiting review" / "in progress" markers, milestone order, open questions). It has
 >   drifted from reality more than once.
+> - **Every user ruling goes into `rules/RULINGS.md`** (with an ID), as well as wherever it's
+>   applied. It's the register for reviewing all rulings at the end, with the user and later
+>   the Character Refs.
 > - Code style (from review): enums rather than string literals, docstrings on every function,
 >   `__all__` only in package `__init__.py` files, no "defensively" optional fields.
 
@@ -146,8 +149,10 @@ against total CP.
   *adjustment* mechanism: bonus CP to the budget, or a manual cost override on a purchase,
   each with a note.
 - Guild "one level lower" bonuses (Wardens) appear as modifier −1; level 0 at half cost.
-- Multi-class averaging (Gaheris, Human Warrior/Scout): Dexterity `7 x level`, Willpower `10 x level`,
-  Toughness `12 x level`.
+- Multi-class averaging (Gaheris, Human Warrior/Scout): the sheet averages the per-level
+  rate (Dexterity `7 x level`, Willpower `10 x level`, Toughness `12 x level`). The Characters
+  page averages each level's cost instead (Kagan's 10, 21, 31, 42); the app follows the page
+  (see M3b).
 - Guild discounts: Pathfinders' half-cost Dagger chain (1, 2, 4, 8) and a free Leather Proficiency.
 - Bonus CP added to the budget: Defenders NCO ranks (5 Corporal, 10 Sergeant, 15 Lead Sergeant).
 - Hand-entered overrides exist (a cost typed over the formula; notes like "Changed cost for
@@ -406,6 +411,26 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     school / Path of Read/Write Runes.
   - Not yet: an officer changing style (restarting at the Lieutenant ability); now part of
     M4b step 1.
+- M4b step 1 (awaiting review): fixes from the rules review.
+  - Path rules (`replay._follow`): Religious Ceremony and Consecrate Item for the
+    character's own Path (or a Sect) only; p is worked out from the list when not given,
+    and a wrong p blocks. Path Runes: the own Path's first, then the adjacent Paths'
+    (`rules.paths.adjacent_paths`: beside it on the grid, not diagonal). Artificers'
+    Consecrate Item for adjacent Paths at surcharge +1 (`training_access` gains
+    `adjacent_paths`).
+  - Defender ranks move to `character/ranks.py` with a `GroupRanks` record on the state:
+    each track's bonuses from one title; a track started after another lags one title
+    for good, and the old track's bonuses are kept; bonus CP with a title's bonuses,
+    once per title; equipment gifts add up (taken back on demotion); a `Demoted` event;
+    `Promoted(bought=True)` for a bought commission (a note of the minimum Groats, no
+    superior equipment, later promotions must be bought: warning); officer promotions
+    need a Ref request (warning); an officer's style change restarts at Lieutenant.
+    Curated as `tracks` in `guild_groups/defenders.yaml`.
+  - Multicast / Combined Prayer / Multitrap cost what was paid for the parts (replay).
+  - Creature / Forager Lore Mastery and above: Rank 20 / 40 / 70 with the CP already
+    spent (engine); the sheet timelines buy them late.
+  - Bryce's first sheet: Forager Lore Advanced Mastery moved to `other:` (learnt under
+    older rules; only 397 of the 400 CP were spent; user: fix the sheet).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -439,7 +464,7 @@ Standing, Rank, Death Threshold, CP/MP accounting, weapon damage, shield break).
 
 **M4b: Finish the character model** (added 2026-12-24 from the rules review below; it must
 come before M6, so the first save format doesn't need migrating at once). In this order:
-1. *Fix what the code gets wrong* (the rulings settle these; no design needed):
+1. *Fix what the code gets wrong* (done, awaiting review; see Progress):
    - Read/Write Path Runes for the Paths next to the character's own (not diagonal), and
      Artificers' Consecrate Item for them: `replay._follow` blocks both today.
    - Religious Ceremony and Consecrate Item for the character's own Path or Sect only (not
@@ -467,7 +492,9 @@ come before M6, so the first save format doesn't need migrating at once). In thi
 5. *The remaining gaps* from the review: a Background event with each background's skill
    table as data; Fetch / Spirit Guide companions (priced, no CP before Rank 5); joining
    checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
-   choice fixed at first joining; Knights of the Kingdom and noble titles; Form spells need
+   choice fixed at first joining; Knights of the Kingdom and noble titles, with all title
+   logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
+   via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
    their school / Sect as primary; Lethal Strike / Backstab / Sniping against Life, Justice
    and Freedom (both ways); Witch Doctors' rituals from one school; player-created castings;
    the replay using `Price.conditional`.
@@ -489,6 +516,14 @@ bundled data plus an override location for newer data files.
 
 **Later:** monsters, GM/Ref override mode, printable/exported character sheet, licensing check.
 
+**Later: documentation pass** (user, 2026-12-24). Review every docstring, comment and doc for
+references that will go stale, e.g. "Skills (New)" or "Castings (New)": the "(New)" pages may
+vanish when their changes are merged back into the original pages. Cite rules pages in a way
+that survives that (page name without "(New)", or the manifest's base title).
+
+**Later: review all rulings** (user, 2026-12-24) with the user, and offer the list to the
+Character Refs: `rules/RULINGS.md`.
+
 ## Rules review: gaps found (2026-12-24)
 
 After Kingdom Favour (650) turned out to be missing, every System page was read in full
@@ -503,7 +538,7 @@ before building further. **LATER** = a named later milestone.
 - *Path Runes:* 799 says that after their own Path's Runes, a character "can then learn the
   Temple Runes of the Paths closest to their own (but not diagonally related)". The replay's
   `_follow` blocks anything outside the Path and its Principles. The same check wrongly blocks
-  Artificers' Consecrate Item for adjacent Paths (80).
+  Artificers' Consecrate Item for adjacent Paths (516).
 - *Ceremony / Consecrate Item:* 799 says "only learn Religious Ceremony for their own Path or
   Sect" (Consecrate Item likewise, unless an Artificer). The code allows them for the Path's
   Principle lists, at p = 1.
@@ -657,7 +692,9 @@ before building further. **LATER** = a named later milestone.
 1. Guild Path requirement: the purchase **stays blocked**. The block explains that the page
    says the character would be expelled from the guild.
 2. Defender ranks: **follow the page**, "the first bonuses received", so officer bonuses lag
-   one title. This replaces the "highest rank on each track" ruling.
+   one title. This replaces the "highest rank on each track" ruling. Clarified later the
+   same day: the lag is for good (Kelvor at Overcaptain has the Captain bonuses), the NCO
+   bonuses are kept alongside, and equipment gifts add up (R95, R118).
 3. A Path change adds +1 to **class-based costs only**. Every race-table row is class-based
    (Background Skills too: 5 for every class), so today's behaviour is already right. It
    matters only for costs from outside the class columns when they arrive (the Fetch /
@@ -859,9 +896,20 @@ Decided questions are struck through; their answers are under **Decisions**.
     approvable warning.
   - Defender ranks (2026-12-24, replacing "highest rank on each track"): at each Guild
     Rank, a character gets the NCO or the officer bonuses, whichever they received first
-    (518). An NCO who transfers to officer keeps the NCO bonuses and gains each officer
-    title's bonuses one title late (the Kelvor example). Bonus CP are given once per title,
-    not again after a demotion and re-promotion.
+    (518). An NCO who transfers to officer keeps the NCO bonuses **alongside** and gains
+    each officer title's bonuses one title late, for good: as he "spent one rank as an
+    NCO", Kelvor at Overcaptain has the Captain bonuses. Each officer title's equipment
+    gift adds to the earlier ones (taken back on demotion, given back on re-promotion).
+    Bonus CP are given once per title, not again after a demotion and re-promotion. A
+    demotion is its own `Demoted` event.
+  - Defender officers: promotion needs a Ref request (approvable warning). A bought
+    commission has no minimum Guild Rank and no superior equipment, and every later
+    officer promotion must be bought (warning). A style change (Inspire / Self
+    Preservation) restarts at the Lieutenant ability and improves with every promotion;
+    a second **or later** change improves with every other promotion.
+  - Religious Ceremony / Consecrate Item for the character's own Path or Sect only.
+    Artificers' Consecrate Item for an adjacent Path costs order surcharge **+1**.
+    Path Runes: own Path first, then the adjacent Paths (not diagonal).
   - Guild Path requirement: a first miracle / ceremony / consecration / Runes for a Path
     the guild doesn't allow stays **blocked**. The block explains that the page (77) says
     the character would be expelled.
@@ -877,7 +925,7 @@ Decided questions are struck through; their answers are under **Decisions**.
   - Circle / Druid surcharge reductions are timeline events, checked for their Guild Rank
     (one per 15), for delay, and for the list having been learnt before then.
   - No class changes (removed in the Changelog; the Defenders page's example is old). Path
-    changes are modelled later (+1 to every class cost, losing lost Principles' miracles).
+    changes are modelled (`ChangePath`, see the Path change entry above).
 - **Background skills** cost a flat 5 CP per level bought (Proficiency, Expertise, Mastery:
   one purchase each). Bought levels don't count towards the background skill limit (the
   free background skills): the character model (M4) must keep them apart.

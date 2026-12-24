@@ -33,6 +33,7 @@ class EventType(StrEnum):
     LEAVE_GUILD = "leave_guild"
     MAKE_CHOICE = "make_choice"
     PROMOTED = "promoted"
+    DEMOTED = "demoted"
     CHANGE_PATH = "change_path"
     REDUCE_SURCHARGE = "reduce_surcharge"
     SPEND_CP = "spend_cp"
@@ -174,12 +175,23 @@ class Promoted(_Event):
 
     type: Literal[EventType.PROMOTED] = EventType.PROMOTED
     title: str
+    bought: bool = False
+    """Bought with Groats (a Defender commission): no superior equipment, and every
+    later promotion on that track must be bought too."""
+
+
+class Demoted(_Event):
+    """Dropping to a lower title on a guild group's track (Defenders page). Its bonus
+    CP aren't given again on a later re-promotion."""
+
+    type: Literal[EventType.DEMOTED] = EventType.DEMOTED
+    title: str
 
 
 class ChangePath(_Event):
-    """Changing Path (Religion page): every later price is 1 CP more (per change), and
-    miracles from Principles the new Path lacks are lost. Until the new Path's
-    Principles are balanced, new CP should go on its miracles."""
+    """Changing Path (Religion page): every later class-based price is 1 CP more (per
+    change), and miracles from Principles the new Path lacks are lost. Until the new
+    Path's Principles are balanced, new CP should go on its miracles."""
 
     type: Literal[EventType.CHANGE_PATH] = EventType.CHANGE_PATH
     path: str
@@ -205,6 +217,7 @@ Event = Annotated[
     | LeaveGuild
     | MakeChoice
     | Promoted
+    | Demoted
     | ChangePath
     | ReduceSurcharge
     | SpendCP,
