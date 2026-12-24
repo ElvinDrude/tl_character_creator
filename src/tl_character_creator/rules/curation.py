@@ -7,6 +7,8 @@ Layout (`data/curated/`, hand-written, never touched by the extractor):
   sections that share most of their text (the Amazon and Barbarian classes), with
   the shared items written once as YAML anchors and aliases
 - `guild_groups/<group>.yaml`: `GroupCuration` (e.g. the Defender ranks)
+- `adepts.yaml`: `AdeptCuration` per Adept skill: what the Skills page's Adept
+  prerequisites mean (`adepts`)
 
 Each curated item quotes the site text it describes. `check_curation` compares
 the overlay with the extracted guild data and reports:
@@ -27,6 +29,7 @@ from typing import Any, cast
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from .adepts import AdeptCuration, check_adepts
 from .castings import CastingListKind
 from .dataset import DataSet
 from .effects import (
@@ -119,6 +122,7 @@ class Curation(_Model):
     skill_groups: SkillGroups
     guilds: list[GuildCuration]
     groups: list[GroupCuration]
+    adepts: list[AdeptCuration]
 
 
 class CurationReport(BaseModel):
@@ -161,6 +165,7 @@ def load_curation(directory: Path = BUNDLED_CURATION_DIR) -> Curation:
                 _read_yaml(p)
                 for p in sorted((directory / "guild_groups").glob("*.yaml"))
             ],
+            "adepts": _read_yaml(directory / "adepts.yaml"),
         }
     )
 
@@ -424,6 +429,12 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     """Compare the overlay with the extracted guild data (see module docstring)."""
     report = CurationReport()
     _compare_text(dataset, curation, report)
+    stale, uncurated, invalid = check_adepts(
+        dataset, curation.adepts, curation.skill_groups
+    )
+    report.stale += stale
+    report.uncurated += uncurated
+    report.invalid += invalid
     report.invalid += _missing_path_requirements(curation)
 
     declared, repeated = _declared_choices(curation)

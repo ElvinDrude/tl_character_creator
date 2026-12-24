@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 rules_snapshot: '2026-12-23'
 nature_sects:
 - Tree
@@ -55,6 +55,161 @@ casting_rank_to_learn:
 - level: 15
   instant_cast: null
   ritual: 160
+skill_prerequisites:
+- skill: Recognise Creature Expertise
+  needs: Recognise Creature Specialisation
+- skill: Recognise Creature Mastery
+  needs: Recognise Creature Expertise
+- skill: Recognise Creature Advanced Mastery
+  needs: Recognise Creature Mastery
+- skill: Recognise Creature Legendary Mastery
+  needs: Recognise Creature Advanced Mastery
+- skill: Creature Lore Proficiency
+  needs: Recognise Creature Specialisation
+- skill: Creature Lore Specialisation
+  needs: Recognise Creature Specialisation
+- skill: Creature Lore Expertise
+  needs: Recognise Creature Expertise
+- skill: Creature Lore Mastery
+  needs: Recognise Creature Mastery
+- skill: Creature Lore Advanced Mastery
+  needs: Recognise Creature Advanced Mastery
+- skill: Creature Lore Legendary Mastery
+  needs: Recognise Creature Legendary Mastery
+- skill: Recognise Smell Specialisation
+  needs: Recognise Smell Proficiency
+- skill: Recognise Smell Expertise
+  needs: Recognise Smell Specialisation
+- skill: Recognise Smell Mastery
+  needs: Recognise Smell Expertise
+- skill: Recognise Smell Advanced Mastery
+  needs: Recognise Smell Mastery
+- skill: Recognise Smell Legendary Mastery
+  needs: Recognise Smell Advanced Mastery
+- skill: Forager Lore Proficiency
+  needs: Recognise Smell Proficiency
+- skill: Forager Lore Specialisation
+  needs: Recognise Smell Specialisation
+- skill: Forager Lore Expertise
+  needs: Recognise Smell Expertise
+- skill: Forager Lore Mastery
+  needs: Recognise Smell Mastery
+- skill: Forager Lore Advanced Mastery
+  needs: Recognise Smell Advanced Mastery
+- skill: Forager Lore Legendary Mastery
+  needs: Recognise Smell Legendary Mastery
+- skill: Recognise Tracks Specialisation
+  needs: Recognise Tracks Proficiency
+- skill: Recognise Tracks Expertise
+  needs: Recognise Tracks Specialisation
+- skill: Recognise Tracks Mastery
+  needs: Recognise Tracks Expertise
+- skill: Recognise Tracks Advanced Mastery
+  needs: Recognise Tracks Mastery
+- skill: Recognise Tracks Legendary Mastery
+  needs: Recognise Tracks Advanced Mastery
+adept_abilities:
+- adept: Weapon Adept
+  name: Disarm
+  level: 1
+  prerequisites: null
+- adept: Weapon Adept
+  name: Knockback
+  level: 1
+  prerequisites: null
+- adept: Weapon Adept
+  name: Shattering Blow
+  level: 1
+  prerequisites: null
+- adept: Weapon Adept
+  name: Swift
+  level: 1
+  prerequisites: null
+- adept: Weapon Adept
+  name: Undodgeable
+  level: 2
+  prerequisites: For each use of Undodgeable you buy, you must have bought a corresponding use of Swift
+- adept: Weapon Adept
+  name: Piercing
+  level: 1
+  prerequisites: null
+- adept: Weapon Adept
+  name: Through
+  level: 3
+  prerequisites: For each use of Through you buy, you must have bought a corresponding use of Piercing
+- adept: Weapon Adept
+  name: True Strike
+  level: 3
+  prerequisites: For each use of True Strike you buy, you must have bought a corresponding use of Undodgeable
+    & Through
+- adept: Armour Adept
+  name: Ablative Armour
+  level: 1
+  prerequisites: Armour Proficiency
+- adept: Armour Adept
+  name: Redirection
+  level: 1
+  prerequisites: Armour Expertise
+- adept: Armour Adept
+  name: Arcane Surge
+  level: 1
+  prerequisites: null
+- adept: Armour Adept
+  name: Improved Evasion
+  level: 2
+  prerequisites: Any of Fur, Padded, Leather or Reinforced Leather Expertise or Dexterity 4
+- adept: Armour Adept
+  name: Heavy Armour
+  level: 2
+  prerequisites: Any of Chain, Banded or Plate Expertise
+- adept: Magic Adept
+  name: Self To Touch
+  level: 2
+  prerequisites: null
+- adept: Magic Adept
+  name: Touch to Range
+  level: 1
+  prerequisites: null
+- adept: Magic Adept
+  name: Extend Range
+  level: 1
+  prerequisites: null
+- adept: Magic Adept
+  name: Swift
+  level: 1
+  prerequisites: null
+- adept: Magic Adept
+  name: Undodgeable
+  level: 2
+  prerequisites: For each use of Undodgeable you buy, you must have bought a corresponding use of Swift
+- adept: Magic Adept
+  name: Instant Cast
+  level: 4
+  prerequisites: null
+- adept: Miracle Adept
+  name: Self To Touch
+  level: 2
+  prerequisites: null
+- adept: Miracle Adept
+  name: Touch to Range
+  level: 1
+  prerequisites: null
+- adept: Miracle Adept
+  name: Extend Range
+  level: 1
+  prerequisites: null
+- adept: Miracle Adept
+  name: Swift
+  level: 1
+  prerequisites: null
+- adept: Miracle Adept
+  name: Undodgeable
+  level: 2
+  prerequisites: For each use of Undodgeable you buy, you must have bought a corresponding use of Swift
+- adept: Miracle Adept
+  name: Instant Cast
+  level: 4
+  prerequisites: null
 race_files:
 - human
 - elf

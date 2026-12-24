@@ -180,6 +180,8 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
             casting_rank_to_learn=[],
             guilds=[],
             guild_groups=[],
+            skill_prerequisites=[],
+            adept_abilities=[],
         )
 
 

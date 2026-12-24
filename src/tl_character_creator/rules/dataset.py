@@ -9,8 +9,9 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
 from .guilds import Guild, GuildGroup
 from .models import Race
+from .skill_rules import AdeptAbility, SkillPrerequisite
 
-DATA_SCHEMA_VERSION = 1
+DATA_SCHEMA_VERSION = 2
 """Bump when the shape of the data files changes incompatibly."""
 
 
@@ -31,6 +32,10 @@ class DataSet(BaseModel):
     """Minimum Rank to learn each spell/miracle level (the same for every list)."""
     guilds: list[Guild]
     guild_groups: list[GuildGroup]
+    skill_prerequisites: list[SkillPrerequisite]
+    """Prerequisites between skills stated on the Skills page."""
+    adept_abilities: list[AdeptAbility]
+    """The abilities each Adept skill can be bought as (Skills page)."""
 
     @model_validator(mode="after")
     def _check_schema_version(self) -> DataSet:

@@ -10,19 +10,24 @@ from .casting_tables import NATURE_SECTS, extract_castings, extract_rank_to_lear
 from .guild_pages import extract_guilds
 from .pages import SnapshotPages
 from .race_tables import extract_races
+from .skills_page import extract_skill_rules
 
 
 def extract_dataset(rules_dir: Path) -> DataSet:
-    """Build a `DataSet` (races, castings, guilds) from the snapshot dir."""
+    """Build a `DataSet` (races, castings, guilds, skill rules) from the snapshot."""
     pages = SnapshotPages(rules_dir)
     rank_to_learn = extract_rank_to_learn(pages)
     guilds, guild_groups = extract_guilds(pages)
+    races = extract_races(pages)
+    prerequisites, abilities = extract_skill_rules(pages, races[0])
     return DataSet(
         rules_snapshot=pages.snapshot,
-        races=extract_races(pages),
+        races=races,
         castings=extract_castings(pages, rank_to_learn),
         nature_sects=NATURE_SECTS,
         casting_rank_to_learn=rank_to_learn,
         guilds=guilds,
         guild_groups=guild_groups,
+        skill_prerequisites=prerequisites,
+        adept_abilities=abilities,
     )

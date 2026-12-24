@@ -1,0 +1,55 @@
+# Hand-curated. What the Skills page's Adept prerequisites mean (rules/adepts.py).
+# Each `text` quotes the page as extracted; `python -m tl_character_creator.rules`
+# reports text that has changed.
+- adept: Weapon Adept
+  abilities:
+    Undodgeable:
+      text: For each use of Undodgeable you buy, you must have bought a corresponding use of Swift
+      uses_of: [Swift]
+    Through:
+      text: For each use of Through you buy, you must have bought a corresponding use of Piercing
+      uses_of: [Piercing]
+    True Strike:
+      text: For each use of True Strike you buy, you must have bought a corresponding use of Undodgeable & Through
+      uses_of: [Undodgeable, Through]
+  not_for:
+    Disarm:
+      text: Weapon Adepts (excluding Disarm) can be bought for Fist or Claw (which includes using the Claw Hand miracle).
+      types: [Fist, Claw]
+  missile_skips:
+    text: For Missile Weapons you can skip the requirement for learning the Swift and Piercing skills (though Through & Undodgeable are still bought at the Level 3/2 cost).
+    abilities: [Swift, Piercing]
+
+- adept: Armour Adept
+  abilities:
+    Ablative Armour:
+      text: Armour Proficiency
+      needs_any: [{group: armour, step: Proficiency}]
+    Redirection:
+      text: Armour Expertise
+      needs_any: [{group: armour, step: Expertise}]
+    # Padded has no skill of its own in the cost tables, so it isn't listed.
+    Improved Evasion:
+      text: Any of Fur, Padded, Leather or Reinforced Leather Expertise or Dexterity 4
+      needs_any:
+        - {skill: Furs/Leather Expertise}
+        - {skill: Reinforced Leather Expertise}
+        - {skill: Dexterity, level: 4}
+    Heavy Armour:
+      text: Any of Chain, Banded or Plate Expertise
+      needs_any:
+        - {skill: Chain Expertise}
+        - {skill: Banded Expertise}
+        - {skill: Plate Expertise}
+
+- adept: Magic Adept
+  abilities:
+    Undodgeable:
+      text: For each use of Undodgeable you buy, you must have bought a corresponding use of Swift
+      uses_of: [Swift]
+
+- adept: Miracle Adept
+  abilities:
+    Undodgeable:
+      text: For each use of Undodgeable you buy, you must have bought a corresponding use of Swift
+      uses_of: [Swift]

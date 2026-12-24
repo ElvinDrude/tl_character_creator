@@ -198,6 +198,8 @@ def test_unknown_group_is_rejected(data: DataSet) -> None:
             casting_rank_to_learn=[],
             guilds=[lost],
             guild_groups=[],
+            skill_prerequisites=[],
+            adept_abilities=[],
         )
 
 
