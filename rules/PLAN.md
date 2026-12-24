@@ -283,6 +283,23 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     written; git didn't notice (same size/mtime). Restored by regenerating. If data looks wrong,
     check every tracked file with `git hash-object` against `git ls-files -s`.
 
+- M3 first slice (awaiting review): the cost engine, `engine/pricing.py`.
+  - `CostEngine(dataset, curation).price(purchase, context) -> Price` (cost, breakdown,
+    conditional offers). `PricingContext`: race, classes (1-2), Rank, current
+    `GuildMembership` (guild, Guild Rank, subtype, choices), casting order surcharges.
+    Purchases: `SkillPurchase` (level, p, weapon chain for "As Weapon ...", list for
+    school/Sect dependent skills), `CastingPurchase`, `StatPurchase` (threshold stats),
+    `CombinedPurchase` (Multicast / Combined Prayer / Multitrap).
+  - Guild effects priced: `cost_multiplier` (with `floor_class`), `level_shift` (level 0 at
+    half cost), `order_surcharge`, `cost_as_class`; choices, subtypes, `requires_choice`,
+    rank/class gating. Choice picks are checked (unknown option, option for another class,
+    more picks than the choice's count).
+  - Tests: the rules pages' worked examples (Winterlight, Carlsberg, Tiddles, Axe, Adiuvo,
+    Biscuit) and the workbook's Gaheris / Pathfinder numbers, plus guild cases.
+  - Not yet: access checks (restricted / request / training / forbid, Rank to learn), the
+    school order itself and `order_surcharge_reduction` (the timeline's job, M4), free
+    skills (granted by the timeline).
+
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
   restrictions, cost formula types, versioned `DataSet`.
@@ -433,6 +450,17 @@ Decided questions are struck through; their answers are under **Decisions**.
 **Rules interpretation**
 - Multi-class + guild: **average the class costs first** (floor, min 1), **then** apply the guild
   reduction (round down, min 1).
+- **Only the current guild's bonuses apply to prices** (one guild at a time; swapping is
+  allowed). If several of its reductions (or level shifts) cover one purchase, only the best
+  one applies (overlaps barely occur in the curated data).
+- **Threshold bands count bought points:** with Life Threshold 57, the first 57 points bought
+  cost the base, the next 57 base + 1, ... (Characters page). Guild-granted points don't count.
+- **Read/Write Runes has no order surcharge** (a flat cost; buying it only sets the order).
+- **Multicast / Combined Prayer / Multitrap** cost the total of the named entries' prices for
+  the character (order surcharge and guild reductions included), not their chains.
+- A "-" cost means the class can't buy the skill. Only the Barbarian table has "-" cells
+  (Learn Spell, Multicast, Magic Adept), and Barbarians can't multi-class, so a multi-class
+  never meets one; the engine refuses such a purchase rather than guessing.
 - **Level-gated restrictions:** a coloured "Level N+" note on a skill row (red `[REQUEST]` or
   brown `[RESTRICTED]`) means levels N and above are restricted. Levels below N are not.
   The cost formula is the same at every level. So restrictions are stored per level, not per skill.

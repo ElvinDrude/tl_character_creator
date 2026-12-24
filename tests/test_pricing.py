@@ -1,0 +1,351 @@
+"""The cost engine: the rules pages' worked examples, then guild effects."""
+
+import pytest
+
+from tl_character_creator.engine import (
+    CastingPurchase,
+    CombinedPurchase,
+    CostEngine,
+    GuildMembership,
+    NotPurchasableError,
+    PricingContext,
+    SkillPurchase,
+    StatPurchase,
+    ThresholdStat,
+)
+from tl_character_creator.rules import load_curation, load_dataset
+
+
+@pytest.fixture(scope="module")
+def engine() -> CostEngine:
+    return CostEngine(load_dataset(), load_curation())
+
+
+def cost(engine: CostEngine, purchase: object, context: PricingContext) -> int:
+    """The price's cost, for brevity."""
+    return engine.price(purchase, context).cost  # pyright: ignore[reportArgumentType]
+
+
+def spell(casting_list: str, entry: str) -> CastingPurchase:
+    """Shorthand for a casting purchase."""
+    return CastingPurchase(casting_list=casting_list, entry=entry)
+
+
+# Worked examples from the rules pages ------------------------------------------------
+
+
+def test_winterlight_school_order(engine: CostEngine) -> None:
+    """Magic page: an Elf Mage with General primary, Fire secondary, Earth & Air
+    tertiary."""
+    winterlight = PricingContext(
+        race="Elf",
+        classes=["Mage"],
+        casting_order={"General": 0, "Fire": 1, "Earth": 2, "Air": 2},
+    )
+    assert cost(engine, spell("General", "Detect Magic"), winterlight) == 2
+    ritual = SkillPurchase(skill="Magic Ritual", level=0, casting_list="Fire")
+    assert cost(engine, ritual, winterlight) == 9
+    assert cost(engine, spell("Earth", "Endurance 3"), winterlight) == 6
+    assert cost(engine, spell("Air", "Air Blast 2"), winterlight) == 6
+
+
+def test_non_principle_path_miracles_are_a_level_higher(engine: CostEngine) -> None:
+    """Religion page: Carlsberg, a Human Priest of Justice, learns Heal Wounds 4."""
+    carlsberg = PricingContext(
+        race="Human",
+        classes=["Priest"],
+        casting_order={"Justice": 0, "Order": 1, "Life": 1},
+    )
+    assert cost(engine, spell("Order", "Heal Wounds 4"), carlsberg) == 4
+
+
+def test_sect_order_for_miracles_and_ceremonies(engine: CostEngine) -> None:
+    """Religion page: Tiddles, a Human Priest, Animal primary and Tree secondary.
+    (The page's Claw Hand 2 is now Claw Hand 3, still level 0.)"""
+    tiddles = PricingContext(
+        race="Human", classes=["Priest"], casting_order={"Animal": 0, "Tree": 1}
+    )
+    assert cost(engine, spell("Animal", "Claw Hand 3"), tiddles) == 2
+    assert cost(engine, spell("Tree", "Shillelagh 0"), tiddles) == 4
+    for sect, expected in [("Animal", 8), ("Tree", 9)]:
+        ceremony = SkillPurchase(
+            skill="Religious Ceremony", level=0, principles=1, casting_list=sect
+        )
+        assert cost(engine, ceremony, tiddles) == expected
+
+
+def test_threshold_bands(engine: CostEngine) -> None:
+    """Characters page: Axe, a Half-Ogre Warrior, Life Threshold 57, base cost 1."""
+    axe = PricingContext(race="Half-Ogre", classes=["Warrior"])
+    costs = [
+        cost(engine, StatPurchase(stat=ThresholdStat.LIFE, bought_before=n), axe)
+        for n in (0, 56, 57, 113, 114)
+    ]
+    assert costs == [1, 1, 2, 2, 3]
+
+
+def test_talisman_levels_cost_n_plus_level(engine: CostEngine) -> None:
+    """Skills page: Adiuvo, an Elf Mage, Create Talisman 3 = 3 + 4 + 5 CP."""
+    adiuvo = PricingContext(race="Elf", classes=["Mage"])
+    steps = [SkillPurchase(skill="Create Talisman", level=n) for n in (1, 2, 3)]
+    assert sum(p.cost for p in engine.price_all(steps, adiuvo)) == 12
+
+
+def test_combined_prayer_costs_its_parts(engine: CostEngine) -> None:
+    """Skills page: Biscuit, a Human Chaos Priest: Dispel 4 (10) + Destroy (R) (4).
+    (Dispel is now Dispel Miracle.)"""
+    biscuit = PricingContext(
+        race="Human", classes=["Priest"], casting_order={"Chaos": 0}
+    )
+    parts: list[CastingPurchase | SkillPurchase] = [
+        spell("Chaos", "Dispel Miracle 4"),
+        spell("Chaos", "Destroy (R)"),
+    ]
+    assert [cost(engine, p, biscuit) for p in parts] == [10, 4]
+    combined = CombinedPurchase(skill="Combined Prayer", parts=parts)
+    assert cost(engine, combined, biscuit) == 14
+
+
+def test_multi_class_averages_each_level(engine: CostEngine) -> None:
+    """Workbook (Gaheris, Human Warrior/Scout): Dexterity 7, Willpower 10, Toughness
+    12 per level."""
+    gaheris = PricingContext(race="Human", classes=["Warrior", "Scout"])
+    per_level = [
+        cost(engine, SkillPurchase(skill=s, level=1), gaheris)
+        for s in ("Dexterity", "Willpower", "Toughness")
+    ]
+    assert per_level == [7, 10, 12]
+    assert cost(engine, SkillPurchase(skill="Toughness", level=3), gaheris) == 37
+
+
+# Skills priced from other rows -----------------------------------------------------
+
+
+def test_weapon_references_use_the_chosen_chain(engine: CostEngine) -> None:
+    warrior = PricingContext(race="Human", classes=["Warrior"])
+    subdue = SkillPurchase(skill="Subdue Proficiency", weapon_chain="1H Weapon")
+    specialisation = SkillPurchase(skill="1H Weapon Specialisation")
+    assert cost(engine, subdue, warrior) == cost(engine, specialisation, warrior)
+    price = engine.price(subdue, warrior)
+    assert "as 1H Weapon Specialisation" in price.breakdown[0]
+    with pytest.raises(ValueError, match="weapon_chain"):
+        engine.price(SkillPurchase(skill="Favoured Weapon"), warrior)
+
+
+def test_class_that_cannot_learn_a_skill(engine: CostEngine) -> None:
+    witch_doctor = PricingContext(
+        race="Barbarian", classes=["Witch Doctor"], casting_order={"Fire": 0}
+    )
+    with pytest.raises(NotPurchasableError):
+        engine.price(spell("Fire", "Fire Dart 2"), witch_doctor)
+
+
+def test_school_dependent_skills_need_their_list(engine: CostEngine) -> None:
+    mage = PricingContext(race="Elf", classes=["Mage"], casting_order={"Fire": 0})
+    with pytest.raises(ValueError, match="casting_list"):
+        engine.price(SkillPurchase(skill="Magic Ritual", level=1), mage)
+    with pytest.raises(ValueError, match="no order surcharge"):
+        engine.price(spell("Water", "Condense"), mage)
+
+
+def test_read_write_runes_has_no_order_surcharge(engine: CostEngine) -> None:
+    mage = PricingContext(race="Elf", classes=["Mage"], casting_order={"Fire": 2})
+    runes = SkillPurchase(skill="Read/Write School Runes")
+    plain = PricingContext(race="Elf", classes=["Mage"])
+    assert cost(engine, runes, mage) == cost(engine, runes, plain)
+
+
+def test_invalid_class_combinations(engine: CostEngine) -> None:
+    runes = SkillPurchase(skill="Read/Write School Runes")
+    for classes in (["Warrior", "Warrior"], ["Knight"]):
+        with pytest.raises(ValueError):
+            engine.price(runes, PricingContext(race="Human", classes=classes))
+    barbarian = PricingContext(race="Barbarian", classes=["Berserker", "Shaman"])
+    with pytest.raises(ValueError, match="multi-class"):
+        engine.price(runes, barbarian)
+
+
+# Guild effects ---------------------------------------------------------------------
+
+
+def guild(name: str, **choices: list[str]) -> GuildMembership:
+    """Membership of a guild with these choices."""
+    return GuildMembership(guild=name, choices=choices)
+
+
+def test_pathfinder_chosen_chain_at_half_cost(engine: CostEngine) -> None:
+    """Workbook: the Pathfinders' half-cost Dagger chain costs 1, 2, 4, 8."""
+    pathfinder = PricingContext(
+        race="Human",
+        classes=["Scout"],
+        guild=guild("Pathfinders", pathfinder_weapon_chain=["Dagger"]),
+    )
+    steps = ["Proficiency", "Specialisation", "Expertise", "Mastery"]
+    costs = [
+        cost(engine, SkillPurchase(skill=f"Dagger {s}"), pathfinder) for s in steps
+    ]
+    assert costs == [1, 2, 4, 8]
+    # Without the choice, full cost.
+    no_choice = pathfinder.model_copy(update={"guild": guild("Pathfinders")})
+    assert cost(engine, SkillPurchase(skill="Dagger Mastery"), no_choice) == 16
+
+
+def test_guild_reduction_after_multi_class_average(engine: CostEngine) -> None:
+    guard = PricingContext(
+        race="Human", classes=["Warrior", "Scout"], guild=guild("Guards")
+    )
+    price = engine.price(SkillPurchase(skill="Plate Proficiency"), guard)
+    assert price.cost == 6  # average of 6 and 18 is 12, then half
+    assert price.breakdown[-1] == "guild 1/2 cost: 6"
+
+
+def test_tower_level_shift_and_half_cost_level_zero(engine: CostEngine) -> None:
+    tower = PricingContext(
+        race="Elf",
+        classes=["Mage"],
+        casting_order={"Fire": 0, "Earth": 1, "Air": 1},
+        guild=guild("Towers"),
+    )
+    assert cost(engine, spell("Fire", "Fire Dart 2"), tower) == 2  # level 1 as 0
+    assert cost(engine, spell("Fire", "Ignite"), tower) == 1  # level 0 at half cost
+    assert cost(engine, spell("Earth", "Endurance 3"), tower) == 4  # not own school
+
+
+def test_level_shift_offsets_the_order_surcharge(engine: CostEngine) -> None:
+    """Healers learn healing castings a level lower; Order is secondary (+1)."""
+    healer = PricingContext(
+        race="Human",
+        classes=["Priest"],
+        casting_order={"Life": 0, "Order": 1},
+        guild=guild("Healers"),
+    )
+    assert cost(engine, spell("Order", "Heal Wounds 4"), healer) == 2
+
+
+def test_order_surcharge_cancelled_by_temple(engine: CostEngine) -> None:
+    justice = PricingContext(
+        race="Human",
+        classes=["Priest"],
+        casting_order={"Justice": 0, "Order": 1, "Life": 1},
+        guild=guild("Temple of Justice"),
+    )
+    assert cost(engine, spell("Order", "Heal Wounds 4"), justice) == 2
+
+
+def test_trap_level_shift(engine: CostEngine) -> None:
+    hunter = PricingContext(
+        race="Human", classes=["Scout"], guild=guild("Bounty Hunters")
+    )
+    traps = [SkillPurchase(skill="Create Trap", level=n) for n in (0, 2)]
+    assert [p.cost for p in engine.price_all(traps, hunter)] == [1, 4]
+
+
+def test_cost_as_another_class(engine: CostEngine) -> None:
+    favoured = SkillPurchase(skill="Favoured Weapon", weapon_chain="1H Weapon")
+    priest = PricingContext(race="Human", classes=["Priest"])
+    paladin = priest.model_copy(update={"guild": guild("Paladins")})
+    warrior = PricingContext(race="Human", classes=["Warrior"])
+    assert cost(engine, favoured, paladin) == cost(engine, favoured, warrior)
+    assert cost(engine, favoured, paladin) < cost(engine, favoured, priest)
+
+
+def test_reduction_never_below_floor_class(engine: CostEngine) -> None:
+    """Bladesingers: half cost, but not below the Elf Warrior cost."""
+    bladesinger = PricingContext(
+        race="Elf",
+        classes=["Mage"],
+        guild=guild("Bladesingers", bladesinger_weapons=["1H (including Dagger)"]),
+    )
+    warrior = PricingContext(race="Elf", classes=["Warrior"])
+    mage = PricingContext(race="Elf", classes=["Mage"])
+    for skill in ("1H Weapon Proficiency", "1H Weapon Mastery"):
+        purchase = SkillPurchase(skill=skill)
+        expected = max(
+            cost(engine, purchase, mage) // 2, cost(engine, purchase, warrior)
+        )
+        assert cost(engine, purchase, bladesinger) == expected
+
+
+def test_guild_reduction_before_threshold_increment(engine: CostEngine) -> None:
+    """Bladesingers' Enhance Life at half cost (not below Warrior), then +1 per
+    threshold band."""
+    bladesinger = PricingContext(
+        race="Elf", classes=["Mage"], guild=guild("Bladesingers")
+    )
+    warrior = PricingContext(race="Elf", classes=["Warrior"])
+    life = StatPurchase(stat=ThresholdStat.LIFE, bought_before=27)
+    first = StatPurchase(stat=ThresholdStat.LIFE)
+    reduced = cost(engine, first, bladesinger)
+    assert reduced >= cost(engine, first, warrior)
+    assert cost(engine, life, bladesinger) == reduced + 1
+
+
+def test_conditional_reduction_is_offered_not_applied(engine: CostEngine) -> None:
+    forester = PricingContext(race="Human", classes=["Scout"], guild=guild("Foresters"))
+    price = engine.price(SkillPurchase(skill="Background Skills"), forester)
+    plain = PricingContext(race="Human", classes=["Scout"])
+    assert price.cost == cost(engine, SkillPurchase(skill="Background Skills"), plain)
+    [offer] = price.conditional
+    assert offer.condition == "Tanning only"
+    assert offer.cost == price.cost // 2
+
+
+def test_choice_picks_follow_guild_rank_and_class(engine: CostEngine) -> None:
+    """Temple of Freedom: one half-cost skill per 10 Guild Ranks. Wardens: the Priest
+    options aren't open to Mages."""
+    bind_wounds = SkillPurchase(skill="Bind Wounds")
+    plain = PricingContext(race="Human", classes=["Priest"])
+
+    def freedom(guild_rank: int, picks: list[str]) -> PricingContext:
+        member = GuildMembership(
+            guild="Temple of Freedom",
+            guild_rank=guild_rank,
+            choices={"freedom_half_cost_skill": picks},
+        )
+        return plain.model_copy(update={"guild": member})
+
+    full = cost(engine, bind_wounds, plain)
+    # The pick is one skill of the category, so the half cost is offered for the
+    # player to confirm ("the chosen skill only").
+    picked = engine.price(bind_wounds, freedom(10, ["Medical skill"]))
+    assert picked.cost == full
+    assert [(o.cost, o.condition) for o in picked.conditional] == [
+        (max(1, full // 2), "the chosen skill only")
+    ]
+    assert engine.price(bind_wounds, freedom(10, ["Magic skill"])).conditional == []
+    with pytest.raises(ValueError, match="allows 0 pick"):
+        engine.price(bind_wounds, freedom(9, ["Medical skill"]))
+    with pytest.raises(ValueError, match="allows 1 pick"):
+        engine.price(bind_wounds, freedom(15, ["Medical skill", "Magic skill"]))
+
+    mage = PricingContext(
+        race="Elf",
+        classes=["Mage"],
+        guild=guild("Wardens", warden_casting_bonus=["Priest healing"]),
+    )
+    with pytest.raises(ValueError, match="only for"):
+        engine.price(SkillPurchase(skill="Read/Write School Runes"), mage)
+
+
+def test_unknown_choices_are_refused(engine: CostEngine) -> None:
+    runes = SkillPurchase(skill="Read/Write School Runes")
+    for choices in ({"no_such_choice": ["x"]}, {"pathfinder_weapon_chain": ["Spear"]}):
+        context = PricingContext(
+            race="Human",
+            classes=["Scout"],
+            guild=GuildMembership(guild="Pathfinders", choices=choices),
+        )
+        with pytest.raises(ValueError, match="no (choice|option)"):
+            engine.price(runes, context)
+
+
+def test_effects_limited_to_a_subtype(engine: CostEngine) -> None:
+    with pytest.raises(KeyError, match="subtype"):
+        engine.price(
+            SkillPurchase(skill="Read/Write School Runes"),
+            PricingContext(
+                race="Human",
+                classes=["Priest"],
+                guild=GuildMembership(guild="Druids", subtype="Fungus"),
+            ),
+        )
