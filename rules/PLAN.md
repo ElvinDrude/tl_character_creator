@@ -363,9 +363,26 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     guilds' `[KEEP]` / `[KEEP GAINED]` / `[KEEP RESTRICTED]` bonuses at their value on
     leaving (restricted ones conditional on following the guild's requirements).
   - Pricing: a class section's changed threshold (Barbarian Berserker Life 45).
-  - Not yet: Path changes, explicit casting prerequisites, the Circle's and Druids'
-    surcharge reductions, officer choices (Inspire / Self Preservation), abilities on
-    the sheet, replaying the example sheets.
+- M4 third slice (awaiting review, together with the second): prerequisites, Path
+  changes, surcharge reductions.
+  - `rules/prerequisites.py`: the prerequisites stated in casting descriptions, resolved
+    for an entry (`<n + k>` templates, `<Strength>`, (S)/(T) variants paired with A/B,
+    several prerequisites, "X requires Y", skills as prerequisites; site quirks:
+    mastery steps for `<n>`, "Barkskin" for Bark Skin, an entry name that doesn't fit
+    its title). A test resolves every entry in the data. The replay blocks on them as
+    well as on the row chain.
+  - `ChangePath` event: +1 on every later price per change; miracles (and ceremonies,
+    consecrations, runes) for lists the new Path lacks are marked lost (kept in the
+    record, no longer owned); until the new Principles are balanced, any purchase but a
+    miracle from a Principle that's behind gets a warning; the guild's Path requirement
+    is checked again.
+  - `ReduceSurcharge` event (Circle / Druids): blocked without the guild's reduction for
+    that kind of list; warnings if it's before its Guild Rank (one per 15), delayed past
+    the next step, or for a list learnt only after its Guild Rank; it lowers the list's
+    surcharge for later purchases while in the guild.
+  - Any event can carry approvals for its warnings.
+  - Not yet: officer choices (Inspire / Self Preservation), abilities on the sheet,
+    replaying the example sheets.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -563,6 +580,11 @@ Decided questions are struck through; their answers are under **Decisions**.
     comes before the Guild Rank it's usually gained at.
   - Kept bonuses (`[KEEP]`, `[KEEP GAINED]`, `[KEEP RESTRICTED]`) stay at their value on
     leaving the guild; they don't go on improving.
+  - Path change: +1 CP on the *final* price of every later purchase, per change (a free
+    skill stays free). Lost miracles are marked lost; until the new Principles are
+    balanced, other purchases get an approvable warning.
+  - Circle / Druid surcharge reductions are timeline events, checked for their Guild Rank
+    (one per 15), for delay, and for the list having been learnt before then.
   - No class changes (removed in the Changelog; the Defenders page's example is old). Path
     changes are modelled later (+1 to every class cost, losing lost Principles' miracles).
 - **Background skills** cost a flat 5 CP per level bought (Proficiency, Expertise, Mastery:
