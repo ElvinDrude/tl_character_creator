@@ -248,9 +248,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Curated (19 + Defender ranks): Guards, Gladiators, Pathfinders, Wardens, Archers, the six
     player Temples, Towers, Circle, Illuminati, Bladesingers, Artificers, Paladins, Humacti,
     Healers, Demon Hunters, Druids (all subtypes, animal and season choices).
-  - Left (14): Artisans, Bounty Hunters, Foresters; the four OutKingdom class sections; the
+  - Left (16): Artisans, Bounty Hunters, Foresters; the six OutKingdom classes (Amazon
+    Battlestrider / Outrider / Wildshaper; Barbarian Berserker / Witch Doctors / Shamans); the
     proscribed guilds (Shadow Masters, Brethren, Dark Blades, Dark Druids, Temples of Death /
     Chaos / Anarchy).
+  - OutKingdom prep: the combined "Amazon Battlestrider/Outrider/Wildshaper" section is split
+    into one guild per class (37 guilds now). Each page's skills section is extracted: what the
+    race "does not have access to" becomes every class's restrictions, and what each class "has
+    access to" becomes its Advanced Training. The site's conditions on two of those lists
+    ("Witch Doctors with a Fetch", "Shaman with a Spirit Guide") are ignored: every Witch
+    Doctor gains a Fetch, and every Shaman a Spirit Guide, at the required rank (user ruling).
+    A curated guild file may hold a list of curations sharing YAML anchors, for the class
+    sections.
   - Vocabulary added while curating: `training_from_guild`, `require_path`, `require_race`,
     `school_balance`; choices declared once (`choices`, `requires_choice`), choice option
     `classes`, choice `count`; casting selector `casting_kind` and `other_than_primary_school`

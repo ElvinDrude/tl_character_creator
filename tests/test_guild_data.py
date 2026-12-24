@@ -25,7 +25,49 @@ def test_guild_names(data: DataSet) -> None:
     assert {"Guards", "Pathfinders", "Wardens", "Archers"} <= names  # Defenders
     assert {"Temple of Justice", "Temple of Freedom"} <= names
     assert "Barbarian Berserker" in names  # "Beserker" on the site
-    assert len(data.guilds) == 35
+    assert len(data.guilds) == 37
+
+
+def test_amazon_section_is_split_per_class(data: DataSet) -> None:
+    amazons = [g for g in data.guilds if g.group == "Amazons"]
+    assert [g.name for g in amazons] == [
+        "Amazon Battlestrider",
+        "Amazon Outrider",
+        "Amazon Wildshaper",
+    ]
+    battlestrider, outrider, wildshaper = amazons
+    # The section's own text is shared by every class ...
+    assert battlestrider.requirements == outrider.requirements
+    assert battlestrider.bonuses == wildshaper.bonuses
+    # ... but each class has its own access list.
+    assert battlestrider.advanced_training[0].text == (
+        "Weapon skills to Legendary Mastery."
+    )
+    assert outrider.advanced_training[0].text == "Weapon skills to Advanced Mastery."
+    assert wildshaper.advanced_training[0].text.startswith(
+        "Miracles, Miracle Adepts, Religious Ceremony and Consecrate Item in the "
+        "Sects of Tree/Animal/Weather/Seasonal"
+    )
+
+
+def test_outkingdom_access_lists(data: DataSet) -> None:
+    # What the race can't learn becomes every class's restrictions.
+    for name in ["Amazon Outrider", "Barbarian Shamans"]:
+        assert data.guild(name).restrictions[0].text == "Weapon skills above Mastery."
+    assert data.guild("Amazon Wildshaper").restrictions[5].text == "ALL Magic skills."
+    assert data.guild("Barbarian Berserker").restrictions[-1].text == (
+        "Backstab and Sniping skills above Proficiency."
+    )
+    # What each class has access to becomes its Advanced Training.
+    witch_doctors = data.guild("Barbarian Witch Doctors")
+    assert [t.text for t in witch_doctors.advanced_training] == [
+        "Magic Ritual and Enchant Item in the School of "
+        "Darkness/Demonology/Necromancy/Air/Earth/Fire/General/Light/Water to any "
+        "level (their primary school only)."
+    ]
+    assert data.guild("Barbarian Shamans").advanced_training[-1].text == (
+        "Armour Adepts"
+    )
 
 
 def test_groups(data: DataSet) -> None:

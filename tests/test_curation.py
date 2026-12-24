@@ -1,10 +1,13 @@
 """The curated effects overlay: bundled pilot, and the stale / uncurated checks."""
 
+import shutil
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
 from tl_character_creator.rules import (
+    BUNDLED_CURATION_DIR,
     CuratedItem,
     Curation,
     DataSet,
@@ -378,4 +381,62 @@ def test_path_requirement_without_require_path_is_invalid(
     assert report.invalid == [
         "Druids / requirements: 'be a follower of the Path of Nature.': "
         "needs a require_path effect"
+    ]
+
+
+def test_guild_file_can_hold_several_curations_sharing_items(
+    data: DataSet, tmp_path: Path
+) -> None:
+    shutil.copy(BUNDLED_CURATION_DIR / "skill_groups.yaml", tmp_path)
+    (tmp_path / "guild_groups").mkdir()
+    guilds = tmp_path / "guilds"
+    guilds.mkdir()
+    (guilds / "amazons.yaml").write_text(
+        """
+- guild: Amazon Battlestrider
+  requirements:
+    - &civilisation
+      text: "show discomfort in and distrust of static civilisation,"
+      effects: [{type: requirement}]
+- guild: Amazon Outrider
+  requirements: [*civilisation]
+""",
+        encoding="utf-8",
+    )
+    shutil.copy(BUNDLED_CURATION_DIR / "guilds" / "guards.yaml", guilds)
+    curation = load_curation(tmp_path)
+    assert [g.guild for g in curation.guilds] == [
+        "Amazon Battlestrider",
+        "Amazon Outrider",
+        "Guards",
+    ]
+    battlestrider, outrider, _ = curation.guilds
+    assert battlestrider.requirements == outrider.requirements
+    report = check_curation(data, curation)
+    assert (report.stale, report.invalid) == ([], [])
+
+
+def test_repeated_choice_id_needs_one_definition(
+    data: DataSet, curation: Curation
+) -> None:
+    defenders = next(g for g in curation.groups if g.group == "Defenders")
+    choice = defenders.choices[0]
+
+    def invalid_with_guards_choice(extra: Choice) -> list[str]:
+        guilds = [
+            g.model_copy(update={"choices": [*g.choices, extra]})
+            if g.guild == "Guards"
+            else g
+            for g in curation.guilds
+        ]
+        return check_curation(
+            data, curation.model_copy(update={"guilds": guilds})
+        ).invalid
+
+    # The same definition twice is fine (class sections sharing YAML aliases) ...
+    assert invalid_with_guards_choice(choice) == []
+    # ... but two different definitions under one id are not.
+    reordered = choice.model_copy(update={"options": choice.options[::-1]})
+    assert invalid_with_guards_choice(reordered) == [
+        "choice id defined differently twice: 'defender_officer_style'"
     ]

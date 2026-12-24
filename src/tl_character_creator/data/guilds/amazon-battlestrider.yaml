@@ -1,4 +1,4 @@
-name: Amazon Battlestrider/Outrider/Wildshaper
+name: Amazon Battlestrider
 kind: outkingdom_class
 availability: player
 group: Amazons
@@ -7,6 +7,29 @@ requirements:
 - text: be confident in their superiority over their Tribe’s Fabled Enemy,
 - text: show at least distrust of all members of their Tribe’s Fabled Enemy,
 - text: never start a fight with another Amazon or other nomadic people.
+restrictions:
+- text: Weapon skills above Mastery.
+- text: Weapon Adepts.
+- text: Armour skills above Mastery.
+- text: Shield skills above Mastery.
+- text: Armour Adepts.
+- text: ALL Magic skills.
+- text: ALL Non-Nature Miracles, Religious Ceremony & Consecrate Item.
+- text: Nature Miracles above level 4.
+- text: Nature Religious Ceremony above level 4.
+- text: Nature Consecrate Item above level 4.
+- text: Miracle Adepts.
+- text: Recognise Creature/Smell/Tracks above Mastery.
+- text: Creature Lore and Forager Lore above Mastery
+- text: Traps above Level 3 (Mastery).
+- text: Lethal Strike.
+- text: Backstab and Sniping skills above Proficiency.
+advanced_training:
+- text: Weapon skills to Legendary Mastery.
+- text: Weapon Adepts.
+- text: Shield skills to Legendary Mastery.
+- text: Armour skills to Legendary Mastery.
+- text: Armour Adepts.
 bonuses:
 - tag: untagged
   text: They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as

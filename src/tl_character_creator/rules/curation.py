@@ -3,7 +3,9 @@
 Layout (`data/curated/`, hand-written, never touched by the extractor):
 
 - `skill_groups.yaml`: `SkillGroups`
-- `guilds/<guild>.yaml`: `GuildCuration`, one per guild
+- `guilds/<guild>.yaml`: `GuildCuration`, one per guild; or a list of them, for
+  sections that share most of their text (the Amazon and Barbarian classes), with
+  the shared items written once as YAML anchors and aliases
 - `guild_groups/<group>.yaml`: `GroupCuration` (e.g. the Defender ranks)
 
 Each curated item quotes the site text it describes. `check_curation` compares
@@ -20,7 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -121,14 +123,24 @@ def _read_yaml(path: Path) -> Any:
         return yaml.safe_load(f)
 
 
+def _read_guild_files(directory: Path) -> list[Any]:
+    """The guild curations in a folder: one per file, or a list in one file."""
+    guilds: list[Any] = []
+    for path in sorted(directory.glob("*.yaml")):
+        content = _read_yaml(path)
+        if isinstance(content, list):
+            guilds += cast(list[Any], content)
+        else:
+            guilds.append(content)
+    return guilds
+
+
 def load_curation(directory: Path = BUNDLED_CURATION_DIR) -> Curation:
     """Load and validate the overlay directory."""
     return Curation.model_validate(
         {
             "skill_groups": _read_yaml(directory / "skill_groups.yaml"),
-            "guilds": [
-                _read_yaml(p) for p in sorted((directory / "guilds").glob("*.yaml"))
-            ],
+            "guilds": _read_guild_files(directory / "guilds"),
             "groups": [
                 _read_yaml(p)
                 for p in sorted((directory / "guild_groups").glob("*.yaml"))
@@ -308,7 +320,11 @@ def _compare_text(dataset: DataSet, curation: Curation, report: CurationReport) 
 
 def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str]]:
     """Every choice in the overlay (declared in `choices` or inline as an effect):
-    id -> option labels, plus any ids used more than once."""
+    id -> option labels, plus any ids given two different definitions.
+
+    The same definition may appear more than once, where class sections share their
+    curation through YAML aliases (the Amazon classes' Fabled Enemy).
+    """
     choices: list[Choice] = [c for g in curation.guilds for c in g.choices]
     choices += [c for g in curation.groups for c in g.choices]
     items = [i for g in curation.guilds for _, i in _guild_items(g)]
@@ -316,8 +332,10 @@ def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str
     choices += [
         e for item in items for e in _all_effects(item.effects) if isinstance(e, Choice)
     ]
-    ids = [c.id for c in choices]
-    repeated = sorted({i for i in ids if ids.count(i) > 1})
+    by_id: dict[str, list[Choice]] = {}
+    for choice in choices:
+        by_id.setdefault(choice.id, []).append(choice)
+    repeated = sorted(i for i, same in by_id.items() if any(c != same[0] for c in same))
     return {c.id: {o.label for o in c.options} for c in choices}, repeated
 
 
@@ -355,7 +373,7 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     report.invalid += _missing_path_requirements(curation)
 
     declared, repeated = _declared_choices(curation)
-    report.invalid += [f"choice id used twice: {i!r}" for i in repeated]
+    report.invalid += [f"choice id defined differently twice: {i!r}" for i in repeated]
     guilds = {g.name: g for g in dataset.guilds}
     located: list[tuple[str, CuratedItem, Guild | None]] = [
         (where, item, guilds.get(g.guild))

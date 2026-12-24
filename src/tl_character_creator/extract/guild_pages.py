@@ -10,7 +10,11 @@ Page layouts handled:
 - Subtypes (Druids): headings after the guild's fields, each with its own tagged
   bonus bullets, and optionally named options (`<cite>Bear</cite>` + bullets).
 - OutKingdom class sections (Amazons, Barbarians): a heading per class section with
-  Requirements and Bonuses fields.
+  Requirements and Bonuses fields. The page's skills section says what each class
+  "has access to" (stored as that section's Advanced Training) and what the race
+  "does not have access to" (stored as every section's restrictions). One section can
+  cover several classes ("Amazon Battlestrider/Outrider/Wildshaper"); it is split into
+  one guild per class, each with its own access list.
 
 Bonus bullets start with a tag like "[KEEP BOUGHT]". Italic lines inside a bullet are
 the restrictions a `[KEEP RESTRICTED]` bonus depends on; a nested list is a choice;
@@ -63,6 +67,24 @@ def _spelling_fixed(heading: str) -> str:
 
 
 @dataclass(frozen=True)
+class AccessLists:
+    """Where an OutKingdom page lists the skills each class may learn.
+
+    Each list is a paragraph ("Amazon Outriders have access to:") followed by bullets.
+    Paragraphs are named here without a trailing colon (the site is inconsistent).
+    """
+
+    heading: str
+    """Heading of the skills section ("Amazon Skills")."""
+    no_access: str
+    """Paragraph introducing what the race can't learn; becomes every class
+    section's restrictions."""
+    access: dict[str, str]
+    """Paragraph introducing a class's access list -> the guild it belongs to;
+    becomes that guild's Advanced Training."""
+
+
+@dataclass(frozen=True)
 class GuildPage:
     """A page holding one or more guilds, and how to name them."""
 
@@ -76,6 +98,10 @@ class GuildPage:
     """Group name, for pages with several guilds."""
     name: Callable[[str], str] = field(default=_same_name)
     """Guild name from its heading (pages with several guilds)."""
+    split: dict[str, list[str]] = field(default_factory=dict[str, list[str]])
+    """Guild name -> the guilds it is split into (one section for several classes)."""
+    access: AccessLists | None = None
+    """The page's class access lists (OutKingdom pages)."""
 
 
 _PROSCRIBED = "Proscribed Guilds"
@@ -107,6 +133,22 @@ GUILD_PAGES = [
         menu="OutKingdom",
         kind=GuildKind.OUTKINGDOM_CLASS,
         group="Amazons",
+        split={
+            "Amazon Battlestrider/Outrider/Wildshaper": [
+                "Amazon Battlestrider",
+                "Amazon Outrider",
+                "Amazon Wildshaper",
+            ]
+        },
+        access=AccessLists(
+            heading="Amazon Skills",
+            no_access="Amazon characters do not have access to",
+            access={
+                "Amazon Battlestriders have access to": "Amazon Battlestrider",
+                "Amazon Wildshapers have access to": "Amazon Wildshaper",
+                "Amazon Outriders have access to": "Amazon Outrider",
+            },
+        ),
     ),
     GuildPage(
         "Barbarians",
@@ -114,6 +156,19 @@ GUILD_PAGES = [
         kind=GuildKind.OUTKINGDOM_CLASS,
         group="Barbarians",
         name=_spelling_fixed,
+        access=AccessLists(
+            heading="Barbarian Skills",
+            no_access="Barbarian characters do not have access to",
+            access={
+                "Barbarian Berserkers have access to": "Barbarian Berserker",
+                "Barbarian Witch Doctors with a Fetch gain access to": (
+                    "Barbarian Witch Doctors"
+                ),
+                "Barbarian Shaman with a Spirit Guide gain access to": (
+                    "Barbarian Shamans"
+                ),
+            },
+        ),
     ),
     *(
         GuildPage(page, menu=_PROSCRIBED, availability=Availability.NOT_FOR_PCS)
@@ -367,6 +422,70 @@ def _subtype(section: _Section) -> GuildSubtype:
     )
 
 
+def _split(source: GuildPage, guilds: list[Guild]) -> list[Guild]:
+    """Split sections that cover several classes into one guild per class.
+
+    Raises `ValueError` if a section named in `source.split` is missing.
+    """
+    missing = set(source.split) - {g.name for g in guilds}
+    if missing:
+        raise ValueError(f"{source.page}: no section {sorted(missing)[0]!r} to split")
+    return [
+        g.model_copy(update={"name": name}) if g.name in source.split else g
+        for g in guilds
+        for name in source.split.get(g.name, [g.name])
+    ]
+
+
+def _access_lists(access: AccessLists, section: _Section) -> dict[str, list[TextItem]]:
+    """Each access list in a skills section, by its introducing paragraph.
+
+    Raises `ValueError` if a paragraph named in `access` is missing or has no list.
+    """
+    found: dict[str, list[TextItem]] = {}
+    intro: str | None = None
+    for element in section.body:
+        if element.name == "p":
+            intro = html.text(element).removesuffix(":").strip()
+        elif element.name in ("ul", "ol") and intro is not None:
+            found[intro] = _text_items(element)
+            intro = None
+    for wanted in [access.no_access, *access.access]:
+        if wanted not in found:
+            raise ValueError(f"{access.heading}: no list after {wanted!r}")
+    return found
+
+
+def _with_access(
+    access: AccessLists, sections: list[_Section], guilds: list[Guild]
+) -> list[Guild]:
+    """Add the access lists of an OutKingdom page to its class guilds.
+
+    Raises `ValueError` if the skills section is missing, or names a guild that
+    isn't on the page.
+    """
+    section = next((s for s in sections if s.heading == access.heading), None)
+    if section is None:
+        raise ValueError(f"no section {access.heading!r}")
+    lists = _access_lists(access, section)
+    unknown = set(access.access.values()) - {g.name for g in guilds}
+    if unknown:
+        raise ValueError(f"{access.heading}: no class section {sorted(unknown)[0]!r}")
+    by_guild = {name: lists[intro] for intro, name in access.access.items()}
+    return [
+        g.model_copy(
+            update={
+                "restrictions": [*g.restrictions, *lists[access.no_access]],
+                "advanced_training": [
+                    *g.advanced_training,
+                    *by_guild.get(g.name, []),
+                ],
+            }
+        )
+        for g in guilds
+    ]
+
+
 def _extract_page(
     source: GuildPage, soup: BeautifulSoup
 ) -> tuple[list[Guild], GuildGroup | None]:
@@ -394,6 +513,9 @@ def _extract_page(
         )
         for s in guild_sections
     ]
+    guilds = _split(source, guilds)
+    if source.access is not None:
+        guilds = _with_access(source.access, sections, guilds)
     ranks = [rank for s in sections for rank in s.ranks]
     group = GuildGroup(name=source.group, ranks=ranks) if source.group else None
     return guilds, group

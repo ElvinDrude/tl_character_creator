@@ -1,0 +1,69 @@
+name: Amazon Outrider
+kind: outkingdom_class
+availability: player
+group: Amazons
+requirements:
+- text: show discomfort in and distrust of static civilisation,
+- text: be confident in their superiority over their Tribe’s Fabled Enemy,
+- text: show at least distrust of all members of their Tribe’s Fabled Enemy,
+- text: never start a fight with another Amazon or other nomadic people.
+restrictions:
+- text: Weapon skills above Mastery.
+- text: Weapon Adepts.
+- text: Armour skills above Mastery.
+- text: Shield skills above Mastery.
+- text: Armour Adepts.
+- text: ALL Magic skills.
+- text: ALL Non-Nature Miracles, Religious Ceremony & Consecrate Item.
+- text: Nature Miracles above level 4.
+- text: Nature Religious Ceremony above level 4.
+- text: Nature Consecrate Item above level 4.
+- text: Miracle Adepts.
+- text: Recognise Creature/Smell/Tracks above Mastery.
+- text: Creature Lore and Forager Lore above Mastery
+- text: Traps above Level 3 (Mastery).
+- text: Lethal Strike.
+- text: Backstab and Sniping skills above Proficiency.
+advanced_training:
+- text: Weapon skills to Advanced Mastery.
+- text: Level 1 Weapon Adepts
+- text: Level 1 Armour Adepts.
+- text: Shield skills to Advanced Mastery.
+- text: Armour skills to Advanced Mastery.
+- text: Recognise Creature/Smell/Tracks to Legendary Mastery.
+- text: Creature Lore and Forager Lore to Legendary Mastery.
+- text: Traps to any level.
+- text: Lethal Strike.
+- text: Backstab and Sniping skills to Advanced Mastery.
+bonuses:
+- tag: untagged
+  text: They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as
+    an in Background skill for the purposes of free Background skills.
+- tag: untagged
+  text: 'They gain one free Armour Proficiency of their choice from: Fur, Leather or Reinforced Leather.'
+- tag: untagged
+  text: They can identify their tribe’s Fabled Enemy on sight without requiring any Recognise Creature
+    skill unless the Enemy is using a Disguise Spell, or mundane disguise.
+- tag: untagged
+  text: 'At Rank 5 they gain +1 Willpower, Toughness and Dexterity against their tribe’s Fabled Enemy
+    category from the following list. This does not count as ‘natural’ Willpower, Toughness or Dexterity
+    for the purposes of boosting Willpower spells and miracles:'
+  items:
+  - text: Undead
+  - text: Planar (Including Demons and Fae)
+  - text: Beasts
+  - text: Civilised Peoples (Drow, Hassani, Dwarves)
+  - text: Goblinoids (Including Orcs and Trolls)
+  - text: Exotics (Anything not in the other categories)
+- tag: untagged
+  text: At Rank 10, and every 20 Ranks thereafter, the Amazon becomes immune to one effect regardless
+    of source. This effect should be relevant to their tribe’s Fabled enemy. No form of Dispel may be
+    chosen.
+- tag: untagged
+  text: At Rank 20, and every 20 Ranks thereafter, they gain an ability they can perform once an hour
+    based on their Fabled Enemy. This should be an ability their Fabled Enemy does, or a direct counter,
+    and refreshes as a Weapon Adept or Spell/Miracle Mastery and should ideally be something the Amazon
+    has experienced personally. If this is a spell or miracle, this cannot be cast down to extend the
+    duration. Beneficial spells or miracles with a 15 minute duration are Self Only. The level of the
+    ability is determined by the Rank at which the Amazon chooses the ability. The abilities are Natural
+    and Innate. An ability higher than Casting Level 10 cannot be chosen. Spell Immunity may not be chosen.

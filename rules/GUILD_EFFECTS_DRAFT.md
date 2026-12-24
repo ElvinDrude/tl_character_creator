@@ -31,7 +31,10 @@ Druid subtypes and options, Defender ranks).
 
 One hand-written file per guild in `src/tl_character_creator/data/curated/guilds/`,
 separate from the generated `guilds/` files so re-extraction never overwrites curation.
-Group ranks go in `data/curated/guild_groups/`, skill groups in
+Class sections that share most of their text (the Amazon and Barbarian classes) may instead
+share one file holding a list of curations, with the shared items written once as YAML
+anchors and aliases. A choice repeated that way keeps its id; the check only rejects one id
+given two different definitions. Group ranks go in `data/curated/guild_groups/`, skill groups in
 `data/curated/skill_groups.yaml`.
 
 ```yaml
