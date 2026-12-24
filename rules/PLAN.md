@@ -449,6 +449,186 @@ bundled data plus an override location for newer data files.
 
 **Later:** monsters, GM/Ref override mode, printable/exported character sheet, licensing check.
 
+## Rules review: gaps found (2026-12-24)
+
+After Kingdom Favour (650) turned out to be missing, every System page was read in full
+against this plan and the code. Findings are checked against the pages and the code.
+Kingdom Favour itself is not repeated here. **NOW** = should shape the character model
+before building further. **LATER** = a named later milestone.
+
+**Contradictions with what is built (NOW)**
+- *Guild Path requirement:* 77 says a first miracle / ceremony / consecration / Runes for
+  another Path means "you will be expelled from the Guild". The replay *blocks* it instead
+  (M4 second slice). The page implies the purchase stands and an automatic LeaveGuild follows.
+- *Path Runes:* 799 says that after their own Path's Runes, a character "can then learn the
+  Temple Runes of the Paths closest to their own (but not diagonally related)". The replay's
+  `_follow` blocks anything outside the Path and its Principles. The same check wrongly blocks
+  Artificers' Consecrate Item for adjacent Paths (80).
+- *Ceremony / Consecrate Item:* 799 says "only learn Religious Ceremony for their own Path or
+  Sect" (Consecrate Item likewise, unless an Artificer). The code allows them for the Path's
+  Principle lists, at p = 1.
+- *Defender ranks:* 518 says "A character can only get NCO or CO bonuses per Guild Rank,
+  which is the first they receive" (Kelvor: Sergeant → Lieutenant gains nothing until
+  Captain, then gets the Lieutenant bonuses). This contradicts "highest rank on each track".
+  Also not modelled:
+  - bonus CP are given once per title (demotion, then re-promotion, gives none);
+  - a CO rank can be bought with Groats (no minimum Guild Rank, no superior equipment, all
+    later promotions bought);
+  - CO promotions need a Ref request.
+- *Path change +1:* 45 says "all the CP costs *for their class*". The code adds +1 to every
+  non-free price, including flat background skills and threshold points.
+- *Multicast price:* 799 says "total CPs for the relevant Learn Spell skills" ("has spent 8
+  CPs"), i.e. what was paid. The engine re-prices the parts in the current context. The two
+  differ after a Path or guild change.
+- *514 The Kingdom* says no high spells or miracles without a guild's Advanced Training. Castings
+  (New) has a non-guild route. Already decided for Castings (New); just confirm the precedence.
+
+**Purchase identity (NOW; affects the save format)**
+- One race-table row covers several distinct things, which `SkillPurchase` and
+  `CharacterState.owns()` can't tell apart:
+  - "1H Weapon" stands for 1H Sharp and 1H Blunt (also 2H, Polearm, Fist/Claw);
+  - a second armour layer of the same type, and Enhanced Combination (two armour types);
+  - Weapon / Magic / Miracle Adepts (ability + weapon type or spell chain);
+  - Favoured / Chosen Weapon (a weapon + style; at most two; refocusing loses the old one);
+  - Cause Disease / Poison Touch (one chain per effect);
+  - Summon Undead Servant (can be learnt several times);
+  - background skills (skill name + level).
+- Nothing stops a casting being bought twice.
+- Cross-skill prerequisites are not checked (799):
+  - Creature Lore X needs Recognise Creature X (Proficiency needs Specialisation);
+  - Forager Lore X needs Recognise Smell X;
+  - Subdue needs the weapon's Proficiency;
+  - Lethal Strike needs Dagger Proficiency;
+  - Weapon Adepts: Undodgeable needs Swift, Through needs Piercing, True Strike needs both;
+  - Armour Adepts' armour prerequisites.
+- *Traps are not in the data.* The Decisions describe trap rows (Spike Trap 5 → 10 …) and trap
+  prerequisites, but no trap list was extracted. Only Recognise Tracks is checked. Multi-Trap's
+  rules aren't checked.
+
+**Permanent stat changes: a new event family (NOW)**
+- *Death Threshold losses:* −1 per resurrection or raise (787, 240, 493), and at 0 the
+  character can't be revived. −1 per Talisman / Holy Symbol after the second (799). Soul Rip /
+  Soul Steal (221; capped at the race maximum). Summon Undead Servant can be paid in Death
+  Threshold. The 2023 Elf / Half-Elf +2 / +1 was applied to existing characters on top of their
+  losses, so Death Threshold = race + bonuses − recorded losses.
+- *Life sacrificed for good:* Summon Undead Servant sacrifices Life, even when the grant is
+  refused.
+- *Mana / Standing invested in items* (72): unavailable until the item is destroyed, but "does
+  count towards your threshold". Kingdom Favour's Gift of Wealth example uses this.
+- LATER: lasting conditions (Permanent Enervate halves max Life), and Excommunication
+  suspending miracles.
+
+**Hero Abilities and Spiritual Influences (NOW, with Kingdom Favour)**
+- Hero Abilities come from Favour, from Spiritual Influences (530: name, school or Path,
+  level, optional Hero Ability; removing the influence removes the ability), and as GM grants
+  (107, 496). So a Hero Ability is its own sheet item with a source.
+- Some change CP prices (742):
+  - Flexible Fighter: buy 2H at the price difference, with "Points spent … refunded";
+  - Air Blast Adept: buy adepts as a level-1 spell adept.
+- Many have eligibility rules (guild, class, a miracle to level 8) and scaling costs.
+
+**Refunds and re-spending (NOW: one generic mechanism)**
+- Rebirth / True Rebirth (68): re-spend "10 % of a characters points or 1 skill, whichever is
+  the greater" (Ref).
+- The Flexible Fighter refund.
+- Witch Doctors can change school (538): they lose the Fetch, the CP spent on it, and the old
+  school's rituals.
+- Favoured Weapon refocus.
+- LATER: Temple of Chaos temporary skills (CP back after a month); Character Recycling (35: CP
+  become MP for a new character).
+- *Rules-change policy:* the Changelog refunds generously when things are removed (Defender NCO
+  points, the Elf Death Threshold grant), but says nothing about cost increases. Saved
+  timelines may hold removed or renamed items (Speed Cast, Shield Disarm, Throatslit → Lethal
+  Strike, traps 0-10 → 0-5, old weapon names). Needs a rename / removal map and a policy
+  before M6.
+
+**Missing access checks (NOW, mostly cheap)**
+- *Form spells:* Fire / Water / Air / Earth / Light / Dark, Tree / Animal / Seasonal / Weather
+  / Dire Form "can only be learnt and cast if X is the primary School / Sect".
+- Lethal Strike, Backstab Specialisation and Sniping Specialisation can't be taken by
+  followers of Life, Justice or Freedom, and a character who has them can't later follow
+  those Paths.
+- Creature Lore Mastery / Advanced / Legendary need Rank 20 / 40 / 70 (794; probably Forager
+  Lore too).
+- Witch Doctors use Magic Rituals from one school only.
+- Player-created castings (797): a Ref-given level, ritual-only until refined. A custom
+  CastingPurchase is NOW. Refining (797: "you can always use the refine process to learn it as
+  an instant-cast") is an access route besides Advanced Training (LATER).
+- LATER:
+  - Amazon magic needs approval and a named teacher; Wildshapers get no Principle miracles;
+  - Temple of Freedom's library (double CP for skills beyond the normal limits);
+  - 791's player-created castings list as data.
+
+**Guild membership (NOW)**
+- Joining: a non-starting character needs at least 5 Ranks with no guild (Temples, Paladins,
+  Bladesingers, Artisans, Druids, Foresters, Illuminati, Healers), or a proof test.
+- Bladesingers can only leave "by permanent death".
+- The Wardens' choice is fixed at first joining.
+- *Knights of the Kingdom* (77) is held alongside another guild and prefixes the title
+  ("Knight Pathfinder Lieutenant"). Noble titles (514) also go on the sheet.
+- LATER: proscribed-guild members may also join a legal guild, without its CP-related
+  bonuses (dual membership).
+- *Free-parameter choices* `MakeChoice` can't record:
+  - Towers' specialised / mastered chain;
+  - Temple of Freedom's half-cost pick per 10 Guild Ranks (one skill, chain or level);
+  - Amazon Fabled Enemy (level fixed by the Rank chosen at);
+  - Artificer item expertise;
+  - Illuminati picks;
+  - Paladin Vows (permanent).
+
+  The replay never uses `Price.conditional`.
+
+**Other model gaps (NOW)**
+- *Background:* chosen at any time, never changed (582), so it needs its own event. Free
+  skills must come from the background's table (27 skills × 8 backgrounds; not in the data).
+- *Fetch / Spirit Guide* (538): priced tables (Life 2, Dex 8 x level …). No CP before Rank 5
+  ("first 50 CPs must be on your character"). The CP still count for Rank. SpendCP isn't needed
+  for them.
+
+**LATER**
+- *Sheet / equipment:*
+  - Body points per location (⌈Life/3⌉, chest ⌈2·Life/3⌉);
+  - weapon damage, quality, materials;
+  - armour values: 545 says scale is 4, 651 says 5;
+  - Dex penalty ⌈armour/6⌉;
+  - Casting Penalty and Transcend Armour (44);
+  - damage reduction;
+  - casting while running from Rank 15 / 30;
+  - deity name;
+  - Druid titles from the chosen tree / animal;
+  - Paladin dedicated weapon and Vows.
+- *Items and money:* creation requirements (72), the cap on ubiquitous scrolls, Artisan item
+  titles, guild tax.
+- *Monsters:*
+  - Separate a race's stats from its skill table (Drow use the Elf table with their own
+    stats).
+  - Stats with no threshold, or derived from Rank; fractional Rank.
+  - Monster formulas: negative costs, per use, repeatable.
+  - Castings bought "as" another list; innate / natural castings.
+  - The monster default access limits (496), and guild "equivalents".
+  - Were-creature PCs (a second form at the same Rank); undead conversion; PC Demonologists'
+    demons.
+- *Snapshot:*
+  - Monster Manual pages 502-506 / 539-541 replace 121-137 without "(New)" titles, so the
+    manifest's precedence misses them.
+  - Pages 32 (GM Rules), 109 (Proscribed Guilds) and 120 (Creatures) were saved as the site's
+    home page; they may be login-only.
+
+**Questions for the user (rulings needed)**
+1. Guild Path requirement: should the purchase stand with an automatic expulsion, or stay
+   blocked?
+2. Defender ranks: implement "the first bonuses received" (officer bonuses lag one title),
+   replacing the current ruling?
+3. Does a Path change add +1 only to class-based costs, or to everything?
+4. Multicast: price at the CP actually paid for the parts, or re-priced now?
+5. Creature / Forager Lore Rank to learn: Rank, or CP already spent (like traps)?
+6. Favoured Weapon refocus: pay the full CP again?
+7. Summon Undead Servant refused: are the CP spent? Do sacrificed Life points still count
+   towards the Life threshold?
+8. Rules changes that remove or rename skills: refund, keep, or flag?
+9. Kingdom Favour's design should also cover Hero Abilities from influences and GM grants,
+   and a general permanent-stat event. Agreed?
+
 ## Open design questions
 
 Decided questions are struck through; their answers are under **Decisions**.
