@@ -244,7 +244,14 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
     row = race.skill(name)
     if any(isinstance(f, Variable) for f in row.costs.values()):
         return [_combined(name, detail, sheet, text)]
-    return [SkillPurchase(skill=name, weapon_chain=weapon)]
+    runes = skill_base_name(name).startswith("Read/Write")
+    return [
+        SkillPurchase(
+            skill=name,
+            weapon_chain=weapon,
+            casting_list=detail if runes and weapon is None else None,
+        )
+    ]
 
 
 def _level_purchase(

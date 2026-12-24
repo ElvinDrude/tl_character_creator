@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tl_character_creator.character import Replayer
 from tl_character_creator.engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -21,6 +22,7 @@ from tl_character_creator.sheets import (
     load_sheet,
 )
 from tl_character_creator.sheets.sheet import casting_purchase, skill_purchases
+from tl_character_creator.sheets.timeline import sheet_to_character
 
 SHEETS = Path(__file__).parent / "characters"
 
@@ -100,6 +102,9 @@ def test_details_in_brackets(data: DataSet) -> None:
     ]
     assert purchases("1H Weapon (Sword) Proficiency", data) == [
         SkillPurchase(skill="1H Weapon Proficiency")
+    ]
+    assert purchases("Read/Write School Runes (Earth)", data) == [
+        SkillPurchase(skill="Read/Write School Runes", casting_list="Earth")
     ]
     assert purchases("Create Trap 2 (Spike Trap 15)", data) == [
         SkillPurchase(skill="Create Trap", level=2)
@@ -205,3 +210,20 @@ def test_every_sheet_reads_without_errors(
         for r in report.of(Status.MISMATCH)
     ]
     assert unexplained == []
+
+
+@pytest.mark.parametrize("path", sorted(SHEETS.glob("*.yaml")), ids=lambda p: p.stem)
+def test_every_sheet_replays_as_a_character(
+    path: Path, engine: CostEngine, data: DataSet
+) -> None:
+    """Bought in a valid order, every example character replays without breaking a
+    hard rule (prerequisites, Rank to learn, Path, guild requirements)."""
+    character = sheet_to_character(load_sheet(path), data)
+    replay = Replayer(data, engine).replay(character)
+    blocks = [
+        f"{r.index}: {f.message}"
+        for r in replay.blocked
+        for f in r.findings
+        if f.severity.value == "block"
+    ]
+    assert blocks == []
