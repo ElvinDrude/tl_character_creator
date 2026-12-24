@@ -481,8 +481,9 @@ Decided questions are struck through; their answers are under **Decisions**.
   - Advanced Training with a condition the engine can't check counts as taught, with a note.
   - Rank to learn (hard block): castings use the instant-cast column, Magic Ritual and
     Religious Ceremony the ritual column (not Enchant Item / Consecrate Item); levels 0-4
-    compare the character's Rank, level 5+ needs Rank x 10 CP already spent. Traps: Rank
-    20 / 40 / 70 for levels 3 / 4 / 5 (compared with the character's Rank).
+    compare the character's Rank, level 5+ needs Rank x 10 CP already spent. Traps follow
+    the castings' rule (user ruling): levels 3 / 4 / 5 need Rank 20 / 40 / 70, with that
+    Rank's CP already spent before the purchase.
 - **Level-gated restrictions:** a coloured "Level N+" note on a skill row (red `[REQUEST]` or
   brown `[RESTRICTED]`) means levels N and above are restricted. Levels below N are not.
   The cost formula is the same at every level. So restrictions are stored per level, not per skill.

@@ -5,8 +5,10 @@ approval is saved on the character) or **notes** (shown only). User rulings:
 
 - **Rank to learn** (block, Castings page): spells / miracles at their level (instant
   cast column), Magic Ritual / Religious Ceremony at their level (ritual column),
-  traps at levels 3 / 4 / 5 (Rank 20 / 40 / 70, Scouting Lore). Levels 0-4 compare the
-  character's Rank; level 5+ needs that Rank's CP *already spent* before the purchase.
+  traps at levels 3 / 4 / 5 (Rank 20 / 40 / 70, Scouting Lore). Castings and rituals
+  of levels 0-4 compare the character's Rank; level 5+ castings and rituals, and every
+  trap level with a Rank, need that Rank's CP *already spent* before the purchase
+  (user ruling: traps follow the castings' rule).
 - **[RESTRICTED]** needs the guild's Advanced Training, guild or not (warning: not
   taught). An OutKingdom class's `restricted` effects work the same way.
 - **[REQUEST]** always needs the Character Ref's approval (warning). For castings,
@@ -94,7 +96,8 @@ class AccessResult(_Model):
 
 
 TRAP_RANK_TO_LEARN = {3: 20, 4: 40, 5: 70}
-"""Minimum character Rank for trap levels (Scouting Lore (New)); lower levels: none."""
+"""Minimum character Rank for trap levels (Scouting Lore (New)); lower levels: none.
+That Rank's CP must already be spent before the purchase."""
 
 _RITUAL_SKILLS = ("Magic Ritual", "Religious Ceremony")
 """Skills that use the ritual column of Rank to learn (user ruling: "rituals /
@@ -142,9 +145,9 @@ class AccessChecker(RulesView):
         level = target.level
         if base == "Create Trap":
             required = TRAP_RANK_TO_LEARN.get(level)
-            if required is None or context.rank >= required:
+            if required is None:
                 return []
-            return [self._rank_block(target, f"Rank {required}")]
+            return self._spent_check(target, required, context)
         if target.casting is None and base not in _RITUAL_SKILLS:
             return []
         table = {r.level: r for r in self._dataset.casting_rank_to_learn}
@@ -160,6 +163,12 @@ class AccessChecker(RulesView):
             if context.rank >= required:
                 return []
             return [self._rank_block(target, f"Rank {required}")]
+        return self._spent_check(target, required, context)
+
+    def _spent_check(
+        self, target: Target, required: int, context: PricingContext
+    ) -> list[Finding]:
+        """A block unless the CP already spent reach the required Rank x 10."""
         if context.cp_spent >= required * 10:
             return []
         return [

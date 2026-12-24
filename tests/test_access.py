@@ -90,12 +90,19 @@ def test_rituals_use_the_ritual_column(engine: CostEngine) -> None:
     assert engine.check(enchant, mage).of(Check.RANK_TO_LEARN) == []
 
 
-def test_trap_levels_need_rank(engine: CostEngine) -> None:
-    scout = PricingContext(race="Human", classes=["Scout"], rank=19)
+def test_trap_levels_need_cp_already_spent(engine: CostEngine) -> None:
+    """Traps follow the castings' rule (user ruling): a level 3 trap (Rank 20) needs
+    200 CP spent before the purchase; a high total Rank isn't enough."""
+    scout = PricingContext(race="Human", classes=["Scout"], rank=25, cp_spent=199)
     assert engine.check(SkillPurchase(skill="Create Trap", level=2), scout).allowed
     level_3 = SkillPurchase(skill="Create Trap", level=3)
-    assert not engine.check(level_3, scout).allowed
-    assert engine.check(level_3, scout.model_copy(update={"rank": 20})).allowed
+    blocked = engine.check(level_3, scout)
+    assert not blocked.allowed
+    assert "200 CP already spent" in blocked.of(Check.RANK_TO_LEARN)[0].message
+    assert engine.check(level_3, scout.model_copy(update={"cp_spent": 200})).allowed
+    level_5 = SkillPurchase(skill="Create Trap", level=5)
+    spent_699 = scout.model_copy(update={"rank": 80, "cp_spent": 699})
+    assert engine.check(level_5, spent_699).of(Check.RANK_TO_LEARN)
 
 
 # Training and requests ---------------------------------------------------------------
