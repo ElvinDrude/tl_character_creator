@@ -1,0 +1,65 @@
+# Hand-curated effects for the Shadow Masters (a proscribed guild, not for PCs). Each "text"
+# quotes the site. The bonuses' numbers are in their nested details on the site.
+guild: Shadow Masters
+
+bonuses:
+  - text: "Improved Mana recovery in natural darkness."
+    note: The pool is the extra Mana recovered (Rank/15, rounded down), from the bonus's details.
+    effects:
+      - type: ability
+        name: Improved Mana recovery
+        pool: {per: rank, every: 15}
+        text: >-
+          Recover Rank/15 extra Mana while resting in darkness (at night or underground). Not
+          at the same time as Healing Darkness.
+
+  - text: "Healing Darkness ability."
+    effects:
+      - type: ability
+        name: Healing Darkness
+        text: >-
+          In natural darkness, Concentrate (can't move or talk) to exchange 2 Mana for 1 Life
+          Point and 1 intelligent Body Point per full minute. Not at the same time as Improved
+          Mana recovery.
+
+  - text: "Swift/Undodgeable Dark Dart"
+    note: The uses are Undodgeable upgrades per night (Rank/10, rounded down), from the bonus's details.
+    effects:
+      - type: casting_modifier
+        castings: {lists: [Dark], chains: [Dark Dart]}
+        change: Cast in darkness (natural or otherwise), Dark Dart is Swift ("Swift Dark Dart").
+      - type: ability
+        name: Undodgeable Dark Dart
+        uses_per_day: {per: rank, every: 10}
+        text: Upgrade a casting of Dark Dart to Undodgeable, once per use each night.
+
+advanced_training:
+  - text: "Spells, Magic Ritual and Enchant Item in the School of Dark to any level."
+    effects:
+      - type: training_access
+        castings: {lists: [Dark]}
+        skills: {names: [Magic Ritual, Enchant Item]}
+        condition: School of Dark
+
+  - text: "Magic Adepts in the School of Dark."
+    effects:
+      - type: training_access
+        skills: {names: [Magic Adept]}
+        condition: School of Dark
+
+requirements:
+  - text: "be a Drow."
+    note: >-
+      Drow isn't a player race in the data; Drow, like Demons, Golems and Fae, comes with the
+      monster work, when this can become a require_race (user decision).
+    effects: [{type: requirement}]
+  - text: "obey their superiors."
+    effects: [{type: requirement}]
+  - text: "defend all Drow who are not traitors."
+    effects: [{type: requirement}]
+  - text: "advance the Drow goal of returning to the surface."
+    effects: [{type: requirement}]
+  - text: "learn Dark as their first school (they can then go on to learn other schools as per the standard rules)."
+    effects: [{type: requirement}]
+  - text: "not teach or give access to Dark spells (via magic items, ritual scripts or spellbooks) to any person who is not a Shadow Master."
+    effects: [{type: requirement}]

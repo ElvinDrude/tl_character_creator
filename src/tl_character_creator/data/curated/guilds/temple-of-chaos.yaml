@@ -1,0 +1,74 @@
+# Hand-curated effects for the Temple of Chaos (Proscribed Temples, not for PCs). Each
+# "text" quotes the site. The site's "Masteries" are the skill tables' Adepts.
+# "Spells that destroy or cause damage directly" aren't listed on the site: they're the
+# schools' spells with a condition, confirmed by the player per purchase (user decision).
+guild: Temple of Chaos
+
+bonuses:
+  - text: "They gain additional Standing equal to their Guild Rank."
+    effects:
+      - type: stat_bonus
+        stat: standing
+        amount: {per: guild_rank}
+
+  - text: "They can learn spells which destroy objects or cause damage directly (such as Fire Dart) at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {lists: [Air, Earth, Fire, Water, General, Light, Dark, Demonology, Necromancy]}
+        condition: spells which destroy objects or cause damage directly (such as Fire Dart) only
+
+  - text: "They can temporarily learn a skill by spending one half of the Character Point cost. The number of skills that can be learnt in this way is equal to Guild Rank/10 (rounded down), and the knowledge will last for up to a month. The character must find someone who is willing and able to teach them the skill. Points spent this way are recovered after three games or one month after forgetting the skill, whichever takes the longer."
+    effects:
+      - type: temporary_skills
+        count: {per: guild_rank, every: 10}
+        factor: 1/2
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Chaos above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Chaos]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Chaos
+
+  - text: "Miracle Masteries."
+    note: Miracle Masteries are Miracle Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Masteries."
+    note: Armour Masteries are Armour Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Spells from any of the Elemental Schools that destroy or cause damage directly to level 8."
+    effects:
+      - type: training_access
+        castings: {lists: [Air, Earth, Fire, Water]}
+        up_to: 8
+        condition: spells that destroy or cause damage directly only
+
+requirements:
+  - text: "be a follower of the Path of Chaos."
+    note: An exact match is required to be a member (user ruling for Temples); no Path is not enough.
+    effects: [{type: require_path, paths: [Chaos]}]
+  - text: "never learn any Manufacture skills."
+    effects:
+      - type: forbid_skills
+        skills: {category: Manufacture}
+  - text: "never learn any spell which repairs or mends."
+    note: The Earth Mend chains, as for the Temple of Order's "spells which repair or mend".
+    effects:
+      - type: forbid_skills
+        castings: {chains: [Mend, Gather and Mend, Mass Mend], casting_kind: spell}
+  - text: "oppose any plans that will spread order."
+    effects: [{type: requirement}]

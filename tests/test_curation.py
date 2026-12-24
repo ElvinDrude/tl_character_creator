@@ -19,6 +19,7 @@ from tl_character_creator.rules import (
 from tl_character_creator.rules.effects import (
     Ability,
     BonusCp,
+    CastingModifier,
     Choice,
     ChoiceRequirement,
     CostMultiplier,
@@ -31,6 +32,7 @@ from tl_character_creator.rules.effects import (
     SchoolBalance,
     SkillSelector,
     Stat,
+    TemporarySkills,
     Title,
     TitleStep,
     TrainingAccess,
@@ -64,6 +66,11 @@ CURATED_GUILDS = [
     "Foresters",
     *(f"Amazon {c}" for c in ["Battlestrider", "Outrider", "Wildshaper"]),
     *(f"Barbarian {c}" for c in ["Berserker", "Shamans", "Witch Doctors"]),
+    "Shadow Masters",
+    "Brethren",
+    "Dark Blades",
+    "Dark Druids",
+    *(f"Temple of {p}" for p in ["Death", "Chaos", "Anarchy"]),
 ]
 
 
@@ -94,7 +101,7 @@ def test_curated_guilds_are_complete(data: DataSet, curation: Curation) -> None:
     uncurated = check_curation(data, curation).uncurated
     for name in [*CURATED_GUILDS, "Defenders"]:
         assert [line for line in uncurated if line.startswith(name)] == []
-    assert "Shadow Masters: not curated" in uncurated  # not done yet
+    assert uncurated == []
 
 
 def test_guards_effects(curation: Curation) -> None:
@@ -534,3 +541,35 @@ def test_berserker_life_and_rage(curation: Curation) -> None:
 def test_restricted_needs_skills_or_castings() -> None:
     with pytest.raises(ValueError, match="needs skills or castings"):
         Restricted(above=4)
+
+
+def test_dark_druid_secondary_sect_is_chosen_on_joining(curation: Curation) -> None:
+    effects = _all_curated_effects(curation, "Dark Druids")
+    sect = next(e for e in effects if isinstance(e, Choice))
+    assert sect.id == "dark_druid_sect"
+    assert [o.label for o in sect.options] == ["Tree", "Animal", "Weather", "Seasonal"]
+    assert RequirePath(paths=["Nature"]) in effects
+
+
+def test_proscribed_temple_bonuses(curation: Curation) -> None:
+    death = _all_curated_effects(curation, "Temple of Death")
+    fear = next(e for e in death if isinstance(e, CastingModifier))
+    assert fear.level_bonus is not None
+    assert amount_value(fear.level_bonus, guild_rank=20, rank=30) == 1
+    assert RequirePath(paths=["Death"]) in death
+    chaos = _all_curated_effects(curation, "Temple of Chaos")
+    temporary = next(e for e in chaos if isinstance(e, TemporarySkills))
+    assert temporary.factor == Fraction(1, 2)
+    assert amount_value(temporary.count, guild_rank=25, rank=30) == 2
+
+
+def test_masteries_are_curated_as_adepts(curation: Curation) -> None:
+    for guild in ["Temple of Death", "Temple of Chaos", "Temple of Anarchy"]:
+        training = guild_curation(curation, guild).advanced_training
+        masteries = [i for i in training if i.text.endswith("Masteries.")]
+        effects = [e for i in masteries for e in i.effects]
+        assert all(isinstance(e, TrainingAccess) for e in effects)
+        assert [e.skills for e in effects if isinstance(e, TrainingAccess)] == [
+            SkillSelector(names=["Miracle Adept"]),
+            SkillSelector(names=["Armour Adept"]),
+        ]

@@ -1,0 +1,62 @@
+# Hand-curated effects for the Brethren (a proscribed guild, not for PCs). Each "text"
+# quotes the site.
+guild: Brethren
+
+bonuses:
+  - text: "Learn non-trap Subterfuge skills at half cost."
+    note: The Subterfuge block without Create Trap and Multitrap.
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {category: Subterfuge, exclude: [Create Trap, Multitrap]}
+
+  - text: "Learn traps as though they were one level lower. Level 0 traps are half cost."
+    note: As for the Bounty Hunters, the shift also covers Disable Trap (bought at the Create Trap cost).
+    effects:
+      - type: level_shift
+        shift: -1
+        skills: {names: [Create Trap]}
+
+advanced_training:
+  - text: "Melee Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Missile Weapon skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: missile_weapons, steps: basic, up_to: Advanced Mastery}
+
+  - text: "Armour skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: armour, include: [Combination, Enhanced Combination], up_to: Advanced Mastery}
+
+  - text: "Lethal Strike."
+    effects:
+      - type: training_access
+        skills: {names: [Lethal Strike]}
+
+  - text: "Backstab and Sniping to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {chain: [Backstab, Sniping]}
+
+  - text: "Recognise Creature, Smell and Tracks to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks]}
+
+  - text: "Traps to level 5 (Legendary Mastery)."
+    note: Trap levels follow the mastery chain; Disable Trap is included.
+    effects:
+      - type: training_access
+        skills: {names: [Create Trap]}
+        up_to: 5
+
+requirements:
+  - text: "never betray another member of the Brethren."
+    effects: [{type: requirement}]
+  - text: "always be available to help in projects devised by a higher Rank member."
+    effects: [{type: requirement}]

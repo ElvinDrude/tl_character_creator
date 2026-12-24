@@ -244,8 +244,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `data/curated/`: `skill_groups.yaml` (user rulings) and the pilot: Guards, Gladiators,
     Defender ranks, fully curated. 33 guilds left to curate.
   - Also fixed: casting description values that started with ": " (colon outside the label).
-- Guild curation in batches (awaiting review/commit since `4f37945`):
-  - Curated (22 + Defender ranks): Guards, Gladiators, Pathfinders, Wardens, Archers, the six
+- Guild curation in batches (done; every guild is curated):
+  - Curated (all 35 guilds + Defender ranks): Guards, Gladiators, Pathfinders, Wardens, Archers, the six
     player Temples, Towers, Circle, Illuminati, Bladesingers, Artificers, Paladins, Humacti,
     Healers, Demon Hunters, Druids (all subtypes, animal and season choices), Artisans (trade
     declared once as a choice), Bounty Hunters, Foresters, and the six OutKingdom classes
@@ -254,8 +254,14 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - OutKingdom classes are curated like guilds, since OutKingdom characters can't join guilds
     (user ruling). Their restrictions use the new `restricted` effect (needs Advanced
     Training, like `[RESTRICTED]`), lifted by the class's `training_access`.
-  - Left (7): the proscribed guilds (Shadow Masters, Brethren, Dark Blades, Dark Druids,
-    Temples of Death / Chaos / Anarchy).
+  - The proscribed guilds (Shadow Masters, Brethren, Dark Blades, Dark Druids, Temples of
+    Death / Chaos / Anarchy). The site's "Masteries" are the skill tables' Adepts. Rulings: the
+    Chaos/Anarchy "spells that destroy or cause damage directly" are the schools' spells with a
+    condition the player confirms; Dark Blades' "not be a follower of Order, Justice, Life or
+    Freedom" is shown, not enforced; Dark Druids follow Nature with Death as primary Sect.
+  - Waiting for the monster work: Shadow Masters' "be a Drow" is a shown requirement until
+    monster-only races (Drow, Demons, Golems, Fae, ...) exist; Temple of Death's return as
+    Undead is narrative.
   - OutKingdom prep: the combined "Amazon Battlestrider/Outrider/Wildshaper" section is split
     into one guild per class (37 guilds now). Each page's skills section is extracted: what the
     race "does not have access to" becomes every class's restrictions, and what each class "has

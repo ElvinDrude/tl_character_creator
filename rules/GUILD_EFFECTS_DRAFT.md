@@ -432,8 +432,15 @@ expects some interpretations to be corrected later, so keep each one easy to fin
 **Casting kinds.** No general tag list is needed. Healers, Wardens and Bounty Hunters name their
 castings on the page; Temple of Order's "spells which repair or mend" is the Earth Mend chain
 (Mend (T), Mend (R), Gather and Mend, Mass Mend), named in its overlay entry. The Temple of
-Chaos / Anarchy "damage directly" bonuses are proscribed (monster) guilds and wait for the
-monster work.
+Chaos / Anarchy "spells that destroy or cause damage directly" aren't listed on the site:
+they're curated as the schools' spells with a `condition`, so the player confirms each
+purchase (user decision).
+
+**"Masteries" are Adepts.** Older pages say "Miracle Masteries" / "Armour Masteries"; the skill
+tables call them Miracle Adept / Armour Adept (the Changelog's "Added Armour Masteries").
+
+**Monster-only races wait for the monster work.** Shadow Masters' "be a Drow" is a shown
+`requirement` until races like Drow, Demons, Golems and Fae exist (user decision).
 
 ## 6. Questions for the user
 

@@ -1,0 +1,98 @@
+# Hand-curated effects for the Dark Druids (a proscribed guild, not for PCs). Each "text"
+# quotes the site. The site's "Masteries" are the skill tables' Adepts (renamed; the
+# Changelog's "Added armour masteries" are the Armour Adept skill).
+guild: Dark Druids
+
+bonuses:
+  - text: "They may use the title Acolyte up to Guild Rank 10, Druid above Guild Rank 10 and Hierophant above Guild Rank 100."
+    effects:
+      - type: title
+        titles:
+          - {title: Acolyte}
+          - {title: Druid, from_guild_rank: 11}
+          - {title: Hierophant, from_guild_rank: 101}
+
+  - text: "The ability to add half the level of their Unholy Symbol to Fear miracles."
+    note: The Death list's Fear, Freeze with Fear and Mass Fear chains.
+    effects:
+      - type: casting_modifier
+        castings: {lists: [Death], chains: [Fear, Freeze with Fear, Mass Fear]}
+        change: Add half the level of their Unholy Symbol to the miracle's level.
+
+  - text: "They may learn Recognise Creature, Recognise Smell and Recognise Tracks at 2/3 cost up to and including the Mastery skill."
+    effects:
+      - type: cost_multiplier
+        factor: 2/3
+        skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks], up_to: Mastery}
+
+  - text: "The ability to learn the following extra miracles, which form part of the Death list."
+    effects:
+      - type: extra_castings
+        casting_list: Dark Druids
+
+advanced_training:
+  - text: "Miracles, Miracle Masteries, Religious Ceremony and Consecrate Item in the Sect of Death above level 4."
+    note: No upper limit is given, so any level. Miracle Masteries are Miracle Adepts.
+    effects:
+      - type: training_access
+        castings: {lists: [Death]}
+        skills: {names: [Miracle Adept, Religious Ceremony, Consecrate Item]}
+        condition: Sect of Death
+
+  - text: "Miracles, Miracle Masteries, Religious Ceremony and Consecrate Item in a Sect of their choice (chosen at admission to the guild) above level 4."
+    note: Any level (Changelog "access to a single secondary sect to any level").
+    effects:
+      - type: choice
+        id: dark_druid_sect
+        made: on_joining
+        options:
+          - label: Tree
+            effects:
+              - type: training_access
+                castings: {lists: [Tree]}
+                skills: {names: [Miracle Adept, Religious Ceremony, Consecrate Item]}
+                condition: Sect of Tree
+          - label: Animal
+            effects:
+              - type: training_access
+                castings: {lists: [Animal]}
+                skills: {names: [Miracle Adept, Religious Ceremony, Consecrate Item]}
+                condition: Sect of Animal
+          - label: Weather
+            effects:
+              - type: training_access
+                castings: {lists: [Weather]}
+                skills: {names: [Miracle Adept, Religious Ceremony, Consecrate Item]}
+                condition: Sect of Weather
+          - label: Seasonal
+            effects:
+              - type: training_access
+                castings: {lists: [Seasonal]}
+                skills: {names: [Miracle Adept, Religious Ceremony, Consecrate Item]}
+                condition: Sect of Seasonal
+
+  - text: "Armour Masteries."
+    note: Armour Masteries are Armour Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+requirements:
+  - text: "be a Human, Elf or Half-Elf"
+    effects: [{type: require_race, races: [Human, Elf, Half-Elf]}]
+
+  - text: "not use/manufacture any metal weapon or wear/manufacture any metal armour"
+    note: >-
+      Shown, and buying heavy armour or Reinforced (Studded) Leather skills, or Make Superior
+      Heavy Armour, gives a warning (as for the Foresters' metal armour rule).
+    effects:
+      - type: requirement
+      - type: forbid_skills
+        skills: {group: heavy_armour, chain: Reinforced Leather, names: [Make Superior Heavy Armour]}
+
+  - text: "learn Death as their Primary Sect"
+    note: They follow the Path of Nature, with Death as their primary Sect (user decision).
+    effects:
+      - type: require_path
+        paths: [Nature]
+      - type: requirement

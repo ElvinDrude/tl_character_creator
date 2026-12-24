@@ -1,0 +1,80 @@
+# Hand-curated effects for the Temple of Anarchy (Proscribed Temples, not for PCs). Each
+# "text" quotes the site. The site's "Masteries" are the skill tables' Adepts.
+# "Spells that cause damage directly" aren't listed on the site: they're the schools'
+# spells with a condition, confirmed by the player per purchase (user decision).
+guild: Temple of Anarchy
+
+bonuses:
+  - text: "They can learn Lethal Strike and the Backstab skills at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Lethal Strike], chain: Backstab}
+
+  - text: "They can learn spells which cause damage directly (such as Fire Dart, but not Fire Blade) at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {lists: [Air, Earth, Fire, Water, General, Light, Dark, Demonology, Necromancy]}
+        condition: spells which cause damage directly (such as Fire Dart, but not Fire Blade) only
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Anarchy above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Anarchy]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Anarchy
+
+  - text: "Miracle Masteries."
+    note: Miracle Masteries are Miracle Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Masteries."
+    note: Armour Masteries are Armour Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Spells from any of the Elemental Schools that destroy or cause damage directly to level 8."
+    effects:
+      - type: training_access
+        castings: {lists: [Air, Earth, Fire, Water]}
+        up_to: 8
+        condition: spells that destroy or cause damage directly only
+
+  - text: "Lethal Strike."
+    effects:
+      - type: training_access
+        skills: {names: [Lethal Strike]}
+
+  - text: "Backstab to Mastery."
+    effects:
+      - type: training_access
+        skills: {chain: Backstab, up_to: Mastery}
+
+requirements:
+  - text: "be a follower of the Path of Anarchy."
+    note: An exact match is required to be a member (user ruling for Temples); no Path is not enough.
+    effects: [{type: require_path, paths: [Anarchy]}]
+  - text: "never learn any Manufacture skills."
+    effects:
+      - type: forbid_skills
+        skills: {category: Manufacture}
+  - text: "never learn any spells which repair or mend."
+    note: The Earth Mend chains, as for the Temple of Order's "spells which repair or mend".
+    effects:
+      - type: forbid_skills
+        castings: {chains: [Mend, Gather and Mend, Mass Mend], casting_kind: spell}
+  - text: "never learn any Medical skills."
+    effects:
+      - type: forbid_skills
+        skills: {category: Medical}

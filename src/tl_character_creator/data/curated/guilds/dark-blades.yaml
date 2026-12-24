@@ -1,0 +1,63 @@
+# Hand-curated effects for the Dark Blades (a proscribed guild, not for PCs). Each "text"
+# quotes the site.
+guild: Dark Blades
+
+bonuses:
+  - text: "Learn all one handed weapon skills at half cost."
+    note: Read literally, the 1H Weapon chain only (user ruling).
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {chain: 1H Weapon}
+
+  - text: "Learn Lethal Strike and Backstab skills at half cost."
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        skills: {names: [Lethal Strike], chain: Backstab}
+
+advanced_training:
+  - text: "Melee Weapon skills to Legendary Mastery."
+    effects:
+      - type: training_access
+        skills: {group: melee_weapons, steps: basic}
+
+  - text: "Melee Weapon Adepts."
+    effects:
+      - type: training_access
+        skills: {names: [Weapon Adept]}
+        condition: melee weapons only
+
+  - text: "Armour skills to Advanced Mastery."
+    effects:
+      - type: training_access
+        skills: {group: armour, include: [Combination, Enhanced Combination], up_to: Advanced Mastery}
+
+  - text: "Lethal Strike."
+    effects:
+      - type: training_access
+        skills: {names: [Lethal Strike]}
+
+  - text: "Backstab and Sniping to any level."
+    effects:
+      - type: training_access
+        skills: {chain: [Backstab, Sniping]}
+
+  - text: "Rec Creature, Smell and Tracks to any level."
+    effects:
+      - type: training_access
+        skills: {chain: [Recognise Creature, Recognise Smell, Recognise Tracks]}
+
+  - text: "Creature Lore to any level."
+    effects:
+      - type: training_access
+        skills: {chain: Creature Lore}
+
+requirements:
+  - text: "not be a follower of Order, Justice, Life or Freedom."
+    note: Shown, not enforced (user decision).
+    effects: [{type: requirement}]
+  - text: "never betray another member of the Dark Blades."
+    effects: [{type: requirement}]
+  - text: "always complete an assassination or die trying."
+    effects: [{type: requirement}]

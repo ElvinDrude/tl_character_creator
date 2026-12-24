@@ -1,0 +1,83 @@
+# Hand-curated effects for the Temple of Death (Proscribed Temples, not for PCs). Each
+# "text" quotes the site. The site's "Masteries" are the skill tables' Adepts.
+guild: Temple of Death
+
+bonuses:
+  - text: "They may use the title Dark Brother."
+    effects:
+      - type: title
+        titles: [{title: Dark Brother}]
+
+  - text: "They can learn Fear and Freeze with Fear miracles at half cost."
+    note: Read literally, the Fear and Freeze with Fear chains (not Mass Fear).
+    effects:
+      - type: cost_multiplier
+        factor: 1/2
+        castings: {lists: [Death], chains: [Fear, Freeze with Fear]}
+
+  - text: "All Fear miracles gain a bonus of Guild Rank/15 (rounded down) to their effect (i.e. a level 20 Dark Brother casts the miracle Fear 2 as Fear 3, Freeze with Fear 1 as Freeze with Fear 2, etc.)"
+    note: '"All Fear miracles": the Fear, Freeze with Fear and Mass Fear chains.'
+    effects:
+      - type: casting_modifier
+        castings: {lists: [Death], chains: [Fear, Freeze with Fear, Mass Fear]}
+        change: Cast as Guild Rank/15 levels higher (Fear 2 as Fear 3 at Guild Rank 15).
+        level_bonus: {per: guild_rank, every: 15}
+
+  - text: "They gain additional Standing equal to their Guild Rank."
+    effects:
+      - type: stat_bonus
+        stat: standing
+        amount: {per: guild_rank}
+
+  - text: "When they die they may return as an Undead. If the character was of Guild Rank 20 or more, then they will return as an Undead of equal rank to their Guild Rank 60 seconds after their death. The type of Undead may be chosen from Zombie, Skeleton, Ghoul, Vampire, Ghost, Death Knight or Lich, as long as the minimum level is reached. They will remember all skills and continue to gain Character Points, which they can spend on Undead abilities as well as normal skills. Skills which the undead they become is incapable of learning or using are refunded and the points may be spent immediately on Undead abilities."
+    note: Undead characters come with the monster work.
+    effects:
+      - type: narrative
+        text: >-
+          May return as an Undead on death. From Guild Rank 20, returns 60 seconds after death
+          as an Undead (Zombie, Skeleton, Ghoul, Vampire, Ghost, Death Knight or Lich) of rank
+          equal to their Guild Rank.
+
+  - text: "They are treated as having the Work with Conclave skill with other members of the Temple."
+    effects:
+      - type: treated_as_having
+        skill: Work with Conclave
+        scope: with other members of the Temple
+
+advanced_training:
+  - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Death above level 4."
+    effects:
+      - type: training_access
+        castings: {lists: [Death]}
+        skills: {names: [Religious Ceremony, Consecrate Item]}
+        condition: Path of Death
+
+  - text: "Miracle Masteries."
+    note: Miracle Masteries are Miracle Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Miracle Adept]}
+
+  - text: "Armour Masteries."
+    note: Armour Masteries are Armour Adepts.
+    effects:
+      - type: training_access
+        skills: {names: [Armour Adept]}
+
+  - text: "Backstab to Mastery."
+    effects:
+      - type: training_access
+        skills: {chain: Backstab, up_to: Mastery}
+
+requirements:
+  - text: "be a follower of the Path of Death."
+    note: An exact match is required to be a member (user ruling for Temples); no Path is not enough.
+    effects: [{type: require_path, paths: [Death]}]
+  - text: "never learn any Medical skills."
+    effects:
+      - type: forbid_skills
+        skills: {category: Medical}
+  - text: "refuse healing of any sort (natural, miraculous or magical)."
+    effects: [{type: requirement}]
+  - text: "kill a sentient creature at least once per month (preferably one of the member’s own race)."
+    effects: [{type: requirement}]
