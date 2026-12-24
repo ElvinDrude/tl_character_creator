@@ -66,7 +66,8 @@
   requirements:
     - &be_human
       text: "be Human,"
-      effects: [{type: require_race, races: [Human]}]
+      note: Barbarians are Humans; the app's race for them is Barbarian.
+      effects: [{type: require_race, races: [Barbarian]}]
     - text: "show disdain and disapproval for those who have the potential to be combatants, but choose not to,"
       effects: [{type: requirement}]
     - &mistrust

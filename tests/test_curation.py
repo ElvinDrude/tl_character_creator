@@ -527,7 +527,7 @@ def test_berserker_life_and_rage(curation: Curation) -> None:
     effects = _all_curated_effects(curation, "Barbarian Berserker")
     assert RaceStatChange(stat=Stat.LIFE, threshold=45) in effects
     assert RaceStatChange(stat=Stat.LIFE, start=33) in effects
-    assert RequireRace(races=["Human"]) in effects
+    assert RequireRace(races=["Barbarian"]) in effects  # Barbarians are Humans
     rage = next(
         e for e in effects if isinstance(e, Ability) and e.name == "Berserk Rage"
     )
