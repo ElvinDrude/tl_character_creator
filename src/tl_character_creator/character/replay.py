@@ -24,12 +24,21 @@ Rules applied here (user rulings in `rules/PLAN.md`):
 - Prerequisites: the earlier steps of a skill chain, the previous level of a level
   skill, the earlier entries in a casting's row, Recognise Tracks for a trap's level,
   Favoured Weapon before Chosen Weapon, and a combined casting's parts.
+- Prerequisites stated in casting descriptions (`rules.prerequisites`) as well as the
+  row chain.
+- Path changes: +1 CP on every later price per change; miracles (and ceremonies,
+  consecrations, runes) for lists the new Path lacks are marked lost; until the new
+  Principles are balanced, other purchases get a warning.
+- Surcharge reductions (Circle / Druids): one per `every` Guild Ranks, for a list
+  learnt before that Guild Rank, taken before the next step (warnings otherwise);
+  they lower that list's surcharge for later purchases while in the guild.
+- Guild requirements, school balance, Principle alternation, free-skill entitlements
+  and promotions: see `checks`. The character sheet's numbers: see `stats`.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import StrEnum
+from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,9 +46,7 @@ from ..engine import (
     CastingPurchase,
     CombinedPurchase,
     CostEngine,
-    GuildMembership,
     NotPurchasableError,
-    PricingContext,
     Purchase,
     Severity,
     SkillPurchase,
@@ -48,19 +55,31 @@ from ..engine import (
 from ..engine.base import ORDER_SKILLS, find_row
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.dataset import DataSet
-from ..rules.effects import TrainingAccess
+from ..rules.effects import OrderSurchargeReduction, TrainingAccess
 from ..rules.formulas import FormulaKind
 from ..rules.names import MASTERY_STEPS, skill_base_name
 from ..rules.paths import (
     NATURE,
+    PATHS,
     group_schools,
     learnt_together,
     opposite_school,
     principles,
 )
+from ..rules.prerequisites import CastingRequirement, stated_prerequisites
+from .checks import (
+    alternation_findings,
+    free_skill_findings,
+    membership_findings,
+    path_balance_findings,
+    principle_counts,
+    promote,
+    school_balance_findings,
+)
 from .events import (
     Adjustment,
     Buy,
+    ChangePath,
     Character,
     Created,
     EarnCP,
@@ -69,37 +88,24 @@ from .events import (
     JoinGuild,
     LeaveGuild,
     MakeChoice,
+    Promoted,
+    ReduceSurcharge,
     SpendMP,
+)
+from .state import (
+    CharacterCheck,
+    CharacterState,
+    EventFinding,
+    Membership,
+    Owned,
+    block,
+    purchase_name,
+    warning,
 )
 
 
 class _Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class CharacterCheck(StrEnum):
-    """Checks made by the timeline (the engine's own are `engine.Check`)."""
-
-    PREREQUISITE = "prerequisite"
-    NOT_ENOUGH_CP = "not_enough_cp"
-    OPPOSING_SCHOOL = "opposing_school"
-    NOT_YOUR_PATH = "not_your_path"
-    NOT_PURCHASABLE = "not_purchasable"
-    GUILD = "guild"
-    """Joining while in a guild, leaving or choosing with none, an invalid choice."""
-    MP_LEFT_OVER = "mp_left_over"
-
-
-class EventFinding(_Model):
-    """A block, warning or note on one event."""
-
-    check: str
-    """An `engine.Check` or `CharacterCheck` value."""
-    severity: Severity
-    message: str
-    source: str | None = None
-    approved: bool = False
-    """A warning approved on the event."""
 
 
 class EventResult(_Model):
@@ -124,134 +130,6 @@ class EventResult(_Model):
             for f in self.findings
             if f.severity is Severity.WARNING and not f.approved
         ]
-
-
-@dataclass
-class Owned:
-    """A purchase the character has."""
-
-    purchase: Purchase
-    cost: int
-    free: bool
-    index: int
-    """The event that bought it."""
-
-
-@dataclass
-class Membership:
-    """The character's current guild."""
-
-    guild: str
-    joined_at_rank: int
-    subtype: str | None = None
-    choices: dict[str, list[str]] = field(default_factory=dict[str, list[str]])
-
-
-@dataclass
-class CharacterState:
-    """The character after some events (mutated by the replay)."""
-
-    race: str
-    classes: list[str]
-    background: str | None = None
-    path: str | None = None
-    cp_total: int = 0
-    """CP that count towards Rank."""
-    cp_bonus: int = 0
-    """Extra CP to spend that don't count towards Rank."""
-    cp_spent: int = 0
-    mp_spent: int = 0
-    guild: Membership | None = None
-    former_guilds: list[str] = field(default_factory=list[str])
-    owned: list[Owned] = field(default_factory=list[Owned])
-    schools: list[list[str]] = field(default_factory=list[list[str]])
-    """School order: each step lists the schools learnt together."""
-    closed_schools: set[str] = field(default_factory=set[str])
-    sects: list[str] = field(default_factory=list[str])
-
-    @property
-    def rank(self) -> int:
-        """Character Rank: total CP / 10, rounded down."""
-        return self.cp_total // 10
-
-    @property
-    def cp_available(self) -> int:
-        """CP left to spend (bonus CP included)."""
-        return self.cp_total + self.cp_bonus - self.cp_spent
-
-    @property
-    def guild_rank(self) -> int | None:
-        """Guild Rank in the current guild: Rank since joining, at least 1."""
-        if self.guild is None:
-            return None
-        return max(1, self.rank - self.guild.joined_at_rank)
-
-    def casting_order(self) -> dict[str, int]:
-        """List name -> order surcharge, from the schools, Path and Sects."""
-        order = {
-            name: surcharge
-            for surcharge, step in enumerate(self.schools)
-            for name in step
-        }
-        order.update({name: surcharge for surcharge, name in enumerate(self.sects)})
-        if self.path is not None and self.path != NATURE:
-            order[self.path] = 0
-            for principle in principles(self.path):
-                order.setdefault(principle, 1)
-        return order
-
-    def context(self) -> PricingContext:
-        """The engine context for the next purchase."""
-        guild = None
-        if self.guild is not None:
-            guild = GuildMembership(
-                guild=self.guild.guild,
-                guild_rank=self.guild_rank or 1,
-                subtype=self.guild.subtype,
-                choices=self.guild.choices,
-            )
-        return PricingContext(
-            race=self.race,
-            classes=self.classes,
-            rank=self.rank,
-            cp_spent=self.cp_spent,
-            guild=guild,
-            casting_order=self.casting_order(),
-        )
-
-    def owns(self, wanted: Purchase) -> bool:
-        """Whether the character has this purchase (or, for a skill, that step / level
-        of it, whatever was given in brackets)."""
-        for owned in self.owned:
-            have = owned.purchase
-            if isinstance(wanted, CastingPurchase) and isinstance(
-                have, CastingPurchase
-            ):
-                if (have.casting_list, have.entry) == (
-                    wanted.casting_list,
-                    wanted.entry,
-                ):
-                    return True
-            if isinstance(wanted, SkillPurchase) and isinstance(have, SkillPurchase):
-                same = skill_base_name(have.skill) == skill_base_name(wanted.skill)
-                if (
-                    same
-                    and have.level == wanted.level
-                    and wanted.casting_list in (None, have.casting_list)
-                    and wanted.weapon_chain in (None, have.weapon_chain)
-                ):
-                    return True
-        return False
-
-    def stat_points(self, stat: str) -> int:
-        """Points of a threshold stat bought with CP."""
-        return sum(
-            1
-            for o in self.owned
-            if isinstance(o.purchase, StatPurchase)
-            and o.purchase.stat == stat
-            and not o.free
-        )
 
 
 @dataclass
@@ -324,13 +202,114 @@ class Replayer:
             self._join(event, state, findings)
         elif isinstance(event, LeaveGuild):
             if state.guild is None:
-                findings.append(_block(CharacterCheck.GUILD, "not in a guild"))
-            else:
-                state.former_guilds.append(state.guild.guild)
-                state.guild = None
+                findings.append(block(CharacterCheck.GUILD, "not in a guild"))
+            state.leave_guild()
+        elif isinstance(event, Promoted):
+            findings += promote(event, state, self._engine)
+        elif isinstance(event, ChangePath):
+            self._change_path(event, state, findings)
+        elif isinstance(event, ReduceSurcharge):
+            self._reduce_surcharge(event, state, findings)
         else:
             self._choose(event, state, findings)
+        approved = {str(a) for a in event.approved}
+        findings = [
+            f.model_copy(update={"approved": True})
+            if f.severity is Severity.WARNING and f.check in approved
+            else f
+            for f in findings
+        ]
         return EventResult(index=index, event=event, cost=cost, findings=findings)
+
+    def _change_path(
+        self, event: ChangePath, state: CharacterState, findings: list[EventFinding]
+    ) -> None:
+        """Change Path: later prices +1, lost lists' miracles marked lost."""
+        if event.path not in (*PATHS, NATURE):
+            findings.append(block(CharacterCheck.PATH, f"no Path {event.path!r}"))
+            return
+        state.path = event.path
+        state.path_changes += 1
+        if event.path == NATURE:
+            allowed = set(self._dataset.nature_sects)
+        else:
+            allowed = {event.path, *principles(event.path)}
+            state.sects = []
+        for owned in state.owned:
+            casting_list = self._order_list(owned.purchase)
+            if (
+                casting_list is not None
+                and casting_list.casting_kind is CastingKind.MIRACLE
+                and casting_list.name not in allowed
+            ):
+                owned.lost = True
+        counts = principle_counts(state, self._engine)
+        state.rebalancing = len(set(counts.values())) > 1
+        findings += membership_findings(state, self._engine)
+
+    def _reduce_surcharge(
+        self,
+        event: ReduceSurcharge,
+        state: CharacterState,
+        findings: list[EventFinding],
+    ) -> None:
+        """Take a Circle / Druid surcharge reduction for a School / Sect."""
+        reduction = next(
+            (
+                e.effect
+                for e in self._engine.effects(state.context())
+                if isinstance(e.effect, OrderSurchargeReduction)
+            ),
+            None,
+        )
+        casting_list = self._dataset.casting_list(event.casting_list)
+        if (
+            state.guild is None
+            or reduction is None
+            or casting_list.list_kind is not reduction.list_kind
+        ):
+            findings.append(
+                block(
+                    CharacterCheck.SURCHARGE_REDUCTION,
+                    f"no surcharge reduction for {event.casting_list} from the guild",
+                )
+            )
+            return
+        guild_rank = state.guild_rank or 1
+        number = sum(state.guild.reductions.values()) + 1
+        due = number * reduction.every
+        if guild_rank < due:
+            findings.append(
+                warning(
+                    CharacterCheck.SURCHARGE_REDUCTION,
+                    f"reduction {number} comes at Guild Rank {due} "
+                    f"(Guild Rank {guild_rank})",
+                )
+            )
+        elif guild_rank >= due + reduction.every:
+            findings.append(
+                warning(
+                    CharacterCheck.SURCHARGE_REDUCTION,
+                    f"reduction {number} was due at Guild Rank {due}: it can't be "
+                    "delayed",
+                )
+            )
+        learnt_in_time = any(
+            not o.lost
+            and (o.guild_rank is None or o.guild_rank < due)
+            and self._order_list(o.purchase) is casting_list
+            for o in state.owned
+        )
+        if not learnt_in_time:
+            findings.append(
+                warning(
+                    CharacterCheck.SURCHARGE_REDUCTION,
+                    f"nothing was learnt from {event.casting_list} before Guild Rank "
+                    f"{due}",
+                )
+            )
+        reductions = state.guild.reductions
+        reductions[event.casting_list] = reductions.get(event.casting_list, 0) + 1
 
     def _create(
         self, event: Created, state: CharacterState, findings: list[EventFinding]
@@ -348,6 +327,7 @@ class Replayer:
             )
         self._engine.race(state.context())  # unknown race / class combinations raise
         self._check_guild(state, findings)
+        findings += membership_findings(state, self._engine)
 
     def _spend_mp(
         self, event: SpendMP, state: CharacterState, findings: list[EventFinding]
@@ -374,12 +354,19 @@ class Replayer:
         """Join a guild."""
         if state.guild is not None:
             findings.append(
-                _block(
+                block(
                     CharacterCheck.GUILD,
                     f"still a member of {state.guild.guild}: leave it first",
                 )
             )
-            state.former_guilds.append(state.guild.guild)
+            state.leave_guild()
+        if self._engine.class_section(state.context()) is not None:
+            findings.append(
+                block(
+                    CharacterCheck.GUILD, f"{state.race} characters can't join guilds"
+                )
+            )
+            return
         state.guild = Membership(
             guild=event.guild,
             joined_at_rank=state.rank,
@@ -387,6 +374,7 @@ class Replayer:
             choices={k: list(v) for k, v in event.choices.items()},
         )
         self._check_guild(state, findings)
+        findings += membership_findings(state, self._engine)
 
     def _choose(
         self, event: MakeChoice, state: CharacterState, findings: list[EventFinding]
@@ -395,7 +383,7 @@ class Replayer:
         if state.guild is None:
             section = self._engine.section(state.context())
             if section is None:
-                findings.append(_block(CharacterCheck.GUILD, "not in a guild"))
+                findings.append(block(CharacterCheck.GUILD, "not in a guild"))
                 return
             state.guild = Membership(guild=section.curation.guild, joined_at_rank=0)
         state.guild.choices.setdefault(event.choice, []).append(event.option)
@@ -406,7 +394,7 @@ class Replayer:
         try:
             self._engine.section(state.context())
         except (KeyError, ValueError) as error:
-            findings.append(_block(CharacterCheck.GUILD, str(error.args[0])))
+            findings.append(block(CharacterCheck.GUILD, str(error.args[0])))
 
     # Purchases -------------------------------------------------------------------
 
@@ -423,10 +411,21 @@ class Replayer:
             purchase = purchase.model_copy(
                 update={"bought_before": state.stat_points(purchase.stat)}
             )
+        had_path = state.path is not None
+        findings += path_balance_findings(purchase, state, self._engine)
+        findings += alternation_findings(purchase, state, self._engine)
         findings += self._order(purchase, state)
+        if not had_path and state.path is not None:  # this purchase set the Path
+            findings += membership_findings(state, self._engine)
         findings += self._prerequisites(purchase, state)
         context = state.context()
         free = isinstance(event, GrantFree)
+        entitlement = None
+        if isinstance(event, GrantFree):
+            more, entitlement = free_skill_findings(
+                purchase, event.source, state, self._engine
+            )
+            findings += more
         cost = 0
         blocked = any(f.severity is Severity.BLOCK for f in findings)
         if not free:
@@ -434,7 +433,7 @@ class Replayer:
                 cost = self._engine.price(purchase, context).cost
                 engine_findings = self._engine.check(purchase, context).findings
             except NotPurchasableError as error:
-                findings.append(_block(CharacterCheck.NOT_PURCHASABLE, str(error)))
+                findings.append(block(CharacterCheck.NOT_PURCHASABLE, str(error)))
                 engine_findings = []
             except ValueError:
                 if not blocked:  # e.g. a miracle outside the Path has no order
@@ -451,24 +450,24 @@ class Replayer:
                         source=finding.source,
                     )
                 )
-        state.owned.append(Owned(purchase=purchase, cost=cost, free=free, index=index))
+        state.owned.append(
+            Owned(
+                purchase=purchase,
+                cost=cost,
+                index=index,
+                free=event.source if isinstance(event, GrantFree) else None,
+                entitlement=entitlement,
+                guild_rank=state.guild_rank,
+            )
+        )
         state.cp_spent += cost
         if state.cp_available < 0:
             findings.append(
-                EventFinding(
-                    check=CharacterCheck.NOT_ENOUGH_CP,
-                    severity=Severity.WARNING,
-                    message=f"{-state.cp_available} CP overspent",
+                warning(
+                    CharacterCheck.NOT_ENOUGH_CP, f"{-state.cp_available} CP overspent"
                 )
             )
-        if isinstance(event, Buy):
-            approved = {str(a) for a in event.approved}
-            findings[:] = [
-                f.model_copy(update={"approved": True})
-                if f.severity is Severity.WARNING and f.check in approved
-                else f
-                for f in findings
-            ]
+        findings += school_balance_findings(state, self._engine)
         return cost
 
     # School / Path / Sect order ----------------------------------------------------
@@ -512,7 +511,7 @@ class Replayer:
         findings: list[EventFinding] = []
         if school in state.closed_schools and not self._guild_teaches(school, state):
             findings.append(
-                _block(
+                block(
                     CharacterCheck.OPPOSING_SCHOOL,
                     f"{school} is closed: its opposite "
                     f"{opposite_school(school)} was learnt first",
@@ -556,7 +555,7 @@ class Replayer:
         if name in {state.path, *principles(state.path)}:
             return []
         return [
-            _block(
+            block(
                 CharacterCheck.NOT_YOUR_PATH,
                 f"{name} miracles aren't open to a follower of {state.path}",
             )
@@ -583,10 +582,27 @@ class Replayer:
                 )
                 if not state.owns(earlier):
                     missing.append(entry.name)
+            casting_list = self._dataset.casting_list(purchase.casting_list)
+            for need in stated_prerequisites(
+                self._dataset, casting_list, purchase.entry
+            ):
+                if isinstance(need, CastingRequirement):
+                    wanted = CastingPurchase(
+                        casting_list=need.casting_list, entry=need.entry
+                    )
+                    if not state.owns(wanted):
+                        missing.append(need.entry)
+                elif not any(
+                    not o.lost
+                    and isinstance(o.purchase, SkillPurchase)
+                    and skill_base_name(o.purchase.skill).startswith(need.skill)
+                    for o in state.owned
+                ):
+                    missing.append(need.skill)
         elif isinstance(purchase, CombinedPurchase):
-            missing = [_name(p) for p in purchase.parts if not state.owns(p)]
+            missing = [purchase_name(p) for p in purchase.parts if not state.owns(p)]
         return [
-            _block(CharacterCheck.PREREQUISITE, f"needs {name} first")
+            block(CharacterCheck.PREREQUISITE, f"needs {name} first")
             for name in missing
         ]
 
@@ -622,26 +638,5 @@ class Replayer:
         if levelled and purchase.level > lowest:
             wanted = purchase.model_copy(update={"level": purchase.level - 1})
             if not state.owns(wanted):
-                return [f"{_name(wanted)}"]
+                return [f"{purchase_name(wanted)}"]
         return []
-
-
-# Helpers -----------------------------------------------------------------------------
-
-
-def _block(check: CharacterCheck, message: str) -> EventFinding:
-    """A hard-rule finding."""
-    return EventFinding(check=check, severity=Severity.BLOCK, message=message)
-
-
-def _name(purchase: Purchase) -> str:
-    """A short readable name for a purchase."""
-    if isinstance(purchase, CastingPurchase):
-        return purchase.entry
-    if isinstance(purchase, SkillPurchase):
-        where = f" ({purchase.casting_list})" if purchase.casting_list else ""
-        level = f" {purchase.level}" if purchase.level else ""
-        return f"{skill_base_name(purchase.skill)}{where}{level}"
-    if isinstance(purchase, StatPurchase):
-        return f"{purchase.stat.value} point"
-    return purchase.skill

@@ -1,0 +1,434 @@
+"""The character model's guild rules, free skills and stats."""
+
+import pytest
+
+from tl_character_creator.character import (
+    Buy,
+    ChangePath,
+    Character,
+    CharacterCheck,
+    Created,
+    EarnCP,
+    Event,
+    FreeSource,
+    GrantFree,
+    JoinGuild,
+    LeaveGuild,
+    Promoted,
+    ReduceSurcharge,
+    Replay,
+    Replayer,
+    character_stats,
+    free_background_allowance,
+)
+from tl_character_creator.engine import (
+    CastingPurchase,
+    CostEngine,
+    Severity,
+    SkillPurchase,
+    StatPurchase,
+    ThresholdStat,
+)
+from tl_character_creator.rules import DataSet, load_curation, load_dataset
+
+
+@pytest.fixture(scope="module")
+def data() -> DataSet:
+    return load_dataset()
+
+
+@pytest.fixture(scope="module")
+def engine(data: DataSet) -> CostEngine:
+    return CostEngine(data, load_curation())
+
+
+@pytest.fixture(scope="module")
+def replayer(data: DataSet, engine: CostEngine) -> Replayer:
+    return Replayer(data, engine)
+
+
+def play(replayer: Replayer, *events: Event) -> Replay:
+    """Replay a timeline."""
+    return replayer.replay(Character(name="Test", events=list(events)))
+
+
+def skill(name: str, level: int = 0, **extra: str) -> SkillPurchase:
+    """A skill purchase."""
+    return SkillPurchase(skill=name, level=level, **extra)  # pyright: ignore[reportArgumentType]
+
+
+def free(purchase: SkillPurchase, source: FreeSource = FreeSource.GUILD) -> GrantFree:
+    """A free skill."""
+    return GrantFree(purchase=purchase, source=source)
+
+
+def miracle(casting_list: str, entry: str) -> Buy:
+    """Buy a miracle or spell."""
+    return Buy(purchase=CastingPurchase(casting_list=casting_list, entry=entry))
+
+
+def checks(replay: Replay, index: int) -> list[tuple[str, Severity]]:
+    """One event's findings as (check, severity) pairs."""
+    return [(f.check, f.severity) for f in replay.results[index].findings]
+
+
+def first_entry(data: DataSet, casting_list: str, level: int) -> str:
+    """The first entry of a list at a level."""
+    return next(
+        e.name
+        for line in data.casting_list(casting_list).lines
+        for e in line.entries
+        if e.level == level
+    )
+
+
+# Membership ---------------------------------------------------------------------------
+
+
+def test_guild_race_requirement(replayer: Replayer) -> None:
+    human = play(
+        replayer, Created(race="Human", classes=["Mage"], guild="Bladesingers")
+    )
+    assert checks(human, 0) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
+    assert human.results[0].findings[0].source == "be an Elf."
+    elf = play(replayer, Created(race="Elf", classes=["Mage"], guild="Bladesingers"))
+    assert elf.results[0].findings == []
+
+
+def test_temples_need_their_path_on_joining(replayer: Replayer) -> None:
+    priest = Created(race="Human", classes=["Priest"])
+    no_path = play(replayer, priest, JoinGuild(guild="Temple of Order"))
+    assert checks(no_path, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
+    order = priest.model_copy(update={"path": "Order"})
+    assert play(replayer, order, JoinGuild(guild="Temple of Order")).blocked == []
+
+
+def test_a_guild_allowing_no_path_checks_the_first_path(replayer: Replayer) -> None:
+    """Paladins may join with no Path; the first miracle must then be for one of
+    theirs (Guilds page)."""
+    paladin = Created(race="Human", classes=["Priest"], guild="Paladins")
+    assert play(replayer, paladin).blocked == []
+    chaos = play(replayer, paladin, miracle("Chaos", "Destroy (T)"))
+    assert checks(chaos, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
+    order = play(replayer, paladin, miracle("Order", "Heal Wounds 4"))
+    assert order.blocked == []
+
+
+def test_outkingdom_characters_cannot_join_guilds(replayer: Replayer) -> None:
+    replay = play(
+        replayer,
+        Created(race="Barbarian", classes=["Berserker"]),
+        JoinGuild(guild="Guards"),
+    )
+    assert checks(replay, 1) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    assert replay.state.guild is None
+
+
+# School balance and Principle alternation ---------------------------------------------
+
+
+def test_tower_school_balance(replayer: Replayer, data: DataSet) -> None:
+    """Towers: the primary school's spell levels must be at least 3 x the others'."""
+    tower = Created(race="Elf", classes=["Mage"], cp=200, guild="Towers")
+    replay = play(
+        replayer,
+        tower,
+        miracle("Fire", first_entry(data, "Fire", 0)),
+        miracle("Earth", first_entry(data, "Earth", 0)),
+    )
+    assert replay.results[1].findings == []
+    balance = [f for f in replay.results[2].findings if f.check == "school_balance"]
+    assert balance and balance[0].severity is Severity.WARNING
+    assert "Fire spell levels (1) must be at least 3 x" in balance[0].message
+
+
+def test_principle_alternation(replayer: Replayer) -> None:
+    """Religion page: a Priest of Justice must learn a Life miracle after an Order
+    one."""
+    justice = Created(race="Human", classes=["Priest"], cp=100, path="Justice")
+    replay = play(
+        replayer,
+        justice,
+        miracle("Order", "Heal Wounds 4"),
+        miracle("Order", "Mend (T)"),
+        miracle("Life", "Heal Life 4"),
+        miracle("Order", "Mend (T)"),
+    )
+    assert checks(replay, 1) == []
+    assert checks(replay, 2) == [
+        (CharacterCheck.PRINCIPLE_ALTERNATION, Severity.WARNING)
+    ]
+    assert "Life" in replay.results[2].findings[0].message
+    assert checks(replay, 3) == []
+
+
+# Free skills --------------------------------------------------------------------------
+
+
+def test_guild_free_skills_are_limited(replayer: Replayer) -> None:
+    """Guards: two Armour Proficiencies of their choice."""
+    guard = Created(race="Human", classes=["Warrior"], guild="Guards")
+    replay = play(
+        replayer,
+        guard,
+        free(skill("Plate Proficiency")),
+        free(skill("Chain Proficiency")),
+        free(skill("Banded Proficiency")),
+        free(skill("Dagger Proficiency")),
+    )
+    assert [r.findings for r in replay.results[1:3]] == [[], []]
+    assert checks(replay, 3) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    assert checks(replay, 4) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    assert replay.state.cp_spent == 0
+
+
+def test_named_free_skills_once_each(replayer: Replayer) -> None:
+    """Healers: Discern Wounds and Bind Wounds."""
+    healer = Created(race="Human", classes=["Priest"], guild="Healers")
+    replay = play(
+        replayer,
+        healer,
+        free(skill("Discern Wounds")),
+        free(skill("Discern Wounds")),
+        free(skill("Bind Wounds")),
+    )
+    assert checks(replay, 2) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    assert checks(replay, 3) == []
+
+
+def test_free_skill_that_comes_with_a_purchase(replayer: Replayer) -> None:
+    """Bounty Hunters: a free Subdue Proficiency with a weapon Specialisation."""
+    hunter = Created(race="Human", classes=["Warrior"], cp=50, guild="Bounty Hunters")
+    subdue = free(skill("Subdue Proficiency", weapon_chain="1H Weapon"))
+    early = play(replayer, hunter, subdue)
+    assert checks(early, 1) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    later = play(
+        replayer,
+        hunter,
+        Buy(purchase=skill("1H Weapon Proficiency")),
+        Buy(purchase=skill("1H Weapon Specialisation")),
+        subdue,
+    )
+    assert later.results[3].findings == []
+
+
+def test_free_background_skills(replayer: Replayer) -> None:
+    """Backgrounds page: 4 free up to Rank 10, one more every 10 Ranks."""
+    assert [free_background_allowance(r) for r in (2, 9, 10, 25)] == [4, 4, 5, 6]
+    background = free(skill("Background Skills"), FreeSource.BACKGROUND)
+    start = Created(race="Human", classes=["Scout"])
+    replay = play(replayer, start, *[background] * 5, EarnCP(cp=80), background)
+    assert [checks(replay, i) for i in range(1, 5)] == [[]] * 4
+    assert checks(replay, 5) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    assert checks(replay, 7) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    approved = GrantFree(
+        purchase=skill("Background Skills"),
+        source=FreeSource.BACKGROUND,
+        approved=["free_skill"],
+    )
+    ok = play(
+        replayer, start.model_copy(update={"cp": 100}), *[background] * 4, approved
+    )
+    assert ok.results[5].findings == []  # Rank 10: a fifth
+
+
+# Promotions ---------------------------------------------------------------------------
+
+
+def test_promotions_give_bonus_cp(replayer: Replayer) -> None:
+    guard = Created(race="Human", classes=["Warrior"], cp=200, guild="Guards")
+    replay = play(
+        replayer,
+        guard,
+        Promoted(title="Corporal"),
+        Promoted(title="Sergeant"),
+        Promoted(title="Admiral"),
+        LeaveGuild(),
+    )
+    assert checks(replay, 1) == []
+    assert checks(replay, 2) == [(CharacterCheck.RANK_DUE, Severity.NOTE)]
+    assert checks(replay, 3) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    assert replay.state.cp_bonus == 15  # kept after leaving
+    assert replay.state.titles == ["Corporal", "Sergeant"]
+    loner = play(
+        replayer, Created(race="Human", classes=["Warrior"]), Promoted(title="Corporal")
+    )
+    assert checks(loner, 1) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+
+
+# Stats --------------------------------------------------------------------------------
+
+
+def test_stats_from_purchases(replayer: Replayer, engine: CostEngine) -> None:
+    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE))
+    replay = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"], cp=300),
+        life,
+        life,
+        *[Buy(purchase=skill("Dexterity", n)) for n in (1, 2)],
+        Buy(purchase=skill("Strength")),
+        Buy(purchase=skill("Double Strength")),
+    )
+    stats = character_stats(replay.state, engine)
+    human = engine.dataset.race("Human")
+    assert stats.life == human.life.start + 2
+    assert (stats.dexterity, stats.strength) == (2, 2)
+    assert stats.death_threshold == human.death_threshold
+
+
+def test_class_section_changes_life(replayer: Replayer, engine: CostEngine) -> None:
+    """Barbarian Berserkers: Base Life 33 and Life Threshold 45 (Human's are 30, 30)."""
+    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE))
+    replay = play(
+        replayer, Created(race="Barbarian", classes=["Berserker"], cp=200), *[life] * 31
+    )
+    costs = [r.cost for r in replay.results[1:]]
+    assert costs[30] == costs[0]  # point 31 is still within the threshold of 45
+    assert character_stats(replay.state, engine).life == 33 + 31
+
+
+def test_guild_bonuses_and_kept_ones(replayer: Replayer, engine: CostEngine) -> None:
+    """Temple of Life: Standing equal to Guild Rank, armour Guild Rank / 10. Both are
+    [KEEP RESTRICTED]: after leaving, they're kept at their value on leaving, while
+    following the Temple's requirements."""
+    sage = Created(
+        race="Human", classes=["Priest"], cp=250, path="Life", guild="Temple of Life"
+    )
+    member = play(replayer, sage)
+    stats = character_stats(member.state, engine)
+    human = engine.dataset.race("Human")
+    assert stats.standing == human.standing.start + 25
+    assert (stats.armour_normal, stats.armour_power) == (2, 2)
+    left = play(replayer, sage, LeaveGuild(), EarnCP(cp=100))
+    after = character_stats(left.state, engine)
+    assert after.standing == human.standing.start
+    kept = {(c.stat, c.amount) for c in after.conditional}
+    assert {("standing", 25), ("normal armour", 2), ("power armour", 2)} <= kept
+    assert all("Temple of Life requirements" in c.condition for c in after.conditional)
+
+
+# Stated prerequisites -----------------------------------------------------------------
+
+
+def test_stated_prerequisites_add_to_the_row(replayer: Replayer) -> None:
+    """Fire Ball 2 starts its row, but its description needs Fire Dart 10."""
+    mage = Created(race="Elf", classes=["Mage"], cp=500)
+    darts = [miracle("Fire", f"Fire Dart {n}") for n in (2, 4, 6, 8, 10)]
+    early = play(replayer, mage, miracle("Fire", "Fire Ball 2"))
+    blocks = [f for f in early.results[1].findings if f.check == "prerequisite"]
+    assert [f.message for f in blocks] == ["needs Fire Dart 10 first"]
+    later = play(replayer, mage, *darts, miracle("Fire", "Fire Ball 2"))
+    assert not [f for f in later.results[6].findings if f.check == "prerequisite"]
+
+
+def test_skill_prerequisites_of_castings(replayer: Replayer) -> None:
+    """Healers' Triage needs the Discern Wounds skill."""
+    healer = Created(race="Human", classes=["Priest"], path="Life", guild="Healers")
+    triage = Buy(
+        purchase=CastingPurchase(
+            casting_list="Healers (Triage)", entry="Triage 1", order_list="Life"
+        )
+    )
+    without = play(replayer, healer, triage)
+    assert (CharacterCheck.PREREQUISITE, Severity.BLOCK) in checks(without, 1)
+    discern = free(skill("Discern Wounds"))
+    with_skill = play(replayer, healer, discern, triage)
+    assert (CharacterCheck.PREREQUISITE, Severity.BLOCK) not in checks(with_skill, 2)
+
+
+# Path changes -------------------------------------------------------------------------
+
+
+def test_path_change(replayer: Replayer) -> None:
+    """Religion page: a Priest of Justice who changes to Freedom loses his Order
+    miracles, pays 1 CP more for everything, and must balance Life and Chaos."""
+    justice = Created(race="Human", classes=["Priest"], cp=200, path="Justice")
+    ambidexterity = Buy(purchase=skill("Ambidexterity"))
+    replay = play(
+        replayer,
+        justice,
+        miracle("Order", "Heal Wounds 4"),
+        miracle("Life", "Heal Life 4"),
+        ambidexterity,
+        ChangePath(path="Freedom"),
+        ambidexterity,
+        miracle("Chaos", "Destroy (T)"),
+        ambidexterity,
+    )
+    state = replay.state
+    assert not state.owns(CastingPurchase(casting_list="Order", entry="Heal Wounds 4"))
+    assert state.owns(CastingPurchase(casting_list="Life", entry="Heal Life 4"))
+    assert [o.lost for o in state.owned[:2]] == [True, False]
+    before, after = replay.results[3].cost or 0, replay.results[5].cost or 0
+    assert after == before + 1
+    assert checks(replay, 5) == [(CharacterCheck.PATH_BALANCE, Severity.WARNING)]
+    assert checks(replay, 6) == []  # a Chaos miracle balances Life
+    assert checks(replay, 7) == []
+
+
+def test_path_change_breaks_a_temple_membership(replayer: Replayer) -> None:
+    priest = Created(
+        race="Human", classes=["Priest"], path="Justice", guild="Temple of Justice"
+    )
+    replay = play(replayer, priest, ChangePath(path="Freedom"), ChangePath(path="Fish"))
+    assert checks(replay, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
+    assert checks(replay, 2) == [(CharacterCheck.PATH, Severity.BLOCK)]
+
+
+# Surcharge reductions -----------------------------------------------------------------
+
+
+def druid_at(cp: int) -> Created:
+    """A Human Priest Druid (Path of Nature), joined at creation."""
+    return Created(
+        race="Human", classes=["Priest"], cp=cp, path="Nature", guild="Druids"
+    )
+
+
+def test_druid_surcharge_reduction(replayer: Replayer) -> None:
+    """Every 15 Guild Ranks a Druid may reduce a Sect's surcharge by 1, for Sects
+    already learnt; it applies to later purchases while in the guild."""
+    replay = play(
+        replayer,
+        druid_at(100),
+        miracle("Animal", "Claw Hand 3"),
+        miracle("Tree", "Trip"),  # Tree secondary: +1
+        EarnCP(cp=50),  # Guild Rank 15
+        ReduceSurcharge(casting_list="Tree"),
+        miracle("Tree", "Tree Heal (S) 5"),
+        ReduceSurcharge(casting_list="Tree"),
+        LeaveGuild(),
+        miracle("Tree", "Discern Nature"),
+    )
+    assert checks(replay, 4) == []
+    assert [replay.results[i].cost for i in (2, 5, 8)] == [4, 2, 4]
+    second = replay.results[6].findings
+    assert [f.check for f in second] == [CharacterCheck.SURCHARGE_REDUCTION]
+    assert "comes at Guild Rank 30" in second[0].message
+
+
+def test_surcharge_reductions_cannot_be_delayed_or_for_new_lists(
+    replayer: Replayer,
+) -> None:
+    late = play(
+        replayer,
+        druid_at(100),
+        miracle("Animal", "Claw Hand 3"),
+        miracle("Tree", "Trip"),
+        EarnCP(cp=200),  # Guild Rank 30: the first was due at 15
+        ReduceSurcharge(casting_list="Tree"),
+    )
+    assert "can't be delayed" in late.results[4].findings[0].message
+    new_sect = play(
+        replayer,
+        druid_at(150),
+        miracle("Animal", "Claw Hand 3"),
+        miracle("Weather", "Thunder Clap 1"),  # learnt at Guild Rank 15
+        ReduceSurcharge(casting_list="Weather"),
+    )
+    assert "nothing was learnt from Weather before Guild Rank 15" in (
+        new_sect.results[3].findings[0].message
+    )
+    wrong = play(replayer, druid_at(150), ReduceSurcharge(casting_list="Fire"))
+    assert checks(wrong, 1) == [(CharacterCheck.SURCHARGE_REDUCTION, Severity.BLOCK)]

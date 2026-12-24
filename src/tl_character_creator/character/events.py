@@ -32,6 +32,9 @@ class EventType(StrEnum):
     JOIN_GUILD = "join_guild"
     LEAVE_GUILD = "leave_guild"
     MAKE_CHOICE = "make_choice"
+    PROMOTED = "promoted"
+    CHANGE_PATH = "change_path"
+    REDUCE_SURCHARGE = "reduce_surcharge"
 
 
 class _Event(BaseModel):
@@ -39,6 +42,9 @@ class _Event(BaseModel):
 
     note: str | None = None
     """Why it happened, or anything else worth keeping."""
+    approved: list[Check | str] = Field(default_factory=list[Check | str])
+    """Warnings approved for this event (by the Character Ref, or the player), by
+    check name: "request", "not_taught", "not_enough_cp", "free_skill", ..."""
 
 
 class Created(_Event):
@@ -85,27 +91,41 @@ class Adjustment(_Event):
     counts_for_rank: bool = False
 
 
-class Buy(_Event):
+class _Gain(_Event):
+    """An event that adds a purchase to the character."""
+
+    purchase: Purchase
+    """What was gained. A threshold stat's `bought_before` is worked out on replay."""
+
+
+class Buy(_Gain):
     """A purchase with CP."""
 
     type: Literal[EventType.BUY] = EventType.BUY
-    purchase: Purchase
-    """What was bought. A threshold stat's `bought_before` is worked out on replay."""
-    approved: list[Check | str] = Field(default_factory=list[Check | str])
-    """Warnings approved for this purchase (by the Character Ref, or the player), by
-    check name: "request", "not_taught", "not_enough_cp", ..."""
     cost_override: int | None = None
     """An agreed cost instead of the rules' price (an off-rules adjustment, e.g. "half
     cost Double Strength from Baron's"); say why in `note`."""
 
 
-class GrantFree(_Event):
-    """A skill gained for nothing: a guild's free skill, a race's or class's free
-    skill (an Amazon's armour proficiency), or a free background skill."""
+class FreeSource(StrEnum):
+    """Where a free skill comes from, which decides how it's checked."""
+
+    GUILD = "guild"
+    """A free skill from the guild's bonuses (or an OutKingdom class section's, e.g.
+    an Amazon's armour proficiency): it must be one the guild gives, and no more of
+    them than it gives."""
+    BACKGROUND = "background"
+    """A free background skill level: 4 up to Rank 10, then one more every 10 Ranks
+    (Backgrounds page). Background levels bought with CP don't count."""
+    OTHER = "other"
+    """Anything else agreed with the Character Ref (not checked)."""
+
+
+class GrantFree(_Gain):
+    """A skill gained for nothing."""
 
     type: Literal[EventType.GRANT_FREE] = EventType.GRANT_FREE
-    purchase: Purchase
-    reason: str
+    source: FreeSource
 
 
 class JoinGuild(_Event):
@@ -133,6 +153,33 @@ class MakeChoice(_Event):
     option: str
 
 
+class Promoted(_Event):
+    """Gaining a guild group rank (a Defender's Corporal, Sergeant, ...), with its
+    bonuses. Ranks are "usually" gained at a Guild Rank, or by appointment, so they
+    are recorded rather than awarded automatically (user ruling)."""
+
+    type: Literal[EventType.PROMOTED] = EventType.PROMOTED
+    title: str
+
+
+class ChangePath(_Event):
+    """Changing Path (Religion page): every later price is 1 CP more (per change), and
+    miracles from Principles the new Path lacks are lost. Until the new Path's
+    Principles are balanced, new CP should go on its miracles."""
+
+    type: Literal[EventType.CHANGE_PATH] = EventType.CHANGE_PATH
+    path: str
+
+
+class ReduceSurcharge(_Event):
+    """A Circle / Druid reduction of one School's / Sect's order surcharge by 1 (one
+    every 15 Guild Ranks; only for lists already learnt; it can't be delayed). It
+    applies to later purchases while in the guild."""
+
+    type: Literal[EventType.REDUCE_SURCHARGE] = EventType.REDUCE_SURCHARGE
+    casting_list: str
+
+
 Event = Annotated[
     Created
     | EarnCP
@@ -142,7 +189,10 @@ Event = Annotated[
     | GrantFree
     | JoinGuild
     | LeaveGuild
-    | MakeChoice,
+    | MakeChoice
+    | Promoted
+    | ChangePath
+    | ReduceSurcharge,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

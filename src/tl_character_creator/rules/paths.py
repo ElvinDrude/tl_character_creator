@@ -70,6 +70,9 @@ def _is_principle(row: int, column: int) -> bool:
     return (row == 1) != (column == 1)
 
 
+PATHS = tuple(n for n, _, _ in _cells(PATH_GRID))
+"""The Nine Paths (Nature, the tenth, is made of Sects)."""
+
 PRINCIPLES = tuple(n for n, r, c in _cells(PATH_GRID) if _is_principle(r, c))
 """The four Principles (Life, Order, Chaos, Death); each is also a Path."""
 

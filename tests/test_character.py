@@ -10,6 +10,7 @@ from tl_character_creator.character import (
     Created,
     EarnCP,
     Event,
+    FreeSource,
     GrantFree,
     JoinGuild,
     LeaveGuild,
@@ -265,7 +266,8 @@ def test_free_skills_cost_nothing(replayer: Replayer) -> None:
         Created(race="Amazon", classes=["Outrider"]),
         GrantFree(
             purchase=SkillPurchase(skill="Reinforced Leather Proficiency"),
-            reason="Amazon free armour proficiency",
+            source=FreeSource.GUILD,
+            note="Amazon free armour proficiency",
         ),
     )
     assert (replay.results[1].cost, replay.state.cp_spent) == (0, 0)
@@ -298,7 +300,7 @@ def test_leaving_a_guild_ends_its_reductions(replayer: Replayer) -> None:
         LeaveGuild(),
     )
     assert [replay.results[1].cost, replay.results[3].cost] == [3, 12]
-    assert replay.state.former_guilds == ["Guards"]
+    assert [g.guild for g in replay.state.former_guilds] == ["Guards"]
     assert checks(replay, 4) == [(CharacterCheck.GUILD, Severity.BLOCK)]
 
 
@@ -347,7 +349,9 @@ def test_timelines_round_trip_through_plain_data() -> None:
             Created(race="Elf", classes=["Mage"]),
             spell("General", "Detect Magic"),
             Buy(purchase=StatPurchase(stat=ThresholdStat.MANA)),
-            GrantFree(purchase=SkillPurchase(skill="Combination"), reason="test"),
+            GrantFree(
+                purchase=SkillPurchase(skill="Combination"), source=FreeSource.OTHER
+            ),
         ],
     )
     data = character.model_dump(mode="json")
