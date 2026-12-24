@@ -327,7 +327,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     minimum); it now stays free.
   - The workbook is deleted (user); Bryce's old Rank 100 plan was discarded (user).
 
-- M4 first slice (awaiting review): the character model, `character/`.
+- M4 first slice (committed `413d4f1`): the character model, `character/`.
   - `events.py`: a `Character` is a name and a timeline of events: `Created` (race, classes,
     background, Path, guild at creation), `EarnCP`, `SpendMP`, `Adjustment` (off-rules CP,
     not counting for Rank unless it says), `Buy` (a purchase, approved warnings, an agreed
@@ -343,12 +343,29 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     levels, casting rows, Recognise Tracks for traps, Favoured before Chosen Weapon,
     combined parts) and "not enough CP". Engine findings come with each purchase.
   - `rules/paths.py`: Path Principles, the Elemental neighbours and opposite schools.
-  - Not yet: stats (Life, Mana, Standing, Death Threshold, guild stat bonuses, race stat
-    changes), Defender ranks and their bonus CP, `[KEEP]`-tagged non-cost bonuses after
-    leaving, free-skill entitlements (guild free skills, free background skills),
-    Principle alternation, Path changes, membership checks (`require_race`,
-    `require_path`, `school_balance`), explicit casting prerequisites, the Circle's and
-    Druids' surcharge reductions, replaying the example sheets.
+- M4 second slice (awaiting review): guild rules, free skills, stats.
+  - The package is split: `state.py` (state, findings), `checks.py`, `stats.py`,
+    `replay.py`.
+  - `Promoted` event: a guild group rank (Defender Corporal, ...), checked against the
+    guild's group; its bonus CP are added (kept after leaving); a note if gained before
+    the Guild Rank it's usually gained at.
+  - `GrantFree` has a `source` (guild, background, other): a guild's free skills must be
+    ones it gives, no more of them than it gives (and "with Weapon Specialisation" ones
+    after it); free background levels are limited to 4 + 1 per 10 Ranks. Warnings, which
+    can be approved.
+  - Membership: `require_race` and `require_path` on creating / joining, and when a
+    later purchase sets the Path in a guild that allowed none (blocks). OutKingdom
+    characters can't join guilds.
+  - Warnings: the Tower / Circle school balance, and Principle alternation.
+  - `character_stats(state, engine)`: Life / Mana / Standing (start + points owned +
+    bonuses; a class section's changed start), Death Threshold, Willpower, Toughness,
+    Dexterity, Strength, Manoeuvre, armour; conditional bonuses listed apart. Former
+    guilds' `[KEEP]` / `[KEEP GAINED]` / `[KEEP RESTRICTED]` bonuses at their value on
+    leaving (restricted ones conditional on following the guild's requirements).
+  - Pricing: a class section's changed threshold (Barbarian Berserker Life 45).
+  - Not yet: Path changes, explicit casting prerequisites, the Circle's and Druids'
+    surcharge reductions, officer choices (Inspire / Self Preservation), abilities on
+    the sheet, replaying the example sheets.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -542,6 +559,10 @@ Decided questions are struck through; their answers are under **Decisions**.
     never silently changed); new purchases in the editor are refused.
   - After leaving a guild, none of its cost reductions apply to new purchases, whatever the
     tag (`[KEEP]` included); `[KEEP]` matters for other bonuses.
+  - Defender (group) ranks are timeline events, not automatic; the app notes when one
+    comes before the Guild Rank it's usually gained at.
+  - Kept bonuses (`[KEEP]`, `[KEEP GAINED]`, `[KEEP RESTRICTED]`) stay at their value on
+    leaving the guild; they don't go on improving.
   - No class changes (removed in the Changelog; the Defenders page's example is old). Path
     changes are modelled later (+1 to every class cost, losing lost Principles' miracles).
 - **Background skills** cost a flat 5 CP per level bought (Proficiency, Expertise, Mastery:
