@@ -327,6 +327,28 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     minimum); it now stays free.
   - The workbook is deleted (user); Bryce's old Rank 100 plan was discarded (user).
 
+- M4 first slice (awaiting review): the character model, `character/`.
+  - `events.py`: a `Character` is a name and a timeline of events: `Created` (race, classes,
+    background, Path, guild at creation), `EarnCP`, `SpendMP`, `Adjustment` (off-rules CP,
+    not counting for Rank unless it says), `Buy` (a purchase, approved warnings, an agreed
+    cost override), `GrantFree`, `JoinGuild`, `LeaveGuild`, `MakeChoice`. Saved as plain
+    data (purchases carry a `kind`).
+  - `replay.py`: `Replayer.replay(character)` applies the events in order to a
+    `CharacterState` and returns each event's cost and findings. It works out Rank, CP
+    available, MP conversion (point by point at the Rank's rate), Guild Rank, the school
+    order (Elemental Group neighbours learnt together, opposite schools closed unless the
+    guild teaches them), the Path (from creation or the first miracle; other Paths
+    blocked) and Sect order, threshold points bought, prerequisites (chain steps, previous
+    levels, casting rows, Recognise Tracks for traps, Favoured before Chosen Weapon,
+    combined parts) and "not enough CP". Engine findings come with each purchase.
+  - `rules/paths.py`: Path Principles, the Elemental neighbours and opposite schools.
+  - Not yet: stats (Life, Mana, Standing, Death Threshold, guild stat bonuses, race stat
+    changes), Defender ranks and their bonus CP, `[KEEP]`-tagged non-cost bonuses after
+    leaving, free-skill entitlements (guild free skills, free background skills),
+    Principle alternation, Path changes, membership checks (`require_race`,
+    `require_path`, `school_balance`), explicit casting prerequisites, the Circle's and
+    Druids' surcharge reductions, replaying the example sheets.
+
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
   restrictions, cost formula types, versioned `DataSet`.
@@ -512,6 +534,15 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **OutKingdom rune skills** "Read/Write Runes" / "Read/Write Temple Runes" are the same skills as
   "Read/Write School Runes" / "Read/Write Path Runes". **Amazon spells** all need a Ref request
   (whole Learn Spell row marked; intended). The site's "Beserker" is spelt **Berserker** in the app.
+- **Character timeline (M4):**
+  - Guild Rank = Rank - the Rank at joining (minimum 1), as in the Guilds page's Yriana
+    example; a guild joined at creation counts from Rank 0 (Guild Rank = Rank).
+  - Replaying an event that breaks a hard rule applies it and flags it (the record is
+    never silently changed); new purchases in the editor are refused.
+  - After leaving a guild, none of its cost reductions apply to new purchases, whatever the
+    tag (`[KEEP]` included); `[KEEP]` matters for other bonuses.
+  - No class changes (removed in the Changelog; the Defenders page's example is old). Path
+    changes are modelled later (+1 to every class cost, losing lost Principles' miracles).
 - **Background skills** cost a flat 5 CP per level bought (Proficiency, Expertise, Mastery:
   one purchase each). Bought levels don't count towards the background skill limit (the
   free background skills): the character model (M4) must keep them apart.
