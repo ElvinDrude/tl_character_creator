@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -46,9 +47,23 @@ class PricingContext(_Model):
     list with surcharge 0."""
 
 
+class PurchaseKind(StrEnum):
+    """The kind of a purchase: the `kind` field in saved data.
+
+    Each purchase class types its field as `Literal[PurchaseKind.X]` (one member)
+    rather than `PurchaseKind`, so that Pydantic can tell the classes apart by it.
+    """
+
+    SKILL = "skill"
+    CASTING = "casting"
+    STAT = "stat"
+    COMBINED = "combined"
+
+
 class SkillPurchase(_Model):
     """One step of a race-table skill, e.g. "Dagger Mastery" or "Toughness" level 3."""
 
+    kind: Literal[PurchaseKind.SKILL] = PurchaseKind.SKILL
     skill: str
     """The race-table name; "(per level)" may be left off."""
     level: int = 0
@@ -61,12 +76,14 @@ class SkillPurchase(_Model):
     Weapon): the weapon chain, e.g. "1H Weapon"."""
     casting_list: str | None = None
     """For school / Sect dependent skills (Magic Ritual, Enchant Item, Religious
-    Ceremony, Consecrate Item): the list, which sets the order surcharge."""
+    Ceremony, Consecrate Item, Read/Write School / Path Runes): the list. It sets the
+    order surcharge (not for Runes, which have no level) and the character's order."""
 
 
 class CastingPurchase(_Model):
     """One spell or miracle, bought with Learn Spell / Learn Miracle."""
 
+    kind: Literal[PurchaseKind.CASTING] = PurchaseKind.CASTING
     casting_list: str
     entry: str
     order_list: str | None = None
@@ -93,6 +110,7 @@ THRESHOLD_SKILLS = {
 class StatPurchase(_Model):
     """One point of Enhance Life, Enhance Mana or Improve Standing."""
 
+    kind: Literal[PurchaseKind.STAT] = PurchaseKind.STAT
     stat: ThresholdStat
     bought_before: int = Field(default=0, ge=0)
     """Points of this stat already bought with CP (guild bonuses don't count)."""
@@ -102,9 +120,13 @@ class CombinedPurchase(_Model):
     """Multicast, Combined Prayer or Multitrap: costs the total of its parts' prices
     ("the total CPs for the relevant Learn Spell skills")."""
 
+    kind: Literal[PurchaseKind.COMBINED] = PurchaseKind.COMBINED
     skill: str
     parts: list[CastingPurchase | SkillPurchase] = Field(min_length=2)
 
 
-Purchase = SkillPurchase | CastingPurchase | StatPurchase | CombinedPurchase
-"""Anything the engine can price or check."""
+Purchase = Annotated[
+    SkillPurchase | CastingPurchase | StatPurchase | CombinedPurchase,
+    Field(discriminator="kind"),
+]
+"""Anything the engine can price or check (told apart by `kind` in saved data)."""

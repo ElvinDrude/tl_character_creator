@@ -47,20 +47,7 @@ from ..rules.dataset import DataSet
 from ..rules.formulas import Variable
 from ..rules.models import Race
 from ..rules.names import MASTERY_STEPS, skill_base_name
-
-PATH_PRINCIPLES = {
-    "Order": ["Order"],
-    "Chaos": ["Chaos"],
-    "Life": ["Life"],
-    "Death": ["Death"],
-    "Justice": ["Life", "Order"],
-    "Freedom": ["Life", "Chaos"],
-    "Might": ["Order", "Death"],
-    "Anarchy": ["Chaos", "Death"],
-    "Balance": ["Life", "Order", "Chaos", "Death"],
-}
-"""The Principles each Path draws on (Religion page). The Sects of Nature count as one
-Principle each. (To move into the rules data with the character model.)"""
+from ..rules.paths import principles
 
 
 class _Model(BaseModel):
@@ -189,8 +176,7 @@ class Sheet(_Model):
                     order[name] = surcharge
         if self.path is not None and self.path != "Nature":
             order[self.path] = 0
-            principles = PATH_PRINCIPLES.get(self.path, [self.path])
-            for principle in principles:
+            for principle in principles(self.path):
                 if principle != self.path:
                     order[principle] = 1
         return order
@@ -270,7 +256,7 @@ def _level_purchase(
             return StatPurchase(stat=ThresholdStat(stat), bought_before=level - 1)
     base = skill_base_name(name)
     casting_list = None
-    principles = None
+    count = None
     if base in (
         "Magic Ritual",
         "Enchant Item",
@@ -283,9 +269,9 @@ def _level_purchase(
             )
         casting_list = detail
         if base in ("Religious Ceremony", "Consecrate Item"):
-            principles = len(PATH_PRINCIPLES.get(detail, [detail]))
+            count = len(principles(detail))
     return SkillPurchase(
-        skill=name, level=level, casting_list=casting_list, principles=principles
+        skill=name, level=level, casting_list=casting_list, principles=count
     )
 
 
