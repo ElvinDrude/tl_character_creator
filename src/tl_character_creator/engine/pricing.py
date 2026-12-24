@@ -255,7 +255,7 @@ class Pricer(RulesView):
         name = target.row.skill
         if isinstance(formula, AsSkill):
             if target.weapon_chain is None:
-                raise ValueError(f"{target.row.skill} needs the weapon_chain it is for")
+                raise ValueError(f"{target.row.skill} needs the weapon type it is for")
 
             step = formula.skill.replace("Weapon ", "")
             reference = find_row(race, f"{target.weapon_chain} {step}")

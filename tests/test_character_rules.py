@@ -33,7 +33,8 @@ from tl_character_creator.engine import (
     StatPurchase,
     ThresholdStat,
 )
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.engine.details import BackgroundDetail, WeaponDetail
+from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
 
 
 @pytest.fixture(scope="module")
@@ -196,21 +197,29 @@ def test_named_free_skills_once_each(replayer: Replayer) -> None:
         free(skill("Discern Wounds")),
         free(skill("Bind Wounds")),
     )
-    assert checks(replay, 2) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    assert set(checks(replay, 2)) == {
+        (CharacterCheck.DUPLICATE, Severity.BLOCK),
+        (CharacterCheck.FREE_SKILL, Severity.WARNING),
+    }
     assert checks(replay, 3) == []
 
 
 def test_free_skill_that_comes_with_a_purchase(replayer: Replayer) -> None:
     """Bounty Hunters: a free Subdue Proficiency with a weapon Specialisation."""
     hunter = Created(race="Human", classes=["Warrior"], cp=50, guild="Bounty Hunters")
-    subdue = free(skill("Subdue Proficiency", weapon_chain="1H Weapon"))
-    early = play(replayer, hunter, subdue)
-    assert checks(early, 1) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
+    sharp = WeaponDetail(type=WeaponType("1H Sharp"))
+    subdue = GrantFree(
+        purchase=SkillPurchase(skill="Subdue Proficiency", detail=sharp),
+        source=FreeSource.GUILD,
+    )
+    proficiency = SkillPurchase(skill="1H Weapon Proficiency", detail=sharp)
+    early = play(replayer, hunter, Buy(purchase=proficiency), subdue)
+    assert checks(early, 2) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
     later = play(
         replayer,
         hunter,
-        Buy(purchase=skill("1H Weapon Proficiency")),
-        Buy(purchase=skill("1H Weapon Specialisation")),
+        Buy(purchase=proficiency),
+        Buy(purchase=SkillPurchase(skill="1H Weapon Specialisation", detail=sharp)),
         subdue,
     )
     assert later.results[3].findings == []
@@ -219,14 +228,19 @@ def test_free_skill_that_comes_with_a_purchase(replayer: Replayer) -> None:
 def test_free_background_skills(replayer: Replayer) -> None:
     """Backgrounds page: 4 free up to Rank 10, one more every 10 Ranks."""
     assert [free_background_allowance(r) for r in (2, 9, 10, 25)] == [4, 4, 5, 6]
-    background = free(skill("Background Skills"), FreeSource.BACKGROUND)
+    background = GrantFree(
+        purchase=SkillPurchase(
+            skill="Background Skills", detail=BackgroundDetail(name="Climbing")
+        ),
+        source=FreeSource.BACKGROUND,
+    )
     start = Created(race="Human", classes=["Scout"])
     replay = play(replayer, start, *[background] * 5, EarnCP(cp=80), background)
     assert [checks(replay, i) for i in range(1, 5)] == [[]] * 4
     assert checks(replay, 5) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
     assert checks(replay, 7) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
     approved = GrantFree(
-        purchase=skill("Background Skills"),
+        purchase=background.purchase,
         source=FreeSource.BACKGROUND,
         approved=["free_skill"],
     )
@@ -348,17 +362,21 @@ def test_path_change(replayer: Replayer) -> None:
     """Religion page: a Priest of Justice who changes to Freedom loses his Order
     miracles, pays 1 CP more for everything, and must balance Life and Chaos."""
     justice = Created(race="Human", classes=["Priest"], cp=200, path="Justice")
-    ambidexterity = Buy(purchase=skill("Ambidexterity"))
+
+    def background(name: str) -> Buy:  # a flat 5 CP for every class
+        detail = BackgroundDetail(name=name)
+        return Buy(purchase=SkillPurchase(skill="Background Skills", detail=detail))
+
     replay = play(
         replayer,
         justice,
         miracle("Order", "Heal Wounds 4"),
         miracle("Life", "Heal Life 4"),
-        ambidexterity,
+        background("Climbing"),
         ChangePath(path="Freedom"),
-        ambidexterity,
+        background("Swimming"),
         miracle("Chaos", "Destroy (T)"),
-        ambidexterity,
+        background("Riding"),
     )
     state = replay.state
     assert not state.owns(CastingPurchase(casting_list="Order", entry="Heal Wounds 4"))

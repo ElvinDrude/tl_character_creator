@@ -19,6 +19,7 @@ from .events import (
     MakeChoice,
     Promoted,
     ReduceSurcharge,
+    Refocus,
     SpendCP,
     SpendMP,
 )
@@ -51,6 +52,7 @@ __all__ = [
     "MakeChoice",
     "Owned",
     "Promoted",
+    "Refocus",
     "ReduceSurcharge",
     "Replay",
     "Replayer",

@@ -7,6 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .details import Detail
+
 
 class _Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -75,9 +77,11 @@ class SkillPurchase(_Model):
     Create Trap 4)."""
     principles: int | None = None
     """p, for Religious Ceremony and Consecrate Item."""
-    weapon_chain: str | None = None
-    """For skills priced "As Weapon ..." (Subdue Proficiency, Favoured / Chosen
-    Weapon): the weapon chain, e.g. "1H Weapon"."""
+    detail: Detail | None = None
+    """What exactly is bought, for rows covering several things (`details`): a
+    weapon type, an armour layer, an Adept ability, a Favoured Weapon, a background
+    skill. Its weapon type prices skills priced "As Weapon ..." (Subdue, Favoured /
+    Chosen Weapon)."""
     casting_list: str | None = None
     """For school / Sect dependent skills (Magic Ritual, Enchant Item, Religious
     Ceremony, Consecrate Item, Read/Write School / Path Runes): the list. It sets the
@@ -93,6 +97,9 @@ class CastingPurchase(_Model):
     order_list: str | None = None
     """The list whose order surcharge applies, if not this one (a guild list uses the
     list it extends; Triage uses the list it's bought from)."""
+    instance: int = Field(default=1, ge=1)
+    """Which instance of a casting that may be learnt more than once (each Undead
+    Servant is its own Summon Undead Servant chain)."""
 
 
 class ThresholdStat(StrEnum):

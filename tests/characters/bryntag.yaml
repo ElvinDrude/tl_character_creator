@@ -31,10 +31,10 @@ skills:
   - Background Skills (Climbing): {cost: 0, free: true, note: "sheet's \"Climbing\" at cost 0 (taken as a free Background skill)"}
   - Background Skills (Cooking): {cost: 0, free: true, note: "sheet's \"Cooking\" at cost 0 (taken as a free Background skill)"}
   - Background Skills (Tanning): {cost: 0, free: true, note: "sheet's \"Tanning\" at cost 0 (taken as a free Background skill)"}
-  - 1H Weapon (Sword) Proficiency: 4
+  - 1H Weapon (Sharp) Proficiency: 4
   - Longbow Proficiency: 12
-  - 2H Weapon (Sword) Proficiency: 8
-  - 2H Weapon (Sword) Specialisation: 16
+  - 2H Weapon (Sharp) Proficiency: 8
+  - 2H Weapon (Sharp) Specialisation: 16
   - Prayer: 4
   - Banded Proficiency: 12
   - Reinforced Leather Proficiency: {cost: 4, note: "sheet's \"Studded Leather Prof\""}

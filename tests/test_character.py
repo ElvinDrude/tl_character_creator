@@ -31,7 +31,8 @@ from tl_character_creator.engine import (
     StatPurchase,
     ThresholdStat,
 )
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.engine.details import FavouredDetail
+from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
 
 
 @pytest.fixture(scope="module")
@@ -69,6 +70,8 @@ def checks(replay: Replay, index: int) -> list[tuple[str, Severity]]:
 
 
 ELF_MAGE = Created(race="Elf", classes=["Mage"])
+SWORD = FavouredDetail(type=WeaponType("1H Sharp"), weapon="Sword")
+AXE = FavouredDetail(type=WeaponType("1H Sharp"), weapon="Axe")
 
 
 # School, Path and Sect order --------------------------------------------------------
@@ -303,9 +306,9 @@ def test_chosen_weapon_needs_favoured_weapon(replayer: Replayer) -> None:
     replay = play(
         replayer,
         Created(race="Human", classes=["Warrior"], cp=200),
-        buy("Chosen Weapon", weapon_chain="1H Weapon"),
-        buy("Favoured Weapon", weapon_chain="1H Weapon"),
-        buy("Chosen Weapon", weapon_chain="1H Weapon"),
+        buy("Chosen Weapon", detail=SWORD),
+        buy("Favoured Weapon", detail=AXE),
+        buy("Chosen Weapon", detail=AXE),
     )
     assert checks(replay, 1) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
     assert checks(replay, 3) == []

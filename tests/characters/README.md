@@ -67,8 +67,14 @@ Each line is `- <what you bought>: <the cost on your sheet>`.
 | `- Dexterity 3: 36` | level 3 only |
 | `- Enhance Life 1 to 33: 45` | the first 33 points of Life |
 | `- Magic Ritual (Fire) 0 to 2: 27` | brackets give the school / Path / Sect for rituals, ceremonies, Enchant Item and Consecrate Item |
-| `- Favoured Weapon (1H Weapon): 12` | brackets give the weapon chain for Subdue, Favoured and Chosen Weapon |
-| `- 1H Weapon (Sword) Proficiency: 5` | other brackets are just a description |
+| `- 1H Weapon (Sharp) Proficiency: 5` | brackets on a weapon skill give the weapon type: Sharp, Blunt or Polearm for 1H and 2H Weapon and Throwing (or the full type, `1H Sharp`); other weapon chains have only one type |
+| `- Subdue Proficiency (1H Blunt): 3` | Subdue's weapon type |
+| `- Favoured Weapon (Uklor's Revenge, 1H Blunt): 12` | Favoured / Chosen Weapon: the particular weapon and its type (the type is needed for the price) |
+| `- Chain (layer 2) Proficiency: 1` | an armour skill's layer; a second line for the same armour step is its second layer anyway. Other bracket text is just a note |
+| `- Enhanced Combination (Furs/Leather & Chain): 9` | the two armours combined |
+| `- Weapon Adept 3 (Through, 2H Polearm): 15` | an Adept: its level, then the ability and the weapon type (Weapon Adept) or one of your own spell / miracle chains (`Magic Adept 2 (Self to Touch, Fire Dart)`) |
+| `- Background Skills (Climbing): 5` | which background skill |
+| `- Read/Write School Runes (Earth): 3` | which school or Path |
 | `- Create Trap 2 (Spike Trap 15): 6` | a trap: its level, then which trap |
 | `- Multicast (Fire Dart 6 + Ignite): 30` | the castings combined, which must be in your spells |
 

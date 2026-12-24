@@ -16,6 +16,7 @@ from ..engine import (
     SkillPurchase,
     StatPurchase,
 )
+from ..engine.details import describe, identity
 from ..rules.names import skill_base_name
 from ..rules.paths import NATURE, principles
 from .events import FreeSource
@@ -50,6 +51,10 @@ class CharacterCheck(StrEnum):
     """A guild group promotion that must be requested from the Character Ref."""
     BOUGHT_RANK = "bought_rank"
     """A promotion that should have been bought (after a bought commission)."""
+    DETAIL = "detail"
+    """A purchase's detail is missing, of the wrong kind, or doesn't fit its row."""
+    DUPLICATE = "duplicate"
+    """A purchase owned already, or more of a row than allowed."""
 
 
 class EventFinding(BaseModel):
@@ -289,31 +294,13 @@ class CharacterState:
 
     def find_owned(self, wanted: Purchase) -> Owned | None:
         """The record of an owned purchase matching `wanted` (see `owns`)."""
-        for owned in self.owned:
-            if owned.lost:
-                continue
+        return next(iter(self.all_owned(wanted)), None)
 
-            have = owned.purchase
-            if isinstance(wanted, CastingPurchase) and isinstance(
-                have, CastingPurchase
-            ):
-                if (have.casting_list, have.entry) == (
-                    wanted.casting_list,
-                    wanted.entry,
-                ):
-                    return owned
-
-            if isinstance(wanted, SkillPurchase) and isinstance(have, SkillPurchase):
-                same = skill_base_name(have.skill) == skill_base_name(wanted.skill)
-                if (
-                    same
-                    and have.level == wanted.level
-                    and wanted.casting_list in (None, have.casting_list)
-                    and wanted.weapon_chain in (None, have.weapon_chain)
-                ):
-                    return owned
-
-        return None
+    def all_owned(self, wanted: Purchase) -> list[Owned]:
+        """Every owned purchase matching `wanted`: the same row and level (or
+        casting and instance), and whatever list or detail `wanted` gives (an Adept
+        bought three times matches three times)."""
+        return [o for o in self.owned if not o.lost and matches(wanted, o.purchase)]
 
     def stat_points(self, stat: str, *, bought_only: bool = True) -> int:
         """Points of a threshold stat owned (only those bought with CP, by default:
@@ -327,15 +314,42 @@ class CharacterState:
         )
 
 
+def matches(wanted: Purchase, have: Purchase) -> bool:
+    """Whether an owned purchase is the one wanted: the same casting and instance,
+    or the same skill row and level with the list and detail `wanted` gives (none:
+    any)."""
+    if isinstance(wanted, CastingPurchase) and isinstance(have, CastingPurchase):
+        return (have.casting_list, have.entry, have.instance) == (
+            wanted.casting_list,
+            wanted.entry,
+            wanted.instance,
+        )
+
+    if isinstance(wanted, SkillPurchase) and isinstance(have, SkillPurchase):
+        return (
+            skill_base_name(have.skill) == skill_base_name(wanted.skill)
+            and have.level == wanted.level
+            and wanted.casting_list in (None, have.casting_list)
+            and (
+                wanted.detail is None
+                or identity(wanted.detail) == identity(have.detail)
+            )
+        )
+
+    return False
+
+
 def purchase_name(purchase: Purchase) -> str:
-    """A short readable name for a purchase."""
+    """A short readable name for a purchase, with its detail or instance."""
     if isinstance(purchase, CastingPurchase):
-        return purchase.entry
+        instance = f" (instance {purchase.instance})" if purchase.instance > 1 else ""
+        return f"{purchase.entry}{instance}"
 
     if isinstance(purchase, SkillPurchase):
         where = f" ({purchase.casting_list})" if purchase.casting_list else ""
         level = f" {purchase.level}" if purchase.level else ""
-        return f"{skill_base_name(purchase.skill)}{where}{level}"
+        detail = f" ({describe(purchase.detail)})" if purchase.detail else ""
+        return f"{skill_base_name(purchase.skill)}{where}{level}{detail}"
 
     if isinstance(purchase, StatPurchase):
         return f"{purchase.stat.value} point"

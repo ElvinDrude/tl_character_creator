@@ -33,7 +33,7 @@ skills:
   - Enhance Life 1 to 3: 15
   - Enhance Mana 1 to 153: 153
   - Create Talisman 1 to 8: 52
-  - 2H Weapon (Spear) Proficiency: {cost: 15, note: "hard-coded on the sheet (=15): the Wardens' half-cost weapon chain"}
+  - 2H Weapon (Polearm) Proficiency: {cost: 15, note: "hard-coded on the sheet (=15): the Wardens' half-cost weapon chain"}
   - Furs/Leather Proficiency: {cost: 0, free: true, note: "the Wardens' free Armour Proficiency"}
   - Meditate: 4
   - Recognise Magic: 1

@@ -1,7 +1,8 @@
 # Purchase identity: draft for review
 
 > Status: **reviewed** (M4b step 2, 2026-12-24). The user's answers to the questions are
-> in section 8 and in `rules/RULINGS.md` (R119–R125). Being built.
+> in section 8 and in `rules/RULINGS.md` (R119–R125). Sections 2–5 and 7 are built
+> (awaiting review; see section 9); section 6 (guild choices with a free value) is next.
 
 ## 1. The problem
 
@@ -29,10 +30,10 @@ prerequisites *between* skills (section 5).
 
 Every purchase keeps its race-table row and level, which set the **price**. Purchases
 that need it gain one **`detail`**, which sets the **identity**: a small typed record
-saying which weapon type, armour copy, ability, chain, weapon or name it's for. Which
+saying which weapon type, armour layer, ability, chain, weapon or name it's for. Which
 detail a row needs is fixed by the rules, not chosen per purchase. Ownership,
 prerequisites, duplicate checks and the character sheet compare row + level + detail.
-Prices are unchanged. Guild effects keep targeting rows and chains (Q4).
+Prices are unchanged. Guild effects keep targeting rows and chains (R122).
 
 ## 3. The details
 
@@ -44,7 +45,7 @@ purchases and events are now.
 {kind: skill, skill: 1H Weapon Specialisation, detail: {kind: weapon, type: 1H Sharp}}
 
 # the second layer of Chain, Proficiency
-{kind: skill, skill: Chain Proficiency, detail: {kind: armour, copy: 2, label: lower body}}
+{kind: skill, skill: Chain Proficiency, detail: {kind: armour, layer: 2}}
 
 # Enhanced Combination for Furs/Leather and Chain
 {kind: skill, skill: Enhanced Combination, detail: {kind: armour_pair, armours: [Furs/Leather, Chain]}}
@@ -63,18 +64,18 @@ purchases and events are now.
 {kind: skill, skill: Background Skills, level: 1, detail: {kind: background, name: Climbing}}
 
 # the second Undead Servant's first level
-{kind: casting, casting_list: Death, entry: Summon Undead Servant 1, copy: 2}
+{kind: casting, casting_list: Death, entry: Summon Undead Servant 1, instance: 2}
 ```
 
 | Detail | Fields | Rows that need it |
 | --- | --- | --- |
 | `weapon` | `type`: one of 1H Sharp, 1H Blunt, 2H Sharp, 2H Blunt, 2H Polearm, Fist, Dagger, Staff, Throwing Sharp, Throwing Blunt, Longbow, 1H Crossbow, 2H Crossbow (Skills page lists), and Claw for Weapon Adepts only (R125) | every weapon chain step; Subdue Proficiency |
-| `armour` | `copy`: 1 or 2 (the layer); `label`: optional free text shown on the sheet ("upper body"), not part of the identity (R119) | every armour chain step |
+| `armour` | `layer`: 1 or 2; `label`: an optional note shown on the sheet, not part of the identity (R119) | every armour chain step |
 | `armour_pair` | `armours`: two armour chains; the same armour twice means both its copies (R120) | Enhanced Combination |
 | `adept` | `ability` (from the adept table, section 4); plus `type` (Weapon Adept), or `casting_list` + `chain` (Magic / Miracle Adept), or nothing (Armour Adept) | the four Adept rows |
 | `favoured` | `weapon` (free-text name of the particular weapon), `type` (its style, a weapon type) | Favoured Weapon, Chosen Weapon |
 | `background` | `name` (free text until the background tables are data, M4b step 5) | Background Skills |
-| casting `copy` | `copy`: 1, 2, … on `CastingPurchase` | castings that may be learnt more than once (only Summon Undead Servant so far) |
+| casting `instance` | `instance`: 1, 2, … on `CastingPurchase` | castings that may be learnt more than once (only Summon Undead Servant so far) |
 
 The weapon type also gives the chain used for "As Weapon Expertise" prices (Favoured,
 Chosen, Subdue). It replaces today's `weapon_chain` field: 1H Sharp → the 1H Weapon
@@ -85,14 +86,14 @@ row.
 | What | Limit | Source |
 | --- | --- | --- |
 | a weapon chain step, per weapon type | once | Skills page |
-| an armour chain step | once per copy; copies 1 and 2 | R22 (two layers) |
+| an armour chain step | once per layer; layers 1 and 2 | R22 (two layers) |
 | Combination | once | |
 | Enhanced Combination | once per pair | |
 | an Adept ability | any number (each is one use per hour) | Skills page |
 | Lethal Strike | any number (uses) | Skills page |
 | Favoured Weapon / Chosen Weapon | two each | Skills page |
 | a background skill level | once per name and level | |
-| a casting | once (per `copy` for Summon Undead Servant) | new check |
+| a casting | once (per `instance` for Summon Undead Servant) | new check |
 | Multicast / Combined Prayer / Multitrap | once per set of parts | |
 
 ## 4. Adept abilities as data
@@ -160,13 +161,13 @@ records:
 | Paladin Vows | `{name: …}` | shown on the sheet; permanent (no later change) |
 | Illuminati picks | to check what exactly is picked | |
 
-The Pathfinders' and Archers' chain choices already work: their options are rows (Q4).
+The Pathfinders' and Archers' chain choices already work: their options are rows (R122).
 
 ## 7. What changes, and what doesn't
 
 - **Prices:** unchanged. The row and level price a purchase; the detail only identifies
   it.
-- **Engine:** `SkillPurchase.detail` and `CastingPurchase.copy`; `weapon_chain` goes
+- **Engine:** `SkillPurchase.detail` and `CastingPurchase.instance`; `weapon_chain` goes
   (the weapon type gives it). The Planner prices wish lists as now; a wish can leave the
   detail out ("any 1H Weapon").
 - **Character model:** `owns()` and every prerequisite match on the detail; new blocks
@@ -174,8 +175,8 @@ The Pathfinders' and Archers' chain choices already work: their options are rows
   Chosen Weapon's weapon at no CP (R17), both together
   ("this refocussing happens concurrently").
 - **Sheets:** the bracketed text the parser now treats as a description becomes the
-  detail where it can: "(Sword)" → 1H Sharp, "(Mace)" → 1H Blunt, "(Through)" → the
-  ability, "(Climbing)" → the name, "(upper body)" → a copy's label. The sheet guide
+  detail where it can: "(Sharp)" → 1H Sharp, "(Through)" → the ability, "(Climbing)"
+  → the name, "(layer 2)" → the layer, other text → a layer's note. The sheet guide
   (`tests/characters/README.md`) gets the new forms.
 - **Save format (M6):** nothing is saved yet except the example sheets, so no migration
   is needed now. The detail is part of the first save format.
@@ -194,3 +195,29 @@ The Pathfinders' and Archers' chain choices already work: their options are rows
 6. **Background skill names:** free text until the tables are data (R124).
 7. **Claw:** its own weapon type, usually monster only; player characters use it for
    Weapon Adepts through the Claw Hand miracle (R125).
+
+## 9. As built (awaiting review)
+
+- `engine/details.py`: the detail types; `rules/weapons.py`: the weapon types and the
+  chains they're bought on (the rules layer can't import the engine). The fields are
+  `layer` (armour) and `instance` (castings), since Pydantic models already have a
+  `copy` method.
+- `rules/skill_rules.py`, `extract/skills_page.py`: the Skills page's 26 prerequisite
+  sentences and 25 Adept abilities are extracted into the data set (schema version 2).
+- `data/curated/adepts.yaml`, `rules/adepts.py`: the curated Adept rules; the curation
+  check reports changed prerequisite text.
+- `character/identity.py`: the detail, limit and prerequisite checks, and the
+  `Refocus` event (R17).
+- Choices made while building, for review:
+  - A missing detail is a warning (R123), but Subdue, Favoured and Chosen Weapon
+    without a weapon type **block**: their price is "as" that weapon's skill.
+  - Create Trap and Background Skills aren't checked for duplicates until traps and
+    background levels are data (M4b steps 3, 5).
+  - Weapon Adepts don't need the weapon's Proficiency, nor Magic Adepts the chain's
+    spells: the page doesn't say so.
+- Sheets: brackets now give the detail (`tests/characters/README.md`): the weapon
+  type is written as Sharp, Blunt or Polearm (the example sheets' "(Sword)", "(Mace)"
+  ... are rewritten so; which weapon it is doesn't matter, user). A repeated armour
+  step is its second layer. The
+  timeline puts a skill after the skills it needs, and skips skills known from
+  creation. Matthias's sheets now name his two Masterwork Swords.

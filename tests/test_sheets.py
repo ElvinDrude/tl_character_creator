@@ -13,7 +13,15 @@ from tl_character_creator.engine import (
     SkillPurchase,
     StatPurchase,
 )
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.engine.details import (
+    AdeptDetail,
+    ArmourDetail,
+    ArmourPairDetail,
+    BackgroundDetail,
+    FavouredDetail,
+    WeaponDetail,
+)
+from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
 from tl_character_creator.sheets import (
     Sheet,
     SheetError,
@@ -90,19 +98,58 @@ def test_levels_and_threshold_points(data: DataSet) -> None:
 
 
 def test_details_in_brackets(data: DataSet) -> None:
+    sharp = WeaponDetail(type=WeaponType("1H Sharp"))
     assert purchases("Magic Ritual (Fire) 0 to 1", data) == [
         SkillPurchase(skill="Magic Ritual", level=n, casting_list="Fire")
         for n in (0, 1)
     ]
-    assert purchases("Favoured Weapon (1H Weapon)", data) == [
-        SkillPurchase(skill="Favoured Weapon", weapon_chain="1H Weapon")
+    assert purchases("Favoured Weapon (Uklor's Revenge, 1H Blunt)", data) == [
+        SkillPurchase(
+            skill="Favoured Weapon",
+            detail=FavouredDetail(
+                type=WeaponType("1H Blunt"), weapon="Uklor's Revenge"
+            ),
+        )
     ]
-    assert purchases("Subdue Proficiency (1h weapon)", data) == [
-        SkillPurchase(skill="Subdue Proficiency", weapon_chain="1H Weapon")
+    assert purchases("Subdue Proficiency (1h sharp)", data) == [
+        SkillPurchase(skill="Subdue Proficiency", detail=sharp)
     ]
-    assert purchases("1H Weapon (Sword) Proficiency", data) == [
-        SkillPurchase(skill="1H Weapon Proficiency")
+    assert purchases("1H Weapon (Sharp) Proficiency", data) == [
+        SkillPurchase(skill="1H Weapon Proficiency", detail=sharp)
     ]
+    assert purchases("2H Weapon (Polearm) Proficiency", data) == [
+        SkillPurchase(
+            skill="2H Weapon Proficiency",
+            detail=WeaponDetail(type=WeaponType("2H Polearm")),
+        )
+    ]
+    assert purchases("Chain (worn over plate, layer 2) Proficiency", data) == [
+        SkillPurchase(
+            skill="Chain Proficiency",
+            detail=ArmourDetail(layer=2, label="worn over plate"),
+        )
+    ]
+    assert purchases("Enhanced Combination (Furs/Leather & Chain)", data) == [
+        SkillPurchase(
+            skill="Enhanced Combination",
+            detail=ArmourPairDetail(armours=("Furs/Leather", "Chain")),
+        )
+    ]
+    assert purchases("Weapon Adept 3 (Through, 2H Polearm)", data) == [
+        SkillPurchase(
+            skill="Weapon Adept (per level)",
+            level=3,
+            detail=AdeptDetail(ability="Through", type=WeaponType("2H Polearm")),
+        )
+    ]
+    assert purchases("Background Skills (Climbing)", data) == [
+        SkillPurchase(
+            skill="Background Skills", detail=BackgroundDetail(name="Climbing")
+        )
+    ]
+    with pytest.raises(SheetError, match="weapon type"):
+        purchases("Favoured Weapon (1H Weapon)", data)
+
     assert purchases("Read/Write School Runes (Earth)", data) == [
         SkillPurchase(skill="Read/Write School Runes", casting_list="Earth")
     ]

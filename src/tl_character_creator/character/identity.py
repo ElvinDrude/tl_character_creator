@@ -1,0 +1,446 @@
+"""Purchase identity checks (`rules/PURCHASE_IDENTITY_DRAFT.md`, rulings R119-R125).
+
+- **Details:** a purchase's detail must be the kind its row takes, and fit it (a 1H
+  Weapon step is 1H Sharp or 1H Blunt; Subdue only for melee weapon types; an Adept
+  ability exists, at its own level; a Magic Adept's chain is a spell chain of that
+  list). A missing detail is a warning (R123), except where the price needs it
+  (Subdue, Favoured / Chosen Weapon: their weapon type), which blocks.
+- **Limits:** a purchase can't be owned twice (each weapon type, armour layer, pair,
+  casting, ...); Favoured and Chosen Weapon at most twice each. Adepts and Lethal
+  Strike are uses, bought any number of times. Create Trap and Background Skills
+  aren't checked until traps and background levels are data (M4b steps 3, 5). Only
+  Summon Undead Servant may be learnt again as a new instance (a second servant).
+- **Prerequisites between skills:** the Skills page's stated ones (Creature Lore
+  needs Recognise Creature, ...); Subdue needs that weapon type's Proficiency; Lethal
+  Strike needs Dagger Proficiency; Combination needs Expertise in two armour skills,
+  Enhanced Combination Mastery in both armours of its pair (two layers if the same
+  armour; R120); the Adept rules curated in `data/curated/adepts.yaml`.
+- **Refocusing** a Favoured / Chosen Weapon onto another weapon costs no CP (R17).
+"""
+
+from __future__ import annotations
+
+from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
+from ..engine.details import (
+    ADEPT_ROWS,
+    BACKGROUND_ROW,
+    FAVOURED_ROWS,
+    AdeptDetail,
+    ArmourDetail,
+    ArmourPairDetail,
+    Detail,
+    DetailKind,
+    FavouredDetail,
+    WeaponDetail,
+    chain_and_step,
+    describe,
+    detail_kind,
+    identity,
+    implied_detail,
+)
+from ..rules.adepts import AdeptCuration, Need
+from ..rules.castings import CastingKind
+from ..rules.names import chain_name, skill_base_name
+from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, weapon_types
+from .events import Refocus
+from .state import (
+    CharacterCheck,
+    CharacterState,
+    EventFinding,
+    Owned,
+    block,
+    purchase_name,
+    warning,
+)
+
+REPEATABLE_ROWS = (*ADEPT_ROWS, "Lethal Strike", "Create Trap", BACKGROUND_ROW)
+"""Rows bought any number of times: each Adept or Lethal Strike purchase is one use
+per hour (Skills page). Create Trap and Background Skills don't record which trap or
+level yet (M4b steps 3, 5), so they aren't checked for duplicates."""
+
+MOST_OWNED = {"Favoured Weapon": 2, "Chosen Weapon": 2}
+"""Rows with a limit on purchases ("A character can only have up to two Favoured
+Weapons"; Chosen Weapon "may be purchased twice")."""
+
+REPEATABLE_CASTINGS = ("summon undead servant",)
+"""Casting chains that may be learnt again for a new instance: "if a character has
+only learnt this miracle once they cannot animate multiple corpses" (Death)."""
+
+_PRICED_BY_WEAPON = ("Subdue Proficiency", *FAVOURED_ROWS)
+"""Rows priced "As Weapon ...", whose weapon type is needed for the price."""
+
+_MISSING = {
+    DetailKind.WEAPON: "which weapon type",
+    DetailKind.ARMOUR: "which layer",
+    DetailKind.ARMOUR_PAIR: "which two armours",
+    DetailKind.ADEPT: "which ability",
+    DetailKind.FAVOURED: "which weapon",
+    DetailKind.BACKGROUND: "which background skill",
+}
+
+
+def normalise(purchase: Purchase) -> Purchase:
+    """The purchase with the detail its row implies, if it gives none (Dagger
+    Proficiency: the Dagger type; an armour step: the first layer)."""
+    if isinstance(purchase, SkillPurchase) and purchase.detail is None:
+        implied = implied_detail(purchase.skill)
+        if implied is not None:
+            return purchase.model_copy(update={"detail": implied})
+
+    return purchase
+
+
+def identity_findings(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """Findings on a purchase's detail and on owning it again."""
+    if isinstance(purchase, CastingPurchase):
+        return _casting_findings(purchase, state)
+
+    if not isinstance(purchase, SkillPurchase):
+        return []
+
+    base = skill_base_name(purchase.skill)
+    kind = detail_kind(base)
+    detail = purchase.detail
+    if detail is None:
+        if kind is None:
+            return _limit_findings(purchase, state)
+
+        if base in _PRICED_BY_WEAPON:
+            return [block(CharacterCheck.DETAIL, f"{base} needs its weapon type")]
+
+        return [warning(CharacterCheck.DETAIL, f"{base}: say {_MISSING[kind]}")]
+
+    if kind is None or detail.kind != kind:
+        expected = "no detail" if kind is None else f"a {kind.value} detail"
+        return [block(CharacterCheck.DETAIL, f"{base} takes {expected}")]
+
+    problems = _detail_problems(base, purchase.level, detail, engine)
+    findings = [block(CharacterCheck.DETAIL, p) for p in problems]
+    if isinstance(detail, AdeptDetail):
+        findings += _adept_warnings(base, detail)
+
+    if isinstance(detail, FavouredDetail) and detail.weapon is None:
+        findings.append(warning(CharacterCheck.DETAIL, f"{base}: name the weapon"))
+
+    return findings + _limit_findings(purchase, state)
+
+
+def _detail_problems(
+    base: str, level: int, detail: Detail, engine: CostEngine
+) -> list[str]:
+    """What's wrong with a detail of the right kind for its row."""
+    groups = engine.curation.skill_groups.groups
+    if isinstance(detail, WeaponDetail):
+        if base == "Subdue Proficiency":
+            if WEAPON_CHAINS[detail.type] not in groups["subdue_weapons"]:
+                return [f"{base} is for melee weapons, not {detail.type}"]
+
+            return []
+
+        step = chain_and_step(base)
+        if step is not None and detail.type not in weapon_types(step[0]):
+            return [f"{detail.type} isn't bought on {step[0]}"]
+
+    if isinstance(detail, FavouredDetail) and WEAPON_CHAINS[detail.type] is None:
+        return [f"{base} has no {detail.type} chain to be priced as"]
+
+    if isinstance(detail, ArmourPairDetail):
+        return [
+            f"{a} isn't an armour" for a in detail.armours if a not in ARMOUR_CHAINS
+        ]
+
+    if isinstance(detail, AdeptDetail):
+        return _adept_problems(base, level, detail, engine)
+
+    return []
+
+
+def _adept_problems(
+    base: str, level: int, detail: AdeptDetail, engine: CostEngine
+) -> list[str]:
+    """What's wrong with an Adept purchase's ability (at its own level, which
+    prices it) and subject."""
+    ability = next(
+        (
+            a
+            for a in engine.dataset.adept_abilities
+            if a.adept == base and a.name == detail.ability
+        ),
+        None,
+    )
+    if ability is None:
+        return [f"{base} has no ability {detail.ability!r}"]
+
+    problems: list[str] = []
+    if level != ability.level:
+        problems.append(f"{detail.ability} is level {ability.level}, not {level}")
+
+    curation = _curation(base, engine)
+    excluded = curation.not_for.get(detail.ability) if curation else None
+    if detail.type is not None and excluded and detail.type in excluded.types:
+        problems.append(f"{detail.ability} can't be bought for {detail.type}")
+
+    if base == "Weapon Adept":
+        if detail.casting_list or detail.chain:
+            problems.append(f"{base} is for a weapon type, not a chain")
+    elif base == "Armour Adept":
+        if detail.type or detail.casting_list or detail.chain:
+            problems.append(f"{base} is for no weapon or chain")
+    else:
+        if detail.type is not None:
+            problems.append(f"{base} is for a chain, not a weapon type")
+
+        if detail.casting_list is not None and detail.chain is not None:
+            problems += _chain_problems(base, detail.casting_list, detail.chain, engine)
+
+    return problems
+
+
+def _chain_problems(
+    base: str, casting_list: str, chain: str, engine: CostEngine
+) -> list[str]:
+    """A Magic Adept's chain must be a spell chain of its list (Miracle: miracle)."""
+    try:
+        listed = engine.dataset.casting_list(casting_list)
+    except KeyError:
+        return [f"no casting list {casting_list!r}"]
+
+    kind = CastingKind.SPELL if base == "Magic Adept" else CastingKind.MIRACLE
+    if listed.casting_kind is not kind:
+        has = listed.casting_kind.value
+        return [f"{base} is for {kind.value}s, and {casting_list} has {has}s"]
+
+    names = {chain_name(e.name) for line in listed.lines for e in line.entries}
+    if chain_name(chain) not in names:
+        return [f"{casting_list} has no chain {chain!r}"]
+
+    return []
+
+
+def _adept_warnings(base: str, detail: AdeptDetail) -> list[EventFinding]:
+    """A warning if an Adept purchase doesn't say what it's for (R123)."""
+    if base == "Weapon Adept" and detail.type is None:
+        return [
+            warning(CharacterCheck.DETAIL, f"{detail.ability}: say which weapon type")
+        ]
+
+    if base in ("Magic Adept", "Miracle Adept") and (
+        detail.casting_list is None or detail.chain is None
+    ):
+        return [warning(CharacterCheck.DETAIL, f"{detail.ability}: say which chain")]
+
+    return []
+
+
+def _limit_findings(
+    purchase: SkillPurchase, state: CharacterState
+) -> list[EventFinding]:
+    """A block if this purchase is owned already, or its row's limit is reached."""
+    base = skill_base_name(purchase.skill)
+    if base in REPEATABLE_ROWS:
+        return []
+
+    most = MOST_OWNED.get(base)
+    if most is not None:
+        owned = state.all_owned(SkillPurchase(skill=base, level=purchase.level))
+        if len(owned) >= most:
+            return [block(CharacterCheck.DUPLICATE, f"at most {most} {base} purchases")]
+
+    if state.owns(purchase):
+        return [
+            block(
+                CharacterCheck.DUPLICATE, f"{purchase_name(purchase)} is owned already"
+            )
+        ]
+
+    return []
+
+
+def _casting_findings(
+    purchase: CastingPurchase, state: CharacterState
+) -> list[EventFinding]:
+    """Blocks for a casting owned already, or a second instance of one that can't
+    have one."""
+    if purchase.instance > 1 and chain_name(purchase.entry) not in REPEATABLE_CASTINGS:
+        return [
+            block(CharacterCheck.DUPLICATE, f"{purchase.entry} can only be learnt once")
+        ]
+
+    if state.owns(purchase):
+        return [
+            block(
+                CharacterCheck.DUPLICATE, f"{purchase_name(purchase)} is owned already"
+            )
+        ]
+
+    return []
+
+
+# Refocusing ---------------------------------------------------------------------------
+
+
+def refocus(event: Refocus, state: CharacterState) -> list[EventFinding]:
+    """Move the Favoured and Chosen Weapon purchases for one weapon to another, at no
+    CP (R17); blocks if there's none for the old weapon, or the new one has one."""
+    if any(_is_favoured(o, event.new) for o in state.owned):
+        new = describe(event.new)
+        return [block(CharacterCheck.DUPLICATE, f"{new} is a Favoured Weapon already")]
+
+    moved = [o for o in state.owned if _is_favoured(o, event.old)]
+    if not moved:
+        old = describe(event.old)
+        return [block(CharacterCheck.DETAIL, f"no Favoured Weapon for {old}")]
+
+    for owned in moved:
+        purchase = owned.purchase
+        assert isinstance(purchase, SkillPurchase)
+        owned.purchase = purchase.model_copy(update={"detail": event.new})
+
+    return []
+
+
+def _is_favoured(owned: Owned, detail: FavouredDetail) -> bool:
+    """Whether an owned purchase is a Favoured / Chosen Weapon for this weapon."""
+    have = owned.purchase
+    return (
+        not owned.lost
+        and isinstance(have, SkillPurchase)
+        and skill_base_name(have.skill) in FAVOURED_ROWS
+        and identity(have.detail) == identity(detail)
+    )
+
+
+# Prerequisites ------------------------------------------------------------------------
+
+
+def identity_prerequisites(
+    purchase: SkillPurchase, state: CharacterState, engine: CostEngine
+) -> list[str]:
+    """What a skill needs first besides its own chain: the Skills page's stated
+    prerequisites and the rules above."""
+    base = skill_base_name(purchase.skill)
+    detail = purchase.detail
+    missing = [
+        p.needs
+        for p in engine.dataset.skill_prerequisites
+        if p.skill == base and not state.owns(SkillPurchase(skill=p.needs))
+    ]
+    if base == "Subdue Proficiency" and isinstance(detail, WeaponDetail):
+        chain = WEAPON_CHAINS[detail.type]
+        wanted = SkillPurchase(skill=f"{chain} Proficiency", detail=detail)
+        if not state.owns(wanted):
+            missing.append(purchase_name(wanted))
+
+    if base == "Lethal Strike" and not state.owns(
+        SkillPurchase(skill="Dagger Proficiency")
+    ):
+        missing.append("Dagger Proficiency")
+
+    if base == "Combination" and len(_armours_at(state, "Expertise")) < 2:
+        missing.append("Expertise in two armour skills")
+
+    if base == "Enhanced Combination" and isinstance(detail, ArmourPairDetail):
+        missing += _pair_missing(detail, state)
+
+    if base in ADEPT_ROWS and isinstance(detail, AdeptDetail):
+        missing += _adept_missing(base, detail, state, engine)
+
+    return missing
+
+
+def _armours_at(state: CharacterState, step: str) -> set[tuple[str, int]]:
+    """The armour skills (armour, layer) owned at a step."""
+    found: set[tuple[str, int]] = set()
+    for owned in state.owned:
+        have = owned.purchase
+        if owned.lost or not isinstance(have, SkillPurchase):
+            continue
+
+        where = chain_and_step(have.skill)
+        if where and where[0] in ARMOUR_CHAINS and where[1] == step:
+            layer = have.detail.layer if isinstance(have.detail, ArmourDetail) else 1
+            found.add((where[0], layer))
+
+    return found
+
+
+def _pair_missing(detail: ArmourPairDetail, state: CharacterState) -> list[str]:
+    """Enhanced Combination's armours at Mastery: both layers if it's one armour."""
+    owned = _armours_at(state, "Mastery")
+    first, second = detail.armours
+    if first == second:
+        return [
+            f"{first} Mastery (layer {layer})"
+            for layer in (1, 2)
+            if (first, layer) not in owned
+        ]
+
+    return [
+        f"{armour} Mastery"
+        for armour in detail.armours
+        if not any(a == armour for a, _ in owned)
+    ]
+
+
+def _curation(base: str, engine: CostEngine) -> AdeptCuration | None:
+    """The curated rules for an Adept skill."""
+    return next((a for a in engine.curation.adepts if a.adept == base), None)
+
+
+def _uses(state: CharacterState, base: str, detail: AdeptDetail, ability: str) -> int:
+    """How many uses of an ability the character owns for the same subject."""
+    return sum(1 for owned in state.owned if _is_use(owned, base, detail, ability))
+
+
+def _is_use(owned: Owned, base: str, detail: AdeptDetail, ability: str) -> bool:
+    """Whether an owned purchase is a use of `ability` for `detail`'s subject."""
+    have = owned.purchase
+    return (
+        not owned.lost
+        and isinstance(have, SkillPurchase)
+        and skill_base_name(have.skill) == base
+        and isinstance(have.detail, AdeptDetail)
+        and have.detail.ability == ability
+        and (have.detail.type, have.detail.casting_list, have.detail.chain)
+        == (detail.type, detail.casting_list, detail.chain)
+    )
+
+
+def _adept_missing(
+    base: str, detail: AdeptDetail, state: CharacterState, engine: CostEngine
+) -> list[str]:
+    """The curated Adept prerequisites this purchase lacks."""
+    curation = _curation(base, engine)
+    rules = curation.abilities.get(detail.ability) if curation else None
+    if rules is None:
+        return []
+
+    skips: list[str] = []
+    if curation and curation.missile_skips and detail.type is not None:
+        missile = engine.curation.skill_groups.groups["missile_weapons"]
+        if WEAPON_CHAINS[detail.type] in missile:
+            skips = curation.missile_skips.abilities
+
+    wanted = _uses(state, base, detail, detail.ability) + 1
+    missing = [
+        f"{wanted} use(s) of {other}"
+        for other in rules.uses_of
+        if other not in skips and _uses(state, base, detail, other) < wanted
+    ]
+    if rules.needs_any and not any(_meets(n, state, engine) for n in rules.needs_any):
+        missing.append(f"one of: {rules.text}")
+
+    return missing
+
+
+def _meets(need: Need, state: CharacterState, engine: CostEngine) -> bool:
+    """Whether the character owns a skill meeting a curated need."""
+    if need.skill is not None:
+        return state.owns(SkillPurchase(skill=need.skill, level=need.level))
+
+    chains = engine.curation.skill_groups.groups.get(need.group or "", [])
+    return any(
+        state.owns(SkillPurchase(skill=f"{chain} {need.step}")) for chain in chains
+    )

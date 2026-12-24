@@ -13,7 +13,10 @@ from tl_character_creator.engine import (
     StatPurchase,
     ThresholdStat,
 )
-from tl_character_creator.rules import load_curation, load_dataset
+from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
+from tl_character_creator.rules import WeaponType, load_curation, load_dataset
+
+SHARP = WeaponDetail(type=WeaponType("1H Sharp"))
 
 
 @pytest.fixture(scope="module")
@@ -141,12 +144,12 @@ def test_skill_free_for_both_classes_stays_free(engine: CostEngine) -> None:
 
 def test_weapon_references_use_the_chosen_chain(engine: CostEngine) -> None:
     warrior = PricingContext(race="Human", classes=["Warrior"])
-    subdue = SkillPurchase(skill="Subdue Proficiency", weapon_chain="1H Weapon")
+    subdue = SkillPurchase(skill="Subdue Proficiency", detail=SHARP)
     specialisation = SkillPurchase(skill="1H Weapon Specialisation")
     assert cost(engine, subdue, warrior) == cost(engine, specialisation, warrior)
     price = engine.price(subdue, warrior)
     assert "as 1H Weapon Specialisation" in price.breakdown[0]
-    with pytest.raises(ValueError, match="weapon_chain"):
+    with pytest.raises(ValueError, match="weapon type"):
         engine.price(SkillPurchase(skill="Favoured Weapon"), warrior)
 
 
@@ -261,7 +264,9 @@ def test_trap_level_shift(engine: CostEngine) -> None:
 
 
 def test_cost_as_another_class(engine: CostEngine) -> None:
-    favoured = SkillPurchase(skill="Favoured Weapon", weapon_chain="1H Weapon")
+    favoured = SkillPurchase(
+        skill="Favoured Weapon", detail=FavouredDetail(type=WeaponType("1H Sharp"))
+    )
     priest = PricingContext(race="Human", classes=["Priest"])
     paladin = priest.model_copy(update={"guild": guild("Paladins")})
     warrior = PricingContext(race="Human", classes=["Warrior"])

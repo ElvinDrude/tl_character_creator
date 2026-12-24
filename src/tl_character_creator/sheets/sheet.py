@@ -10,10 +10,18 @@ A purchase line reads `<what>: <cost>`:
 - `Dagger Proficiency to Mastery: 30`, `Dexterity 1 to 4: 60` - every step or level in
   the range, for sheets that record a chain's total.
 - `Enhance Life 1 to 33: 45` - points 1 to 33 of a threshold stat.
-- `Magic Ritual (Fire) 0 to 2: 27`, `Favoured Weapon (1H Weapon): 12`,
-  `Create Trap 2 (Spike Trap 15): 6`, `1H Weapon (Sword) Proficiency: 5` - a detail
-  in brackets: the list for school / Sect skills, the weapon chain for "As Weapon"
-  skills, or just a description.
+- `Magic Ritual (Fire) 0 to 2: 27`, `Create Trap 2 (Spike Trap 15): 6` - the list
+  for school / Sect skills in brackets, or just a description.
+- What exactly is bought, in brackets (purchase identity; parts separated by commas):
+  - weapon steps and Subdue: the weapon type, `1H Weapon (Sharp) Proficiency`,
+    `Subdue Proficiency (1H Blunt)`;
+  - armour steps: an optional label (a note) and the layer, `Plate (layer 2)
+    Proficiency` (a second line for the same armour step is its second layer);
+  - `Enhanced Combination (Furs/Leather & Chain)`;
+  - Adepts: the ability, then a weapon type or one of the character's own chains,
+    `Weapon Adept 3 (Through, 2H Polearm)`, `Magic Adept 2 (Self to Touch, Fire Dart)`;
+  - `Favoured Weapon (Uklor's Revenge, 1H Blunt)`: the weapon and its type;
+  - `Background Skills (Climbing)`.
 - `Multicast (Fire Dart 6 + Ignite): 10` - the combined castings, which must be among
   the character's own spells / miracles.
 
@@ -43,11 +51,24 @@ from ..engine import (
     ThresholdStat,
 )
 from ..engine.context import THRESHOLD_SKILLS
+from ..engine.details import (
+    AdeptDetail,
+    ArmourDetail,
+    ArmourPairDetail,
+    BackgroundDetail,
+    Detail,
+    DetailKind,
+    FavouredDetail,
+    WeaponDetail,
+    chain_and_step,
+    detail_kind,
+)
 from ..rules.dataset import DataSet
 from ..rules.formulas import Variable
 from ..rules.models import Race
-from ..rules.names import MASTERY_STEPS, skill_base_name
+from ..rules.names import MASTERY_STEPS, chain_name, skill_base_name
 from ..rules.paths import principles
+from ..rules.weapons import WeaponType, weapon_types
 
 
 class _Model(BaseModel):
@@ -216,8 +237,6 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
     details = _DETAIL.findall(text)
     bare = " ".join(_DETAIL.sub("", text).split())
     detail = details[0].strip() if details else None
-    # A weapon chain in brackets, for skills priced "As Weapon ..." (Subdue, Favoured).
-    weapon = _chain_name(detail, race) if detail else None
 
     # A chain: "<chain> <step>" or "<chain> <step> to <step>".
     for last in _STEP_NAMES:
@@ -239,7 +258,8 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
         steps = MASTERY_STEPS[
             MASTERY_STEPS.index(first) : MASTERY_STEPS.index(last) + 1
         ]
-        return [SkillPurchase(skill=f"{chain} {s}", weapon_chain=weapon) for s in steps]
+        what = purchase_detail(f"{chain} Proficiency", detail, sheet, race)
+        return [SkillPurchase(skill=f"{chain} {s}", detail=what) for s in steps]
 
     # Levels: "<skill> <n>" or "<skill> <n> to <m>".
     match = _LEVELS.fullmatch(bare)
@@ -251,7 +271,10 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
         if last < first:
             raise SheetError(f"{text!r}: the range goes down")
 
-        return [_level_purchase(name, n, detail, sheet) for n in range(first, last + 1)]
+        return [
+            _level_purchase(name, n, detail, sheet, race)
+            for n in range(first, last + 1)
+        ]
 
     name = _skill_name(bare, race)
     if name is None:
@@ -265,14 +288,14 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
     return [
         SkillPurchase(
             skill=name,
-            weapon_chain=weapon,
-            casting_list=detail if runes and weapon is None else None,
+            detail=purchase_detail(name, detail, sheet, race),
+            casting_list=detail if runes else None,
         )
     ]
 
 
 def _level_purchase(
-    name: str, level: int, detail: str | None, sheet: Sheet
+    name: str, level: int, detail: str | None, sheet: Sheet, race: Race
 ) -> Purchase:
     """One level (or threshold point) of a skill."""
     for stat, skill in THRESHOLD_SKILLS.items():
@@ -298,7 +321,11 @@ def _level_purchase(
             count = len(principles(detail))
 
     return SkillPurchase(
-        skill=name, level=level, casting_list=casting_list, principles=count
+        skill=name,
+        level=level,
+        casting_list=casting_list,
+        principles=count,
+        detail=purchase_detail(name, detail, sheet, race),
     )
 
 
@@ -335,6 +362,98 @@ def casting_purchase(list_name: str, text: str, dataset: DataSet) -> CastingPurc
     close = difflib.get_close_matches(text, names, n=3, cutoff=0.6)
     hint = f" (did you mean {', '.join(close)}?)" if close else ""
     raise SheetError(f"{list_name}: unknown casting {text!r}{hint}")
+
+
+# Details in brackets --------------------------------------------------------------
+
+
+def purchase_detail(
+    name: str, text: str | None, sheet: Sheet, race: Race
+) -> Detail | None:
+    """The detail a bracket gives a skill line (None: none, or it says nothing the
+    row needs, so the replay warns). See the module docstring for the forms."""
+    kind = detail_kind(name)
+    if kind is None or text is None:
+        return None
+
+    parts = [p.strip() for p in text.split(",") if p.strip()]
+    if kind is DetailKind.ARMOUR:
+        layer = next((p for p in parts if re.fullmatch(r"layer [12]", p.lower())), None)
+        label = ", ".join(p for p in parts if p != layer) or None
+        return ArmourDetail(layer=int(layer[-1]) if layer else 1, label=label)
+
+    if kind is DetailKind.ARMOUR_PAIR:
+        armours = [a.strip() for a in re.split(r"&| and ", text)]
+        return ArmourPairDetail(armours=(armours[0], armours[-1]))
+
+    if kind is DetailKind.BACKGROUND:
+        return BackgroundDetail(name=text)
+
+    base = skill_base_name(name)
+    if kind is DetailKind.ADEPT:
+        return _adept_detail(base, parts, sheet, race)
+
+    step = chain_and_step(base)
+    chain = step[0] if step else None
+    weapon_type = _weapon_type(chain, parts, race)
+    if kind is DetailKind.WEAPON:
+        return WeaponDetail(type=weapon_type) if weapon_type else None
+
+    if weapon_type is None:
+        raise SheetError(
+            f"{name} ({text}): say the weapon type, e.g. "
+            f"'{base} (Masterwork Sword, 1H Sharp)'"
+        )
+
+    rest = [p for p in parts if _weapon_type(None, [p], race) is None]
+    return FavouredDetail(type=weapon_type, weapon=", ".join(rest) or None)
+
+
+def _weapon_type(chain: str | None, parts: list[str], race: Race) -> WeaponType | None:
+    """The weapon type named in a bracket's parts: a type ("1H Sharp"), a chain with
+    one type ("Dagger"), or a chain (given or named) plus "Sharp", "Blunt" or
+    "Polearm" ("1H Weapon (Sharp) Proficiency")."""
+    for part in parts:
+        for weapon_type in WeaponType:
+            if part.lower() == weapon_type.value.lower():
+                return weapon_type
+
+    named = [c for p in parts if (c := _chain_name(p, race)) is not None]
+    chain = chain or (named[0] if named else None)
+    types = weapon_types(chain) if chain else []
+    if len(types) == 1:
+        return types[0]
+
+    words = {w.lower() for p in parts for w in p.split()}
+    return next((t for t in types if t.value.split()[-1].lower() in words), None)
+
+
+def _adept_detail(
+    base: str, parts: list[str], sheet: Sheet, race: Race
+) -> AdeptDetail | None:
+    """An Adept line's ability, plus a weapon type (Weapon Adept) or a chain of the
+    character's own castings (Magic / Miracle Adept)."""
+    if not parts:
+        return None
+
+    ability, rest = parts[0], parts[1:]
+    if base == "Weapon Adept":
+        return AdeptDetail(ability=ability, type=_weapon_type(None, rest, race))
+
+    if base in ("Magic Adept", "Miracle Adept") and rest:
+        chain = chain_name(rest[0])
+        lists = sheet.spells if base == "Magic Adept" else sheet.miracles
+        for list_name, lines in lists.items():
+            if any(chain_name(line.text) == chain for line in lines):
+                return AdeptDetail(
+                    ability=ability, casting_list=list_name, chain=rest[0]
+                )
+
+        raise SheetError(
+            f"{base} ({', '.join(parts)}): no {rest[0]!r} among the castings"
+        )
+
+    return AdeptDetail(ability=ability)
 
 
 def _skill_name(text: str, race: Race) -> str | None:

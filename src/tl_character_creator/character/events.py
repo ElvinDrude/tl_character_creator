@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..engine import Check, Purchase
+from ..engine import Check, FavouredDetail, Purchase
 
 
 class EventType(StrEnum):
@@ -34,6 +34,7 @@ class EventType(StrEnum):
     MAKE_CHOICE = "make_choice"
     PROMOTED = "promoted"
     DEMOTED = "demoted"
+    REFOCUS = "refocus"
     CHANGE_PATH = "change_path"
     REDUCE_SURCHARGE = "reduce_surcharge"
     SPEND_CP = "spend_cp"
@@ -188,6 +189,15 @@ class Demoted(_Event):
     title: str
 
 
+class Refocus(_Event):
+    """Making a different weapon the Favoured (and Chosen) Weapon (Skills page). No
+    CP are paid again (R17); the 3 games without the benefit aren't tracked."""
+
+    type: Literal[EventType.REFOCUS] = EventType.REFOCUS
+    old: FavouredDetail
+    new: FavouredDetail
+
+
 class ChangePath(_Event):
     """Changing Path (Religion page): every later class-based price is 1 CP more (per
     change), and miracles from Principles the new Path lacks are lost. Until the new
@@ -218,6 +228,7 @@ Event = Annotated[
     | MakeChoice
     | Promoted
     | Demoted
+    | Refocus
     | ChangePath
     | ReduceSurcharge
     | SpendCP,

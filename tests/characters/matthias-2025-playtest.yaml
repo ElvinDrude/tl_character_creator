@@ -27,15 +27,15 @@ skills:
   - Triple Strength: 45
   - Quadruple Strength: {cost: 90, note: "sheet: Strength Quad = 20 + 30 + 45 + 90"}
   - Enhance Life 1 to 60: {cost: 90, note: "hard-coded on the sheet as 30 + (60 - 30) x 2"}
-  - 1H Weapon (Sword) Proficiency to Legendary Mastery: {cost: 94, note: "sheet formula 1 + 3 + 6 + 12 + 24 + 48"}
-  - 1H Weapon (Mace) Proficiency to Specialisation: {cost: 4, note: "sheet formula 1 + 3"}
+  - 1H Weapon (Sharp) Proficiency to Legendary Mastery: {cost: 94, note: "sheet formula 1 + 3 + 6 + 12 + 24 + 48"}
+  - 1H Weapon (Blunt) Proficiency to Specialisation: {cost: 4, note: "sheet formula 1 + 3"}
   - Dagger Proficiency to Specialisation: {cost: 3, note: "sheet formula 1 + 2"}
-  - 2H Weapon (Sword) Proficiency: 3
+  - 2H Weapon (Sharp) Proficiency: 3
   - Staff Proficiency to Expertise: {cost: 21, note: "sheet formula 3 + 6 + 12"}
-  - 2H Weapon (Mace) Proficiency to Expertise: {cost: 21, note: "sheet formula 3 + 6 + 12"}
+  - 2H Weapon (Blunt) Proficiency to Expertise: {cost: 21, note: "sheet formula 3 + 6 + 12"}
   - Fist Proficiency: 1
-  - Chosen Weapon (1H Weapon): {cost: 24, note: "sheet: 2x Chosen Weapon, 48 in total (weapon not stated; assumed the Masterwork Swords of his Favoured Weapon)"}
-  - Chosen Weapon (1H Weapon): {cost: 24, note: "sheet: 2x Chosen Weapon, 48 in total (weapon not stated; assumed the Masterwork Swords of his Favoured Weapon)"}
+  - Chosen Weapon (Masterwork Sword 1, 1H Sharp): {cost: 24, note: "sheet: 2x Chosen Weapon, 48 in total (weapon not stated; assumed the Masterwork Swords of his Favoured Weapon)"}
+  - Chosen Weapon (Masterwork Sword 2, 1H Sharp): {cost: 24, note: "sheet: 2x Chosen Weapon, 48 in total (weapon not stated; assumed the Masterwork Swords of his Favoured Weapon)"}
   - Banded (upper body) Proficiency to Expertise: {cost: 35, note: "sheet formula 5 + 10 + 20"}
   - Banded (lower body) Proficiency: 5
   - Large Shield Proficiency to Specialisation: {cost: 13, note: "sheet formula 4 + 9"}
@@ -62,9 +62,9 @@ skills:
   - Weapon Adept 3 (True Strike): {cost: 15, note: "sheet: 2x True Strike = 15 x 2"}
   - Weapon Adept 3 (True Strike): {cost: 15, note: "sheet: 2x True Strike = 15 x 2"}
   - Combination: {cost: 5, note: "sheet: Combination (Plate lower banded upper)"}
-  - Favoured Weapon (1H Weapon): {cost: 6, note: "sheet: 2x Favoured weapon (Masterwork Swords), 12 in total"}
-  - Favoured Weapon (1H Weapon): {cost: 6, note: "sheet: 2x Favoured weapon (Masterwork Swords), 12 in total"}
-  - Subdue Proficiency (1H Weapon): {cost: 3, note: "sheet: 1H Sword Subdue, skill level N/A, cost 3"}
+  - Favoured Weapon (Masterwork Sword 1, 1H Sharp): {cost: 6, note: "sheet: 2x Favoured weapon (Masterwork Swords), 12 in total"}
+  - Favoured Weapon (Masterwork Sword 2, 1H Sharp): {cost: 6, note: "sheet: 2x Favoured weapon (Masterwork Swords), 12 in total"}
+  - Subdue Proficiency (1H Sharp): {cost: 3, note: "sheet: 1H Sword Subdue, skill level N/A, cost 3"}
 
 other:
   - Hero abilities x2 (on Masterwork Sword): {cost: ~, note: "sheet: Hero Abilities: 2x on Masterwork Sword; Saving 1x for Legendary Sword @ rank 100"}

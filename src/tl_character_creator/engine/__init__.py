@@ -13,16 +13,33 @@ from .context import (
     StatPurchase,
     ThresholdStat,
 )
+from .details import (
+    AdeptDetail,
+    ArmourDetail,
+    ArmourPairDetail,
+    BackgroundDetail,
+    Detail,
+    DetailKind,
+    FavouredDetail,
+    WeaponDetail,
+)
 from .engine import CostEngine
 from .pricing import ConditionalPrice, NotPurchasableError, Price
 
 __all__ = [
     "AccessResult",
+    "AdeptDetail",
+    "ArmourDetail",
+    "ArmourPairDetail",
+    "BackgroundDetail",
     "CastingPurchase",
     "Check",
     "CombinedPurchase",
     "ConditionalPrice",
     "CostEngine",
+    "Detail",
+    "DetailKind",
+    "FavouredDetail",
     "Finding",
     "GuildMembership",
     "NotPurchasableError",
@@ -34,4 +51,5 @@ __all__ = [
     "SkillPurchase",
     "StatPurchase",
     "ThresholdStat",
+    "WeaponDetail",
 ]

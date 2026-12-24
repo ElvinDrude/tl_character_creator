@@ -648,11 +648,14 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
 - **R119** — An armour skill's two copies (two layers) aren't tied to body locations:
   "upper body" / "lower body" on a sheet is only the player's own label, and layers can
   mix across locations.
-  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`,
+    `src/tl_character_creator/engine/details.py`,
+    `src/tl_character_creator/sheets/timeline.py`.
 - **R120** — Combination needs Expertise in two armour skills, and Enhanced Combination
   needs Mastery in both armours of its pair, as hard prerequisites (blocks). The two must
-  be separately purchased skills: two different armours, or both copies of one armour.
-  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+  be separately purchased skills: two different armours, or both layers of one armour.
+  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`,
+    `src/tl_character_creator/character/identity.py`.
 - **R121** — Cause Disease and Poison Touch choose the disease or poison when casting
   (the new text), so each is an ordinary casting bought once per level.
   - Pages: Death (793), Chaos (798). Date: 2026-12-24. Applied in:
@@ -662,14 +665,17 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
   - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
 - **R123** — A purchase that doesn't say which weapon type, armour copy, ability, weapon
   or name it's for gets a warning, not a block, so old sheets still load.
-  - Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+  - Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`,
+    `src/tl_character_creator/character/identity.py`.
 - **R124** — Background skill names are free text until the background skill tables
   are data (M4b step 5); then they're checked against them.
   - Pages: Backgrounds (582). Date: 2026-12-24. Applied in:
-    `rules/PURCHASE_IDENTITY_DRAFT.md`.
+    `rules/PURCHASE_IDENTITY_DRAFT.md`, `src/tl_character_creator/engine/details.py`.
 - **R125** — Claw is a weapon type of its own, usually for monsters only; player
   characters use it through the Claw Hand miracle, for Weapon Adepts (not Disarm).
-  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`.
+  - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`,
+    `src/tl_character_creator/rules/weapons.py`,
+    `src/tl_character_creator/data/curated/adepts.yaml`.
 
 ## Unclear: check with the user
 
@@ -695,6 +701,12 @@ These look like rulings but aren't marked as the user's, or the sources disagree
   `rules/PLAN.md` (M4 fourth slice); not marked as a ruling.
 - **An officer's style abilities never pass the title whose bonuses are in force**:
   `src/tl_character_creator/character/ranks.py`; not in `rules/PLAN.md`.
+- **Purchases priced by their weapon type need it** (my reading while building R123):
+  Subdue, Favoured and Chosen Weapon without a weapon type are blocked, not warned,
+  because their price is "as" that weapon's skill. `character/identity.py`.
+- **No weapon or spell needed for an Adept**: Weapon Adepts don't need the weapon's
+  Proficiency, nor Magic / Miracle Adepts the chain's castings; the Skills page doesn't
+  say so. `character/identity.py`.
 - **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
   `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
   marked.

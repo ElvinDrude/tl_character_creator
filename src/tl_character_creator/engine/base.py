@@ -29,6 +29,7 @@ from .context import (
     SkillPurchase,
     StatPurchase,
 )
+from .details import weapon_chain
 
 ORDER_SKILLS = (
     "Magic Ritual",
@@ -242,7 +243,7 @@ class RulesView:
                 row=row,
                 level=purchase.level,
                 principles=count,
-                weapon_chain=purchase.weapon_chain,
+                weapon_chain=weapon_chain(purchase.detail),
                 order_list=order_list,
             )
 

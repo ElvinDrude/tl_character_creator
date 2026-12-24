@@ -20,8 +20,8 @@ skills:
   - Double Strength: 30
   - Enhance Life 1 to 30: 30
   - Improve Standing 1 to 10: {cost: 20, note: "sheet formula 10 x 2"}
-  - 2H Weapon (Hammer) Proficiency to Specialisation: {cost: 18, note: "sheet: 2H Hammer, formula 6 + 12"}
-  - 1H Weapon (Hammer) Proficiency: {cost: 3, note: "sheet: 1H Hammer"}
+  - 2H Weapon (Blunt) Proficiency to Specialisation: {cost: 18, note: "sheet: 2H Hammer, formula 6 + 12"}
+  - 1H Weapon (Blunt) Proficiency: {cost: 3, note: "sheet: 1H Hammer"}
   - Chain (lower body) Proficiency to Expertise: {cost: 28, note: "sheet formula 4 + 8 + 16"}
   - Plate (upper body) Proficiency to Expertise: {cost: 42, note: "sheet formula 6 + 12 + 24"}
   - Prayer: 12

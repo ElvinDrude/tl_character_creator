@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
+from ..engine.details import WeaponDetail, weapon_chain
 from ..rules.castings import CastingKind
 from ..rules.effects import (
     BalanceMeasure,
@@ -362,8 +363,13 @@ def _bought(when_bought: str, purchase: SkillPurchase, state: CharacterState) ->
     """Whether the skill a free skill comes with is owned ("Weapon Specialisation":
     the same weapon's Specialisation, if the purchase names a weapon)."""
     step = when_bought.split()[-1]
-    if purchase.weapon_chain is not None:
-        return state.owns(SkillPurchase(skill=f"{purchase.weapon_chain} {step}"))
+    chain = weapon_chain(purchase.detail)
+    if chain is not None:
+        wanted = SkillPurchase(skill=f"{chain} {step}", detail=purchase.detail)
+        if isinstance(purchase.detail, WeaponDetail):
+            return state.owns(wanted)
+
+        return state.owns(wanted.model_copy(update={"detail": None}))
 
     return any(
         isinstance(o.purchase, SkillPurchase) and o.purchase.skill.endswith(f" {step}")

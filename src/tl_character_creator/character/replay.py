@@ -99,9 +99,11 @@ from .events import (
     MakeChoice,
     Promoted,
     ReduceSurcharge,
+    Refocus,
     SpendCP,
     SpendMP,
 )
+from .identity import identity_findings, identity_prerequisites, normalise, refocus
 from .ranks import change_style, demote, promote
 from .state import (
     CharacterCheck,
@@ -226,6 +228,8 @@ class Replayer:
             findings += promote(event, state, self._engine)
         elif isinstance(event, Demoted):
             findings += demote(event, state, self._engine)
+        elif isinstance(event, Refocus):
+            findings += refocus(event, state)
         elif isinstance(event, ChangePath):
             self._change_path(event, state, findings)
         elif isinstance(event, ReduceSurcharge):
@@ -356,7 +360,7 @@ class Replayer:
         race = self._engine.race(state.context())  # unknown races / classes raise
         for row in race.skills:  # skills free for the classes: known from creation
             if all(isinstance(row.costs[c], Free) for c in state.classes):
-                purchase = SkillPurchase(skill=row.skill)
+                purchase = normalise(SkillPurchase(skill=row.skill))
                 state.owned.append(
                     Owned(purchase=purchase, cost=0, index=0, free=FreeSource.RACE)
                 )
@@ -478,7 +482,7 @@ class Replayer:
         findings: list[EventFinding],
     ) -> int:
         """Price, check and add a purchase; return the CP it cost."""
-        purchase = event.purchase
+        purchase = normalise(event.purchase)
         if isinstance(purchase, StatPurchase):
             purchase = purchase.model_copy(
                 update={"bought_before": state.stat_points(purchase.stat)}
@@ -491,6 +495,7 @@ class Replayer:
         if not had_path and state.path is not None:  # this purchase set the Path
             findings += membership_findings(state, self._engine)
 
+        findings += identity_findings(purchase, state, self._engine)
         findings += self._prerequisites(purchase, state)
         findings += self._principle_count(purchase, state)
         context = state.context()
@@ -770,6 +775,7 @@ class Replayer:
         missing: list[str] = []
         if isinstance(purchase, SkillPurchase):
             missing = self._skill_prerequisites(purchase, state)
+            missing += identity_prerequisites(purchase, state, self._engine)
         elif isinstance(purchase, CastingPurchase):
             line = self._dataset.casting_list(purchase.casting_list).line_of(
                 purchase.entry
@@ -779,7 +785,9 @@ class Replayer:
                     break
 
                 earlier = CastingPurchase(
-                    casting_list=purchase.casting_list, entry=entry.name
+                    casting_list=purchase.casting_list,
+                    entry=entry.name,
+                    instance=purchase.instance,
                 )
                 if not state.owns(earlier):
                     missing.append(entry.name)
@@ -820,14 +828,14 @@ class Replayer:
             if base.endswith(f" {step}"):
                 chain = base.removesuffix(f" {step}")
                 previous = MASTERY_STEPS[MASTERY_STEPS.index(step) - 1]
-                wanted = SkillPurchase(skill=f"{chain} {previous}")
-                return [] if state.owns(wanted) else [wanted.skill]
+                wanted = SkillPurchase(
+                    skill=f"{chain} {previous}", detail=purchase.detail
+                )
+                return [] if state.owns(wanted) else [purchase_name(wanted)]
 
         if base == "Chosen Weapon":
-            wanted = SkillPurchase(
-                skill="Favoured Weapon", weapon_chain=purchase.weapon_chain
-            )
-            return [] if state.owns(wanted) else ["Favoured Weapon for the same weapon"]
+            wanted = SkillPurchase(skill="Favoured Weapon", detail=purchase.detail)
+            return [] if state.owns(wanted) else [purchase_name(wanted)]
 
         if base == "Create Trap":
             tracks = SkillPurchase(

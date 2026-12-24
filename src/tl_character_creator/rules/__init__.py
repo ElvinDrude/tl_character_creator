@@ -44,6 +44,7 @@ from .models import (
     StatBlock,
 )
 from .selectors import SkillGroups, resolve_castings, resolve_skills
+from .weapons import WeaponType
 
 __all__ = [
     "BUNDLED_CURATION_DIR",
@@ -59,6 +60,7 @@ __all__ = [
     "SkillGroups",
     "SkillSelector",
     "TrackRules",
+    "WeaponType",
     "check_curation",
     "load_curation",
     "resolve_castings",
