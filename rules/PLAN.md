@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5, second slice (awaiting review): missing prerequisites added.
+- M5, second slice (committed `c3def96`): missing prerequisites added.
   - The replay's prerequisite blocks now carry the purchase that would meet them
     (`EventFinding.wanted`, from `Missing` records in `replay` and `identity`): the lower
     chain step or level, the earlier casting or trap in the line, a stated casting or
@@ -708,7 +708,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
 guild option, with notes and warnings (not taught, request, unbalanced miracles). In slices:
 1. the core (`planner/`): combinations, a replayed timeline per combination, just-enough CP
    or a target Rank, results sorted (done, `b7bfce7`);
-2. missing prerequisites added and listed (built, awaiting review);
+2. missing prerequisites added and listed (done, `c3def96`);
 3. guild choices: each enumerated option, and free values from the wish list.
 
 **M5b: Combat values: weapon damage, armour protection, shield breakage** (user,
