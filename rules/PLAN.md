@@ -458,7 +458,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Artificer item expertise, Paladin vows, Illuminati Dark spell reductions.
   - `character/choices.py`: the constraints checked when a pick is made; a pick the
     engine refuses isn't kept. The sheet shows each pick's value.
-- M4b step 3 (awaiting review): traps as data.
+- M4b step 3 (committed `2d6b607`): traps as data.
   - `extract_traps`: the Scouting Lore trap table as a `CastingList` (`DataSet.traps`,
     casting kind `trap`): 12 chains, levels 0-5, with descriptions.
     Its Rank to learn row must match `TRAP_RANK_TO_LEARN` (moved to the rules layer).
@@ -522,7 +522,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    Artificer item expertise, Illuminati picks, Paladin Vows). The cross-skill prerequisites
    (Creature / Forager Lore, Subdue, Lethal Strike, the Adept chains, Armour Adepts) come with
    it.
-3. *Traps as data* (built, awaiting review): extract the trap tables (rows, levels, trap
+3. *Traps as data* (done, `2d6b607`): extract the trap tables (rows, levels, trap
    prerequisites), then check trap prerequisites and Multitrap.
 4. *Kingdom Favour, Hero Abilities and permanent stat changes*, designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
