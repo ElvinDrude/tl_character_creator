@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, Tag
 
 from tl_character_creator.rules.castings import (
+    TRAP_RANK_TO_LEARN,
     Availability,
     CastingDescription,
     CastingEntry,
@@ -601,3 +602,35 @@ def extract_castings(
         )
         for source in CASTING_SOURCES
     ]
+
+
+TRAPS_PAGE = "Scouting Lore"
+"""The page with the trap table (its "(New)" version while there is one)."""
+
+TRAPS = "Traps"
+"""The trap table's name as a casting list."""
+
+
+def extract_traps(pages: SnapshotPages) -> CastingList:
+    """The trap table: each row a chain (Spike Trap 5 -> 10 -> ...), levels 0-5, with
+    the descriptions' stated prerequisites. Its "Rank to Learn" row must match
+    `TRAP_RANK_TO_LEARN`, so a rules change can't go unnoticed."""
+    soup = pages.soup(TRAPS_PAGE)
+    tables = _read_tables(soup)
+    if tables.rank_to_learn != TRAP_RANK_TO_LEARN:
+        raise ValueError(
+            f"{TRAPS_PAGE}: trap Rank to learn is {tables.rank_to_learn}, "
+            f"not {TRAP_RANK_TO_LEARN}"
+        )
+
+    if not tables.rows:
+        raise ValueError(f"{TRAPS_PAGE}: no trap table found")
+
+    lines, descriptions = _build_lines(tables.rows, _descriptions(soup))
+    return CastingList(
+        name=TRAPS,
+        casting_kind=CastingKind.TRAP,
+        list_kind=CastingListKind.TRAPS,
+        lines=lines,
+        descriptions=descriptions,
+    )

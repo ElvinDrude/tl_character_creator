@@ -442,7 +442,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `instance` on castings (a second Undead Servant). `weapon_chain` is gone.
   - Duplicates and limits (Favoured / Chosen at most two each); missing details warn
     (R123), except where the price needs the weapon type.
-  - Prerequisites between skills: extracted from the Skills page (data schema 2),
+  - Prerequisites between skills: extracted from the Skills page (in the data set),
     plus Subdue, Lethal Strike, Combination / Enhanced Combination (R120) and the
     Adept rules (`data/curated/adepts.yaml`, extracted abilities).
   - `Refocus` event (R17). Sheets: brackets give details; Matthias's two Masterwork
@@ -458,6 +458,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Artificer item expertise, Paladin vows, Illuminati Dark spell reductions.
   - `character/choices.py`: the constraints checked when a pick is made; a pick the
     engine refuses isn't kept. The sheet shows each pick's value.
+- M4b step 3 (awaiting review): traps as data.
+  - `extract_traps`: the Scouting Lore trap table as a `CastingList` (`DataSet.traps`,
+    casting kind `trap`): 12 chains, levels 0-5, with descriptions.
+    Its Rank to learn row must match `TRAP_RANK_TO_LEARN` (moved to the rules layer).
+  - Prerequisite resolver: a whole name before splitting on "and" (Mass Trip and
+    Entangle needs the trap Trip and Entangle, not the Water spell Trip); Single /
+    Double traps ("Spike Trap 20 (Single)/30 (Double)").
+  - A Create Trap purchase names its trap (`TrapDetail`), at the trap's level; owned
+    once; needs the earlier traps in its row and its stated prerequisites. Multitrap:
+    traps of different types only (and, as before, known, at the price paid).
+  - Sheets: `Create Trap 2 (Spike Trap 15)` gives the trap. Bryce's old "Trip" trap
+    became Entangle (an old sheet: user, fix the sheet).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -510,8 +522,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    Artificer item expertise, Illuminati picks, Paladin Vows). The cross-skill prerequisites
    (Creature / Forager Lore, Subdue, Lethal Strike, the Adept chains, Armour Adepts) come with
    it.
-3. *Traps as data*: extract the trap tables (rows, levels, trap prerequisites), then check
-   trap prerequisites and Multitrap. Independent; can be done at any point.
+3. *Traps as data* (built, awaiting review): extract the trap tables (rows, levels, trap
+   prerequisites), then check trap prerequisites and Multitrap.
 4. *Kingdom Favour, Hero Abilities and permanent stat changes*, designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
    Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
@@ -551,6 +563,12 @@ that survives that (page name without "(New)", or the manifest's base title).
 
 **Later: review all rulings** (user, 2026-12-24) with the user, and offer the list to the
 Character Refs: `rules/RULINGS.md`.
+
+**Later: tests from every rules example** (user, 2026-12-25). Extract every "Example:"
+passage on every rules page (many are already tests: Winterlight, Kelvor, Marduk, Ylevn,
+Tyrel, ...) into a list of example tests: page, example text, and the test (or "not
+testable" with a reason). `/update-rules` would then report examples that are new or
+changed in a new snapshot, so each becomes a test or is marked untestable.
 
 ## Rules review: gaps found (2026-12-24)
 
@@ -604,9 +622,9 @@ before building further. **LATER** = a named later milestone.
   - Lethal Strike needs Dagger Proficiency;
   - Weapon Adepts: Undodgeable needs Swift, Through needs Piercing, True Strike needs both;
   - Armour Adepts' armour prerequisites.
-- *Traps are not in the data.* The Decisions describe trap rows (Spike Trap 5 → 10 …) and trap
-  prerequisites, but no trap list was extracted. Only Recognise Tracks is checked. Multi-Trap's
-  rules aren't checked.
+- *Traps are not in the data* (done in M4b step 3). The Decisions describe trap rows
+  (Spike Trap 5 → 10 …) and trap prerequisites, but no trap list was extracted. Only
+  Recognise Tracks is checked. Multi-Trap's rules aren't checked.
 
 **Permanent stat changes: a new event family (NOW)**
 - *Death Threshold losses:* −1 per resurrection or raise (787, 240, 493), and at 0 the
@@ -852,7 +870,9 @@ Decided questions are struck through; their answers are under **Decisions**.
   set, and can also load newer data sets supplied separately (delivery method TBD: e.g. a
   user data folder or an imported data pack). Each data set carries a `schema_version` (checked
   for compatibility on load) and its `rules_snapshot` date. The app should show which data set
-  is in use.
+  is in use. The schema version stays 1 until the first release (only the bundled data set,
+  regenerated with the code, exists until then); after that it's bumped for incompatible
+  changes (user, 2026-12-25). The character save format (M6) gets its own version.
 - **No game tracking.** The app won't record individual games, because that needs integration
   with the website's game records, which is out of scope. So the "max 30 CP from MP between
   games" cap is not enforced (at most an informational note). MP spends are still timeline events

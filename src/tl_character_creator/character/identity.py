@@ -6,10 +6,14 @@
   list). A missing detail is a warning (R123), except where the price needs it
   (Subdue, Favoured / Chosen Weapon: their weapon type), which blocks.
 - **Limits:** a purchase can't be owned twice (each weapon type, armour layer, pair,
-  casting, ...); Favoured and Chosen Weapon at most twice each. Adepts and Lethal
-  Strike are uses, bought any number of times. Create Trap and Background Skills
-  aren't checked until traps and background levels are data (M4b steps 3, 5). Only
-  Summon Undead Servant may be learnt again as a new instance (a second servant).
+  trap, casting, ...); Favoured and Chosen Weapon at most twice each. Adepts and
+  Lethal Strike are uses, bought any number of times. Background Skills aren't
+  checked until background levels are data (M4b step 5). Only Summon Undead Servant
+  may be learnt again as a new instance (a second servant).
+- **Traps** (Scouting Lore): a Create Trap purchase names a trap of the trap table, at
+  the trap's level; it needs the earlier traps in its row and its description's
+  prerequisites (Fracture Trap: Spike Trap 20). A Multitrap combines traps already
+  known, each of a different type (row).
 - **Prerequisites between skills:** the Skills page's stated ones (Creature Lore
   needs Recognise Creature, ...); Subdue needs that weapon type's Proficiency; Lethal
   Strike needs Dagger Proficiency; Combination needs Expertise in two armour skills,
@@ -20,17 +24,25 @@
 
 from __future__ import annotations
 
-from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
+from ..engine import (
+    CastingPurchase,
+    CombinedPurchase,
+    CostEngine,
+    Purchase,
+    SkillPurchase,
+)
 from ..engine.details import (
     ADEPT_ROWS,
     BACKGROUND_ROW,
     FAVOURED_ROWS,
+    TRAP_ROW,
     AdeptDetail,
     ArmourDetail,
     ArmourPairDetail,
     Detail,
     DetailKind,
     FavouredDetail,
+    TrapDetail,
     WeaponDetail,
     chain_and_step,
     describe,
@@ -41,6 +53,7 @@ from ..engine.details import (
 from ..rules.adepts import AdeptCuration, Need
 from ..rules.castings import CastingKind
 from ..rules.names import chain_name, skill_base_name
+from ..rules.prerequisites import CastingRequirement, stated_prerequisites
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, weapon_types
 from .events import Refocus
 from .state import (
@@ -53,10 +66,10 @@ from .state import (
     warning,
 )
 
-REPEATABLE_ROWS = (*ADEPT_ROWS, "Lethal Strike", "Create Trap", BACKGROUND_ROW)
+REPEATABLE_ROWS = (*ADEPT_ROWS, "Lethal Strike", BACKGROUND_ROW)
 """Rows bought any number of times: each Adept or Lethal Strike purchase is one use
-per hour (Skills page). Create Trap and Background Skills don't record which trap or
-level yet (M4b steps 3, 5), so they aren't checked for duplicates."""
+per hour (Skills page). Background Skills don't record their level yet (M4b step 5),
+so they aren't checked for duplicates."""
 
 MOST_OWNED = {"Favoured Weapon": 2, "Chosen Weapon": 2}
 """Rows with a limit on purchases ("A character can only have up to two Favoured
@@ -76,6 +89,7 @@ _MISSING = {
     DetailKind.ADEPT: "which ability",
     DetailKind.FAVOURED: "which weapon",
     DetailKind.BACKGROUND: "which background skill",
+    DetailKind.TRAP: "which trap",
 }
 
 
@@ -96,6 +110,9 @@ def identity_findings(
     """Findings on a purchase's detail and on owning it again."""
     if isinstance(purchase, CastingPurchase):
         return _casting_findings(purchase, state)
+
+    if isinstance(purchase, CombinedPurchase):
+        return _combined_findings(purchase)
 
     if not isinstance(purchase, SkillPurchase):
         return []
@@ -153,6 +170,15 @@ def _detail_problems(
 
     if isinstance(detail, AdeptDetail):
         return _adept_problems(base, level, detail, engine)
+
+    if isinstance(detail, TrapDetail):
+        try:
+            trap = engine.dataset.traps.entry(detail.trap)
+        except KeyError:
+            return [f"no trap {detail.trap!r}"]
+
+        if trap.level != level:
+            return [f"{detail.trap} is level {trap.level}, not {level}"]
 
     return []
 
@@ -258,6 +284,33 @@ def _limit_findings(
     return []
 
 
+def _combined_findings(purchase: CombinedPurchase) -> list[EventFinding]:
+    """A Multitrap's parts must be traps, each of a different type: "if one trap is
+    Spike Trap 4, you can't have any other Spike Trap" (Skills page)."""
+    if skill_base_name(purchase.skill) != "Multitrap":
+        return []
+
+    traps = [
+        p.detail.trap
+        for p in purchase.parts
+        if isinstance(p, SkillPurchase) and isinstance(p.detail, TrapDetail)
+    ]
+    if len(traps) != len(purchase.parts):
+        return [block(CharacterCheck.DETAIL, "a Multitrap combines traps only")]
+
+    chains = [chain_name(t) for t in traps]
+    repeated = sorted({c for c in chains if chains.count(c) > 1})
+    if repeated:
+        return [
+            block(
+                CharacterCheck.DETAIL,
+                f"more than one {repeated[0]} trap in a Multitrap",
+            )
+        ]
+
+    return []
+
+
 def _casting_findings(
     purchase: CastingPurchase, state: CharacterState
 ) -> list[EventFinding]:
@@ -346,6 +399,53 @@ def identity_prerequisites(
 
     if base in ADEPT_ROWS and isinstance(detail, AdeptDetail):
         missing += _adept_missing(base, detail, state, engine)
+
+    if isinstance(detail, TrapDetail):
+        missing += _trap_missing(detail, state, engine)
+
+    return missing
+
+
+def _trap_purchase(name: str, engine: CostEngine) -> SkillPurchase:
+    """The Create Trap purchase of a trap."""
+    level = engine.dataset.traps.entry(name).level
+    return SkillPurchase(skill=TRAP_ROW, level=level, detail=TrapDetail(trap=name))
+
+
+def _trap_missing(
+    detail: TrapDetail, state: CharacterState, engine: CostEngine
+) -> list[str]:
+    """The traps (and anything else) a trap needs first: the earlier traps in its
+    row, and its description's prerequisites."""
+    traps = engine.dataset.traps
+    try:
+        line = traps.line_of(detail.trap)
+    except KeyError:
+        return []  # an unknown trap is blocked already
+
+    missing: list[str] = []
+    for entry in line.entries:
+        if entry.name == detail.trap:
+            break
+
+        if not state.owns(_trap_purchase(entry.name, engine)):
+            missing.append(entry.name)
+
+    for need in stated_prerequisites(engine.dataset, traps, detail.trap):
+        if isinstance(need, CastingRequirement) and need.casting_list == traps.name:
+            if not state.owns(_trap_purchase(need.entry, engine)):
+                missing.append(need.entry)
+        elif isinstance(need, CastingRequirement):
+            wanted = CastingPurchase(casting_list=need.casting_list, entry=need.entry)
+            if not state.owns(wanted):
+                missing.append(need.entry)
+        elif not any(
+            isinstance(o.purchase, SkillPurchase)
+            and skill_base_name(o.purchase.skill).startswith(need.skill)
+            for o in state.owned
+            if not o.lost
+        ):
+            missing.append(need.skill)
 
     return missing
 

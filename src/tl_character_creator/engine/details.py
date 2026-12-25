@@ -34,6 +34,9 @@ FAVOURED_ROWS = ("Favoured Weapon", "Chosen Weapon")
 
 BACKGROUND_ROW = "Background Skills"
 
+TRAP_ROW = "Create Trap"
+"""Traps are bought with Create Trap at the trap's level."""
+
 ARMOUR_LAYERS = 2
 """An armour skill may be bought twice, for two layers of the same armour (R22)."""
 
@@ -47,6 +50,7 @@ class DetailKind(StrEnum):
     ADEPT = "adept"
     FAVOURED = "favoured"
     BACKGROUND = "background"
+    TRAP = "trap"
 
 
 class WeaponDetail(_Model):
@@ -104,13 +108,22 @@ class BackgroundDetail(_Model):
     name: str
 
 
+class TrapDetail(_Model):
+    """Which trap a Create Trap purchase is for (an entry of the trap table, bought at
+    its level): "Spike Trap 15"."""
+
+    kind: Literal[DetailKind.TRAP] = DetailKind.TRAP
+    trap: str
+
+
 Detail = Annotated[
     WeaponDetail
     | ArmourDetail
     | ArmourPairDetail
     | AdeptDetail
     | FavouredDetail
-    | BackgroundDetail,
+    | BackgroundDetail
+    | TrapDetail,
     Field(discriminator="kind"),
 ]
 """Any purchase detail, told apart by `kind`."""
@@ -149,6 +162,9 @@ def detail_kind(skill: str) -> DetailKind | None:
 
     if base == BACKGROUND_ROW:
         return DetailKind.BACKGROUND
+
+    if base == TRAP_ROW:
+        return DetailKind.TRAP
 
     return None
 
@@ -204,5 +220,8 @@ def describe(detail: Detail) -> str:
 
     if isinstance(detail, FavouredDetail):
         return f"{detail.weapon}, {detail.type.value}" if detail.weapon else detail.type
+
+    if isinstance(detail, TrapDetail):
+        return detail.trap
 
     return detail.name

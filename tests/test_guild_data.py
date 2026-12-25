@@ -12,6 +12,11 @@ from tl_character_creator.rules import (
     GuildKind,
     load_dataset,
 )
+from tl_character_creator.rules.castings import (
+    CastingKind,
+    CastingList,
+    CastingListKind,
+)
 
 
 @pytest.fixture(scope="module")
@@ -200,6 +205,12 @@ def test_unknown_group_is_rejected(data: DataSet) -> None:
             guild_groups=[],
             skill_prerequisites=[],
             adept_abilities=[],
+            traps=CastingList(
+                name="Traps",
+                casting_kind=CastingKind.TRAP,
+                list_kind=CastingListKind.TRAPS,
+                lines=[],
+            ),
         )
 
 

@@ -20,10 +20,12 @@ class _Model(BaseModel):
 
 
 class CastingKind(StrEnum):
-    """Whether a list's castings are learnt with Learn Spell or Learn Miracle."""
+    """What a list holds: spells (Learn Spell), miracles (Learn Miracle), or traps
+    (Create Trap, at the trap's level)."""
 
     SPELL = "spell"
     MIRACLE = "miracle"
+    TRAP = "trap"
 
 
 class CastingListKind(StrEnum):
@@ -37,6 +39,14 @@ class CastingListKind(StrEnum):
     """A Sect of the Path of Nature (primary / secondary / tertiary sect order)."""
     GUILD = "guild"
     """Extra castings a guild teaches, which form part of other lists (`extends`)."""
+    TRAPS = "traps"
+    """The trap table (Scouting Lore): no order surcharge."""
+
+
+TRAP_RANK_TO_LEARN = {3: 20, 4: 40, 5: 70}
+"""Minimum character Rank for trap levels (Scouting Lore's trap table); lower levels:
+none. That Rank's CP must already be spent before the purchase (user ruling). The
+extractor checks the page still says so."""
 
 
 class Availability(StrEnum):

@@ -24,8 +24,9 @@ from ..character import (
     SpendCP,
 )
 from ..engine import CastingPurchase, Purchase, SkillPurchase
-from ..engine.access import LORE_CHAINS, TRAP_RANK_TO_LEARN
+from ..engine.access import LORE_CHAINS
 from ..engine.details import ArmourDetail, chain_and_step
+from ..rules.castings import TRAP_RANK_TO_LEARN
 from ..rules.dataset import DataSet
 from ..rules.formulas import Free
 from ..rules.models import Race

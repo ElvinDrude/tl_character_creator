@@ -1,4 +1,4 @@
-schema_version: 2
+schema_version: 1
 rules_snapshot: '2026-12-23'
 nature_sects:
 - Tree
@@ -210,6 +210,368 @@ adept_abilities:
   name: Instant Cast
   level: 4
   prerequisites: null
+traps:
+  name: Traps
+  casting_kind: trap
+  list_kind: traps
+  availability: player
+  guild: null
+  guild_subtype: null
+  extends: []
+  lines:
+  - entries:
+    - name: Entangle
+      level: 0
+      restrictions: []
+      description: Entangle Trap
+    - name: Trip and Entangle
+      level: 1
+      restrictions: []
+      description: <Strength> Trip and Entangle
+    - name: Double Trip and Entangle
+      level: 2
+      restrictions: []
+      description: <Strength> Trip and Entangle
+    - name: Triple Trip and Entangle
+      level: 3
+      restrictions: []
+      description: <Strength> Trip and Entangle
+    - name: Quadruple Trip and Entangle
+      level: 4
+      restrictions: []
+      description: <Strength> Trip and Entangle
+    - name: Quintuple Trip and Entangle
+      level: 5
+      restrictions: []
+      description: <Strength> Trip and Entangle
+  - entries:
+    - name: Mass Trip and Entangle
+      level: 3
+      restrictions: []
+      description: Mass <Strength> Trip and Entangle
+    - name: Mass Double Trip and Entangle
+      level: 4
+      restrictions: []
+      description: Mass <Strength> Trip and Entangle
+    - name: Mass Triple Trip and Entangle
+      level: 5
+      restrictions: []
+      description: Mass <Strength> Trip and Entangle
+  - entries:
+    - name: Thunder Clap 1
+      level: 0
+      restrictions: []
+      description: Thunder Clap Trap <n>
+    - name: Thunder Clap 2
+      level: 1
+      restrictions: []
+      description: Thunder Clap Trap <n>
+    - name: Thunder Clap 3
+      level: 2
+      restrictions: []
+      description: Thunder Clap Trap <n>
+    - name: Thunder Clap 4
+      level: 3
+      restrictions: []
+      description: Thunder Clap Trap <n>
+    - name: Thunder Clap 5
+      level: 4
+      restrictions: []
+      description: Thunder Clap Trap <n>
+    - name: Thunder Clap 6
+      level: 5
+      restrictions: []
+      description: Thunder Clap Trap <n>
+  - entries:
+    - name: Flash 1
+      level: 0
+      restrictions: []
+      description: Flash <n>
+    - name: Flash 2
+      level: 1
+      restrictions: []
+      description: Flash <n>
+    - name: Flash 3
+      level: 2
+      restrictions: []
+      description: Flash <n>
+    - name: Flash 4
+      level: 3
+      restrictions: []
+      description: Flash <n>
+    - name: Flash 5
+      level: 4
+      restrictions: []
+      description: Flash <n>
+    - name: Flash 6
+      level: 5
+      restrictions: []
+      description: Flash <n>
+  - entries:
+    - name: Spike Trap 5
+      level: 0
+      restrictions: []
+      description: Spike Trap <n>
+    - name: Spike Trap 10
+      level: 1
+      restrictions: []
+      description: Spike Trap <n>
+    - name: Spike Trap 15
+      level: 2
+      restrictions: []
+      description: Spike Trap <n>
+    - name: Spike Trap 20
+      level: 3
+      restrictions: []
+      description: Spike Trap <n>
+    - name: Spike Trap 25
+      level: 4
+      restrictions: []
+      description: Spike Trap <n>
+    - name: Spike Trap 30
+      level: 5
+      restrictions: []
+      description: Spike Trap <n>
+  - entries:
+    - name: Fracture Trap
+      level: 3
+      restrictions: []
+      description: Single/Double Fracture Trap
+    - name: Double Fracture Trap
+      level: 5
+      restrictions: []
+      description: Single/Double Fracture Trap
+  - entries:
+    - name: Shrivel Trap
+      level: 2
+      restrictions: []
+      description: Shrivel Trap
+    - name: Double Shrivel Trap
+      level: 4
+      restrictions: []
+      description: Shrivel Trap
+  - entries:
+    - name: Glowing Mark Trap 1
+      level: 0
+      restrictions: []
+      description: Glowing Mark Trap <n>
+    - name: Glowing Mark Trap 2
+      level: 1
+      restrictions: []
+      description: Glowing Mark Trap <n>
+    - name: Glowing Mark Trap 3
+      level: 2
+      restrictions: []
+      description: Glowing Mark Trap <n>
+    - name: Glowing Mark Trap 4
+      level: 3
+      restrictions: []
+      description: Glowing Mark Trap <n>
+    - name: Glowing Mark Trap 5
+      level: 4
+      restrictions: []
+      description: Glowing Mark Trap <n>
+    - name: Glowing Mark Trap 6
+      level: 5
+      restrictions: []
+      description: Glowing Mark Trap <n>
+  - entries:
+    - name: Knockback Trap
+      level: 1
+      restrictions: []
+      description: Knockback Trap
+    - name: Double Knockback Trap
+      level: 2
+      restrictions: []
+      description: Knockback Trap
+    - name: Triple Knockback Trap
+      level: 3
+      restrictions: []
+      description: Knockback Trap
+    - name: Quadruple Knockback Trap
+      level: 4
+      restrictions: []
+      description: Knockback Trap
+    - name: Quintuple Knockback Trap
+      level: 5
+      restrictions: []
+      description: Knockback Trap
+  - entries:
+    - name: Dazzle 2
+      level: 1
+      restrictions: []
+      description: Dazzle Trap <n>
+    - name: Dazzle 4
+      level: 2
+      restrictions: []
+      description: Dazzle Trap <n>
+    - name: Dazzle 6
+      level: 3
+      restrictions: []
+      description: Dazzle Trap <n>
+    - name: Dazzle 8
+      level: 4
+      restrictions: []
+      description: Dazzle Trap <n>
+    - name: Dazzle 10
+      level: 5
+      restrictions: []
+      description: Dazzle Trap <n>
+  - entries:
+    - name: Mass Scare Trap 1
+      level: 0
+      restrictions: []
+      description: Mass Scare Trap <n>
+    - name: Mass Scare Trap 2
+      level: 1
+      restrictions: []
+      description: Mass Scare Trap <n>
+    - name: Mass Scare Trap 3
+      level: 2
+      restrictions: []
+      description: Mass Scare Trap <n>
+    - name: Mass Scare Trap 4
+      level: 3
+      restrictions: []
+      description: Mass Scare Trap <n>
+    - name: Mass Scare Trap 5
+      level: 4
+      restrictions: []
+      description: Mass Scare Trap <n>
+    - name: Mass Scare Trap 6
+      level: 5
+      restrictions: []
+      description: Mass Scare Trap <n>
+  - entries:
+    - name: Disable Trap Proficiency
+      level: 0
+      restrictions: []
+      description: Disable Trap <skill>
+    - name: Disable Trap Specialisation
+      level: 1
+      restrictions: []
+      description: Disable Trap <skill>
+    - name: Disable Trap Expertise
+      level: 2
+      restrictions: []
+      description: Disable Trap <skill>
+    - name: Disable Trap Mastery
+      level: 3
+      restrictions: []
+      description: Disable Trap <skill>
+    - name: Disable Trap Advanced Mastery
+      level: 4
+      restrictions: []
+      description: Disable Trap <skill>
+    - name: Disable Trap Legendary Mastery
+      level: 5
+      restrictions: []
+      description: Disable Trap <skill>
+  descriptions:
+  - title: Entangle Trap
+    range: null
+    duration: 15 minutes
+    type: null
+    target: Person
+    resisted_by: Strength
+    power: null
+    prerequisite: null
+  - title: <Strength> Trip and Entangle
+    range: null
+    duration: 15 minutes
+    type: null
+    target: Person
+    resisted_by: Strength
+    power: null
+    prerequisite: null
+  - title: Mass <Strength> Trip and Entangle
+    range: null
+    duration: 15 minutes
+    type: null
+    target: Person
+    resisted_by: Strength
+    power: null
+    prerequisite: <Strength> Trip and Entangle
+  - title: Thunder Clap Trap <n>
+    range: 10’ radius
+    duration: 10 seconds
+    type: null
+    target: Person
+    resisted_by: Toughness
+    power: null
+    prerequisite: null
+  - title: Flash <n>
+    range: null
+    duration: 10 seconds
+    type: null
+    target: Person
+    resisted_by: Toughness
+    power: null
+    prerequisite: null
+  - title: Spike Trap <n>
+    range: null
+    duration: Instantaneous
+    type: null
+    target: Person
+    resisted_by: Normal Armour, Dexterity, Immolate, Float.
+    power: null
+    prerequisite: null
+  - title: Single/Double Fracture Trap
+    range: null
+    duration: Instantaneous
+    type: Offensive
+    target: Person
+    resisted_by: null
+    power: null
+    prerequisite: Spike Trap 20 (Single)/30 (Double); Spike Trap 20; Spike Trap 30
+  - title: Shrivel Trap
+    range: null
+    duration: 15 minutes
+    type: Offensive
+    target: Person
+    resisted_by: Power armour
+    power: null
+    prerequisite: Spike Trap 15 (Single)/25 (Double); Spike Trap 15; Spike Trap 25
+  - title: Glowing Mark Trap <n>
+    range: 20’
+    duration: 15 minutes
+    type: Offensive
+    target: Person
+    resisted_by: –
+    power: null
+    prerequisite: null
+  - title: Knockback Trap
+    range: null
+    duration: Instantaneous
+    type: Offensive
+    target: Person
+    resisted_by: Strength
+    power: null
+    prerequisite: null
+  - title: Dazzle Trap <n>
+    range: null
+    duration: 15 minutes
+    type: Offensive
+    target: Person
+    resisted_by: '-'
+    power: null
+    prerequisite: null
+  - title: Mass Scare Trap <n>
+    range: null
+    duration: 1 minute
+    type: Offensive, Mental
+    target: Person
+    resisted_by: Willpower
+    power: null
+    prerequisite: null
+  - title: Disable Trap <skill>
+    range: null
+    duration: Instantaneous
+    type: '-'
+    target: Trap
+    resisted_by: '-'
+    power: null
+    prerequisite: null
 race_files:
 - human
 - elf

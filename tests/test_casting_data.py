@@ -7,6 +7,7 @@ import pytest
 from tl_character_creator.rules import (
     Availability,
     CastingKind,
+    CastingList,
     CastingListKind,
     DataSet,
     RankToLearn,
@@ -182,6 +183,12 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
             guild_groups=[],
             skill_prerequisites=[],
             adept_abilities=[],
+            traps=CastingList(
+                name="Traps",
+                casting_kind=CastingKind.TRAP,
+                list_kind=CastingListKind.TRAPS,
+                lines=[],
+            ),
         )
 
 

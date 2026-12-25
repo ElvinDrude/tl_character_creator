@@ -22,6 +22,7 @@ from .details import (
     Detail,
     DetailKind,
     FavouredDetail,
+    TrapDetail,
     WeaponDetail,
 )
 from .engine import CostEngine
@@ -53,5 +54,6 @@ __all__ = [
     "SkillPurchase",
     "StatPurchase",
     "ThresholdStat",
+    "TrapDetail",
     "WeaponDetail",
 ]

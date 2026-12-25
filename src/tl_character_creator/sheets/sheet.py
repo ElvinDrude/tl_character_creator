@@ -59,6 +59,7 @@ from ..engine.details import (
     Detail,
     DetailKind,
     FavouredDetail,
+    TrapDetail,
     WeaponDetail,
     chain_and_step,
     detail_kind,
@@ -388,6 +389,9 @@ def purchase_detail(
 
     if kind is DetailKind.BACKGROUND:
         return BackgroundDetail(name=text)
+
+    if kind is DetailKind.TRAP:
+        return TrapDetail(trap=text)
 
     base = skill_base_name(name)
     if kind is DetailKind.ADEPT:

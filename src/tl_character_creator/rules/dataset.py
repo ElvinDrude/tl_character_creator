@@ -11,8 +11,10 @@ from .guilds import Guild, GuildGroup
 from .models import Race
 from .skill_rules import AdeptAbility, SkillPrerequisite
 
-DATA_SCHEMA_VERSION = 2
-"""Bump when the shape of the data files changes incompatibly."""
+DATA_SCHEMA_VERSION = 1
+"""Bump when the shape of the data files changes incompatibly, once data sets are
+distributed apart from the app. Until the first release the only data set is the one
+regenerated with the code, so it stays 1 (user, 2026-12-25)."""
 
 
 class DataSet(BaseModel):
@@ -36,6 +38,9 @@ class DataSet(BaseModel):
     """Prerequisites between skills stated on the Skills page."""
     adept_abilities: list[AdeptAbility]
     """The abilities each Adept skill can be bought as (Skills page)."""
+    traps: CastingList
+    """The trap table (Scouting Lore): each trap is bought with Create Trap at its
+    level."""
 
     @model_validator(mode="after")
     def _check_schema_version(self) -> DataSet:

@@ -12,8 +12,12 @@ Forms on the site:
   Grip (R)"; "Mass Grip" needs "Grip (R)").
 - Range variants paired with alternatives: "Metal Immunity (S)/(T)" needs "Iron Skin
   14/Iron Skin 20", so (S) needs Iron Skin 14 and (T) Iron Skin 20.
-- Several prerequisites: "Shrivel(R), Shatter(R)" or "... and ...". Repeated statements
-  are joined with "; " by the extractor: the first is used.
+- Several prerequisites: "Shrivel(R), Shatter(R)" or "... and ...", unless the whole
+  text names one casting ("Trip and Entangle" is a trap). Repeated statements are
+  joined with "; " by the extractor: the first is used.
+- Single / Double traps: a "Double X" entry is covered by a description titled "X" or
+  "Single/Double X", and "Spike Trap 20 (Single)/30 (Double)" gives each its own
+  prerequisite.
 - "X requires Y": only entry X needs Y.
 - A prerequisite may be a skill rather than a casting ("Recognise Smell", "Discern
   Wounds"): any step / level of it will do.
@@ -76,11 +80,19 @@ def stated_prerequisites(
         return []
 
     text = description.prerequisite.split(";")[0].strip()
-    match = _template(description.title).fullmatch(entry.name) or (
-        _TRAILING_NUMBER.fullmatch(entry.name) if "<n>" in description.title else None
+    title = description.title.removeprefix("Single/Double ")
+    double = entry.name.startswith("Double ") and not title.startswith("Double ")
+    name = entry.name.removeprefix("Double ") if double else entry.name
+    match = _template(title).fullmatch(name) or (
+        _TRAILING_NUMBER.fullmatch(name) if "<n>" in title else None
     )
     if match is None:
         raise PrerequisiteError(f"{entry.name!r} doesn't match {description.title!r}")
+
+    sizes = _SIZES.fullmatch(text)
+    if sizes is not None:
+        number = sizes["double"] if double else sizes["single"]
+        text = f"{sizes['name']}{number}"
 
     if " requires " in text:
         who, text = text.split(" requires ", 1)
@@ -88,8 +100,18 @@ def stated_prerequisites(
             return []
 
     text = _substitute(text, match, description.title)
+    whole = _find_casting(dataset, casting_list, text.strip(" ."))
+    if whole is not None:
+        return [whole]
+
     names = [n.strip(" .") for n in re.split(r",| and ", text) if n.strip(" .")]
     return [_resolve(dataset, casting_list, name) for name in names]
+
+
+_SIZES = re.compile(
+    r"(?P<name>.*?)(?P<single>\d+) \(Single\)/(?P<double>\d+) \(Double\)"
+)
+"""A Single / Double pair of prerequisites: "Spike Trap 15 (Single)/25 (Double)"."""
 
 
 _TOKEN = re.compile(r"(<n>|<Strength> |(?:\([A-Z]\)/)+\([A-Z]\))")
@@ -144,8 +166,10 @@ def _substitute(text: str, match: re.Match[str], title: str) -> str:
     return " ".join(re.sub(r"(\S)\(", r"\1 (", text).split())
 
 
-def _resolve(dataset: DataSet, casting_list: CastingList, name: str) -> Requirement:
-    """The casting (in this list first, then any list) or skill a name refers to."""
+def _find_casting(
+    dataset: DataSet, casting_list: CastingList, name: str
+) -> CastingRequirement | None:
+    """The casting a name refers to, in this list first, then any list."""
     wanted = _squash(name)
     lists = [casting_list, *(c for c in dataset.castings if c is not casting_list)]
     for candidate in lists:
@@ -153,6 +177,15 @@ def _resolve(dataset: DataSet, casting_list: CastingList, name: str) -> Requirem
             for entry in line.entries:
                 if _squash(entry.name) == wanted:
                     return CastingRequirement(candidate.name, entry.name)
+
+    return None
+
+
+def _resolve(dataset: DataSet, casting_list: CastingList, name: str) -> Requirement:
+    """The casting (in this list first, then any list) or skill a name refers to."""
+    found = _find_casting(dataset, casting_list, name)
+    if found is not None:
+        return found
 
     lowered = name.lower()
     for row in dataset.races[0].skills:

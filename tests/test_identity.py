@@ -18,11 +18,13 @@ from tl_character_creator.engine import (
     ArmourDetail,
     ArmourPairDetail,
     CastingPurchase,
+    CombinedPurchase,
     CostEngine,
     Detail,
     FavouredDetail,
     Severity,
     SkillPurchase,
+    TrapDetail,
     WeaponDetail,
 )
 from tl_character_creator.rules import (
@@ -31,6 +33,10 @@ from tl_character_creator.rules import (
     check_curation,
     load_curation,
     load_dataset,
+)
+from tl_character_creator.rules.prerequisites import (
+    CastingRequirement,
+    stated_prerequisites,
 )
 
 
@@ -363,6 +369,91 @@ def test_each_undead_servant_is_its_own_chain(replayer: Replayer) -> None:
     assert DUPLICATE not in found[1]
     assert PREREQUISITE not in found[2]
     assert PREREQUISITE in found[3]  # servant 3 has no first level
+
+
+# Traps --------------------------------------------------------------------------------
+
+
+def trap(name: str, level: int) -> Buy:
+    """Buy a trap: Create Trap at its level."""
+    return buy("Create Trap", TrapDetail(trap=name), level=level)
+
+
+def tracks(up_to: int) -> list[Event]:
+    """Recognise Tracks up to a step (trap levels need it)."""
+    steps = ("Proficiency", "Specialisation", "Expertise", "Mastery")
+    return [buy(f"Recognise Tracks {s}") for s in steps[: up_to + 1]]
+
+
+SCOUT = Created(race="Human", classes=["Scout"], cp=1000)
+
+
+def test_the_trap_table_is_data(data: DataSet) -> None:
+    """Scouting Lore: each row a chain; descriptions state other prerequisites."""
+    assert data.traps.entry("Spike Trap 15").level == 2
+    assert len(data.traps.lines) == 12
+    fracture = stated_prerequisites(data, data.traps, "Double Fracture Trap")
+    assert fracture == [CastingRequirement("Traps", "Spike Trap 30")]
+    mass = stated_prerequisites(data, data.traps, "Mass Trip and Entangle")
+    assert mass == [CastingRequirement("Traps", "Trip and Entangle")]
+
+
+def test_traps_follow_their_row_and_stated_prerequisites(replayer: Replayer) -> None:
+    early = play(replayer, SCOUT, *tracks(1), trap("Spike Trap 10", 1))
+    assert checks(early, 3) == [PREREQUISITE]  # Spike Trap 5 first
+    replay = play(
+        replayer,
+        SCOUT,
+        *tracks(3),
+        trap("Spike Trap 5", 0),
+        trap("Spike Trap 10", 1),
+        trap("Spike Trap 15", 2),
+        trap("Fracture Trap", 3),
+    )
+    assert checks(replay, 6) == []
+    assert checks(replay, 8) == [PREREQUISITE]  # Spike Trap 20 first
+
+
+def test_trap_details_must_fit(replayer: Replayer) -> None:
+    replay = play(
+        replayer,
+        SCOUT,
+        *tracks(1),
+        trap("Spike Trap 5", 1),
+        trap("Bear Trap", 0),
+        buy("Create Trap", level=0),
+    )
+    assert (CharacterCheck.DETAIL, BLOCK) in checks(replay, 3)  # level 0, not 1
+    assert (CharacterCheck.DETAIL, BLOCK) in checks(replay, 4)
+    assert checks(replay, 5) == [(CharacterCheck.DETAIL, Severity.WARNING)]  # R123
+
+
+def test_multitrap_combines_different_known_traps(replayer: Replayer) -> None:
+    """Skills page: Multi-Trap's traps must be different types, already known; it
+    costs what was paid for them."""
+
+    def part(name: str, level: int) -> SkillPurchase:
+        detail = TrapDetail(trap=name)
+        return SkillPurchase(skill="Create Trap", level=level, detail=detail)
+
+    def multitrap(*parts: SkillPurchase) -> Buy:
+        combined = CombinedPurchase(skill="Multitrap", parts=list(parts))
+        return Buy(purchase=combined)
+
+    replay = play(
+        replayer,
+        SCOUT,
+        *tracks(1),
+        trap("Spike Trap 5", 0),
+        trap("Spike Trap 10", 1),
+        trap("Flash 1", 0),
+        multitrap(part("Spike Trap 5", 0), part("Spike Trap 10", 1)),
+        multitrap(part("Spike Trap 10", 1), part("Flash 1", 0)),
+    )
+    assert (CharacterCheck.DETAIL, BLOCK) in checks(replay, 6)  # two Spike Traps
+    assert checks(replay, 7) == []
+    paid = (replay.results[4].cost or 0) + (replay.results[5].cost or 0)
+    assert replay.results[7].cost == paid
 
 
 # Prerequisites between skills ---------------------------------------------------------

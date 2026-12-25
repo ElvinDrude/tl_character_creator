@@ -584,7 +584,9 @@ Facts about the example characters in `tests/characters/`, not rules rulings.
 - **R103** — Bryce (`tests/characters/bryce.yaml`): Recognise Miracle at 4 is a mistake on the
   sheet; Forager Lore Advanced Mastery was learnt under older rules (it now needs 400 CP
   already spent, and only 397 were), so the sheet is fixed by moving it to `other:`.
-  Bryce's old Rank 100 plan was discarded.
+  The sheet is old and worked under other rules, so fix it rather than the app (user,
+  2026-12-24): its old "Trip" trap became Entangle, the current level-0 trap that Trip
+  and Entangle needs. Bryce's old Rank 100 plan was discarded.
 - **R104** — Bryce Summer 2025 (`tests/characters/bryce-summer-2025.yaml`): Recognise Miracle
   at 4 and Create Talisman 1 at 5 (it costs 6) are mistakes on the sheet.
 - **R105** — Bryntag (`tests/characters/bryntag.yaml`): Religious Ceremony (Order) 7, 8 and 9

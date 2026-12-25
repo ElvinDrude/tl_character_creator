@@ -19,6 +19,7 @@ from tl_character_creator.engine.details import (
     ArmourPairDetail,
     BackgroundDetail,
     FavouredDetail,
+    TrapDetail,
     WeaponDetail,
 )
 from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
@@ -154,7 +155,9 @@ def test_details_in_brackets(data: DataSet) -> None:
         SkillPurchase(skill="Read/Write School Runes", casting_list="Earth")
     ]
     assert purchases("Create Trap 2 (Spike Trap 15)", data) == [
-        SkillPurchase(skill="Create Trap", level=2)
+        SkillPurchase(
+            skill="Create Trap", level=2, detail=TrapDetail(trap="Spike Trap 15")
+        )
     ]
     assert purchases("Religious Ceremony (Justice) 0", data) == [
         SkillPurchase(

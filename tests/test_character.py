@@ -31,7 +31,7 @@ from tl_character_creator.engine import (
     StatPurchase,
     ThresholdStat,
 )
-from tl_character_creator.engine.details import FavouredDetail
+from tl_character_creator.engine.details import FavouredDetail, TrapDetail
 from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
 
 
@@ -72,6 +72,7 @@ def checks(replay: Replay, index: int) -> list[tuple[str, Severity]]:
 ELF_MAGE = Created(race="Elf", classes=["Mage"])
 SWORD = FavouredDetail(type=WeaponType("1H Sharp"), weapon="Sword")
 AXE = FavouredDetail(type=WeaponType("1H Sharp"), weapon="Axe")
+DAZZLE = TrapDetail(trap="Dazzle 2")
 
 
 # School, Path and Sect order --------------------------------------------------------
@@ -233,10 +234,10 @@ def test_missing_prerequisites_are_applied_and_flagged(replayer: Replayer) -> No
         buy("Dagger Specialisation"),
         buy("Dagger Proficiency"),
         buy("Toughness", 2),
-        buy("Create Trap", 1),
+        buy("Create Trap", 1, detail=DAZZLE),
         buy("Recognise Tracks Proficiency"),
         buy("Recognise Tracks Specialisation"),
-        buy("Create Trap", 1),
+        buy("Create Trap", 1, detail=TrapDetail(trap="Knockback Trap")),
     )
     prerequisite = [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
     assert checks(replay, 1) == prerequisite

@@ -6,7 +6,12 @@ from pathlib import Path
 
 from tl_character_creator.rules.dataset import DataSet
 
-from .casting_tables import NATURE_SECTS, extract_castings, extract_rank_to_learn
+from .casting_tables import (
+    NATURE_SECTS,
+    extract_castings,
+    extract_rank_to_learn,
+    extract_traps,
+)
 from .guild_pages import extract_guilds
 from .pages import SnapshotPages
 from .race_tables import extract_races
@@ -30,4 +35,5 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         guild_groups=guild_groups,
         skill_prerequisites=prerequisites,
         adept_abilities=abilities,
+        traps=extract_traps(pages),
     )
