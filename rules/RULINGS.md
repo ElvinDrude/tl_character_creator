@@ -692,6 +692,43 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
   - Pages: Temple of Freedom. Date: 2026-12-24. Applied in:
     `src/tl_character_creator/engine/base.py`.
 
+## Kingdom Favour, Hero Abilities and lasting changes
+
+From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
+
+- **R128** — Threshold Increase can be taken any number of times (some characters spend
+  all their Kingdom Favour on it, e.g. a Human Mage). Each one only changes the price of
+  points bought after it.
+  - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
+    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+- **R129** — Arcane Tuition prices a spell at Mage cost and a miracle at Priest cost for
+  the race. Every tuition (Arcane, Battle, Scouting) covers a single purchase (the
+  Mana / Standing / Life points excepted, as the page says).
+  - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
+    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+- **R130** — Hero Abilities can be invented by the Character Refs at any time, often
+  following the example list but for other skills (a Flexible Fighter for axes, an adept
+  for another spell). The app keeps a curated list of known Hero Abilities, each with its
+  effect on prices where it has one, modelled as well as possible; a new one is added
+  when the Refs create it. An unknown Hero Ability is text only.
+  - Pages: Example Hero Abilities (742). Date: 2026-12-25. Applied in:
+    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+- **R131** — Summon Undead Servant takes its Life automatically when a level is bought
+  (1 for the first level, then <n>); paying in Death Threshold instead (1 per 250 Life)
+  is a choice recorded on the purchase.
+  - Pages: Death (793). Date: 2026-12-25. Applied in: `rules/KINGDOM_FAVOUR_DRAFT.md`.
+- **R132** — Mana / Standing tied up in items is left to the player for now (a possible
+  future enhancement).
+  - Pages: Creating Items (72). Date: 2026-12-25. Applied in: `rules/PLAN.md`.
+- **R133** — Delayed or withheld Kingdom Favour is an adjustment with a note; the app
+  doesn't hold back KF until a Rank.
+  - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
+    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+- **R134** — A Spiritual Influence may last a fixed time, a fixed number of uses, or
+  both. Its start date is recorded, chosen separately from when it's entered.
+  - Pages: Spiritual Influences (530). Date: 2026-12-25. Applied in:
+    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+
 ## Unclear: check with the user
 
 These look like rulings but aren't marked as the user's, or the sources disagree.

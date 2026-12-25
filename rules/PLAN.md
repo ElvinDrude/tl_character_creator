@@ -524,8 +524,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    it.
 3. *Traps as data* (done, `2d6b607`): extract the trap tables (rows, levels, trap
    prerequisites), then check trap prerequisites and Multitrap.
-4. *Kingdom Favour, Hero Abilities and permanent stat changes* (design drafted in
-   `rules/KINGDOM_FAVOUR_DRAFT.md`, awaiting review), designed together (see
+4. *Kingdom Favour, Hero Abilities and permanent stat changes* (`rules/KINGDOM_FAVOUR_DRAFT.md`,
+   reviewed; being built in three slices), designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
    Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
    items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor
@@ -561,6 +561,10 @@ bundled data plus an override location for newer data files.
 references that will go stale, e.g. "Skills (New)" or "Castings (New)": the "(New)" pages may
 vanish when their changes are merged back into the original pages. Cite rules pages in a way
 that survives that (page name without "(New)", or the manifest's base title).
+
+**Later: Mana / Standing tied up in items** (R132). Track what each item holds, so the
+sheet shows maximum and available Mana / Standing and what is returned when an item is
+discharged or destroyed (72). Left to the player for now.
 
 **Later: review all rulings** (user, 2026-12-24) with the user, and offer the list to the
 Character Refs: `rules/RULINGS.md`.
