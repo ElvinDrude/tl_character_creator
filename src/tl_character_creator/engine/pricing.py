@@ -43,7 +43,7 @@ from ..rules.effects import (
 )
 from ..rules.formulas import AsSkill, CostFormula, Free, NotAvailable, Variable
 from ..rules.models import Race
-from .base import ActiveEffect, RulesView, Target, find_row, lists_of
+from .base import ActiveEffect, RulesView, Target, find_row, lists_of, value_covers
 from .context import (
     THRESHOLD_SKILLS,
     CombinedPurchase,
@@ -148,6 +148,10 @@ class Pricer(RulesView):
             return target.casting is not None and bool(
                 lists_of(target.casting[0]) & set(effect.lists)
             )
+
+        if isinstance(effect, CostMultiplier) and effect.only_chosen:
+            if not any(value_covers(v, target) for v in active.chosen):
+                return False
 
         return self.covers(effect, target, race, context)
 

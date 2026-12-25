@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-from ..engine import CostEngine
+from ..engine import ChoiceValue, CostEngine
 from ..rules.effects import (
     Ability,
     Amount,
@@ -60,6 +60,8 @@ class SheetEntry(BaseModel):
     """The site text it comes from."""
     origin: str
     """The guild, rank or former guild it comes from."""
+    chosen: str | None = None
+    """What the guild pick behind it named (a chain, an immunity, a vow, ...)."""
 
 
 class CharacterSheet(BaseModel):
@@ -81,9 +83,14 @@ def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet
         if isinstance(effect, Title) and not bonus.kept:
             title = _title(effect, bonus.guild_rank, state, engine) or title
         elif isinstance(effect, _LISTED):
-            entries.append(
-                _entry(effect, bonus.active.source, where, bonus.guild_rank, bonus.rank)
+            entry = _entry(
+                effect, bonus.active.source, where, bonus.guild_rank, bonus.rank
             )
+            if bonus.active.chosen:
+                chosen = "; ".join(describe_value(v) for v in bonus.active.chosen)
+                entry = entry.model_copy(update={"chosen": chosen})
+
+            entries.append(entry)
 
     for rank_title, items in rank_items(state, engine):
         for item_text, effect in items:
@@ -99,6 +106,23 @@ def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet
                 )
 
     return CharacterSheet(title=title, entries=entries)
+
+
+def describe_value(value: ChoiceValue) -> str:
+    """A pick's value in words: "Paralysis", "Fire: Fire Dart", "Magic Ritual (Fire)
+    3", "Fire level 0", "Tree Recall 2"."""
+    if value.chain is not None:
+        return f"{value.casting_list}: {value.chain}"
+
+    if value.text is not None:
+        words = value.text
+    elif value.skill is not None:
+        where = f" ({value.casting_list})" if value.casting_list else ""
+        words = f"{value.skill}{where}"
+    else:
+        words = f"{value.casting_list} level"
+
+    return words if value.level is None else f"{words} {value.level}"
 
 
 def _title(

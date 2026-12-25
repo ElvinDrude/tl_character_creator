@@ -62,27 +62,37 @@
           condition: *against_enemy
 
     - text: "At Rank 10, and every 20 Ranks thereafter, the Amazon becomes immune to one effect regardless of source. This effect should be relevant to their tribe’s Fabled enemy. No form of Dispel may be chosen."
-      note: The pool is the number of immunities (1 at Rank 10, 2 at Rank 30, ...); each one is the player's choice.
+      note: One pick per immunity (1 at Rank 10, 2 at Rank 30, ...), naming the effect.
       effects:
-        - type: ability
-          name: Fabled Enemy immunities
-          pool: {per: rank, start: 10, every: 20, initial: 1}
-          text: >-
-            Immune to one effect per point, regardless of source, relevant to the Fabled
-            Enemy. No form of Dispel may be chosen.
+        - type: choice
+          id: amazon_fabled_immunity
+          made: each_time
+          value: text
+          count: {per: rank, start: 10, every: 20, initial: 1}
+          effects:
+            - type: immunity
+              to: the chosen effect, regardless of source (relevant to the Fabled Enemy; not Dispel)
 
     - text: "At Rank 20, and every 20 Ranks thereafter, they gain an ability they can perform once an hour based on their Fabled Enemy. This should be an ability their Fabled Enemy does, or a direct counter, and refreshes as a Weapon Adept or Spell/Miracle Mastery and should ideally be something the Amazon has experienced personally. If this is a spell or miracle, this cannot be cast down to extend the duration. Beneficial spells or miracles with a 15 minute duration are Self Only. The level of the ability is determined by the Rank at which the Amazon chooses the ability. The abilities are Natural and Innate. An ability higher than Casting Level 10 cannot be chosen. Spell Immunity may not be chosen."
-      note: The pool is the number of abilities (1 at Rank 20, 2 at Rank 40, ...); each one is the player's choice.
+      note: >-
+        One pick per ability (1 at Rank 20, 2 at Rank 40, ...), naming it and its level:
+        at most Casting Level 2 when chosen at Rank 20, 4 at Rank 40, ... 10 at Rank 100.
       effects:
-        - type: ability
-          name: Fabled Enemy abilities
-          pool: {per: rank, start: 20, every: 20, initial: 1}
-          text: >-
-            One ability per point, usable once an hour (refreshes like a Weapon Adept or
-            Spell/Miracle Mastery), Natural and Innate: something the Fabled Enemy does, or
-            a direct counter. Its level is set by the Rank when chosen, at most Casting
-            Level 10. Castings can't be cast down to extend the duration; beneficial 15
-            minute castings are Self Only. Spell Immunity may not be chosen.
+        - type: choice
+          id: amazon_fabled_ability
+          made: each_time
+          value: text
+          count: {per: rank, start: 20, every: 20, initial: 1}
+          level: {per: rank, every: 20, step: 2, maximum: 10}
+          effects:
+            - type: ability
+              name: Fabled Enemy ability
+              text: >-
+                Usable once an hour (refreshes like a Weapon Adept or Spell/Miracle
+                Mastery), Natural and Innate: something the Fabled Enemy does, or a direct
+                counter, at the level set when chosen. Castings can't be cast down to
+                extend the duration; beneficial 15 minute castings are Self Only. Spell
+                Immunity may not be chosen.
 
   requirements: &requirements
     - text: "show discomfort in and distrust of static civilisation,"

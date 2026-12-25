@@ -677,6 +677,19 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
     `src/tl_character_creator/rules/weapons.py`,
     `src/tl_character_creator/data/curated/adepts.yaml`.
 
+## Guild choices with a value
+
+- **R126** — The Towers' specialisation (and mastery) needs the spell chain itself known
+  up to level 4 (8), not its mass versions; the +1 (+2) still applies to the mass
+  versions when cast.
+  - Pages: Towers (80). Date: 2026-12-24. Applied in:
+    `src/tl_character_creator/data/curated/guilds/towers.yaml`,
+    `src/tl_character_creator/character/choices.py`.
+- **R127** — A Temple of Freedom half-cost pick of a spell chain covers that chain only,
+  not its mass versions (they're separate rows needing their own pick).
+  - Pages: Temple of Freedom. Date: 2026-12-24. Applied in:
+    `src/tl_character_creator/engine/base.py`.
+
 ## Unclear: check with the user
 
 These look like rulings but aren't marked as the user's, or the sources disagree.

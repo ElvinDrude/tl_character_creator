@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from ..engine import (
     CastingPurchase,
+    ChoiceValue,
     GuildMembership,
     PricingContext,
     Purchase,
@@ -120,6 +121,10 @@ class Membership:
     joined_at_rank: int
     subtype: str | None = None
     choices: dict[str, list[str]] = field(default_factory=dict[str, list[str]])
+    values: dict[str, list[ChoiceValue]] = field(
+        default_factory=dict[str, list[ChoiceValue]]
+    )
+    """The values picks named, by choice id (`GuildMembership.values`)."""
     reductions: dict[str, int] = field(default_factory=dict[str, int])
     """Order surcharge reductions taken in this guild (Circle / Druids), by list."""
 
@@ -132,6 +137,7 @@ class FormerGuild:
     guild: str
     subtype: str | None
     choices: dict[str, list[str]]
+    values: dict[str, list[ChoiceValue]]
     guild_rank: int
     rank: int
 
@@ -142,6 +148,7 @@ class FormerGuild:
             guild_rank=self.guild_rank,
             subtype=self.subtype,
             choices=self.choices,
+            values=self.values,
         )
 
 
@@ -257,6 +264,7 @@ class CharacterState:
             guild_rank=self.guild_rank or 1,
             subtype=self.guild.subtype,
             choices=self.guild.choices,
+            values=self.guild.values,
         )
 
     def context(self) -> PricingContext:
@@ -281,6 +289,7 @@ class CharacterState:
                 guild=self.guild.guild,
                 subtype=self.guild.subtype,
                 choices={k: list(v) for k, v in self.guild.choices.items()},
+                values={k: list(v) for k, v in self.guild.values.items()},
                 guild_rank=self.guild_rank or 1,
                 rank=self.rank,
             )

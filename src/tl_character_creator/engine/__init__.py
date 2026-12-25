@@ -4,6 +4,7 @@ no Qt)."""
 from .access import AccessResult, Check, Finding, Severity
 from .context import (
     CastingPurchase,
+    ChoiceValue,
     CombinedPurchase,
     GuildMembership,
     PricingContext,
@@ -34,6 +35,7 @@ __all__ = [
     "BackgroundDetail",
     "CastingPurchase",
     "Check",
+    "ChoiceValue",
     "CombinedPurchase",
     "ConditionalPrice",
     "CostEngine",

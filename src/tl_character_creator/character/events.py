@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..engine import Check, FavouredDetail, Purchase
+from ..engine import Check, ChoiceValue, FavouredDetail, Purchase
 
 
 class EventType(StrEnum):
@@ -162,11 +162,14 @@ class LeaveGuild(_Event):
 
 class MakeChoice(_Event):
     """A guild choice made after joining (e.g. a Druid's animal at Guild Rank 10, or
-    each Temple of Freedom half-cost pick)."""
+    each Temple of Freedom half-cost pick). Some choices also name a value (the
+    Towers' specialised chain, the skill a Freedom pick halves); some have only a
+    value, and no option."""
 
     type: Literal[EventType.MAKE_CHOICE] = EventType.MAKE_CHOICE
     choice: str
-    option: str
+    option: str | None = None
+    value: ChoiceValue | None = None
 
 
 class Promoted(_Event):

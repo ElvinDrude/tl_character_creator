@@ -47,20 +47,40 @@ bonuses:
         text: Listeners automatically resist the next Fear inducing attack within 15 minutes.
 
   - text: "For every 10 Guild Ranks the Paladin’s Power and Normal armour increase by 1. This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour DO NOT have their effects added to this value. This does not impose a Dexterity penalty"
+    note: >-
+      The Paladin Protection vow is the Paladin's own, sworn at Guild Rank 10 and never
+      changed (Paladinic Vows section).
     effects:
       - type: armour
         normal: {per: guild_rank, every: 10}
         power: {per: guild_rank, every: 10}
         stacks_with_castings: false
+      - type: choice
+        id: paladin_protection_vow
+        made: on_gaining
+        value: text
+        from_guild_rank: 10
+        effects:
+          - {type: narrative, text: "Vow for Paladin Protection"}
 
   - text: "At Guild Rank 5, the Paladin gains their dedicated weapon, then every 10 Guild Ranks thereafter their dedicated weapon increases by 1 level. Spells and Miracles DO NOT have their effects added to this value."
-    note: Dedicated Weapon section - level 0 at first, +1 per 10 Guild Ranks, maximum 10; Strengthen (Order), Bless (Life, Freedom), either (Justice).
+    note: >-
+      Dedicated Weapon section - level 0 at first, +1 per 10 Guild Ranks, maximum 10;
+      Strengthen (Order), Bless (Life, Freedom), either (Justice). The Paladin Weapon vow
+      is the Paladin's own, sworn at Guild Rank 5 and never changed (Paladinic Vows).
     effects:
       - type: ability
         name: Dedicated weapon
         level: {per: guild_rank, start: 5, every: 10, maximum: 10}
         from_guild_rank: 5
         text: A Superior weapon (Master at level 5) with a permanent Strengthen or Bless of this level.
+      - type: choice
+        id: paladin_weapon_vow
+        made: on_gaining
+        value: text
+        from_guild_rank: 5
+        effects:
+          - {type: narrative, text: "Vow for the Paladin Weapon"}
 
   - text: "They can purchase the Favoured and Chosen Weapon skills at the Warrior cost for their race."
     effects:

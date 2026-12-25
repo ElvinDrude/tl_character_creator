@@ -4,6 +4,7 @@ import pytest
 
 from tl_character_creator.engine import (
     CastingPurchase,
+    ChoiceValue,
     CombinedPurchase,
     CostEngine,
     GuildMembership,
@@ -316,33 +317,49 @@ def test_conditional_reduction_is_offered_not_applied(engine: CostEngine) -> Non
 
 
 def test_choice_picks_follow_guild_rank_and_class(engine: CostEngine) -> None:
-    """Temple of Freedom: one half-cost skill per 10 Guild Ranks. Wardens: the Priest
-    options aren't open to Mages."""
+    """Temple of Freedom: one half-cost skill per 10 Guild Ranks, applied to the skill
+    the pick names. Wardens: the Priest options aren't open to Mages."""
     bind_wounds = SkillPurchase(skill="Bind Wounds")
     plain = PricingContext(race="Human", classes=["Priest"])
 
-    def freedom(guild_rank: int, picks: list[str]) -> PricingContext:
+    def freedom(guild_rank: int, *picks: tuple[str, str]) -> PricingContext:
         member = GuildMembership(
             guild="Temple of Freedom",
             guild_rank=guild_rank,
-            choices={"freedom_half_cost_skill": picks},
+            choices={"freedom_half_cost_skill": [option for option, _ in picks]},
+            values={
+                "freedom_half_cost_skill": [ChoiceValue(skill=s) for _, s in picks]
+            },
         )
         return plain.model_copy(update={"guild": member})
 
     full = cost(engine, bind_wounds, plain)
-    # The pick is one skill of the category, so the half cost is offered for the
-    # player to confirm ("the chosen skill only").
-    picked = engine.price(bind_wounds, freedom(10, ["Medical skill"]))
-    assert picked.cost == full
-    assert [(o.cost, o.condition) for o in picked.conditional] == [
-        (max(1, full // 2), "the chosen skill only")
-    ]
-    assert engine.price(bind_wounds, freedom(10, ["Magic skill"])).conditional == []
+    picked = freedom(10, ("Medical skill", "Bind Wounds"))
+    assert cost(engine, bind_wounds, picked) == max(1, full // 2)
+    discern = SkillPurchase(skill="Discern Wounds")
+    assert cost(engine, discern, picked) == cost(engine, discern, plain)
+    wrong_category = freedom(10, ("Magic skill", "Bind Wounds"))
+    assert cost(engine, bind_wounds, wrong_category) == full
     with pytest.raises(ValueError, match="allows 0 pick"):
-        engine.price(bind_wounds, freedom(9, ["Medical skill"]))
+        engine.price(bind_wounds, freedom(9, ("Medical skill", "Bind Wounds")))
 
     with pytest.raises(ValueError, match="allows 1 pick"):
-        engine.price(bind_wounds, freedom(15, ["Medical skill", "Magic skill"]))
+        engine.price(
+            bind_wounds,
+            freedom(15, ("Medical skill", "Bind Wounds"), ("Magic skill", "Meditate")),
+        )
+
+    no_value = plain.model_copy(
+        update={
+            "guild": GuildMembership(
+                guild="Temple of Freedom",
+                guild_rank=10,
+                choices={"freedom_half_cost_skill": ["Medical skill"]},
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="an option and a value"):
+        engine.price(bind_wounds, no_value)
 
     mage = PricingContext(
         race="Elf",

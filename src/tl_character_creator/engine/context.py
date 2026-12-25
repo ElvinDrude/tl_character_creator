@@ -14,6 +14,26 @@ class _Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class ChoiceValue(_Model):
+    """What a pick names besides its option, for choices whose options can't list it
+    (`rules.effects.ValueKind`): free text, a spell chain, or a skill / casting level.
+
+    - text: `{text: Potion}`
+    - a chain: `{casting_list: Fire, chain: Fire Dart}`
+    - a skill: `{skill: Enhance Mana}`; a ritual or Enchant Item level:
+      `{skill: Magic Ritual, casting_list: Fire, level: 3}`
+    - a level of a list's spells: `{casting_list: Fire, level: 0}`
+    - with a level of its own (an Amazon's Fabled Enemy ability):
+      `{text: Tree Recall, level: 2}`
+    """
+
+    text: str | None = None
+    skill: str | None = None
+    casting_list: str | None = None
+    chain: str | None = None
+    level: int | None = None
+
+
 class GuildMembership(_Model):
     """The guild a character currently belongs to, and the choices made in it.
 
@@ -29,6 +49,11 @@ class GuildMembership(_Model):
     choices: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     """Choice id -> the options picked (one per pick; a choice made several times,
     like the Temple of Freedom's, lists each pick)."""
+    values: dict[str, list[ChoiceValue]] = Field(
+        default_factory=dict[str, list[ChoiceValue]]
+    )
+    """Choice id -> the value each pick names, for choices that take one (in the same
+    order as its options in `choices`, when it has options too)."""
 
 
 class PricingContext(_Model):

@@ -14,7 +14,14 @@ from dataclasses import dataclass
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.curation import CuratedItem, Curation, GuildCuration
 from ..rules.dataset import DataSet
-from ..rules.effects import CastingSelector, Choice, Effect, amount_value
+from ..rules.effects import (
+    CastingSelector,
+    Choice,
+    ChoiceOption,
+    Effect,
+    ValueKind,
+    amount_value,
+)
 from ..rules.guilds import GuildKind
 from ..rules.models import Race, SkillCost
 from ..rules.names import chain_name, skill_base_name
@@ -23,6 +30,7 @@ from ..rules.selectors import resolve_skills
 from .context import (
     THRESHOLD_SKILLS,
     CastingPurchase,
+    ChoiceValue,
     GuildMembership,
     PricingContext,
     Purchase,
@@ -52,6 +60,8 @@ class ActiveEffect:
 
     effect: Effect
     source: str
+    chosen: tuple[ChoiceValue, ...] = ()
+    """For an effect of a choice: the values its pick named."""
 
 
 @dataclass(frozen=True)
@@ -151,8 +161,13 @@ class RulesView:
         ):
             raise KeyError(f"{membership.guild} has no subtype {membership.subtype!r}")
 
-        _check_choices(curation, membership, context)
+        _check_choices(curation, membership, context, self._dataset)
         return Section(curation, membership)
+
+    def declared_choice(self, guild: str, choice: str) -> Choice | None:
+        """A choice a guild offers, by id (None: none)."""
+        curation = self._guilds.get(guild)
+        return _declared_choices(curation).get(choice) if curation else None
 
     def class_section(self, context: PricingContext) -> str | None:
         """An OutKingdom character's class section (e.g. "Barbarian Shamans")."""
@@ -194,9 +209,9 @@ class RulesView:
                 items += option_items  # each effect names its option (requires_choice)
 
         for item in items:
-            for effect in _unfold(item.effects, membership):
+            for effect, chosen in _unfold(item.effects, membership):
                 if _applies_now(effect, context, membership):
-                    yield ActiveEffect(effect, item.text)
+                    yield ActiveEffect(effect, item.text, chosen)
 
     def guild_effects(
         self,
@@ -350,16 +365,62 @@ def casting_matches(
     return bool(selector.chains)
 
 
-def _unfold(effects: list[Effect], membership: GuildMembership) -> Iterator[Effect]:
-    """Effects with choices replaced by the effects of the options picked."""
+def _unfold(
+    effects: list[Effect], membership: GuildMembership
+) -> Iterator[tuple[Effect, tuple[ChoiceValue, ...]]]:
+    """Effects with choices replaced by the effects of each pick: its option's, and
+    the choice's own, with the values the pick named."""
     for effect in effects:
-        if isinstance(effect, Choice):
-            picked = membership.choices.get(effect.id, [])
-            for option in effect.options:
-                if option.label in picked:
-                    yield from _unfold(option.effects, membership)
-        else:
-            yield effect
+        if not isinstance(effect, Choice):
+            yield effect, ()
+            continue
+
+        for option, value in _picks(effect, membership):
+            chosen = () if value is None else (value,)
+            own = option.effects if option is not None else []
+            for inner, inner_chosen in _unfold([*own, *effect.effects], membership):
+                yield inner, inner_chosen or chosen
+
+
+def _picks(
+    choice: Choice, membership: GuildMembership
+) -> list[tuple[ChoiceOption | None, ChoiceValue | None]]:
+    """Each pick of a choice: its option (None for a choice with only a value) and
+    its value (None for a choice without one)."""
+    labels = membership.choices.get(choice.id, [])
+    values = membership.values.get(choice.id, [])
+    options = {o.label: o for o in choice.options}
+    count = max(len(labels), len(values))
+    return [
+        (
+            options.get(labels[i]) if i < len(labels) else None,
+            values[i] if i < len(values) else None,
+        )
+        for i in range(count)
+        if not (choice.options and (i >= len(labels) or labels[i] not in options))
+    ]
+
+
+def value_covers(value: ChoiceValue, target: Target) -> bool:
+    """Whether a pick's value names this purchase: the skill (at the list and level,
+    if given), or a casting of the chain or level, in the list. A chain is the chain
+    itself, not its mass versions (R127)."""
+    if target.casting is not None:
+        casting_list, entry = target.casting
+        lists = {casting_list.name, *casting_list.extends}
+        return (
+            value.skill is None
+            and value.casting_list in lists
+            and (value.chain is None or chain_name(entry) == chain_name(value.chain))
+            and (value.level is None or target.level == value.level)
+        )
+
+    return (
+        value.skill is not None
+        and skill_base_name(target.row.skill) == skill_base_name(value.skill)
+        and value.casting_list in (None, target.order_list)
+        and value.level in (None, target.level)
+    )
 
 
 def _applies_now(
@@ -410,16 +471,37 @@ def _declared_choices(curation: GuildCuration) -> dict[str, Choice]:
 
 
 def _check_choices(
-    curation: GuildCuration, membership: GuildMembership, context: PricingContext
+    curation: GuildCuration,
+    membership: GuildMembership,
+    context: PricingContext,
+    dataset: DataSet,
 ) -> None:
     """Refuse picks the guild doesn't allow (unknown options, options for other
     classes, more picks than the choice's count), so a slip can't silently change a
     price."""
     declared = _declared_choices(curation)
-    for choice_id, picks in membership.choices.items():
+    for choice_id in {*membership.choices, *membership.values}:
         choice = declared.get(choice_id)
         if choice is None:
             raise ValueError(f"{curation.guild} has no choice {choice_id!r}")
+
+        picks = membership.choices.get(choice_id, [])
+        values = membership.values.get(choice_id, [])
+        _check_values(curation.guild, choice, picks, values, dataset)
+        if (
+            choice.from_guild_rank is not None
+            and membership.guild_rank < choice.from_guild_rank
+        ):
+            raise ValueError(
+                f"{curation.guild} choice {choice_id!r} is made from Guild Rank "
+                f"{choice.from_guild_rank}"
+            )
+
+        if choice.from_rank is not None and context.rank < choice.from_rank:
+            raise ValueError(
+                f"{curation.guild} choice {choice_id!r} is made from Rank "
+                f"{choice.from_rank}"
+            )
 
         options = {o.label: o for o in choice.options}
         for pick in picks:
@@ -435,9 +517,66 @@ def _check_choices(
                     f"{curation.guild} option {pick!r} is only for {option.classes}"
                 )
 
+        made = max(len(picks), len(values))
         allowed = amount_value(choice.count, membership.guild_rank, context.rank)
-        if len(picks) > allowed:
+        if choice.count_from is None and made > allowed:
             raise ValueError(
                 f"{curation.guild} choice {choice_id!r} allows {allowed} pick(s) at "
-                f"Guild Rank {membership.guild_rank}, not {len(picks)}"
+                f"Guild Rank {membership.guild_rank}, not {made}"
             )
+
+
+def _check_values(
+    guild: str,
+    choice: Choice,
+    picks: list[str],
+    values: list[ChoiceValue],
+    dataset: DataSet,
+) -> None:
+    """Refuse values a choice doesn't take, or that don't say what it needs."""
+    where = f"{guild} choice {choice.id!r}"
+    if choice.value is None:
+        if values:
+            raise ValueError(f"{where} takes no value")
+
+        return
+
+    if choice.options and len(values) != len(picks):
+        raise ValueError(f"{where}: each pick needs an option and a value")
+
+    for value in values:
+        problem = _value_problem(choice, value, dataset)
+        if problem is not None:
+            raise ValueError(f"{where}: {problem}")
+
+
+def _value_problem(choice: Choice, value: ChoiceValue, dataset: DataSet) -> str | None:
+    """What a value lacks for its choice's kind (None: nothing)."""
+    if choice.level is not None and value.level is None:
+        return "say the level"
+
+    if choice.value is ValueKind.TEXT:
+        return None if value.text else "say what is chosen"
+
+    if value.casting_list is not None:
+        try:
+            casting_list = dataset.casting_list(value.casting_list)
+        except KeyError:
+            return f"no casting list {value.casting_list!r}"
+
+        names = {
+            chain_name(e.name) for line in casting_list.lines for e in line.entries
+        }
+        if value.chain is not None and chain_name(value.chain) not in names:
+            return f"{value.casting_list} has no chain {value.chain!r}"
+
+    if choice.value is ValueKind.CHAIN:
+        if value.casting_list is None or value.chain is None:
+            return "say the casting list and chain"
+
+        return None
+
+    if value.skill is None and value.casting_list is None:
+        return "say the skill, chain or level"
+
+    return None

@@ -34,12 +34,25 @@ bonuses:
         stat: willpower
         amount: {per: guild_rank, every: 10}
         condition: resisting the Dark Fear spells
-      - type: casting_modifier
-        castings: {lists: [Dark], chains: [Shadow Web, Weakness]}
-        change: >-
-          Reduce the effect of Shadow Web or Dark Weakness on them by one level per 20 Guild
-          Ranks. A Dark Weakness reduction can be removed by a lower level Reduce Weakness.
-        level_bonus: {per: guild_rank, every: 20}
+      - type: choice
+        id: illuminati_dark_reduction
+        made: each_time
+        count: {per: guild_rank, every: 20}
+        options:
+          - label: Shadow Web
+            effects:
+              - type: casting_modifier
+                castings: {lists: [Dark], chains: [Shadow Web]}
+                change: Shadow Web on them is one level weaker (per pick).
+                level_bonus: 1
+          - label: Dark Weakness
+            effects:
+              - type: casting_modifier
+                castings: {lists: [Dark], chains: [Weakness]}
+                change: >-
+                  Dark Weakness on them is one level weaker (per pick); a lower level
+                  Reduce Weakness can remove the reduced effect.
+                level_bonus: 1
 
   - text: "Ability to learn the following extra spells, which form part of the Light list."
     effects:

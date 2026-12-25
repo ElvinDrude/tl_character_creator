@@ -23,12 +23,21 @@ bonuses:
         adjacent_paths: true
 
   - text: "For every 5 levels that he gains in Enchant Item and Consecrate Item, he can improve his expertise with one type of item (Potion, Scroll, etc). This allows him to increase the effective item quality for the purposes of preparing and embedding effects by one step, as long as it is of sufficient quality to meet the minimum quality requirements."
+    note: >-
+      One pick per 5 levels of Enchant Item and Consecrate Item, all lists together (the
+      Ylevn example: Earth 0-1, Fire 0 and Freedom 0-1 are 5 levels), naming the item type.
     effects:
-      - type: ability
-        name: Item expertise
-        text: >-
-          For every 5 levels of Enchant Item and Consecrate Item, one item type (Potion,
-          Scroll, ...) counts one quality step higher for preparing and embedding effects.
+      - type: choice
+        id: artificer_item_expertise
+        made: each_time
+        value: text
+        count_from: {skills: [Enchant Item, Consecrate Item], every: 5}
+        effects:
+          - type: ability
+            name: Item expertise
+            text: >-
+              The chosen item type counts one quality step higher for preparing and
+              embedding effects (once per pick of it).
 
 advanced_training:
   - text: "Enchant Item in Light/General/Air/Earth/Fire/Water to any level."

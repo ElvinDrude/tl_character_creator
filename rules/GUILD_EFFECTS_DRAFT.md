@@ -91,9 +91,11 @@ amount: {per: guild_rank, start: 20, every: 10, initial: 1}
 #   0 below GR 20; 1 at GR 20; +1 for every further 10 GR (Tree Charm)
 amount: {per: rank, every: 5}               # character Rank, not guild rank (Berserk Rage)
 amount: {per: guild_rank, start: 5, every: 10, maximum: 10}   # capped (Paladin dedication)
+amount: {per: rank, every: 20, step: 2, maximum: 10}          # +2 per 20 Ranks (Amazon abilities)
 ```
 
-`per` is `guild_rank` or `rank` (character Rank). Default rounding is down.
+`per` is `guild_rank` or `rank` (character Rank). Default rounding is down; `step` (default
+1) is how much each `every` adds.
 
 ### 2.3 When an effect applies
 
@@ -262,6 +264,26 @@ that would change a cost is offered to the player rather than applied automatica
 
 A choice option can be limited to classes with `classes:` (e.g. the Wardens' Priest options
 are open to Priests, Scouts and Warriors; their Mage options to Mages, Scouts and Warriors).
+
+**Choices whose picks name a value** (M4b step 2). `value:` says each pick also names
+something the options can't list; the character records it with the pick
+(`MakeChoice.value`). A choice may have only a value and no options.
+
+| Field | Meaning | Example |
+| --- | --- | --- |
+| `value` | `text` (free text), `chain` (a list and chain), `skill` (a skill, a ritual / Enchant Item level, a spell chain, or a level of a list's spells) | Artificer item type; Towers chain; Temple of Freedom pick |
+| `effects` | effects of each pick, whatever its option, shown with its value | Towers' +1 for the chosen chain; an Amazon immunity |
+| `level` | each pick names a level, at most this (an `Amount`) when it's made | Amazon abilities: `{per: rank, every: 20, step: 2, maximum: 10}` |
+| `count_from` | the count is one per `every` levels of these skills (all lists) | Artificers: `{skills: [Enchant Item, Consecrate Item], every: 5}` |
+| `chain_known_to` | a picked chain must be known to this level (the chain itself, R126) | Towers: 4, then 8 |
+| `primary_school` | a picked chain must be of the primary school | Towers |
+| `same_as` | must name the same value as another choice | Towers' mastered chain |
+| `from_guild_rank` / `from_rank` | on a choice: the pick can't be made earlier | Paladin vows (5, 10) |
+
+A cost effect inside an option can say `only_chosen: true`: it applies only to what the
+pick's value names (Temple of Freedom: "one skill ... at half the normal cost"; a chain is
+the chain itself, not its mass versions, R127). Each pick unfolds on its own, so two picks
+of one option give the option's effects twice (Illuminati: two Shadow Web reductions).
 
 ## 4. Pilot curation
 

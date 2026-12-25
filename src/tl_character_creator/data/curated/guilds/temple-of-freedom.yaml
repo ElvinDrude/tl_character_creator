@@ -46,27 +46,28 @@ bonuses:
 
   - text: "They may learn one skill chosen from Medical, Magic, Knowledge and Manufacture at half the normal cost (not including the ones given above) for every 10 Guild Ranks. This cannot take Magic costs below Mage cost, Knowledge costs below Scout costs or Manufacture costs below Warrior cost."
     note: >-
-      One pick per 10 Guild Ranks, each a single skill (for spells: one chain or one level;
-      for rituals / Enchant Item: per level - see the bonus details). The player names the
-      skill, so each option's reduction needs confirming.
+      One pick per 10 Guild Ranks, each naming what it halves (the value): a skill; for
+      spells one chain (not its mass versions, R127) or one level of a list; for rituals /
+      Enchant Item one level (see the bonus details). Enhance Mana: all Mana bought after.
     effects:
       - type: choice
         id: freedom_half_cost_skill
         made: each_time
         count: {per: guild_rank, every: 10}
+        value: skill
         options:
           - label: Medical skill
             effects:
-              - {type: cost_multiplier, factor: 1/2, skills: {category: Medical}, condition: the chosen skill only}
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Medical}, only_chosen: true}
           - label: Magic skill
             effects:
-              - {type: cost_multiplier, factor: 1/2, skills: {category: Magic}, floor_class: Mage, condition: the chosen skill only}
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Magic}, floor_class: Mage, only_chosen: true}
           - label: Knowledge skill
             effects:
-              - {type: cost_multiplier, factor: 1/2, skills: {category: Knowledge}, floor_class: Scout, condition: the chosen skill only}
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Knowledge}, floor_class: Scout, only_chosen: true}
           - label: Manufacture skill
             effects:
-              - {type: cost_multiplier, factor: 1/2, skills: {category: Manufacture}, floor_class: Warrior, condition: the chosen skill only}
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Manufacture}, floor_class: Warrior, only_chosen: true}
 
   - text: "Within the many libraries maintained by the Temple of Freedom is contained all the knowledge in the world, or so it is claimed. Though much of this knowledge is scattered throughout various tomes and written in languages that have long fallen into disuse, with time and dedication a Seeker can use it to learn any skill."
     note: >-

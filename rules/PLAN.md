@@ -448,6 +448,16 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `Refocus` event (R17). Sheets: brackets give details; Matthias's two Masterwork
     Swords named.
   - Not yet: guild choices with a free value (draft section 6), the next slice.
+- M4b step 2, second slice (awaiting review): guild choices whose picks name a value
+  (draft section 6; vocabulary in `GUILD_EFFECTS_DRAFT.md` section 3.5).
+  - `MakeChoice.value` (`ChoiceValue`); `GuildMembership.values`; curated `Choice`
+    gains `value`, `effects`, `level`, `count_from`, `chain_known_to`,
+    `primary_school`, `same_as`; cost effects gain `only_chosen`; `Scale.step`.
+  - Converted: Towers' specialised / mastered chain (R126), Temple of Freedom picks
+    (applied automatically, R127), Amazon Fabled Enemy immunities and abilities,
+    Artificer item expertise, Paladin vows, Illuminati Dark spell reductions.
+  - `character/choices.py`: the constraints checked when a pick is made; a pick the
+    engine refuses isn't kept. The sheet shows each pick's value.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -492,7 +502,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    - Creature / Forager Lore Mastery and above need Rank 20 / 40 / 70, with the CP already
      spent.
 2. *Purchase identity* (`rules/PURCHASE_IDENTITY_DRAFT.md`; first slice committed
-   `520d6d4`; guild choices with a free value next): which weapon type (1H Sharp /
+   `520d6d4`; guild choices with a free value built, awaiting review): which weapon type (1H Sharp /
    Blunt …), armour layer and Enhanced Combination pair, Adept (ability + weapon or chain),
    Favoured / Chosen Weapon (refocus changes the weapon), Cause Disease effect, background
    skill name, repeated Summon Undead Servant; no casting bought twice; and the guild choices

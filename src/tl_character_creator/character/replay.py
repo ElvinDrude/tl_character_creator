@@ -83,6 +83,7 @@ from .checks import (
     principle_counts,
     school_balance_findings,
 )
+from .choices import pick_findings
 from .events import (
     Adjustment,
     Buy,
@@ -422,11 +423,13 @@ class Replayer:
         self, event: MakeChoice, state: CharacterState, findings: list[EventFinding]
     ) -> None:
         """Record a guild choice (an OutKingdom class section counts as the guild), or
-        a choice the guild's group declares (a Defender officer's style)."""
+        a choice the guild's group declares (a Defender officer's style), with the
+        value it names. A pick the cost engine refuses isn't kept (no price could be
+        worked out with it); the curated constraints are checked (`choices`)."""
         group_choice = self._group_choice(event.choice, state)
         if group_choice is not None:
             labels = [o.label for o in group_choice.options]
-            if event.option not in labels:
+            if event.option is None or event.option not in labels:
                 findings.append(
                     block(
                         CharacterCheck.GUILD,
@@ -447,8 +450,27 @@ class Replayer:
 
             state.guild = Membership(guild=section.curation.guild, joined_at_rank=0)
 
-        state.guild.choices.setdefault(event.choice, []).append(event.option)
+        guild = state.guild
+        if event.option is not None:
+            guild.choices.setdefault(event.choice, []).append(event.option)
+
+        if event.value is not None:
+            guild.values.setdefault(event.choice, []).append(event.value)
+
+        before = len(findings)
         self._check_guild(state, findings)
+        if len(findings) > before:  # the engine can't price with a refused pick
+            if event.option is not None:
+                guild.choices[event.choice].pop()
+
+            if event.value is not None:
+                guild.values[event.choice].pop()
+
+            return
+
+        choice = self._engine.declared_choice(guild.guild, event.choice)
+        if choice is not None:
+            findings += pick_findings(choice, event.value, state, self._engine)
 
     def _group_choice(self, choice: str, state: CharacterState) -> Choice | None:
         """A choice declared by the current guild's group, if it is one."""

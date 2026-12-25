@@ -218,7 +218,7 @@ def _while_restricted(active: ActiveEffect, guild: str) -> ActiveEffect:
         condition = f"{active.effect.condition}; {condition}"
 
     effect = active.effect.model_copy(update={"condition": condition})
-    return ActiveEffect(effect, active.source)
+    return ActiveEffect(effect, active.source, active.chosen)
 
 
 def _highest_level(state: CharacterState, skill: str) -> int:

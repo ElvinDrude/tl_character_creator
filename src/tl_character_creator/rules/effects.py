@@ -88,12 +88,16 @@ class Scale(_Model):
     - Paladin dedication "starts at level 0 ... increases by 1 every 10 Guild ranks to
       a maximum of level 10" (gained at Guild Rank 5):
       `{per: guild_rank, start: 5, every: 10, maximum: 10}`
+    - Amazon ability levels 0-2 at Rank 20, 0-4 at Rank 40, ... to 10:
+      `{per: rank, every: 20, step: 2, maximum: 10}`
     """
 
     per: ScaleBasis
     every: int = Field(default=1, ge=1)
     start: int = 0
     initial: int = 0
+    step: int = Field(default=1, ge=1)
+    """How much each `every` adds."""
     round: Rounding = Rounding.DOWN
     maximum: int | None = None
     """The value never goes above this."""
@@ -106,7 +110,7 @@ class Scale(_Model):
 
         steps = (level - self.start) / self.every
         rounded = math.ceil(steps) if self.round is Rounding.UP else math.floor(steps)
-        value = self.initial + rounded
+        value = self.initial + self.step * rounded
         return value if self.maximum is None else min(value, self.maximum)
 
 
@@ -300,6 +304,9 @@ class CostMultiplier(_TargetsSkillsOrCastings):
     floor_class: str | None = None
     """The cost can't go below this class's cost for the character's own race
     ("This cannot take the cost below Warrior cost")."""
+    only_chosen: bool = False
+    """Inside a choice: applies only to what the pick's value names (the Temple of
+    Freedom's "one skill ... at half the normal cost")."""
 
 
 class LevelZero(StrEnum):
@@ -658,8 +665,31 @@ class ChoiceOption(_Model):
     option through `requires_choice` instead."""
 
 
+class ValueKind(StrEnum):
+    """What a pick names besides its option (`Choice.value`)."""
+
+    TEXT = "text"
+    """Free text: an item type, a vow, an immunity, an ability."""
+    CHAIN = "chain"
+    """A spell / miracle chain: a casting list and a chain name (Towers)."""
+    SKILL = "skill"
+    """A race-table skill (with a list and level for rituals / Enchant Item), a spell
+    chain, or a level of a list's spells (Temple of Freedom's half-cost picks)."""
+
+
+class SkillLevels(_Model):
+    """A count that grows with levels bought: one per `every` levels of these skills,
+    summed over all their lists (Artificers: "for every 5 levels that he gains in
+    Enchant Item and Consecrate Item")."""
+
+    skills: list[str]
+    every: int = Field(ge=1)
+
+
 class Choice(_EffectBase):
-    """A choice between options, saved on the character under `id`."""
+    """A choice between options, saved on the character under `id`. Some choices
+    also need a value the options can't list (`value`): a chain, a skill, free text.
+    A choice may have only a value and no options (the Towers' specialised chain)."""
 
     type: Literal[EffectType.CHOICE] = EffectType.CHOICE
     id: str
@@ -667,7 +697,31 @@ class Choice(_EffectBase):
     count: Amount = 1
     """How many times the choice is made, e.g. "one skill ... for every 10 Guild Ranks"
     (Temple of Freedom). Each pick may take a different option."""
-    options: list[ChoiceOption] = Field(min_length=2)
+    count_from: SkillLevels | None = None
+    """The count comes from levels bought instead (checked by the character model)."""
+    options: list[ChoiceOption] = Field(default_factory=list[ChoiceOption])
+    value: ValueKind | None = None
+    """Each pick also names a value of this kind."""
+    effects: list[Effect] = Field(default_factory=list["Effect"])
+    """Effects of each pick made, whatever its option (shown with its value)."""
+    level: Amount | None = None
+    """Each pick names a level, at most this when it's made ("The level of the ability
+    is determined by the Rank at which the Amazon chooses the ability")."""
+    chain_known_to: int | None = None
+    """A picked chain must be known up to this level (Towers: 4, then 8)."""
+    primary_school: bool = False
+    """A picked chain must be of the character's primary school."""
+    same_as: str | None = None
+    """A pick must name the same value as this other choice's (the Towers' mastered
+    chain is the specialised one)."""
+
+    @model_validator(mode="after")
+    def _check_shape(self) -> Choice:
+        """A choice needs two or more options, or a value."""
+        if self.value is None and len(self.options) < 2:
+            raise ValueError(f"choice {self.id!r} needs two options or a value")
+
+        return self
 
 
 Effect = Annotated[
@@ -707,3 +761,4 @@ Effect = Annotated[
 """Any effect, told apart by its `type` field."""
 
 ChoiceOption.model_rebuild()
+Choice.model_rebuild()

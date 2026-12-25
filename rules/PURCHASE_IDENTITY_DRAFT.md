@@ -3,7 +3,7 @@
 > Status: **reviewed** (M4b step 2, 2026-12-24). The user's answers to the questions are
 > in section 8 and in `rules/RULINGS.md` (R119–R125). Sections 2–5 and 7 are built
 > (committed `4608c07`, `520d6d4`; see section 9); section 6 (guild choices with a free
-> value) is next.
+> value) is built too (awaiting review).
 
 ## 1. The problem
 
@@ -150,8 +150,9 @@ Specialisation.
 ## 6. Guild choices with a free value
 
 `MakeChoice` records an option label. Some choices also need a value the guild data
-can't list. Proposal: `MakeChoice` gains an optional `target`, using the same detail
-records:
+can't list. Built (second slice): `MakeChoice` takes an optional `value` (`ChoiceValue`:
+text, skill, list, chain, level), and the curated `Choice` says what each pick must name
+and the constraints on it (`rules/GUILD_EFFECTS_DRAFT.md`, section 3.5). The plan was:
 
 | Choice | Target | What the app can then check |
 | --- | --- | --- |
@@ -163,6 +164,22 @@ records:
 | Illuminati picks | to check what exactly is picked | |
 
 The Pathfinders' and Archers' chain choices already work: their options are rows (R122).
+
+As built:
+- Towers: `towers_specialised_chain` (Guild Rank 20, primary school, known to level 4)
+  and `towers_mastered_chain` (Guild Rank 50, the same chain, known to level 8); the
+  +1 / +2 is the choice's effect, shown with the chain (R126).
+- Temple of Freedom: each pick names what it halves; the half cost applies to it
+  automatically (R127).
+- Amazons: the Fabled Enemy category stays an option; the immunities (one per 20 Ranks
+  from Rank 10) and abilities (from Rank 20, at most Casting Level 2 per 20 Ranks when
+  chosen) are picks naming the effect.
+- Artificers: one item type per 5 levels of Enchant Item and Consecrate Item, all lists
+  together (the Ylevn example).
+- Paladins: the Paladin Weapon (Guild Rank 5) and Paladin Protection (10) vows, once.
+- Illuminati: Shadow Web or Dark Weakness, one pick per 20 Guild Ranks (the Alitae
+  example); enumerated options, no value.
+- A pick the cost engine refuses isn't kept (no price could be worked out with it).
 
 ## 7. What changes, and what doesn't
 

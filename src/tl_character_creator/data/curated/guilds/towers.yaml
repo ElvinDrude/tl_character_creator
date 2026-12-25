@@ -27,23 +27,36 @@ bonuses:
         condition: level 0 for the primary school only
 
   - text: "At Guild Rank 20, the Tower Mage can choose to specialise in a particular spell chain (which includes the mass versions of the spell) for his primary school, provided that he knows all the spells in the chain up to Level 4 (he can delay this bonus, until this criteria is met). Due to his improved knowledge, he can optionally cast the spell as if it was one level higher. Thus, a Fire Mage who has specialised in Flame Blade can cast a Flame Blade 0 as a Flame Blade 1. This ability can take the spell effect above the Level 10 boundary, so a specialised Flame Blade 10 would act as a Flame Blade 11, even though such a spell is normally not possible without a ritual. When specialising in a spell chain that is not continuous, such as the Earth spell Strength, the extra level will not have any real effect. This includes casting via items."
-    note: The chain is the character's pick, saved as a free-text choice in the character model.
+    note: >-
+      The chain is the pick's value. It must be known up to level 4: the chain itself, not
+      its mass versions (R126). "He can delay this bonus" - the pick is made when ready.
     effects:
-      - type: casting_modifier
-        castings: {own_primary_school: true}
-        change: May cast the specialised chain (and its mass versions) one level higher.
-        level_bonus: 1
+      - type: choice
+        id: towers_specialised_chain
+        made: on_gaining
+        value: chain
         from_guild_rank: 20
-        condition: the specialised chain only, once all of it up to level 4 is known
+        chain_known_to: 4
+        primary_school: true
+        effects:
+          - type: casting_modifier
+            change: May cast the specialised chain (and its mass versions) one level higher.
+            level_bonus: 1
 
   - text: "At Guild Rank 50, the Tower Mage can master his specialised spell chain, provided that he knows all the spells in the chain to level 8 (he can delay this bonus, until this criteria is met). Due to his superior knowledge, he can optionally cast the spell as if it was two levels higher. Thus, a Fire Mage who has mastered Flame Blade can cast a Flame Blade 0 as a Flame Blade 2. This ability can take the spell effect above the Level 10 boundary, so a mastered Flame Blade 10 would act as a Flame Blade 12, even though such a spell is normally not possible without a ritual. When mastering a spell chain that is not continuous, the extra two levels may not have any real effect. However, if the gaps are only one level, such as for the Earth spell Strength, the mastered spell will be cast at the next highest effect. This includes casting via items."
+    note: The mastered chain is the specialised one, known up to level 8 (R126).
     effects:
-      - type: casting_modifier
-        castings: {own_primary_school: true}
-        change: May cast the mastered chain two levels higher (replaces the specialisation's one).
-        level_bonus: 2
+      - type: choice
+        id: towers_mastered_chain
+        made: on_gaining
+        value: chain
         from_guild_rank: 50
-        condition: the specialised chain only, once all of it up to level 8 is known
+        chain_known_to: 8
+        same_as: towers_specialised_chain
+        effects:
+          - type: casting_modifier
+            change: May cast the mastered chain two levels higher (replaces the specialisation's one).
+            level_bonus: 2
 
   - text: "They are treated as having the Work with Cabal skill with other members of their Tower."
     effects:
