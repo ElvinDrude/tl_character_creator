@@ -572,6 +572,43 @@ traps:
     resisted_by: '-'
     power: null
     prerequisite: null
+hero_ability_examples:
+- name: Flexible Fighter
+  cost: 1-2KF
+- name: Battlefield Medic
+  cost: 1 KF
+- name: Tournament Fighter
+  cost: 1 KF+
+- name: 'DSI: (Miracle) Specialist (Path, Level 4)'
+  cost: 2 KF
+- name: Ecumenical Assistant
+  cost: 1 KF
+- name: 'DSI: Blessed by the (Path/School) Spirits (Path/School, Level 4)'
+  cost: 1 KF+
+- name: Precision Targetting
+  cost: 1 KF+
+- name: Ceremony Savant <n>
+  cost: 1 KF+
+- name: Treads Carefully
+  cost: 1 KF+
+- name: Air Blast Adept
+  cost: 1-3 KF
+- name: Natural Cure
+  cost: 1 KF
+- name: 'DSI: Divine Charity (Path, Level N)'
+  cost: 1 KF
+- name: Extended Aura
+  cost: 1 KF
+- name: Paladinic Purification
+  cost: 1 KF
+- name: Improved Bestow Life
+  cost: 1 KF
+- name: 'Shield of ALL Elven Blood: DSI Spellsword: Level 1'
+  cost: 1 KF
+- name: Ward of the Ancestors
+  cost: 1 KF+
+- name: 'DSI: Suspended Sentence (Justice 4)'
+  cost: 1 KF +1KF for additional use
 race_files:
 - human
 - elf

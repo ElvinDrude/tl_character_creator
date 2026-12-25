@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
 from .guilds import Guild, GuildGroup
+from .hero_abilities import HeroAbilityExample
 from .models import Race
 from .skill_rules import AdeptAbility, SkillPrerequisite
 
@@ -41,6 +42,8 @@ class DataSet(BaseModel):
     traps: CastingList
     """The trap table (Scouting Lore): each trap is bought with Create Trap at its
     level."""
+    hero_ability_examples: list[HeroAbilityExample]
+    """The Example Hero Abilities page's names and costs (effects are curated)."""
 
     @model_validator(mode="after")
     def _check_schema_version(self) -> DataSet:

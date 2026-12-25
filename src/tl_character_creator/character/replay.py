@@ -89,6 +89,7 @@ from .events import (
     AdeptSkill,
     AdjustFavour,
     Adjustment,
+    BackgroundApprenticeship,
     Buy,
     ChangePath,
     Character,
@@ -97,20 +98,25 @@ from .events import (
     EarnCP,
     Event,
     FreeSource,
+    GainHeroAbility,
+    GainInfluence,
     GiftOfWealth,
     GrantFree,
+    HeroAbilityBoon,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
     Promoted,
     ReduceSurcharge,
     Refocus,
+    RemoveInfluence,
     SpecialTuition,
     SpendCP,
     SpendFavour,
     SpendMP,
     ThresholdIncrease,
     Tuition,
+    UseInfluence,
 )
 from .favour import (
     GIFT_MINIMUM_RANK,
@@ -121,6 +127,13 @@ from .favour import (
     record_spending,
     tuition_class,
     tuition_problems,
+)
+from .heroes import (
+    difference_price,
+    gain_hero_ability,
+    gain_influence,
+    remove_influence,
+    use_influence,
 )
 from .identity import identity_findings, identity_prerequisites, normalise, refocus
 from .ranks import change_style, demote, promote
@@ -194,6 +207,15 @@ def mp_rate(cp_total: int) -> int:
     return max(1, -(-cp_total // 100))
 
 
+def _refs_approve(what: str) -> EventFinding:
+    """A restricted boon: "must be requested from and approved by the Character
+    Refs" (650)."""
+    return warning(
+        CharacterCheck.FAVOUR,
+        f"{what} must be requested from and approved by the Character Refs",
+    )
+
+
 class Replayer:
     """Replays timelines against a data set and its curated guild effects."""
 
@@ -258,6 +280,16 @@ class Replayer:
             state.favour_adjustment += event.amount
         elif isinstance(event, SpendFavour):
             cost = self._spend_favour(index, event, state, findings)
+        elif isinstance(event, GainHeroAbility):
+            findings += gain_hero_ability(
+                event.ability, "granted", index, state, self._engine
+            )
+        elif isinstance(event, GainInfluence):
+            findings += gain_influence(event, index, state, self._engine)
+        elif isinstance(event, UseInfluence):
+            findings += use_influence(event, state)
+        elif isinstance(event, RemoveInfluence):
+            findings += remove_influence(event.name, state)
         else:
             self._choose(event, state, findings)
 
@@ -584,6 +616,11 @@ class Replayer:
             if isinstance(purchase, CombinedPurchase):
                 cost = self._paid_for_parts(purchase, state, cost)
 
+            difference = difference_price(purchase, state, self._engine)
+            if difference is not None and cost_as is None:
+                cost, reason = difference
+                findings.append(note(CharacterCheck.HERO_ABILITY, f"{reason}: {cost}"))
+
             if event.cost_override is not None:
                 cost = event.cost_override
 
@@ -702,11 +739,19 @@ class Replayer:
                 klass = tuition_class(boon, purchase, self._engine)
                 buy = Buy(purchase=purchase)
                 cost += self._purchase(index, buy, state, findings, cost_as=klass)
-        else:
+        elif isinstance(boon, BackgroundApprenticeship):
             detail = BackgroundDetail(name=boon.skill)
             purchase = SkillPurchase(skill=BACKGROUND_ROW, detail=detail)
             grant = GrantFree(purchase=purchase, source=FreeSource.KINGDOM_FAVOUR)
             self._purchase(index, grant, state, findings)
+        elif isinstance(boon, HeroAbilityBoon):
+            findings.append(_refs_approve("a Hero Ability"))
+            findings += gain_hero_ability(
+                boon.ability, "Kingdom Favour", index, state, self._engine
+            )
+        else:
+            findings.append(_refs_approve("Restoration of the Spirit"))
+            findings += remove_influence(boon.influence, state)
 
         record_spending(index, boon, state)
         return cost

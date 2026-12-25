@@ -1,6 +1,12 @@
 """The character model: a timeline of events, replayed against the rules."""
 
-from .abilities import CharacterSheet, SheetEntry, character_sheet
+from .abilities import (
+    CharacterSheet,
+    HeroAbilityEntry,
+    InfluenceEntry,
+    SheetEntry,
+    character_sheet,
+)
 from .checks import free_background_allowance
 from .events import (
     AdeptSkill,
@@ -18,14 +24,20 @@ from .events import (
     Event,
     EventType,
     FreeSource,
+    GainHeroAbility,
+    GainInfluence,
     GiftOfWealth,
     GrantFree,
+    HeroAbility,
+    HeroAbilityBoon,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
     Promoted,
     ReduceSurcharge,
     Refocus,
+    RemoveInfluence,
+    RestorationOfTheSpirit,
     SpecialTuition,
     SpendCP,
     SpendFavour,
@@ -33,6 +45,7 @@ from .events import (
     ThresholdIncrease,
     Tuition,
     TuitionKind,
+    UseInfluence,
 )
 from .favour import FavourLedger, favour_ledger
 from .replay import EventResult, Replay, Replayer, mp_rate
@@ -64,8 +77,14 @@ __all__ = [
     "FavourLedger",
     "FormerGuild",
     "FreeSource",
+    "GainHeroAbility",
+    "GainInfluence",
     "GiftOfWealth",
     "GrantFree",
+    "HeroAbility",
+    "HeroAbilityBoon",
+    "HeroAbilityEntry",
+    "InfluenceEntry",
     "JoinGuild",
     "LeaveGuild",
     "MakeChoice",
@@ -73,8 +92,10 @@ __all__ = [
     "Promoted",
     "ReduceSurcharge",
     "Refocus",
+    "RemoveInfluence",
     "Replay",
     "Replayer",
+    "RestorationOfTheSpirit",
     "SheetEntry",
     "SpecialTuition",
     "SpendCP",
@@ -83,6 +104,7 @@ __all__ = [
     "ThresholdIncrease",
     "Tuition",
     "TuitionKind",
+    "UseInfluence",
     "character_sheet",
     "character_stats",
     "favour_ledger",

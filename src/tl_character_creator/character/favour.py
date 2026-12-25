@@ -32,9 +32,10 @@ from ..rules.castings import CastingKind
 from ..rules.names import skill_base_name
 from .events import (
     AdeptSkill,
-    BackgroundApprenticeship,
     Boon,
     GiftOfWealth,
+    HeroAbilityBoon,
+    RestorationOfTheSpirit,
     SpecialTuition,
     ThresholdIncrease,
     Tuition,
@@ -95,6 +96,9 @@ def boon_favour(boon: Boon) -> int:
     if isinstance(boon, GiftOfWealth):
         return boon.favour
 
+    if isinstance(boon, HeroAbilityBoon):
+        return boon.ability.tier
+
     return 1
 
 
@@ -119,7 +123,12 @@ def describe_boon(boon: Boon) -> str:
     if isinstance(boon, Tuition):
         return f"{boon.tuition.value.title()} Tuition"
 
-    assert isinstance(boon, BackgroundApprenticeship)
+    if isinstance(boon, HeroAbilityBoon):
+        return f"Hero Ability: {boon.ability.name}"
+
+    if isinstance(boon, RestorationOfTheSpirit):
+        return f"Restoration of the Spirit: {boon.influence}"
+
     return f"Background Apprenticeship: {boon.skill}"
 
 

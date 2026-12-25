@@ -13,6 +13,7 @@ from .casting_tables import (
     extract_traps,
 )
 from .guild_pages import extract_guilds
+from .hero_abilities_page import extract_hero_abilities
 from .pages import SnapshotPages
 from .race_tables import extract_races
 from .skills_page import extract_skill_rules
@@ -36,4 +37,5 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         skill_prerequisites=prerequisites,
         adept_abilities=abilities,
         traps=extract_traps(pages),
+        hero_ability_examples=extract_hero_abilities(pages),
     )

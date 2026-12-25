@@ -8,6 +8,7 @@ order the character had at that point.
 
 from __future__ import annotations
 
+from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -47,6 +48,10 @@ class EventType(StrEnum):
     SPEND_CP = "spend_cp"
     ADJUST_FAVOUR = "adjust_favour"
     SPEND_FAVOUR = "spend_favour"
+    GAIN_HERO_ABILITY = "gain_hero_ability"
+    GAIN_INFLUENCE = "gain_influence"
+    USE_INFLUENCE = "use_influence"
+    REMOVE_INFLUENCE = "remove_influence"
 
 
 class _Boon(BaseModel):
@@ -235,6 +240,8 @@ class BoonKind(StrEnum):
     SPECIAL_TUITION = "special_tuition"
     TUITION = "tuition"
     BACKGROUND_APPRENTICESHIP = "background_apprenticeship"
+    HERO_ABILITY = "hero_ability"
+    RESTORATION_OF_THE_SPIRIT = "restoration_of_the_spirit"
 
 
 class ThresholdIncrease(_Boon):
@@ -307,13 +314,48 @@ class BackgroundApprenticeship(_Boon):
     skill: str
 
 
+class HeroAbility(_Boon):
+    """A Hero Ability (section 3 of the draft): a known one (`hero_abilities.yaml`)
+    with its effects, or any other as text (R130). `parameters` change a known
+    one's for a variant ("to: 2H Blunt")."""
+
+    name: str
+    tier: int = Field(default=1, ge=1)
+    """How much Kingdom Favour has been put into it, which decides how strong it
+    is: Flexible Fighter bought "For 1 KF" is tier 1, "For 2 KF" tier 2 (with the
+    tier 1 effects too). Buying it again ("more potent") adds to it. A Hero Ability
+    from a GM or a Spiritual Influence gives the tier it was granted at."""
+    parameters: dict[str, str] = Field(default_factory=dict[str, str])
+    text: str | None = None
+
+
+class HeroAbilityBoon(_Boon):
+    """The Hero Ability boon: a new Hero Ability, or more Favour on one held ("make an
+    existing Hero Ability more potent"). Restricted: Character Ref approval. It costs
+    the ability's `tier` in Favour: the Favour put into it, or added to it."""
+
+    kind: Literal[BoonKind.HERO_ABILITY] = BoonKind.HERO_ABILITY
+    ability: HeroAbility
+
+
+class RestorationOfTheSpirit(_Boon):
+    """Remove a Spiritual Influence (restricted: Character Ref approval)."""
+
+    kind: Literal[BoonKind.RESTORATION_OF_THE_SPIRIT] = (
+        BoonKind.RESTORATION_OF_THE_SPIRIT
+    )
+    influence: str
+
+
 Boon = Annotated[
     ThresholdIncrease
     | AdeptSkill
     | GiftOfWealth
     | SpecialTuition
     | Tuition
-    | BackgroundApprenticeship,
+    | BackgroundApprenticeship
+    | HeroAbilityBoon
+    | RestorationOfTheSpirit,
     Field(discriminator="kind"),
 ]
 """Any Kingdom Favour boon, told apart by `kind`."""
@@ -324,6 +366,45 @@ class SpendFavour(_Event):
 
     type: Literal[EventType.SPEND_FAVOUR] = EventType.SPEND_FAVOUR
     boon: Boon
+
+
+class GainHeroAbility(_Event):
+    """A Hero Ability granted by a GM (the Baron's "immediately granted a point of
+    Kingdom Favour in the form of his Hero Ability"), not bought with Favour."""
+
+    type: Literal[EventType.GAIN_HERO_ABILITY] = EventType.GAIN_HERO_ABILITY
+    ability: HeroAbility
+
+
+class GainInfluence(_Event):
+    """A Spiritual Influence (530: "A name, a path/school and a level"), maybe with a
+    Hero Ability. It may last a fixed time, a fixed number of uses, or both (R134):
+    `started` is when it began (chosen apart from when it's entered)."""
+
+    type: Literal[EventType.GAIN_INFLUENCE] = EventType.GAIN_INFLUENCE
+    name: str
+    casting_list: str
+    level: int = Field(ge=0)
+    started: date
+    ends: date | None = None
+    uses: int | None = Field(default=None, ge=1)
+    hero_ability: HeroAbility | None = None
+
+
+class UseInfluence(_Event):
+    """Uses of a Spiritual Influence that lasts a number of uses."""
+
+    type: Literal[EventType.USE_INFLUENCE] = EventType.USE_INFLUENCE
+    name: str
+    times: int = Field(default=1, ge=1)
+
+
+class RemoveInfluence(_Event):
+    """A Spiritual Influence removed (by whatever granted it, or dispelled after a
+    year and a day: 530); its Hero Ability goes with it."""
+
+    type: Literal[EventType.REMOVE_INFLUENCE] = EventType.REMOVE_INFLUENCE
+    name: str
 
 
 class ChangePath(_Event):
@@ -361,7 +442,11 @@ Event = Annotated[
     | ReduceSurcharge
     | SpendCP
     | AdjustFavour
-    | SpendFavour,
+    | SpendFavour
+    | GainHeroAbility
+    | GainInfluence
+    | UseInfluence
+    | RemoveInfluence,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

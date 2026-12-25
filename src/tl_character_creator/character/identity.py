@@ -52,10 +52,12 @@ from ..engine.details import (
 )
 from ..rules.adepts import AdeptCuration, Need
 from ..rules.castings import CastingKind
+from ..rules.hero_abilities import ExtraAdept
 from ..rules.names import chain_name, skill_base_name
 from ..rules.prerequisites import CastingRequirement, stated_prerequisites
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, weapon_types
 from .events import Refocus
+from .heroes import extra_adepts
 from .state import (
     CharacterCheck,
     CharacterState,
@@ -133,7 +135,7 @@ def identity_findings(
         expected = "no detail" if kind is None else f"a {kind.value} detail"
         return [block(CharacterCheck.DETAIL, f"{base} takes {expected}")]
 
-    problems = _detail_problems(base, purchase.level, detail, engine)
+    problems = _detail_problems(base, purchase.level, detail, state, engine)
     findings = [block(CharacterCheck.DETAIL, p) for p in problems]
     if isinstance(detail, AdeptDetail):
         findings += _adept_warnings(base, detail)
@@ -145,7 +147,11 @@ def identity_findings(
 
 
 def _detail_problems(
-    base: str, level: int, detail: Detail, engine: CostEngine
+    base: str,
+    level: int,
+    detail: Detail,
+    state: CharacterState,
+    engine: CostEngine,
 ) -> list[str]:
     """What's wrong with a detail of the right kind for its row."""
     groups = engine.curation.skill_groups.groups
@@ -169,7 +175,7 @@ def _detail_problems(
         ]
 
     if isinstance(detail, AdeptDetail):
-        return _adept_problems(base, level, detail, engine)
+        return _adept_problems(base, level, detail, state, engine)
 
     if isinstance(detail, TrapDetail):
         try:
@@ -184,10 +190,15 @@ def _detail_problems(
 
 
 def _adept_problems(
-    base: str, level: int, detail: AdeptDetail, engine: CostEngine
+    base: str,
+    level: int,
+    detail: AdeptDetail,
+    state: CharacterState,
+    engine: CostEngine,
 ) -> list[str]:
     """What's wrong with an Adept purchase's ability (at its own level, which
-    prices it) and subject."""
+    prices it) and subject. A Hero Ability may allow one the Adept skill doesn't
+    have, for one chain (Air Blast Adept)."""
     ability = next(
         (
             a
@@ -196,12 +207,17 @@ def _adept_problems(
         ),
         None,
     )
-    if ability is None:
+    extra = _extra_adept(base, detail, state, engine)
+    if ability is not None:
+        expected = ability.level
+    elif extra is not None:
+        expected = extra.level
+    else:
         return [f"{base} has no ability {detail.ability!r}"]
 
     problems: list[str] = []
-    if level != ability.level:
-        problems.append(f"{detail.ability} is level {ability.level}, not {level}")
+    if level != expected:
+        problems.append(f"{detail.ability} is level {expected}, not {level}")
 
     curation = _curation(base, engine)
     excluded = curation.not_for.get(detail.ability) if curation else None
@@ -511,11 +527,21 @@ def _is_use(owned: Owned, base: str, detail: AdeptDetail, ability: str) -> bool:
 def _adept_missing(
     base: str, detail: AdeptDetail, state: CharacterState, engine: CostEngine
 ) -> list[str]:
-    """The curated Adept prerequisites this purchase lacks."""
+    """The curated Adept prerequisites this purchase lacks (or a Hero Ability's
+    extra Adept's)."""
     curation = _curation(base, engine)
     rules = curation.abilities.get(detail.ability) if curation else None
     if rules is None:
-        return []
+        extra = _extra_adept(base, detail, state, engine)
+        if extra is None:
+            return []
+
+        wanted = _uses(state, base, detail, detail.ability) + 1
+        return [
+            f"{wanted} use(s) of {other}"
+            for other in extra.uses_of
+            if _uses(state, base, detail, other) < wanted
+        ]
 
     skips: list[str] = []
     if curation and curation.missile_skips and detail.type is not None:
@@ -533,6 +559,26 @@ def _adept_missing(
         missing.append(f"one of: {rules.text}")
 
     return missing
+
+
+def _extra_adept(
+    base: str, detail: AdeptDetail, state: CharacterState, engine: CostEngine
+) -> ExtraAdept | None:
+    """A Hero Ability's extra Adept ability matching this purchase: the same Adept
+    skill and ability, for the Hero Ability's chain."""
+    for extra, parameters in extra_adepts(state, engine):
+        chain = parameters.get("chain")
+        if (
+            extra.adept == base
+            and extra.ability == detail.ability
+            and detail.casting_list == parameters.get("casting_list")
+            and chain is not None
+            and detail.chain is not None
+            and chain_name(detail.chain) == chain_name(chain)
+        ):
+            return extra
+
+    return None
 
 
 def _meets(need: Need, state: CharacterState, engine: CostEngine) -> bool:

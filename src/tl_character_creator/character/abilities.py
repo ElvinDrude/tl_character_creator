@@ -9,6 +9,8 @@ guild in that group.
 
 from __future__ import annotations
 
+from datetime import date
+
 from pydantic import BaseModel, ConfigDict
 
 from ..engine import ChoiceValue, CostEngine
@@ -26,6 +28,7 @@ from ..rules.effects import (
     TreatedAsHaving,
     amount_value,
 )
+from .heroes import known
 from .ranks import display_title, rank_items
 from .state import CharacterState
 from .stats import bonuses_in_force
@@ -64,17 +67,57 @@ class SheetEntry(BaseModel):
     """What the guild pick behind it named (a chain, an immunity, a vow, ...)."""
 
 
+class HeroAbilityEntry(BaseModel):
+    """A Hero Ability on the character sheet."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str
+    tier: int
+    """How much Kingdom Favour has been put into it, which decides how strong it
+    is: Flexible Fighter bought "For 1 KF" is tier 1, "For 2 KF" tier 2 (with the
+    tier 1 effects too). Buying it again ("more potent") adds to it. A Hero Ability
+    from a GM or a Spiritual Influence gives the tier it was granted at."""
+    source: str
+    text: str | None
+    parameters: dict[str, str]
+    known: bool
+    """A known Hero Ability (with its effects), or text only."""
+
+
+class InfluenceEntry(BaseModel):
+    """A Spiritual Influence on the character sheet."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str
+    casting_list: str
+    level: int
+    started: date
+    ends: date | None
+    uses: int | None
+    used: int
+    ended: bool
+    """Past its end date, or its uses used up."""
+
+
 class CharacterSheet(BaseModel):
-    """The character's title and listed abilities."""
+    """The character's title, listed abilities, Hero Abilities and Spiritual
+    Influences."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     title: str | None
     entries: list[SheetEntry]
+    hero_abilities: list[HeroAbilityEntry]
+    influences: list[InfluenceEntry]
 
 
-def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet:
-    """The character's title and abilities now."""
+def character_sheet(
+    state: CharacterState, engine: CostEngine, today: date | None = None
+) -> CharacterSheet:
+    """The character's title and abilities now (`today` decides which Spiritual
+    Influences have ended; default: the real date)."""
     entries: list[SheetEntry] = []
     title: str | None = None
     for bonus in bonuses_in_force(state, engine):
@@ -105,7 +148,35 @@ def character_sheet(state: CharacterState, engine: CostEngine) -> CharacterSheet
                     )
                 )
 
-    return CharacterSheet(title=title, entries=entries)
+    on = today or date.today()
+    heroes = [
+        HeroAbilityEntry(
+            name=h.name,
+            tier=h.tier,
+            source=h.source,
+            text=h.text,
+            parameters=dict(h.parameters),
+            known=known(h.name, engine) is not None,
+        )
+        for h in state.hero_abilities
+    ]
+    influences = [
+        InfluenceEntry(
+            name=i.name,
+            casting_list=i.casting_list,
+            level=i.level,
+            started=i.started,
+            ends=i.ends,
+            uses=i.uses,
+            used=i.used,
+            ended=i.ended(on),
+        )
+        for i in state.influences
+        if not i.removed
+    ]
+    return CharacterSheet(
+        title=title, entries=entries, hero_abilities=heroes, influences=influences
+    )
 
 
 def describe_value(value: ChoiceValue) -> str:

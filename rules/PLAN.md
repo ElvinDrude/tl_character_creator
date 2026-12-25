@@ -484,6 +484,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     limit; its Mastery level waits for background levels, step 5).
   - Next slices: Hero Abilities (curated, R130) and Spiritual Influences (R134); then
     lasting stat changes (R131) and refunds.
+- M4b step 4, second slice (awaiting review): Hero Abilities and Spiritual Influences
+  (draft sections 3-4; `character/heroes.py`).
+  - Known Hero Abilities curated in `data/curated/hero_abilities.yaml` (R130): the
+    example page's names and costs are extracted (`DataSet.hero_ability_examples`)
+    and checked; tiers add up; parameters make variants.
+  - Effects: `price_difference` (Flexible Fighter: the price difference when the
+    `from` type's step is owned, refund on gaining it; Favoured / Chosen at 2 KF) and
+    `extra_adept` (Air Blast Adept, allowed by the identity checks).
+  - Events: the Hero Ability and Restoration of the Spirit boons (Ref approval),
+    `GainHeroAbility` (GM grants), `GainInfluence` (start date, end date, uses: R134),
+    `UseInfluence`, `RemoveInfluence` (removes its Hero Ability). The sheet lists
+    Hero Abilities (source, tier, known) and influences (ended or not).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with

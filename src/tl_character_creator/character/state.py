@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -52,6 +53,10 @@ class CharacterCheck(StrEnum):
     """A guild group promotion that must be requested from the Character Ref."""
     FAVOUR = "favour"
     """Kingdom Favour overspent, or a boon that doesn't fit its rules."""
+    HERO_ABILITY = "hero_ability"
+    """A Hero Ability that isn't a known one (text only), or its refunds."""
+    INFLUENCE = "influence"
+    """A Spiritual Influence missing, used up, or already held."""
     BOUGHT_RANK = "bought_rank"
     """A promotion that should have been bought (after a bought commission)."""
     DETAIL = "detail"
@@ -200,6 +205,49 @@ class FavourSpent:
 
 
 @dataclass
+class HeroAbilityHeld:
+    """A Hero Ability the character has."""
+
+    name: str
+    tier: int
+    """How much Kingdom Favour has been put into it, which decides how strong it
+    is: Flexible Fighter bought "For 1 KF" is tier 1, "For 2 KF" tier 2 (with the
+    tier 1 effects too). Buying it again ("more potent") adds to it. A Hero Ability
+    from a GM or a Spiritual Influence gives the tier it was granted at."""
+    parameters: dict[str, str]
+    """Its parameters: the known ability's, changed by the character's."""
+    text: str | None
+    source: str
+    """"Kingdom Favour", "granted", or "influence: <name>"."""
+    index: int
+    """The event it came from."""
+
+
+@dataclass
+class InfluenceHeld:
+    """A Spiritual Influence the character has (or had: `removed`)."""
+
+    name: str
+    casting_list: str
+    level: int
+    started: date
+    ends: date | None
+    uses: int | None
+    used: int = 0
+    removed: bool = False
+
+    def ended(self, today: date) -> bool:
+        """Whether it has run out: removed, past its end date, or its uses used."""
+        if self.removed:
+            return True
+
+        if self.ends is not None and today > self.ends:
+            return True
+
+        return self.uses is not None and self.used >= self.uses
+
+
+@dataclass
 class CharacterState:
     """The character after some events (mutated by the replay)."""
 
@@ -236,6 +284,10 @@ class CharacterState:
     """Threshold stat -> extra threshold from Kingdom Favour (`PricingContext`)."""
     tuition: list[ChoiceValue] = field(default_factory=list[ChoiceValue])
     """What Kingdom Favour's Special Tuition has opened (`PricingContext`)."""
+    hero_abilities: list[HeroAbilityHeld] = field(
+        default_factory=list["HeroAbilityHeld"]
+    )
+    influences: list[InfluenceHeld] = field(default_factory=list["InfluenceHeld"])
 
     @property
     def rank(self) -> int:

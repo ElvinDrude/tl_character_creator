@@ -1,0 +1,51 @@
+# Hand-curated. The known Hero Abilities (rules/hero_abilities.py, R130): every one on
+# the Example Hero Abilities page (with its cost as extracted; the curation check reports
+# changes), and any the Character Refs create later (no `cost`). Tiers are the Kingdom
+# Favour spent and add up. Most are text only; the effects model those that change
+# prices. Parameters are the example's; a character's Hero Ability can change them for a
+# variant (a Flexible Fighter for blunt weapons, an adept for another spell).
+
+- name: Flexible Fighter
+  cost: 1-2KF
+  parameters: {from: 1H Sharp, to: 2H Sharp}
+  tiers:
+    1:
+      - {type: price_difference}
+    2:
+      - {type: price_difference, favoured: true}
+      - type: narrative
+        text: Weapon adepts bought for either style can be used with either.
+
+- name: Air Blast Adept
+  cost: 1-3 KF
+  parameters: {casting_list: Air, chain: Air Blast}
+  note: Through and True Strike are "level 3 spell adepts" as the page says.
+  tiers:
+    1:
+      - {type: extra_adept, adept: Magic Adept, ability: Piercing, level: 1}
+    2:
+      - {type: extra_adept, adept: Magic Adept, ability: Through, level: 3, uses_of: [Piercing]}
+    3:
+      - type: extra_adept
+        adept: Magic Adept
+        ability: True Strike
+        level: 3
+        uses_of: [Piercing, Through, Swift, Undodgeable]
+
+# Text only (no effect on prices):
+- {name: Battlefield Medic, cost: 1 KF}
+- {name: Tournament Fighter, cost: 1 KF+}
+- {name: "DSI: (Miracle) Specialist (Path, Level 4)", cost: 2 KF}
+- {name: Ecumenical Assistant, cost: 1 KF}
+- {name: "DSI: Blessed by the (Path/School) Spirits (Path/School, Level 4)", cost: 1 KF+}
+- {name: Precision Targetting, cost: 1 KF+}
+- {name: Ceremony Savant <n>, cost: 1 KF+}
+- {name: Treads Carefully, cost: 1 KF+}
+- {name: Natural Cure, cost: 1 KF}
+- {name: "DSI: Divine Charity (Path, Level N)", cost: 1 KF}
+- {name: Extended Aura, cost: 1 KF}
+- {name: Paladinic Purification, cost: 1 KF}
+- {name: Improved Bestow Life, cost: 1 KF}
+- {name: "Shield of ALL Elven Blood: DSI Spellsword: Level 1", cost: 1 KF}
+- {name: Ward of the Ancestors, cost: 1 KF+}
+- {name: "DSI: Suspended Sentence (Justice 4)", cost: 1 KF +1KF for additional use}

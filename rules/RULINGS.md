@@ -713,7 +713,9 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   effect on prices where it has one, modelled as well as possible; a new one is added
   when the Refs create it. An unknown Hero Ability is text only.
   - Pages: Example Hero Abilities (742). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/rules/hero_abilities.py`,
+    `src/tl_character_creator/data/curated/hero_abilities.yaml`,
+    `src/tl_character_creator/character/heroes.py`.
 - **R131** — Summon Undead Servant takes its Life automatically when a level is bought
   (1 for the first level, then <n>); paying in Death Threshold instead (1 per 250 Life)
   is a choice recorded on the purchase.
@@ -728,7 +730,8 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
 - **R134** — A Spiritual Influence may last a fixed time, a fixed number of uses, or
   both. Its start date is recorded, chosen separately from when it's entered.
   - Pages: Spiritual Influences (530). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/character/events.py`,
+    `src/tl_character_creator/character/heroes.py`.
 
 - **R135** — Gift of Wealth's minimum Ranks (20 / 60 / 100 for 1 / 2 / 3 Favour) apply
   only to requisitioning the table's equipment (superior / masterwork / legendary

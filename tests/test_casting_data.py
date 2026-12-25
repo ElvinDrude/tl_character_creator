@@ -189,6 +189,7 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
                 list_kind=CastingListKind.TRAPS,
                 lines=[],
             ),
+            hero_ability_examples=[],
         )
 
 

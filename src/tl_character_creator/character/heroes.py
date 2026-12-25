@@ -1,0 +1,318 @@
+"""Hero Abilities and Spiritual Influences (`rules/KINGDOM_FAVOUR_DRAFT.md` sections 3
+and 4; R130, R134).
+
+- A Hero Ability comes from Kingdom Favour (the boon; buying it again adds Favour to
+  the one held), a GM grant, or a Spiritual Influence. A known one
+  (`data/curated/hero_abilities.yaml`) has the effects of its tiers; any other is
+  text (a note says so).
+- `price_difference` (Flexible Fighter): a skill of the `to` weapon type costs the
+  difference between its price and the `from` type's skill of the same step, when
+  that's owned; on gaining it, what was paid above that is refunded.
+- `extra_adept` (Air Blast Adept): an Adept ability for the parameters' chain, which
+  the identity checks allow (`identity`).
+- A Spiritual Influence has a start date chosen apart from when it's entered, and may
+  end on a date or after a number of uses (R134). Removing it removes its Hero
+  Ability.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+from ..engine import (
+    CostEngine,
+    FavouredDetail,
+    PricingContext,
+    Purchase,
+    SkillPurchase,
+    WeaponDetail,
+)
+from ..engine.details import FAVOURED_ROWS, chain_and_step
+from ..rules.hero_abilities import (
+    ExtraAdept,
+    HeroAbilityCuration,
+    HeroEffect,
+    PriceDifference,
+    effects_at,
+)
+from ..rules.names import skill_base_name
+from ..rules.weapons import WEAPON_CHAINS, WeaponType
+from .events import GainInfluence, HeroAbility, UseInfluence
+from .state import (
+    CharacterCheck,
+    CharacterState,
+    EventFinding,
+    HeroAbilityHeld,
+    InfluenceHeld,
+    block,
+    note,
+)
+
+
+def known(name: str, engine: CostEngine) -> HeroAbilityCuration | None:
+    """The curated Hero Ability of this name, if it's a known one."""
+    return next((h for h in engine.curation.hero_abilities if h.name == name), None)
+
+
+def hero_effects(
+    state: CharacterState, engine: CostEngine
+) -> Iterator[tuple[HeroAbilityHeld, HeroEffect]]:
+    """The effects in force from the character's Hero Abilities."""
+    for held in state.hero_abilities:
+        curation = known(held.name, engine)
+        if curation is not None:
+            for effect in effects_at(curation, held.tier):
+                yield held, effect
+
+
+def gain_hero_ability(
+    ability: HeroAbility,
+    source: str,
+    index: int,
+    state: CharacterState,
+    engine: CostEngine,
+) -> list[EventFinding]:
+    """Add a Hero Ability (or Favour to one held from Kingdom Favour), applying the
+    refunds of any `price_difference` it newly brings."""
+    findings: list[EventFinding] = []
+    curation = known(ability.name, engine)
+    if curation is None:
+        findings.append(
+            note(
+                CharacterCheck.HERO_ABILITY,
+                f"{ability.name} isn't a known Hero Ability: text only",
+            )
+        )
+
+    defaults = dict(curation.parameters) if curation else {}
+    held = next(
+        (
+            h
+            for h in state.hero_abilities
+            if h.name == ability.name and h.source == source == "Kingdom Favour"
+        ),
+        None,
+    )
+    if held is not None:
+        held.tier += ability.tier
+        held.parameters.update(ability.parameters)
+    else:
+        held = HeroAbilityHeld(
+            name=ability.name,
+            tier=ability.tier,
+            parameters=defaults | ability.parameters,
+            text=ability.text,
+            source=source,
+            index=index,
+        )
+        state.hero_abilities.append(held)
+
+    findings += _refunds(held, state, engine)
+    return findings
+
+
+def _refunds(
+    held: HeroAbilityHeld, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """Give back what was paid above the price difference for the skills a
+    `price_difference` covers ("Points spent on these skills before buying this
+    ability are refunded")."""
+    curation = known(held.name, engine)
+    if curation is None:
+        return []
+
+    findings: list[EventFinding] = []
+    for effect in effects_at(curation, held.tier):
+        if not (isinstance(effect, PriceDifference) and effect.refund):
+            continue
+
+        for owned in state.owned:
+            if owned.lost or owned.free is not None:
+                continue
+
+            difference = _difference(owned.purchase, held, effect, state, engine)
+            if difference is not None and difference < owned.cost:
+                refund = owned.cost - difference
+                state.cp_spent -= refund
+                owned.cost = difference
+                findings.append(
+                    note(
+                        CharacterCheck.HERO_ABILITY,
+                        f"{held.name}: {refund} CP refunded for "
+                        f"{skill_base_name(_skill(owned.purchase))}",
+                    )
+                )
+
+    return findings
+
+
+def _skill(purchase: Purchase) -> str:
+    """A purchase's skill name (for messages)."""
+    return purchase.skill if isinstance(purchase, SkillPurchase) else ""
+
+
+def difference_price(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> tuple[int, str] | None:
+    """A purchase's price under a held `price_difference`, with a note (None: none
+    applies)."""
+    for held, effect in hero_effects(state, engine):
+        if isinstance(effect, PriceDifference):
+            difference = _difference(purchase, held, effect, state, engine)
+            if difference is not None:
+                return difference, f"{held.name}: the price difference"
+
+    return None
+
+
+def _difference(
+    purchase: Purchase,
+    held: HeroAbilityHeld,
+    effect: PriceDifference,
+    state: CharacterState,
+    engine: CostEngine,
+) -> int | None:
+    """The price difference for a purchase a `price_difference` covers, when the
+    `from` type's counterpart is owned (None: not covered, or no counterpart)."""
+    counterpart = _counterpart(purchase, held, effect, state)
+    if counterpart is None:
+        return None
+
+    context: PricingContext = state.context()
+    to_price = engine.price(purchase, context).cost
+    from_price = engine.price(counterpart, context).cost
+    return max(0, to_price - from_price)
+
+
+def _counterpart(
+    purchase: Purchase,
+    held: HeroAbilityHeld,
+    effect: PriceDifference,
+    state: CharacterState,
+) -> SkillPurchase | None:
+    """The owned `from` skill of the same step as a covered `to` purchase."""
+    if not isinstance(purchase, SkillPurchase):
+        return None
+
+    try:
+        to_type = WeaponType(held.parameters["to"])
+        from_type = WeaponType(held.parameters["from"])
+    except (KeyError, ValueError):
+        return None
+
+    base = skill_base_name(purchase.skill)
+    detail = purchase.detail
+    if base in FAVOURED_ROWS:
+        if not (effect.favoured and isinstance(detail, FavouredDetail)):
+            return None
+
+        if detail.type is not to_type:
+            return None
+
+        found = [
+            o.purchase
+            for o in state.owned
+            if not o.lost
+            and isinstance(o.purchase, SkillPurchase)
+            and skill_base_name(o.purchase.skill) == base
+            and isinstance(o.purchase.detail, FavouredDetail)
+            and o.purchase.detail.type is from_type
+        ]
+        return found[0] if found else None
+
+    if not (isinstance(detail, WeaponDetail) and detail.type is to_type):
+        return None
+
+    if base == "Subdue Proficiency":
+        wanted = SkillPurchase(skill=base, detail=WeaponDetail(type=from_type))
+    else:
+        step = chain_and_step(base)
+        from_chain = WEAPON_CHAINS[from_type]
+        if step is None or from_chain is None:
+            return None
+
+        wanted = SkillPurchase(
+            skill=f"{from_chain} {step[1]}", detail=WeaponDetail(type=from_type)
+        )
+
+    return wanted if state.owns(wanted) else None
+
+
+def extra_adepts(
+    state: CharacterState, engine: CostEngine
+) -> list[tuple[ExtraAdept, dict[str, str]]]:
+    """The extra Adept abilities the character's Hero Abilities allow, with their
+    parameters (the chain they're for)."""
+    return [
+        (effect, held.parameters)
+        for held, effect in hero_effects(state, engine)
+        if isinstance(effect, ExtraAdept)
+    ]
+
+
+# Spiritual Influences -----------------------------------------------------------------
+
+
+def gain_influence(
+    event: GainInfluence, index: int, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """Add a Spiritual Influence, and its Hero Ability if it has one."""
+    if any(i.name == event.name and not i.removed for i in state.influences):
+        return [block(CharacterCheck.INFLUENCE, f"{event.name} is held already")]
+
+    state.influences.append(
+        InfluenceHeld(
+            name=event.name,
+            casting_list=event.casting_list,
+            level=event.level,
+            started=event.started,
+            ends=event.ends,
+            uses=event.uses,
+        )
+    )
+    if event.hero_ability is None:
+        return []
+
+    source = f"influence: {event.name}"
+    return gain_hero_ability(event.hero_ability, source, index, state, engine)
+
+
+def use_influence(event: UseInfluence, state: CharacterState) -> list[EventFinding]:
+    """Use up uses of a Spiritual Influence."""
+    held = _held(event.name, state)
+    if held is None:
+        return [
+            block(CharacterCheck.INFLUENCE, f"no Spiritual Influence {event.name!r}")
+        ]
+
+    if held.uses is None:
+        return [block(CharacterCheck.INFLUENCE, f"{event.name} has no number of uses")]
+
+    held.used += event.times
+    if held.used > held.uses:
+        return [
+            block(
+                CharacterCheck.INFLUENCE,
+                f"{event.name} has {held.uses} uses, {held.used} used",
+            )
+        ]
+
+    return []
+
+
+def remove_influence(name: str, state: CharacterState) -> list[EventFinding]:
+    """Remove a Spiritual Influence and its Hero Ability."""
+    held = _held(name, state)
+    if held is None:
+        return [block(CharacterCheck.INFLUENCE, f"no Spiritual Influence {name!r}")]
+
+    held.removed = True
+    state.hero_abilities = [
+        h for h in state.hero_abilities if h.source != f"influence: {name}"
+    ]
+    return []
+
+
+def _held(name: str, state: CharacterState) -> InfluenceHeld | None:
+    """A Spiritual Influence held now (not removed), by name."""
+    return next((i for i in state.influences if i.name == name and not i.removed), None)

@@ -9,6 +9,8 @@ Layout (`data/curated/`, hand-written, never touched by the extractor):
 - `guild_groups/<group>.yaml`: `GroupCuration` (e.g. the Defender ranks)
 - `adepts.yaml`: `AdeptCuration` per Adept skill: what the Skills page's Adept
   prerequisites mean (`adepts`)
+- `hero_abilities.yaml`: `HeroAbilityCuration`, the known Hero Abilities: the example
+  page's and any the Character Refs create (`hero_abilities`)
 
 Each curated item quotes the site text it describes. `check_curation` compares
 the overlay with the extracted guild data and reports:
@@ -47,6 +49,7 @@ from .effects import (
     TrainingFromGuild,
 )
 from .guilds import Guild
+from .hero_abilities import HeroAbilityCuration, check_hero_abilities
 from .loading import BUNDLED_DATA_DIR
 from .selectors import SkillGroups, resolve_castings, resolve_skills
 
@@ -123,6 +126,7 @@ class Curation(_Model):
     guilds: list[GuildCuration]
     groups: list[GroupCuration]
     adepts: list[AdeptCuration]
+    hero_abilities: list[HeroAbilityCuration]
 
 
 class CurationReport(BaseModel):
@@ -166,6 +170,7 @@ def load_curation(directory: Path = BUNDLED_CURATION_DIR) -> Curation:
                 for p in sorted((directory / "guild_groups").glob("*.yaml"))
             ],
             "adepts": _read_yaml(directory / "adepts.yaml"),
+            "hero_abilities": _read_yaml(directory / "hero_abilities.yaml"),
         }
     )
 
@@ -431,6 +436,14 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     _compare_text(dataset, curation, report)
     stale, uncurated, invalid = check_adepts(
         dataset, curation.adepts, curation.skill_groups
+    )
+    report.stale += stale
+    report.uncurated += uncurated
+    report.invalid += invalid
+    stale, uncurated, invalid = check_hero_abilities(
+        dataset.hero_ability_examples,
+        curation.hero_abilities,
+        {a.adept for a in dataset.adept_abilities},
     )
     report.stale += stale
     report.uncurated += uncurated
