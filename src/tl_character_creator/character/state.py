@@ -57,6 +57,8 @@ class CharacterCheck(StrEnum):
     """A Hero Ability that isn't a known one (text only), or its refunds."""
     INFLUENCE = "influence"
     """A Spiritual Influence missing, used up, or already held."""
+    BACKGROUND = "background"
+    """An unknown background, or changing it once chosen."""
     STAT_CHANGE = "stat_change"
     """Death Threshold at 0, or raised above the race's maximum."""
     REMOVAL = "removal"

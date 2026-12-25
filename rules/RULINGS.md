@@ -672,7 +672,8 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
 - **R124** — Background skill names are free text until the background skill tables
   are data (M4b step 5); then they're checked against them.
   - Pages: Backgrounds (582). Date: 2026-12-24. Applied in:
-    `rules/PURCHASE_IDENTITY_DRAFT.md`, `src/tl_character_creator/engine/details.py`.
+    `rules/PURCHASE_IDENTITY_DRAFT.md`, `src/tl_character_creator/engine/details.py`,
+    `src/tl_character_creator/character/identity.py` (checked since M4b step 5).
 - **R125** — Claw is a weapon type of its own, usually for monsters only; player
   characters use it through the Claw Hand miracle, for Weapon Adepts (not Disarm).
   - Pages: Skills (799). Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`,

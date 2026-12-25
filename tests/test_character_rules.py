@@ -228,25 +228,28 @@ def test_free_skill_that_comes_with_a_purchase(replayer: Replayer) -> None:
 def test_free_background_skills(replayer: Replayer) -> None:
     """Backgrounds page: 4 free up to Rank 10, one more every 10 Ranks."""
     assert [free_background_allowance(r) for r in (2, 9, 10, 25)] == [4, 4, 5, 6]
-    background = GrantFree(
-        purchase=SkillPurchase(
-            skill="Background Skills", detail=BackgroundDetail(name="Climbing")
-        ),
-        source=FreeSource.BACKGROUND,
-    )
-    start = Created(race="Human", classes=["Scout"])
-    replay = play(replayer, start, *[background] * 5, EarnCP(cp=80), background)
+
+    def background(name: str) -> GrantFree:
+        detail = BackgroundDetail(name=name)
+        purchase = SkillPurchase(skill="Background Skills", detail=detail)
+        return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)
+
+    nomad = [
+        "Climbing",
+        "Cooking",
+        "Riding",
+        "Rowing",
+        "Sailing",
+        "Swimming",
+        "Tanning",
+    ]
+    free = [background(n) for n in nomad]
+    start = Created(race="Human", classes=["Scout"], background="Nomad")
+    replay = play(replayer, start, *free[:5], EarnCP(cp=80), free[5])
     assert [checks(replay, i) for i in range(1, 5)] == [[]] * 4
     assert checks(replay, 5) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
     assert checks(replay, 7) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
-    approved = GrantFree(
-        purchase=background.purchase,
-        source=FreeSource.BACKGROUND,
-        approved=["free_skill"],
-    )
-    ok = play(
-        replayer, start.model_copy(update={"cp": 100}), *[background] * 4, approved
-    )
+    ok = play(replayer, start.model_copy(update={"cp": 100}), *free[:5])
     assert ok.results[5].findings == []  # Rank 10: a fifth
 
 

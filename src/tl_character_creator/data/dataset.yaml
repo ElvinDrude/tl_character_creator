@@ -609,6 +609,130 @@ hero_ability_examples:
   cost: 1 KF+
 - name: 'DSI: Suspended Sentence (Justice 4)'
   cost: 1 KF +1KF for additional use
+backgrounds:
+- name: Villager
+  skills:
+  - Animal Husbandry
+  - Blacksmithing
+  - Brewing
+  - Carpentry
+  - Climbing
+  - Cooking
+  - Crop Farming
+  - Hunter-Gatherer
+  - Mining
+  - Pottery
+  - Riding
+  - Rowing
+  - Sailing
+  - Skiing
+  - Swimming
+  - Tanning
+  - Transport
+- name: Townsfolk
+  skills:
+  - Accounting
+  - Blacksmithing
+  - Brewing
+  - Carpentry
+  - Cooking
+  - Masonry
+  - Pottery
+  - Rowing
+  - Sailing
+  - Scribing
+  - Swimming
+  - Tailoring
+  - Tanning
+  - Transport
+- name: Cityfolk
+  skills:
+  - Accounting
+  - Barding
+  - Blacksmithing
+  - Brewing
+  - Carpentry
+  - Gambling
+  - Lock Picking
+  - Masonry
+  - Pick-pocketing
+  - Scribing
+  - Service
+  - Tailoring
+  - Transport
+- name: Military Brat
+  skills:
+  - Accounting
+  - Barding
+  - Blacksmithing
+  - Climbing
+  - Cooking
+  - Gambling
+  - Hunter-Gatherer
+  - Lock Picking
+  - Masonry
+  - Pick-pocketing
+  - Riding
+  - Scribing
+  - Service
+  - Skiing
+  - Squiring
+  - Swimming
+  - Transport
+- name: Apprentice
+  skills:
+  - Cooking
+  - Masonry
+  - Riding
+  - Rowing
+  - Scribing
+  - Service
+  - Squiring
+  - Swimming
+- name: Guild Orphan
+  skills:
+  - Accounting
+  - Barding
+  - Blacksmithing
+  - Carpentry
+  - Mining
+  - Scribing
+  - Service
+  - Squiring
+  - Swimming
+  - Tailoring
+- name: Minor Nobility
+  skills:
+  - Accounting
+  - Animal Husbandry
+  - Barding
+  - Crop Farming
+  - Gambling
+  - Lock Picking
+  - Pick-pocketing
+  - Riding
+  - Sailing
+  - Scribing
+  - Skiing
+  - Squiring
+  - Swimming
+- name: Nomad
+  skills:
+  - Animal Husbandry
+  - Barding
+  - Brewing
+  - Climbing
+  - Cooking
+  - Hunter-Gatherer
+  - Pottery
+  - Riding
+  - Rowing
+  - Sailing
+  - Scribing
+  - Skiing
+  - Swimming
+  - Tanning
+  - Transport
 race_files:
 - human
 - elf

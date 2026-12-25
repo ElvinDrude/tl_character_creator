@@ -16,7 +16,7 @@
 from __future__ import annotations
 
 from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
-from ..engine.details import WeaponDetail, weapon_chain
+from ..engine.details import BackgroundDetail, WeaponDetail, weapon_chain
 from ..rules.castings import CastingKind
 from ..rules.effects import (
     BalanceMeasure,
@@ -262,7 +262,7 @@ def free_skill_findings(
     """Warnings for a free skill the character isn't entitled to, and (for a guild's
     free skill) the entitlement it uses."""
     if source is FreeSource.BACKGROUND:
-        return _free_background(purchase, state), None
+        return _free_background(purchase, state, engine), None
 
     if source is FreeSource.GUILD:
         return _free_from_guild(purchase, state, engine)
@@ -270,8 +270,32 @@ def free_skill_findings(
     return [], None
 
 
-def _free_background(purchase: Purchase, state: CharacterState) -> list[EventFinding]:
-    """A free background skill level, within the Rank's allowance."""
+def choose_background(
+    background: str, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """Set the background, once: "it may not be changed once chosen"."""
+    try:
+        engine.dataset.background(background)
+    except KeyError:
+        return [block(CharacterCheck.BACKGROUND, f"no background {background!r}")]
+
+    if state.background is not None and state.background != background:
+        return [
+            block(
+                CharacterCheck.BACKGROUND,
+                f"the background is {state.background}, and can't be changed",
+            )
+        ]
+
+    state.background = background
+    return []
+
+
+def _free_background(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """A free background skill level, within the Rank's allowance, from the
+    character's background ("which their background has access to")."""
     if not (
         isinstance(purchase, SkillPurchase)
         and skill_base_name(purchase.skill) == "Background Skills"
@@ -283,18 +307,37 @@ def _free_background(purchase: Purchase, state: CharacterState) -> list[EventFin
             )
         ]
 
+    findings: list[EventFinding] = []
+    detail = purchase.detail
+    if state.background is None:
+        findings.append(
+            warning(
+                CharacterCheck.FREE_SKILL,
+                "free background skills come from the background: choose it first",
+            )
+        )
+    elif isinstance(detail, BackgroundDetail):
+        skills = engine.dataset.background(state.background).skills
+        if detail.name not in skills:
+            findings.append(
+                warning(
+                    CharacterCheck.FREE_SKILL,
+                    f"{detail.name} isn't a {state.background} background skill",
+                )
+            )
+
     used = sum(1 for o in state.owned if o.free is FreeSource.BACKGROUND)
     allowed = free_background_allowance(state.rank)
-    if used < allowed:
-        return []
-
-    return [
-        warning(
-            CharacterCheck.FREE_SKILL,
-            f"all {allowed} free background skill levels for Rank {state.rank} are "
-            "used",
+    if used >= allowed:
+        findings.append(
+            warning(
+                CharacterCheck.FREE_SKILL,
+                f"all {allowed} free background skill levels for Rank {state.rank} "
+                "are used",
+            )
         )
-    ]
+
+    return findings
 
 
 def _free_from_guild(

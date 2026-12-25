@@ -7,9 +7,10 @@
   (Subdue, Favoured / Chosen Weapon: their weapon type), which blocks.
 - **Limits:** a purchase can't be owned twice (each weapon type, armour layer, pair,
   trap, casting, ...); Favoured and Chosen Weapon at most twice each. Adepts and
-  Lethal Strike are uses, bought any number of times. Background Skills aren't
-  checked until background levels are data (M4b step 5). Only Summon Undead Servant
-  may be learnt again as a new instance (a second servant).
+  Lethal Strike are uses, bought any number of times. A background skill is owned
+  once per level (Proficiency, Expertise, Mastery: 0-2), each after the one before,
+  and must be on the Backgrounds page (R124). Only Summon Undead Servant may be
+  learnt again as a new instance (a second servant).
 - **Traps** (Scouting Lore): a Create Trap purchase names a trap of the trap table, at
   the trap's level; it needs the earlier traps in its row and its description's
   prerequisites (Fracture Trap: Spike Trap 20). A Multitrap combines traps already
@@ -33,12 +34,12 @@ from ..engine import (
 )
 from ..engine.details import (
     ADEPT_ROWS,
-    BACKGROUND_ROW,
     FAVOURED_ROWS,
     TRAP_ROW,
     AdeptDetail,
     ArmourDetail,
     ArmourPairDetail,
+    BackgroundDetail,
     Detail,
     DetailKind,
     FavouredDetail,
@@ -51,6 +52,7 @@ from ..engine.details import (
     implied_detail,
 )
 from ..rules.adepts import AdeptCuration, Need
+from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind
 from ..rules.hero_abilities import ExtraAdept
 from ..rules.names import chain_name, skill_base_name
@@ -68,10 +70,9 @@ from .state import (
     warning,
 )
 
-REPEATABLE_ROWS = (*ADEPT_ROWS, "Lethal Strike", BACKGROUND_ROW)
+REPEATABLE_ROWS = (*ADEPT_ROWS, "Lethal Strike")
 """Rows bought any number of times: each Adept or Lethal Strike purchase is one use
-per hour (Skills page). Background Skills don't record their level yet (M4b step 5),
-so they aren't checked for duplicates."""
+per hour (Skills page)."""
 
 MOST_OWNED = {"Favoured Weapon": 2, "Chosen Weapon": 2}
 """Rows with a limit on purchases ("A character can only have up to two Favoured
@@ -176,6 +177,13 @@ def _detail_problems(
 
     if isinstance(detail, AdeptDetail):
         return _adept_problems(base, level, detail, state, engine)
+
+    if isinstance(detail, BackgroundDetail):
+        if detail.name not in engine.dataset.background_skills:
+            return [f"no background skill {detail.name!r}"]
+
+        if not 0 <= level < len(BACKGROUND_LEVELS):
+            return [f"background skills have levels 0-{len(BACKGROUND_LEVELS) - 1}"]
 
     if isinstance(detail, TrapDetail):
         try:
@@ -418,6 +426,11 @@ def identity_prerequisites(
 
     if isinstance(detail, TrapDetail):
         missing += _trap_missing(detail, state, engine)
+
+    if isinstance(detail, BackgroundDetail) and purchase.level > 0:
+        lower = purchase.model_copy(update={"level": purchase.level - 1})
+        if not state.owns(lower):
+            missing.append(f"{detail.name} {BACKGROUND_LEVELS[purchase.level - 1]}")
 
     return missing
 

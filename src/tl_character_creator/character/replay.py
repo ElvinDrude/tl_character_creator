@@ -61,6 +61,7 @@ from ..engine import (
 )
 from ..engine.base import ORDER_SKILLS, PRINCIPLE_SKILLS, find_row
 from ..engine.details import BACKGROUND_ROW, BackgroundDetail
+from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
@@ -79,6 +80,7 @@ from ..rules.prerequisites import CastingRequirement, stated_prerequisites
 from .changes import change_stat, remove_purchases, servant_sacrifice
 from .checks import (
     alternation_findings,
+    choose_background,
     free_skill_findings,
     membership_findings,
     path_balance_findings,
@@ -95,6 +97,7 @@ from .events import (
     ChangePath,
     ChangeStat,
     Character,
+    ChooseBackground,
     Created,
     Demoted,
     EarnCP,
@@ -293,6 +296,8 @@ class Replayer:
             findings += use_influence(event, state)
         elif isinstance(event, RemoveInfluence):
             findings += remove_influence(event.name, state)
+        elif isinstance(event, ChooseBackground):
+            findings += choose_background(event.background, state, self._engine)
         elif isinstance(event, ChangeStat):
             findings += change_stat(event, index, state, self._engine)
         elif isinstance(event, RemovePurchases):
@@ -410,7 +415,9 @@ class Replayer:
     ) -> None:
         """Set up the new character."""
         state.cp_total = event.cp
-        state.background = event.background
+        if event.background is not None:
+            findings += choose_background(event.background, state, self._engine)
+
         state.path = event.path
         if event.guild is not None:
             state.guild = Membership(
@@ -749,9 +756,15 @@ class Replayer:
                 cost += self._purchase(index, buy, state, findings, cost_as=klass)
         elif isinstance(boon, BackgroundApprenticeship):
             detail = BackgroundDetail(name=boon.skill)
-            purchase = SkillPurchase(skill=BACKGROUND_ROW, detail=detail)
-            grant = GrantFree(purchase=purchase, source=FreeSource.KINGDOM_FAVOUR)
-            self._purchase(index, grant, state, findings)
+            for level in range(len(BACKGROUND_LEVELS)):  # every level to Mastery
+                purchase = SkillPurchase(
+                    skill=BACKGROUND_ROW, level=level, detail=detail
+                )
+                if not state.owns(purchase):
+                    grant = GrantFree(
+                        purchase=purchase, source=FreeSource.KINGDOM_FAVOUR
+                    )
+                    self._purchase(index, grant, state, findings)
         elif isinstance(boon, HeroAbilityBoon):
             findings.append(_refs_approve("a Hero Ability"))
             findings += gain_hero_ability(

@@ -6,6 +6,7 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from .backgrounds import Background
 from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
 from .guilds import Guild, GuildGroup
 from .hero_abilities import HeroAbilityExample
@@ -44,6 +45,25 @@ class DataSet(BaseModel):
     level."""
     hero_ability_examples: list[HeroAbilityExample]
     """The Example Hero Abilities page's names and costs (effects are curated)."""
+    backgrounds: list[Background]
+    """The backgrounds and the background skills each has access to."""
+
+    def background(self, name: str) -> Background:
+        """Look up a background by name."""
+        for background in self.backgrounds:
+            if background.name == name:
+                return background
+
+        raise KeyError(f"no background {name!r}")
+
+    @property
+    def background_skills(self) -> list[str]:
+        """Every background skill, in the table's order."""
+        found: list[str] = []
+        for background in self.backgrounds:
+            found += [s for s in background.skills if s not in found]
+
+        return found
 
     @model_validator(mode="after")
     def _check_schema_version(self) -> DataSet:

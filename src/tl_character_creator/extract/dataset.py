@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tl_character_creator.rules.dataset import DataSet
 
+from .backgrounds_page import extract_backgrounds
 from .casting_tables import (
     NATURE_SECTS,
     extract_castings,
@@ -38,4 +39,5 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         adept_abilities=abilities,
         traps=extract_traps(pages),
         hero_ability_examples=extract_hero_abilities(pages),
+        backgrounds=extract_backgrounds(pages),
     )

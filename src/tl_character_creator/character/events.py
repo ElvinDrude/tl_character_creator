@@ -53,6 +53,7 @@ class EventType(StrEnum):
     USE_INFLUENCE = "use_influence"
     REMOVE_INFLUENCE = "remove_influence"
     CHANGE_STAT = "change_stat"
+    CHOOSE_BACKGROUND = "choose_background"
     REMOVE_PURCHASES = "remove_purchases"
 
 
@@ -465,6 +466,14 @@ class RemovePurchases(_Event):
     reason: RemovalReason
 
 
+class ChooseBackground(_Event):
+    """Choosing the character's background later than creation: "A character may
+    choose their Background at any time, but it may not be changed once chosen"."""
+
+    type: Literal[EventType.CHOOSE_BACKGROUND] = EventType.CHOOSE_BACKGROUND
+    background: str
+
+
 class ChangePath(_Event):
     """Changing Path (Religion page): every later class-based price is 1 CP more (per
     change), and miracles from Principles the new Path lacks are lost. Until the new
@@ -506,7 +515,8 @@ Event = Annotated[
     | UseInfluence
     | RemoveInfluence
     | ChangeStat
-    | RemovePurchases,
+    | RemovePurchases
+    | ChooseBackground,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

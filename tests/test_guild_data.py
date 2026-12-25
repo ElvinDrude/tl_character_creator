@@ -212,6 +212,7 @@ def test_unknown_group_is_rejected(data: DataSet) -> None:
                 lines=[],
             ),
             hero_ability_examples=[],
+            backgrounds=[],
         )
 
 

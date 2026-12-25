@@ -243,14 +243,19 @@ def test_tuitions_cover_one_purchase_of_their_kind(replayer: Replayer) -> None:
 def test_background_apprenticeship_is_outside_the_limit(replayer: Replayer) -> None:
     """650: a background skill "at no cost. This does not count towards their limit
     of background skills"."""
-    scout = Created(race="Human", classes=["Scout"])
-    background = GrantFree(
-        purchase=SkillPurchase(
-            skill="Background Skills", detail=BackgroundDetail(name="Climbing")
-        ),
-        source=FreeSource.BACKGROUND,
-    )
-    apprentice = SpendFavour(boon=BackgroundApprenticeship(skill="Sailing"))
-    replay = play(replayer, scout, apprentice, *[background] * 4)
+    scout = Created(race="Human", classes=["Scout"], background="Nomad")
+
+    def background(name: str) -> GrantFree:
+        detail = BackgroundDetail(name=name)
+        purchase = SkillPurchase(skill="Background Skills", detail=detail)
+        return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)
+
+    apprentice = SpendFavour(boon=BackgroundApprenticeship(skill="Scribing"))
+    free = [background(n) for n in ("Climbing", "Cooking", "Riding", "Rowing")]
+    replay = play(replayer, scout, apprentice, *free)
     assert replay.results[1].cost == 0
     assert [checks(replay, i) for i in range(2, 6)] == [[], [], [], []]  # 4 still free
+    mastery = SkillPurchase(
+        skill="Background Skills", level=2, detail=BackgroundDetail(name="Scribing")
+    )
+    assert replay.state.owns(mastery)  # "at the Mastery level"
