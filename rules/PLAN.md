@@ -470,7 +470,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     traps of different types only (and, as before, known, at the price paid).
   - Sheets: `Create Trap 2 (Spike Trap 15)` gives the trap. Bryce's old "Trip" trap
     became Entangle (an old sheet: user, fix the sheet).
-- M4b step 4, first slice (awaiting review): the Kingdom Favour ledger and boons
+- M4b step 4, first slice (committed `f58a0ea`): the Kingdom Favour ledger and boons
   (`rules/KINGDOM_FAVOUR_DRAFT.md` sections 1-2; `character/favour.py`).
   - `AdjustFavour` and `SpendFavour` events; KF due = Rank / 20 + adjustments;
     overspending warns; `favour_ledger()` for the sheet.
