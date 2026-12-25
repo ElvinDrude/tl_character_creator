@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5, speed (awaiting review; user's choices: prune guilds that can't matter, fewer
+- M5, speed (committed `8157cb3`; user's choices: prune guilds that can't matter, fewer
   replays, parallel). A 4-item list with 6 prerequisites took 45 s; now about 4 s (14 s in
   one process); a 3-item list 1.2 s.
   - Engine caches, for every replay: resolved skill selectors (per selector and race),
@@ -588,6 +588,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Checked: identical results to planning every combination on its own.
   - `plan(..., workers=None)`: races and classes in a process pool (one per CPU; `1`
     for in-process). The pricer's `COST_EFFECTS` and `affects` are now public.
+  - Profiling: `profiling/profile_planner.py` and its README (findings and possible
+    next steps); dated run folders stay local.
 - M5, third slice (committed `6fc304d`): guild choices (`planner/choices.py`).
   - Choices made on joining with options (Pathfinders' / Wardens' weapon chain, Wardens'
     casting bonus and training, Archers', Artisans', Bladesingers', Marshals') are tried
