@@ -517,7 +517,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Free picks must be from the character's background (a warning, also without a
     background); bought ones from any background.
   - Background Apprenticeship gives every level up to Mastery.
-- M4b step 5, second slice (awaiting review): Fetch / Spirit Guide and the Witch
+- M4b step 5, second slice (committed `0c5bd43`): Fetch / Spirit Guide and the Witch
   Doctor's one school (R136-R139).
   - The Barbarians page's companion tables are data (`DataSet.companions`).
   - `ImproveCompanion(ability, level)`: priced by the table (no Path change +1, R136);
@@ -593,13 +593,13 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    changing school).
 5. *The remaining gaps* from the review: a Background event with each background's skill
    table as data (done, `b5a078f`); Fetch / Spirit Guide companions (priced, no CP before
-   Rank 5; built, awaiting review); joining
+   Rank 5; done, `0c5bd43`); joining
    checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
    choice fixed at first joining; Knights of the Kingdom and noble titles, with all title
    logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
    via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
    their school / Sect as primary; Lethal Strike / Backstab / Sniping against Life, Justice
-   and Freedom (both ways); Witch Doctors' rituals from one school (built, awaiting review);
+   and Freedom (both ways); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings;
    the replay using `Price.conditional`.
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
