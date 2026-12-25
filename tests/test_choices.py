@@ -17,6 +17,8 @@ from tl_character_creator.engine import (
     CastingPurchase,
     ChoiceValue,
     CostEngine,
+    GuildMembership,
+    PricingContext,
     Severity,
     SkillPurchase,
 )
@@ -138,6 +140,83 @@ def test_freedom_halves_the_named_skill(replayer: Replayer) -> None:
     refused = play(replayer, seeker, no_value, bind)
     assert checks(refused, 1) == [GUILD]
     assert refused.results[2].cost == plain.results[1].cost  # the pick wasn't kept
+
+
+def seeker(classes: list[str], *values: ChoiceValue) -> PricingContext:
+    """A Guild Rank 20 Temple of Freedom member (Fire primary) whose half-cost picks
+    are Magic skills naming these values."""
+    member = GuildMembership(
+        guild="Temple of Freedom",
+        guild_rank=20,
+        choices={"freedom_half_cost_skill": ["Magic skill"] * len(values)},
+        values={"freedom_half_cost_skill": list(values)},
+    )
+    return PricingContext(
+        race="Human", classes=classes, guild=member, casting_order={"Fire": 0}
+    )
+
+
+def fire(entry: str) -> CastingPurchase:
+    """A Fire spell."""
+    return CastingPurchase(casting_list="Fire", entry=entry)
+
+
+def test_freedom_halves_a_named_spell_chain(engine: CostEngine) -> None:
+    """Temple of Freedom: a Magic pick naming a chain halves that chain's spells, not
+    another chain at the same level, nor its mass version (R127)."""
+    plain = seeker(["Priest"])
+    picked = seeker(["Priest"], chain("Fire", "Fire Dart"))
+    for entry in ("Fire Dart 2", "Fire Dart 4"):
+        assert engine.price(fire(entry), picked).cost == (
+            engine.price(fire(entry), plain).cost // 2
+        )
+
+    glowing = seeker(["Priest"], chain("Fire", "Glowing Mark"))
+    for entry, other in (("Combust 2", picked), ("Mass Glowing Mark 1", glowing)):
+        assert engine.price(fire(entry), other).cost == (
+            engine.price(fire(entry), plain).cost
+        )
+
+
+def test_freedom_halves_a_level_of_a_school(engine: CostEngine) -> None:
+    """A Magic pick naming a school's level halves every spell of that level in the
+    school: Fire Dart 2 and Combust 2 (level 1), not Fire Dart 4 (level 2)."""
+    plain = seeker(["Priest"])
+    picked = seeker(["Priest"], ChoiceValue(casting_list="Fire", level=1))
+    for entry in ("Fire Dart 2", "Combust 2"):
+        assert engine.price(fire(entry), picked).cost == (
+            engine.price(fire(entry), plain).cost // 2
+        )
+
+    assert engine.price(fire("Fire Dart 4"), picked).cost == (
+        engine.price(fire("Fire Dart 4"), plain).cost
+    )
+
+
+def test_freedom_halves_a_ritual_level(engine: CostEngine) -> None:
+    """A Magic pick naming Magic Ritual (Fire) 0 halves that level only."""
+    plain = seeker(["Priest"])
+    value = ChoiceValue(skill="Magic Ritual", casting_list="Fire", level=0)
+    picked = seeker(["Priest"], value)
+
+    def ritual(level: int) -> SkillPurchase:
+        """A Magic Ritual (Fire) level."""
+        return SkillPurchase(skill="Magic Ritual", level=level, casting_list="Fire")
+
+    full = engine.price(ritual(0), plain).cost
+    assert engine.price(ritual(0), picked).cost == full // 2
+    assert engine.price(ritual(1), picked).cost == engine.price(ritual(1), plain).cost
+
+
+def test_freedom_magic_picks_stop_at_mage_cost(engine: CostEngine) -> None:
+    """ "This cannot take Magic costs below Mage cost": a Mage's spells are at Mage
+    cost already, so a pick changes nothing; a Priest's halved spell stays at or above
+    the Mage's."""
+    dart = fire("Fire Dart 2")
+    mage = engine.price(dart, seeker(["Mage"])).cost
+    assert engine.price(dart, seeker(["Mage"], chain("Fire", "Fire Dart"))).cost == mage
+    priest = engine.price(dart, seeker(["Priest"], chain("Fire", "Fire Dart"))).cost
+    assert priest >= mage
 
 
 # Amazons ------------------------------------------------------------------------------

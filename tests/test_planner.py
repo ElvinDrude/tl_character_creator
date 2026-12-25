@@ -159,3 +159,67 @@ def test_a_need_no_purchase_meets_stays_blocked(replayer: Replayer) -> None:
     assert result is not None
     assert result.added == []
     assert any("Expertise in two armour skills" in b for b in result.blocked)
+
+
+# Guild choices ----------------------------------------------------------------------
+
+
+DAGGERS = [
+    SkillPurchase(skill="Dagger Proficiency"),
+    SkillPurchase(skill="Dagger Specialisation"),
+    SkillPurchase(skill="Dagger Expertise"),
+]
+
+
+def test_a_joining_choice_takes_the_cheapest_option(replayer: Replayer) -> None:
+    """Pathfinders: "one weapon chain at half cost" is assumed to be the Dagger chain
+    the list buys, and says so."""
+    pathfinder = Combination(race="Human", classes=["Scout"], guild="Pathfinders")
+    chosen = plan_one(DAGGERS, pathfinder, replayer)
+    plain = plan_one(DAGGERS, Combination(race="Human", classes=["Scout"]), replayer)
+    assert chosen is not None and plain is not None
+    assert chosen.choices == {"pathfinder_weapon_chain": ["Dagger"]}
+    assert chosen.total_cp < plain.total_cp
+
+
+def test_a_pick_names_a_skill_on_the_list(replayer: Replayer) -> None:
+    """Temple of Freedom: a half-cost skill per 10 Guild Ranks; at Guild Rank 20 one
+    pick halves Bind Wounds (Medical). Plate Proficiency is in no pick's category."""
+    wish = [
+        SkillPurchase(skill="Bind Wounds"),
+        SkillPurchase(skill="Plate Proficiency"),
+    ]
+    freedom = Combination(
+        race="Human", classes=["Priest"], guild="Temple of Freedom", path="Freedom"
+    )
+    result = plan_one(wish, freedom, replayer, rank=20)
+    assert result is not None
+    assert result.choices == {"freedom_half_cost_skill": ["Medical skill: Bind Wounds"]}
+
+
+def test_choices_that_change_nothing_are_left_unmade(replayer: Replayer) -> None:
+    """A Pathfinder buying Bind Wounds: the weapon chain doesn't matter, so no choice
+    is assumed."""
+    pathfinder = Combination(race="Human", classes=["Scout"], guild="Pathfinders")
+    result = plan_one([SkillPurchase(skill="Bind Wounds")], pathfinder, replayer)
+    assert result is not None
+    assert result.choices == {}
+
+
+def test_a_pick_names_a_spell_chain_or_level(replayer: Replayer) -> None:
+    """A Freedom Priest at Guild Rank 10-19 has one pick: for Fire Dart 2 and 4 it
+    names the Fire Dart chain; for Fire Dart 2 and Combust 2 the Fire level 1 they
+    share (the cheaper of the chain and the level)."""
+    freedom = Combination(
+        race="Human", classes=["Priest"], guild="Temple of Freedom", path="Freedom"
+    )
+
+    def picks(*entries: str) -> list[str]:
+        """The half-cost picks assumed for these Fire spells."""
+        wish = [CastingPurchase(casting_list="Fire", entry=e) for e in entries]
+        result = plan_one(wish, freedom, replayer, rank=15)
+        assert result is not None
+        return result.choices["freedom_half_cost_skill"]
+
+    assert picks("Fire Dart 2", "Fire Dart 4") == ["Magic skill: Fire: Fire Dart"]
+    assert picks("Fire Dart 2", "Combust 2") == ["Magic skill: Fire level 1"]

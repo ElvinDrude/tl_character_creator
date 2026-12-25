@@ -280,6 +280,11 @@ class Replayer:
         self._dataset = dataset
         self._engine = engine
 
+    @property
+    def engine(self) -> CostEngine:
+        """The cost engine replays use."""
+        return self._engine
+
     def replay(self, character: Character) -> Replay:
         """Apply every event in order."""
         first = character.events[0]

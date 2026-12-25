@@ -574,6 +574,24 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5, third slice (awaiting review): guild choices (`planner/choices.py`).
+  - Choices made on joining with options (Pathfinders' / Wardens' weapon chain, Wardens'
+    casting bonus and training, Archers', Artisans', Bladesingers', Marshals') are tried
+    option by option, one choice at a time with the others kept (the sum of their options,
+    not the product); picks naming a skill (Temple of Freedom's half-cost skill per 10
+    Guild Ranks) are tried for each wish-list purchase an option covers, one pick at a
+    time, as many as the Guild Rank allows. The lowest (blocks, CP, warnings) wins.
+  - Only choices with an option that could change a wish-list purchase (the engine's
+    `covers`) are tried; ability-only choices (Druid animals, vows, Fabled Enemy) stay
+    unmade. `PlanResult.choices` lists what was assumed. Choices with only a free text or
+    chain value (Towers' chains, Paladin vows, Artificer expertise) don't change prices.
+  - `Replayer.engine` is now public. About 8 s for a three-item list.
+  - Found by the Temple of Freedom tests: a Magic pick naming a spell chain or a school's
+    level didn't halve the spell (its effect selected only Magic skills); it now also
+    selects the player schools' spells (still floored at Mage cost). The planner tries a
+    spell's chain and its level as pick values, each pick against the picks so far (a
+    slot's second improvement used to stack on the first). `names.chain_title` keeps a
+    chain's case ("Fire Dart") for picks shown to the player.
 - M5, second slice (committed `c3def96`): missing prerequisites added.
   - The replay's prerequisite blocks now carry the purchase that would meet them
     (`EventFinding.wanted`, from `Missing` records in `replay` and `identity`): the lower
@@ -709,7 +727,8 @@ guild option, with notes and warnings (not taught, request, unbalanced miracles)
 1. the core (`planner/`): combinations, a replayed timeline per combination, just-enough CP
    or a target Rank, results sorted (done, `b7bfce7`);
 2. missing prerequisites added and listed (done, `c3def96`);
-3. guild choices: each enumerated option, and free values from the wish list.
+3. guild choices: each enumerated option, and free values from the wish list (built,
+   awaiting review).
 
 **M5b: Combat values: weapon damage, armour protection, shield breakage** (user,
 2026-12-25: needed before the app is called finished; before M6, because tracking equipment

@@ -61,7 +61,9 @@ bonuses:
               - {type: cost_multiplier, factor: 1/2, skills: {category: Medical}, only_chosen: true}
           - label: Magic skill
             effects:
-              - {type: cost_multiplier, factor: 1/2, skills: {category: Magic}, floor_class: Mage, only_chosen: true}
+              # Spells too (a chain or a level of a school: the note above), so the
+              # selector names the player schools as well as the Magic skills.
+              - {type: cost_multiplier, factor: 1/2, skills: {category: Magic}, castings: {lists: [General, Fire, Earth, Water, Air, Light]}, floor_class: Mage, only_chosen: true}
           - label: Knowledge skill
             effects:
               - {type: cost_multiplier, factor: 1/2, skills: {category: Knowledge}, floor_class: Scout, only_chosen: true}

@@ -15,6 +15,9 @@ the same way everywhere.
   just before it, priced, and listed in `added`. Each is the purchase the replay asks
   for, so the planner follows the same rules. A need no single purchase meets
   ("Expertise in two armour skills") stays a block.
+- **Guild choices**: each option of a choice made on joining, and picks naming a skill
+  for each wish-list purchase they could cover, keeping whatever lowers the price
+  (`planner.choices`); `PlanResult.choices` says what was assumed.
 - **Combinations**: every race and class, multi-classes where the race allows them, in
   no guild or each legal guild (a guild's subtypes each tried; proscribed guilds left
   out). Amazons and Barbarians have their class sections instead. A combination whose
@@ -25,6 +28,7 @@ the same way everywhere.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from itertools import combinations as pairs
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -43,9 +47,10 @@ from ..engine import (
 )
 from ..rules.castings import Availability
 from ..rules.dataset import DataSet
-from ..rules.effects import RequirePath
+from ..rules.effects import RequirePath, amount_value
 from ..rules.guilds import GuildKind
 from ..rules.names import skill_base_name
+from .choices import JOINING, Picks, candidate_picks, tried_choices
 
 STARTING_CP = 20
 """A new character's CP (Characters page)."""
@@ -95,6 +100,8 @@ class PlanResult(BaseModel):
     guild_rank: int | None
     added: list[str] = Field(default_factory=list[str])
     """Prerequisites the wish list left out, added and priced."""
+    choices: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
+    """The guild choices assumed, by choice id."""
     blocked: list[str] = Field(default_factory=list[str])
     """Hard-rule breaks, as "purchase: message"."""
     warnings: list[str] = Field(default_factory=list[str])
@@ -139,37 +146,127 @@ def plan_one(
     wish: Sequence[Purchase] | None = None,
 ) -> PlanResult | None:
     """One combination's result for a wish list already in buying order (None: the
-    combination can't be created). Missing prerequisites are added; `wish`: the list
-    as asked for, to tell what was added (default: `ordered`)."""
-    cp = STARTING_CP if rank is None else max(STARTING_CP, rank * 10)
-    purchases, replay = _with_prerequisites(ordered, combination, replayer, cp)
-    if replay.results[0].blocked:
+    combination can't be created). Missing prerequisites are added and guild choices
+    tried; `wish`: the list as asked for, to tell what was added (default:
+    `ordered`)."""
+    run = _Run(ordered, combination, replayer, rank)
+    best = run.priced(Picks())
+    if best.replay.results[0].blocked:
         return None
 
-    for _ in range(_SETTLE if rank is None else 0):
-        needed = max(STARTING_CP, _spent(replay))
-        if needed == cp:
-            break
-
-        cp = needed
-        purchases, replay = _with_prerequisites(purchases, combination, replayer, cp)
-
-    if rank is None and _spent(replay) > cp:  # still short after settling
-        cp = _spent(replay)
-        purchases, replay = _with_prerequisites(purchases, combination, replayer, cp)
-
+    picks, best = _choose(run, best)
     asked = [normalise(p) for p in (ordered if wish is None else wish)]
-    added = _added(purchases, asked)
-    return _result(combination, replay, cp, added)
+    return _result(combination, best, _added(best.purchases, asked), picks)
+
+
+@dataclass(frozen=True)
+class _Priced:
+    """A replay of the list (with its prerequisites added) at some CP."""
+
+    purchases: list[Purchase]
+    replay: Replay
+    cp: int
+
+    def score(self) -> tuple[int, int, int]:
+        """Lower is better: blocks, then CP spent, then warnings to approve."""
+        return (
+            len(self.replay.blocked),
+            _spent(self.replay),
+            len(self.replay.unapproved),
+        )
+
+
+@dataclass(frozen=True)
+class _Run:
+    """One combination's planning: the list, and how to price it with some picks."""
+
+    ordered: Sequence[Purchase]
+    combination: Combination
+    replayer: Replayer
+    rank: int | None
+
+    def priced(self, picks: Picks) -> _Priced:
+        """The list priced with these guild choices: prerequisites added, and just
+        enough CP (replayed until it settles) or the target Rank's."""
+        rank = self.rank
+        cp = STARTING_CP if rank is None else max(STARTING_CP, rank * 10)
+        purchases, replay = self.with_prerequisites(self.ordered, cp, picks)
+        for _ in range(_SETTLE if rank is None else 0):
+            needed = max(STARTING_CP, _spent(replay))
+            if needed == cp or replay.results[0].blocked:
+                break
+
+            cp = needed
+            purchases, replay = self.with_prerequisites(purchases, cp, picks)
+
+        if rank is None and _spent(replay) > cp:  # still short after settling
+            cp = _spent(replay)
+            purchases, replay = self.with_prerequisites(purchases, cp, picks)
+
+        return _Priced(purchases, replay, cp)
+
+    def with_prerequisites(
+        self, ordered: Sequence[Purchase], cp: int, picks: Picks
+    ) -> tuple[list[Purchase], Replay]:
+        """The purchases with every missing prerequisite the replay names added just
+        before the purchase needing it, and the final replay."""
+        return _with_prerequisites(ordered, self.combination, self.replayer, cp, picks)
+
+
+def _choose(run: _Run, best: _Priced) -> tuple[Picks, _Priced]:
+    """The guild choices that make the list cheapest, one choice (or pick) at a
+    time, and the list priced with them."""
+    combination = run.combination
+    engine = run.replayer.engine
+    picks = Picks()
+    guild = combination.guild or engine.class_section(_context(combination))
+    if guild is None:
+        return picks, best
+
+    state = best.replay.state
+    membership = GuildMembership(
+        guild=guild, subtype=combination.subtype, guild_rank=state.guild_rank or 1
+    )
+    context = _context(combination).model_copy(update={"guild": membership})
+    for choice in tried_choices(guild, context, best.purchases, engine):
+        if choice.made in JOINING:
+            for option in choice.options:
+                trial = picks.with_joining(choice.id, option.label)
+                priced = run.priced(trial)
+                if priced.score() < best.score():
+                    picks, best = trial, priced
+
+            continue
+
+        slots = amount_value(choice.count, state.guild_rank or 1, state.rank)
+        for _ in range(slots):  # one pick at a time, each against the picks so far
+            before = picks
+            for pick in candidate_picks(
+                choice, before, context, best.purchases, engine
+            ):
+                trial = before.with_pick(pick)
+                priced = run.priced(trial)
+                if priced.score() < best.score():
+                    picks, best = trial, priced
+
+            if picks is before:
+                break
+
+    return picks, best
 
 
 def _with_prerequisites(
-    ordered: Sequence[Purchase], combination: Combination, replayer: Replayer, cp: int
+    ordered: Sequence[Purchase],
+    combination: Combination,
+    replayer: Replayer,
+    cp: int,
+    picks: Picks | None = None,
 ) -> tuple[list[Purchase], Replay]:
     """The purchases with every missing prerequisite the replay names added just
     before the purchase needing it, and the final replay."""
+    picks = picks or Picks()
     purchases = [normalise(p) for p in ordered]
-    replay = _replay(purchases, combination, replayer, cp)
+    replay = _replay(purchases, combination, replayer, cp, picks)
     for _ in range(_MOST_ADDED):
         if replay.results[0].blocked:
             break
@@ -184,7 +281,7 @@ def _with_prerequisites(
             updated.append(purchase)
 
         purchases = _first_only(updated, purchases)
-        replay = _replay(purchases, combination, replayer, cp)
+        replay = _replay(purchases, combination, replayer, cp, picks)
 
     return purchases, replay
 
@@ -291,9 +388,14 @@ def _context(combination: Combination) -> PricingContext:
 
 
 def _replay(
-    ordered: Sequence[Purchase], combination: Combination, replayer: Replayer, cp: int
+    ordered: Sequence[Purchase],
+    combination: Combination,
+    replayer: Replayer,
+    cp: int,
+    picks: Picks,
 ) -> Replay:
-    """Replay the combination buying the list with `cp` CP in all."""
+    """Replay the combination buying the list with `cp` CP in all, making these guild
+    choices (on joining, and the later picks once the CP are earned)."""
     events: list[Event] = [
         Created(
             race=combination.race,
@@ -301,10 +403,13 @@ def _replay(
             guild=combination.guild,
             guild_subtype=combination.subtype,
             path=combination.path,
+            guild_choices=picks.joining,
         )
     ]
     if cp > STARTING_CP:
         events.append(EarnCP(cp=cp - STARTING_CP))
+
+    events += [pick.event() for pick in picks.later]
 
     events += [Buy(purchase=p) for p in ordered]
     return replayer.replay(Character(name=combination.label(), events=events))
@@ -316,9 +421,10 @@ def _spent(replay: Replay) -> int:
 
 
 def _result(
-    combination: Combination, replay: Replay, cp: int, added: list[str]
+    combination: Combination, priced: _Priced, added: list[str], picks: Picks
 ) -> PlanResult:
-    """The plan result from a replay."""
+    """The plan result from the chosen replay."""
+    replay = priced.replay
     found: dict[Severity, list[str]] = {s: [] for s in Severity}
     for result in replay.results:
         event = result.event
@@ -330,10 +436,11 @@ def _result(
     return PlanResult(
         combination=combination,
         total_cp=_spent(replay),
-        cp=cp,
+        cp=priced.cp,
         rank=state.rank,
         guild_rank=state.guild_rank,
         added=added,
+        choices=picks.describe(),
         blocked=found[Severity.BLOCK],
         warnings=found[Severity.WARNING],
         notes=found[Severity.NOTE],

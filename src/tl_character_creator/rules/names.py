@@ -28,19 +28,25 @@ _MASTERY = re.compile(
 
 
 def chain_name(entry: str) -> str:
-    """The name shared by every step of a chain, lower-cased.
+    """The name shared by every step of a chain, lower-cased, for matching (see
+    `chain_title`): 'Fire Dart 4' -> 'fire dart'."""
+    return chain_title(entry).lower()
+
+
+def chain_title(entry: str) -> str:
+    """The name shared by every step of a chain, as written.
 
     Strips level numbers, range variants (anywhere in the name), "<n>", multipliers
-    and mastery steps: 'Fire Dart 4' -> 'fire dart'; 'Tree Heal (S) 5' -> 'tree heal';
-    'Destroy (T)/(R)' -> 'destroy'; 'Double Strength' -> 'strength';
-    'Disable Trap Expertise' -> 'disable trap'.
+    and mastery steps: 'Fire Dart 4' -> 'Fire Dart'; 'Tree Heal (S) 5' -> 'Tree Heal';
+    'Destroy (T)/(R)' -> 'Destroy'; 'Double Strength' -> 'Strength';
+    'Disable Trap Expertise' -> 'Disable Trap'.
     """
     name = VARIANT.sub("", entry).replace("/", " ")
     name = re.sub(r"\s*\d+$", "", name.strip())
     name = re.sub(r"<n>|\(n\)", "", name, flags=re.IGNORECASE)
     name = _MULTIPLIER.sub("", name.strip())
     name = _MASTERY.sub("", name.strip())
-    return " ".join(name.split()).lower()
+    return " ".join(name.split())
 
 
 def skill_base_name(skill: str) -> str:
