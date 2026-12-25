@@ -507,7 +507,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     leaves lacking a prerequisite are listed. (Flexible Fighter's refund came with
     its effect, in the second slice; a Witch Doctor changing school comes with the
     Fetch, step 5.)
-- M4b step 5, first slice (awaiting review): backgrounds.
+- M4b step 5, first slice (committed `b5a078f`): backgrounds.
   - The Backgrounds page's skill table is data (`DataSet.backgrounds`: 8 backgrounds,
     27 skills).
   - `ChooseBackground` (or `Created.background`): once; a change is blocked.
@@ -577,7 +577,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor
    changing school).
 5. *The remaining gaps* from the review: a Background event with each background's skill
-   table as data (built, awaiting review); Fetch / Spirit Guide companions (priced, no CP before Rank 5); joining
+   table as data (done, `b5a078f`); Fetch / Spirit Guide companions (priced, no CP before Rank 5); joining
    checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
    choice fixed at first joining; Knights of the Kingdom and noble titles, with all title
    logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
