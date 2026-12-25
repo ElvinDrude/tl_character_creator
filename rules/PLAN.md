@@ -572,7 +572,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5, first slice (awaiting review): the planner's core (`planner/plan.py`).
+- M5, first slice (committed `b7bfce7`): the planner's core (`planner/plan.py`).
   - `combinations`: every race and class (multi-classes where allowed) in no guild or a
     legal guild, each subtype (Druid Sects), each exact Path a guild needs (Temples);
     Amazons and Barbarians in their class sections. 1,406 in all.
@@ -686,7 +686,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
 **M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
 guild option, with notes and warnings (not taught, request, unbalanced miracles). In slices:
 1. the core (`planner/`): combinations, a replayed timeline per combination, just-enough CP
-   or a target Rank, results sorted (built, awaiting review);
+   or a target Rank, results sorted (done, `b7bfce7`);
 2. missing prerequisites added and listed;
 3. guild choices: each enumerated option, and free values from the wish list.
 
