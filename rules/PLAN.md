@@ -708,11 +708,11 @@ changed in a new snapshot, so each becomes a test or is marked untestable.
 ## Rules review: gaps found (2026-12-24)
 
 After Kingdom Favour (650) turned out to be missing, every System page was read in full
-against this plan and the code. The NOW items are scheduled as **M4b** above. Findings are checked against the pages and the code.
+against this plan and the code. The NOW items were scheduled as **M4b** above, and are all done (2026-12-25). Findings are checked against the pages and the code.
 Kingdom Favour itself is not repeated here. **NOW** = should shape the character model
 before building further. **LATER** = a named later milestone.
 
-**Contradictions with what is built (NOW)**
+**Contradictions with what is built (done: M4b step 1)**
 - *Guild Path requirement:* 77 says a first miracle / ceremony / consecration / Runes for
   another Path means "you will be expelled from the Guild". The replay *blocks* it instead
   (M4 second slice). The page implies the purchase stands and an automatic LeaveGuild follows.
@@ -739,7 +739,7 @@ before building further. **LATER** = a named later milestone.
 - *514 The Kingdom* says no high spells or miracles without a guild's Advanced Training. Castings
   (New) has a non-guild route. Already decided for Castings (New); just confirm the precedence.
 
-**Purchase identity (NOW; affects the save format)**
+**Purchase identity (done: M4b step 2)**
 - One race-table row covers several distinct things, which `SkillPurchase` and
   `CharacterState.owns()` can't tell apart:
   - "1H Weapon" stands for 1H Sharp and 1H Blunt (also 2H, Polearm, Fist/Claw);
@@ -761,7 +761,7 @@ before building further. **LATER** = a named later milestone.
   (Spike Trap 5 → 10 …) and trap prerequisites, but no trap list was extracted. Only
   Recognise Tracks is checked. Multi-Trap's rules aren't checked.
 
-**Permanent stat changes: a new event family (NOW)**
+**Permanent stat changes: a new event family (done: M4b step 4)**
 - *Death Threshold losses:* −1 per resurrection or raise (787, 240, 493), and at 0 the
   character can't be revived. −1 per Talisman / Holy Symbol after the second (799). Soul Rip /
   Soul Steal (221; capped at the race maximum). Summon Undead Servant can be paid in Death
@@ -774,7 +774,7 @@ before building further. **LATER** = a named later milestone.
 - LATER: lasting conditions (Permanent Enervate halves max Life), and Excommunication
   suspending miracles.
 
-**Hero Abilities and Spiritual Influences (NOW, with Kingdom Favour)**
+**Hero Abilities and Spiritual Influences (done: M4b step 4)**
 - Hero Abilities come from Favour, from Spiritual Influences (530: name, school or Path,
   level, optional Hero Ability; removing the influence removes the ability), and as GM grants
   (107, 496). So a Hero Ability is its own sheet item with a source.
@@ -783,7 +783,7 @@ before building further. **LATER** = a named later milestone.
   - Air Blast Adept: buy adepts as a level-1 spell adept.
 - Many have eligibility rules (guild, class, a miracle to level 8) and scaling costs.
 
-**Refunds and re-spending (NOW: one generic mechanism)**
+**Refunds and re-spending (done: M4b step 4)**
 - Rebirth / True Rebirth (68): re-spend "10 % of a characters points or 1 skill, whichever is
   the greater" (Ref).
 - The Flexible Fighter refund.
@@ -797,7 +797,7 @@ before building further. **LATER** = a named later milestone.
   Strike, traps 0-10 → 0-5, old weapon names): the map in `curated/rules_changes.yaml`
   (R155-R161).
 
-**Missing access checks (NOW, mostly cheap)**
+**Missing access checks (done: M4b steps 1 and 5; LATER items below)**
 - *Form spells:* Fire / Water / Air / Earth / Light / Dark, Tree / Animal / Seasonal / Weather
   / Dire Form "can only be learnt and cast if X is the primary School / Sect".
 - Lethal Strike, Backstab Specialisation and Sniping Specialisation can't be taken by
@@ -815,7 +815,7 @@ before building further. **LATER** = a named later milestone.
   - Temple of Freedom's library (double CP for skills beyond the normal limits);
   - 791's player-created castings list as data.
 
-**Guild membership (NOW)**
+**Guild membership (done: M4b steps 2 and 5; LATER items below)**
 - Joining: a non-starting character needs at least 5 Ranks with no guild (Temples, Paladins,
   Bladesingers, Artisans, Druids, Foresters, Illuminati, Healers), or a proof test.
 - Bladesingers can only leave "by permanent death".
@@ -834,7 +834,7 @@ before building further. **LATER** = a named later milestone.
 
   Conditional guild prices: confirmed on the purchase, or worked out from it (R152-R154).
 
-**Other model gaps (NOW)**
+**Other model gaps (done: M4b step 5)**
 - *Background:* chosen at any time, never changed (582), so it needs its own event. Free
   skills must come from the background's table (27 skills × 8 backgrounds; not in the data).
 - *Fetch / Spirit Guide* (538): priced tables (Life 2, Dex 8 x level …). No CP before Rank 5
