@@ -77,6 +77,11 @@ class CharacterCheck(StrEnum):
     school change that doesn't fit."""
     PRIMARY_ONLY = "primary_only"
     """A Form learnt when its School / Sect isn't the character's primary one."""
+    JOINING = "joining"
+    """A later join that needs Ranks with no guild or a proof test (the Character Ref
+    decides)."""
+    LEAVING = "leaving"
+    """Leaving a guild that can't be left (Bladesingers: "by permanent death")."""
     PATH_RESTRICTION = "path_restriction"
     """A skill the character's Path bars (Lethal Strike for Life), or a Path barred by
     a skill the character has."""
@@ -304,6 +309,9 @@ class CharacterState:
     """Extra CP to spend that don't count towards Rank."""
     cp_spent: int = 0
     mp_spent: int = 0
+    earned_cp: bool = False
+    """Whether the character has earned CP (`EarnCP`): before that, a guild may be
+    joined as a starting character (R140)."""
     guild: Membership | None = None
     former_guilds: list[FormerGuild] = field(default_factory=list[FormerGuild])
     ranks: GroupRanks = field(default_factory=GroupRanks)

@@ -21,11 +21,13 @@ from ..rules.castings import CastingKind, CastingListKind
 from ..rules.effects import (
     BalanceMeasure,
     BalanceRule,
+    ChoiceTiming,
     FreeSkill,
     RequirePath,
     RequireRace,
     SchoolBalance,
 )
+from ..rules.guilds import JoiningKind
 from ..rules.names import skill_base_name
 from ..rules.paths import PRINCIPLES, principles
 from ..rules.selectors import resolve_skills
@@ -121,6 +123,83 @@ def barred_path_findings(
         )
         for skill in dict.fromkeys(held)
     ]
+
+
+def joining_findings(
+    guild: str, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """A warning for a non-starting character's join that the Character Ref decides:
+    after Ranks with no guild (R141, counted since leaving the last guild or from
+    creation: R142), or a proof test (R143). A starting character, who hasn't earned
+    CP yet, "can join the guild immediately" (R140)."""
+    rule = engine.dataset.guild(guild).joining_rule()
+    if (rule.starting and not state.earned_cp) or rule.kind is JoiningKind.OPEN:
+        return []
+
+    if rule.kind is JoiningKind.PROOF:
+        message = f"{guild}: a non-starting character must pass a proof test first"
+        return [warning(CharacterCheck.JOINING, message, rule.text)]
+
+    former = state.former_guilds[-1] if state.former_guilds else None
+    since = former.rank if former is not None else 0
+    where = f"since leaving {former.guild}" if former is not None else "in all"
+    return [
+        warning(
+            CharacterCheck.JOINING,
+            f"{guild}: a non-starting character needs at least {rule.no_guild_ranks} "
+            f"Ranks with no guild ({state.rank - since} {where}), and the Character "
+            "Ref decides when they're ready",
+            rule.text,
+        )
+    ]
+
+
+def leaving_findings(state: CharacterState, engine: CostEngine) -> list[EventFinding]:
+    """A block for leaving a guild that can't be left ("The only way to leave the
+    Bladesingers is by permanent death")."""
+    if state.guild is None:
+        return []
+
+    guild = engine.dataset.guild(state.guild.guild)
+    if guild.can_leave:
+        return []
+
+    text = " ".join(guild.leaving)
+    return [block(CharacterCheck.LEAVING, f"{guild.name}: {text}", text)]
+
+
+def first_joining_choices(
+    guild: str,
+    choices: dict[str, list[str]],
+    state: CharacterState,
+    engine: CostEngine,
+) -> tuple[dict[str, list[str]], list[EventFinding]]:
+    """The choices of a rejoined guild with those made on first joining kept: carried
+    over if not given again, blocked if changed ("The choice is made when the
+    character first joins the Wardens and cannot be changed afterwards")."""
+    kept = {k: list(v) for k, v in choices.items()}
+    findings: list[EventFinding] = []
+    first = next((f for f in state.former_guilds if f.guild == guild), None)
+    if first is None:
+        return kept, findings
+
+    for choice in engine.declared_choices(guild):
+        made = first.choices.get(choice.id)
+        if choice.made is not ChoiceTiming.ON_FIRST_JOINING or made is None:
+            continue
+
+        if choice.id not in kept:
+            kept[choice.id] = list(made)
+        elif kept[choice.id] != made:
+            findings.append(
+                block(
+                    CharacterCheck.GUILD,
+                    f"{choice.id} is chosen on first joining {guild} and can't be "
+                    f"changed: {', '.join(made)}",
+                )
+            )
+
+    return kept, findings
 
 
 def free_background_allowance(rank: int) -> int:

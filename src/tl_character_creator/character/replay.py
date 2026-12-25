@@ -84,7 +84,10 @@ from .checks import (
     alternation_findings,
     barred_path_findings,
     choose_background,
+    first_joining_choices,
     free_skill_findings,
+    joining_findings,
+    leaving_findings,
     membership_findings,
     path_balance_findings,
     path_restriction_findings,
@@ -266,6 +269,7 @@ class Replayer:
             self._create(event, state, findings)
         elif isinstance(event, EarnCP):
             state.cp_total += event.cp
+            state.earned_cp = True
         elif isinstance(event, SpendMP):
             self._spend_mp(event, state, findings)
         elif isinstance(event, SpendCP):
@@ -284,6 +288,7 @@ class Replayer:
             if state.guild is None:
                 findings.append(block(CharacterCheck.GUILD, "not in a guild"))
 
+            findings += leaving_findings(state, self._engine)
             state.leave_guild()
         elif isinstance(event, Promoted):
             findings += promote(event, state, self._engine)
@@ -505,6 +510,7 @@ class Replayer:
                     f"still a member of {state.guild.guild}: leave it first",
                 )
             )
+            findings += leaving_findings(state, self._engine)
             state.leave_guild()
 
         if self._engine.class_section(state.context()) is not None:
@@ -515,11 +521,18 @@ class Replayer:
             )
             return
 
+        choices, kept = first_joining_choices(
+            event.guild, event.choices, state, self._engine
+        )
+        findings += kept
+        if event.guild in {g.name for g in self._dataset.guilds}:
+            findings += joining_findings(event.guild, state, self._engine)
+
         state.guild = Membership(
             guild=event.guild,
             joined_at_rank=state.rank,
             subtype=event.subtype,
-            choices={k: list(v) for k, v in event.choices.items()},
+            choices=choices,
         )
         self._check_guild(state, findings)
         findings += membership_findings(state, self._engine)

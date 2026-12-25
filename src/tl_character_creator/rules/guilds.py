@@ -7,6 +7,7 @@ these bonuses by their text.
 
 from __future__ import annotations
 
+import re
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -98,6 +99,43 @@ class GuildGroup(_Model):
     ranks: list[GuildRank] = Field(default_factory=list[GuildRank])
 
 
+class JoiningKind(StrEnum):
+    """What a non-starting character needs to join a guild (its Joining field)."""
+
+    OPEN = "open"
+    """"A non-starting character can join the guild immediately" (or the page says
+    nothing)."""
+    NO_GUILD = "no_guild"
+    """"this will take a minimum of 5 ranks where they must have no guild affiliation.
+    The Character Ref will decide if/when they are ready" (R141)."""
+    PROOF = "proof"
+    """A proof test: "must prove their worth", or "must prove they can construct a
+    magical/miraculous item" (R143)."""
+
+
+class JoiningRule(_Model):
+    """A guild's Joining field, read."""
+
+    kind: JoiningKind
+    starting: bool
+    """"A starting character can join the guild immediately"."""
+    no_guild_ranks: int = 0
+    """The Ranks with no guild a `NO_GUILD` join needs."""
+    text: str
+    """The Joining field, as written."""
+
+
+_STARTING = "A starting character can join the guild immediately"
+_OPEN = re.compile(r"non-starting character can join the guild immediately")
+_NO_GUILD = re.compile(
+    r"a minimum of (\d+) ranks where they must have no guild affiliation"
+)
+_PROOF = re.compile(r"must prove (?:their worth|they can)")
+_NO_LEAVING = re.compile(
+    r"only way to leave .+ is by permanent death|cannot leave", re.IGNORECASE
+)
+
+
 class Guild(_Model):
     """A guild (or OutKingdom class section) and everything its page says about it."""
 
@@ -123,3 +161,29 @@ class Guild(_Model):
                 return subtype
 
         raise KeyError(f"{self.name} has no subtype {name!r}")
+
+    def joining_rule(self) -> JoiningRule:
+        """What its Joining field asks of a non-starting character. A field that fits
+        none of the known forms is an error, so a reworded page is noticed."""
+        text = " ".join(self.joining)
+        starting = _STARTING in text
+        no_guild = _NO_GUILD.search(text)
+        if no_guild:  # before the proof test: it also says "must prove they can adhere"
+            ranks = int(no_guild[1])
+            kind = JoiningKind.NO_GUILD
+            return JoiningRule(
+                kind=kind, starting=starting, no_guild_ranks=ranks, text=text
+            )
+
+        if not text or _OPEN.search(text):
+            return JoiningRule(kind=JoiningKind.OPEN, starting=starting, text=text)
+
+        if _PROOF.search(text):
+            return JoiningRule(kind=JoiningKind.PROOF, starting=starting, text=text)
+
+        raise ValueError(f"{self.name}: unrecognised Joining field {text!r}")
+
+    @property
+    def can_leave(self) -> bool:
+        """False for a guild "The only way to leave ... is by permanent death"."""
+        return _NO_LEAVING.search(" ".join(self.leaving)) is None

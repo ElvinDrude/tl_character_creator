@@ -645,6 +645,10 @@ class ChoiceTiming(StrEnum):
 
     ON_JOINING = "on_joining"
     """When joining the guild (Pathfinders' weapon chain)."""
+    ON_FIRST_JOINING = "on_first_joining"
+    """When the character first joins the guild, kept if they rejoin: "The choice is
+    made when the character first joins the Wardens and cannot be changed
+    afterwards"."""
     ON_GAINING = "on_gaining"
     """When the bonus is first gained (Defender officers: Inspire or Self Preservation
     at their first officer rank)."""

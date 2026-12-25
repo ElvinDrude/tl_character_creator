@@ -506,6 +506,32 @@ None at present.
   leave Subdue out: R19).
   - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
 
+### Joining and leaving
+
+From the questions on guild joining (M4b step 5).
+
+- **R140** — A "starting character" (who "can join the guild immediately") is one who
+  joins at creation or before earning any CP (an `EarnCP` event); any later join is a
+  non-starting character's.
+  - Pages: the guild pages' Joining fields. Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/replay.py`.
+- **R141** — "A minimum of 5 ranks where they must have no guild affiliation. The
+  Character Ref will decide if/when they are ready" is always a warning to approve, saying
+  how many such Ranks the character has: the Ref may waive the minimum.
+  - Pages: Temples (82), Paladins (86), Bladesingers (87), Illuminati (245), Artisans
+    (347), Druids (488), Foresters (548), Healers (805). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/replay.py`, `src/tl_character_creator/rules/guilds.py`.
+- **R142** — Those Ranks are counted just before joining: since the character last left a
+  guild, or since creation if they never had one (from Rank 0, as a guild joined at
+  creation counts).
+  - Pages: as R141. Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/replay.py`.
+- **R143** — A non-starting character's proof test ("must prove their worth", or the
+  Artificers' "construct a magical/miraculous item") is a warning to approve once passed.
+  - Pages: Humacti (487), Bounty Hunters (486), Demon Hunters (685), Artificers (516).
+    Date: 2026-12-25. Applied in: `src/tl_character_creator/character/replay.py`,
+    `src/tl_character_creator/rules/guilds.py`.
+
 ## Defender ranks
 
 - **R93** — Defender ranks (Corporal, Sergeant, ... Lieutenant, ...) are timeline events, not

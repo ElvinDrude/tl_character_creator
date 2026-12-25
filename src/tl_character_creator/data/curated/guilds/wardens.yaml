@@ -7,7 +7,7 @@ guild: Wardens
 # Priest/Mage multi-class still makes only one choice (user ruling).
 choices:
   - id: warden_casting_bonus
-    made: on_joining
+    made: on_first_joining
     options:
       - label: Priest healing
         classes: [Priest, Scout, Warrior]

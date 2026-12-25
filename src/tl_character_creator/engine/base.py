@@ -169,6 +169,11 @@ class RulesView:
         curation = self._guilds.get(guild)
         return _declared_choices(curation).get(choice) if curation else None
 
+    def declared_choices(self, guild: str) -> list[Choice]:
+        """Every choice a guild offers."""
+        curation = self._guilds.get(guild)
+        return list(_declared_choices(curation).values()) if curation else []
+
     def class_section(self, context: PricingContext) -> str | None:
         """An OutKingdom character's class section (e.g. "Barbarian Shamans")."""
         for guild in self._dataset.guilds:
