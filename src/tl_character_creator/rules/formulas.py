@@ -212,6 +212,7 @@ def parse_formula(value: object) -> CostFormula:
 
 
 def _serialise(formula: CostFormula) -> str | int:
+    """A formula as data-file text (a flat cost as a number)."""
     return formula.cost if isinstance(formula, Flat) else str(formula)
 
 

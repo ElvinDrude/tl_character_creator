@@ -50,6 +50,10 @@ miracles:
   Order:
     - Heal Wounds 4: 4
 
+companion:                    # a Barbarian's Fetch / Spirit Guide improvements
+  - Toughness 3: 27           # the new level; points for Life / Mana / Standing;
+  - Spells 0: 2               # a new spell slot's level
+
 other:                        # anything the app can't price yet
   - Hero ability, Iron Will: ~
 ```

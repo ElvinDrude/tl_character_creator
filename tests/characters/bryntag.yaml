@@ -64,11 +64,13 @@ skills:
   - Manoeuvre in Armour 1: 8
   - Manoeuvre in Armour 2: 16
 
+companion:
+  - Toughness 3: 27
+  - Willpower 1: 8
+  - Willpower 2: 16
+  - Dexterity 2: 20
+
 other:
-  - Spirit Guide Toughness 3: {cost: 27, note: "raising the Spirit Guide's own stats"}
-  - Spirit Guide Willpower 1: 8
-  - Spirit Guide Willpower 2: 16
-  - Spirit Guide Dexterity 2: 20
   - Instant Cast Heal Wounds 4: {cost: 6, note: "sheet's \"Instant Cast HW 4\"; no such skill in the race table"}
   - Instant Cast Mend: {cost: 6, note: "no such skill in the race table"}
   - Ablative Armour x1: {cost: 10, note: "no such skill in the race table"}

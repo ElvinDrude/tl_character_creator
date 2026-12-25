@@ -101,6 +101,7 @@ def test_gift_of_wealth_equipment_needs_its_rank(replayer: Replayer) -> None:
     hero = Created(race="Human", classes=["Warrior"], cp=700)  # Rank 70
 
     def gift(item: str, favour: int, equipment: bool) -> SpendFavour:
+        """Spend Favour on a Gift of Wealth: equipment, or its value."""
         boon = GiftOfWealth(item=item, favour=favour, equipment=equipment)
         return SpendFavour(boon=boon)
 
@@ -132,6 +133,7 @@ def test_threshold_increase_cheapens_later_points(
     threshold = data.race("Human").mana.threshold
 
     def mana(points: int) -> list[Event]:
+        """Buy points of Mana, one event each."""
         return [
             Buy(purchase=StatPurchase(stat=ThresholdStat.MANA, bought_before=0))
             for _ in range(points)
@@ -146,6 +148,8 @@ def test_threshold_increase_cheapens_later_points(
 
 
 def test_adept_skill_is_free_at_its_level(replayer: Replayer) -> None:
+    """650: Adept Skill gives an Adept for no CP, its Favour cost being its level;
+    anything but an Adept is blocked."""
     warrior = Created(race="Human", classes=["Warrior"], cp=800)
     piercing = SkillPurchase(
         skill="Weapon Adept",
@@ -246,6 +250,7 @@ def test_background_apprenticeship_is_outside_the_limit(replayer: Replayer) -> N
     scout = Created(race="Human", classes=["Scout"], background="Nomad")
 
     def background(name: str) -> GrantFree:
+        """A free background skill at Proficiency."""
         detail = BackgroundDetail(name=name)
         purchase = SkillPurchase(skill="Background Skills", detail=detail)
         return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)

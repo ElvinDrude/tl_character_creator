@@ -99,6 +99,7 @@ def test_summon_undead_servant_takes_its_life(
     priest = Created(race="Human", classes=["Priest"], cp=300, path="Death")
 
     def servant(entry: str, in_threshold: bool = False) -> Buy:
+        """Buy a Summon Undead Servant level, maybe paid in Death Threshold."""
         purchase = CastingPurchase(casting_list="Death", entry=entry)
         return Buy(purchase=purchase, sacrifice_death_threshold=in_threshold)
 
@@ -123,6 +124,8 @@ def test_summon_undead_servant_takes_its_life(
 
 
 def test_removed_purchases_are_refunded(replayer: Replayer) -> None:
+    """A removed purchase is no longer owned and its CP are refunded; what needed it
+    gets a warning; removing what isn't owned is blocked."""
     replay = play(
         replayer,
         HUMAN,
@@ -148,6 +151,7 @@ def test_rebirth_respends_ten_percent_or_one_skill(replayer: Replayer) -> None:
     bought = [skill("Ambidexterity"), skill("Evaluate"), skill("Strength")]
 
     def rebirth(*names: str) -> RemovePurchases:
+        """Remove skills for a Rebirth re-spend."""
         purchases: list[Purchase] = [SkillPurchase(skill=n) for n in names]
         return RemovePurchases(purchases=purchases, reason=RemovalReason.REBIRTH)
 

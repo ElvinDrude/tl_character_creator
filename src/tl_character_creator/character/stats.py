@@ -84,6 +84,7 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
     breakdown: dict[str, list[str]] = {}
 
     def add(stat: str, amount: int, why: str) -> None:
+        """Add to a stat, noting why in its breakdown (if it changes anything)."""
         values[stat] = values.get(stat, 0) + amount
         if amount:
             breakdown.setdefault(stat, []).append(f"{why}: {amount:+d}")

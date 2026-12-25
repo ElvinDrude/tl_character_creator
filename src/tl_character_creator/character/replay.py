@@ -38,6 +38,8 @@ Rules applied here (user rulings in `rules/PLAN.md`):
 - Surcharge reductions (Circle / Druids): one per `every` Guild Ranks, for a list
   learnt before that Guild Rank, taken before the next step (warnings otherwise);
   they lower that list's surcharge for later purchases while in the guild.
+- Barbarian companions (Fetch / Spirit Guide), a Witch Doctor's one school and school
+  changes: see `companions`.
 - Guild requirements, school balance, Principle alternation and free-skill
   entitlements: see `checks`; guild group ranks: see `ranks`. The character sheet's
   numbers: see `stats`.
@@ -88,6 +90,12 @@ from .checks import (
     school_balance_findings,
 )
 from .choices import pick_findings
+from .companions import (
+    improve_companion,
+    lose_old_school,
+    one_school_findings,
+    school_change_findings,
+)
 from .events import (
     AdeptSkill,
     AdjustFavour,
@@ -95,6 +103,7 @@ from .events import (
     BackgroundApprenticeship,
     Buy,
     ChangePath,
+    ChangeSchool,
     ChangeStat,
     Character,
     ChooseBackground,
@@ -108,6 +117,7 @@ from .events import (
     GiftOfWealth,
     GrantFree,
     HeroAbilityBoon,
+    ImproveCompanion,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
@@ -302,6 +312,11 @@ class Replayer:
             findings += change_stat(event, index, state, self._engine)
         elif isinstance(event, RemovePurchases):
             findings += remove_purchases(event, state, self._missing)
+        elif isinstance(event, ImproveCompanion):
+            cost, more = improve_companion(event, index, state, self._engine)
+            findings += more
+        elif isinstance(event, ChangeSchool):
+            self._change_school(event, state, findings)
         else:
             self._choose(event, state, findings)
 
@@ -342,6 +357,23 @@ class Replayer:
         counts = principle_counts(state, self._engine)
         state.rebalancing = len(set(counts.values())) > 1
         findings += membership_findings(state, self._engine)
+
+    def _change_school(
+        self, event: ChangeSchool, state: CharacterState, findings: list[EventFinding]
+    ) -> None:
+        """A Witch Doctor changing school: the old school's rituals and the Fetch's CP
+        are lost, and the school order restarts from the new school (R138)."""
+        refused = school_change_findings(event.school, state, self._engine)
+        if refused:
+            findings += refused
+            return
+
+        lost = lose_old_school(state, self._engine)
+        state.schools = []
+        state.closed_schools = set()
+        findings += self._learn_school(event.school, state)
+        if lost:
+            findings.append(note(CharacterCheck.SCHOOL, f"lost: {', '.join(lost)}"))
 
     def _reduce_surcharge(
         self,
@@ -584,6 +616,7 @@ class Replayer:
         had_path = state.path is not None
         findings += path_balance_findings(purchase, state, self._engine)
         findings += alternation_findings(purchase, state, self._engine)
+        findings += one_school_findings(purchase, state, self._engine)
         findings += self._order(purchase, state)
         if not had_path and state.path is not None:  # this purchase set the Path
             findings += membership_findings(state, self._engine)

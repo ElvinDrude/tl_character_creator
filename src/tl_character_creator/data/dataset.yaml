@@ -733,6 +733,50 @@ backgrounds:
   - Swimming
   - Tanning
   - Transport
+companions:
+- name: Fetch
+  class_name: Witch Doctor
+  rows:
+  - ability: Life Points
+    base: 15
+    cost: 2
+  - ability: Mana
+    base: 6
+    cost: 1
+  - ability: Dexterity
+    base: 2
+    cost: 8 x level
+  - ability: Willpower
+    base: 1
+    cost: 4 x level
+  - ability: Toughness
+    base: 0
+    cost: 12 x level
+  - ability: Spells
+    base: 2
+    cost: 2 x (l + 1)
+  spell_slots:
+  - 0
+  - 1
+- name: Spirit Guide
+  class_name: Shaman
+  rows:
+  - ability: Life Points
+    base: 18
+    cost: 1
+  - ability: Standing
+    base: 3
+    cost: 1
+  - ability: Dexterity
+    base: 1
+    cost: 10 x level
+  - ability: Willpower
+    base: 0
+    cost: 8 x level
+  - ability: Toughness
+    base: 2
+    cost: 9 x level
+  spell_slots: []
 race_files:
 - human
 - elf

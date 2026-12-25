@@ -22,6 +22,7 @@ from ..engine import (
     SkillPurchase,
     ThresholdStat,
 )
+from ..rules.companions import CompanionAbility
 
 
 class EventType(StrEnum):
@@ -55,6 +56,8 @@ class EventType(StrEnum):
     CHANGE_STAT = "change_stat"
     CHOOSE_BACKGROUND = "choose_background"
     REMOVE_PURCHASES = "remove_purchases"
+    IMPROVE_COMPANION = "improve_companion"
+    CHANGE_SCHOOL = "change_school"
 
 
 class _Boon(BaseModel):
@@ -124,7 +127,7 @@ class _Gain(_Event):
 
 class SpendCP(_Event):
     """CP spent on something the app can't price (a skill since removed from the
-    rules, a Barbarian Spirit Guide's stats, ...); say what in `note`. It counts as CP
+    rules, ...); say what in `note`. It counts as CP
     spent. (Hero abilities never cost CP: they're bought with Kingdom Favour.)"""
 
     type: Literal[EventType.SPEND_CP] = EventType.SPEND_CP
@@ -453,6 +456,9 @@ class RemovalReason(StrEnum):
     REBIRTH = "rebirth"
     """Rebirth / True Rebirth: "10 % of a characters points or 1 skill, whichever is
     the greater, subject to Character Ref's approval" (Seasonal)."""
+    SCHOOL_CHANGE = "school_change"
+    """A Witch Doctor changing school (`ChangeSchool`) loses the old school's Magic
+    Ritual and Enchant Item levels (R138)."""
     OTHER = "other"
 
 
@@ -492,6 +498,29 @@ class ReduceSurcharge(_Event):
     casting_list: str
 
 
+class ImproveCompanion(_Event):
+    """CP transferred to a Witch Doctor's Fetch or a Shaman's Spirit Guide (Barbarians
+    page), improving one ability. They still count for Rank.
+
+    `level` is the number of points bought (Life Points, Mana, Standing), the new level
+    (Dexterity, Willpower, Toughness: "To buy the next level of skill, costs the next
+    level"), or the level of a new spell slot (Spells)."""
+
+    type: Literal[EventType.IMPROVE_COMPANION] = EventType.IMPROVE_COMPANION
+    ability: CompanionAbility
+    level: int = Field(ge=0)
+
+
+class ChangeSchool(_Event):
+    """A Witch Doctor changing school (Barbarians page): "loses their Fetch from their
+    previous School (and any CPs spent on it) and gains a basic Fetch for the new
+    School", and "loses their ability to cast rituals from the previous School" (its
+    Magic Ritual and Enchant Item levels are removed with no refund; R138)."""
+
+    type: Literal[EventType.CHANGE_SCHOOL] = EventType.CHANGE_SCHOOL
+    school: str
+
+
 Event = Annotated[
     Created
     | EarnCP
@@ -516,7 +545,9 @@ Event = Annotated[
     | RemoveInfluence
     | ChangeStat
     | RemovePurchases
-    | ChooseBackground,
+    | ChooseBackground
+    | ImproveCompanion
+    | ChangeSchool,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

@@ -10,6 +10,7 @@ from .castings import (
     CastingListKind,
     RankToLearn,
 )
+from .companions import Companion, CompanionAbility, CompanionKind
 from .curation import (
     BUNDLED_CURATION_DIR,
     CuratedItem,
@@ -49,6 +50,9 @@ from .weapons import WeaponType
 __all__ = [
     "BUNDLED_CURATION_DIR",
     "CastingSelector",
+    "Companion",
+    "CompanionAbility",
+    "CompanionKind",
     "CuratedItem",
     "Curation",
     "CurationReport",

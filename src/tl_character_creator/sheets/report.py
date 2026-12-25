@@ -15,6 +15,7 @@ from .sheet import (
     Sheet,
     SheetError,
     casting_purchase,
+    companion_price,
     load_sheet,
     skill_purchases,
 )
@@ -70,8 +71,12 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
     race = dataset.race(sheet.race)
     results: list[LineResult] = []
 
-    def compare(section: str, line: Line, purchases: list[Purchase]) -> None:
-        price = sum(engine.price(p, context).cost for p in purchases)
+    def total(purchases: list[Purchase]) -> int:
+        """The engine's price for a line's purchases together."""
+        return sum(engine.price(p, context).cost for p in purchases)
+
+    def compare(section: str, line: Line, price: int) -> None:
+        """Record how a line's recorded cost compares with the app's price."""
         if line.free:
             status = Status.FREE
         elif line.cost is None:
@@ -96,9 +101,11 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
             LineResult(section=section, line=line, status=status, price=price)
         )
 
-    def attempt(section: str, line: Line, build: Callable[[], list[Purchase]]) -> None:
+    def attempt(section: str, line: Line, price: Callable[[], int]) -> None:
+        """Price a line and compare it, recording an error if it can't be read or
+        priced."""
         try:
-            compare(section, line, build())
+            compare(section, line, price())
         except (SheetError, NotPurchasableError, KeyError, ValueError) as error:
             message = error.args[0] if error.args else str(error)
             results.append(
@@ -109,7 +116,9 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
 
     for line in sheet.skills:
         attempt(
-            "skills", line, lambda line=line: skill_purchases(line.text, sheet, race)
+            "skills",
+            line,
+            lambda line=line: total(skill_purchases(line.text, sheet, race)),
         )
 
     for lists in (sheet.spells, sheet.miracles):
@@ -118,10 +127,17 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
                 attempt(
                     list_name,
                     line,
-                    lambda line=line, list_name=list_name: [
-                        casting_purchase(list_name, line.text, dataset)
-                    ],
+                    lambda line=line, list_name=list_name: total(
+                        [casting_purchase(list_name, line.text, dataset)]
+                    ),
                 )
+
+    for line in sheet.companion:
+        attempt(
+            "companion",
+            line,
+            lambda line=line: companion_price(line.text, sheet, dataset),
+        )
 
     priced = [
         r

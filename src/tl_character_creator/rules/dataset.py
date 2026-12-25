@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from .backgrounds import Background
 from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
+from .companions import Companion
 from .guilds import Guild, GuildGroup
 from .hero_abilities import HeroAbilityExample
 from .models import Race
@@ -47,6 +48,8 @@ class DataSet(BaseModel):
     """The Example Hero Abilities page's names and costs (effects are curated)."""
     backgrounds: list[Background]
     """The backgrounds and the background skills each has access to."""
+    companions: list[Companion]
+    """The Barbarian companions: a Witch Doctor's Fetch, a Shaman's Spirit Guide."""
 
     def background(self, name: str) -> Background:
         """Look up a background by name."""
@@ -55,6 +58,14 @@ class DataSet(BaseModel):
                 return background
 
         raise KeyError(f"no background {name!r}")
+
+    def companion(self, class_name: str) -> Companion | None:
+        """The companion a class calls, if any."""
+        for companion in self.companions:
+            if companion.class_name == class_name:
+                return companion
+
+        return None
 
     @property
     def background_skills(self) -> list[str]:

@@ -2,10 +2,12 @@
 
 A sheet lists what a character has, not when it was bought. The timeline creates the
 character with all the sheet's CP, records the CP spent on things the app can't price
-(the sheet's costed `other:` lines) first, then buys everything in an order that is
+(the sheet's costed `other:` lines) first, and buys everything in an order that is
 valid where possible: purchases that need CP already spent (castings and rituals of
 level 5+, traps of level 3+, Creature / Forager Lore Mastery and above) come last,
-least demanding first, and Chosen Weapon after Favoured Weapon. Otherwise the sheet's
+least demanding first, and Chosen Weapon after Favoured Weapon. A Barbarian's
+companion is improved just before them (its first 50 CP must go on the character, and
+its CP count as spent for them). Otherwise the sheet's
 order is kept (so chains stay in order), except that a skill comes after the skills it
 needs (Creature Lore after Recognise Creature). A repeated armour step is its second
 layer; a skill known from creation (Recognise Creature Proficiency) isn't bought again.
@@ -21,6 +23,7 @@ from ..character import (
     Event,
     FreeSource,
     GrantFree,
+    ImproveCompanion,
     SpendCP,
 )
 from ..engine import CastingPurchase, Purchase, SkillPurchase
@@ -31,7 +34,7 @@ from ..rules.dataset import DataSet
 from ..rules.formulas import Free
 from ..rules.models import Race
 from ..rules.names import MASTERY_STEPS, skill_base_name
-from .sheet import Sheet, casting_purchase, skill_purchases
+from .sheet import Sheet, casting_purchase, companion_improvement, skill_purchases
 
 _HIGH_LEVEL = 5
 """Castings and rituals from this level need CP already spent (Castings page)."""
@@ -75,12 +78,22 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
         for line in sheet.other
         if line.cost and not line.free
     ]
+    companion: list[Event] = []
+    for line in sheet.companion:
+        ability, level = companion_improvement(line.text)
+        companion.append(ImproveCompanion(ability=ability, level=level, note=line.note))
+
     for purchase, free in ordered:
+        if companion and _needs(purchase, dataset)[0] > 0:
+            events += companion
+            companion = []
+
         if free:
             events.append(GrantFree(purchase=purchase, source=FreeSource.OTHER))
         else:
             events.append(Buy(purchase=purchase))
 
+    events += companion
     return Character(name=sheet.name, notes=sheet.notes, events=events)
 
 

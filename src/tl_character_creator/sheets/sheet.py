@@ -25,6 +25,10 @@ A purchase line reads `<what>: <cost>`:
 - `Multicast (Fire Dart 6 + Ignite): 10` - the combined castings, which must be among
   the character's own spells / miracles.
 
+A Barbarian's Fetch / Spirit Guide improvements go under `companion:`, as `<ability>
+<n>: <cost>`: the new level (`Toughness 3: 27`), the points bought (`Life Points 5:
+10`) or a new spell slot's level (`Spells 0: 2`).
+
 The cost may be `~` (unknown), or a mapping `{cost: 5, note: "...", free: true}`;
 `free: true` marks a skill granted for nothing (e.g. by a guild), which isn't priced,
 and `differs: <reason>` explains a cost known to differ from the app's.
@@ -64,6 +68,7 @@ from ..engine.details import (
     chain_and_step,
     detail_kind,
 )
+from ..rules.companions import CompanionAbility
 from ..rules.dataset import DataSet
 from ..rules.formulas import Variable
 from ..rules.models import Race
@@ -145,12 +150,14 @@ class Sheet(_Model):
     skills: list[Line] = Field(default_factory=list[Line])
     spells: dict[str, list[Line]] = Field(default_factory=dict[str, list[Line]])
     miracles: dict[str, list[Line]] = Field(default_factory=dict[str, list[Line]])
+    companion: list[Line] = Field(default_factory=list[Line])
+    """A Witch Doctor's Fetch / Shaman's Spirit Guide improvements."""
     other: list[Line] = Field(default_factory=list[Line])
     """Things the app can't price yet (Hero abilities, wish lists, ...)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
 
-    @field_validator("skills", "other", mode="before")
+    @field_validator("skills", "companion", "other", mode="before")
     @classmethod
     def _read_lines(cls, value: object) -> list[Line]:
         """Read `- <purchase>: <cost>` lines."""
@@ -231,6 +238,36 @@ _STEP_NAMES = sorted(MASTERY_STEPS, key=len, reverse=True)
 
 class SheetError(ValueError):
     """A line that can't be read as purchases."""
+
+
+_COMPANION_LINE = re.compile(r"(.+?)\s+(\d+)")
+
+
+def companion_improvement(text: str) -> tuple[CompanionAbility, int]:
+    """A `companion:` line's ability and number (level, points or slot level)."""
+    match = _COMPANION_LINE.fullmatch(text.strip())
+    if match is None:
+        raise SheetError(f"{text!r}: expected '<ability> <level or points>'")
+
+    try:
+        ability = CompanionAbility(match.group(1))
+    except ValueError:
+        names = ", ".join(a.value for a in CompanionAbility)
+        raise SheetError(f"{text!r}: no companion ability (one of {names})") from None
+
+    return ability, int(match.group(2))
+
+
+def companion_price(text: str, sheet: Sheet, dataset: DataSet) -> int:
+    """The table's price for a `companion:` line."""
+    ability, level = companion_improvement(text)
+    for class_name in sheet.classes:
+        companion = dataset.companion(class_name)
+        row = companion.row(ability) if companion is not None else None
+        if row is not None:
+            return row.price(level)
+
+    raise SheetError(f"{text!r}: a {sheet.class_} has no companion with {ability}")
 
 
 def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:

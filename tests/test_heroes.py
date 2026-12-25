@@ -142,6 +142,7 @@ def test_flexible_fighter_tiers_and_variants(replayer: Replayer) -> None:
     (blunt weapons, R130)."""
 
     def favoured(kind: str) -> Buy:
+        """Buy Favoured Weapon for a weapon of a type."""
         detail = FavouredDetail(type=WeaponType(kind), weapon=f"{kind} weapon")
         return Buy(purchase=SkillPurchase(skill="Favoured Weapon", detail=detail))
 
@@ -182,6 +183,7 @@ def test_air_blast_adept_allows_extra_adepts(replayer: Replayer) -> None:
     mage = Created(race="Human", classes=["Mage"], cp=2000)
 
     def adept(ability: str, level: int, chain: str = "Air Blast") -> Buy:
+        """Buy a Magic Adept ability for an Air chain."""
         detail = AdeptDetail(ability=ability, casting_list="Air", chain=chain)
         purchase = SkillPurchase(skill="Magic Adept", level=level, detail=detail)
         return Buy(purchase=purchase)

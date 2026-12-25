@@ -191,6 +191,7 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
             ),
             hero_ability_examples=[],
             backgrounds=[],
+            companions=[],
         )
 
 

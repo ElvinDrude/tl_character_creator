@@ -449,6 +449,7 @@ def _declared_choices(curation: GuildCuration) -> dict[str, Choice]:
     """Every choice a guild offers (declared once, or inside any item), by id."""
 
     def walk(effects: list[Effect]) -> Iterator[Choice]:
+        """Every choice among the effects, and inside their options."""
         for effect in effects:
             if isinstance(effect, Choice):
                 yield effect

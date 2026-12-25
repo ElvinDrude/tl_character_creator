@@ -13,8 +13,9 @@
 > - **Every user ruling goes into `rules/RULINGS.md`** (with an ID), as well as wherever it's
 >   applied. It's the register for reviewing all rulings at the end, with the user and later
 >   the Character Refs.
-> - Code style (from review): enums rather than string literals, docstrings on every function,
->   `__all__` only in package `__init__.py` files, no "defensively" optional fields. Not too
+> - Code style (from review): enums rather than string literals, docstrings on every
+>   non-trivial function (nested helpers and tests too; user, 2026-12-25), reuse of existing
+>   models rather than near-copies (e.g. cost formulas), `__all__` only in package `__init__.py` files, no "defensively" optional fields. Not too
 >   dense: a blank line after every `if` / `for` / `while` / `with` / `try` / `match` block
 >   that's followed by more code (no standard formatter does this, so the pre-commit hook
 >   `tools/blank_after_blocks.py` adds them). Docs and examples don't assume the user's
@@ -516,6 +517,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Free picks must be from the character's background (a warning, also without a
     background); bought ones from any background.
   - Background Apprenticeship gives every level up to Mastery.
+- M4b step 5, second slice (awaiting review): Fetch / Spirit Guide and the Witch
+  Doctor's one school (R136-R139).
+  - The Barbarians page's companion tables are data (`DataSet.companions`).
+  - `ImproveCompanion(ability, level)`: priced by the table (no Path change +1, R136);
+    blocked before Rank 5 or before 50 CP are spent on the character, for a class
+    without a companion or an ability its table lacks, for anything but the next level,
+    and for a spell slot above level 10 or the ritual level. The sheet shows the
+    companion once called: abilities, spell slots (R139), borrow pool, CP.
+  - Witch Doctors' Magic Ritual and Enchant Item outside the primary school are blocked
+    (R137).
+  - `ChangeSchool`: the Fetch's CP and the old school's rituals are lost, no refund; the
+    school order restarts from the new school (R138).
+  - Sheets: a `companion:` section, checked against the table (Bryntag's four Spirit
+    Guide lines match) and replayed before purchases needing CP already spent.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -577,13 +592,15 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor
    changing school).
 5. *The remaining gaps* from the review: a Background event with each background's skill
-   table as data (done, `b5a078f`); Fetch / Spirit Guide companions (priced, no CP before Rank 5); joining
+   table as data (done, `b5a078f`); Fetch / Spirit Guide companions (priced, no CP before
+   Rank 5; built, awaiting review); joining
    checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
    choice fixed at first joining; Knights of the Kingdom and noble titles, with all title
    logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
    via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
    their school / Sect as primary; Lethal Strike / Backstab / Sniping against Life, Justice
-   and Freedom (both ways); Witch Doctors' rituals from one school; player-created castings;
+   and Freedom (both ways); Witch Doctors' rituals from one school (built, awaiting review);
+   player-created castings;
    the replay using `Price.conditional`.
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
@@ -794,8 +811,8 @@ before building further. **LATER** = a named later milestone.
    bonuses are kept alongside, and equipment gifts add up (R95, R118).
 3. A Path change adds +1 to **class-based costs only**. Every race-table row is class-based
    (Background Skills too: 5 for every class), so today's behaviour is already right. It
-   matters only for costs from outside the class columns when they arrive (the Fetch /
-   Spirit Guide tables).
+   matters only for costs from outside the class columns: the Fetch / Spirit Guide
+   tables don't get it (R136).
 4. Multicast / Combined Prayer / Multitrap cost **what was actually paid** for the named
    parts, as in the page's example. The parts are not re-priced.
 5. Creature / Forager Lore Rank to learn needs **CP already spent**, as for traps and castings.

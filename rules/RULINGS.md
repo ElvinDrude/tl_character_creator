@@ -744,6 +744,30 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
     `src/tl_character_creator/character/events.py`,
     `src/tl_character_creator/character/replay.py`.
 
+## Fetch and Spirit Guide
+
+From the questions on the Barbarian companions (M4b step 5).
+
+- **R136** — A Path change's +1 CP doesn't apply to a Fetch's or Spirit Guide's
+  improvements: their table isn't a class column, so it is always priced as written.
+  - Pages: Barbarians (538), Religion (45). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/companions.py`.
+- **R137** — A Witch Doctor's one school covers Magic Ritual and Enchant Item: either in
+  a school other than their primary school is blocked.
+  - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/companions.py`.
+- **R138** — A Witch Doctor who changes school loses the Magic Ritual and Enchant Item
+  levels of the old school: removed with no refund (kept on the record), like the CP spent
+  on the Fetch. The new school becomes the primary school, and the school order restarts
+  from it as if it were learnt first.
+  - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/companions.py`,
+    `src/tl_character_creator/character/replay.py`.
+- **R139** — The Fetch's spell store is recorded as slots by level only; which spell is in
+  each slot changes in play and is left to the player.
+  - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/companions.py`.
+
 ## Unclear: check with the user
 
 These look like rulings but aren't marked as the user's, or the sources disagree.
@@ -774,6 +798,11 @@ These look like rulings but aren't marked as the user's, or the sources disagree
 - **No weapon or spell needed for an Adept**: Weapon Adepts don't need the weapon's
   Proficiency, nor Magic / Miracle Adepts the chain's castings; the Skills page doesn't
   say so. `character/identity.py`.
+- **A companion needs 50 CP spent on the character as well as Rank 5** (my reading of
+  "are at least a Rank 5 Witchdoctor and so your first 50 CPs spent must be on your
+  character"): both are checked. `src/tl_character_creator/character/companions.py`.
+- **CP spent on a companion count as CP already spent** for castings and rituals of
+  level 5+ (they are CP spent, and still count for Rank): `character/companions.py`.
 - **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
   `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
   marked.

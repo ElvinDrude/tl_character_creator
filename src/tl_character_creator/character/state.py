@@ -69,6 +69,12 @@ class CharacterCheck(StrEnum):
     """A purchase's detail is missing, of the wrong kind, or doesn't fit its row."""
     DUPLICATE = "duplicate"
     """A purchase owned already, or more of a row than allowed."""
+    COMPANION = "companion"
+    """A Fetch / Spirit Guide improvement before it's called, by a class without one,
+    or that doesn't fit its table."""
+    SCHOOL = "school"
+    """A Witch Doctor's Magic Ritual or Enchant Item outside their one school, or a
+    school change that doesn't fit."""
 
 
 class EventFinding(BaseModel):
@@ -243,6 +249,19 @@ class StatChange:
 
 
 @dataclass
+class CompanionImprovement:
+    """CP transferred to the character's Fetch / Spirit Guide (`ImproveCompanion`)."""
+
+    index: int
+    ability: str
+    level: int
+    """Points bought, the new level, or the new spell slot's level."""
+    cost: int
+    lost: bool = False
+    """Lost with the Fetch when a Witch Doctor changes school: the CP stay spent."""
+
+
+@dataclass
 class InfluenceHeld:
     """A Spiritual Influence the character has (or had: `removed`)."""
 
@@ -308,6 +327,9 @@ class CharacterState:
     )
     influences: list[InfluenceHeld] = field(default_factory=list["InfluenceHeld"])
     stat_changes: list[StatChange] = field(default_factory=list["StatChange"])
+    companion: list[CompanionImprovement] = field(
+        default_factory=list["CompanionImprovement"]
+    )
 
     @property
     def rank(self) -> int:

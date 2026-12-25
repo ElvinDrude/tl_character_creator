@@ -28,6 +28,7 @@ from ..rules.effects import (
     TreatedAsHaving,
     amount_value,
 )
+from .companions import CompanionEntry, companion_entry
 from .heroes import known
 from .ranks import display_title, rank_items
 from .state import CharacterState
@@ -102,8 +103,8 @@ class InfluenceEntry(BaseModel):
 
 
 class CharacterSheet(BaseModel):
-    """The character's title, listed abilities, Hero Abilities and Spiritual
-    Influences."""
+    """The character's title, listed abilities, Hero Abilities, Spiritual Influences
+    and Barbarian companion."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -111,6 +112,8 @@ class CharacterSheet(BaseModel):
     entries: list[SheetEntry]
     hero_abilities: list[HeroAbilityEntry]
     influences: list[InfluenceEntry]
+    companion: CompanionEntry | None
+    """A Witch Doctor's Fetch or a Shaman's Spirit Guide, once called."""
 
 
 def character_sheet(
@@ -175,7 +178,11 @@ def character_sheet(
         if not i.removed
     ]
     return CharacterSheet(
-        title=title, entries=entries, hero_abilities=heroes, influences=influences
+        title=title,
+        entries=entries,
+        hero_abilities=heroes,
+        influences=influences,
+        companion=companion_entry(state, engine),
     )
 
 
@@ -218,6 +225,7 @@ def _entry(
     """A sheet line for one effect, with its numbers worked out."""
 
     def value(amount: Amount | None) -> int | None:
+        """An amount's number at the character's Guild Rank and Rank."""
         return None if amount is None else amount_value(amount, guild_rank, rank)
 
     name, text = source, None

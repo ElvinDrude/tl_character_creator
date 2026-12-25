@@ -96,6 +96,7 @@ def test_towers_specialise_in_a_known_chain_of_their_school(
 
 
 def test_towers_master_the_specialised_chain(replayer: Replayer) -> None:
+    """Towers: the mastered chain must be the specialised one."""
     mage = Created(race="Human", classes=["Mage"], cp=2000, guild="Towers")
     blades = [spell("Fire", f"Flame Blade {n}") for n in range(9)]
     specialise = MakeChoice(
@@ -103,6 +104,7 @@ def test_towers_master_the_specialised_chain(replayer: Replayer) -> None:
     )
 
     def master(name: str) -> MakeChoice:
+        """Pick a Fire chain to master."""
         return MakeChoice(choice="towers_mastered_chain", value=chain("Fire", name))
 
     replay = play(replayer, mage, *blades, specialise, master("Fire Dart"))
@@ -146,6 +148,7 @@ def test_amazon_ability_level_set_by_the_rank_when_chosen(replayer: Replayer) ->
     amazon = Created(race="Amazon", classes=["Battlestrider"], cp=200)
 
     def ability(level: int) -> MakeChoice:
+        """Pick Tree Recall as a Fabled Enemy ability at a Casting Level."""
         return MakeChoice(
             choice="amazon_fabled_ability", value=text("Tree Recall", level)
         )
@@ -159,6 +162,8 @@ def test_amazon_ability_level_set_by_the_rank_when_chosen(replayer: Replayer) ->
 def test_amazon_immunity_shows_on_the_sheet(
     replayer: Replayer, engine: CostEngine
 ) -> None:
+    """Amazons: one Fabled Immunity at Rank 10, shown on the sheet with what it
+    names."""
     amazon = Created(race="Amazon", classes=["Outrider"], cp=100)
     immunity = MakeChoice(choice="amazon_fabled_immunity", value=text("Paralysis"))
     replay = play(replayer, amazon, immunity, immunity)
@@ -178,6 +183,7 @@ def test_artificer_expertise_per_five_item_levels(replayer: Replayer) -> None:
     )
 
     def level(skill: str, casting_list: str, n: int) -> Buy:
+        """Buy a level of an item-making skill for a list."""
         purchase = SkillPurchase(skill=skill, level=n, casting_list=casting_list)
         return Buy(purchase=purchase)
 
@@ -197,6 +203,7 @@ def test_artificer_expertise_per_five_item_levels(replayer: Replayer) -> None:
 
 
 def test_paladin_vows_once_from_their_guild_rank(replayer: Replayer) -> None:
+    """Paladins: a Vow from Guild Rank 5, sworn once and never changed."""
     paladin = Created(race="Human", classes=["Warrior"], cp=50, guild="Paladins")
     vow = MakeChoice(
         choice="paladin_weapon_vow", value=text("I shall never strike first")

@@ -62,6 +62,7 @@ FREE_SKILL = (CharacterCheck.FREE_SKILL, Severity.WARNING)
 
 
 def test_the_background_table_is_data(data: DataSet) -> None:
+    """582: the Backgrounds page's table, a Yes / No column per background."""
     assert [b.name for b in data.backgrounds] == [
         "Villager",
         "Townsfolk",

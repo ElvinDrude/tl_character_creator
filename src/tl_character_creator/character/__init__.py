@@ -8,6 +8,7 @@ from .abilities import (
     character_sheet,
 )
 from .checks import free_background_allowance
+from .companions import CompanionEntry
 from .events import (
     AdeptSkill,
     AdjustFavour,
@@ -18,6 +19,7 @@ from .events import (
     Buy,
     ChangePath,
     ChangeReason,
+    ChangeSchool,
     ChangeStat,
     Character,
     ChooseBackground,
@@ -33,6 +35,7 @@ from .events import (
     GrantFree,
     HeroAbility,
     HeroAbilityBoon,
+    ImproveCompanion,
     JoinGuild,
     LastingStat,
     LeaveGuild,
@@ -68,6 +71,7 @@ __all__ = [
     "Buy",
     "ChangePath",
     "ChangeReason",
+    "ChangeSchool",
     "ChangeStat",
     "Character",
     "CharacterCheck",
@@ -75,6 +79,7 @@ __all__ = [
     "CharacterState",
     "CharacterStats",
     "ChooseBackground",
+    "CompanionEntry",
     "ConditionalBonus",
     "Created",
     "Demoted",
@@ -93,6 +98,7 @@ __all__ = [
     "HeroAbility",
     "HeroAbilityBoon",
     "HeroAbilityEntry",
+    "ImproveCompanion",
     "InfluenceEntry",
     "JoinGuild",
     "LastingStat",
