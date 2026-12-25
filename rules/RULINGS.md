@@ -993,6 +993,10 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Normal row never converts.
   - Pages: Skills (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-25. Applied
     in: M5b slice 1c (to build).
+- **R181** — When Favoured / Chosen Weapon's bonus is converted to Mystic damage (R180),
+  the Strength limit keeps the bonus: only the bonus damage itself turns Mystic.
+  - Pages: Skills (799, "Chosen Weapon"). Date: 2026-12-25. Applied in: M5b slice 1c
+    (to build).
 
 ## Unclear: check with the user
 

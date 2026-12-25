@@ -836,17 +836,21 @@ changes what a character saves). To design with the user; the rules found so far
     judgement calls for the user; the what-if values with the character's own castings
     at full level and downcast to last 1 / 4 / 16 hours, with the stacking rules (one
     School / Principle / Sect; best Normal and best Power damage) and caps (R162).
-  - 1c: guild and class damage sources (list confirmed, user 2026-12-25):
-    - a Paladin's dedicated weapon: Superior / Master / Legendary with a permanent
-      Strengthen or Bless; a cast Strengthen doesn't stack with a dedicated one (R179);
-    - Bladesinger Mystic Blade modified to Normal damage (at most the base) in the Normal
-      row;
-    - Gladiator Points: best Normal (Normal damage and Strength) and all-Mystic rows
-      (R175); not capped by the base, and raising the Strength limit (R176);
-    - Berserk / Greater Rage rows: +1 / +2 Strength categories on the skill (R177);
-    - Animal Druid claws: a "chosen animal has claws" selection gives Claw Hand <n+1>
-      (R178);
-    - Favoured / Chosen bonus converted to Mystic in the Power row (R180).
+  - 1c: guild and class damage sources (list confirmed, user 2026-12-25), in two parts:
+    - 1c-i (in progress), casting sources:
+      - a Paladin's dedicated weapon: Superior / Master / Legendary with a permanent
+        Strengthen or Bless; a cast Strengthen doesn't stack with a dedicated one
+        (R179);
+      - Bladesinger Mystic Blade modified to Normal damage (at most the base);
+      - casting level bonuses on weapon castings: Animal Druid claws (a "chosen animal
+        has claws" selection gives Claw Hand <n+1>: R178), the Towers' specialised and
+        mastered chain.
+    - 1c-ii, ability rows:
+      - Gladiator Points: best Normal (Normal damage and Strength) and all-Mystic rows
+        (R175); not capped by the base, and raising the Strength limit (R176);
+      - Berserk / Greater Rage rows: +1 / +2 Strength categories on the skill (R177);
+      - Favoured / Chosen bonus converted to Mystic in the Power row (R180), the
+        Strength limit keeping it (R181).
     Already covered: the Bear Druid's Strength (a stat bonus), Artisan-made and Defender
     CO equipment (quality in the inventory). Left out: Creature Lore and the Humacti's
     undead lore (bonuses against particular creatures).
