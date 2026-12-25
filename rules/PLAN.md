@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5, third slice (awaiting review): guild choices (`planner/choices.py`).
+- M5, third slice (committed `6fc304d`): guild choices (`planner/choices.py`).
   - Choices made on joining with options (Pathfinders' / Wardens' weapon chain, Wardens'
     casting bonus and training, Archers', Artisans', Bladesingers', Marshals') are tried
     option by option, one choice at a time with the others kept (the sum of their options,
@@ -727,8 +727,8 @@ guild option, with notes and warnings (not taught, request, unbalanced miracles)
 1. the core (`planner/`): combinations, a replayed timeline per combination, just-enough CP
    or a target Rank, results sorted (done, `b7bfce7`);
 2. missing prerequisites added and listed (done, `c3def96`);
-3. guild choices: each enumerated option, and free values from the wish list (built,
-   awaiting review).
+3. guild choices: each enumerated option, and free values from the wish list (done,
+   `6fc304d`).
 
 **M5b: Combat values: weapon damage, armour protection, shield breakage** (user,
 2026-12-25: needed before the app is called finished; before M6, because tracking equipment
