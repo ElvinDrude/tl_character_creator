@@ -82,7 +82,7 @@ class NotPurchasableError(ValueError):
 _THRESHOLD_SKILL_BY_STAT = {s.value: k for s, k in THRESHOLD_SKILLS.items()}
 """Stat name -> the skill that buys it, for the threshold stats."""
 
-_COST_EFFECTS = (
+COST_EFFECTS = (
     CostMultiplier,
     LevelShift,
     CostAsClass,
@@ -105,13 +105,13 @@ class Pricer(RulesView):
         """
         race = self.race(context)
         effects = [
-            e for e in self.effects(context) if isinstance(e.effect, _COST_EFFECTS)
+            e for e in self.effects(context) if isinstance(e.effect, COST_EFFECTS)
         ]
         if isinstance(purchase, CombinedPurchase):
             return self._price_combined(purchase, race, context)
 
         target = self.target(purchase, context)
-        relevant = [e for e in effects if self._affects(e, target, race, context)]
+        relevant = [e for e in effects if self.affects(e, target, race, context)]
         if context.cost_as is not None:  # a Kingdom Favour tuition: no guild reductions
             relevant = [e for e in relevant if not isinstance(e.effect, _REDUCTIONS)]
 
@@ -141,7 +141,7 @@ class Pricer(RulesView):
         """Price several purchases, each on its own (e.g. the steps of a chain)."""
         return [self.price(p, context) for p in purchases]
 
-    def _affects(
+    def affects(
         self, active: ActiveEffect, target: Target, race: Race, context: PricingContext
     ) -> bool:
         """Whether a cost-changing effect covers this target."""

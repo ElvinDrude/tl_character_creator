@@ -574,6 +574,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5, speed (awaiting review; user's choices: prune guilds that can't matter, fewer
+  replays, parallel). A 4-item list with 6 prerequisites took 45 s; now about 4 s (14 s in
+  one process); a 3-item list 1.2 s.
+  - Engine caches, for every replay: resolved skill selectors (per selector and race),
+    validated guild choices (per membership, Rank and classes), and race-table rows by
+    base name (`find_row`). These were half the time.
+  - Each race and class is planned with no guild first. A guild that can't change a
+    purchase's price (`_could_matter`: none of its cost effects affects one, as the
+    pricer sees it, with the no-guild character's schools; no exact Path; no choice worth
+    trying) is replayed once at that CP and list; if its cost or prerequisites still
+    differ, it's planned in full. Other guilds start from the no-guild CP and list.
+    Checked: identical results to planning every combination on its own.
+  - `plan(..., workers=None)`: races and classes in a process pool (one per CPU; `1`
+    for in-process). The pricer's `COST_EFFECTS` and `affects` are now public.
 - M5, third slice (committed `6fc304d`): guild choices (`planner/choices.py`).
   - Choices made on joining with options (Pathfinders' / Wardens' weapon chain, Wardens'
     casting bonus and training, Archers', Artisans', Bladesingers', Marshals') are tried
@@ -606,11 +620,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `SkillChain`, `MasteryStep`, `chain_step`), checked against every race table by a
     test; `MASTERY_STEPS` and `BACKGROUND_LEVELS` come from `MasteryStep`.
     `state.unowned(state, purchase)` gives a missing prerequisite unless it's owned.
-  - To discuss with the user when a good moment comes: the planner's speed (about 15 s
-    for a 4-item list with prerequisites over 1,406 combinations is too long). Ideas:
-    replay once per race / class and reuse it across guilds that don't change prices,
-    skip "just enough" re-replays when Guild Rank doesn't matter, engine-only pricing,
-    or running combinations in parallel.
+  - The planner's speed was discussed after M5 (user, 2026-12-25): see "M5, speed".
 - M5, first slice (committed `b7bfce7`): the planner's core (`planner/plan.py`).
   - `combinations`: every race and class (multi-classes where allowed) in no guild or a
     legal guild, each subtype (Druid Sects), each exact Path a guild needs (Temples);

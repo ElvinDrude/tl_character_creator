@@ -4,6 +4,8 @@ scratch (M5)."""
 import pytest
 
 from tl_character_creator.character import Replayer
+from tl_character_creator.character.identity import normalise
+from tl_character_creator.character.ordering import buying_order
 from tl_character_creator.engine import (
     AdeptDetail,
     CastingPurchase,
@@ -223,3 +225,39 @@ def test_a_pick_names_a_spell_chain_or_level(replayer: Replayer) -> None:
 
     assert picks("Fire Dart 2", "Fire Dart 4") == ["Magic skill: Fire: Fire Dart"]
     assert picks("Fire Dart 2", "Combust 2") == ["Magic skill: Fire level 1"]
+
+
+# Speed: pruning and workers ---------------------------------------------------------
+
+
+def test_pruned_guilds_match_planning_them_in_full(
+    data: DataSet, engine: CostEngine, replayer: Replayer
+) -> None:
+    """A guild planned from the no-guild result (one replay when it can't change a
+    price) gives what planning it on its own gives: Towers (primary-school spells),
+    Druids (an exact Path), Gladiators (melee at half cost), Guards and no guild."""
+    wish = [
+        SkillPurchase(skill="Dagger Specialisation"),
+        CastingPurchase(casting_list="Fire", entry="Fire Dart 4"),
+        CastingPurchase(casting_list="Life", entry="Heal Life 9"),
+    ]
+    planned = {r.combination.label(): r for r in plan(wish, data, engine, workers=1)}
+    asked = [normalise(p) for p in wish]
+    ordered = [asked[i] for i in buying_order(asked, data)]
+    for combination in combinations(data, engine):
+        if combination.race != "Human" or combination.guild not in (
+            None,
+            "Towers",
+            "Druids",
+            "Gladiators",
+            "Guards",
+        ):
+            continue
+
+        alone = plan_one(ordered, combination, replayer, wish=asked)
+        assert planned.get(combination.label()) == alone, combination.label()
+
+
+def test_workers_give_the_same_results(data: DataSet, engine: CostEngine) -> None:
+    """Planning races and classes in worker processes changes nothing."""
+    assert plan(WISH, data, engine, workers=2) == plan(WISH, data, engine, workers=1)

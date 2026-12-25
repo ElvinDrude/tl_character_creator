@@ -23,11 +23,17 @@ the same way everywhere.
   out). Amazons and Barbarians have their class sections instead. A combination whose
   creation is blocked (the guild's race or Path requirement) isn't shown; a guild that
   needs one exact Path is tried with each such Path.
+- **Speed**: each race and class is planned first with no guild. A guild none of whose
+  effects could change a purchase on the list (`_could_matter`) is then replayed just
+  once, at that CP with that list (the prices can't differ, and its own warnings still
+  show). Other guilds start from it too. Races and classes are planned in parallel
+  (`workers`).
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from itertools import combinations as pairs
 
@@ -40,14 +46,20 @@ from ..character.state import CharacterCheck, purchase_name
 from ..engine import (
     CostEngine,
     GuildMembership,
+    NotPurchasableError,
     PricingContext,
     Purchase,
     Severity,
     SkillPurchase,
 )
+from ..engine.pricing import COST_EFFECTS
 from ..rules.castings import Availability
+from ..rules.curation import Curation
 from ..rules.dataset import DataSet
-from ..rules.effects import RequirePath, amount_value
+from ..rules.effects import (
+    RequirePath,
+    amount_value,
+)
 from ..rules.guilds import GuildKind
 from ..rules.names import skill_base_name
 from .choices import JOINING, Picks, candidate_picks, tried_choices
@@ -119,22 +131,134 @@ def plan(
     engine: CostEngine,
     *,
     rank: int | None = None,
+    workers: int | None = None,
 ) -> list[PlanResult]:
     """The wish list priced for every combination: buyable ones first, cheapest
-    first. `rank`: a target Rank instead of just enough CP."""
-    replayer = Replayer(dataset, engine)
-    found = combinations(dataset, engine)
+    first. `rank`: a target Rank instead of just enough CP. `workers`: processes to
+    plan races and classes in (default: one per CPU; 1: in this process)."""
     wish = [normalise(p) for p in wish]
     ordered = [wish[i] for i in buying_order(wish, dataset)]
-    # Most prerequisites don't depend on the combination: add them once up front.
-    ordered = _with_prerequisites(ordered, found[0], replayer, STARTING_CP)[0]
-    results = [
-        result
-        for combination in found
-        if (result := plan_one(ordered, combination, replayer, rank=rank, wish=wish))
-        is not None
-    ]
+    jobs = [_Job(ordered, wish, group, rank) for group in _groups(dataset, engine)]
+    if workers == 1:
+        replayer = Replayer(dataset, engine)
+        planned = [job.plan(replayer) for job in jobs]
+    else:
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_start_worker,
+            initargs=(dataset, engine.curation),
+        ) as pool:
+            planned = list(pool.map(_run_job, jobs))
+
+    results = [result for group in planned for result in group]
     return sorted(results, key=lambda r: (not r.buyable, r.total_cp, len(r.warnings)))
+
+
+@dataclass(frozen=True)
+class _Job:
+    """Planning one race and class (or multi-class): no guild first, then each
+    guild."""
+
+    ordered: Sequence[Purchase]
+    wish: Sequence[Purchase]
+    group: list[Combination]
+    rank: int | None
+
+    def plan(self, replayer: Replayer) -> list[PlanResult]:
+        """The group's results (combinations that can't be created left out)."""
+        first, *others = self.group
+        asked = list(self.wish)
+        base = _plan_full(_Run(self.ordered, first, replayer, self.rank), asked)
+        if base is None:  # only a guild can block creation
+            return [r for c in others if (r := self._plan_one(c, replayer)) is not None]
+
+        result, priced = base
+        found = [result]
+        for combination in others:
+            if not _could_matter(combination, priced, replayer.engine):
+                replay = _replay(
+                    priced.purchases, combination, replayer, priced.cp, Picks()
+                )
+                if replay.results[0].blocked:
+                    continue
+
+                if _spent(replay) == _spent(priced.replay) and not any(
+                    _wanted(replay)
+                ):  # the same prices, so the same CP and list
+                    same = _Priced(priced.purchases, replay, priced.cp)
+                    found.append(_result(combination, same, result.added, Picks()))
+                    continue
+
+            run = _Run(priced.purchases, combination, replayer, self.rank, priced.cp)
+            planned = _plan_full(run, asked)
+            found += [planned[0]] if planned else []
+
+        return found
+
+    def _plan_one(
+        self, combination: Combination, replayer: Replayer
+    ) -> PlanResult | None:
+        """One combination planned on its own."""
+        run = _Run(self.ordered, combination, replayer, self.rank)
+        planned = _plan_full(run, list(self.wish))
+        return planned[0] if planned else None
+
+
+_WORKER: list[Replayer] = []
+"""A worker process's replayer (`_start_worker`)."""
+
+
+def _start_worker(dataset: DataSet, curation: Curation) -> None:
+    """Set up a worker process: its own engine and replayer for the rules data."""
+    _WORKER.append(Replayer(dataset, CostEngine(dataset, curation)))
+
+
+def _run_job(job: _Job) -> list[PlanResult]:
+    """Plan one job in a worker process."""
+    return job.plan(_WORKER[0])
+
+
+def _groups(dataset: DataSet, engine: CostEngine) -> list[list[Combination]]:
+    """The combinations by race and class, no guild (or the class section) first."""
+    groups: dict[tuple[str, tuple[str, ...]], list[Combination]] = {}
+    for combination in combinations(dataset, engine):
+        key = (combination.race, tuple(combination.classes))
+        groups.setdefault(key, []).append(combination)
+
+    return list(groups.values())
+
+
+def _could_matter(combination: Combination, base: _Priced, engine: CostEngine) -> bool:
+    """Whether the guild could change a purchase's price (one of its cost effects, at
+    any Guild Rank, affects it as the pricer would see it, with the no-guild
+    character's schools), needs an exact Path, or offers a choice worth trying. If
+    not, the list should cost what it costs with no guild, so one replay gives the
+    guild's result (checked: a different cost means planning it in full)."""
+    if combination.path is not None:
+        return True  # the Path decides which miracles can be bought at all
+
+    purchases = base.purchases
+    member = _context(combination, guild_rank=_ANY_RANK).guild
+    context = base.replay.state.context().model_copy(
+        update={"guild": member, "rank": _ANY_RANK}
+    )
+    race = engine.race(context)
+    costs = [a for a in engine.effects(context) if isinstance(a.effect, COST_EFFECTS)]
+    for purchase in purchases:
+        try:
+            target = engine.target(purchase, context)
+        except (KeyError, ValueError, NotPurchasableError):
+            return True  # can't tell: plan it in full
+
+        if any(engine.affects(a, target, race, context) for a in costs):
+            return True
+
+    guild = combination.guild
+    return guild is not None and bool(tried_choices(guild, context, purchases, engine))
+
+
+_ANY_RANK = 1000
+"""A Rank and Guild Rank past every bonus's, to see all of a guild's effects."""
 
 
 def plan_one(
@@ -149,14 +273,21 @@ def plan_one(
     combination can't be created). Missing prerequisites are added and guild choices
     tried; `wish`: the list as asked for, to tell what was added (default:
     `ordered`)."""
-    run = _Run(ordered, combination, replayer, rank)
+    asked = [normalise(p) for p in (ordered if wish is None else wish)]
+    planned = _plan_full(_Run(ordered, combination, replayer, rank), asked)
+    return planned[0] if planned else None
+
+
+def _plan_full(run: _Run, asked: list[Purchase]) -> tuple[PlanResult, _Priced] | None:
+    """A combination planned in full: prerequisites, CP and guild choices (None: it
+    can't be created)."""
     best = run.priced(Picks())
     if best.replay.results[0].blocked:
         return None
 
     picks, best = _choose(run, best)
-    asked = [normalise(p) for p in (ordered if wish is None else wish)]
-    return _result(combination, best, _added(best.purchases, asked), picks)
+    result = _result(run.combination, best, _added(best.purchases, asked), picks)
+    return result, best
 
 
 @dataclass(frozen=True)
@@ -184,12 +315,14 @@ class _Run:
     combination: Combination
     replayer: Replayer
     rank: int | None
+    start_cp: int = STARTING_CP
+    """Where "just enough" CP starts (another combination's, to settle sooner)."""
 
     def priced(self, picks: Picks) -> _Priced:
         """The list priced with these guild choices: prerequisites added, and just
         enough CP (replayed until it settles) or the target Rank's."""
         rank = self.rank
-        cp = STARTING_CP if rank is None else max(STARTING_CP, rank * 10)
+        cp = self.start_cp if rank is None else max(STARTING_CP, rank * 10)
         purchases, replay = self.with_prerequisites(self.ordered, cp, picks)
         for _ in range(_SETTLE if rank is None else 0):
             needed = max(STARTING_CP, _spent(replay))
@@ -376,11 +509,13 @@ def _with_paths(combination: Combination, engine: CostEngine) -> list[Combinatio
     return [combination]
 
 
-def _context(combination: Combination) -> PricingContext:
+def _context(combination: Combination, guild_rank: int = 1) -> PricingContext:
     """A pricing context for a combination (to read its guild's effects)."""
     guild = None
     if combination.guild is not None:
-        guild = GuildMembership(guild=combination.guild, subtype=combination.subtype)
+        guild = GuildMembership(
+            guild=combination.guild, subtype=combination.subtype, guild_rank=guild_rank
+        )
 
     return PricingContext(
         race=combination.race, classes=combination.classes, guild=guild

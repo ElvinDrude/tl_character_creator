@@ -25,6 +25,7 @@ from ..rules.effects import (
     Choice,
     ChoiceOption,
     Effect,
+    SkillSelector,
     ValueKind,
     amount_value,
 )
@@ -115,6 +116,11 @@ class RulesView:
         self._dataset = dataset
         self._curation = curation
         self._guilds: dict[str, GuildCuration] = {g.guild: g for g in curation.guilds}
+        self._resolved: dict[tuple[int, str], tuple[SkillSelector, frozenset[str]]] = {}
+        """Resolved skill selectors by (selector id, race), with the selector itself
+        (kept alive, so its id can't be reused by another object)."""
+        self._checked_choices: set[str] = set()
+        """Memberships (with Rank and classes) whose choices were found valid."""
 
     @property
     def dataset(self) -> DataSet:
@@ -170,8 +176,24 @@ class RulesView:
         ):
             raise KeyError(f"{membership.guild} has no subtype {membership.subtype!r}")
 
-        _check_choices(curation, membership, context, self._dataset)
+        key = f"{membership.model_dump_json()}|{context.rank}|{context.classes}"
+        if key not in self._checked_choices:  # checked once: they don't change
+            _check_choices(curation, membership, context, self._dataset)
+            self._checked_choices.add(key)
+
         return Section(curation, membership)
+
+    def skills_of(self, selector: SkillSelector, race: Race) -> frozenset[str]:
+        """The race-table skills a selector covers (resolved once per selector and
+        race: the same selectors are asked about for every purchase)."""
+        key = (id(selector), race.name)
+        cached = self._resolved.get(key)
+        if cached is not None and cached[0] is selector:
+            return cached[1]
+
+        found = frozenset(resolve_skills(selector, race, self._curation.skill_groups))
+        self._resolved[key] = (selector, found)
+        return found
 
     def declared_choice(self, guild: str, choice: str) -> Choice | None:
         """A choice a guild offers, by id (None: none)."""
@@ -342,9 +364,7 @@ class RulesView:
         if skills is None:
             return False
 
-        if target.row.skill not in resolve_skills(
-            skills, race, self._curation.skill_groups
-        ):
+        if target.row.skill not in self.skills_of(skills, race):
             return False
 
         if skills.max_level is not None and target.level > skills.max_level:
@@ -393,12 +413,31 @@ class RulesView:
 
 def find_row(race: Race, skill: str) -> SkillCost:
     """A race-table row by name, with or without "(per level)"."""
-    wanted = skill_base_name(skill)
-    for row in race.skills:
-        if skill_base_name(row.skill) == wanted:
-            return row
+    row = _rows(race).get(skill_base_name(skill))
+    if row is None:
+        raise KeyError(f"{race.name} has no skill {skill!r}")
 
-    raise KeyError(f"{race.name} has no skill {skill!r}")
+    return row
+
+
+_ROWS: dict[int, tuple[Race, dict[str, SkillCost]]] = {}
+"""Each race table's rows by base name, by race id (with the race itself, kept alive
+so its id can't be reused by another object)."""
+
+
+def _rows(race: Race) -> dict[str, SkillCost]:
+    """A race table's rows by base name (built once per race: rows are looked up for
+    every purchase)."""
+    cached = _ROWS.get(id(race))
+    if cached is not None and cached[0] is race:
+        return cached[1]
+
+    rows: dict[str, SkillCost] = {}
+    for row in race.skills:  # the first row of a name, as a scan would find
+        rows.setdefault(skill_base_name(row.skill), row)
+
+    _ROWS[id(race)] = (race, rows)
+    return rows
 
 
 def detail_name(detail: Detail | None) -> str | None:
