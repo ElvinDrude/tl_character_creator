@@ -82,10 +82,13 @@ from ..rules.prerequisites import CastingRequirement, stated_prerequisites
 from .changes import change_stat, remove_purchases, servant_sacrifice
 from .checks import (
     alternation_findings,
+    barred_path_findings,
     choose_background,
     free_skill_findings,
     membership_findings,
     path_balance_findings,
+    path_restriction_findings,
+    primary_only_findings,
     principle_counts,
     school_balance_findings,
 )
@@ -357,6 +360,7 @@ class Replayer:
         counts = principle_counts(state, self._engine)
         state.rebalancing = len(set(counts.values())) > 1
         findings += membership_findings(state, self._engine)
+        findings += barred_path_findings(state, self._engine)
 
     def _change_school(
         self, event: ChangeSchool, state: CharacterState, findings: list[EventFinding]
@@ -620,8 +624,11 @@ class Replayer:
         findings += self._order(purchase, state)
         if not had_path and state.path is not None:  # this purchase set the Path
             findings += membership_findings(state, self._engine)
+            findings += barred_path_findings(state, self._engine)
 
         findings += identity_findings(purchase, state, self._engine)
+        findings += primary_only_findings(purchase, state, self._engine)
+        findings += path_restriction_findings(purchase, state, self._engine)
         findings += self._prerequisites(purchase, state)
         findings += self._principle_count(purchase, state)
         context = state.context()

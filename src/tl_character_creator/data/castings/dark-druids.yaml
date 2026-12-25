@@ -143,6 +143,7 @@ descriptions:
   duration: 15 Minutes
   type: Non-stackable
   target: Person
+  primary_only: Death
 - title: Rot
   range: Touch
   duration: Instantaneous

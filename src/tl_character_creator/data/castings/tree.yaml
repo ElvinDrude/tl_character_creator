@@ -571,6 +571,7 @@ descriptions:
   duration: 15 minutes
   type: Non-stackable
   target: Person
+  primary_only: Tree
 - title: Mass <Strength> Entangle
   range: 20’
   duration: 15 minutes

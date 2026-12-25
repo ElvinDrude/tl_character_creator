@@ -507,6 +507,7 @@ descriptions:
   duration: 15 minutes
   type: Non-stackable
   target: Person
+  primary_only: Air
 - title: Mass Sleep <n>
   range: 20’
   duration: 15 minutes

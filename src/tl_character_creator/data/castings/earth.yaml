@@ -438,6 +438,7 @@ descriptions:
   duration: 15 minutes
   type: Non-stackable
   target: Person
+  primary_only: Earth
 - title: Tremor <n>
   range: Self
   duration: 1 Minute

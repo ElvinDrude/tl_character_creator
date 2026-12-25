@@ -531,6 +531,15 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     school order restarts from the new school (R138).
   - Sheets: a `companion:` section, checked against the table (Bryntag's four Spirit
     Guide lines match) and replayed before purchases needing CP already spent.
+- M4b step 5, third slice (awaiting review): Forms and the Paths of Life, Justice and
+  Freedom.
+  - Each Form's primary School / Sect is read from its description ("can only be learnt
+    and cast if X is the primary School"): 11 Forms, including Were (Animal), Cloud
+    (Weather) and Dire (the Death Sect). Learning one otherwise is blocked.
+  - The Skills page's Path restrictions are data (Lethal Strike, Backstab and Sniping
+    Specialisation: Life, Justice, Freedom). Blocked both ways: taking the skill while
+    following one of the Paths, and following one (a first miracle, a Path change) with
+    the skill held (not counting removed purchases).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -598,8 +607,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    choice fixed at first joining; Knights of the Kingdom and noble titles, with all title
    logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
    via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
-   their school / Sect as primary; Lethal Strike / Backstab / Sniping against Life, Justice
-   and Freedom (both ways); Witch Doctors' rituals from one school (done, `0c5bd43`);
+   their school / Sect as primary (built, awaiting review); Lethal Strike / Backstab /
+   Sniping against Life, Justice and Freedom (both ways; built, awaiting review); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings;
    the replay using `Price.conditional`.
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield

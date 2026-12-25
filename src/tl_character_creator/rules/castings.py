@@ -74,6 +74,9 @@ class CastingDescription(_Model):
     prerequisite: str | None = None
     """Stated prerequisite, as written (from a "Prerequisite:" line or "must first
     learn …" prose)."""
+    primary_only: str | None = None
+    """The School / Sect that must be the caster's primary one to learn it: "Fire Form
+    can only be learnt and cast if Fire is the primary School of the caster"."""
 
 
 class CastingEntry(_Model):

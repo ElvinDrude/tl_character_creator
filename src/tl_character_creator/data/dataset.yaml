@@ -210,6 +210,22 @@ adept_abilities:
   name: Instant Cast
   level: 4
   prerequisites: null
+path_restrictions:
+- skill: Lethal Strike
+  paths:
+  - Life
+  - Justice
+  - Freedom
+- skill: Backstab Specialisation
+  paths:
+  - Life
+  - Justice
+  - Freedom
+- skill: Sniping Specialisation
+  paths:
+  - Life
+  - Justice
+  - Freedom
 traps:
   name: Traps
   casting_kind: trap
@@ -476,6 +492,7 @@ traps:
     resisted_by: Strength
     power: null
     prerequisite: null
+    primary_only: null
   - title: <Strength> Trip and Entangle
     range: null
     duration: 15 minutes
@@ -484,6 +501,7 @@ traps:
     resisted_by: Strength
     power: null
     prerequisite: null
+    primary_only: null
   - title: Mass <Strength> Trip and Entangle
     range: null
     duration: 15 minutes
@@ -492,6 +510,7 @@ traps:
     resisted_by: Strength
     power: null
     prerequisite: <Strength> Trip and Entangle
+    primary_only: null
   - title: Thunder Clap Trap <n>
     range: 10’ radius
     duration: 10 seconds
@@ -500,6 +519,7 @@ traps:
     resisted_by: Toughness
     power: null
     prerequisite: null
+    primary_only: null
   - title: Flash <n>
     range: null
     duration: 10 seconds
@@ -508,6 +528,7 @@ traps:
     resisted_by: Toughness
     power: null
     prerequisite: null
+    primary_only: null
   - title: Spike Trap <n>
     range: null
     duration: Instantaneous
@@ -516,6 +537,7 @@ traps:
     resisted_by: Normal Armour, Dexterity, Immolate, Float.
     power: null
     prerequisite: null
+    primary_only: null
   - title: Single/Double Fracture Trap
     range: null
     duration: Instantaneous
@@ -524,6 +546,7 @@ traps:
     resisted_by: null
     power: null
     prerequisite: Spike Trap 20 (Single)/30 (Double); Spike Trap 20; Spike Trap 30
+    primary_only: null
   - title: Shrivel Trap
     range: null
     duration: 15 minutes
@@ -532,6 +555,7 @@ traps:
     resisted_by: Power armour
     power: null
     prerequisite: Spike Trap 15 (Single)/25 (Double); Spike Trap 15; Spike Trap 25
+    primary_only: null
   - title: Glowing Mark Trap <n>
     range: 20’
     duration: 15 minutes
@@ -540,6 +564,7 @@ traps:
     resisted_by: –
     power: null
     prerequisite: null
+    primary_only: null
   - title: Knockback Trap
     range: null
     duration: Instantaneous
@@ -548,6 +573,7 @@ traps:
     resisted_by: Strength
     power: null
     prerequisite: null
+    primary_only: null
   - title: Dazzle Trap <n>
     range: null
     duration: 15 minutes
@@ -556,6 +582,7 @@ traps:
     resisted_by: '-'
     power: null
     prerequisite: null
+    primary_only: null
   - title: Mass Scare Trap <n>
     range: null
     duration: 1 minute
@@ -564,6 +591,7 @@ traps:
     resisted_by: Willpower
     power: null
     prerequisite: null
+    primary_only: null
   - title: Disable Trap <skill>
     range: null
     duration: Instantaneous
@@ -572,6 +600,7 @@ traps:
     resisted_by: '-'
     power: null
     prerequisite: null
+    primary_only: null
 hero_ability_examples:
 - name: Flexible Fighter
   cost: 1-2KF

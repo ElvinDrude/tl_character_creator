@@ -398,6 +398,7 @@ descriptions:
   duration: 15 minutes
   type: Non-stackable
   target: Area (10’ Radius)
+  primary_only: Seasonal
 - title: Mass Wither <n>
   range: 20’
   duration: 15 minutes

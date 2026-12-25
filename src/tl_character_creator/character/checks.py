@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
 from ..engine.details import BackgroundDetail, WeaponDetail, weapon_chain
-from ..rules.castings import CastingKind
+from ..rules.castings import CastingKind, CastingListKind
 from ..rules.effects import (
     BalanceMeasure,
     BalanceRule,
@@ -41,6 +41,86 @@ from .state import (
 
 FREE_BACKGROUND_SKILLS = 4
 """Free background skill levels up to Rank 10 (Backgrounds page)."""
+
+
+def primary_only_findings(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """A block for a Form learnt when its School / Sect isn't the character's primary
+    one ("Fire Form can only be learnt and cast if Fire is the primary School")."""
+    if not isinstance(purchase, CastingPurchase):
+        return []
+
+    casting_list = engine.dataset.casting_list(purchase.casting_list)
+    entry = casting_list.entry(purchase.entry)
+    if entry.description is None:
+        return []
+
+    needed = casting_list.description(entry.description).primary_only
+    if needed is None:
+        return []
+
+    if engine.dataset.casting_list(needed).list_kind is CastingListKind.SCHOOL:
+        kind, primary = "School", engine.primary_school(state.context())
+    else:  # a Sect (the Death Sect uses the Death Path's list)
+        kind, primary = "Sect", state.sects[0] if state.sects else None
+
+    if primary == needed:
+        return []
+
+    return [
+        block(
+            CharacterCheck.PRIMARY_ONLY,
+            f"{purchase.entry} can only be learnt if {needed} is the primary {kind} "
+            f"(the primary {kind} is {primary or 'not yet chosen'})",
+        )
+    ]
+
+
+def path_restriction_findings(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """A block for a skill the character's Path bars: Lethal Strike, Backstab and
+    Sniping Specialisation "cannot be taken by characters who follow the Path of Life,
+    Justice or Freedom"."""
+    if not isinstance(purchase, SkillPurchase) or state.path is None:
+        return []
+
+    skill = skill_base_name(purchase.skill)
+    for restriction in engine.dataset.path_restrictions:
+        if restriction.skill == skill and state.path in restriction.paths:
+            message = f"followers of the Path of {state.path} can't take {skill}"
+            return [block(CharacterCheck.PATH_RESTRICTION, message)]
+
+    return []
+
+
+def barred_path_findings(
+    state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """Blocks for skills the character has that bar their (new) Path: "a character
+    cannot follow the Path of Life, Justice or Freedom once they have taken this
+    skill"."""
+    if state.path is None:
+        return []
+
+    barring = {
+        r.skill for r in engine.dataset.path_restrictions if state.path in r.paths
+    }
+    held = [
+        skill_base_name(o.purchase.skill)
+        for o in state.owned
+        if isinstance(o.purchase, SkillPurchase)
+        and not o.lost
+        and skill_base_name(o.purchase.skill) in barring
+    ]
+    return [
+        block(
+            CharacterCheck.PATH_RESTRICTION,
+            f"a character with {skill} can't follow the Path of {state.path}",
+        )
+        for skill in dict.fromkeys(held)
+    ]
 
 
 def free_background_allowance(rank: int) -> int:

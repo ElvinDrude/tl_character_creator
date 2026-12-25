@@ -288,6 +288,7 @@ descriptions:
   duration: 15 minutes
   type: Non-Stackable
   target: Person
+  primary_only: Dark
 - title: Mass Blindness <n>
   range: 20’
   duration: 15 minutes

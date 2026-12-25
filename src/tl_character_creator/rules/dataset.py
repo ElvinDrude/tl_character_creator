@@ -12,7 +12,7 @@ from .companions import Companion
 from .guilds import Guild, GuildGroup
 from .hero_abilities import HeroAbilityExample
 from .models import Race
-from .skill_rules import AdeptAbility, SkillPrerequisite
+from .skill_rules import AdeptAbility, PathRestriction, SkillPrerequisite
 
 DATA_SCHEMA_VERSION = 1
 """Bump when the shape of the data files changes incompatibly, once data sets are
@@ -41,6 +41,8 @@ class DataSet(BaseModel):
     """Prerequisites between skills stated on the Skills page."""
     adept_abilities: list[AdeptAbility]
     """The abilities each Adept skill can be bought as (Skills page)."""
+    path_restrictions: list[PathRestriction]
+    """Skills some Paths can't have, either way round (Skills page)."""
     traps: CastingList
     """The trap table (Scouting Lore): each trap is bought with Create Trap at its
     level."""

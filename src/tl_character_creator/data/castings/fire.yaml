@@ -554,6 +554,7 @@ descriptions:
   type: Non-stackable
   target: Person
   power: Fire
+  primary_only: Fire
 - title: Fire Ball <n>
   range: 20’
   duration: Instantaneous

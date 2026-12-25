@@ -419,11 +419,18 @@ class _Descriptions:
         return self.by_chain.get(chain_name(name))
 
 
+_PRIMARY_ONLY = re.compile(
+    r"can only be learnt and cast if (?P<list>\w+) is the primary (?:School|Sect)"
+)
+"""A Form's sentence naming the list that must be the primary School / Sect."""
+
+
 def _descriptions(soup: BeautifulSoup) -> _Descriptions:
     """Every description on the page.
 
     Stated prerequisites come from a "Prerequisite:" field and from prose sentences
-    like "To learn X, a character must first learn Y."
+    like "To learn X, a character must first learn Y." A Form's list comes from "X Form
+    can only be learnt and cast if X is the primary School / Sect".
     """
     found = _Descriptions()
     for dt in soup.find_all("dt"):
@@ -443,6 +450,10 @@ def _descriptions(soup: BeautifulSoup) -> _Descriptions:
         joined = "; ".join(dict.fromkeys(p for p in prerequisites if p))
         if joined:
             fields["prerequisite"] = joined
+
+        primary = _PRIMARY_ONLY.search(html.text(dd))
+        if primary:
+            fields["primary_only"] = primary["list"]
 
         description = CastingDescription(title=html.text(dt), **fields)
         anchor = dt.find(id=True)

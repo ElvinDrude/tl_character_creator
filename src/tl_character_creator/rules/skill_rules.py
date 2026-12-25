@@ -9,6 +9,10 @@
   level and prerequisite text, as the page lists them ("Through", "Level: 3",
   "Prerequisites: For each use of Through you buy, ... Piercing"). What the
   prerequisite text means is curated (`data/curated/adepts.yaml`).
+- **Path restrictions**: "this skill cannot be taken by characters who follow the Path
+  of Life, Justice or Freedom and a character cannot follow the Path of Life, Justice or
+  Freedom once they have taken this skill" (Lethal Strike, Backstab and Sniping
+  Specialisation).
 """
 
 from __future__ import annotations
@@ -25,6 +29,14 @@ class SkillPrerequisite(_Model):
 
     skill: str
     needs: str
+
+
+class PathRestriction(_Model):
+    """A skill that followers of these Paths can't take, and whose holders can't
+    follow them."""
+
+    skill: str
+    paths: list[str]
 
 
 class AdeptAbility(_Model):

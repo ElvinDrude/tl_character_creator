@@ -554,6 +554,7 @@ descriptions:
   duration: 15 minutes
   type: Non-stackable
   target: Person
+  primary_only: Water
 - title: Mass Freeze
   range: 20’
   duration: 10 seconds

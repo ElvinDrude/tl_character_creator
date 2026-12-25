@@ -75,6 +75,11 @@ class CharacterCheck(StrEnum):
     SCHOOL = "school"
     """A Witch Doctor's Magic Ritual or Enchant Item outside their one school, or a
     school change that doesn't fit."""
+    PRIMARY_ONLY = "primary_only"
+    """A Form learnt when its School / Sect isn't the character's primary one."""
+    PATH_RESTRICTION = "path_restriction"
+    """A skill the character's Path bars (Lethal Strike for Life), or a Path barred by
+    a skill the character has."""
 
 
 class EventFinding(BaseModel):

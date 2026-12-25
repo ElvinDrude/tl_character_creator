@@ -27,7 +27,7 @@ def extract_dataset(rules_dir: Path) -> DataSet:
     rank_to_learn = extract_rank_to_learn(pages)
     guilds, guild_groups = extract_guilds(pages)
     races = extract_races(pages)
-    prerequisites, abilities = extract_skill_rules(pages, races[0])
+    skill_rules = extract_skill_rules(pages, races[0])
     return DataSet(
         rules_snapshot=pages.snapshot,
         races=races,
@@ -36,8 +36,9 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         casting_rank_to_learn=rank_to_learn,
         guilds=guilds,
         guild_groups=guild_groups,
-        skill_prerequisites=prerequisites,
-        adept_abilities=abilities,
+        skill_prerequisites=skill_rules.prerequisites,
+        adept_abilities=skill_rules.adept_abilities,
+        path_restrictions=skill_rules.path_restrictions,
         traps=extract_traps(pages),
         hero_ability_examples=extract_hero_abilities(pages),
         backgrounds=extract_backgrounds(pages),

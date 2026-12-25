@@ -182,6 +182,7 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
             guilds=[],
             guild_groups=[],
             skill_prerequisites=[],
+            path_restrictions=[],
             adept_abilities=[],
             traps=CastingList(
                 name="Traps",

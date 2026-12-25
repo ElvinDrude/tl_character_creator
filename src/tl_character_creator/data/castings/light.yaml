@@ -340,6 +340,7 @@ descriptions:
   duration: 15 minutes
   type: Non-Stackable
   target: Person
+  primary_only: Light
 - title: Mirror Image <n>
   range: Self
   duration: 15 minutes

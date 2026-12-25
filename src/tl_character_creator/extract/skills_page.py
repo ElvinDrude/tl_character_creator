@@ -1,4 +1,5 @@
-"""Read the Skills page's prerequisites between skills and its Adept abilities.
+"""Read the Skills page's prerequisites between skills, its Adept abilities and the
+skills some Paths can't have.
 
 The page is a list of `<dt>` skill names, each with a `<dd>` description:
 
@@ -8,6 +9,8 @@ The page is a list of `<dt>` skill names, each with a `<dd>` description:
   character model checks itself, so they're skipped.
 - an Adept's description lists abilities as paragraphs starting with a `<cite>` name,
   then "Level: n" and an optional "Prerequisites: ..." line.
+- a sentence "cannot be taken by characters who follow the Path of Life, Justice or
+  Freedom and a character cannot follow the Path of ... once ..." names the Paths.
 
 Every skill named must be a row of the race tables, so a renamed skill fails the
 extraction rather than silently dropping a rule.
@@ -16,12 +19,18 @@ extraction rather than silently dropping a rule.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from bs4 import Tag
 
 from tl_character_creator.rules.models import Race
 from tl_character_creator.rules.names import skill_base_name
-from tl_character_creator.rules.skill_rules import AdeptAbility, SkillPrerequisite
+from tl_character_creator.rules.paths import PATHS
+from tl_character_creator.rules.skill_rules import (
+    AdeptAbility,
+    PathRestriction,
+    SkillPrerequisite,
+)
 
 from .pages import SnapshotPages, text
 
@@ -37,19 +46,34 @@ _NEEDS = re.compile(
 _LEVEL = re.compile(r"^Level:\s*(\d+)$")
 _PREREQUISITES = re.compile(r"^Prerequisites:\s*(.+?)\.?$")
 
+_PATHS_BARRED = re.compile(
+    r"cannot be taken by characters who follow the Path of (?P<paths>[^.]+?) and a "
+    r"character cannot follow the Path of (?P=paths) once"
+)
+"""The page's sentence on Paths a skill can't be combined with."""
+
 ADEPTS = ("Weapon Adept", "Armour Adept", "Magic Adept", "Miracle Adept")
 """The Adept skills whose abilities are listed on the page."""
 
 
-def extract_skill_rules(
-    pages: SnapshotPages, race: Race
-) -> tuple[list[SkillPrerequisite], list[AdeptAbility]]:
-    """The Skills page's prerequisites between skills and its Adept abilities. Skill
-    names are checked against `race`'s cost table (every race has the same rows)."""
+@dataclass(frozen=True)
+class SkillPageRules:
+    """What the Skills page says beyond the cost tables."""
+
+    prerequisites: list[SkillPrerequisite]
+    adept_abilities: list[AdeptAbility]
+    path_restrictions: list[PathRestriction]
+
+
+def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
+    """The Skills page's prerequisites between skills, its Adept abilities and its
+    Path restrictions. Skill names are checked against `race`'s cost table (every race
+    has the same rows)."""
     soup = pages.soup(SKILLS_PAGE)
     rows = {skill_base_name(s.skill) for s in race.skills}
     prerequisites: list[SkillPrerequisite] = []
     abilities: list[AdeptAbility] = []
+    restrictions: list[PathRestriction] = []
     for dt in soup.find_all("dt"):
         dd = dt.find_next_sibling("dd")
         if not isinstance(dd, Tag):
@@ -68,7 +92,23 @@ def extract_skill_rules(
             _check_row(skill, rows)
             abilities += _abilities(skill, dd)
 
-    return prerequisites, abilities
+        barred = _PATHS_BARRED.search(text(dd))
+        if barred:
+            _check_row(skill, rows)
+            paths = _path_names(barred["paths"], skill)
+            restrictions.append(PathRestriction(skill=skill, paths=paths))
+
+    return SkillPageRules(prerequisites, abilities, restrictions)
+
+
+def _path_names(listed: str, skill: str) -> list[str]:
+    """The Paths in "Life, Justice or Freedom", each checked to be a Path."""
+    names = [n.strip() for n in re.split(r",| or | and ", listed) if n.strip()]
+    for name in names:
+        if name not in PATHS:
+            raise ValueError(f"{skill}: {name!r} isn't a Path")
+
+    return names
 
 
 def _abilities(adept: str, dd: Tag) -> list[AdeptAbility]:
