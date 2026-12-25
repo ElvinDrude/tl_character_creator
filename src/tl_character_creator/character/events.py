@@ -52,6 +52,8 @@ class EventType(StrEnum):
     GAIN_INFLUENCE = "gain_influence"
     USE_INFLUENCE = "use_influence"
     REMOVE_INFLUENCE = "remove_influence"
+    CHANGE_STAT = "change_stat"
+    REMOVE_PURCHASES = "remove_purchases"
 
 
 class _Boon(BaseModel):
@@ -135,6 +137,9 @@ class Buy(_Gain):
     cost_override: int | None = None
     """An agreed cost instead of the rules' price (an off-rules adjustment, e.g. "half
     cost Double Strength from Baron's"); say why in `note`."""
+    sacrifice_death_threshold: bool = False
+    """Summon Undead Servant: pay its Life in Death Threshold instead, "each Death
+    Threshold being equivalent to 250 Life Points" (R131)."""
 
 
 class FreeSource(StrEnum):
@@ -407,6 +412,59 @@ class RemoveInfluence(_Event):
     name: str
 
 
+class LastingStat(StrEnum):
+    """A statistic that can change for good (draft section 5)."""
+
+    DEATH_THRESHOLD = "death_threshold"
+    LIFE = "life"
+    """Maximum Life (e.g. sacrificed to the Powers of Death)."""
+
+
+class ChangeReason(StrEnum):
+    """Why a lasting change happened, for the sheet."""
+
+    RESURRECTION = "resurrection"
+    """Brought back from the dead: "the character's Death Threshold is permanently
+    lowered by 1"."""
+    TALISMAN = "talisman"
+    """A Talisman or Holy Symbol made after the second (Skills page)."""
+    SOUL_RIP = "soul_rip"
+    SOUL_STEAL = "soul_steal"
+    """Lost to, or gained by, Soul Steal (a gain can't pass the race's maximum)."""
+    UNDEAD_SERVANT = "undead_servant"
+    """Sacrificed for Summon Undead Servant (taken automatically when bought)."""
+    OTHER = "other"
+
+
+class ChangeStat(_Event):
+    """A lasting change to Death Threshold or maximum Life; the note says when and
+    how."""
+
+    type: Literal[EventType.CHANGE_STAT] = EventType.CHANGE_STAT
+    stat: LastingStat
+    amount: int
+    reason: ChangeReason
+
+
+class RemovalReason(StrEnum):
+    """Why purchases are removed (`RemovePurchases`)."""
+
+    REBIRTH = "rebirth"
+    """Rebirth / True Rebirth: "10 % of a characters points or 1 skill, whichever is
+    the greater, subject to Character Ref's approval" (Seasonal)."""
+    OTHER = "other"
+
+
+class RemovePurchases(_Event):
+    """Purchases no longer owned: kept on the record, marked removed (like miracles
+    lost to a Path change), with what was paid refunded to spend again, or not."""
+
+    type: Literal[EventType.REMOVE_PURCHASES] = EventType.REMOVE_PURCHASES
+    purchases: list[Purchase] = Field(min_length=1)
+    refund: bool = True
+    reason: RemovalReason
+
+
 class ChangePath(_Event):
     """Changing Path (Religion page): every later class-based price is 1 CP more (per
     change), and miracles from Principles the new Path lacks are lost. Until the new
@@ -446,7 +504,9 @@ Event = Annotated[
     | GainHeroAbility
     | GainInfluence
     | UseInfluence
-    | RemoveInfluence,
+    | RemoveInfluence
+    | ChangeStat
+    | RemovePurchases,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

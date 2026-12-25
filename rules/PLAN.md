@@ -496,6 +496,17 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `GainHeroAbility` (GM grants), `GainInfluence` (start date, end date, uses: R134),
     `UseInfluence`, `RemoveInfluence` (removes its Hero Ability). The sheet lists
     Hero Abilities (source, tier, known) and influences (ended or not).
+- M4b step 4, third slice (awaiting review): lasting changes and refunds (draft
+  sections 5-6; `character/changes.py`).
+  - `ChangeStat` (Death Threshold or maximum Life, with a reason): a note at Death
+    Threshold 0, a warning above the race's maximum; the stats include the changes.
+  - Summon Undead Servant takes its <n> Life when bought, or 1 Death Threshold per
+    250 Life with `Buy.sacrifice_death_threshold` (R131).
+  - `RemovePurchases`: no longer owned (kept on the record), refunded or not; Rebirth
+    needs Ref approval and refunds one purchase or up to 10 % of CP; purchases this
+    leaves lacking a prerequisite are listed. (Flexible Fighter's refund came with
+    its effect, in the second slice; a Witch Doctor changing school comes with the
+    Fetch, step 5.)
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -550,8 +561,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    it.
 3. *Traps as data* (done, `2d6b607`): extract the trap tables (rows, levels, trap
    prerequisites), then check trap prerequisites and Multitrap.
-4. *Kingdom Favour, Hero Abilities and permanent stat changes* (`rules/KINGDOM_FAVOUR_DRAFT.md`,
-   reviewed; being built in three slices), designed together (see
+4. *Kingdom Favour, Hero Abilities and permanent stat changes* (`rules/KINGDOM_FAVOUR_DRAFT.md`;
+   three slices built, the last awaiting review), designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
    Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
    items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor

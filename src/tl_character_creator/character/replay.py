@@ -76,6 +76,7 @@ from ..rules.paths import (
     principles,
 )
 from ..rules.prerequisites import CastingRequirement, stated_prerequisites
+from .changes import change_stat, remove_purchases, servant_sacrifice
 from .checks import (
     alternation_findings,
     free_skill_findings,
@@ -92,6 +93,7 @@ from .events import (
     BackgroundApprenticeship,
     Buy,
     ChangePath,
+    ChangeStat,
     Character,
     Created,
     Demoted,
@@ -110,6 +112,7 @@ from .events import (
     ReduceSurcharge,
     Refocus,
     RemoveInfluence,
+    RemovePurchases,
     SpecialTuition,
     SpendCP,
     SpendFavour,
@@ -290,6 +293,10 @@ class Replayer:
             findings += use_influence(event, state)
         elif isinstance(event, RemoveInfluence):
             findings += remove_influence(event.name, state)
+        elif isinstance(event, ChangeStat):
+            findings += change_stat(event, index, state, self._engine)
+        elif isinstance(event, RemovePurchases):
+            findings += remove_purchases(event, state, self._missing)
         else:
             self._choose(event, state, findings)
 
@@ -645,6 +652,7 @@ class Replayer:
             )
         )
         state.cp_spent += cost
+        findings += servant_sacrifice(event, index, state, self._engine)
         if state.cp_available < 0:
             findings.append(
                 warning(
@@ -942,6 +950,13 @@ class Replayer:
                 f"{purchase.casting_list} has {expected} Principle(s), "
                 f"not p = {purchase.principles}",
             )
+        ]
+
+    def _missing(self, purchase: Purchase, state: CharacterState) -> list[str]:
+        """What a purchase still owned lacks now (after some were removed)."""
+        return [
+            f.message.removeprefix("needs ").removesuffix(" first")
+            for f in self._prerequisites(purchase, state)
         ]
 
     # Prerequisites ---------------------------------------------------------------

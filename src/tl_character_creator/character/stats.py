@@ -99,6 +99,10 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
         add(stat, state.stat_points(stat.value, bought_only=False), "points owned")
 
     add(Stat.DEATH_THRESHOLD, race.death_threshold, f"{race.name}")
+    for change in state.stat_changes:  # lasting changes (`changes`)
+        stat = Stat.LIFE if change.stat == "life" else Stat.DEATH_THRESHOLD
+        add(stat, change.amount, change.reason.replace("_", " "))
+
     for stat, skill in _LEVEL_STATS.items():
         add(stat, _highest_level(state, skill), skill)
 

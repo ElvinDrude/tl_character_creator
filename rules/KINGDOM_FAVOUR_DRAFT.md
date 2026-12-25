@@ -1,8 +1,10 @@
 # Kingdom Favour, Hero Abilities and lasting changes: draft for review
 
-> Status: **reviewed** (M4b step 4, 2026-12-25). The user's answers are in section 7
-> and `rules/RULINGS.md` (R128-R134). Being built in slices: the Kingdom Favour ledger
-> and boons; Hero Abilities and Spiritual Influences; lasting changes and refunds.
+> Status: **built** (M4b step 4, 2026-12-25). The user's answers are in section 7
+> and `rules/RULINGS.md` (R128-R135). Built in three slices: the Kingdom Favour ledger
+> and boons (`f58a0ea`); Hero Abilities and Spiritual Influences (`3d3838d`); lasting
+> changes and refunds (awaiting review). A Witch Doctor changing school comes with the
+> Fetch (M4b step 5).
 
 These were agreed to be designed together (`rules/PLAN.md`, "Kingdom Favour" and the
 rules review; ruling 9 of the review). All of them are things that happen to a
@@ -121,7 +123,8 @@ on the record, marked removed (like miracles lost to a Path change).
     approved, plus a block if the refund is more than the larger of 10 % of total CP
     and the dearest single purchase removed.
   - **Flexible Fighter**: the 2H sword skills bought before it, refunded down to the
-    price difference (`refund: <CP>`), so the purchases stay owned (Q3).
+    price difference. As built, this happens when the Hero Ability is gained
+    (`character/heroes.py`), so it needs no removal event.
 - `refund: none`:
   - **A Witch Doctor changing school** (538): "loses their Fetch ... (and any CPs spent
     on it) and gains a basic Fetch for the new School", and "loses their ability to cast

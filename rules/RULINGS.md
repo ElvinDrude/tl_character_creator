@@ -719,7 +719,9 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
 - **R131** — Summon Undead Servant takes its Life automatically when a level is bought
   (1 for the first level, then <n>); paying in Death Threshold instead (1 per 250 Life)
   is a choice recorded on the purchase.
-  - Pages: Death (793). Date: 2026-12-25. Applied in: `rules/KINGDOM_FAVOUR_DRAFT.md`.
+  - Pages: Death (793). Date: 2026-12-25. Applied in: `rules/KINGDOM_FAVOUR_DRAFT.md`,
+    `src/tl_character_creator/character/changes.py`,
+    `src/tl_character_creator/character/events.py`.
 - **R132** — Mana / Standing tied up in items is left to the player for now (a possible
   future enhancement).
   - Pages: Creating Items (72). Date: 2026-12-25. Applied in: `rules/PLAN.md`.

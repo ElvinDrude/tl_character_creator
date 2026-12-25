@@ -57,6 +57,10 @@ class CharacterCheck(StrEnum):
     """A Hero Ability that isn't a known one (text only), or its refunds."""
     INFLUENCE = "influence"
     """A Spiritual Influence missing, used up, or already held."""
+    STAT_CHANGE = "stat_change"
+    """Death Threshold at 0, or raised above the race's maximum."""
+    REMOVAL = "removal"
+    """Removed purchases: not owned, over the Rebirth limit, or needed by others."""
     BOUGHT_RANK = "bought_rank"
     """A promotion that should have been bought (after a bought commission)."""
     DETAIL = "detail"
@@ -117,7 +121,10 @@ class Owned:
     guild_rank: int | None = None
     """The character's Guild Rank when it was gained (None: not in a guild)."""
     lost: bool = False
-    """Lost through a Path change: kept in the record, but no longer owned."""
+    """Lost through a Path change, or removed: kept in the record, but no longer
+    owned."""
+    removed: str | None = None
+    """Why it was removed (`RemovePurchases`), if it was."""
 
 
 @dataclass
@@ -223,6 +230,16 @@ class HeroAbilityHeld:
     """The event it came from."""
 
 
+@dataclass(frozen=True)
+class StatChange:
+    """A lasting change to Death Threshold or maximum Life."""
+
+    index: int
+    stat: str
+    amount: int
+    reason: str
+
+
 @dataclass
 class InfluenceHeld:
     """A Spiritual Influence the character has (or had: `removed`)."""
@@ -288,6 +305,7 @@ class CharacterState:
         default_factory=list["HeroAbilityHeld"]
     )
     influences: list[InfluenceHeld] = field(default_factory=list["InfluenceHeld"])
+    stat_changes: list[StatChange] = field(default_factory=list["StatChange"])
 
     @property
     def rank(self) -> int:
