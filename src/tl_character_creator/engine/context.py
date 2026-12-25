@@ -72,6 +72,15 @@ class PricingContext(_Model):
     """Times the character has changed Path: each adds 1 CP to every class-based price
     (Religion page; on the final price, user ruling). Every race-table row is
     class-based."""
+    threshold_bonus: dict[str, int] = Field(default_factory=dict[str, int])
+    """Threshold stat (`ThresholdStat` value) -> extra threshold, from Kingdom Favour's
+    Threshold Increase (Life +9, Mana / Standing +20 each; R128)."""
+    tuition: list[ChoiceValue] = Field(default_factory=list[ChoiceValue])
+    """What Kingdom Favour's Special Tuition opens: counts as Advanced Training."""
+    cost_as: str | None = None
+    """Kingdom Favour tuition: price at this class's base cost for the race, with no
+    guild cost reductions (650: "This cannot be applied with other cost reductions from
+    guild membership")."""
     casting_order: dict[str, int] = Field(default_factory=dict[str, int])
     """School / Path / Sect list name -> its order surcharge (primary 0, secondary 1,
     ...; a non-Principle Path's Principles are 1). The primary school is the school

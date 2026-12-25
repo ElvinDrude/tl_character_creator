@@ -38,7 +38,7 @@ approved by the Character Refs": a warning that can be approved, like `[REQUEST]
 | --- | --- | --- |
 | Threshold Increase | the stat | Life Threshold +9, or Mana / Standing Threshold +20, for points bought after it; any number of times (R128) |
 | Adept Skill | an Adept purchase, KF = its level | owned for no CP; prerequisites checked; "a legal kingdom guild must give access" is a note |
-| Gift of Wealth | text (the item), KF 1-3 | minimum Rank 20 / 60 / 100 for 1 / 2 / 3 KF checked; trade-ins are text |
+| Gift of Wealth | text (the item), KF, equipment or value | value: up to 21 groats per KF, no Rank limit; requisitioned equipment: minimum Rank 20 / 60 / 100 for 1 / 2 / 3 KF (R135); trade-ins are text |
 | Special Tuition | what it opens (a skill, chain, level, like a guild pick's value) | counts as Advanced Training for that one skill: access, not price |
 | Arcane / Battle / Scouting Tuition | the purchase(s) | bought at the Mage (spells) or Priest (miracles) / Warrior / Scout base cost for the race, no guild reduction; one purchase, or 10 Mana / Standing points (Arcane), or 6 Life points (Battle) (R129) |
 | Background Apprenticeship | a background skill | owned at Mastery for no CP, outside the background limit and table (needs background levels, M4b step 5) |

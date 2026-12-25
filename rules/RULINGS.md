@@ -700,12 +700,13 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   all their Kingdom Favour on it, e.g. a Human Mage). Each one only changes the price of
   points bought after it.
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/character/favour.py`,
+    `src/tl_character_creator/engine/pricing.py`.
 - **R129** — Arcane Tuition prices a spell at Mage cost and a miracle at Priest cost for
   the race. Every tuition (Arcane, Battle, Scouting) covers a single purchase (the
   Mana / Standing / Life points excepted, as the page says).
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/character/favour.py`.
 - **R130** — Hero Abilities can be invented by the Character Refs at any time, often
   following the example list but for other skills (a Flexible Fighter for axes, an adept
   for another spell). The app keeps a curated list of known Hero Abilities, each with its
@@ -723,11 +724,19 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
 - **R133** — Delayed or withheld Kingdom Favour is an adjustment with a note; the app
   doesn't hold back KF until a Rank.
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`.
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/character/events.py`.
 - **R134** — A Spiritual Influence may last a fixed time, a fixed number of uses, or
   both. Its start date is recorded, chosen separately from when it's entered.
   - Pages: Spiritual Influences (530). Date: 2026-12-25. Applied in:
     `rules/KINGDOM_FAVOUR_DRAFT.md`.
+
+- **R135** — Gift of Wealth's minimum Ranks (20 / 60 / 100 for 1 / 2 / 3 Favour) apply
+  only to requisitioning the table's equipment (superior / masterwork / legendary
+  weapons, armour, foci, base items). Taken as value instead, each Favour gives up to 21
+  groats with no Rank limit: a Rank 60 character can spend 3 Favour on 63 groats.
+  - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/events.py`,
+    `src/tl_character_creator/character/replay.py`.
 
 ## Unclear: check with the user
 

@@ -50,6 +50,8 @@ class CharacterCheck(StrEnum):
     SURCHARGE_REDUCTION = "surcharge_reduction"
     RANK_REQUEST = "rank_request"
     """A guild group promotion that must be requested from the Character Ref."""
+    FAVOUR = "favour"
+    """Kingdom Favour overspent, or a boon that doesn't fit its rules."""
     BOUGHT_RANK = "bought_rank"
     """A promotion that should have been bought (after a bought commission)."""
     DETAIL = "detail"
@@ -185,6 +187,18 @@ class GroupRanks:
     """Promotions on the style's track since the last style change."""
 
 
+@dataclass(frozen=True)
+class FavourSpent:
+    """Kingdom Favour spent on a boon."""
+
+    index: int
+    """The event that spent it."""
+    boon: str
+    favour: int
+    what: str
+    """What it bought, in words."""
+
+
 @dataclass
 class CharacterState:
     """The character after some events (mutated by the replay)."""
@@ -215,6 +229,13 @@ class CharacterState:
     path_changes: int = 0
     rebalancing: bool = False
     """After a Path change, until the new Path's Principles are balanced."""
+    favour_adjustment: int = 0
+    """Kingdom Favour given or withheld beyond the default (`AdjustFavour`)."""
+    favour_spent: list[FavourSpent] = field(default_factory=list["FavourSpent"])
+    threshold_bonus: dict[str, int] = field(default_factory=dict[str, int])
+    """Threshold stat -> extra threshold from Kingdom Favour (`PricingContext`)."""
+    tuition: list[ChoiceValue] = field(default_factory=list[ChoiceValue])
+    """What Kingdom Favour's Special Tuition has opened (`PricingContext`)."""
 
     @property
     def rank(self) -> int:
@@ -276,6 +297,8 @@ class CharacterState:
             cp_spent=self.cp_spent,
             guild=self.membership(),
             path_changes=self.path_changes,
+            threshold_bonus=dict(self.threshold_bonus),
+            tuition=list(self.tuition),
             casting_order=self.casting_order(),
         )
 

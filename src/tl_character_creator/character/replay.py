@@ -60,6 +60,7 @@ from ..engine import (
     StatPurchase,
 )
 from ..engine.base import ORDER_SKILLS, PRINCIPLE_SKILLS, find_row
+from ..engine.details import BACKGROUND_ROW, BackgroundDetail
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
@@ -85,6 +86,8 @@ from .checks import (
 )
 from .choices import pick_findings
 from .events import (
+    AdeptSkill,
+    AdjustFavour,
     Adjustment,
     Buy,
     ChangePath,
@@ -94,6 +97,7 @@ from .events import (
     EarnCP,
     Event,
     FreeSource,
+    GiftOfWealth,
     GrantFree,
     JoinGuild,
     LeaveGuild,
@@ -101,8 +105,22 @@ from .events import (
     Promoted,
     ReduceSurcharge,
     Refocus,
+    SpecialTuition,
     SpendCP,
+    SpendFavour,
     SpendMP,
+    ThresholdIncrease,
+    Tuition,
+)
+from .favour import (
+    GIFT_MINIMUM_RANK,
+    THRESHOLD_INCREASE,
+    boon_favour,
+    favour_balance,
+    is_adept,
+    record_spending,
+    tuition_class,
+    tuition_problems,
 )
 from .identity import identity_findings, identity_prerequisites, normalise, refocus
 from .ranks import change_style, demote, promote
@@ -113,6 +131,7 @@ from .state import (
     Membership,
     Owned,
     block,
+    note,
     purchase_name,
     warning,
 )
@@ -235,6 +254,10 @@ class Replayer:
             self._change_path(event, state, findings)
         elif isinstance(event, ReduceSurcharge):
             self._reduce_surcharge(event, state, findings)
+        elif isinstance(event, AdjustFavour):
+            state.favour_adjustment += event.amount
+        elif isinstance(event, SpendFavour):
+            cost = self._spend_favour(index, event, state, findings)
         else:
             self._choose(event, state, findings)
 
@@ -502,8 +525,10 @@ class Replayer:
         event: Buy | GrantFree,
         state: CharacterState,
         findings: list[EventFinding],
+        cost_as: str | None = None,
     ) -> int:
-        """Price, check and add a purchase; return the CP it cost."""
+        """Price, check and add a purchase; return the CP it cost. `cost_as`: a
+        Kingdom Favour tuition's class (its base cost, no guild reduction)."""
         purchase = normalise(event.purchase)
         if isinstance(purchase, StatPurchase):
             purchase = purchase.model_copy(
@@ -521,6 +546,9 @@ class Replayer:
         findings += self._prerequisites(purchase, state)
         findings += self._principle_count(purchase, state)
         context = state.context()
+        if cost_as is not None:
+            context = context.model_copy(update={"cost_as": cost_as})
+
         if (
             isinstance(purchase, SkillPurchase)
             and purchase.casting_list is not None
@@ -599,6 +627,89 @@ class Replayer:
         records = [state.find_owned(part) for part in purchase.parts]
         paid = [r.cost for r in records if r is not None]
         return sum(paid) if len(paid) == len(records) else priced
+
+    # Kingdom Favour -------------------------------------------------------------
+
+    def _spend_favour(
+        self,
+        index: int,
+        event: SpendFavour,
+        state: CharacterState,
+        findings: list[EventFinding],
+    ) -> int:
+        """Spend Kingdom Favour on a boon (`favour`); return the CP it cost (a
+        tuition's purchase)."""
+        boon = event.boon
+        cost = 0
+        if favour_balance(state) < boon_favour(boon):
+            findings.append(
+                warning(
+                    CharacterCheck.FAVOUR,
+                    f"{boon_favour(boon)} Kingdom Favour spent with "
+                    f"{favour_balance(state)} left",
+                )
+            )
+
+        if isinstance(boon, ThresholdIncrease):
+            gained = THRESHOLD_INCREASE[boon.stat]
+            stat = boon.stat.value
+            state.threshold_bonus[stat] = state.threshold_bonus.get(stat, 0) + gained
+        elif isinstance(boon, AdeptSkill):
+            if not is_adept(boon.purchase):
+                findings.append(
+                    block(CharacterCheck.FAVOUR, "Adept Skill is for an Adept")
+                )
+            else:
+                findings.append(
+                    note(
+                        CharacterCheck.FAVOUR,
+                        "a legal Kingdom guild must give access to the adept",
+                    )
+                )
+                grant = GrantFree(
+                    purchase=boon.purchase, source=FreeSource.KINGDOM_FAVOUR
+                )
+                self._purchase(index, grant, state, findings)
+        elif isinstance(boon, GiftOfWealth):
+            rank = GIFT_MINIMUM_RANK[min(boon.favour, max(GIFT_MINIMUM_RANK))]
+            if boon.equipment and state.rank < rank:  # value has no Rank limit (R135)
+                findings.append(
+                    block(
+                        CharacterCheck.FAVOUR,
+                        f"Gift of Wealth equipment for {boon.favour} Favour needs "
+                        f"Rank {rank}",
+                    )
+                )
+        elif isinstance(boon, SpecialTuition):
+            if boon.restricted:
+                findings.append(
+                    warning(
+                        CharacterCheck.FAVOUR,
+                        "Special Tuition (Restricted) must be requested from and "
+                        "approved by the Character Refs",
+                    )
+                )
+            elif len(boon.opens) > 1:
+                findings.append(
+                    block(CharacterCheck.FAVOUR, "Special Tuition opens one skill")
+                )
+
+            state.tuition += boon.opens
+        elif isinstance(boon, Tuition):
+            problems = tuition_problems(boon, state.race, self._engine)
+            findings += [block(CharacterCheck.FAVOUR, p) for p in problems]
+            for purchase in boon.purchases:
+                klass = tuition_class(boon, purchase, self._engine)
+                buy = Buy(purchase=purchase)
+                cost += self._purchase(index, buy, state, findings, cost_as=klass)
+        else:
+            detail = BackgroundDetail(name=boon.skill)
+            purchase = SkillPurchase(skill=BACKGROUND_ROW, detail=detail)
+            grant = GrantFree(purchase=purchase, source=FreeSource.KINGDOM_FAVOUR)
+            self._purchase(index, grant, state, findings)
+
+        record_spending(index, boon, state)
+        return cost
 
     # School / Path / Sect order ----------------------------------------------------
 

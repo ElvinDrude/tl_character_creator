@@ -470,6 +470,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     traps of different types only (and, as before, known, at the price paid).
   - Sheets: `Create Trap 2 (Spike Trap 15)` gives the trap. Bryce's old "Trip" trap
     became Entangle (an old sheet: user, fix the sheet).
+- M4b step 4, first slice (awaiting review): the Kingdom Favour ledger and boons
+  (`rules/KINGDOM_FAVOUR_DRAFT.md` sections 1-2; `character/favour.py`).
+  - `AdjustFavour` and `SpendFavour` events; KF due = Rank / 20 + adjustments;
+    overspending warns; `favour_ledger()` for the sheet.
+  - Boons: Threshold Increase (`PricingContext.threshold_bonus`, R128); Adept Skill
+    (free, KF = level); Gift of Wealth (21 groats per KF, or equipment at Rank 20 /
+    60 / 100: R135); Special Tuition
+    (`PricingContext.tuition` counts as Advanced Training; restricted: Ref approval);
+    Arcane / Battle / Scouting Tuition (`PricingContext.cost_as`: the class's base
+    cost, no guild reductions; one purchase or the stat points, R129; the Archibald
+    and Caled examples are tests); Background Apprenticeship (free, outside the
+    limit; its Mastery level waits for background levels, step 5).
+  - Next slices: Hero Abilities (curated, R130) and Spiritual Influences (R134); then
+    lasting stat changes (R131) and refunds.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with

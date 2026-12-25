@@ -41,7 +41,7 @@ from ..rules.effects import (
 )
 from ..rules.models import Race, RestrictionKind
 from ..rules.names import MASTERY_STEPS, skill_base_name
-from .base import ActiveEffect, RulesView, Section, Target
+from .base import ActiveEffect, RulesView, Section, Target, value_covers
 from .context import GuildMembership, PricingContext, Purchase
 
 
@@ -238,6 +238,17 @@ class AccessChecker(RulesView):
             )
         )
         findings: list[Finding] = []
+        if needs_training and any(value_covers(v, target) for v in context.tuition):
+            findings.append(
+                Finding(
+                    check=Check.TAUGHT_IF,
+                    severity=Severity.NOTE,
+                    message=f"{target.name} is taught by Kingdom Favour's Special "
+                    "Tuition",
+                )
+            )
+            needs_training = False
+
         if needs_training:
             teaching = self._teaching(target, race, context, effects)
             source = restricted_by[0].source if restricted_by else None

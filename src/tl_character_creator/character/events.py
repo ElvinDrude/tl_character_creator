@@ -13,7 +13,14 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..engine import Check, ChoiceValue, FavouredDetail, Purchase
+from ..engine import (
+    Check,
+    ChoiceValue,
+    FavouredDetail,
+    Purchase,
+    SkillPurchase,
+    ThresholdStat,
+)
 
 
 class EventType(StrEnum):
@@ -38,6 +45,12 @@ class EventType(StrEnum):
     CHANGE_PATH = "change_path"
     REDUCE_SURCHARGE = "reduce_surcharge"
     SPEND_CP = "spend_cp"
+    ADJUST_FAVOUR = "adjust_favour"
+    SPEND_FAVOUR = "spend_favour"
+
+
+class _Boon(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class _Event(BaseModel):
@@ -133,6 +146,9 @@ class FreeSource(StrEnum):
     """A skill the race's table gives free for the character's classes (Recognise
     Creature Proficiency): every character has it from creation (user ruling), added by
     the replay."""
+    KINGDOM_FAVOUR = "kingdom_favour"
+    """Bought with Kingdom Favour (an Adept Skill, a Background Apprenticeship): not
+    counted against any limit."""
     OTHER = "other"
     """Anything else agreed with the Character Ref (not checked)."""
 
@@ -201,6 +217,115 @@ class Refocus(_Event):
     new: FavouredDetail
 
 
+class AdjustFavour(_Event):
+    """Kingdom Favour given or withheld beyond the default Rank / 20 (650: "This rate
+    of gain can vary depending upon the behaviour of the character"); delayed Favour
+    is an adjustment too (R133). The note says why."""
+
+    type: Literal[EventType.ADJUST_FAVOUR] = EventType.ADJUST_FAVOUR
+    amount: int
+
+
+class BoonKind(StrEnum):
+    """The Kingdom Favour boons (650): the `kind` field in saved data."""
+
+    THRESHOLD_INCREASE = "threshold_increase"
+    ADEPT_SKILL = "adept_skill"
+    GIFT_OF_WEALTH = "gift_of_wealth"
+    SPECIAL_TUITION = "special_tuition"
+    TUITION = "tuition"
+    BACKGROUND_APPRENTICESHIP = "background_apprenticeship"
+
+
+class ThresholdIncrease(_Boon):
+    """ "Increase their Life Threshold by 9, or their Mana/Standing Threshold by 20",
+    for points bought after it; any number of times (R128)."""
+
+    kind: Literal[BoonKind.THRESHOLD_INCREASE] = BoonKind.THRESHOLD_INCREASE
+    stat: ThresholdStat
+
+
+class AdeptSkill(_Boon):
+    """ "A Weapon/Spell or Miracle Adept of a level equal to the number of Kingdom
+    Favour points they exchange", owned for no CP."""
+
+    kind: Literal[BoonKind.ADEPT_SKILL] = BoonKind.ADEPT_SKILL
+    purchase: SkillPurchase
+
+
+class GiftOfWealth(_Boon):
+    """Wealth from the Kingdom's vaults: value of up to 21 groats per Favour, with no
+    Rank limit, or requisitioned equipment of the page's table (superior / masterwork
+    / legendary), which needs Rank 20 / 60 / 100 for 1 / 2 / 3 Favour (R135)."""
+
+    kind: Literal[BoonKind.GIFT_OF_WEALTH] = BoonKind.GIFT_OF_WEALTH
+    item: str
+    favour: int = Field(default=1, ge=1)
+    equipment: bool = False
+    """Requisitioned equipment of the table (Rank limits), not just value."""
+
+
+class SpecialTuition(_Boon):
+    """Access to "1 skill that they would not normally have access to": what it opens
+    counts as Advanced Training. The restricted version (Character Ref approval) opens
+    a ritual level, one level of a school / Path, one chain to level 10, or three
+    castings."""
+
+    kind: Literal[BoonKind.SPECIAL_TUITION] = BoonKind.SPECIAL_TUITION
+    opens: list[ChoiceValue] = Field(min_length=1, max_length=3)
+    restricted: bool = False
+
+
+class TuitionKind(StrEnum):
+    """Which tuition: the class whose base cost it uses."""
+
+    ARCANE = "arcane"
+    """A spell at Mage cost, a miracle at Priest cost (R129); or 10 Mana / Standing."""
+    BATTLE = "battle"
+    """A weapon, armour or shield skill at Warrior cost; or 6 Life."""
+    SCOUTING = "scouting"
+    """A knowledge or subterfuge skill at Scout cost."""
+
+
+class Tuition(_Boon):
+    """Arcane / Battle / Scouting Tuition: one purchase (R129), or the stat points
+    the page allows, at that class's base cost for the race, with no guild
+    reduction. Bought (and paid in CP) as part of the event."""
+
+    kind: Literal[BoonKind.TUITION] = BoonKind.TUITION
+    tuition: TuitionKind
+    purchases: list[Purchase] = Field(min_length=1)
+
+
+class BackgroundApprenticeship(_Boon):
+    """ "A background skill at the Mastery level at no cost", outside the background
+    limit and not restricted to the background's skills."""
+
+    kind: Literal[BoonKind.BACKGROUND_APPRENTICESHIP] = (
+        BoonKind.BACKGROUND_APPRENTICESHIP
+    )
+    skill: str
+
+
+Boon = Annotated[
+    ThresholdIncrease
+    | AdeptSkill
+    | GiftOfWealth
+    | SpecialTuition
+    | Tuition
+    | BackgroundApprenticeship,
+    Field(discriminator="kind"),
+]
+"""Any Kingdom Favour boon, told apart by `kind`."""
+
+
+class SpendFavour(_Event):
+    """Kingdom Favour spent on a boon (650; every boon costs 1 unless noted)."""
+
+    type: Literal[EventType.SPEND_FAVOUR] = EventType.SPEND_FAVOUR
+    boon: Boon
+
+
 class ChangePath(_Event):
     """Changing Path (Religion page): every later class-based price is 1 CP more (per
     change), and miracles from Principles the new Path lacks are lost. Until the new
@@ -234,7 +359,9 @@ Event = Annotated[
     | Refocus
     | ChangePath
     | ReduceSurcharge
-    | SpendCP,
+    | SpendCP
+    | AdjustFavour
+    | SpendFavour,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

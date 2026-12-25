@@ -90,6 +90,9 @@ _COST_EFFECTS = (
     RaceStatChange,
 )
 
+_REDUCTIONS = (CostMultiplier, LevelShift, CostAsClass)
+"""Guild cost reductions, which a Kingdom Favour tuition doesn't combine with."""
+
 
 class Pricer(RulesView):
     """Prices purchases."""
@@ -109,6 +112,9 @@ class Pricer(RulesView):
 
         target = self.target(purchase, race)
         relevant = [e for e in effects if self._affects(e, target, race, context)]
+        if context.cost_as is not None:  # a Kingdom Favour tuition: no guild reductions
+            relevant = [e for e in relevant if not isinstance(e.effect, _REDUCTIONS)]
+
         unconditional = [e for e in relevant if e.effect.condition is None]
         price = self._compute(purchase, target, race, context, unconditional)
         offers: list[ConditionalPrice] = []
@@ -170,7 +176,11 @@ class Pricer(RulesView):
         as_class = next(
             (e.effect for e in relevant if isinstance(e.effect, CostAsClass)), None
         )
-        if as_class is not None:
+        if context.cost_as is not None:
+            klass = context.cost_as
+            cost = self._class_cost(race, klass, target, level, notes)
+            notes.append(f"{klass} base cost (Kingdom Favour tuition): {cost}")
+        elif as_class is not None:
             klass = as_class.as_class
             cost = self._class_cost(race, klass, target, level, notes)
             notes.append(f"{klass} cost (guild): {cost}")
@@ -196,6 +206,11 @@ class Pricer(RulesView):
                     and active.effect.threshold
                 ):
                     threshold = active.effect.threshold
+
+            bonus = context.threshold_bonus.get(purchase.stat.value, 0)
+            if bonus:
+                threshold += bonus
+                notes.append(f"threshold +{bonus} (Kingdom Favour): {threshold}")
 
             increment = purchase.bought_before // threshold
             if increment:
