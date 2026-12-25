@@ -2,6 +2,7 @@ name: Demonology
 casting_kind: spell
 list_kind: school
 availability: not_for_pcs
+mage_name: Demonologist
 lines:
 - entries:
   - name: Summon Demon 2

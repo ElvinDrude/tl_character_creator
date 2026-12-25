@@ -2,6 +2,7 @@ name: Necromancy
 casting_kind: spell
 list_kind: school
 availability: not_for_pcs
+mage_name: Necromancer
 lines:
 - entries:
   - name: Detect Undead 1

@@ -123,6 +123,9 @@ class CastingList(_Model):
     Tree Druids)."""
     extends: list[str] = Field(default_factory=list[str])
     """For guild lists: the lists whose castings these count as part of."""
+    mage_name: str | None = None
+    """For schools: what a mage with it as Primary School is called ("Pyromancer";
+    Magic page, Types of Mage)."""
     lines: list[CastingLine]
     descriptions: list[CastingDescription] = Field(
         default_factory=list[CastingDescription]

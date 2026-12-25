@@ -15,15 +15,10 @@ choices:
 
 bonuses:
   - text: "They may use the title Craftsman when they have created a normal item, High Craftsman when they have created a Superior item, Master Craftsman when they have created a Masterwork item and Legendary Craftsman when they have created a Legendary item."
-    note: The titles are earned by the quality of item made, not by Guild Rank.
-    effects:
-      - type: title
-        titles:
-          - {title: Craftsman}
-          - {title: High Craftsman}
-          - {title: Master Craftsman}
-          - {title: Legendary Craftsman}
-        condition: each title is earned by creating a normal / Superior / Masterwork / Legendary item
+    note: >-
+      The titles are earned by the quality of item made, not by Guild Rank, so there is
+      no title until item creation is modelled (R147).
+    effects: []
 
   - text: "Mastery in a single background skill relevant to their trade for free, in addition to the background skills granted as part of their background."
     note: >-

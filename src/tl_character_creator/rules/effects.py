@@ -615,8 +615,13 @@ class Equipment(_EffectBase):
     choose: list[str]
 
 
+MAGE_NAME = "{mage}"
+"""Stands in a title for the mage name of the character's primary school ("High
+{mage}": "High Pyromancer"; Towers)."""
+
+
 class TitleStep(_Model):
-    """A title, held from a guild rank."""
+    """A title, held from a guild rank (it may hold `MAGE_NAME`)."""
 
     title: str
     from_guild_rank: int = 0
@@ -628,6 +633,10 @@ class Title(_EffectBase):
     type: Literal[EffectType.TITLE] = EffectType.TITLE
     titles: list[TitleStep] = Field(default_factory=list[TitleStep])
     from_group_ranks: bool = False
+    named_from_guild_rank: int | None = None
+    """The Guild Rank from which the character may take a name of their choosing in
+    the title (Druids: "taking the name of the tree in their title (e.g. Oak
+    Druid)")."""
 
 
 class Narrative(_EffectBase):

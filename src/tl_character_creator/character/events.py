@@ -58,6 +58,7 @@ class EventType(StrEnum):
     REMOVE_PURCHASES = "remove_purchases"
     IMPROVE_COMPANION = "improve_companion"
     CHANGE_SCHOOL = "change_school"
+    NAME_TITLE = "name_title"
 
 
 class _Boon(BaseModel):
@@ -521,6 +522,15 @@ class ChangeSchool(_Event):
     school: str
 
 
+class NameTitle(_Event):
+    """Taking a name of the character's choosing in their guild title (Druids: "Above
+    Guild Rank 10, they can choose a particular tree, taking the name of the tree in
+    their title (e.g. Oak Druid, Elm Druid)"). Free text (R146)."""
+
+    type: Literal[EventType.NAME_TITLE] = EventType.NAME_TITLE
+    name: str
+
+
 Event = Annotated[
     Created
     | EarnCP
@@ -547,7 +557,8 @@ Event = Annotated[
     | RemovePurchases
     | ChooseBackground
     | ImproveCompanion
-    | ChangeSchool,
+    | ChangeSchool
+    | NameTitle,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

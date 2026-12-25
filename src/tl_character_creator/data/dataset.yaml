@@ -234,6 +234,7 @@ traps:
   guild: null
   guild_subtype: null
   extends: []
+  mage_name: null
   lines:
   - entries:
     - name: Entangle

@@ -2,6 +2,7 @@ name: General
 casting_kind: spell
 list_kind: school
 availability: player
+mage_name: Metamancer
 lines:
 - entries:
   - name: Detect Magic

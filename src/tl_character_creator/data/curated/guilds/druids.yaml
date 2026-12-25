@@ -33,6 +33,7 @@ bonuses:
           - {title: Acolyte}
           - {title: Druid, from_guild_rank: 11}
           - {title: Hierophant, from_guild_rank: 101}
+        named_from_guild_rank: 11
 
   - text: "Every 15 Guild Ranks, they can reduce the level increase for learning Miracles from a Sect by 1 (to a minimum of 0). The Druid can only choose a Sect from which he has learnt miracles and the reduction only applies to any new miracles learnt. Note that this bonus cannot be delayed (so you cannot learn a new Sect at Guild Rank 15 and then immediately take the bonus on that Sect)."
     effects:

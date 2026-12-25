@@ -127,6 +127,7 @@ from .events import (
     JoinGuild,
     LeaveGuild,
     MakeChoice,
+    NameTitle,
     Promoted,
     ReduceSurcharge,
     Refocus,
@@ -170,6 +171,7 @@ from .state import (
     purchase_name,
     warning,
 )
+from .titles import name_title
 
 
 class _Model(BaseModel):
@@ -325,6 +327,8 @@ class Replayer:
             findings += more
         elif isinstance(event, ChangeSchool):
             self._change_school(event, state, findings)
+        elif isinstance(event, NameTitle):
+            findings += name_title(event, state, self._engine)
         else:
             self._choose(event, state, findings)
 

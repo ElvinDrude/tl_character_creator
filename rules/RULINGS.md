@@ -532,6 +532,25 @@ From the questions on guild joining (M4b step 5).
     Date: 2026-12-25. Applied in: `src/tl_character_creator/character/replay.py`,
     `src/tl_character_creator/rules/guilds.py`.
 
+### Titles
+
+From the questions on titles (M4b step 5).
+
+- **R144** — Knights of the Kingdom and noble titles (Baron to Prince) are left out of the
+  app: no character has achieved them in decades of game time.
+  - Pages: Guilds (77), The Kingdom (514). Date: 2026-12-25. Applied in: `rules/PLAN.md`.
+- **R145** — The Council and its votes are left out too: they have never come up.
+  - Pages: The Kingdom (514). Date: 2026-12-25. Applied in: `rules/PLAN.md`.
+- **R146** — The name a Druid takes in their title ("Oak Druid", "Bear Druid") is free
+  text, not checked against the Druid's Sects.
+  - Pages: Druids (488). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/titles.py`,
+    `src/tl_character_creator/data/curated/guilds/druids.yaml`.
+- **R147** — Artisans get no title until item creation is modelled (the titles go by the
+  best item made).
+  - Pages: Artisans (347). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+
 ## Defender ranks
 
 - **R93** — Defender ranks (Corporal, Sergeant, ... Lieutenant, ...) are timeline events, not
@@ -832,3 +851,6 @@ These look like rulings but aren't marked as the user's, or the sources disagree
 - **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
   `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
   marked.
+- **A Druid's title name chosen at Guild Rank 10 or below is a warning to approve**
+  (my reading while building R146): the Sects say "Above Guild Rank 10", but Weather
+  says "At Guild Rank 10". `src/tl_character_creator/character/titles.py`.

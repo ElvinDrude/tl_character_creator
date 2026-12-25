@@ -7,9 +7,9 @@ bonuses:
     effects:
       - type: title
         titles:
-          - {title: "<primary school mage name>"}
-          - {title: "High <primary school mage name>", from_guild_rank: 21}
-          - {title: "Arch <primary school mage name>", from_guild_rank: 51}
+          - {title: "{mage}"}
+          - {title: "High {mage}", from_guild_rank: 21}
+          - {title: "Arch {mage}", from_guild_rank: 51}
 
   - text: "He can learn spells from his own School as if they were one level less. Level 0 spells are at half cost."
     note: Spells only; rituals get the separate level 0 half-cost bonus below (user).

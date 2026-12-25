@@ -24,15 +24,15 @@ from ..rules.effects import (
     InnateCasting,
     Narrative,
     Resistance,
-    Title,
     TreatedAsHaving,
     amount_value,
 )
 from .companions import CompanionEntry, companion_entry
 from .heroes import known
-from .ranks import display_title, rank_items
+from .ranks import rank_items
 from .state import CharacterState
 from .stats import bonuses_in_force
+from .titles import guild_title
 
 _LISTED = (
     Ability,
@@ -122,13 +122,10 @@ def character_sheet(
     """The character's title and abilities now (`today` decides which Spiritual
     Influences have ended; default: the real date)."""
     entries: list[SheetEntry] = []
-    title: str | None = None
     for bonus in bonuses_in_force(state, engine):
         effect = bonus.active.effect
         where = f"kept from {bonus.guild}" if bonus.kept else bonus.guild or ""
-        if isinstance(effect, Title) and not bonus.kept:
-            title = _title(effect, bonus.guild_rank, state, engine) or title
-        elif isinstance(effect, _LISTED):
+        if isinstance(effect, _LISTED):
             entry = _entry(
                 effect, bonus.active.source, where, bonus.guild_rank, bonus.rank
             )
@@ -178,7 +175,7 @@ def character_sheet(
         if not i.removed
     ]
     return CharacterSheet(
-        title=title,
+        title=guild_title(state, engine),
         entries=entries,
         hero_abilities=heroes,
         influences=influences,
@@ -201,22 +198,6 @@ def describe_value(value: ChoiceValue) -> str:
         words = f"{value.casting_list} level"
 
     return words if value.level is None else f"{words} {value.level}"
-
-
-def _title(
-    effect: Title, guild_rank: int, state: CharacterState, engine: CostEngine
-) -> str | None:
-    """The title a Title effect gives now."""
-    if effect.from_group_ranks:
-        highest = display_title(state, engine)
-        if highest is None or state.guild is None:
-            return None
-
-        branch = state.guild.guild.removesuffix("s")
-        return f"{branch} {highest}"
-
-    steps = [t for t in effect.titles if t.from_guild_rank <= guild_rank]
-    return steps[-1].title if steps else None
 
 
 def _entry(

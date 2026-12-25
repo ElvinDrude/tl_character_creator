@@ -3,6 +3,7 @@ casting_kind: spell
 list_kind: school
 availability: guild_only
 guild: Bladesingers
+mage_name: Spellsword
 lines:
 - entries:
   - name: 1H Weapon Proficiency

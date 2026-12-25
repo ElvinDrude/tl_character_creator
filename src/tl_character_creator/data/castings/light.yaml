@@ -2,6 +2,7 @@ name: Light
 casting_kind: spell
 list_kind: school
 availability: player
+mage_name: Photomancer
 lines:
 - entries:
   - name: Light (S)

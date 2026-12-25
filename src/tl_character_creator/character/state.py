@@ -82,6 +82,8 @@ class CharacterCheck(StrEnum):
     decides)."""
     LEAVING = "leaving"
     """Leaving a guild that can't be left (Bladesingers: "by permanent death")."""
+    TITLE = "title"
+    """A name taken in a title that takes none, or before its Guild Rank."""
     PATH_RESTRICTION = "path_restriction"
     """A skill the character's Path bars (Lethal Strike for Life), or a Path barred by
     a skill the character has."""
@@ -159,6 +161,8 @@ class Membership:
     """The values picks named, by choice id (`GuildMembership.values`)."""
     reductions: dict[str, int] = field(default_factory=dict[str, int])
     """Order surcharge reductions taken in this guild (Circle / Druids), by list."""
+    title_name: str | None = None
+    """The name taken in the guild title ("Oak" for Oak Druid; `NameTitle`)."""
 
 
 @dataclass(frozen=True)

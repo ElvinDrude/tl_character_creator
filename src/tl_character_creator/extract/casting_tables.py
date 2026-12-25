@@ -207,6 +207,9 @@ CASTING_SOURCES = [
 ]
 
 CASTINGS_PAGE = "Castings"
+
+MAGIC_PAGE = "Magic"
+"""The page with the Types of Mage table."""
 """Base title of the page with the general rules for learning spells and miracles
 (uses "Castings (New)" while that exists)."""
 
@@ -604,15 +607,47 @@ def extract_castings(
         and source.list_kind in (CastingListKind.PATH, CastingListKind.SECT)
         and source.availability is Availability.PLAYER
     ]
-    return [
-        _extract_list(
+    mage_names = _mage_names(pages)
+    lists: list[CastingList] = []
+    for source in CASTING_SOURCES:
+        casting_list = _extract_list(
             source,
             pages.soup(source.page_title, source.menu),
             every_miracle_list,
             general_ranks,
         )
-        for source in CASTING_SOURCES
-    ]
+        if source.list_kind is CastingListKind.SCHOOL:
+            if source.name not in mage_names:
+                raise ValueError(f"{MAGIC_PAGE}: no mage name for {source.name}")
+
+            casting_list = casting_list.model_copy(
+                update={"mage_name": mage_names[source.name]}
+            )
+
+        lists.append(casting_list)
+
+    return lists
+
+
+def _mage_names(pages: SnapshotPages) -> dict[str, str]:
+    """The Types of Mage table: Primary School -> name ("Fire": "Pyromancer"), without
+    the footnote marks."""
+    soup = pages.soup(MAGIC_PAGE)
+    heading = soup.find(id="mages")
+    table = heading.find_next("table") if heading is not None else None
+    if not isinstance(table, Tag):
+        raise ValueError(f"{MAGIC_PAGE}: no Types of Mage table")
+
+    names: dict[str, str] = {}
+    for row in table.find_all("tr"):
+        values = [
+            " ".join("".join(c.find_all(string=True, recursive=False)).split())
+            for c in html.cells(row)
+        ]
+        if len(values) == 2 and values[0] != "Primary School":
+            names[values[0]] = values[1]
+
+    return names
 
 
 TRAPS_PAGE = "Scouting Lore"

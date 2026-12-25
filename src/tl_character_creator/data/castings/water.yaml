@@ -2,6 +2,7 @@ name: Water
 casting_kind: spell
 list_kind: school
 availability: player
+mage_name: Hydromancer
 lines:
 - entries:
   - name: Condense

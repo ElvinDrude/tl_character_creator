@@ -549,6 +549,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Leaving the Bladesingers (or joining another guild from them) is blocked.
   - The Wardens' casting bonus is chosen on first joining (`on_first_joining`): carried
     over on rejoining, a change blocked.
+- M4b step 5, fifth slice (awaiting review): titles (R144-R147).
+  - `character/titles.py` gives the sheet's title: a guild's titles by Guild Rank, the
+    Defender branch and highest group title (via `ranks.py`), and a chosen name.
+  - Towers' titles use the primary school's mage name ("High Pyromancer"), read from
+    the Magic page's Types of Mage table (`CastingList.mage_name`); no school yet, no
+    title.
+  - `NameTitle` event: a Druid's tree / animal / weather / season name, free text
+    ("Oak Druid", R146). Blocked for a title that takes no name; a warning to approve
+    before Guild Rank 11.
+  - Artisans have no title until items are modelled (R147; it used to show Legendary
+    Craftsman). Knights of the Kingdom, noble titles and the Council are left out (R144,
+    R145).
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -613,9 +625,10 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    table as data (done, `b5a078f`); Fetch / Spirit Guide companions (priced, no CP before
    Rank 5; done, `0c5bd43`); joining
    checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
-   choice fixed at first joining (done, `6e5040a`); Knights of the Kingdom and noble titles, with all title
-   logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
-   via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
+   choice fixed at first joining (done, `6e5040a`); titles gathered in `character/titles.py`
+   (guild titles by Guild Rank, Defender titles via `ranks.py`, Towers' mage names, Druid
+   tree / animal names as free text; no Artisan titles, no Knights or nobles: R144-R147;
+   built, awaiting review); Form spells need
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
    Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings;
@@ -770,8 +783,8 @@ before building further. **LATER** = a named later milestone.
   Bladesingers, Artisans, Druids, Foresters, Illuminati, Healers), or a proof test.
 - Bladesingers can only leave "by permanent death".
 - The Wardens' choice is fixed at first joining.
-- *Knights of the Kingdom* (77) is held alongside another guild and prefixes the title
-  ("Knight Pathfinder Lieutenant"). Noble titles (514) also go on the sheet.
+- Knights of the Kingdom, noble titles and the Council's votes are left out (R144, R145:
+  they never come up in play).
 - LATER: proscribed-guild members may also join a legal guild, without its CP-related
   bonuses (dual membership).
 - *Free-parameter choices* `MakeChoice` can't record:
@@ -801,10 +814,9 @@ before building further. **LATER** = a named later milestone.
   - damage reduction;
   - casting while running from Rank 15 / 30;
   - deity name;
-  - Druid titles from the chosen tree / animal;
   - Paladin dedicated weapon and Vows.
 - *Items and money:* creation requirements (72), the cap on ubiquitous scrolls, Artisan item
-  titles, guild tax.
+  titles (R147: none until items are modelled), guild tax.
 - *Monsters:*
   - Separate a race's stats from its skill table (Drow use the Elf table with their own
     stats).
