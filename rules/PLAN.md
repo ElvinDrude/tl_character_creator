@@ -484,7 +484,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     limit; its Mastery level waits for background levels, step 5).
   - Next slices: Hero Abilities (curated, R130) and Spiritual Influences (R134); then
     lasting stat changes (R131) and refunds.
-- M4b step 4, second slice (awaiting review): Hero Abilities and Spiritual Influences
+- M4b step 4, second slice (committed `3d3838d`): Hero Abilities and Spiritual Influences
   (draft sections 3-4; `character/heroes.py`).
   - Known Hero Abilities curated in `data/curated/hero_abilities.yaml` (R130): the
     example page's names and costs are extracted (`DataSet.hero_ability_examples`)
