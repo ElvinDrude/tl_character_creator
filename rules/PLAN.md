@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5, speed, second round (awaiting review): the remaining ideas from the profiling notes.
+- M5, speed, second round (committed `f9c3057`): the remaining ideas from the profiling notes.
   The 4-item list: 12.6 s -> about 10 s in one process (about 3 s in parallel, where worker
   start-up and cold caches dominate); profiled, 36 s -> 21 s.
   - The guild effects in force are cached by what they depend on (race, classes, Rank,
