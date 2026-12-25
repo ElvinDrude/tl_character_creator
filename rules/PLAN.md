@@ -561,7 +561,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Artisans have no title until items are modelled (R147; it used to show Legendary
     Craftsman). Knights of the Kingdom, noble titles and the Council are left out (R144,
     R145).
-- M4b step 5, sixth slice (awaiting review): player-created castings (R148-R151).
+- M4b step 5, sixth slice (committed `18ff441`): player-created castings (R148-R151).
   - `GainCreatedCasting` event: a created spell / miracle (`CreatedCasting`: list, name,
     the Ref's level, the casting it follows), researched (blocked without the list's
     Magic Ritual / Religious Ceremony at its level) or taught by its creator. School,
@@ -642,7 +642,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    done, `57b672c`); Form spells need
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
    Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
-   player-created castings (R148-R151; built, awaiting review);
+   player-created castings (R148-R151; done, `18ff441`);
    the replay using `Price.conditional`.
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
