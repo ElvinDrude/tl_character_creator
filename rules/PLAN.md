@@ -549,7 +549,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Leaving the Bladesingers (or joining another guild from them) is blocked.
   - The Wardens' casting bonus is chosen on first joining (`on_first_joining`): carried
     over on rejoining, a change blocked.
-- M4b step 5, fifth slice (awaiting review): titles (R144-R147).
+- M4b step 5, fifth slice (committed `57b672c`): titles (R144-R147).
   - `character/titles.py` gives the sheet's title: a guild's titles by Guild Rank, the
     Defender branch and highest group title (via `ranks.py`), and a chosen name.
   - Towers' titles use the primary school's mage name ("High Pyromancer"), read from
@@ -628,7 +628,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    choice fixed at first joining (done, `6e5040a`); titles gathered in `character/titles.py`
    (guild titles by Guild Rank, Defender titles via `ranks.py`, Towers' mage names, Druid
    tree / animal names as free text; no Artisan titles, no Knights or nobles: R144-R147;
-   built, awaiting review); Form spells need
+   done, `57b672c`); Form spells need
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
    Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings;
