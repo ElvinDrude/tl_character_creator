@@ -572,6 +572,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M4b step 5, seventh slice (awaiting review): conditional guild prices (R152-R154).
+  - Worked out from the purchase: `SkillSelector` gains `details` (a background skill or
+    Adept ability named), `max_level` and `for_castings` (a ritual / Runes skill's list,
+    or an Adept's chain; it doesn't cover the castings themselves). Foresters' Tanning,
+    Might's Knockback, Towers' Magic Ritual 0 for the primary school and the Healers'
+    masteries (and their Advanced Training) no longer have conditions.
+  - `Buy.condition_met`: the cheapest conditional offer is charged, with a note;
+    unconfirmed purchases get a note offering each cheaper price. Left to confirm:
+    Temples of Chaos / Anarchy damage spells, Artisans' trade-relevant skills.
+  - Sheets: a recorded cost matching the conditional price is taken as confirmed
+    (`LinePrice` in the report; `sheet_to_character` now takes the engine). No example
+    sheet has one.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -643,7 +655,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
    Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings (R148-R151; done, `18ff441`);
-   the replay using `Price.conditional`.
+   the replay using `Price.conditional` (R152-R154; built, awaiting review).
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
    (ruling 8). Needed before M6 loads older saves.
@@ -807,7 +819,7 @@ before building further. **LATER** = a named later milestone.
   - Illuminati picks;
   - Paladin Vows (permanent).
 
-  The replay never uses `Price.conditional`.
+  Conditional guild prices: confirmed on the purchase, or worked out from it (R152-R154).
 
 **Other model gaps (NOW)**
 - *Background:* chosen at any time, never changed (582), so it needs its own event. Free

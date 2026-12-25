@@ -43,7 +43,7 @@ from .context import (
     SkillPurchase,
     StatPurchase,
 )
-from .details import weapon_chain
+from .details import AdeptDetail, BackgroundDetail, Detail, weapon_chain
 
 ORDER_SKILLS = (
     "Magic Ritual",
@@ -83,6 +83,8 @@ class Target:
     """The list whose order surcharge applies (None: no surcharge)."""
     casting: tuple[CastingList, str] | None = None
     """For a casting: its list and entry name."""
+    detail: Detail | None = None
+    """For a skill: what exactly is bought (`SkillPurchase.detail`)."""
 
     @property
     def name(self) -> str:
@@ -298,6 +300,7 @@ class RulesView:
                 principles=count,
                 weapon_chain=weapon_chain(purchase.detail),
                 order_list=order_list,
+                detail=purchase.detail,
             )
 
         if isinstance(purchase, CastingPurchase):
@@ -343,11 +346,45 @@ class RulesView:
         ):
             return False
 
+        if skills.max_level is not None and target.level > skills.max_level:
+            return False
+
+        if skills.details and detail_name(target.detail) not in skills.details:
+            return False
+
+        if skills.for_castings is not None and not self._for_castings(
+            skills.for_castings, target, context
+        ):
+            return False
+
         if castings is not None and castings.lists and target.order_list is not None:
             parent = self._dataset.casting_list(target.order_list)
             return bool(lists_of(parent) & set(castings.lists))
 
         return True
+
+    def _for_castings(
+        self, selector: CastingSelector, target: Target, context: PricingContext
+    ) -> bool:
+        """Whether a skill purchase is for castings a selector covers: an Adept's
+        chain, or a ritual / Runes skill's list (no chain: the whole list)."""
+        primary = self.primary_school(context)
+        detail = target.detail
+        if isinstance(detail, AdeptDetail) and detail.casting_list and detail.chain:
+            casting_list = self._dataset.casting_list(detail.casting_list)
+            return casting_matches(
+                selector, casting_list, detail.chain, primary_school=primary
+            )
+
+        if target.order_list is None or selector.chains:
+            return False
+
+        casting_list = self._dataset.casting_list(target.order_list)
+        lists = lists_of(casting_list)
+        if selector.lists:
+            return bool(lists & set(selector.lists))
+
+        return selector.own_primary_school and primary in lists
 
 
 # Helpers -------------------------------------------------------------------------
@@ -361,6 +398,18 @@ def find_row(race: Race, skill: str) -> SkillCost:
             return row
 
     raise KeyError(f"{race.name} has no skill {skill!r}")
+
+
+def detail_name(detail: Detail | None) -> str | None:
+    """The name a skill selector's `details` matches: a background skill's name, or
+    an Adept ability."""
+    if isinstance(detail, BackgroundDetail):
+        return detail.name
+
+    if isinstance(detail, AdeptDetail):
+        return detail.ability
+
+    return None
 
 
 def lists_of(casting_list: CastingList) -> set[str]:

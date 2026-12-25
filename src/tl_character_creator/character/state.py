@@ -90,6 +90,8 @@ class CharacterCheck(StrEnum):
     REFINED = "refined"
     """A player-created casting learnt as an instant cast: approve once it has been
     refined (R149)."""
+    CONDITION = "condition"
+    """A cheaper guild price with a condition: offered, or charged once confirmed."""
     TITLE = "title"
     """A name taken in a title that takes none, or before its Guild Rank."""
     PATH_RESTRICTION = "path_restriction"

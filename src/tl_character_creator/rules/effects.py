@@ -144,6 +144,13 @@ class SkillSelector(_Model):
     - `steps`: which steps of the chains: a `StepSet` or a list of steps
     - `up_to`: highest step of the chains ("Mastery")
     - `include` / `exclude`: extra skills to add or remove
+    - `details`: only purchases whose detail names one of these (a background skill,
+      "Tanning"; an Adept ability, "Knockback")
+    - `max_level`: only levels up to this ("Magic Ritual Level 0")
+    - `for_castings`: only purchases for these castings: a ritual or Runes skill's
+      list (Magic Ritual for the primary school), or an Adept's chain (the Healers'
+      masteries in the healing castings). Unlike an effect's `castings`, it doesn't
+      cover the castings themselves.
     """
 
     names: list[str] = Field(default_factory=list[str])
@@ -154,13 +161,24 @@ class SkillSelector(_Model):
     up_to: str | None = None
     include: list[str] = Field(default_factory=list[str])
     exclude: list[str] = Field(default_factory=list[str])
+    details: list[str] = Field(default_factory=list[str])
+    max_level: int | None = None
+    for_castings: CastingSelector | None = None
 
     @model_validator(mode="before")
     @classmethod
     def _single_values_as_lists(cls, data: object) -> object:
         """Allow `group: armour` as shorthand for `group: [armour]`."""
         if isinstance(data, dict):
-            fields = ("names", "category", "group", "chain", "include", "exclude")
+            fields = (
+                "names",
+                "category",
+                "group",
+                "chain",
+                "include",
+                "exclude",
+                "details",
+            )
             return {
                 key: [value] if key in fields and isinstance(value, str) else value
                 for key, value in data.items()  # pyright: ignore[reportUnknownVariableType]

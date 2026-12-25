@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..engine import CostEngine, NotPurchasableError, Purchase
+from ..engine import CostEngine, NotPurchasableError, PricingContext, Purchase
 from ..rules.dataset import DataSet
 from .sheet import (
     Line,
@@ -52,6 +52,44 @@ class LineResult(_Model):
     message: str | None = None
 
 
+class LinePrice(_Model):
+    """A line's price in full, and with every conditional offer taken (the cheapest
+    per purchase): a recorded cost matching the latter is taken as confirmed (R153)."""
+
+    full: int
+    conditional: int
+    conditions: list[str] = Field(default_factory=list[str])
+
+    def matching(self, recorded: int | None) -> tuple[int, str | None]:
+        """The price to compare a recorded cost with, and the conditions it took
+        (None: the full price)."""
+        if (
+            recorded is not None
+            and recorded != self.full
+            and self.conditions
+            and recorded == self.conditional
+        ):
+            return self.conditional, "conditional price: " + "; ".join(self.conditions)
+
+        return self.full, None
+
+
+def line_price(
+    purchases: list[Purchase], engine: CostEngine, context: PricingContext
+) -> LinePrice:
+    """The engine's price for a line's purchases together (see `LinePrice`)."""
+    full = conditional = 0
+    conditions: list[str] = []
+    for purchase in purchases:
+        price = engine.price(purchase, context)
+        full += price.cost
+        offers = sorted(price.conditional, key=lambda o: o.cost)
+        conditional += offers[0].cost if offers else price.cost
+        conditions += [offers[0].condition] if offers else []
+
+    return LinePrice(full=full, conditional=conditional, conditions=conditions)
+
+
 class SheetReport(_Model):
     """A whole sheet's comparison."""
 
@@ -71,12 +109,14 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
     race = dataset.race(sheet.race)
     results: list[LineResult] = []
 
-    def total(purchases: list[Purchase]) -> int:
+    def total(purchases: list[Purchase]) -> LinePrice:
         """The engine's price for a line's purchases together."""
-        return sum(engine.price(p, context).cost for p in purchases)
+        return line_price(purchases, engine, context)
 
-    def compare(section: str, line: Line, price: int) -> None:
-        """Record how a line's recorded cost compares with the app's price."""
+    def compare(section: str, line: Line, prices: LinePrice) -> None:
+        """Record how a line's recorded cost compares with the app's price (a
+        conditional price, if the recorded cost matches it)."""
+        price, conditions = prices.matching(line.cost)
         if line.free:
             status = Status.FREE
         elif line.cost is None:
@@ -98,10 +138,16 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
             status = Status.MATCH
 
         results.append(
-            LineResult(section=section, line=line, status=status, price=price)
+            LineResult(
+                section=section,
+                line=line,
+                status=status,
+                price=price,
+                message=conditions,
+            )
         )
 
-    def attempt(section: str, line: Line, price: Callable[[], int]) -> None:
+    def attempt(section: str, line: Line, price: Callable[[], LinePrice]) -> None:
         """Price a line and compare it, recording an error if it can't be read or
         priced."""
         try:
@@ -136,7 +182,7 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
         attempt(
             "companion",
             line,
-            lambda line=line: companion_price(line.text, sheet, dataset),
+            lambda line=line: _fixed(companion_price(line.text, sheet, dataset)),
         )
 
     priced = [
@@ -150,6 +196,11 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
         recorded_total=sum(r.line.cost or 0 for r in priced),
         engine_total=sum(r.price or 0 for r in priced),
     )
+
+
+def _fixed(price: int) -> LinePrice:
+    """A price with no conditional offers (a companion's)."""
+    return LinePrice(full=price, conditional=price)
 
 
 def check_files(

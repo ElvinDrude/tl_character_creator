@@ -47,8 +47,7 @@ bonuses:
     effects:
       - type: cost_multiplier
         factor: 1/2
-        skills: {names: [Background Skills]}
-        condition: Tanning only
+        skills: {names: [Background Skills], details: [Tanning]}
 
 advanced_training:
   - text: "Recognise Creature/Smell/Tracks to Legendary Mastery"

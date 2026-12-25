@@ -109,6 +109,25 @@ None at present.
   The 3 games without the ability aren't tracked.
   - Date: 2026-12-24 (review ruling 6). Applied in: `rules/PLAN.md` (M4b step 2, not built
     yet).
+- **R152** — A guild cost reduction with a condition the app can't check (Temples of
+  Chaos / Anarchy: damage spells; Artisans: background skills relevant to their trade)
+  is taken by confirming it on the purchase: the replay then charges the cheaper price
+  and notes the condition. Unconfirmed, it charges the full price with a note offering
+  the cheaper one.
+  - Pages: Temples (547), Artisans (347). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/events.py` (`Buy.condition_met`),
+    `src/tl_character_creator/character/replay.py`.
+- **R153** — When an example sheet's recorded cost matches a conditional price (and not
+  the full one), the condition is taken as confirmed, in the report and the timeline.
+  - Pages: none (the example sheets). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/sheets/report.py`, `src/tl_character_creator/sheets/timeline.py`.
+- **R154** — Conditions that the purchase itself settles are worked out, not confirmed:
+  the Foresters' Tanning (the background skill named), the Temple of Might's Knockback
+  (the Weapon Adept ability), the Towers' Magic Ritual level 0 for the primary school,
+  and the Healers' masteries in the listed healing castings (the adept's chain).
+  - Pages: Foresters (548), Temples (547), Towers (80), Healers (805). Date: 2026-12-25.
+    Applied in: `src/tl_character_creator/rules/effects.py` (`SkillSelector`),
+    `src/tl_character_creator/engine/base.py`, the guilds' curated files.
 
 ## Weapon and armour skills
 

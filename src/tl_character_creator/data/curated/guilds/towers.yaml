@@ -23,8 +23,7 @@ bonuses:
     effects:
       - type: cost_multiplier
         factor: 1/2
-        skills: {names: [Magic Ritual]}
-        condition: level 0 for the primary school only
+        skills: {names: [Magic Ritual], max_level: 0, for_castings: {own_primary_school: true}}
 
   - text: "At Guild Rank 20, the Tower Mage can choose to specialise in a particular spell chain (which includes the mass versions of the spell) for his primary school, provided that he knows all the spells in the chain up to Level 4 (he can delay this bonus, until this criteria is met). Due to his improved knowledge, he can optionally cast the spell as if it was one level higher. Thus, a Fire Mage who has specialised in Flame Blade can cast a Flame Blade 0 as a Flame Blade 1. This ability can take the spell effect above the Level 10 boundary, so a specialised Flame Blade 10 would act as a Flame Blade 11, even though such a spell is normally not possible without a ritual. When specialising in a spell chain that is not continuous, such as the Earth spell Strength, the extra level will not have any real effect. This includes casting via items."
     note: >-

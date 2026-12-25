@@ -56,6 +56,7 @@ from ..engine import (
     CombinedPurchase,
     CostEngine,
     NotPurchasableError,
+    Price,
     Purchase,
     Severity,
     SkillPurchase,
@@ -226,6 +227,30 @@ _PATH_RUNES = "Read/Write Path Runes"
 _RUNES = ("Read/Write School Runes", _PATH_RUNES)
 """Runes skills: bought for one school / Path / Sect, which they add to the order (and
 the first Path Runes set the character's Path)."""
+
+
+def conditional_cost(
+    price: Price, confirmed: bool, findings: list[EventFinding]
+) -> int:
+    """The CP charged for a price with cheaper conditional offers (R152): the cheapest
+    offer once the player confirms its condition, else the full price with a note
+    offering each."""
+    offers = sorted(price.conditional, key=lambda o: o.cost)
+    if confirmed and offers:
+        best = offers[0]
+        message = f"{best.cost} CP, as confirmed: {best.condition}"
+        findings.append(note(CharacterCheck.CONDITION, message))
+        return best.cost
+
+    if confirmed:
+        message = "confirmed a condition, but no conditional price applies"
+        findings.append(note(CharacterCheck.CONDITION, message))
+
+    for offer in offers:
+        message = f"{offer.cost} CP if confirmed: {offer.condition}"
+        findings.append(note(CharacterCheck.CONDITION, message))
+
+    return price.cost
 
 
 def mp_rate(cp_total: int) -> int:
@@ -678,7 +703,8 @@ class Replayer:
         blocked = any(f.severity is Severity.BLOCK for f in findings)
         if not free:
             try:
-                cost = self._engine.price(purchase, context).cost
+                price = self._engine.price(purchase, context)
+                cost = conditional_cost(price, event.condition_met, findings)
                 engine_findings = self._engine.check(purchase, context).findings
             except NotPurchasableError as error:
                 findings.append(block(CharacterCheck.NOT_PURCHASABLE, str(error)))

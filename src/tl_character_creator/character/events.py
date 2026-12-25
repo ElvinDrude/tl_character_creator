@@ -147,6 +147,10 @@ class Buy(_Gain):
     sacrifice_death_threshold: bool = False
     """Summon Undead Servant: pay its Life in Death Threshold instead, "each Death
     Threshold being equivalent to 250 Life Points" (R131)."""
+    condition_met: bool = False
+    """The player confirms the purchase meets a guild cost reduction's condition the
+    app can't check (Temple of Chaos: "spells which destroy objects or cause damage
+    directly"): the cheapest such price is charged (R152)."""
 
 
 class FreeSource(StrEnum):

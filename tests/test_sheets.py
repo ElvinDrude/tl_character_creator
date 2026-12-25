@@ -270,7 +270,7 @@ def test_every_sheet_replays_as_a_character(
 ) -> None:
     """Bought in a valid order, every example character replays without breaking a
     hard rule (prerequisites, Rank to learn, Path, guild requirements)."""
-    character = sheet_to_character(load_sheet(path), data)
+    character = sheet_to_character(load_sheet(path), data, engine)
     replay = Replayer(data, engine).replay(character)
     blocks = [
         f"{r.index}: {f.message}"

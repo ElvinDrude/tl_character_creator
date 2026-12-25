@@ -25,15 +25,14 @@ bonuses:
         skills: {names: [Toughness]}
 
   - text: "They can gain basic weapon skills (Proficiency…Legendary Mastery, Subdue and Favoured/Chosen Weapon) and the Knockback skill at two thirds cost. Other Weapon Adepts are learnt at normal cost."
-    note: Knockback is a Weapon Adept ability, so its reduction needs the player to confirm.
+    note: Knockback is a Weapon Adept ability (the purchase's detail names it).
     effects:
       - type: cost_multiplier
         factor: 2/3
         skills: {group: weapons, steps: basic}
       - type: cost_multiplier
         factor: 2/3
-        skills: {names: [Weapon Adept]}
-        condition: Knockback only
+        skills: {names: [Weapon Adept], details: [Knockback]}
 
   - text: "They can learn Death miracles as if they were one level lower (this cancels out the effective level increase)."
     note: Might draws on Death at +1 level; this removes that surcharge.

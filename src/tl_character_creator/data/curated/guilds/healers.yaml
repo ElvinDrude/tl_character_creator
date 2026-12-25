@@ -32,12 +32,21 @@ bonuses:
       - {type: level_shift, shift: -1, castings: {lists: [Light], chains: [Clear Sight, Mass Clear Sight, Reduce Weakness]}}
 
   - text: "They may purchase spell and miracle masteries in spells and miracles which heal (as listed above) at half cost."
-    note: Spell / miracle masteries are the Magic / Miracle Adept skills.
+    note: >-
+      Spell / miracle masteries are the Magic / Miracle Adept skills, for the chains
+      listed above (the adept's detail names the chain).
     effects:
-      - type: cost_multiplier
-        factor: 1/2
-        skills: {names: [Magic Adept, Miracle Adept]}
-        condition: for the healing castings listed above only
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Life], chains: [Heal Life, Mass Heal Life, Cure Disease, Remove Fear, Mass Remove Fear, Raise Dead, Rouse, Mass Rouse]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Healers (Life)], chains: [Asylum, Incubate]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Healers (Triage)], chains: [Triage]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Justice], chains: [Resurrection]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Order], chains: [Heal Wounds, Mass Heal Wounds, Neutralise Poison, Reattach]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Chaos], chains: [Release Body]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Balance], chains: [Regrow]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Tree], chains: [Tree Heal]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Seasonal], chains: [Stasis, Rebirth]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Water], chains: [Clear Mind, Mass Clear Mind]}}}
+      - {type: cost_multiplier, factor: 1/2, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Light], chains: [Clear Sight, Mass Clear Sight, Reduce Weakness]}}}
 
   - text: "They get the Discern Wounds and Bind Wounds skills for free. They may learn other medical skills at half cost."
     effects:
@@ -91,10 +100,19 @@ advanced_training:
       - {type: training_access, castings: {lists: [Light], chains: [Clear Sight, Mass Clear Sight, Reduce Weakness]}}
 
   - text: "Spell and Miracle Masteries in Spells and Miracles which heal or prevent bleeding (as listed below)."
+    note: The Magic / Miracle Adepts for the chains listed above.
     effects:
-      - type: training_access
-        skills: {names: [Magic Adept, Miracle Adept]}
-        condition: for the healing castings listed above only
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Life], chains: [Heal Life, Mass Heal Life, Cure Disease, Remove Fear, Mass Remove Fear, Raise Dead, Rouse, Mass Rouse]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Healers (Life)], chains: [Asylum, Incubate]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Healers (Triage)], chains: [Triage]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Justice], chains: [Resurrection]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Order], chains: [Heal Wounds, Mass Heal Wounds, Neutralise Poison, Reattach]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Chaos], chains: [Release Body]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Balance], chains: [Regrow]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Tree], chains: [Tree Heal]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Seasonal], chains: [Stasis, Rebirth]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Water], chains: [Clear Mind, Mass Clear Mind]}}}
+      - {type: training_access, skills: {names: [Magic Adept, Miracle Adept], for_castings: {lists: [Light], chains: [Clear Sight, Mass Clear Sight, Reduce Weakness]}}}
 
 requirements:
   - text: "never refuse healing to a Kingdom Citizen."

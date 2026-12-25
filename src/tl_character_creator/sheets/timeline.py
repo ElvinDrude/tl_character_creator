@@ -11,6 +11,8 @@ its CP count as spent for them). Otherwise the sheet's
 order is kept (so chains stay in order), except that a skill comes after the skills it
 needs (Creature Lore after Recognise Creature). A repeated armour step is its second
 layer; a skill known from creation (Recognise Creature Proficiency) isn't bought again.
+A line whose recorded cost matches a conditional guild price is bought with the
+condition confirmed (R153).
 """
 
 from __future__ import annotations
@@ -26,7 +28,13 @@ from ..character import (
     ImproveCompanion,
     SpendCP,
 )
-from ..engine import CastingPurchase, Purchase, SkillPurchase
+from ..engine import (
+    CastingPurchase,
+    CostEngine,
+    NotPurchasableError,
+    Purchase,
+    SkillPurchase,
+)
 from ..engine.access import LORE_CHAINS
 from ..engine.details import ArmourDetail, chain_and_step
 from ..rules.castings import TRAP_RANK_TO_LEARN
@@ -34,15 +42,33 @@ from ..rules.dataset import DataSet
 from ..rules.formulas import Free
 from ..rules.models import Race
 from ..rules.names import MASTERY_STEPS, skill_base_name
-from .sheet import Sheet, casting_purchase, companion_improvement, skill_purchases
+from .report import line_price
+from .sheet import (
+    Line,
+    Sheet,
+    SheetError,
+    casting_purchase,
+    companion_improvement,
+    skill_purchases,
+)
 
 _HIGH_LEVEL = 5
 """Castings and rituals from this level need CP already spent (Castings page)."""
 
 
-def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
+def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Character:
     """A timeline that buys everything on the sheet."""
     race = dataset.race(sheet.race)
+    confirmed: list[Purchase] = []
+
+    def bought(line: Line, purchases: list[Purchase]) -> list[tuple[Purchase, bool]]:
+        """A line's purchases (with whether they're free), noting those bought at a
+        conditional price."""
+        if _at_conditional_price(line, purchases, sheet, engine):
+            confirmed.extend(purchases)
+
+        return [(p, line.free) for p in purchases]
+
     created = Created(
         race=sheet.race,
         classes=sheet.classes,
@@ -56,14 +82,12 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
     )
     gains: list[tuple[Purchase, bool]] = []
     for line in sheet.skills:
-        gains += [(p, line.free) for p in skill_purchases(line.text, sheet, race)]
+        gains += bought(line, skill_purchases(line.text, sheet, race))
 
     for lists in (sheet.spells, sheet.miracles):
         for list_name, lines in lists.items():
-            gains += [
-                (casting_purchase(list_name, line.text, dataset), line.free)
-                for line in lines
-            ]
+            for line in lines:
+                gains += bought(line, [casting_purchase(list_name, line.text, dataset)])
 
     gains = [g for g in _layers(gains) if not _free_from_creation(g[0], sheet, race)]
     ordered = sorted(
@@ -91,10 +115,25 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet) -> Character:
         if free:
             events.append(GrantFree(purchase=purchase, source=FreeSource.OTHER))
         else:
-            events.append(Buy(purchase=purchase))
+            events.append(Buy(purchase=purchase, condition_met=purchase in confirmed))
 
     events += companion
     return Character(name=sheet.name, notes=sheet.notes, events=events)
+
+
+def _at_conditional_price(
+    line: Line, purchases: list[Purchase], sheet: Sheet, engine: CostEngine
+) -> bool:
+    """Whether a line's recorded cost is its conditional price, not its full one."""
+    if line.cost is None or line.free:
+        return False
+
+    try:
+        price = line_price(purchases, engine, sheet.context())
+    except (SheetError, NotPurchasableError, KeyError, ValueError):
+        return False
+
+    return price.matching(line.cost)[1] is not None
 
 
 def _layers(gains: list[tuple[Purchase, bool]]) -> list[tuple[Purchase, bool]]:

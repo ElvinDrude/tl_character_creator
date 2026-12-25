@@ -307,12 +307,14 @@ def test_guild_reduction_before_threshold_increment(engine: CostEngine) -> None:
 
 
 def test_conditional_reduction_is_offered_not_applied(engine: CostEngine) -> None:
-    forester = PricingContext(race="Human", classes=["Scout"], guild=guild("Foresters"))
-    price = engine.price(SkillPurchase(skill="Background Skills"), forester)
-    plain = PricingContext(race="Human", classes=["Scout"])
-    assert price.cost == cost(engine, SkillPurchase(skill="Background Skills"), plain)
+    """Temple of Chaos: "spells which destroy objects or cause damage directly" at half
+    cost is offered for the player to confirm, not applied."""
+    plain = PricingContext(race="Human", classes=["Mage"], casting_order={"Fire": 0})
+    chaos = plain.model_copy(update={"guild": guild("Temple of Chaos")})
+    price = engine.price(spell("Fire", "Fire Dart 4"), chaos)
+    assert price.cost == cost(engine, spell("Fire", "Fire Dart 4"), plain)
     [offer] = price.conditional
-    assert offer.condition == "Tanning only"
+    assert offer.condition.startswith("spells which destroy objects")
     assert offer.cost == price.cost // 2
 
 
