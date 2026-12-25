@@ -3,7 +3,7 @@
 > Status: **reviewed** (M4b step 2, 2026-12-24). The user's answers to the questions are
 > in section 8 and in `rules/RULINGS.md` (R119–R125). Sections 2–5 and 7 are built
 > (committed `4608c07`, `520d6d4`; see section 9); section 6 (guild choices with a free
-> value) is built too (awaiting review).
+> value) is built too (committed `b215d31`).
 
 ## 1. The problem
 

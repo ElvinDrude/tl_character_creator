@@ -448,7 +448,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - `Refocus` event (R17). Sheets: brackets give details; Matthias's two Masterwork
     Swords named.
   - Not yet: guild choices with a free value (draft section 6), the next slice.
-- M4b step 2, second slice (awaiting review): guild choices whose picks name a value
+- M4b step 2, second slice (committed `b215d31`): guild choices whose picks name a value
   (draft section 6; vocabulary in `GUILD_EFFECTS_DRAFT.md` section 3.5).
   - `MakeChoice.value` (`ChoiceValue`); `GuildMembership.values`; curated `Choice`
     gains `value`, `effects`, `level`, `count_from`, `chain_known_to`,
@@ -501,8 +501,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    - Multicast / Combined Prayer / Multitrap cost what was actually paid for the parts.
    - Creature / Forager Lore Mastery and above need Rank 20 / 40 / 70, with the CP already
      spent.
-2. *Purchase identity* (`rules/PURCHASE_IDENTITY_DRAFT.md`; first slice committed
-   `520d6d4`; guild choices with a free value built, awaiting review): which weapon type (1H Sharp /
+2. *Purchase identity* (done: `rules/PURCHASE_IDENTITY_DRAFT.md`; committed `520d6d4`,
+   `b215d31`): which weapon type (1H Sharp /
    Blunt …), armour layer and Enhanced Combination pair, Adept (ability + weapon or chain),
    Favoured / Chosen Weapon (refocus changes the weapon), Cause Disease effect, background
    skill name, repeated Summon Undead Servant; no casting bought twice; and the guild choices
