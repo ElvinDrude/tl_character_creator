@@ -74,6 +74,7 @@ from ..rules.formulas import Variable
 from ..rules.models import Race
 from ..rules.names import MASTERY_STEPS, chain_name, skill_base_name
 from ..rules.paths import principles
+from ..rules.skill_names import SkillName, chain_step
 from ..rules.weapons import WeaponType, weapon_types
 
 
@@ -297,7 +298,7 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
             MASTERY_STEPS.index(first) : MASTERY_STEPS.index(last) + 1
         ]
         what = purchase_detail(f"{chain} Proficiency", detail, sheet, race)
-        return [SkillPurchase(skill=f"{chain} {s}", detail=what) for s in steps]
+        return [SkillPurchase(skill=chain_step(chain, s), detail=what) for s in steps]
 
     # Levels: "<skill> <n>" or "<skill> <n> to <m>".
     match = _LEVELS.fullmatch(bare)
@@ -344,10 +345,10 @@ def _level_purchase(
     casting_list = None
     count = None
     if base in (
-        "Magic Ritual",
-        "Enchant Item",
-        "Religious Ceremony",
-        "Consecrate Item",
+        SkillName.MAGIC_RITUAL,
+        SkillName.ENCHANT_ITEM,
+        SkillName.RELIGIOUS_CEREMONY,
+        SkillName.CONSECRATE_ITEM,
     ):
         if detail is None:
             raise SheetError(
@@ -355,7 +356,7 @@ def _level_purchase(
             )
 
         casting_list = detail
-        if base in ("Religious Ceremony", "Consecrate Item"):
+        if base in (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM):
             count = len(principles(detail))
 
     return SkillPurchase(
@@ -478,12 +479,12 @@ def _adept_detail(
         return None
 
     ability, rest = parts[0], parts[1:]
-    if base == "Weapon Adept":
+    if base == SkillName.WEAPON_ADEPT:
         return AdeptDetail(ability=ability, type=_weapon_type(None, rest, race))
 
-    if base in ("Magic Adept", "Miracle Adept") and rest:
+    if base in (SkillName.MAGIC_ADEPT, SkillName.MIRACLE_ADEPT) and rest:
         chain = chain_name(rest[0])
-        lists = sheet.spells if base == "Magic Adept" else sheet.miracles
+        lists = sheet.spells if base == SkillName.MAGIC_ADEPT else sheet.miracles
         for list_name, lines in lists.items():
             if any(chain_name(line.text) == chain for line in lines):
                 return AdeptDetail(

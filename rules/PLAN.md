@@ -13,7 +13,9 @@
 > - **Every user ruling goes into `rules/RULINGS.md`** (with an ID), as well as wherever it's
 >   applied. It's the register for reviewing all rulings at the end, with the user and later
 >   the Character Refs.
-> - Code style (from review): enums rather than string literals, docstrings on every
+> - Code style (from review): enums rather than string literals (skill names the code refers
+>   to are `rules/skill_names.py`'s `SkillName` / `SkillChain` / `MasteryStep`, steps built with
+>   `chain_step`; user, 2026-12-25), docstrings on every
 >   non-trivial function (nested helpers and tests too; user, 2026-12-25), reuse of existing
 >   models rather than near-copies (e.g. cost formulas), `__all__` only in package `__init__.py` files, no "defensively" optional fields. Not too
 >   dense: a blank line after every `if` / `for` / `while` / `with` / `try` / `match` block
@@ -572,6 +574,25 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5, second slice (awaiting review): missing prerequisites added.
+  - The replay's prerequisite blocks now carry the purchase that would meet them
+    (`EventFinding.wanted`, from `Missing` records in `replay` and `identity`): the lower
+    chain step or level, the earlier casting or trap in the line, a stated casting or
+    skill, Dagger Proficiency for Lethal Strike, a weapon's Proficiency for Subdue, the
+    armours' Mastery for Enhanced Combination, a use of another Adept ability. Needs that
+    no single purchase meets ("Expertise in two armour skills", "one of: ...") have none.
+  - The planner replays, adds each wanted purchase just before the one needing it, and
+    repeats until nothing more is wanted; `PlanResult.added` lists them. They're added
+    once up front (with the first combination), then checked for each combination.
+  - Skill names the code refers to are enums (`rules/skill_names.py`: `SkillName`,
+    `SkillChain`, `MasteryStep`, `chain_step`), checked against every race table by a
+    test; `MASTERY_STEPS` and `BACKGROUND_LEVELS` come from `MasteryStep`.
+    `state.unowned(state, purchase)` gives a missing prerequisite unless it's owned.
+  - To discuss with the user when a good moment comes: the planner's speed (about 15 s
+    for a 4-item list with prerequisites over 1,406 combinations is too long). Ideas:
+    replay once per race / class and reuse it across guilds that don't change prices,
+    skip "just enough" re-replays when Guild Rank doesn't matter, engine-only pricing,
+    or running combinations in parallel.
 - M5, first slice (committed `b7bfce7`): the planner's core (`planner/plan.py`).
   - `combinations`: every race and class (multi-classes where allowed) in no guild or a
     legal guild, each subtype (Druid Sects), each exact Path a guild needs (Temples);
@@ -687,7 +708,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
 guild option, with notes and warnings (not taught, request, unbalanced miracles). In slices:
 1. the core (`planner/`): combinations, a replayed timeline per combination, just-enough CP
    or a target Rank, results sorted (done, `b7bfce7`);
-2. missing prerequisites added and listed;
+2. missing prerequisites added and listed (built, awaiting review);
 3. guild choices: each enumerated option, and free values from the wish list.
 
 **M5b: Combat values: weapon damage, armour protection, shield breakage** (user,

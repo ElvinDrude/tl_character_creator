@@ -114,14 +114,41 @@ class EventFinding(BaseModel):
     source: str | None = None
     approved: bool = False
     """A warning approved on the event."""
+    wanted: Purchase | None = None
+    """For a missing prerequisite: the purchase that would provide it (the planner adds
+    it)."""
+
+
+@dataclass(frozen=True)
+class Missing:
+    """Something a purchase needs first: its name, and the purchase that would provide
+    it (None when no single purchase does, e.g. "Expertise in two armour skills")."""
+
+    name: str
+    purchase: Purchase | None = None
+
+
+def unowned(state: CharacterState, purchase: Purchase) -> list[Missing]:
+    """The purchase as a missing prerequisite, unless the character owns it."""
+    if state.owns(purchase):
+        return []
+
+    return [Missing(purchase_name(purchase), purchase)]
 
 
 def block(
-    check: CharacterCheck, message: str, source: str | None = None
+    check: CharacterCheck,
+    message: str,
+    source: str | None = None,
+    wanted: Purchase | None = None,
 ) -> EventFinding:
     """A hard-rule finding."""
     return EventFinding(
-        check=check, severity=Severity.BLOCK, message=message, source=source
+        check=check,
+        severity=Severity.BLOCK,
+        message=message,
+        source=source,
+        wanted=wanted,
     )
 
 

@@ -10,6 +10,11 @@ the same way everywhere.
   replayed again until it settles, so Rank and Guild Rank are what buying the list
   would give. Or a target Rank, when given: CP left over is shown, a shortfall is the
   replay's "not enough CP" warning.
+- **Prerequisites**: a purchase the list needs first but leaves out (the lower chain
+  steps, Dagger Proficiency for Lethal Strike, a use of Swift for Undodgeable) is added
+  just before it, priced, and listed in `added`. Each is the purchase the replay asks
+  for, so the planner follows the same rules. A need no single purchase meets
+  ("Expertise in two armour skills") stays a block.
 - **Combinations**: every race and class, multi-classes where the race allows them, in
   no guild or each legal guild (a guild's subtypes each tried; proscribed guilds left
   out). Amazons and Barbarians have their class sections instead. A combination whose
@@ -25,19 +30,32 @@ from itertools import combinations as pairs
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..character import Buy, Character, Created, EarnCP, Event, Replay, Replayer
+from ..character.identity import REPEATABLE_ROWS, normalise
 from ..character.ordering import buying_order
-from ..character.state import purchase_name
-from ..engine import CostEngine, GuildMembership, PricingContext, Purchase, Severity
+from ..character.state import CharacterCheck, purchase_name
+from ..engine import (
+    CostEngine,
+    GuildMembership,
+    PricingContext,
+    Purchase,
+    Severity,
+    SkillPurchase,
+)
 from ..rules.castings import Availability
 from ..rules.dataset import DataSet
 from ..rules.effects import RequirePath
 from ..rules.guilds import GuildKind
+from ..rules.names import skill_base_name
 
 STARTING_CP = 20
 """A new character's CP (Characters page)."""
 
 _SETTLE = 6
 """How many times "just enough" CP is replayed before taking what it reached."""
+
+_MOST_ADDED = 50
+"""How many rounds of missing prerequisites are added before giving up (each round
+adds one step of every chain still short)."""
 
 
 class Combination(BaseModel):
@@ -75,6 +93,8 @@ class PlanResult(BaseModel):
     """The character's CP (just enough, or the target Rank's)."""
     rank: int
     guild_rank: int | None
+    added: list[str] = Field(default_factory=list[str])
+    """Prerequisites the wish list left out, added and priced."""
     blocked: list[str] = Field(default_factory=list[str])
     """Hard-rule breaks, as "purchase: message"."""
     warnings: list[str] = Field(default_factory=list[str])
@@ -96,12 +116,16 @@ def plan(
     """The wish list priced for every combination: buyable ones first, cheapest
     first. `rank`: a target Rank instead of just enough CP."""
     replayer = Replayer(dataset, engine)
-    order = buying_order(wish, dataset)
-    ordered = [wish[i] for i in order]
+    found = combinations(dataset, engine)
+    wish = [normalise(p) for p in wish]
+    ordered = [wish[i] for i in buying_order(wish, dataset)]
+    # Most prerequisites don't depend on the combination: add them once up front.
+    ordered = _with_prerequisites(ordered, found[0], replayer, STARTING_CP)[0]
     results = [
         result
-        for combination in combinations(dataset, engine)
-        if (result := plan_one(ordered, combination, replayer, rank=rank)) is not None
+        for combination in found
+        if (result := plan_one(ordered, combination, replayer, rank=rank, wish=wish))
+        is not None
     ]
     return sorted(results, key=lambda r: (not r.buyable, r.total_cp, len(r.warnings)))
 
@@ -112,11 +136,13 @@ def plan_one(
     replayer: Replayer,
     *,
     rank: int | None = None,
+    wish: Sequence[Purchase] | None = None,
 ) -> PlanResult | None:
     """One combination's result for a wish list already in buying order (None: the
-    combination can't be created)."""
+    combination can't be created). Missing prerequisites are added; `wish`: the list
+    as asked for, to tell what was added (default: `ordered`)."""
     cp = STARTING_CP if rank is None else max(STARTING_CP, rank * 10)
-    replay = _replay(ordered, combination, replayer, cp)
+    purchases, replay = _with_prerequisites(ordered, combination, replayer, cp)
     if replay.results[0].blocked:
         return None
 
@@ -126,13 +152,90 @@ def plan_one(
             break
 
         cp = needed
-        replay = _replay(ordered, combination, replayer, cp)
+        purchases, replay = _with_prerequisites(purchases, combination, replayer, cp)
 
     if rank is None and _spent(replay) > cp:  # still short after settling
         cp = _spent(replay)
-        replay = _replay(ordered, combination, replayer, cp)
+        purchases, replay = _with_prerequisites(purchases, combination, replayer, cp)
 
-    return _result(combination, replay, cp)
+    asked = [normalise(p) for p in (ordered if wish is None else wish)]
+    added = _added(purchases, asked)
+    return _result(combination, replay, cp, added)
+
+
+def _with_prerequisites(
+    ordered: Sequence[Purchase], combination: Combination, replayer: Replayer, cp: int
+) -> tuple[list[Purchase], Replay]:
+    """The purchases with every missing prerequisite the replay names added just
+    before the purchase needing it, and the final replay."""
+    purchases = [normalise(p) for p in ordered]
+    replay = _replay(purchases, combination, replayer, cp)
+    for _ in range(_MOST_ADDED):
+        if replay.results[0].blocked:
+            break
+
+        wanted = _wanted(replay)
+        if not any(wanted):
+            break
+
+        updated: list[Purchase] = []
+        for purchase, needs in zip(purchases, wanted, strict=True):
+            updated += [n for n in needs if n not in updated or _repeatable(n)]
+            updated.append(purchase)
+
+        purchases = _first_only(updated, purchases)
+        replay = _replay(purchases, combination, replayer, cp)
+
+    return purchases, replay
+
+
+def _repeatable(purchase: Purchase) -> bool:
+    """Whether a purchase may be owned more than once (each Adept purchase is one use
+    per hour), so one round may add it for two purchases."""
+    return (
+        isinstance(purchase, SkillPurchase)
+        and skill_base_name(purchase.skill) in REPEATABLE_ROWS
+    )
+
+
+def _wanted(replay: Replay) -> list[list[Purchase]]:
+    """For each purchase in a replay, the missing prerequisites it names (with the
+    details their rows imply, as the replay fills them in)."""
+    return [
+        [
+            normalise(f.wanted)
+            for f in result.findings
+            if f.check == CharacterCheck.PREREQUISITE and f.wanted is not None
+        ]
+        for result in replay.results
+        if isinstance(result.event, Buy)
+    ]
+
+
+def _first_only(updated: list[Purchase], before: list[Purchase]) -> list[Purchase]:
+    """The list with a purchase moved earlier as a prerequisite dropped from its old,
+    later place (repeatable purchases, such as Adept uses, keep their copies)."""
+    kept: list[Purchase] = []
+    for purchase in updated:
+        if purchase in kept and kept.count(purchase) >= before.count(purchase) > 0:
+            continue
+
+        kept.append(purchase)
+
+    return kept
+
+
+def _added(purchases: list[Purchase], wish: Sequence[Purchase]) -> list[str]:
+    """The purchases not on the wish list (each copy beyond those asked for)."""
+    remaining = list(wish)
+    added: list[str] = []
+    for purchase in purchases:
+        if purchase in remaining:
+            remaining.remove(purchase)
+        else:
+            added.append(purchase_name(purchase))
+
+    return added
 
 
 def combinations(dataset: DataSet, engine: CostEngine) -> list[Combination]:
@@ -212,7 +315,9 @@ def _spent(replay: Replay) -> int:
     return sum(r.cost or 0 for r in replay.results if isinstance(r.event, Buy))
 
 
-def _result(combination: Combination, replay: Replay, cp: int) -> PlanResult:
+def _result(
+    combination: Combination, replay: Replay, cp: int, added: list[str]
+) -> PlanResult:
     """The plan result from a replay."""
     found: dict[Severity, list[str]] = {s: [] for s in Severity}
     for result in replay.results:
@@ -228,6 +333,7 @@ def _result(combination: Combination, replay: Replay, cp: int) -> PlanResult:
         cp=cp,
         rank=state.rank,
         guild_rank=state.guild_rank,
+        added=added,
         blocked=found[Severity.BLOCK],
         warnings=found[Severity.WARNING],
         notes=found[Severity.NOTE],

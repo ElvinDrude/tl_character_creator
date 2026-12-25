@@ -4,7 +4,12 @@ scratch (M5)."""
 import pytest
 
 from tl_character_creator.character import Replayer
-from tl_character_creator.engine import CastingPurchase, CostEngine, SkillPurchase
+from tl_character_creator.engine import (
+    AdeptDetail,
+    CastingPurchase,
+    CostEngine,
+    SkillPurchase,
+)
 from tl_character_creator.planner import (
     Combination,
     PlanResult,
@@ -13,6 +18,7 @@ from tl_character_creator.planner import (
     plan_one,
 )
 from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.rules.weapons import WeaponType
 
 
 @pytest.fixture(scope="module")
@@ -102,3 +108,54 @@ def test_a_target_rank(replayer: Replayer) -> None:
     assert result is not None
     assert (result.cp, result.rank) == (100, 10)
     assert result.total_cp < result.cp
+
+
+# Missing prerequisites --------------------------------------------------------------
+
+
+def test_missing_chain_steps_are_added(replayer: Replayer) -> None:
+    """Dagger Expertise without the lower steps, Fire Dart 6 without Fire Dart 2 and
+    4: each is added, priced and listed."""
+    wish = [
+        SkillPurchase(skill="Dagger Expertise"),
+        CastingPurchase(casting_list="Fire", entry="Fire Dart 6"),
+    ]
+    mage = Combination(race="Human", classes=["Scout", "Mage"])
+    result = plan_one(wish, mage, replayer)
+    assert result is not None
+    assert result.added == [
+        "Dagger Proficiency (Dagger)",
+        "Dagger Specialisation (Dagger)",
+        "Fire Dart 2",
+        "Fire Dart 4",
+    ]
+    assert result.blocked == []
+
+
+def test_cross_skill_prerequisites_are_added_once(replayer: Replayer) -> None:
+    """Lethal Strike needs Dagger Proficiency, as does Dagger Specialisation: added
+    once. Undodgeable needs a use of Swift for the same weapon."""
+    undodgeable = AdeptDetail(ability="Undodgeable", type=WeaponType.DAGGER)
+    wish = [
+        SkillPurchase(skill="Dagger Specialisation"),
+        SkillPurchase(skill="Lethal Strike"),
+        SkillPurchase(skill="Weapon Adept", level=2, detail=undodgeable),
+    ]
+    scout = Combination(race="Human", classes=["Scout"])
+    result = plan_one(wish, scout, replayer)
+    assert result is not None
+    assert result.added == [
+        "Dagger Proficiency (Dagger)",
+        "Weapon Adept 1 (Swift, Dagger)",
+    ]
+    assert result.blocked == []
+
+
+def test_a_need_no_purchase_meets_stays_blocked(replayer: Replayer) -> None:
+    """Combination needs "Expertise in two armour skills": not one purchase, so the
+    planner can't add it."""
+    warrior = Combination(race="Human", classes=["Warrior"])
+    result = plan_one([SkillPurchase(skill="Combination")], warrior, replayer)
+    assert result is not None
+    assert result.added == []
+    assert any("Expertise in two armour skills" in b for b in result.blocked)

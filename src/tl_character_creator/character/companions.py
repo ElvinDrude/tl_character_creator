@@ -29,6 +29,7 @@ from ..rules.companions import (
     CompanionRow,
 )
 from ..rules.names import skill_base_name
+from ..rules.skill_names import SkillName
 from .created import ritual_level as owned_ritual_level
 from .events import ImproveCompanion, RemovalReason
 from .state import (
@@ -44,7 +45,7 @@ from .state import (
 ONE_SCHOOL_CLASS = "Witch Doctor"
 """The class whose rituals come from one school."""
 
-ONE_SCHOOL_SKILLS = ("Magic Ritual", "Enchant Item")
+ONE_SCHOOL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.ENCHANT_ITEM)
 """The skills limited to the Witch Doctor's school (R137)."""
 
 MAX_SPELL_SLOT = 10
@@ -206,7 +207,7 @@ def ritual_level(state: CharacterState, engine: CostEngine) -> int | None:
     if primary is None:
         return None
 
-    return owned_ritual_level(state, primary, "Magic Ritual")
+    return owned_ritual_level(state, primary, SkillName.MAGIC_RITUAL)
 
 
 def one_school_findings(

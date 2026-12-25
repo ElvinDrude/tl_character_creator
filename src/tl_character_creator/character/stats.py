@@ -25,15 +25,16 @@ from ..engine.base import ActiveEffect
 from ..rules.effects import Armour, RaceStatChange, Stat, StatBonus, amount_value
 from ..rules.guilds import BonusTag
 from ..rules.names import skill_base_name
+from ..rules.skill_names import SkillName
 from .state import CharacterState
 
 _LEVEL_STATS = {
-    Stat.WILLPOWER: "Willpower",
-    Stat.TOUGHNESS: "Toughness",
-    Stat.DEXTERITY: "Dexterity",
+    Stat.WILLPOWER: SkillName.WILLPOWER,
+    Stat.TOUGHNESS: SkillName.TOUGHNESS,
+    Stat.DEXTERITY: SkillName.DEXTERITY,
 }
 _STRENGTH_STEPS = (
-    "Strength",
+    SkillName.STRENGTH,
     "Double Strength",
     "Triple Strength",
     "Quadruple Strength",

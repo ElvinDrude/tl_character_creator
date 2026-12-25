@@ -18,6 +18,7 @@ from ..engine.details import chain_and_step
 from ..rules.castings import TRAP_RANK_TO_LEARN
 from ..rules.dataset import DataSet
 from ..rules.names import MASTERY_STEPS, skill_base_name
+from ..rules.skill_names import SkillName
 
 HIGH_LEVEL = 5
 """Castings and rituals from this level need CP already spent (Castings page)."""
@@ -87,17 +88,17 @@ def _needs(purchase: Purchase, dataset: DataSet) -> tuple[int, int]:
     elif isinstance(purchase, SkillPurchase):
         base = skill_base_name(purchase.skill)
         if (
-            base in ("Magic Ritual", "Religious Ceremony")
+            base in (SkillName.MAGIC_RITUAL, SkillName.RELIGIOUS_CEREMONY)
             and purchase.level >= HIGH_LEVEL
         ):
             spent = table[purchase.level].ritual * 10 if purchase.level in table else 0
-        elif base == "Create Trap":
+        elif base == SkillName.CREATE_TRAP:
             spent = TRAP_RANK_TO_LEARN.get(purchase.level, 0) * 10
         elif base.startswith(tuple(f"{c} " for c in LORE_CHAINS)):
             step = MASTERY_STEPS.index(base.split(" ", 2)[2])
             spent = TRAP_RANK_TO_LEARN.get(step, 0) * 10
 
-        if base == "Chosen Weapon":
+        if base == SkillName.CHOSEN_WEAPON:
             return spent, 1
 
     return spent, 0

@@ -36,6 +36,7 @@ from ..rules.hero_abilities import (
     effects_at,
 )
 from ..rules.names import skill_base_name
+from ..rules.skill_names import SkillName, chain_step
 from ..rules.weapons import WEAPON_CHAINS, WeaponType
 from .events import GainInfluence, HeroAbility, UseInfluence
 from .state import (
@@ -223,7 +224,7 @@ def _counterpart(
     if not (isinstance(detail, WeaponDetail) and detail.type is to_type):
         return None
 
-    if base == "Subdue Proficiency":
+    if base == SkillName.SUBDUE_PROFICIENCY:
         wanted = SkillPurchase(skill=base, detail=WeaponDetail(type=from_type))
     else:
         step = chain_and_step(base)
@@ -232,7 +233,7 @@ def _counterpart(
             return None
 
         wanted = SkillPurchase(
-            skill=f"{from_chain} {step[1]}", detail=WeaponDetail(type=from_type)
+            skill=chain_step(from_chain, step[1]), detail=WeaponDetail(type=from_type)
         )
 
     return wanted if state.owns(wanted) else None

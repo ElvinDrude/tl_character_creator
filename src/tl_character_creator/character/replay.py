@@ -81,6 +81,7 @@ from ..rules.paths import (
     principles,
 )
 from ..rules.prerequisites import CastingRequirement, stated_prerequisites
+from ..rules.skill_names import MasteryStep, SkillChain, SkillName, chain_step
 from .changes import change_stat, remove_purchases, servant_sacrifice
 from .checks import (
     alternation_findings,
@@ -170,10 +171,12 @@ from .state import (
     CharacterState,
     EventFinding,
     Membership,
+    Missing,
     Owned,
     block,
     note,
     purchase_name,
+    unowned,
     warning,
 )
 from .titles import name_title
@@ -225,8 +228,8 @@ class Replay:
         return [r for r in self.results if r.unapproved_warnings]
 
 
-_PATH_RUNES = "Read/Write Path Runes"
-_RUNES = ("Read/Write School Runes", _PATH_RUNES)
+_PATH_RUNES = SkillName.PATH_RUNES
+_RUNES = (SkillName.SCHOOL_RUNES, _PATH_RUNES)
 """Runes skills: bought for one school / Path / Sect, which they add to the order (and
 the first Path Runes set the character's Path)."""
 
@@ -985,7 +988,9 @@ class Replayer:
             return []
 
         if base in PRINCIPLE_SKILLS:
-            if base == "Consecrate Item" and self._adjacent_access(purchase, state):
+            if base == SkillName.CONSECRATE_ITEM and self._adjacent_access(
+                purchase, state
+            ):
                 return []
 
             return [
@@ -1080,8 +1085,9 @@ class Replayer:
     def _prerequisites(
         self, purchase: Purchase, state: CharacterState
     ) -> list[EventFinding]:
-        """Blocks for anything that must be owned first."""
-        missing: list[str] = []
+        """Blocks for anything that must be owned first, each with the purchase that
+        would provide it where there is one."""
+        missing: list[Missing] = []
         if isinstance(purchase, SkillPurchase):
             missing = self._skill_prerequisites(purchase, state)
             missing += identity_prerequisites(purchase, state, self._engine)
@@ -1099,7 +1105,7 @@ class Replayer:
                     instance=purchase.instance,
                 )
                 if not state.owns(earlier):
-                    missing.append(entry.name)
+                    missing.append(Missing(entry.name, earlier))
 
             for need in stated_prerequisites(
                 self._dataset, casting_list, purchase.entry
@@ -1109,25 +1115,31 @@ class Replayer:
                         casting_list=need.casting_list, entry=need.entry
                     )
                     if not state.owns(wanted):
-                        missing.append(need.entry)
+                        missing.append(Missing(need.entry, wanted))
                 elif not any(
                     not o.lost
                     and isinstance(o.purchase, SkillPurchase)
                     and skill_base_name(o.purchase.skill).startswith(need.skill)
                     for o in state.owned
                 ):
-                    missing.append(need.skill)
+                    missing.append(Missing(need.skill))
         elif isinstance(purchase, CombinedPurchase):
-            missing = [purchase_name(p) for p in purchase.parts if not state.owns(p)]
+            missing = [
+                Missing(purchase_name(p), p)
+                for p in purchase.parts
+                if not state.owns(p)
+            ]
 
         return [
-            block(CharacterCheck.PREREQUISITE, f"needs {name} first")
-            for name in missing
+            block(
+                CharacterCheck.PREREQUISITE, f"needs {m.name} first", wanted=m.purchase
+            )
+            for m in missing
         ]
 
     def _skill_prerequisites(
         self, purchase: SkillPurchase, state: CharacterState
-    ) -> list[str]:
+    ) -> list[Missing]:
         """What a skill step or level needs first."""
         race = self._dataset.race(state.race)
         base = skill_base_name(purchase.skill)
@@ -1136,20 +1148,19 @@ class Replayer:
             if base.endswith(f" {step}"):
                 chain = base.removesuffix(f" {step}")
                 previous = MASTERY_STEPS[MASTERY_STEPS.index(step) - 1]
-                wanted = SkillPurchase(
-                    skill=f"{chain} {previous}", detail=purchase.detail
+                lower = SkillPurchase(
+                    skill=chain_step(chain, previous), detail=purchase.detail
                 )
-                return [] if state.owns(wanted) else [purchase_name(wanted)]
+                return unowned(state, lower)
 
-        if base == "Chosen Weapon":
-            wanted = SkillPurchase(skill="Favoured Weapon", detail=purchase.detail)
-            return [] if state.owns(wanted) else [purchase_name(wanted)]
+        if base == SkillName.CHOSEN_WEAPON:
+            favoured = SkillName.FAVOURED_WEAPON
+            return unowned(state, SkillPurchase(skill=favoured, detail=purchase.detail))
 
-        if base == "Create Trap":
-            tracks = SkillPurchase(
-                skill=f"Recognise Tracks {MASTERY_STEPS[purchase.level]}"
-            )
-            return [] if state.owns(tracks) else [tracks.skill]
+        if base == SkillName.CREATE_TRAP:
+            step = list(MasteryStep)[purchase.level]
+            tracks = chain_step(SkillChain.RECOGNISE_TRACKS, step)
+            return unowned(state, SkillPurchase(skill=tracks))
 
         kinds = {f.kind for f in find_row(race, purchase.skill).costs.values()}
         levelled = kinds & {
@@ -1161,8 +1172,8 @@ class Replayer:
         # An Adept is one ability at its own level, learnt as often as wanted (Skills
         # page): no level chain.
         if levelled and purchase.level > lowest and not base.endswith(" Adept"):
-            wanted = purchase.model_copy(update={"level": purchase.level - 1})
-            if not state.owns(wanted):
-                return [f"{purchase_name(wanted)}"]
+            return unowned(
+                state, purchase.model_copy(update={"level": purchase.level - 1})
+            )
 
         return []

@@ -9,14 +9,9 @@ from __future__ import annotations
 
 import re
 
-MASTERY_STEPS = (
-    "Proficiency",
-    "Specialisation",
-    "Expertise",
-    "Mastery",
-    "Advanced Mastery",
-    "Legendary Mastery",
-)
+from .skill_names import MasteryStep
+
+MASTERY_STEPS: tuple[str, ...] = tuple(MasteryStep)
 """The steps of a weapon, armour or knowledge skill chain, lowest first."""
 
 PER_LEVEL_SUFFIX = " (per level)"

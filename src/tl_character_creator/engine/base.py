@@ -33,6 +33,7 @@ from ..rules.models import Race, SkillCost
 from ..rules.names import chain_name, skill_base_name
 from ..rules.paths import principles
 from ..rules.selectors import resolve_skills
+from ..rules.skill_names import SkillName
 from .context import (
     THRESHOLD_SKILLS,
     CastingPurchase,
@@ -46,15 +47,15 @@ from .context import (
 from .details import AdeptDetail, BackgroundDetail, Detail, weapon_chain
 
 ORDER_SKILLS = (
-    "Magic Ritual",
-    "Enchant Item",
-    "Religious Ceremony",
-    "Consecrate Item",
+    SkillName.MAGIC_RITUAL,
+    SkillName.ENCHANT_ITEM,
+    SkillName.RELIGIOUS_CEREMONY,
+    SkillName.CONSECRATE_ITEM,
 )
 """School / Sect dependent skills with a level, priced with the order surcharge. Read /
 Write Runes is school-dependent too but has no level, so no surcharge (user ruling)."""
 
-PRINCIPLE_SKILLS = ("Religious Ceremony", "Consecrate Item")
+PRINCIPLE_SKILLS = (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM)
 """Skills priced `p x (n + l)`, p being the number of Principles of the Path they're
 for (Religion page; a Sect counts as one). Learnt for the character's own Path or
 Sect only (Skills (New))."""
@@ -307,9 +308,9 @@ class RulesView:
             casting_list = self.casting_list(purchase.casting_list, context)
             entry = casting_list.entry(purchase.entry)
             skill = (
-                "Learn Spell"
+                SkillName.LEARN_SPELL
                 if casting_list.casting_kind is CastingKind.SPELL
-                else "Learn Miracle"
+                else SkillName.LEARN_MIRACLE
             )
             order_list = purchase.order_list or (
                 casting_list.extends[0] if casting_list.extends else casting_list.name

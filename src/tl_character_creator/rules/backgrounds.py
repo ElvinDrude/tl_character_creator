@@ -12,7 +12,13 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-BACKGROUND_LEVELS = ("Proficiency", "Expertise", "Mastery")
+from .skill_names import MasteryStep
+
+BACKGROUND_LEVELS = (
+    MasteryStep.PROFICIENCY,
+    MasteryStep.EXPERTISE,
+    MasteryStep.MASTERY,
+)
 """A background skill's levels; a purchase's `level` is the index (0 Proficiency)."""
 
 

@@ -41,6 +41,7 @@ from ..rules.effects import (
 )
 from ..rules.models import Race, RestrictionKind
 from ..rules.names import MASTERY_STEPS, skill_base_name
+from ..rules.skill_names import SkillChain, SkillName
 from .base import ActiveEffect, RulesView, Section, Target, value_covers
 from .context import GuildMembership, PricingContext, Purchase
 
@@ -96,12 +97,12 @@ class AccessResult(_Model):
         return [f for f in self.findings if f.check is check]
 
 
-LORE_CHAINS = ("Creature Lore", "Forager Lore")
+LORE_CHAINS = (SkillChain.CREATURE_LORE, SkillChain.FORAGER_LORE)
 """Chains whose Mastery / Advanced / Legendary Mastery need Rank 20 / 40 / 70, like
 trap levels 3 / 4 / 5 (Scouting Lore (New)), with that Rank's CP already spent (user
 ruling)."""
 
-_RITUAL_SKILLS = ("Magic Ritual", "Religious Ceremony")
+_RITUAL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.RELIGIOUS_CEREMONY)
 """Skills that use the ritual column of Rank to learn (user ruling: "rituals /
 ceremonies" on the Castings page; not Enchant Item or Consecrate Item)."""
 
@@ -145,7 +146,7 @@ class AccessChecker(RulesView):
         """A block if the character's Rank (or CP spent) is too low."""
         base = skill_base_name(target.row.skill)
         level = target.level
-        if base == "Create Trap":
+        if base == SkillName.CREATE_TRAP:
             required = TRAP_RANK_TO_LEARN.get(level)
             if required is None:
                 return []

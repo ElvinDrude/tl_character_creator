@@ -26,6 +26,7 @@ from ..engine import (
 )
 from ..rules.castings import CastingKind, CastingListKind
 from ..rules.names import skill_base_name
+from ..rules.skill_names import SkillName
 from .events import GainCreatedCasting
 from .state import CharacterCheck, CharacterState, EventFinding, block, warning
 
@@ -33,8 +34,8 @@ MOST_REFINED = 10
 """"You cannot refine a spell/miracle that is greater than level 10"."""
 
 RITUAL_SKILLS = {
-    CastingKind.SPELL: "Magic Ritual",
-    CastingKind.MIRACLE: "Religious Ceremony",
+    CastingKind.SPELL: SkillName.MAGIC_RITUAL,
+    CastingKind.MIRACLE: SkillName.RELIGIOUS_CEREMONY,
 }
 """The ritual skill that casts (and creates) a kind of casting."""
 

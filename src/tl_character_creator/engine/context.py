@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..rules.skill_names import SkillName
 from .details import Detail
 
 
@@ -162,9 +163,9 @@ class ThresholdStat(StrEnum):
 
 
 THRESHOLD_SKILLS = {
-    ThresholdStat.LIFE: "Enhance Life",
-    ThresholdStat.MANA: "Enhance Mana",
-    ThresholdStat.STANDING: "Improve Standing",
+    ThresholdStat.LIFE: SkillName.ENHANCE_LIFE,
+    ThresholdStat.MANA: SkillName.ENHANCE_MANA,
+    ThresholdStat.STANDING: SkillName.IMPROVE_STANDING,
 }
 """The race-table skill that buys each threshold stat."""
 

@@ -31,6 +31,7 @@ from ..rules.guilds import JoiningKind
 from ..rules.names import skill_base_name
 from ..rules.paths import PRINCIPLES, principles
 from ..rules.selectors import resolve_skills
+from ..rules.skill_names import SkillName, chain_step
 from .events import FreeSource
 from .state import (
     CharacterCheck,
@@ -310,7 +311,7 @@ def _school_totals(
         elif (
             measure is BalanceMeasure.RITUAL_LEVELS
             and isinstance(purchase, SkillPurchase)
-            and skill_base_name(purchase.skill) == "Magic Ritual"
+            and skill_base_name(purchase.skill) == SkillName.MAGIC_RITUAL
             and purchase.casting_list is not None
         ):
             totals[purchase.casting_list] = totals.get(purchase.casting_list, 0) + 1
@@ -458,7 +459,7 @@ def _free_background(
     character's background ("which their background has access to")."""
     if not (
         isinstance(purchase, SkillPurchase)
-        and skill_base_name(purchase.skill) == "Background Skills"
+        and skill_base_name(purchase.skill) == SkillName.BACKGROUND_SKILLS
     ):
         return [
             warning(
@@ -568,7 +569,7 @@ def _bought(when_bought: str, purchase: SkillPurchase, state: CharacterState) ->
     step = when_bought.split()[-1]
     chain = weapon_chain(purchase.detail)
     if chain is not None:
-        wanted = SkillPurchase(skill=f"{chain} {step}", detail=purchase.detail)
+        wanted = SkillPurchase(skill=chain_step(chain, step), detail=purchase.detail)
         if isinstance(purchase.detail, WeaponDetail):
             return state.owns(wanted)
 

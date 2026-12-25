@@ -20,6 +20,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..rules.names import MASTERY_STEPS, skill_base_name
+from ..rules.skill_names import SkillName
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, WeaponType, weapon_types
 
 
@@ -27,14 +28,19 @@ class _Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-ADEPT_ROWS = ("Weapon Adept", "Armour Adept", "Magic Adept", "Miracle Adept")
+ADEPT_ROWS = (
+    SkillName.WEAPON_ADEPT,
+    SkillName.ARMOUR_ADEPT,
+    SkillName.MAGIC_ADEPT,
+    SkillName.MIRACLE_ADEPT,
+)
 """The Adept skills: each purchase is one use of an ability."""
 
-FAVOURED_ROWS = ("Favoured Weapon", "Chosen Weapon")
+FAVOURED_ROWS = (SkillName.FAVOURED_WEAPON, SkillName.CHOSEN_WEAPON)
 
-BACKGROUND_ROW = "Background Skills"
+BACKGROUND_ROW = SkillName.BACKGROUND_SKILLS
 
-TRAP_ROW = "Create Trap"
+TRAP_ROW = SkillName.CREATE_TRAP
 """Traps are bought with Create Trap at the trap's level."""
 
 ARMOUR_LAYERS = 2
@@ -145,13 +151,13 @@ def detail_kind(skill: str) -> DetailKind | None:
     """The detail a race-table row takes (None: none)."""
     base = skill_base_name(skill)
     step = chain_and_step(base)
-    if base == "Subdue Proficiency" or (step and weapon_types(step[0])):
+    if base == SkillName.SUBDUE_PROFICIENCY or (step and weapon_types(step[0])):
         return DetailKind.WEAPON
 
     if step and step[0] in ARMOUR_CHAINS:
         return DetailKind.ARMOUR
 
-    if base == "Enhanced Combination":
+    if base == SkillName.ENHANCED_COMBINATION:
         return DetailKind.ARMOUR_PAIR
 
     if base in ADEPT_ROWS:
