@@ -496,7 +496,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `GainHeroAbility` (GM grants), `GainInfluence` (start date, end date, uses: R134),
     `UseInfluence`, `RemoveInfluence` (removes its Hero Ability). The sheet lists
     Hero Abilities (source, tier, known) and influences (ended or not).
-- M4b step 4, third slice (awaiting review): lasting changes and refunds (draft
+- M4b step 4, third slice (committed `45273a5`): lasting changes and refunds (draft
   sections 5-6; `character/changes.py`).
   - `ChangeStat` (Death Threshold or maximum Life, with a reason): a note at Death
     Threshold 0, a warning above the race's maximum; the stats include the changes.
@@ -562,7 +562,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
 3. *Traps as data* (done, `2d6b607`): extract the trap tables (rows, levels, trap
    prerequisites), then check trap prerequisites and Multitrap.
 4. *Kingdom Favour, Hero Abilities and permanent stat changes* (`rules/KINGDOM_FAVOUR_DRAFT.md`;
-   three slices built, the last awaiting review), designed together (see
+   done: `f58a0ea`, `3d3838d`, `45273a5`), designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
    Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
    items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor

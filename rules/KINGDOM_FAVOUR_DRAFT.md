@@ -3,7 +3,7 @@
 > Status: **built** (M4b step 4, 2026-12-25). The user's answers are in section 7
 > and `rules/RULINGS.md` (R128-R135). Built in three slices: the Kingdom Favour ledger
 > and boons (`f58a0ea`); Hero Abilities and Spiritual Influences (`3d3838d`); lasting
-> changes and refunds (awaiting review). A Witch Doctor changing school comes with the
+> changes and refunds (`45273a5`). A Witch Doctor changing school comes with the
 > Fetch (M4b step 5).
 
 These were agreed to be designed together (`rules/PLAN.md`, "Kingdom Favour" and the
