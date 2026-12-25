@@ -27,6 +27,7 @@ from ..rules.effects import (
     TreatedAsHaving,
     amount_value,
 )
+from .combat import WeaponDamage, weapon_damage
 from .companions import CompanionEntry, companion_entry
 from .heroes import known
 from .ranks import rank_items
@@ -116,6 +117,8 @@ class CharacterSheet(BaseModel):
     """A Witch Doctor's Fetch or a Shaman's Spirit Guide, once called."""
     created_castings: list[CreatedCasting]
     """Player-created castings known (as rituals; instant casts are purchases)."""
+    weapons: list[WeaponDamage]
+    """The Normal damage of each weapon in the inventory, each way it's used."""
 
 
 def character_sheet(
@@ -183,6 +186,11 @@ def character_sheet(
         influences=influences,
         companion=companion_entry(state, engine),
         created_castings=list(state.created_castings),
+        weapons=[
+            damage
+            for item in state.inventory
+            for damage in weapon_damage(item, state, engine)
+        ],
     )
 
 

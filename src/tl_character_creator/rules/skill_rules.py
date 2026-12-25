@@ -19,6 +19,9 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
+from .equipment import StrengthClass
+from .skill_names import MasteryStep
+
 
 class _Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -29,6 +32,36 @@ class SkillPrerequisite(_Model):
 
     skill: str
     needs: str
+
+
+class StrengthDamage(_Model):
+    """A row of the Skills page's Strength table: the damage each level of Strength
+    adds with a kind of weapon, and whether it's "limited to the base weapon damage"
+    (1H and 2H weapons; not claws or fists)."""
+
+    strength_class: StrengthClass
+    per_level: int
+    limited_to_base: bool
+
+
+class WeaponSkillRules(_Model):
+    """The Skills page's damage numbers: each weapon skill step's extra damage (the same
+    for melee, throwing and missile weapons), Strength's table, and Favoured / Chosen
+    Weapon's change to the base."""
+
+    step_damage: dict[MasteryStep, int]
+    """Damage per step: Specialisation 2, ... Legendary Mastery 10 (Proficiency 0)."""
+    strength: list[StrengthDamage]
+    favoured_bonus: int
+    """"The base damage for the specified weapon is increased by 1"."""
+    chosen_bonus: int
+    """Chosen Weapon: "The base damage for the specified weapon is increased by 3"."""
+    chosen_elsewhere: int
+    """Chosen Weapon: "all other weapons have their base damage reduced by 1" (-1)."""
+
+    def strength_for(self, strength_class: StrengthClass) -> StrengthDamage:
+        """The Strength table's row for a kind of weapon."""
+        return next(s for s in self.strength if s.strength_class is strength_class)
 
 
 class PathRestriction(_Model):

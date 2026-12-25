@@ -40,6 +40,16 @@ def css_classes(tag: Tag) -> list[str]:
     return [value] if isinstance(value, str) else list(value)
 
 
+def own_text(cell: Tag) -> str:
+    """A cell's text without footnote marks (`<sup>`), spaces collapsed."""
+    parts = [
+        piece
+        for piece in cell.find_all(string=True)
+        if not any(p.name == "sup" for p in piece.parents)
+    ]
+    return " ".join("".join(parts).split())
+
+
 def cells(row: Tag) -> list[Tag]:
     """A table row's direct `td`/`th` cells."""
     return list(row.find_all(["td", "th"], recursive=False))

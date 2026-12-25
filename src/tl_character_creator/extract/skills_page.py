@@ -21,18 +21,22 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from bs4 import Tag
+from bs4 import BeautifulSoup, Tag
 
+from tl_character_creator.rules.equipment import StrengthClass
 from tl_character_creator.rules.models import Race
 from tl_character_creator.rules.names import skill_base_name
 from tl_character_creator.rules.paths import PATHS
+from tl_character_creator.rules.skill_names import MasteryStep, SkillName
 from tl_character_creator.rules.skill_rules import (
     AdeptAbility,
     PathRestriction,
     SkillPrerequisite,
+    StrengthDamage,
+    WeaponSkillRules,
 )
 
-from .pages import SnapshotPages, text
+from .pages import SnapshotPages, cells, own_text, text
 
 SKILLS_PAGE = "Skills"
 """The Skills page's base title (its "(New)" version while there is one)."""
@@ -56,6 +60,12 @@ ADEPTS = ("Weapon Adept", "Armour Adept", "Magic Adept", "Miracle Adept")
 """The Adept skills whose abilities are listed on the page."""
 
 
+_STEP_DAMAGE = re.compile(r"do (\d+) additional points of damage")
+_WEAPON_STEP = re.compile(r"^<(?:Melee|Throwing|Missile) Weapon> (?P<step>.+)$")
+_INCREASED = re.compile(r"base damage for the specified weapon is increased by (\d+)")
+_REDUCED = re.compile(r"base damage reduced by (\d+)")
+
+
 @dataclass(frozen=True)
 class SkillPageRules:
     """What the Skills page says beyond the cost tables."""
@@ -63,6 +73,7 @@ class SkillPageRules:
     prerequisites: list[SkillPrerequisite]
     adept_abilities: list[AdeptAbility]
     path_restrictions: list[PathRestriction]
+    weapons: WeaponSkillRules
 
 
 def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
@@ -98,7 +109,80 @@ def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
             paths = _path_names(barred["paths"], skill)
             restrictions.append(PathRestriction(skill=skill, paths=paths))
 
-    return SkillPageRules(prerequisites, abilities, restrictions)
+    return SkillPageRules(prerequisites, abilities, restrictions, _weapon_rules(soup))
+
+
+def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
+    """The weapon skill steps' damage, Strength's table, and Favoured / Chosen
+    Weapon's change to the base. Melee, throwing and missile steps must agree."""
+    steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
+    found: dict[str, Tag] = {}
+    for dt in soup.find_all("dt"):
+        dd = dt.find_next_sibling("dd")
+        if not isinstance(dd, Tag):
+            continue
+
+        name = text(dt)
+        found[name] = dd
+        weapon_step = _WEAPON_STEP.match(name)
+        damage = _STEP_DAMAGE.search(text(dd))
+        if weapon_step is None or damage is None:
+            continue
+
+        step = MasteryStep(weapon_step["step"])
+        if steps.setdefault(step, int(damage[1])) != int(damage[1]):
+            raise ValueError(f"{SKILLS_PAGE}: {name} disagrees with the other weapons")
+
+    if len(steps) != len(MasteryStep):
+        raise ValueError(f"{SKILLS_PAGE}: weapon step damage not found for every step")
+
+    favoured = _number(_INCREASED, found, SkillName.FAVOURED_WEAPON)
+    chosen = _number(_INCREASED, found, SkillName.CHOSEN_WEAPON)
+    elsewhere = _number(_REDUCED, found, SkillName.CHOSEN_WEAPON)
+    return WeaponSkillRules(
+        step_damage=steps,
+        strength=_strength_table(found[f"<{SkillName.STRENGTH}> {SkillName.STRENGTH}"]),
+        favoured_bonus=favoured,
+        chosen_bonus=chosen,
+        chosen_elsewhere=-elsewhere,
+    )
+
+
+def _number(pattern: re.Pattern[str], found: dict[str, Tag], skill: str) -> int:
+    """A number a skill's description states."""
+    match = pattern.search(text(found[skill]))
+    if match is None:
+        raise ValueError(f"{SKILLS_PAGE}: {skill}: {pattern.pattern!r} not found")
+
+    return int(match[1])
+
+
+def _strength_table(dd: Tag) -> list[StrengthDamage]:
+    """Strength's damage per level for each kind of weapon; a footnote mark means
+    "limited to the base weapon damage"."""
+    table = dd.find("table")
+    if not isinstance(table, Tag):
+        raise ValueError(f"{SKILLS_PAGE}: no Strength table")
+
+    rows: list[StrengthDamage] = []
+    for row in table.find_all("tr"):
+        label, value = cells(row)
+        amount = own_text(value)
+        if not amount:
+            continue
+
+        rows.append(
+            StrengthDamage(
+                strength_class=StrengthClass(own_text(label)),
+                per_level=int(amount.removeprefix("+")),
+                limited_to_base=value.find("sup") is not None,
+            )
+        )
+
+    if {r.strength_class for r in rows} != set(StrengthClass):
+        raise ValueError(f"{SKILLS_PAGE}: Strength table rows {rows}")
+
+    return rows
 
 
 def _path_names(listed: str, skill: str) -> list[str]:

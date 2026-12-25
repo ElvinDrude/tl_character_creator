@@ -23,6 +23,7 @@ from ..engine.details import describe, identity
 from ..rules.names import skill_base_name
 from ..rules.paths import NATURE, principles
 from .events import FreeSource
+from .inventory import Item
 
 
 class CharacterCheck(StrEnum):
@@ -345,6 +346,8 @@ class CharacterState:
 
     race: str
     classes: list[str]
+    inventory: list[Item] = field(default_factory=list[Item])
+    """What the character owns now (from the character, not the timeline)."""
     background: str | None = None
     path: str | None = None
     cp_total: int = 0

@@ -294,7 +294,11 @@ class Replayer:
         if any(isinstance(e, Created) for e in character.events[1:]):
             raise ValueError("a character can only be created once")
 
-        state = CharacterState(race=first.race, classes=list(first.classes))
+        state = CharacterState(
+            race=first.race,
+            classes=list(first.classes),
+            inventory=list(character.inventory),
+        )
         results = [self._apply(i, e, state) for i, e in enumerate(character.events)]
         return Replay(results=results, state=state)
 

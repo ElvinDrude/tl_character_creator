@@ -24,6 +24,7 @@ from ..engine import (
     ThresholdStat,
 )
 from ..rules.companions import CompanionAbility
+from .inventory import Item
 
 
 class EventType(StrEnum):
@@ -593,3 +594,5 @@ class Character(BaseModel):
     name: str
     notes: str | None = None
     events: list[Event] = Field(min_length=1)
+    inventory: list[Item] = Field(default_factory=list[Item])
+    """What the character owns now (weapons; not timeline events)."""

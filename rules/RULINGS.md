@@ -916,6 +916,29 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Standards; the Equipment Costs page's 4 is out of date).
   - Pages: The System (New) (787), Armour Standards (651), Equipment Costs (545). Date:
     2026-12-25. Applied in: `rules/PLAN.md` (M5b).
+- **R166** — No off-hand damage is shown for a character without Ambidexterity (they
+  probably don't use an off-hand weapon), and the case of a skilled off-hand weapon
+  without Ambidexterity isn't modelled.
+  - Pages: Skills (New) (799). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/combat.py`.
+- **R167** — Strength adds damage to thrown weapons (as 1H weapons) and missile weapons
+  (by their size: a Longbow and a 2H Crossbow as 2H, a 1H Crossbow as 1H), still limited
+  to the base.
+  - Pages: Skills (New) (799). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/extract/system_page.py`,
+    `src/tl_character_creator/character/combat.py`.
+- **R168** — Favoured and Chosen Weapon apply by style: to every weapon in the inventory
+  of the purchase's weapon type, not to one named weapon.
+  - Pages: Skills (New) (799). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/combat.py`.
+- **R169** — A player character's claws come from the Claw Hand miracle: their base
+  damage is its level ("claws which do `<n>` points of Normal damage per hit"), not The
+  System table's "Claws 2+" (a monster's). They're never halved for lack of skill (no
+  race table has a Claw skill: R125), and Strength adds +1 per level, not limited to the
+  base. To revisit for monsters.
+  - Pages: Animal (492), The System (New) (787), Skills (New) (799). Date: 2026-12-25.
+    Applied in: `src/tl_character_creator/character/combat.py` (the Claw Hand base comes
+    with the weapon castings, M5b slice 1b).
 
 ## Unclear: check with the user
 
@@ -955,6 +978,12 @@ These look like rulings but aren't marked as the user's, or the sources disagree
 - **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
   `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
   marked.
+- **Strength follows the table (+1 per level with 1H weapons), not the Tyrel example**:
+  the Skills page's Favoured Weapon example (https://www.bathlarp.co.uk/pages/799,
+  "Favoured Weapon") has Triple Strength adding 5 with a 1H sword ("instead of the
+  usual 4"), where the table gives 3. The Macey and G'Mord examples
+  follow the table, and the 2019 Changelog made Strength "+1 damage to 1H weapons, 2
+  damage to 2H weapons", so the Tyrel example looks older. `character/combat.py`.
 - **Castings above level 10 can't be learnt as an instant cast once created** (797:
   "You cannot refine a spell/miracle that is greater than level 10"): blocked, as the
   page says; my reading alongside R149. `src/tl_character_creator/character/created.py`.

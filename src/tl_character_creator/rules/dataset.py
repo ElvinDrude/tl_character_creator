@@ -9,10 +9,16 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from .backgrounds import Background
 from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
 from .companions import Companion
+from .equipment import QualityBonuses, WeaponKind
 from .guilds import Guild, GuildGroup
 from .hero_abilities import HeroAbilityExample
 from .models import Race
-from .skill_rules import AdeptAbility, PathRestriction, SkillPrerequisite
+from .skill_rules import (
+    AdeptAbility,
+    PathRestriction,
+    SkillPrerequisite,
+    WeaponSkillRules,
+)
 
 DATA_SCHEMA_VERSION = 1
 """Bump when the shape of the data files changes incompatibly, once data sets are
@@ -52,6 +58,13 @@ class DataSet(BaseModel):
     """The backgrounds and the background skills each has access to."""
     companions: list[Companion]
     """The Barbarian companions: a Witch Doctor's Fetch, a Shaman's Spirit Guide."""
+    weapons: list[WeaponKind]
+    """The Normal Damage table: each weapon kind's base damage (The System page)."""
+    quality: QualityBonuses
+    """What each quality adds to a weapon, armour or a shield (The System page)."""
+    weapon_skills: WeaponSkillRules
+    """The Skills page's damage numbers: weapon skill steps, Strength, Favoured /
+    Chosen Weapon."""
 
     def background(self, name: str) -> Background:
         """Look up a background by name."""
@@ -60,6 +73,14 @@ class DataSet(BaseModel):
                 return background
 
         raise KeyError(f"no background {name!r}")
+
+    def weapon(self, name: str) -> WeaponKind:
+        """Look up a weapon kind by name ("1H Sword")."""
+        for weapon in self.weapons:
+            if weapon.name == name:
+                return weapon
+
+        raise KeyError(f"no weapon kind {name!r}")
 
     def companion(self, class_name: str) -> Companion | None:
         """The companion a class calls, if any."""

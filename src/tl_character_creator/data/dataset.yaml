@@ -807,6 +807,309 @@ companions:
     base: 2
     cost: 9 x level
   spell_slots: []
+weapons:
+- name: Fist
+  category: Melee
+  modes:
+  - damage: 1
+    damage_type: Blunt
+  material: null
+  weapon_types:
+  - Fist
+  strength_class: Fist
+  soft: true
+  characteristics: On safety grounds you should keep your hand open (rather than actually forming a fist)
+    when performing hand attacks. Damage from fists is Soft.
+- name: Claws
+  category: Melee
+  modes:
+  - damage: 2
+    damage_type: Sharp
+  material: null
+  weapon_types:
+  - Claw
+  strength_class: Claws
+  soft: false
+  characteristics: null
+- name: 1H Dagger
+  category: Melee
+  modes:
+  - damage: 2
+    damage_type: Sharp
+  material: Metal
+  weapon_types:
+  - Dagger
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Sword
+  category: Melee
+  modes:
+  - damage: 4
+    damage_type: Sharp
+  material: Metal
+  weapon_types:
+  - 1H Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Axe
+  category: Melee
+  modes:
+  - damage: 4
+    damage_type: Sharp
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 1H Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Mace
+  category: Melee
+  modes:
+  - damage: 4
+    damage_type: Blunt
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 1H Blunt
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Hammer
+  category: Melee
+  modes:
+  - damage: 4
+    damage_type: Blunt
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 1H Blunt
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Club
+  category: Melee
+  modes:
+  - damage: 3
+    damage_type: Blunt
+  material: Wood
+  weapon_types:
+  - 1H Blunt
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Spear
+  category: Melee
+  modes:
+  - damage: 4
+    damage_type: Sharp
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 1H Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: 1H Spear CANNOT be used to do Blunt like a 2H Spear. On safety grounds you should avoid
+    stabbing with the spear.
+- name: 2H Sword
+  category: Melee
+  modes:
+  - damage: 7
+    damage_type: Sharp
+  material: Metal
+  weapon_types:
+  - 2H Sharp
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: 2H Axe
+  category: Melee
+  modes:
+  - damage: 7
+    damage_type: Sharp
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 2H Sharp
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: 2H Mace
+  category: Melee
+  modes:
+  - damage: 7
+    damage_type: Blunt
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 2H Blunt
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: 2H Hammer
+  category: Melee
+  modes:
+  - damage: 7
+    damage_type: Blunt
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 2H Blunt
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: 2H Club
+  category: Melee
+  modes:
+  - damage: 5
+    damage_type: Blunt
+  material: Wood
+  weapon_types:
+  - 2H Blunt
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: 2H Staff
+  category: Melee
+  modes:
+  - damage: 6
+    damage_type: Blunt
+  material: Wood
+  weapon_types:
+  - Staff
+  - 2H Polearm
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: Wielding a Staff as a half-Staff (held at the middle and using both ends to fight)
+    only does 3 damage instead of 6 damage as a quarter-Staff (high hold and using one end to fight).
+- name: 2H Spear
+  category: Melee
+  modes:
+  - damage: 7
+    damage_type: Sharp
+  - damage: 6
+    damage_type: Blunt
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - 2H Polearm
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: 2H Spear does 7 points of damage if hitting with the spear head (Sharp), 6 points of
+    damage if hitting with the haft (Blunt). Note that this just requires Polearm proficiency, you do
+    not need any other skills to do Blunt damage with it. On safety grounds you should avoid stabbing
+    with the spear.
+- name: Longbow
+  category: Missile
+  modes:
+  - damage: 7
+    damage_type: Sharp
+  material: 'Bow: Wood, Arrow: Wood'
+  weapon_types:
+  - Longbow
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: 1H Crossbow
+  category: Missile
+  modes:
+  - damage: 4
+    damage_type: Sharp
+  material: 'Bow: Wood, Quarrel: Wood'
+  weapon_types:
+  - 1H Crossbow
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: Nerf guns can be used as 1H Crossbows.
+- name: 2H Crossbow
+  category: Missile
+  modes:
+  - damage: 7
+    damage_type: Sharp
+  material: 'Bow: Wood, Quarrel: Wood'
+  weapon_types:
+  - 2H Crossbow
+  strength_class: 2H Weapon
+  soft: false
+  characteristics: null
+- name: Throwing Spear
+  category: Thrown
+  modes:
+  - damage: 4
+    damage_type: Sharp
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - Throwing Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: Throwing Dagger
+  category: Thrown
+  modes:
+  - damage: 2
+    damage_type: Sharp
+  material: Metal
+  weapon_types:
+  - Throwing Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: Throwing Star
+  category: Thrown
+  modes:
+  - damage: 2
+    damage_type: Sharp
+  material: Metal
+  weapon_types:
+  - Throwing Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+- name: Throwing Axe
+  category: Thrown
+  modes:
+  - damage: 4
+    damage_type: Sharp
+  material: 'Head: Metal, Haft: Wood'
+  weapon_types:
+  - Throwing Sharp
+  strength_class: 1H Weapon
+  soft: false
+  characteristics: null
+quality:
+  weapon:
+    Standard: 0
+    Superior: 1
+    Masterwork: 2
+    Legendary: 4
+  armour:
+    Standard: 0
+    Superior: 1
+    Masterwork: 2
+    Legendary: 4
+  shield:
+    Standard: 0
+    Superior: 3
+    Masterwork: 6
+    Legendary: 12
+weapon_skills:
+  step_damage:
+    Proficiency: 0
+    Specialisation: 2
+    Expertise: 4
+    Mastery: 6
+    Advanced Mastery: 8
+    Legendary Mastery: 10
+  strength:
+  - strength_class: 1H Weapon
+    per_level: 1
+    limited_to_base: true
+  - strength_class: 2H Weapon
+    per_level: 2
+    limited_to_base: true
+  - strength_class: Claws
+    per_level: 1
+    limited_to_base: false
+  - strength_class: Fist
+    per_level: 1
+    limited_to_base: false
+  favoured_bonus: 1
+  chosen_bonus: 3
+  chosen_elsewhere: -1
 race_files:
 - human
 - elf

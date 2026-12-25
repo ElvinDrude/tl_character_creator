@@ -574,6 +574,23 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 1a (awaiting review): weapon damage (R166-R168).
+  - The System page's Normal Damage table is data (`rules/equipment.py`, `DataSet.weapons`):
+    each weapon kind's base damage per way it's used (2H Spear 7 Sharp / 6 Blunt), material,
+    the weapon types whose skills it uses (a Staff: Staff or 2H Polearm), Strength per level.
+    The weapon, armour and shield quality tables are `DataSet.quality`.
+  - `Character.inventory`: what the character owns now (`WeaponItem`: kind, name,
+    quality, material), copied onto the replay's state.
+  - `character/combat.py`: each weapon's Normal damage (base, quality, Favoured / Chosen
+    by style, the best weapon skill step, Strength limited to the base with quality and
+    Favoured / Chosen for 1H / 2H weapons only, halved with no skill), with its parts;
+    `CharacterSheet.weapons`. Fists do Soft damage (no bruising).
+  - The Skills page's numbers are data (`DataSet.weapon_skills`): each weapon step's
+    damage (checked equal for melee, throwing and missile), the Strength table (with
+    which rows are limited to the base), Favoured +1 and Chosen +3 / -1.
+    Matches the pages' examples (Grazer, Halamar, G'Mord, Reena, Traci without her
+    Strengthen, Macey); the Tyrel example disagrees with the Strength table (noted under
+    Unclear).
 - M5, speed, second round (committed `f9c3057`): the remaining ideas from the profiling notes.
   The 4-item list: 12.6 s -> about 10 s in one process (about 3 s in parallel, where worker
   start-up and cold caches dominate); profiled, 36 s -> 21 s.
@@ -781,6 +798,30 @@ changes what a character saves). To design with the user; the rules found so far
   up. Troll Skin / Magnetic Beast Alloy on 4 of 6 locations: DR 1 [Power].
 - *Shields* (787, 799): breaks above 12 Normal damage, + 3 per skill step past Proficiency
   (Legendary Mastery +15), + quality, + Strengthen (+1) / Reinforce (+2) (2025 Changelog).
+- *Slices* (user, 2026-12-25: a current inventory, not timeline events; armour per body
+  location; the what-if maximum from the character's own castings; casting effects parsed
+  from the descriptions into a draft, then reviewed):
+  - 1a (built, awaiting review): the weapon table, the inventory, damage from base,
+    quality, Favoured / Chosen, skill and Strength (numbers from the Skills page), soft
+    fist damage. Claws (R169): never halved; their base comes from Claw Hand in 1b.
+  - 1b: weapon castings: effects parsed from the descriptions into a draft (Blade Sharp,
+    Bludgeon, Strengthen, Shillelagh; the Power-damage castings such as Ice / Flame /
+    Chaos Blade, Bless, Unholy Strike; Strength castings; Claw Hand), a short list of
+    judgement calls for the user; the what-if values with the character's own castings
+    at full level and downcast to last 1 / 4 / 16 hours, with the stacking rules (one
+    School / Principle / Sect; best Normal and best Power damage) and caps (R162).
+  - 1c: guild and class damage sources: a Paladin's dedicated weapon, Bladesinger
+    Mystic Blade, Gladiator Points, Barbarian rage, Animal Druid claws, Artisan-made
+    equipment (list to confirm with the user).
+  - 2a: armour: pieces per body location and layer, base, quality (protection or a
+    lower Dexterity / Casting Penalty), skills capped at double the base, Combination /
+    Enhanced Combination, no skill halved, the Dexterity and Casting Penalties, Troll
+    Skin / Magnetic Beast Alloy DR.
+  - 2b: armour castings (Strengthen, Iron / Bark / Fur Skin, Fire Skin and other Power
+    armour, Bless against Undead, damage reduction and its stacking) in the what-if.
+  - 3: shields: breakage 12 + skill steps + quality, Strengthen / Reinforce.
+  - Later, for the planner: choosing which armour to wear (a helmet left off) to
+    minimise the Dexterity Penalty.
 - *Settled* (user, 2026-12-25): quality counts in the base, so it raises every cap measured
   from it (R163); the old Changelog cap on Strengthening shields is gone (R164).
 - *Active castings: a what-if panel* (user, 2026-12-25, to try): the sheet shows the values
