@@ -524,7 +524,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    it.
 3. *Traps as data* (done, `2d6b607`): extract the trap tables (rows, levels, trap
    prerequisites), then check trap prerequisites and Multitrap.
-4. *Kingdom Favour, Hero Abilities and permanent stat changes*, designed together (see
+4. *Kingdom Favour, Hero Abilities and permanent stat changes* (design drafted in
+   `rules/KINGDOM_FAVOUR_DRAFT.md`, awaiting review), designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
    Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
    items; one mechanism for refunds and re-spending (Rebirth, Flexible Fighter, a Witch Doctor
