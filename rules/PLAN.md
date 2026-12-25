@@ -540,7 +540,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Specialisation: Life, Justice, Freedom). Blocked both ways: taking the skill while
     following one of the Paths, and following one (a first miracle, a Path change) with
     the skill held (not counting removed purchases).
-- M4b step 5, fourth slice (awaiting review): joining and leaving guilds (R140-R143).
+- M4b step 5, fourth slice (committed `6e5040a`): joining and leaving guilds (R140-R143).
   - Each guild's Joining field is read (`Guild.joining_rule()`): open, Ranks with no guild,
     or a proof test; an unrecognised field is an error. `Guild.can_leave` from Leaving.
   - A non-starting character (one who has earned CP: R140) gets a warning to approve
@@ -613,7 +613,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    table as data (done, `b5a078f`); Fetch / Spirit Guide companions (priced, no CP before
    Rank 5; done, `0c5bd43`); joining
    checks (5 Ranks with no guild, or a proof test), Bladesingers can't leave, the Wardens'
-   choice fixed at first joining (built, awaiting review); Knights of the Kingdom and noble titles, with all title
+   choice fixed at first joining (done, `6e5040a`); Knights of the Kingdom and noble titles, with all title
    logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
    via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
