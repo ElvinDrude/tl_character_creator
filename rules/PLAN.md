@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 1a (awaiting review): weapon damage (R166-R168).
+- M5b, slice 1a (committed `c10ef96`): weapon damage (R166-R169).
   - The System page's Normal Damage table is data (`rules/equipment.py`, `DataSet.weapons`):
     each weapon kind's base damage per way it's used (2H Spear 7 Sharp / 6 Blunt), material,
     the weapon types whose skills it uses (a Staff: Staff or 2H Polearm), Strength per level.
@@ -801,7 +801,7 @@ changes what a character saves). To design with the user; the rules found so far
 - *Slices* (user, 2026-12-25: a current inventory, not timeline events; armour per body
   location; the what-if maximum from the character's own castings; casting effects parsed
   from the descriptions into a draft, then reviewed):
-  - 1a (built, awaiting review): the weapon table, the inventory, damage from base,
+  - 1a (done, `c10ef96`): the weapon table, the inventory, damage from base,
     quality, Favoured / Chosen, skill and Strength (numbers from the Skills page), soft
     fist damage. Claws (R169): never halved; their base comes from Claw Hand in 1b.
   - 1b: weapon castings: effects parsed from the descriptions into a draft (Blade Sharp,
