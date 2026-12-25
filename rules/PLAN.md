@@ -574,6 +574,17 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5, speed, second round (awaiting review): the remaining ideas from the profiling notes.
+  The 4-item list: 12.6 s -> about 10 s in one process (about 3 s in parallel, where worker
+  start-up and cold caches dominate); profiled, 36 s -> 21 s.
+  - The guild effects in force are cached by what they depend on (race, classes, Rank,
+    guild membership), not the whole context (CP spent and schools change with every
+    purchase, so a whole-context key never hit).
+  - `functools.cache` on pure string helpers (`chain_title`, `chain_name`,
+    `skill_base_name`, `chain_and_step`, `implied_detail`); the class-section lookup cached
+    by race and class; the rules-change map indexed by (item, old name).
+  - Tried and dropped: building the pricing context without validation
+    (`model_construct`) made no measurable difference.
 - M5, speed (committed `8157cb3`; user's choices: prune guilds that can't matter, fewer
   replays, parallel). A 4-item list with 6 prerequisites took 45 s; now about 4 s (14 s in
   one process); a 3-item list 1.2 s.

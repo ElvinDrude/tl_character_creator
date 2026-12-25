@@ -121,6 +121,11 @@ class RulesView:
         (kept alive, so its id can't be reused by another object)."""
         self._checked_choices: set[str] = set()
         """Memberships (with Rank and classes) whose choices were found valid."""
+        self._effects: dict[str, tuple[ActiveEffect, ...]] = {}
+        """The effects in force, by what they depend on (race, classes, Rank, guild
+        membership) and guild parts."""
+        self._class_sections: dict[tuple[str, str], str | None] = {}
+        """OutKingdom class sections by race and first class."""
 
     @property
     def dataset(self) -> DataSet:
@@ -207,27 +212,43 @@ class RulesView:
 
     def class_section(self, context: PricingContext) -> str | None:
         """An OutKingdom character's class section (e.g. "Barbarian Shamans")."""
-        for guild in self._dataset.guilds:
-            if (
-                guild.kind is GuildKind.OUTKINGDOM_CLASS
-                and guild.name.startswith(f"{context.race} ")
-                and context.classes[0] in guild.name
-            ):
-                return guild.name
+        key = (context.race, context.classes[0])
+        if key not in self._class_sections:
+            self._class_sections[key] = next(
+                (
+                    guild.name
+                    for guild in self._dataset.guilds
+                    if guild.kind is GuildKind.OUTKINGDOM_CLASS
+                    and guild.name.startswith(f"{context.race} ")
+                    and context.classes[0] in guild.name
+                ),
+                None,
+            )
 
-        return None
+        return self._class_sections[key]
 
     def effects(
         self, context: PricingContext, sections: tuple[str, ...] = ("bonuses",)
     ) -> list[ActiveEffect]:
         """The effects in force from these parts of the guild ("bonuses",
         "advanced_training", "requirements", "restrictions"); a subtype's bonuses count
-        as bonuses."""
-        section = self.section(context)
-        if section is None:
-            return []
+        as bonuses. Worked out once per context: every price and check asks."""
+        # What the effects depend on: not CP spent, schools and the like, which
+        # change with every purchase.
+        guild = context.guild.model_dump_json() if context.guild else ""
+        key = f"{context.race}|{context.classes}|{context.rank}|{guild}|{sections}"
+        cached = self._effects.get(key)
+        if cached is None:
+            section = self.section(context)
+            found = (
+                ()
+                if section is None
+                else self._section_effects(section, context, sections)
+            )
+            cached = tuple(found)
+            self._effects[key] = cached
 
-        return list(self._section_effects(section, context, sections))
+        return list(cached)
 
     def _section_effects(
         self, section: Section, context: PricingContext, sections: tuple[str, ...]

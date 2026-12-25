@@ -15,6 +15,7 @@ no detail is the first layer), so it can be left out (`implied_detail`).
 from __future__ import annotations
 
 from enum import StrEnum
+from functools import cache
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -135,6 +136,7 @@ Detail = Annotated[
 """Any purchase detail, told apart by `kind`."""
 
 
+@cache  # a pure function of a skill name (details are frozen)
 def chain_and_step(skill: str) -> tuple[str, str] | None:
     """A chain step's chain and step: "1H Weapon Mastery" -> ("1H Weapon", "Mastery");
     None if the skill isn't a step. Longest step names first, so "Advanced Mastery"
@@ -175,6 +177,7 @@ def detail_kind(skill: str) -> DetailKind | None:
     return None
 
 
+@cache  # a pure function of a skill name (details are frozen)
 def implied_detail(skill: str) -> Detail | None:
     """The detail a row implies when there's only one possible: a weapon chain with
     one weapon type, or an armour step's first layer (None: it must be given)."""

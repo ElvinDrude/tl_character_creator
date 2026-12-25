@@ -48,7 +48,7 @@ Where the time goes (cumulative, of about 36 s profiled):
   lookup (`find_outdated`, about 1.4 s), the class-section lookup (`class_section`,
   1.5 s).
 
-Possible next steps (not done):
+Possible next steps (done in the second round below, except the per-event context):
 
 - `functools.cache` on the pure string helpers (`chain_title`, `skill_base_name`,
   `chain_and_step`, `implied_detail`): safe and cheap, about 1 to 1.5 s.
@@ -56,3 +56,16 @@ Possible next steps (not done):
   choice check is): about 3 to 4 s.
 - Build the pricing context once per event rather than once per check; index the
   rules-change map by name; cache `class_section` by race and class.
+
+## 2026-12-25, second round
+
+After caching the guild effects by what they depend on (race, classes, Rank, guild
+membership), `functools.cache` on the pure string helpers, a class-section cache and an
+index for the rules-change map: the mixed list takes about 10 s in one process (from
+12.6 s) and about 3 s with worker processes; profiled, about 21 s (from 36 s).
+
+What's left is spread thinly: Pydantic validation of the many small models a replay
+builds (about 2 s profiled), building the pricing context for each check (3 s), and the
+replay's own bookkeeping. Building the context without validation (`model_construct`)
+made no measurable difference, so it was dropped. With worker processes, start-up and
+each worker's cold caches are now a large share of the 3 s.

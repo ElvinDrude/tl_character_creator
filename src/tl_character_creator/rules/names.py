@@ -8,6 +8,7 @@ Casting names on the site vary by level, range variant and multiplier ("Fire Dar
 from __future__ import annotations
 
 import re
+from functools import cache
 
 from .skill_names import MasteryStep
 
@@ -27,12 +28,14 @@ _MASTERY = re.compile(
 )
 
 
+@cache  # a pure function of a string, asked for every purchase
 def chain_name(entry: str) -> str:
     """The name shared by every step of a chain, lower-cased, for matching (see
     `chain_title`): 'Fire Dart 4' -> 'fire dart'."""
     return chain_title(entry).lower()
 
 
+@cache  # a pure function of a string, asked for every purchase
 def chain_title(entry: str) -> str:
     """The name shared by every step of a chain, as written.
 
@@ -49,6 +52,7 @@ def chain_title(entry: str) -> str:
     return " ".join(name.split())
 
 
+@cache  # a pure function of a string, asked for every purchase
 def skill_base_name(skill: str) -> str:
     """A race-table skill name without its "(per level)" suffix.
 

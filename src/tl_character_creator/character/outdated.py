@@ -34,11 +34,39 @@ def find_outdated(purchase: Purchase, changes: list[RulesChange]) -> Outdated | 
     else:
         return None
 
-    for change in changes:
-        if change.item is item and change.matches(name, casting_list):
+    words = name.split(" ")
+    # The name itself, and its leading words for prefixes: "Medium", "Medium Shield".
+    keys = [name, *(" ".join(words[:n]) for n in range(1, len(words)))]
+    index = _index(changes)
+    candidates = [c for key in keys for c in index.get((item, key), [])]
+
+    for change in sorted(candidates, key=changes.index):  # the map's order decides
+        if change.matches(name, casting_list):
             return Outdated(change, name)
 
     return None
+
+
+_Index = dict[tuple[ChangedItem, str], list[RulesChange]]
+"""The rules-change map by (item, old name)."""
+
+_INDEXES: dict[int, tuple[list[RulesChange], _Index]] = {}
+"""The rules-change map by (item, old name), by map id (with the map kept alive, so
+its id can't be reused by another object)."""
+
+
+def _index(changes: list[RulesChange]) -> _Index:
+    """The map by (item, old name), built once: every purchase is looked up."""
+    cached = _INDEXES.get(id(changes))
+    if cached is not None and cached[0] is changes:
+        return cached[1]
+
+    index: _Index = {}
+    for change in changes:
+        index.setdefault((change.item, change.old), []).append(change)
+
+    _INDEXES[id(changes)] = (changes, index)
+    return index
 
 
 def renamed_purchase(purchase: Purchase, outdated: Outdated) -> Purchase:
