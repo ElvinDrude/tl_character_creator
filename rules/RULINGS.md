@@ -939,6 +939,26 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Animal (492), The System (New) (787), Skills (New) (799). Date: 2026-12-25.
     Applied in: `src/tl_character_creator/character/combat.py` (the Claw Hand base comes
     with the weapon castings, M5b slice 1b).
+- **R170** — Conditional Power damage on a weapon is shown by its usual value: Shadow
+  Blade and Sun Blade at dusk ("adds `<n>` Power damage"), Bless and Unholy Strike at
+  `<n>` with a note of who it's effective against.
+  - Pages: Dark (242), Illuminati (245), Life (493), Death (526). Date: 2026-12-25.
+    Applied in: `src/tl_character_creator/data/curated/casting_effects.yaml`.
+- **R171** — A cast Strength ("not cumulative with any other strength increasing
+  spell/miracle or with any Strength increasing skill") doesn't add to the Strength
+  skill: the higher of the two counts.
+  - Pages: Earth (523), Spellsword (550), Order (790), Animal (492). Date: 2026-12-25.
+    Applied in: `src/tl_character_creator/data/curated/casting_effects.yaml`.
+- **R172** — Hand-attack effects (Storm Hand; the Forms' hand attacks, with their
+  selections) are left out of the weapon slice for now; Claw Hand gives the claws' base
+  (R169).
+  - Pages: Air (520), Weather (219), the Forms. Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/casting_effects.yaml`.
+- **R173** — Shillelagh's limit ("the total damage provided from the weapon and this
+  miracle cannot exceed double the base") applies to both its options: Normal or Power
+  damage, at most the weapon's base.
+  - Pages: Tree (528). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/casting_effects.yaml`.
 
 ## Unclear: check with the user
 

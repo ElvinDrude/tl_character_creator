@@ -494,6 +494,10 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: Entangle trap causes nets, plants or webbing near the target to entangle their limbs. Thus
+      a character on grass will have their legs entangled, while a character on grass and near a tree
+      will have their legs and arms entangled. A character with at least Strength can break the hold,
+      taking 5 seconds per entangled location.
   - title: <Strength> Trip and Entangle
     range: null
     duration: 15 minutes
@@ -503,6 +507,12 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: Trip and Entangle traps causes nets, plants or webbing to trip and entangle all limbs on a
+      target. A target who fails to resist the Trip falls to the ground and is entangled on all locations.
+      A usable Dexterity of 4 is sufficient to avoid the effects of the trip but the character is still
+      entangled by their feet. A character with at least <Strength> can break the hold, taking 5 seconds
+      per entangled location. A target who has been Entangled on all locations is a valid target for Backstab
+      or Sniping from any direction until they have freed 2 locations.
   - title: Mass <Strength> Trip and Entangle
     range: null
     duration: 15 minutes
@@ -512,6 +522,8 @@ traps:
     power: null
     prerequisite: <Strength> Trip and Entangle
     primary_only: null
+    effect: Everyone within 10’ of a Mass Trip and Entangle trap when triggered is targeted by a Trip
+      and Entangle trap.
   - title: Thunder Clap Trap <n>
     range: 10’ radius
     duration: 10 seconds
@@ -521,6 +533,8 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: The trap user calls “Thunder Clap <n>”. Any character with Toughness less than <n> is is Stunned
+      for 10 seconds.
   - title: Flash <n>
     range: null
     duration: 10 seconds
@@ -530,6 +544,12 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: 'Any target with Toughness less than <n> is blinded (see The System for a description of this
+      effect). With the following additional penalty:
+
+
+      - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the
+      10 seconds automatically misses.'
   - title: Spike Trap <n>
     range: null
     duration: Instantaneous
@@ -539,6 +559,19 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: 'Causes (N) Piercing Normal Damage to a single leg as the target’s own weight drives them
+      into the hidden spikes. Salves which do not cause damage, such as Weakness Salves, may be applied
+      to Spike Trap, as can Lethal Strike but spells and miracles cannot be. Immolate or Float makes a
+      target immune to Spike Trap.
+
+
+      Lethal Strike when applied to a Spike Trap lasts until the trap is triggered. The Lethal Strike
+      use is consumed when the trap is triggered. There are no requirements for the target to be surprised
+      or incapacitated to deliver Lethal Strike via Spike Trap.
+
+
+      Spike Traps may be deployed as Subdue Spike Traps. This option is chosen at the point of trap deployment
+      and cannot be changed afterward.'
   - title: Single/Double Fracture Trap
     range: null
     duration: Instantaneous
@@ -548,6 +581,24 @@ traps:
     power: null
     prerequisite: Spike Trap 20 (Single)/30 (Double); Spike Trap 20; Spike Trap 30
     primary_only: null
+    effect: 'Fracture Trap fractures one (Single) or both (Double) of the affected character’s legs. The
+      effect of a fractured leg is as follows:
+
+
+      Location Effect Leg Character cannot move as effectively. Character is reduced to a walking speed.
+      Character’s Dexterity is reduced by 4 for each fractured leg. Character can ignore this penalty
+      for one attack, but this breaks the fractured location(s).
+
+
+      A Heal Wounds 14 miracle on the location will repair the Fracture, but not heal any other damage
+      (also any healing over 14 is wasted). If both Bind Wounds and Set Broken Bone skills are used, the
+      effects are removed, though any strenuous activity (fighting, running, casting spells/miracles above
+      level 1, etc) will cause the injury to re-occur. Assuming no strenuous activity, the location will
+      fully recover in 24 hours.
+
+
+      To learn Fracture Trap, a character must first learn Spike Trap 20. To learn Double Fracture Trap
+      a character must first learn Spike Trap 30.'
   - title: Shrivel Trap
     range: null
     duration: 15 minutes
@@ -557,6 +608,28 @@ traps:
     power: null
     prerequisite: Spike Trap 15 (Single)/25 (Double); Spike Trap 15; Spike Trap 25
     primary_only: null
+    effect: 'Shrivel Trap puts one (Single) or two (Double) legs on half the maximum Body Points plus
+      any Power Armour. If the location is already on less than half Body Points, this trap has no effect.
+
+
+      Example: Aramis has 28 Body Points on his legs and is currently in a Harden 3, when he is struck
+      by a Shrivel Trap to his legs. The Body Points on these locations immediately drop to 17 (half 28
+      plus the Power protection supplied by the Harden). After fighting for a few more minutes, his legs
+      Body Points have been further reduced to 5 when he is again struck by a Shrivel Trap to his legs.
+      However, as his Body Points on this location are less than half, it has no effect.
+
+
+      The effect of the Shrivel lasts for 15 minutes or until the target receives 32 points of simultaneous
+      wounds healing to the effected location. Any other curing on a Shrivelled location will only take
+      the Body Points to half the character’s maximum Body Points for the location.
+
+
+      Example: Aramis decides he needs to fix his Chest and casts Heal Wounds 20 on it. However, due to
+      the Shrivel, he can only raise the Body Points on this location to 14.
+
+
+      To learn Shrivel Trap, a character must first learn Spike Trap 15. To learn Double Shrivel Trap
+      a character must first learn Spike Trap 25.'
   - title: Glowing Mark Trap <n>
     range: 20’
     duration: 15 minutes
@@ -566,6 +639,13 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: 'Glowing Mark lines the targets body with a glowing red flame, which doesn’t actually cause
+      any damage, but does make the target easier to see, even in bright daylight.
+
+
+      For the duration of the spell, the target’s Dexterity bonus is reduced by <n>, to a minimum of 0.
+      In addition, Glowing Mark traps negate the effects of invisibility, causing the target to be seen
+      clearly.'
   - title: Knockback Trap
     range: null
     duration: Instantaneous
@@ -575,6 +655,11 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: 'A character who fails to resist is knocked back 10’ as if they had suffered an attack with
+      the Knockback special strike.
+
+
+      The direction of the Knockback is chosen when the trap is set.'
   - title: Dazzle Trap <n>
     range: null
     duration: 15 minutes
@@ -584,6 +669,9 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: Partially dazzles the targeted character, making it difficult for them to see. The target’s
+      physical damage is reduced by <n>. This does not reduce damage from any traps the targetted character
+      has set.
   - title: Mass Scare Trap <n>
     range: null
     duration: 1 minute
@@ -593,6 +681,18 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: 'All characters within 10’ of the trap who fail to resist must flee the area immediately until
+      they are out of sight. The effect lasts for 1 minute (or until the activated trap is disarmed),
+      during which time the effected character flees whenever they approach the area. This includes the
+      user if in range when activated.
+
+
+      Scare traps are Fear effects for the purposes of Courage effects, Remove Fear abilities and immunity
+      to Fear. They are natural.
+
+
+      A Mass Scare trap remains in place after being triggered, and can be located without requiring Recognise
+      Tracks.'
   - title: Disable Trap <skill>
     range: null
     duration: Instantaneous
@@ -602,6 +702,42 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
+    effect: 'Disable Trap is not a trap, but a method of disabling traps already put in place. By taking
+      the time usually needed to place a trap of the level of the Disable trap, the trap setter removes
+      all existing traps within 5’ up to the level of their Disable Trap.
+
+
+      Example: Gaheris sees a Red trap rope on the path, representing a Spike Trap 20. As this only requires
+      Proficiency to see, he can disable it with his Disable Trap Proficiency. If it was represented with
+      a yellow rope, needing Specialisation, he could not.
+
+
+      Example: Ramson has laid 5 Spike Trap 15s in close proximity to defeat a megalomaniacal fae Lord
+      Emperor. If the fae used Disable Trap, they would remove all of them at once. No Lord Emperor would
+      ever bother learning Disable Trap however.
+
+
+      A character can use Disable Trap at one level lower as Trigger Trap, or two levels lower as Hold
+      Trap. These special uses require the character to be within 10’ of the Trap they are triggering,
+      but can be done instantaneously.
+
+
+      Trigger Trap
+
+
+      The user nominates a trap that they can detect, using Recognise tracks or other means, and trigger
+      all traps they can detect within 5’ of it up to the level of their Trigger Trap immediately. The
+      user takes no effects from the trap unless the trap targets multiple people.
+
+
+      Hold Trap
+
+
+      The user nominates a trap that they can detect, using Recognise tracks or other means and prevent
+      all traps within 5’ of it up to the level of their Hold Trap from being activated by any means for
+      the next 15 minutes. To nominate a trap, the character must point at it using their primary hand,
+      or lay their own trap rope over the existing rope in order to mark it as Held. A character with
+      Ambidexterity can nominate traps with both hands, including simultaneously.'
 hero_ability_examples:
 - name: Flexible Fighter
   cost: 1-2KF

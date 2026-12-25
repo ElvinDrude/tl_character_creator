@@ -61,7 +61,7 @@ class Availability(StrEnum):
 
 
 class CastingDescription(_Model):
-    """The header fields of a casting's description (the Effect text is not stored)."""
+    """A casting's description: its header fields and Effect text."""
 
     title: str
     """The description heading, e.g. "Fire Dart <n>" or "Destroy (T)/(R)"."""
@@ -77,6 +77,9 @@ class CastingDescription(_Model):
     primary_only: str | None = None
     """The School / Sect that must be the caster's primary one to learn it: "Fire Form
     can only be learnt and cast if Fire is the primary School of the caster"."""
+    effect: str | None = None
+    """The Effect text, paragraphs separated by blank lines (struck-out text left
+    out); None if the description has no "Effect:" field."""
 
 
 class CastingEntry(_Model):

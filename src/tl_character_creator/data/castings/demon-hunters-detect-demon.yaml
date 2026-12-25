@@ -29,3 +29,45 @@ descriptions:
   duration: 15 minutes
   type: Informational
   target: Area
+  effect: 'For Detect Demon 1:
+
+
+    - The caster will be made aware of all Demons within 10’, even those that cannot be seen by normal
+    eyesight. You can also determine whether an Demon will regenerate after being ‘killed’.
+
+
+    - This is a passive miracle, it will not automatically warn you of undead in the area. In order to
+    detect undead, you must Concentrate and call “Detect Demon”.
+
+
+    For Detect Demon 2:
+
+
+    - All effects from Detect Demon 1.
+
+
+    - Additionally the caster will be made aware of the type of any Demon that they can see (this is analogous
+    to the caster having Recognise Creature Mastery for Demons only) by calling “Recognise Demon Mastery”.
+
+
+    For Detect Demon 3:
+
+
+    - All effects from Detect Demon 2.
+
+
+    - Additionally the caster will be made aware of the type of any Demon that they can see (this is analogous
+    to the caster having Recognise Creature Legendary Mastery for Demons only) by calling “Recognise Demon
+    Legendary Mastery”.
+
+
+    - OPTIONALLY if specified by the GM additional information about the Demon (this is not stats information,
+    but could be pacts entered, how created, true names etc.)
+
+
+    Example: Naismith casts Detect Demon 2, before encountering 2 Fire Demons and an Earth Devil. He calls
+    “Recognise Demon Mastery”. The monsters reply Dextrous Fire Demon and Tough Earth Devil appropriately.
+
+
+    Later once they have been killed, while standing within 10’ of the Earth Devil he calls “Detect Demon”.
+    The Earth Devil responds “Yes” as it will regenerate.'

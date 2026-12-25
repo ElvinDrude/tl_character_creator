@@ -382,54 +382,121 @@ descriptions:
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'This spell allows the target to use a particular one handed weapon type (chosen when the spell
+    is cast) as if they had a skill level of <skill>.
+
+
+    One handed Specialisation and higher also allow the target to use the weapon to cause Subdue damage
+    as though they had the Subdue Proficiency skill in the weapon type.
+
+
+    This includes Dagger.
+
+
+    This DOES NOT include Fist.'
 - title: 2H Weapon <skill>
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'This spell allows the target to use a particular two handed weapon type (chosen when the spell
+    is cast) as if they had a skill level of <skill>.
+
+
+    Two handed Specialisation and higher also allow the target to use the weapon to cause Subdue damage
+    as though they had Subdue proficiency in the weapon type.
+
+
+    This includes Staff.'
 - title: Throwing <skill>
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: This spell allows the target to use a particular throwing weapon type (chosen when the spell
+    is cast) as if they had a skill level of <skill>.
 - title: Shield <skill>
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: This spell allows the target to use a shield as if they had a skill level of <skill>. The size
+    of shield (either small or large) is chosen at the time of casting.
 - title: Mystic Life <n>
   range: Self
   duration: 15 minutes/Instantaneous
   type: '-'
   target: Person
+  effect: 'This can be cast in two ways:
+
+
+    - As a duration effect Mystic Life <n> increases the targets current and maximum Life Points by <n>
+    and maximum Body Points by <n>/3 on legs, arms & head and 2*<n>/3 on chest. All healing effects will
+    function as if the caster has the increased Life and Body Points, including using the instant version
+    of Mystic Life as below. At the end of the spell any excess Life and Body Points disappear.
+
+
+    - As an instant effect Mystic Life <n> heals <n> Life Points and <n> intelligent Body Points.
+
+
+    Example: Coseon has a maximum of 27 Life and is fully healed. He casts Mystic Life 12 increasing his
+    maximum Life to 39 with the associated maximum Body of 26 on his Chest and 13 on other locations.
+    He is attacked twice, taking 4 points of damage to his Left Arm and 4 points of damage to his Chest.
+    He is now on 31 Life, 9 Left Arm & 22 Chest. He casts the instant version of Mystic Life 6, this means
+    he is now on 37 Life, 11 Left Arm & 26 Chest.
+
+
+    When creating an item of Mystic Life you must decide at the point of creation whether it is the duration
+    or instant version. Permanent items can only use the duration version.'
 - title: <Strength> Strength
   range: Touch
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'Gives the target additional levels of Strength for 15 minutes, as the Strength skill. This
+    increases the amount of damage he does with a weapon, and allows him to break out of some spells and
+    miracles.
+
+
+    Note that this is not cumulative with any other strength increasing spell/miracle or with any Strength
+    increasing skill.'
 - title: Mystic Armour <n>
   range: Self
   duration: 15 minutes
   type: Defensive, Optional
   target: Person
+  effect: Mystic Armour gives the target <n> points of Normal armour and <n> Power armour.
 - title: Mystic Blade <n>
   range: Touch
   duration: 15 minutes
   type: Protective, Optional
   target: Weapon
   power: Mystic
+  effect: 'Mystic Blade can be cast on any weapon and adds <n> Power damage for 15 minutes. Mystic Blade
+    0 causes no additional damage, but does protect the weapon from being destroyed.
+
+
+    The call upon a successful hit is “Mystic <n>”, if the weapon is doing additional damage.'
 - title: Mystic Dexterity <n>
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'Dexterity <n> increases the target’s Dexterity by <n>. Note that the Dexterity penalties for
+    wearing armour and armouring spells/miracles still apply.
+
+
+    Dexterity enhances your natural dexterity, so if you’re not moving it doesn’t work i.e. if you’re
+    paralysed or frozen, it will not help.'
 - title: Mystic Toughness <n>
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: This spell increases the target’s Toughness by <n>.
 - title: Ambidexterity
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: This spell gives the target the Ambidexterity skill.

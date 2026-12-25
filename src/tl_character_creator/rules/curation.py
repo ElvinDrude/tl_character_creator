@@ -32,6 +32,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from .adepts import AdeptCuration, check_adepts
+from .casting_effects import CastingEffects
 from .castings import CastingListKind
 from .changelog import RulesChange
 from .dataset import DataSet
@@ -130,6 +131,8 @@ class Curation(_Model):
     hero_abilities: list[HeroAbilityCuration]
     rules_changes: list[RulesChange]
     """Things renamed or removed by rules changes (`changelog`)."""
+    casting_effects: list[CastingEffects]
+    """What castings do to combat values (`casting_effects`)."""
 
 
 class CurationReport(BaseModel):
@@ -175,6 +178,7 @@ def load_curation(directory: Path = BUNDLED_CURATION_DIR) -> Curation:
             "adepts": _read_yaml(directory / "adepts.yaml"),
             "hero_abilities": _read_yaml(directory / "hero_abilities.yaml"),
             "rules_changes": _read_yaml(directory / "rules_changes.yaml"),
+            "casting_effects": _read_yaml(directory / "casting_effects.yaml"),
         }
     )
 

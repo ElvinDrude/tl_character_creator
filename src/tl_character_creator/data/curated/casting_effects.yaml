@@ -1,0 +1,160 @@
+# Hand-curated from the casting descriptions (rules/casting_effects.py): what each casting
+# does to combat values. Drafted by rules/draft_casting_effects.py, then reviewed. Each
+# `text` quotes the description's Effect; a test checks it's still there, and that every
+# candidate casting (rules.casting_effects.weapon_candidates) has an entry.
+#
+# Weapons (M5b slice 1b). Armour and shield effects come with their slices.
+
+# Normal damage -----------------------------------------------------------------------
+
+- casting: Blade Sharp <n>
+  lists: [Earth]
+  text: "Increases the Normal damage of a bladed weapon by <n> points up to a maximum of the weapon’s base damage"
+  effects:
+    - {type: normal_damage, damage_type: Sharp, raises_strength_limit: true}
+
+- casting: Bludgeon <n>
+  lists: [Earth]
+  text: "Increases the Normal damage of a bludgeoning weapon by <n> points up to a maximum of the weapon’s base damage"
+  effects:
+    - {type: normal_damage, damage_type: Blunt, raises_strength_limit: true}
+
+- casting: Strengthen <n>
+  lists: [Order]
+  text: "When cast on a weapon, Strengthen increases the amount of Normal Damage done by <n>"
+  note: >-
+    "The total damage provided from the weapon and this miracle cannot exceed double the
+    base Normal Damage": at most the base, as for Blade Sharp. Its armour and shield
+    effects come with those slices.
+  effects:
+    - {type: normal_damage}
+
+- casting: Shillelagh <n>
+  lists: [Tree]
+  text: "The first is to increase the Normal Damage of the weapon by <n>, the second is to add <n> Power Damage."
+  note: Non-metal weapons only; either option at most the weapon's base (R173).
+  options:
+    - label: Normal damage
+      effects:
+        - {type: normal_damage, non_metal: true}
+    - label: Power damage
+      effects:
+        - {type: power_damage, call: Sap, non_metal: true, limited_to_base: true}
+
+# Power damage ------------------------------------------------------------------------
+
+- casting: Ice Blade <n>
+  lists: [Water]
+  text: "adds <n> cold Power damage"
+  effects:
+    - {type: power_damage, call: Ice}
+
+- casting: Flame Blade <n>
+  lists: [Fire]
+  text: "adds <n> fire Power damage"
+  effects:
+    - {type: power_damage, call: Fire}
+
+- casting: Chaos Blade <n>
+  lists: [Chaos]
+  text: "The weapon causes <n> points of Power damage."
+  note: The weapon's lost base damage after each casting isn't modelled.
+  effects:
+    - {type: power_damage, call: Chaos}
+
+- casting: Unholy Strike <n>
+  lists: [Death]
+  text: "The weapon causes additional <n> Unholy Power damage"
+  effects:
+    - type: power_damage
+      call: Unholy
+      against: living creatures and extra planar creatures of Justice, Life, Freedom and Balance
+
+- casting: Bless <n>
+  lists: [Life]
+  text: "When cast on a weapon, it adds <n> Power damage"
+  note: Its armour on a person comes with the armour slice.
+  effects:
+    - type: power_damage
+      call: Holy
+      against: Undead and extra planar creatures of Might, Death, Anarchy, Order, Chaos and Balance
+
+- casting: Mystic Blade <n>
+  lists: [Spellsword]
+  text: "Mystic Blade can be cast on any weapon and adds <n> Power damage for 15 minutes."
+  effects:
+    - {type: power_damage, call: Mystic}
+
+- casting: Shadow Blade <n>
+  lists: [Dark]
+  text: "Dusk: adds <n> Power damage"
+  note: The dusk value (R170); <n-1> by day, <n+1> at night.
+  effects:
+    - {type: power_damage, call: Dark}
+
+- casting: Sun Blade <n>
+  lists: [Illuminati]
+  text: "Dusk/Dawn: adds <n> Power damage"
+  note: The dusk value (R170); <n+1> by day, <n-1> at night.
+  effects:
+    - {type: power_damage, call: Sun}
+
+# Strength and claws ------------------------------------------------------------------
+
+- casting: <Strength> Strength
+  lists: [Earth, Spellsword, Order, Animal]
+  text: "Gives the target additional levels of Strength"
+  note: >-
+    "Not cumulative with any other strength increasing spell/miracle or with any Strength
+    increasing skill": the higher counts (R171).
+  effects:
+    - {type: strength}
+
+- casting: Claw Hand <n>
+  lists: [Animal]
+  text: "The character’s hands are turned into claws which do <n> points of Normal damage per hit."
+  note: The claws' base damage (R169).
+  effects:
+    - {type: claws}
+
+# Reviewed: no effect on weapon damage ------------------------------------------------
+
+- casting: Metal Immunity (S)/(T)
+  lists: [Earth]
+  text: "Metal Immunity provides DR10 [Metal]"
+  note: Damage reduction for the target (the armour slice), not weapon damage.
+
+- casting: Wood Immunity (S)/(T)
+  lists: [Tree]
+  text: "Wood Immunity provides DR10 [Wood]"
+  note: Damage reduction for the target (the armour slice), not weapon damage.
+
+- casting: Immunity to Normal Damage
+  lists: [Necromancy]
+  text: "Immunity to Normal Damage provides DR10 [Normal]"
+  note: Damage reduction for the target (the armour slice), not weapon damage.
+
+- casting: Protection
+  lists: [Order]
+  text: "provides no additional damage/protection/breakage value"
+  note: Only protects the object from being destroyed.
+
+- casting: Shocking Grasp <n>
+  lists: [Air]
+  text: "Causes <n> Power Body Damage to the location touched."
+  note: An attack of its own, not a weapon's damage.
+
+- casting: Seasonal Hands <n>
+  lists: [Seasonal]
+  text: "Seasonal Hands causes a burst of intense type to shoot from the casters hands"
+  note: An area attack of its own, not a weapon's damage.
+
+- casting: Storm Hand <n>
+  lists: [Air]
+  text: "For 15 minutes the caster can cause <n> points of Power damage with their hands."
+  note: A hand-attack effect, left out for now (R172).
+
+- casting: Storm Hand <n>
+  lists: [Weather]
+  text: "For 15 minutes the character can cause <n> points of Power damage with their main hand."
+  note: A hand-attack effect, left out for now (R172).

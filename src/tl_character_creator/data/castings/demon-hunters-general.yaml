@@ -51,6 +51,7 @@ descriptions:
   type: Offensive
   target: Demon
   resisted_by: Willpower
+  effect: The targeted Demon is immediately returned to its home Plane if it fails to resist.
 - title: Mass Dismiss Demon <n>
   range: 20’
   duration: Instantaneous
@@ -58,3 +59,5 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Dismiss Demon <n>
+  effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
+    and every demon within 10’ is targeted by a Dismiss Demon <n>.

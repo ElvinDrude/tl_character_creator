@@ -574,6 +574,16 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 1b-i (awaiting review): weapon casting effects as data (R170-R173).
+  - Casting descriptions keep their Effect text (`CastingDescription.effect`, struck-out
+    words left out): 410 of 415 descriptions have one.
+  - `rules/casting_effects.py`: effect types (Normal damage up to the base, maybe raising
+    the Strength limit; Power damage with its call and targets; Strength levels; claws'
+    base), amounts scaling with the casting's number, options chosen when cast.
+  - `weapon_candidates`: the castings that may change weapon damage (25 on 21 titles);
+    `rules/draft_casting_effects.py` parses their Effect text into a draft; the reviewed
+    entries are `curated/casting_effects.yaml` (14 with effects, 8 reviewed as having
+    none). Tests: each quote is still on its page; every candidate is curated.
 - M5b, slice 1a (committed `c10ef96`): weapon damage (R166-R169).
   - The System page's Normal Damage table is data (`rules/equipment.py`, `DataSet.weapons`):
     each weapon kind's base damage per way it's used (2H Spear 7 Sharp / 6 Blunt), material,
@@ -804,6 +814,8 @@ changes what a character saves). To design with the user; the rules found so far
   - 1a (done, `c10ef96`): the weapon table, the inventory, damage from base,
     quality, Favoured / Chosen, skill and Strength (numbers from the Skills page), soft
     fist damage. Claws (R169): never halved; their base comes from Claw Hand in 1b.
+  - 1b-i (built, awaiting review): casting Effect text in the data; weapon effects
+    curated from a parsed draft (R170-R173). 1b-ii: the what-if values.
   - 1b: weapon castings: effects parsed from the descriptions into a draft (Blade Sharp,
     Bludgeon, Strengthen, Shillelagh; the Power-damage castings such as Ice / Flame /
     Chaos Blade, Bless, Unholy Strike; Strength castings; Claw Hand), a short list of

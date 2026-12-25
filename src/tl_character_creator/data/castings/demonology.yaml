@@ -196,24 +196,73 @@ descriptions:
   duration: 15 minutes
   type: —
   target: Area
+  effect: 'Summon Demon <n> summons a Rank <n> Minor Demon with the following abilities:
+
+
+    Rank: <n> Skill Table: Demon Damage: 2 (claws) Life Points: 45 Powers: 10 Standing (Chaos) 5 Mana
+
+
+    Each extra level of Summon Demon increases the demon’s Rank, increasing its Character Points as usual.
+
+
+    These Character Points can be spent on skills from the Demon Skill Table or on the powers described
+    in the Creatures chapter.
+
+
+    The Demon is only able to stay on the summoned plane for the duration of the Summon spell, unless
+    contained within a Pentacle or the target of a Bind Demon spell. The summoned Demon will immediately
+    try to attack its summoner, so the Demonologist needs to have a method for avoiding this. The usual
+    methods are to summon the Demon into a Pentacle or quickly cast a Control Demon spell.
+
+
+    Control is immediately broken if
+
+
+    - The caster ever attacks the Demon.
+
+
+    - The Demon is destroyed.
+
+
+    - Another Demonologist casts a Control Demon of the required level or higher.
+
+
+    - The caster orders the Demon to make a permanent sacrifice of Life, Mana or Standing.
+
+
+    Demon’s are usually willing to attack even if they face certain death because when they are ‘killed’
+    they merely return to the Plane of Chaos. The exception to this is if the Demon is somehow controlled
+    on its home Plane.'
 - title: Bind Demon <n>
   range: 20’
   duration: Variable
   type: Offensive
   target: Demon
   resisted_by: '-'
+  effect: 'Bind Demon is used to extend the duration that a Demon can remain on the home Plane after being
+    Summoned as follows:
+
+
+    Level Duration 0 15 minutes 1 1 hour 2 4 hours 3 16 hours 4 64 hours 5 256 hours (10 days) 6 1024
+    hours (42 days) 7 4096 hours (170 days) 8 16384 hours (2 years) 9 65536 hours (7 years) 10 262144
+    hours (30 years)'
 - title: Dismiss Demon <n>
   range: 20’
   duration: Instantaneous
   type: Offensive
   target: Demon
   resisted_by: Willpower
+  effect: The targeted Demon is immediately returned to its home Plane if it fails to resist.
 - title: Control Demon <n>
   range: 20’
   duration: 15 minutes
   type: Offensive
   target: Demon
   resisted_by: Willpower
+  effect: The targeted Demon must obey the commands of the caster if it fails to resist. If the Demonologist
+    knows the Demon’s True Name, the spell level is effectively doubled. Control is immediately broken
+    if the caster attacks the Demon or otherwise places the Demon in danger. Control can also be lost
+    if another Demonologist casts a Control Demon of the required level or higher.
 - title: Wrack <n>
   range: 20’
   duration: Instantaneous plus 15 minutes
@@ -221,17 +270,81 @@ descriptions:
   target: Person, Demon
   resisted_by: Power Armour
   power: Chaos
+  effect: 'Wrack <n> causes <n> points of Power damage to every location of the target creature and <n>
+    Life Point damage. It addition, if any damage is caused (or if damage is soaked by Endurance), the
+    target is Stunned (the spell also causes extreme pain, which stops the target from initiating any
+    action for 10 seconds. If attacked, they can still defend themself but cannot attack back, for example.
+    At the very least, the target should scream and drop to at least one knee).
+
+
+    Demons are Vulnerable to Wrack, and their Willpower is temporarily reduced for 15 minutes by the damage
+    taken from a Wrack casting. A Demonologist can downcast Wrack to extend the duration of this reduction
+    in the usual manner.'
 - title: Demon Mind <n>
   range: Touch
   duration: 24 Hours
   type: Non-Stackable
   target: Demon
+  effect: 'The targeted Demon loses knowledge of one spell for each level up to <n>, as long as it knows
+    a spell of that level. The Demonologist gains knowledge of these spells for the duration of the spell
+    and can cast these as normal spells as long as they have mana to do so. The Demonologist does not
+    need to know any pre-requisites, and can cast spells from their opposing elemental school. The Demon
+    loses knowledge of all the spells chosen, and any spells that require those spells as pre-requisites.
+    The Demon regains the lost abilities at Sunrise after the spell ends or is dispelled, or when they
+    next Pray or Meditate, whichever is the sooner.
+
+
+    Example: The Count St Germaine casts Demon Mind 4 on an Earth Demon who knows the following spells:
+    * Endurance 6 (Level 0 and 1) * Mend T (Level 0) * Mend R (Level 1) * Double Strength (Level 2 and
+    Level 4) * Ironskin 2 to 10 (Levels 1 to 4)
+
+
+    He chooses to gain Mend T (Level 0), Endurance 6 (Level 1), Strength (Level 2) and Ironskin 10 (Level
+    4). He could have chosen a Level 3 spell but chose not to. The Demon loses the ability to cast Mend
+    R and Double Strength but can still cast Ironskin 8. The Count St Germaine cannot cast Endurance 3,
+    but the Demon still can.
+
+
+    Demon Mind can only be cast on a Demon who is willing, under a Control Demon spell or subject to a
+    Pact.
+
+
+    If the Caster has Demonic spells in excess of their natural Willpower, the spell also manifests a
+    Spiritual Influence equal to the spell level.
+
+
+    Example: The Count St Germaine has 4 Natural Willpower and casts Demon Mind 5. As long as Demon Body
+    is active, he has a Spiritual Influence of “Demon Mind, Demonology Level 5”'
 - title: Demon Body <n>
   range: Touch
   duration: 24 Hours
   type: Non-Stackable
   target: Demon
   resisted_by: Willpower
+  effect: 'The targeted Demon loses up to <n> selections from the following list from its base abilities.
+    An ability that the Demon does not have, or that would immediately kill or banish the demon cannot
+    be chosen.
+
+
+    Life Points: 12 Standing: 12 Mana: 12 Dexterity: 1 Strength: 1 Toughness: 1
+
+
+    These abilities are added to the Demonologist’s base abilities, and stack with Dexterity and Toughness
+    increasing castings where appropriate. The Demon regains the lost abilities at Sunrise after the spell
+    ends or is dispelled, or when they next Pray or Meditate, whichever is the sooner.
+
+
+    Demon Body can only be cast on a Demon who is willing, under a Control Demon spell or subject to a
+    Pact.
+
+
+    If the Caster has Demonic abilities in excess of their natural abilities, the spell also manifests
+    a Spiritual Influence equal to the spell level.
+
+
+    Example: The Count St Germaine has 1 natural Toughness and casts Demon Body 2 on a willing demon,
+    choosing to take 2 points of Toughness. As long as Demon Body is active, he has a Spiritual Influence
+    of “Demon Body, Demonology Level 4”'
 - title: Mass Dismiss Demon <n>
   range: 20’
   duration: Instantaneous
@@ -239,6 +352,8 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Dismiss Demon <n>
+  effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
+    and every demon within 10’ is targeted by a Dismiss Demon <n>.
 - title: Mass Control Demon <n>
   range: 20’
   duration: Instantaneous
@@ -246,3 +361,5 @@ descriptions:
   target: Area
   resisted_by: Willpower
   prerequisite: Control Demon <n>
+  effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
+    and every demon within 10’ is targeted by a Control Demon <n>.

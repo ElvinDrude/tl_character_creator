@@ -382,70 +382,308 @@ descriptions:
   duration: 15 minutes
   type: Not stackable
   target: Person
+  effect: 'Endurance <n> provides an ablative buffer of <n> points, reducing any damage taken until the
+    points have all been used up. Endurance also absorbs casting damage.
+
+
+    Example: Tinker, an Elven Earth Mage, casts Endurance 9 on herself just before she is hit for 4 points
+    of damage by a Goblin. This causes her no damage, but the ‘buffer’ from her Endurance is reduced to
+    5. She then casts a Double Grip (T), a level 3 spell which would normally cause her 3 points of damage.
+    However, this damage also comes off her Endurance, leaving 2 points left. She is then struck by another
+    Goblin, also doing 4 points of damage. The last points from her Endurance are used up and Tinker takes
+    the remaining 2 points of damage.
+
+
+    Spells and miracles which cause damage to every location as well as life (e.g. Fire Dart, Disruption,
+    etc.) have their base damage reduced by the Endurance with any left over taken off all locations and
+    life.
+
+
+    Example: Later on Tinker is again involved in battle, this time against an enemy Fire Mage, and quickly
+    casts her Endurance 9. She is almost immediately hit by a Fire Dart 6. This takes down 6 points from
+    her Endurance but leaves her unharmed. The enemy Mage then repeats the trick, taking down the remaining
+    3 points from her Endurance with the rest getting through. Tinker takes 3 points of damage to each
+    location and 3 points to her life.
+
+
+    Note: only one Endurance spell of any level can be cast on a character at any one time and the spell
+    is still in effect even after it has been reduced to 0. To cast another Endurance before a previous
+    one expires thus requires the original to be dispelled or Cancelled.
+
+
+    Example: Tinker wants to recast Endurance 9, but the previous one is still in effect. She can either
+    wait for 15 minutes or cast Dispel 2 on the old Endurance 9 or concentrate for 30 seconds to cancel
+    the spell.
+
+
+    Any damage to your Endurance is effectively damage to you. This means that it does not protect you
+    from anything that must do real damage to take effect, such as Lethal Strike or the stun from a Wrack.
+    It does not prevent you from being interrupted while casting, or from being woken up while under the
+    effects of Sleep or Coma.
+
+
+    Example: Tinker has 2 points of Normal Armour. She is attacked by a monster doing 6 Lethal 5, thus
+    she would normally take 4 Body Points to the head and 4 Life Points, then bleed for 5 Life Points
+    every second that follows. If she had an Endurance 9 already cast up, this would soak up the initial
+    4 Body/Life points and 1 second of subsequent bleeding. Then she would continue to bleed to death.
+
+
+    Example: This time Tinker is attacked by a ghoul doing 6 Paralysis 2. She would normally lose 4 Body
+    and Life Points, then be paralysed if her Toughness is less than 2. If she had an Endurance 9 cast
+    up, this would soak the 4 Body/Life points, but she would still be paralysed if her Toughness was
+    low enough.'
 - title: <Strength> Strength
   range: Touch
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'Gives the target additional levels of Strength for 15 minutes, as the Strength skill. This
+    increases the amount of damage they do with a weapon, and allows them to break out of some spells
+    and miracles.
+
+
+    Note that this is not cumulative with any other strength increasing spell/miracle or with any Strength
+    increasing skill.'
 - title: Bludgeon <n>
   range: Touch
   duration: 15 minutes
   type: –
   target: Weapon (Blunt)
+  effect: 'Increases the Normal damage of a bludgeoning weapon by <n> points up to a maximum of the weapon’s
+    base damage (i.e. a 1H Mace, base 4, can have up to Bludgeon 4 cast on it). A spell of too high a
+    level has its effect reduced to the maximum possible for the weapon.
+
+
+    The additional damage is non-magical and hence the weapon is not protected. The call is simply the
+    new level of damage (e.g. a character wielding a 1H Mace, base 4, with Bludgeon 2 calls “Blunt 6”).
+
+
+    The enhancement from this spell increases the amount of Strength that can be added to the damage.
+
+
+    Bludgeon can be used on blunt throwing weapons (e.g. rocks).
+
+
+    Bludgeon cannot be used on claws.
+
+
+    If a weapon with a Bludgeon on is destroyed, and the weapon is subsequently mended, the Bludgeon will
+    still be on it, if it hasn’t run out.'
 - title: Blade Sharp <n>
   range: Touch
   duration: 15 minutes
   type: –
   target: Weapon (Sharp)
+  effect: 'Increases the Normal damage of a bladed weapon by <n> points up to a maximum of the weapon’s
+    base damage (i.e. a 1H Sword, base 4, can have up to Blade Sharp 4 cast on it). A spell of too high
+    a level has its effect reduced to the maximum possible for the weapon.
+
+
+    The additional damage is non-magical and hence the weapon is not protected. The call is simply the
+    new level of damage (e.g. a character wielding a 1H Sword, base 4, with Blade Sharp 2 calls “Sharp
+    6”).
+
+
+    The enhancement from this spell increases the amount of Strength that can be added to the damage.
+
+
+    Blade Sharp can be used on bow/crossbow and sharp throwing weapons.
+
+
+    Blade Sharp cannot be used on claws.
+
+
+    If a weapon with a Blade Sharp on is destroyed, and the weapon is subsequently mended, the Blade Sharp
+    will still be on it, if it hasn’t run out.'
 - title: Shattering Blow <n>
   range: Self
   duration: 15 minutes
   type: Non-stackable
   target: Person
+  effect: 'After casting Shattering Blow <n>, the caster can perform <n> attacks doing +5 Normal damage
+    for the duration of the spell for the purposes of breaking a shield (or other object if allowed by
+    GM) only. Certain monsters may also be vulnerable to Shattering Blow, taking the effect as additional
+    damage (such as Crabs and shelled creatures). The caster must add the call “Shattering” to the damage
+    call before the attack is made, and if they miss that usage is wasted. At higher levels, Shattering
+    Blows can be combined into a single blow. Thus Shattering Blow 2 can either be used to perform two
+    attacks each with +5 Normal damage or a single attack with +10 damage.
+
+
+    Note, only one Shattering Blow spell of any level can be cast on a character at any one time and the
+    spell is still in effect even after it has been used. To cast another Shattering Blow before a previous
+    one expires thus requires the original one to be dispelled or cancelled.
+
+
+    Shattering Blow does not stack with Mighty Blow, but does stack with the Shattering Blow weapon adept.'
 - title: <Strength> Grip
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
   target: Person
   resisted_by: Strength
+  effect: 'Grip causes the ground to hold the target character for 15 minutes. Any part of the target’s
+    body touching the ground is effected as is any location which touches the ground within the previous
+    3 seconds before casting. If the character has Strength at least equal to the strength of the spell
+    (i.e. Strength for Grip, Double Strength for Double Grip, etc) they can break the hold in 5 seconds
+    per location. (i.e. A character with both feet held can break the hold in 10 seconds.)
+
+
+    You can Grip someone who is suffering the effects of an Earthquake, if so you will grip their head
+    & body (as their legs/arms are in the air).'
 - title: Warp (T)/(R)
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
   target: Object (Non-Metal)
   resisted_by: Protective casting
+  effect: Warp destroys any one non-metal (e.g. wood, bone, stone etc.) object either touched or up to
+    20’ away.
 - title: Mend (T)/(R)
   range: Touch/20’
   duration: Instantaneous
   type: –
   target: Object
+  effect: Mends any one object, up to a volume of 1 cubic foot.
 - title: Gather and Mend
   range: Touch
   duration: Instantaneous
   type: –
   target: Object
+  effect: 'Gather and Mend collects all the pieces of a broken object before mending it. Thus it can be
+    used to instantaneously fix something that would normally require 15 man minutes of piece collecting
+    first (i.e. for an object destroyed by a Disintegrate or which has been affected by Gale after being
+    broken).
+
+
+    The pieces must all be within 100’ of the target point. Regardless if the pieces are being held or
+    are enclosed, the pieces will disappear and reform into the object at the target point. If any pieces
+    are not within range, then no pieces will move.'
 - title: Earth Withdraw (S)/(T)
   range: Self/Touch
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'The target affected by Earth Withdraw sinks into the Plane of Earth. For the duration they
+    are unable to move, communicate, or effect the environment around them and the world cannot affect
+    the target.
+
+
+    In order to Earth Withdraw you cannot be restrained (e.g. by spells/miracles like Grip, Entangle etc.
+    or physically by being held/ropes etc.) and you must be touching a surface of earth or stone at least
+    as large as yourself (most often the ground).
+
+
+    When the Earth Withdraw ends, the target emerges from the same point that they entered. If the point
+    is occupied, then they will emerge at the nearest available point unconscious for 15 minutes or until
+    damaged.
+
+
+    The point at which the target withdraws from is magical and hence can be detected with skills/spells
+    like Rec Magic, Magic Sight etc.
+
+
+    Someone can cast an appropriate Dispel Magic on Earth Withdraw if they can detect the point they withdrew
+    from (as above) or know where it is as they saw them cast it/told exactly where it happened.
+
+
+    While withdrawn the following are true:
+
+
+    - The target can breathe.
+
+
+    - The target does still require sustenance (food & drink).
+
+
+    - The target can rest, sleep, pray & meditate and regain Life/Standing/Mana as appropriate.
+
+
+    - Any spells/miracles continue to affect the target and their duration decreases as normal.
+
+
+    - The target cannot cast any spells/miracles (this excludes Extend/Extension on the Withdraw specific
+    casting), use any items etc.
+
+
+    - Any injuries, bleeding, poisons/diseases etc. will continue to affect the target.
+
+
+    The caster can Cancel the spell to end the withdraw early. Though on an OOC note they should decide
+    on the duration of the withdraw before casting it, so cheating is avoided i.e. cancelling immediately
+    after the area is safe.'
 - title: Iron Skin <n>
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring
   target: Person
+  effect: 'Iron Skin makes the target’s skin tougher, protecting them from normal damage. The target gains
+    <n> points of Normal Armour.
+
+
+    The Dexterity penalty of the Iron Skin is equal to the Normal protection provided by the Iron Skin.'
 - title: Earth Form <n>
   range: Self
   duration: 15 minutes
   type: Non-stackable
   target: Person
   primary_only: Earth
+  effect: 'This spell begins transforming the target’s body into earth. The caster may select <n> options
+    from the following list:
+
+
+    - 2 Power Armour and DR2 [Metal]. Note if the target also has Metal Immunity up, this stacks, effectively
+    giving DR 12 [Metal]. Additional selections increase the Power Armour and DR by 2 each time.
+
+
+    - The targets hand attacks do normal damage (i.e. not soft damage) with a base of Blunt 3, which can
+    be increased with Bludgeon (cast once per hand) and used with Shattering Blow. Additional selections
+    increase the base damage by 3 each time.
+
+
+    - All Earth spells the target casts require 1 less Mana (minimum 1). This can only be selected once.
+
+
+    - The target is immune to one of the following spells: Grip & Warp. This stacks with Spell Immunity.
+    Additional selections can choose an additional spell.
+
+
+    While in Earth Form, the target can only cast spells from the school of Earth.
+
+
+    The target of Earth Form must have dedicated themselves to the element of Earth. Earth Form can only
+    be learnt and cast if Earth is the primary School of the caster and target.'
 - title: Tremor <n>
   range: Self
   duration: 1 Minute
   type: Offensive, Elemental
   target: Area (10’ Cone)
   resisted_by: Dexterity
+  effect: 'Tremor lasts one minute or until the caster decides to stop it. The caster must stand upright
+    and hold their arms in an arc. All characters within the arc who do not have sufficient Dexterity
+    are knocked back 20’ directly from the caster.
+
+
+    The Tremor is only in effect within the arc of the caster’s arms. The size of the arc can be chosen
+    by the caster (up to 180 degrees) but cannot be varied once cast. The Tremor ends when the duration
+    expires or the caster closes their arms (in which case it cannot be restarted without re-casting the
+    spell).
+
+
+    The caster can move at a slow walk and turn with a Tremor in effect.
+
+
+    Note that incorporeal beings and those under the effect of a Float spell are unaffected by Tremor.
+
+
+    Tremor has no effect on creatures under the ground or under the effects of Earth Withdraw.
+
+
+    Tremor will immediately trigger (and potentially affect the caster by) traps on the ground within
+    the cone equal to the level of the Tremor as follows.
+
+
+    Trap Level Phys-rep colour Tremor Level Proficiency Red 1 Specialisation Orange 1 Expertise Yellow
+    2 Mastery Green 3 Advanced Mastery Blue 4 Legendary Mastery Purple 5'
 - title: Mass <Strength> Grip
   range: 20’
   duration: 15 minutes
@@ -453,6 +691,8 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: Strength
   prerequisite: <Strength> Grip (R)
+  effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
+    and everyone within 10’ is targeted by a <Strength> Grip.
 - title: Mass Warp
   range: 20’
   duration: Instantaneous
@@ -460,21 +700,70 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: Protective casting
   prerequisite: Warp (R)
+  effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)
+    and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within
+    10’ of the point is affected by a Warp. The Warp targets items currently being used first, but continues
+    to other items of the specified type until it takes effect. If a type of Armour is specified, each
+    location is treated as a separate item and the Warp progresses from the strongest to the weakest.
+
+
+    In addition, all non-owned items of that type within 10’ of the point are affected by a Warp.
+
+
+    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating
+    them when a Priest of Chaos turns up and casts Mass Warp Weapon. Each character in the area will have
+    the weapon they are currently using affected by a Warp.
+
+
+    In the case where two weapons are being used, the primary weapon is affected first. If the weapon
+    is protected or an unsuitable material, the Warp will move to another weapon owned by the character,
+    targeting a secondary weapon followed by all other weapons starting with the largest (i.e. most damage).
+
+
+    The Warp stops affecting each character once it runs out of targets or it destroys a weapon.
+
+
+    The Warp also destroys all the weapons from the fallen as they are currently unowned.'
 - title: Mass Mend
   range: 20’
   duration: Instantaneous
   type: –
   target: Area (10’ Radius)
   prerequisite: Mend (R)
+  effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
+    and a type of item (Shield, Weapon, Armour), and everything of that type within 10’ is targeted by
+    a Mend.
 - title: Metal Immunity (S)/(T)
   range: Self/Touch
   duration: 15 minutes
   type: DR10 [Metal]
   target: Person
   prerequisite: Iron Skin 14/Iron Skin 20
+  effect: 'Metal Immunity provides DR10 [Metal] i.e. against Normal damage inflicted by a metal weapon
+    (or metal part of a weapon).
+
+
+    Power damage on metal weapons still harms the recipient of the spell as usual.'
 - title: Earthquake
   range: 20’
   duration: 10 seconds
   type: Offensive
   target: Area (10’ Radius)
   resisted_by: Dexterity 10
+  effect: 'Earthquake causes the ground in a small area to heave and undulate. The caster picks the centre
+    of the spell and everyone within a 10’ radius must fall to the floor, waving their arms and legs in
+    the air. Characters with 10 Dexterity and above do not fall to the floor, though they are unable to
+    move. Characters with 15 Dexterity and above can walk at a slow pace.
+
+
+    This spell will also cause anybody in the ground or under the effects of Earth Withdraw to take 10
+    Body Points of damage per location in the ground with an equivalent amount of Life Point damage as
+    they are first pummelled and then thrown out of the ground (or the Plane of Earth, in the case of
+    Earth Withdraw). Normal armour protects against this as usual, but Dexterity effects do not.
+
+
+    Note that incorporeal beings and those under the effect of a Float spell are unaffected by Earthquake.
+    N.B. you can Float ‘out’ of an Earthquake.
+
+
+    Earthquake will trigger ALL traps on the ground in the area, regardless of their level.'

@@ -427,6 +427,7 @@ def test_guild_file_can_hold_several_curations_sharing_items(
     shutil.copy(BUNDLED_CURATION_DIR / "adepts.yaml", tmp_path)
     shutil.copy(BUNDLED_CURATION_DIR / "hero_abilities.yaml", tmp_path)
     shutil.copy(BUNDLED_CURATION_DIR / "rules_changes.yaml", tmp_path)
+    shutil.copy(BUNDLED_CURATION_DIR / "casting_effects.yaml", tmp_path)
     (tmp_path / "guild_groups").mkdir()
     guilds = tmp_path / "guilds"
     guilds.mkdir()

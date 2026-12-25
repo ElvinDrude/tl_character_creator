@@ -302,63 +302,176 @@ descriptions:
   duration: Instantaneous
   type: Informational
   target: Person
+  effect: The caster will be made aware of all miraculous items, active miracles and followers of the
+    Path of Nature within 10’.
 - title: Power Sight
   range: Self
   duration: 15 minutes
   type: Informational
   target: Person
+  effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
+
+
+    This is a passive miracle. In order to see power, you must Concentrate and call “Power Sight”.
+
+
+    A Paladin’s Dedicated Weapon would be seen, as it is a miraculous item (Strengthen or Bless). A Paladin’s
+    Power/Normal armour bonus would not be seen.
+
+
+    If you have both Magic Sight and Power Sight active at the same time, you can tell the difference
+    between what is magical and what is miraculous.'
 - title: Discern Path
   range: 20’
   duration: Instantaneous
   type: Informational
   target: Person
+  effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
+    item). The caster learns how many miracles and of what level and from which Path are active on a specified
+    target with 20’. The target can be a person or an object.
+
+
+    If a person has not learnt any miracles, ceremonies, runesets or consecration skills then they have
+    no Path. A person who has learnt Druidic miracles is a follower of the Path of Nature and additionally
+    gives their primary sect.'
 - title: Divine Attunement
   range: Touch
   duration: Instantaneous
   type: Informational
   target: Item
+  effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
+    This saves them having to claim the item for the usual 24 hours.
 - title: Miracle Gift <n>
   range: Touch
   duration: 15 Minutes
   type: —
   target: Person
+  effect: 'Miracle Gift <n> allows the caster to pass knowledge of an Animal miracle of level <n> or lower
+    to another. For the duration of the miracle, the recipient can cast the miracle using their own Standing
+    (they do not need to know, nor do they gain any prerequisites). However, for the duration of the miracle,
+    the giver loses all knowledge of the miracle and also all knowledge of miracles which require it to
+    be known.
+
+
+    A Druidic miracle cannot be gifted to a character who has learnt any miracles from a non-Druidic Principle
+    (i.e. Order, Chaos, Life, Death). This restriction applies even if the character only knows the miracle
+    via Miracle Gift.
+
+
+    Miracle Gift can be cast by ritual, but you cannot gift miracles that you only know as rituals. Only
+    instant-cast miracles can be gifted.
+
+
+    You cannot Miracle Gift Miracle Gift.'
 - title: Claw Hand <n>
   range: Self
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'The character’s hands are turned into claws which do <n> points of Normal damage per hit.
+
+
+    Once ‘on’, you cannot turn Claw Hand ‘off’ without cancelling the spell.
+
+
+    You cannot do Lethal Strike with claws.
+
+
+    In order to use both hands to do claw attacks, you need the Ambidexterity skill.'
 - title: Fur Skin <n>
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring
   target: Person
+  effect: Fur Skin makes the character’s skin tougher, protecting them from normal damage. The character
+    gains <n> points of Normal armour.
 - title: <Strength> Strength
   range: Touch
   duration: 15 minutes
   type: —
   target: Person
+  effect: 'Gives the target additional levels of Strength for 15 minutes, as the Strength skill. This
+    increases the amount of damage they do with a weapon, and allows them to break out of some spells
+    and miracles.
+
+
+    Note that this is not cumulative with any other strength increasing spell/miracle or with any Strength
+    increasing skill.'
 - title: Recognise Smell
   range: Self
   duration: 15 minutes
   type: Informational
   target: Person
+  effect: 'Increases the character’s Recognise Smell skill by one level (up to a maximum of Legendary
+    Mastery).
+
+
+    Example: Sy has no Recognise Smell skill, she casts Recognise Smell and gains Recognise Smell Proficiency
+    for the duration of the miracle.
+
+
+    Example: Sy has the Recognise Smell Expertise skill, she casts Recognise Smell and now has Recognise
+    Smell Mastery for the duration of the miracle.'
 - title: Enhanced Smell
   range: Self
   duration: 15 minutes
   type: Informational
   target: Person
   prerequisite: Recognise Smell
+  effect: 'Enhanced Smell enables the character to target invisible characters and negates the effect
+    of the Invisibility spell (unless used with Aspect of Nature).
+
+
+    The character must have at least Recognise Smell Proficiency (which can be from the skill or Recognise
+    Smell miracle), before they can use this miracle.'
 - title: Animal Leap <n>
   range: Self
   duration: Instantaneous
   type: —
   target: Person
+  effect: 'Animal Leap 0 allows the caster to leap instantly from one spot to another. The caster must
+    shout “Animal Leap – Time Stop”, and can then walk 5 paces (normal walking steps) in a straight line
+    to another position. They can leap over anybody up to 10’ tall, must take the full 5 paces unless
+    they are obstructed and their facing remains unchanged.
+
+
+    Animal Leap will instantly remove the caster from any binding effects which restrain their feet, as
+    long as they have the strength required to break free. It will not free the caster from Web effects,
+    or binding effects which restrain the entire body in the event they are capable of casting in such
+    a situation.
+
+
+    Example: Thunder Claw is caught in a Grip effect and has no strength. He cannot Animal Leap.
+
+
+    Example: Later in the day, Thunder Claw has cast Strength and is caught in an Entangle effect. He
+    can choose to Animal Leap and instantly break free of the Entangle by leaping forwards.
+
+
+    You can carry one and only one other person with you when performing an Animal Leap, providing you
+    have at least Strength.
+
+
+    Animal Leap <n> allows <n> options to be chosen from the following list:
+
+
+    - Increase distance by 5 paces (can be taken multiple times)
+
+
+    - Change facing at the start
+
+
+    - Change facing at the end'
 - title: Befriend Animal <n>
   range: 20’
   duration: 15 minutes
   type: Offensive
   target: Animal
   resisted_by: Willpower
+  effect: The caster is able to befriend a normal animal that fails to resist. For the duration of the
+    miracle the caster and the target animal both consider themselves to be close friends. Neither will
+    take any hostile action against the other, nor will they allow anyone else to cause the other harm,
+    doing everything in their power to aid their friend.
 - title: Mass Befriend Animal <n>
   range: 20’
   duration: 15 minutes
@@ -366,29 +479,87 @@ descriptions:
   target: Animal
   resisted_by: Willpower
   prerequisite: Befriend Animal <n>
+  effect: The caster nominates a points (which may be a person, object or anything else equally obvious)
+    and all animals within 10’ are effected by a Befriend Animal <n> miracle. The caster and all effected
+    animals consider themselves to be close friends. None will take any hostile action against any of
+    the others, nor will they allow anyone else to cause harm to any of the others, doing everything in
+    their power to aid their friends.
 - title: Animal Empathy
   range: Self
   duration: Instantaneous
   type: Informational
   target: Animal
+  effect: The character becomes aware of the emotional state of one animal (i.e. hungry, tame, curiosity,
+    indifference, pain, etc.).
 - title: Talk with Animal
   range: 20’
   duration: 15 minutes
   type: Informational
   target: Animal
+  effect: This allows the character to hold a conversation with an animal, chosen at the time of casting.
+    Note that the conversation will still be limited by the animals intelligence and that some animals
+    have nothing interesting to say (e.g. real world cows, squirrels, etc.).
 - title: Nature Gift <n>
   range: Self
   duration: 15 minutes
   type: Not stackable
   target: Person
+  effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
+    restrictions:
+
+
+    1. The caster cannot have any other Gift active. 2. The caster must touch the person, if contact is
+    broken then the Gift ends. 3. The caster must have no Path or follow the Path of Nature. 4. The caster
+    cannot go below 0 standing, when reached the Gift ends. 5. The person must follow the Path of Nature.
+    6. If the person is a follower of the same Primary Sect as the caster, the transfer rate is doubled.
+    N.B. The transfer rate is not doubled if the caster has no Path. 7. The person cannot gain more Standing
+    than their normal maximum – any Standing currently active in miracles, when reached the Gift ends.
+
+
+    Example: Cal has a maximum of 30 Standing, he has cast 5 instant Heal Life 4’s (total 5 Standing)
+    and a Bless 2 for 15 minutes (2 Standing). So he currently has 23 Standing. If he was to be the recipient
+    of a Life Gift he could currently only go up to 28 Standing.
+
+
+    Nature Gift can be extended, but you cannot make permanent items of it.'
 - title: Were Form
   range: Self
   duration: 15 minutes
   type: Non-stackable
   target: Person
   primary_only: Animal
+  effect: 'The character partially turns themself into savage and primordial animal. The caster may select
+    <n> options from the following list:
+
+
+    - DR3 [Normal]. Additional selections increase the DR by 3 each time.
+
+
+    - All Animal miracles the target casts require 1 less standing (minimum 1). This can only be selected
+    once.
+
+
+    - A use of the Barbarian ability Rage. Choosing this selection 3 times increases this to Greater Rage
+
+
+    - All Hand or Claw attacks cause an additional 2 points of Mystic damage. Additional selections increases
+    this by 2 each time
+
+
+    Whilst in Were Form, the target can only cast miracles from the sect of Animal. Whilst in Were Form,
+    the target takes all Silver damage as Through damage, and is a valid target for the Control and Befriend
+    Animal miracles
+
+
+    The target of Were Form must have dedicated themselves to the sect of Animal. Were Form can only be
+    learnt and cast if Animal is the primary Sect of the caster and target.'
 - title: Camouflage <n>
   range: Self
   duration: 15 minutes
   type: DR <n>[Normal]
   target: Person
+  effect: 'Camouflage causes the target to gain a camouflaging pattern and use the environment for defensive
+    ways. The target gains a DR <n> [Normal] defensive bonus.
+
+
+    Darksight CANNOT see through Camouflage.'

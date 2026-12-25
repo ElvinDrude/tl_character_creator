@@ -19,6 +19,7 @@ Site markup handled:
 from __future__ import annotations
 
 import re
+from copy import copy
 from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup, Tag
@@ -428,6 +429,34 @@ _PRIMARY_ONLY = re.compile(
 """A Form's sentence naming the list that must be the primary School / Sect."""
 
 
+def _effect_text(dd: Tag) -> str | None:
+    """A description's text after "Effect:", a paragraph (or list item) per block,
+    without struck-out (`oldtext`) words."""
+    dd = copy(dd)
+    for struck in dd.find_all("span", class_="oldtext"):
+        struck.decompose()
+
+    for br in dd.find_all("br"):
+        br.replace_with(" ")
+
+    blocks: list[str] = []
+    for child in dd.children:
+        if not isinstance(child, Tag):
+            continue
+
+        items = child.find_all("li") if child.name in ("ul", "ol") else [child]
+        for item in items:
+            words = " ".join(item.get_text().split())
+            if words:
+                blocks.append(f"- {words}" if item.name == "li" else words)
+
+    joined = "\n\n".join(blocks)
+    if "Effect:" not in joined:
+        return None
+
+    return joined.split("Effect:", 1)[1].strip() or None
+
+
 def _descriptions(soup: BeautifulSoup) -> _Descriptions:
     """Every description on the page.
 
@@ -457,6 +486,10 @@ def _descriptions(soup: BeautifulSoup) -> _Descriptions:
         primary = _PRIMARY_ONLY.search(html.text(dd))
         if primary:
             fields["primary_only"] = primary["list"]
+
+        effect = _effect_text(dd)
+        if effect:
+            fields["effect"] = effect
 
         description = CastingDescription(title=html.text(dt), **fields)
         anchor = dt.find(id=True)
