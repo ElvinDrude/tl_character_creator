@@ -572,7 +572,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M4b step 5, seventh slice (awaiting review): conditional guild prices (R152-R154).
+- M4b step 5, seventh slice (committed `faaa134`): conditional guild prices (R152-R154).
   - Worked out from the purchase: `SkillSelector` gains `details` (a background skill or
     Adept ability named), `max_level` and `for_castings` (a ritual / Runes skill's list,
     or an Adept's chain; it doesn't cover the castings themselves). Foresters' Tanning,
@@ -655,7 +655,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
    Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings (R148-R151; done, `18ff441`);
-   the replay using `Price.conditional` (R152-R154; built, awaiting review).
+   the replay using `Price.conditional` (R152-R154; done, `faaa134`).
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
    (ruling 8). Needed before M6 loads older saves.
