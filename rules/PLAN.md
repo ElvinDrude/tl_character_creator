@@ -531,7 +531,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     school order restarts from the new school (R138).
   - Sheets: a `companion:` section, checked against the table (Bryntag's four Spirit
     Guide lines match) and replayed before purchases needing CP already spent.
-- M4b step 5, third slice (awaiting review): Forms and the Paths of Life, Justice and
+- M4b step 5, third slice (committed `530da29`): Forms and the Paths of Life, Justice and
   Freedom.
   - Each Form's primary School / Sect is read from its description ("can only be learnt
     and cast if X is the primary School"): 11 Forms, including Were (Animal), Cloud
@@ -607,8 +607,8 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    choice fixed at first joining; Knights of the Kingdom and noble titles, with all title
    logic gathered in `character/titles.py` (guild titles by Guild Rank, Defender titles
    via `ranks.py`, Druid tree / animal names, Artisan titles); Form spells need
-   their school / Sect as primary (built, awaiting review); Lethal Strike / Backstab /
-   Sniping against Life, Justice and Freedom (both ways; built, awaiting review); Witch Doctors' rituals from one school (done, `0c5bd43`);
+   their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
+   Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
    player-created castings;
    the replay using `Price.conditional`.
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
