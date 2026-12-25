@@ -56,6 +56,21 @@ class GuildMembership(_Model):
     order as its options in `choices`, when it has options too)."""
 
 
+class CreatedCasting(_Model):
+    """A player-created spell or miracle the character can cast as a ritual (Castings
+    page: "The player must describe the spell/miracle he wants to the Character Ref,
+    and he will decide whether it's suitable, what level it is"). It is learnt as an
+    instant cast like a listed one, at its level."""
+
+    casting_list: str
+    name: str
+    level: int = Field(ge=0)
+    """The level the Character Ref gave it."""
+    follows: str | None = None
+    """The created casting before it in its chain ("Sear Flesh 4" before "Sear Flesh
+    9"), which must be learnt first."""
+
+
 class PricingContext(_Model):
     """Everything about the character that a price or an access check depends on."""
 
@@ -85,6 +100,8 @@ class PricingContext(_Model):
     """School / Path / Sect list name -> its order surcharge (primary 0, secondary 1,
     ...; a non-Principle Path's Principles are 1). The primary school is the school
     list with surcharge 0."""
+    created_castings: list[CreatedCasting] = Field(default_factory=list[CreatedCasting])
+    """The player-created castings the character knows, added to their lists."""
 
 
 class PurchaseKind(StrEnum):

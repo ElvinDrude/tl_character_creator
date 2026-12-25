@@ -29,6 +29,7 @@ from ..rules.companions import (
     CompanionRow,
 )
 from ..rules.names import skill_base_name
+from .created import ritual_level as owned_ritual_level
 from .events import ImproveCompanion, RemovalReason
 from .state import (
     CharacterCheck,
@@ -202,15 +203,10 @@ def companion_value(
 def ritual_level(state: CharacterState, engine: CostEngine) -> int | None:
     """The highest Magic Ritual level owned in the primary school, if any."""
     primary = engine.primary_school(state.context())
-    levels = [
-        o.purchase.level
-        for o in state.owned
-        if isinstance(o.purchase, SkillPurchase)
-        and skill_base_name(o.purchase.skill) == "Magic Ritual"
-        and o.purchase.casting_list == primary
-        and not o.lost
-    ]
-    return max(levels, default=None)
+    if primary is None:
+        return None
+
+    return owned_ritual_level(state, primary, "Magic Ritual")
 
 
 def one_school_findings(

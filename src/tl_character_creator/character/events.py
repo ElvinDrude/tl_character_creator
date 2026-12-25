@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..engine import (
     Check,
     ChoiceValue,
+    CreatedCasting,
     FavouredDetail,
     Purchase,
     SkillPurchase,
@@ -59,6 +60,7 @@ class EventType(StrEnum):
     IMPROVE_COMPANION = "improve_companion"
     CHANGE_SCHOOL = "change_school"
     NAME_TITLE = "name_title"
+    GAIN_CREATED_CASTING = "gain_created_casting"
 
 
 class _Boon(BaseModel):
@@ -522,6 +524,20 @@ class ChangeSchool(_Event):
     school: str
 
 
+class GainCreatedCasting(_Event):
+    """A player-created spell or miracle, castable as a ritual: researched by the
+    character ("must have the appropriate Ritual Magic/Religious Ceremony skill at that
+    level (or higher)"; R148) or taught by its creator (R151). Learning it as an
+    instant cast is a `Buy` of a `CastingPurchase` naming it."""
+
+    type: Literal[EventType.GAIN_CREATED_CASTING] = EventType.GAIN_CREATED_CASTING
+    casting: CreatedCasting
+    effect: str | None = None
+    """What it does, as the Character Ref agreed it."""
+    taught_by: str | None = None
+    """Who taught it (None: the character researched it)."""
+
+
 class NameTitle(_Event):
     """Taking a name of the character's choosing in their guild title (Druids: "Above
     Guild Rank 10, they can choose a particular tree, taking the name of the tree in
@@ -558,7 +574,8 @@ Event = Annotated[
     | ChooseBackground
     | ImproveCompanion
     | ChangeSchool
-    | NameTitle,
+    | NameTitle
+    | GainCreatedCasting,
     Field(discriminator="type"),
 ]
 """Any timeline event, told apart by `type`."""

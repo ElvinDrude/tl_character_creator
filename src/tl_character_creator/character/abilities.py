@@ -13,7 +13,7 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
-from ..engine import ChoiceValue, CostEngine
+from ..engine import ChoiceValue, CostEngine, CreatedCasting
 from ..rules.effects import (
     Ability,
     Amount,
@@ -103,8 +103,8 @@ class InfluenceEntry(BaseModel):
 
 
 class CharacterSheet(BaseModel):
-    """The character's title, listed abilities, Hero Abilities, Spiritual Influences
-    and Barbarian companion."""
+    """The character's title, listed abilities, Hero Abilities, Spiritual Influences,
+    Barbarian companion and player-created castings."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -114,6 +114,8 @@ class CharacterSheet(BaseModel):
     influences: list[InfluenceEntry]
     companion: CompanionEntry | None
     """A Witch Doctor's Fetch or a Shaman's Spirit Guide, once called."""
+    created_castings: list[CreatedCasting]
+    """Player-created castings known (as rituals; instant casts are purchases)."""
 
 
 def character_sheet(
@@ -180,6 +182,7 @@ def character_sheet(
         hero_abilities=heroes,
         influences=influences,
         companion=companion_entry(state, engine),
+        created_castings=list(state.created_castings),
     )
 
 

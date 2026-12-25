@@ -53,7 +53,7 @@ def primary_only_findings(
     if not isinstance(purchase, CastingPurchase):
         return []
 
-    casting_list = engine.dataset.casting_list(purchase.casting_list)
+    casting_list = engine.casting_list(purchase.casting_list, state.context())
     entry = casting_list.entry(purchase.entry)
     if entry.description is None:
         return []
@@ -292,12 +292,13 @@ def _school_totals(
 ) -> dict[str, int]:
     """Spell levels (level + 1 per spell) or ritual levels per school."""
     totals: dict[str, int] = {}
+    context = state.context()
     for owned in state.owned:
         purchase = owned.purchase
         if measure is BalanceMeasure.SPELL_LEVELS and isinstance(
             purchase, CastingPurchase
         ):
-            casting_list = engine.dataset.casting_list(purchase.casting_list)
+            casting_list = engine.casting_list(purchase.casting_list, context)
             if casting_list.casting_kind is not CastingKind.SPELL:
                 continue
 

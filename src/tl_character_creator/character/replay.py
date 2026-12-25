@@ -102,6 +102,7 @@ from .companions import (
     one_school_findings,
     school_change_findings,
 )
+from .created import created_purchase_findings, gain_created_casting
 from .events import (
     AdeptSkill,
     AdjustFavour,
@@ -118,6 +119,7 @@ from .events import (
     EarnCP,
     Event,
     FreeSource,
+    GainCreatedCasting,
     GainHeroAbility,
     GainInfluence,
     GiftOfWealth,
@@ -329,6 +331,8 @@ class Replayer:
             self._change_school(event, state, findings)
         elif isinstance(event, NameTitle):
             findings += name_title(event, state, self._engine)
+        elif isinstance(event, GainCreatedCasting):
+            findings += gain_created_casting(event, state, self._engine)
         else:
             self._choose(event, state, findings)
 
@@ -645,6 +649,7 @@ class Replayer:
 
         findings += identity_findings(purchase, state, self._engine)
         findings += primary_only_findings(purchase, state, self._engine)
+        findings += created_purchase_findings(purchase, state)
         findings += path_restriction_findings(purchase, state, self._engine)
         findings += self._prerequisites(purchase, state)
         findings += self._principle_count(purchase, state)
@@ -990,7 +995,7 @@ class Replayer:
 
         context = state.context()
         race = self._engine.race(context)
-        target = self._engine.target(purchase, race)
+        target = self._engine.target(purchase, context)
         return any(
             isinstance(e.effect, TrainingAccess)
             and e.effect.adjacent_paths
@@ -1040,10 +1045,10 @@ class Replayer:
             missing = self._skill_prerequisites(purchase, state)
             missing += identity_prerequisites(purchase, state, self._engine)
         elif isinstance(purchase, CastingPurchase):
-            line = self._dataset.casting_list(purchase.casting_list).line_of(
-                purchase.entry
+            casting_list = self._engine.casting_list(
+                purchase.casting_list, state.context()
             )
-            for entry in line.entries:
+            for entry in casting_list.line_of(purchase.entry).entries:
                 if entry.name == purchase.entry:
                     break
 
@@ -1055,7 +1060,6 @@ class Replayer:
                 if not state.owns(earlier):
                     missing.append(entry.name)
 
-            casting_list = self._dataset.casting_list(purchase.casting_list)
             for need in stated_prerequisites(
                 self._dataset, casting_list, purchase.entry
             ):

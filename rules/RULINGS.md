@@ -232,6 +232,31 @@ None at present.
   spell gives the skill's effect while it lasts.
   - Pages: Spellsword (550). Applied in: `rules/PLAN.md`.
 
+### Player-created castings
+
+From the questions on player-created spells and miracles (M4b step 5).
+
+- **R148** — Researching a new spell / miracle is its own event (list, name, the Ref's
+  level, the agreed effect). It is blocked unless the character has Magic Ritual /
+  Religious Ceremony for that list at the casting's level or higher.
+  - Pages: Castings (New) (797). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/created.py`.
+- **R149** — Refining isn't recorded and its weeks aren't worked out: buying the instant
+  cast of a created casting is a warning to approve once it has been refined.
+  - Pages: Castings (New) (797). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/created.py`.
+- **R150** — A created casting may name the created casting before it in its chain
+  ("Sear Flesh 4" before "Sear Flesh 9"); the earlier one must be learnt first, as in a
+  listed chain.
+  - Pages: Castings (New) (797). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/created.py`,
+    `src/tl_character_creator/engine/base.py`.
+- **R151** — A casting taught by its creator is recorded the same way, as free text,
+  with no ritual-level check; learning its instant cast needs the same approval (the
+  creator refined it).
+  - Pages: Castings (New) (797), Player-created Castings (New) (791). Date: 2026-12-25.
+    Applied in: `src/tl_character_creator/character/created.py`.
+
 ## Traps and Scouting Lore
 
 - **R42** — Trap levels follow the mastery chain: level 0-5 = Proficiency to Legendary
@@ -851,6 +876,11 @@ These look like rulings but aren't marked as the user's, or the sources disagree
 - **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
   `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
   marked.
+- **Castings above level 10 can't be learnt as an instant cast once created** (797:
+  "You cannot refine a spell/miracle that is greater than level 10"): blocked, as the
+  page says; my reading alongside R149. `src/tl_character_creator/character/created.py`.
+- **Created castings go on a School, Path or Sect list only**, not a guild list, and
+  can't take a name the list already has. `src/tl_character_creator/character/created.py`.
 - **A Druid's title name chosen at Guild Rank 10 or below is a warning to approve**
   (my reading while building R146): the Sects say "Above Guild Rank 10", but Weather
   says "At Guild Rank 10". `src/tl_character_creator/character/titles.py`.

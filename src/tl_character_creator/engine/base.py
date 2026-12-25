@@ -11,7 +11,13 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from ..rules.castings import CastingKind, CastingList, CastingListKind
+from ..rules.castings import (
+    CastingEntry,
+    CastingKind,
+    CastingLine,
+    CastingList,
+    CastingListKind,
+)
 from ..rules.curation import CuratedItem, Curation, GuildCuration
 from ..rules.dataset import DataSet
 from ..rules.effects import (
@@ -241,10 +247,37 @@ class RulesView:
 
         return None
 
+    def casting_list(self, name: str, context: PricingContext) -> CastingList:
+        """A casting list with the character's player-created castings on it, each
+        chain of them a line of its own."""
+        casting_list = self._dataset.casting_list(name)
+        created = [c for c in context.created_castings if c.casting_list == name]
+        if not created:
+            return casting_list
+
+        lines = list(casting_list.lines)
+        for casting in created:
+            entry = CastingEntry(name=casting.name, level=casting.level)
+            line = next(
+                (
+                    i
+                    for i, line in enumerate(lines)
+                    if any(e.name == casting.follows for e in line.entries)
+                ),
+                None,
+            )
+            if casting.follows is None or line is None:
+                lines.append(CastingLine(entries=[entry]))
+            else:
+                lines[line] = CastingLine(entries=[*lines[line].entries, entry])
+
+        return casting_list.model_copy(update={"lines": lines})
+
     # The purchase ----------------------------------------------------------------
 
-    def target(self, purchase: Purchase, race: Race) -> Target:
+    def target(self, purchase: Purchase, context: PricingContext) -> Target:
         """The race-table row and level a purchase is for."""
+        race = self.race(context)
         if isinstance(purchase, SkillPurchase):
             row = find_row(race, purchase.skill)
             order_list = None
@@ -268,7 +301,7 @@ class RulesView:
             )
 
         if isinstance(purchase, CastingPurchase):
-            casting_list = self._dataset.casting_list(purchase.casting_list)
+            casting_list = self.casting_list(purchase.casting_list, context)
             entry = casting_list.entry(purchase.entry)
             skill = (
                 "Learn Spell"

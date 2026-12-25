@@ -561,6 +561,17 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Artisans have no title until items are modelled (R147; it used to show Legendary
     Craftsman). Knights of the Kingdom, noble titles and the Council are left out (R144,
     R145).
+- M4b step 5, sixth slice (awaiting review): player-created castings (R148-R151).
+  - `GainCreatedCasting` event: a created spell / miracle (`CreatedCasting`: list, name,
+    the Ref's level, the casting it follows), researched (blocked without the list's
+    Magic Ritual / Religious Ceremony at its level) or taught by its creator. School,
+    Path or Sect lists only; a name the list has, or an unknown earlier casting, is
+    blocked. The sheet lists them.
+  - `PricingContext.created_castings`; `CostEngine.casting_list(name, context)` adds
+    them to their lists (each chain a line), so an instant cast is priced, ordered and
+    Rank-checked like a listed one. `target` now takes the context.
+  - Buying the instant cast: a warning to approve once refined (R149); above level 10,
+    blocked.
 
 **M1: Rules data model** (`src/tl_character_creator/rules/`, Pydantic)
 - Done: Race (base stats, thresholds, classes, multi-class flag), skill cost rows with
@@ -631,7 +642,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    done, `57b672c`); Form spells need
    their school / Sect as primary (done, `530da29`); Lethal Strike / Backstab /
    Sniping against Life, Justice and Freedom (both ways; done, `530da29`); Witch Doctors' rituals from one school (done, `0c5bd43`);
-   player-created castings;
+   player-created castings (R148-R151; built, awaiting review);
    the replay using `Price.conditional`.
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
@@ -770,9 +781,10 @@ before building further. **LATER** = a named later milestone.
 - Creature Lore Mastery / Advanced / Legendary need Rank 20 / 40 / 70 (794; probably Forager
   Lore too).
 - Witch Doctors use Magic Rituals from one school only.
-- Player-created castings (797): a Ref-given level, ritual-only until refined. A custom
-  CastingPurchase is NOW. Refining (797: "you can always use the refine process to learn it as
-  an instant-cast") is an access route besides Advanced Training (LATER).
+- Player-created castings (797): a Ref-given level, ritual-only until refined (built:
+  R148-R151). Refining a *listed* casting known as a ritual (797: "you can always use the
+  refine process to learn it as an instant-cast") is an access route besides Advanced
+  Training (LATER).
 - LATER:
   - Amazon magic needs approval and a named teacher; Wildshapers get no Principle miracles;
   - Temple of Freedom's library (double CP for skills beyond the normal limits);

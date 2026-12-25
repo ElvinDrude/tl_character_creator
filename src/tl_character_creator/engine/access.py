@@ -116,7 +116,7 @@ class AccessChecker(RulesView):
         """Blocks, warnings and notes for buying this now. A Multicast / Combined
         Prayer / Multitrap is checked on its own row; check its parts separately."""
         race = self.race(context)
-        target = self.target(purchase, race)
+        target = self.target(purchase, context)
         section = self.section(context)
         effects = self.effects(
             context, ("bonuses", "advanced_training", "requirements", "restrictions")

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from ..engine import (
     CastingPurchase,
     ChoiceValue,
+    CreatedCasting,
     GuildMembership,
     PricingContext,
     Purchase,
@@ -82,6 +83,13 @@ class CharacterCheck(StrEnum):
     decides)."""
     LEAVING = "leaving"
     """Leaving a guild that can't be left (Bladesingers: "by permanent death")."""
+    CREATED_CASTING = "created_casting"
+    """A player-created casting researched without the ritual level for it, already
+    known, following one that isn't known, or learnt as an instant cast above level
+    10."""
+    REFINED = "refined"
+    """A player-created casting learnt as an instant cast: approve once it has been
+    refined (R149)."""
     TITLE = "title"
     """A name taken in a title that takes none, or before its Guild Rank."""
     PATH_RESTRICTION = "path_restriction"
@@ -339,6 +347,8 @@ class CharacterState:
     """Threshold stat -> extra threshold from Kingdom Favour (`PricingContext`)."""
     tuition: list[ChoiceValue] = field(default_factory=list[ChoiceValue])
     """What Kingdom Favour's Special Tuition has opened (`PricingContext`)."""
+    created_castings: list[CreatedCasting] = field(default_factory=list[CreatedCasting])
+    """Player-created castings researched or taught (`PricingContext`)."""
     hero_abilities: list[HeroAbilityHeld] = field(
         default_factory=list["HeroAbilityHeld"]
     )
@@ -411,6 +421,7 @@ class CharacterState:
             threshold_bonus=dict(self.threshold_bonus),
             tuition=list(self.tuition),
             casting_order=self.casting_order(),
+            created_castings=list(self.created_castings),
         )
 
     def leave_guild(self) -> None:
