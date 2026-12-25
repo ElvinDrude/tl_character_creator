@@ -962,7 +962,37 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
 - **R174** — When castings that can't stack force a choice on a weapon, the what-if shows
   both options side by side: the best for Normal damage and the best for Power damage
   (one row when the same castings are best for both).
-  - Pages: Castings ("Stacking Weapon Spells/Miracles"). Date: 2026-12-25. Applied in: `src/tl_character_creator/character/whatif.py`.
+  - Pages: Castings (797, "Stacking Weapon Spells/Miracles"). Date: 2026-12-25. Applied
+    in: `src/tl_character_creator/character/whatif.py`.
+- **R175** — Gladiator Points in the weapon what-if: two rows side by side (as R174), every
+  point split the best way between Normal damage and Strength for the most Normal damage,
+  and every point on Mystic Power damage. Normal damage from Gladiator Points isn't
+  capped by the weapon's base (the page doesn't say; the user's ruling).
+  - Pages: Gladiators (517, "Gladiator Points"). Date: 2026-12-25. Applied in: M5b
+    slice 1c (to build).
+- **R176** — Gladiator Points' Normal damage boosts the base, so it raises the Strength
+  limit too ("limited to the base weapon damage").
+  - Pages: Gladiators (517), Skills (799, Strength table). Date: 2026-12-25. Applied in:
+    M5b slice 1c (to build).
+- **R177** — Berserk Rage's Strength categories raise the Strength skill only: the
+  Strength that counts is the higher of skill + Rage and a cast Strength (R171).
+  - Pages: Barbarians (538, "Berserk Rage"). Date: 2026-12-25. Applied in: M5b slice 1c
+    (to build).
+- **R178** — Animal Druids: rather than listing which animals have claws (any animal may
+  be chosen), the Druid selects whether their chosen animal has claws; if so Claw Hand
+  cast on them does <n+1>.
+  - Pages: Druids (488, "Animal"). Date: 2026-12-25. Applied in: M5b slice 1c (to
+    build).
+- **R179** — A Strengthen cast on a Paladin's weapon dedicated with Strengthen doesn't
+  stack with it: the higher counts. A different miracle (a Strengthen on a Bless weapon)
+  stacks, as the page's example says.
+  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-25. Applied in: M5b slice 1c
+    (to build).
+- **R180** — Favoured / Chosen Weapon's conversion of its bonus Normal damage to Mystic
+  damage is used in the "best for Power damage" row when it gives more Power damage; the
+  Normal row never converts.
+  - Pages: Skills (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-25. Applied
+    in: M5b slice 1c (to build).
 
 ## Unclear: check with the user
 
