@@ -572,6 +572,16 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5, first slice (awaiting review): the planner's core (`planner/plan.py`).
+  - `combinations`: every race and class (multi-classes where allowed) in no guild or a
+    legal guild, each subtype (Druid Sects), each exact Path a guild needs (Temples);
+    Amazons and Barbarians in their class sections. 1,406 in all.
+  - `plan(wish, dataset, engine, rank=None)`: each combination replays Created (in the
+    guild), EarnCP and the wish list in buying order; just enough CP (replayed until it
+    settles) or a target Rank. Combinations whose creation is blocked are left out.
+    Results (`PlanResult`: total CP, CP, Rank, Guild Rank, blocks, warnings, notes) are
+    sorted buyable first, cheapest first. About 5 s for a short list.
+  - The sheet timeline's buying order moved to `character/ordering.py`, shared.
 - M4b step 6 (committed `7722d0d`): the rules-change map (R155-R161).
   - `curated/rules_changes.yaml` (`rules/changelog.py`): 80 skills, castings and traps
     renamed, removed or rescaled since 2019-10-8, each with the Changelog's words. A test
@@ -674,7 +684,49 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    (ruling 8). Needed before M6 loads older saves. Done (R155-R161; `7722d0d`).
 
 **M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
-guild option, with notes and warnings (not taught, request, unbalanced miracles).
+guild option, with notes and warnings (not taught, request, unbalanced miracles). In slices:
+1. the core (`planner/`): combinations, a replayed timeline per combination, just-enough CP
+   or a target Rank, results sorted (built, awaiting review);
+2. missing prerequisites added and listed;
+3. guild choices: each enumerated option, and free values from the wish list.
+
+**M5b: Combat values: weapon damage, armour protection, shield breakage** (user,
+2026-12-25: needed before the app is called finished; before M6, because tracking equipment
+changes what a character saves). To design with the user; the rules found so far:
+- *Equipment*: the character's weapons, armour pieces (by location, up to 2 layers) and
+  shields, each with its type, quality (Standard / Superior / Master / Legendary) and
+  material (Silver, Cold Iron, Troll Skin, Magnetic Beast Alloy). Quality raises the base:
+  weapons +1 / +2 / +4 damage, armour +1 / +2 / +4 protection (or the same off the Dexterity /
+  Casting Penalty instead, chosen per item), shields +3 / +6 / +12 breakage (787).
+- *Melee damage* (787, 799): the weapon's base (Dagger 2, 1H 4, Club 3, 2H 7, 2H Club 5,
+  Staff 6 (half-staff 3), 2H Spear 7 Sharp / 6 Blunt, Fist 1, Claws 2+; missile and thrown
+  too) + weapon skill (Specialisation +2 ... Legendary Mastery +10) + Strength (+1 per level
+  1H, +2 2H, +1 Claws / Fist; "limited to the base weapon damage") + quality + castings.
+  No skill: total halved. Off hand without Ambidexterity: half base damage.
+- *Weapon castings*: Blade Sharp / Bludgeon (+n up to the weapon's base; they do raise the
+  Strength that can be added: R162), Strengthen (+n, total up to double the base), and the
+  castings adding Power damage, called separately: Ice / Flame / Shadow / Chaos Blade,
+  Bless, Unholy Strike and more (the full list to confirm with the user). Stacking: spells
+  from one School, miracles from one Principle / Sect; the best Normal and best Power damage
+  are called (797).
+- *Armour* (787, 799): base per layer (Fur / Padded 1, Leather 2, Reinforced Leather 3,
+  Chain 4, Scale / Banded 5, Plate 6) + armour skill (Specialisation +1 ... Legendary
+  Mastery +5, "cannot exceed double the base Normal protection") + quality + Strengthen (up
+  to double the base). Scale counts as Banded, 5 (R165); two layers add, + 1 with Combination (Expertise in both), + 2 with
+  Enhanced Combination for that pair (Mastery in both). No skill: halved, and the Dexterity
+  / Casting Penalty uses doubled armour points. Dexterity Penalty: armour points / 6, rounded
+  up. Troll Skin / Magnetic Beast Alloy on 4 of 6 locations: DR 1 [Power].
+- *Shields* (787, 799): breaks above 12 Normal damage, + 3 per skill step past Proficiency
+  (Legendary Mastery +15), + quality, + Strengthen (+1) / Reinforce (+2) (2025 Changelog).
+- *Settled* (user, 2026-12-25): quality counts in the base, so it raises every cap measured
+  from it (R163); the old Changelog cap on Strengthening shields is gone (R164).
+- *Active castings: a what-if panel* (user, 2026-12-25, to try): the sheet shows the values
+  with the castings the player picks. It should answer both "the most possible" (the
+  highest castings the character could have on) and "what it would be if the castings are
+  downcast to last an hour / four hours / sixteen hours". Not timeline events. Down-casting
+  (797): a 15-minute casting dropped 1 / 2 / 3 / 4 steps down its chain lasts 1 / 4 / 16 /
+  64 hours; steps count the chain's entries, not levels (Triple Strength -> Double Strength
+  for 1 hour, Strength for 4); touch castings only drop to touch ones, ranged to ranged.
 
 **M6: Persistence:** YAML save files (Pydantic models) with `schema_version` and `rules_snapshot`,
 re-priced on load, with migrations for older save versions.
@@ -686,6 +738,15 @@ character sheet), then the planner view. Qt models wrap the engine; no rules log
 bundled data plus an override location for newer data files.
 
 **Later:** monsters, GM/Ref override mode, printable/exported character sheet, licensing check.
+
+**Possible future development: an optimising planner** (user, 2026-12-25). M5 answers "I want
+these skills: what's the cheapest way to get them?". The reverse question: given a fixed
+number of CP (and maybe a race / class / guild), what maximises a chosen measure, such as
+weapon damage, the number of spells learnt, or the highest single damage spell? That's a
+search over purchases, not a replay of a fixed list. It would need each measure defined as a
+function of the character's state (damage from weapon skill and Strength, a spell's damage
+from its description), and a search strategy (greedy by measure per CP, or exhaustive over a
+small candidate set). Not scheduled.
 
 **Later: documentation pass** (user, 2026-12-24). Review every docstring, comment and doc for
 references that will go stale, e.g. "Skills (New)" or "Castings (New)": the "(New)" pages may
@@ -844,11 +905,9 @@ before building further. **LATER** = a named later milestone.
 **LATER**
 - *Sheet / equipment:*
   - Body points per location (⌈Life/3⌉, chest ⌈2·Life/3⌉);
-  - weapon damage, quality, materials;
-  - armour values: 545 says scale is 4, 651 says 5;
-  - Dex penalty ⌈armour/6⌉;
-  - Casting Penalty and Transcend Armour (44);
-  - damage reduction;
+  - weapon damage, quality, materials; armour values (545 says Scale is 4, 651 and 787
+    say 5); Dex penalty ⌈armour/6⌉; Casting Penalty and Transcend Armour (44); damage
+    reduction: now **M5b**;
   - casting while running from Rank 15 / 30;
   - deity name;
   - Paladin dedicated weapon and Vows.
@@ -996,7 +1055,15 @@ Decided questions are struck through; their answers are under **Decisions**.
   real characters' records.
 - **Planner + guild choices:** when a guild bonus involves a choice (Pathfinders' weapon chain,
   Wardens' healing/defensive, Archers' bow/crossbow), the Planner tries each option, uses the
-  cheapest for the wish-list, and shows which choice it assumed.
+  cheapest for the wish-list, and shows which choice it assumed. Free values (a weapon
+  chain, the Towers' specialised chain) are tried only for chains / skills on the wish list
+  (user, 2026-12-25).
+- **Planner design (user, 2026-12-25):** each combination is a replayed timeline, so the
+  same rules apply as for a real character (engine-only pricing may turn out to be enough
+  later). The character has just enough CP for the list by default, or a target Rank. The
+  combinations are every race and class (multi-classes too) in no guild or a legal guild
+  (Amazons and Barbarians: their class sections; no proscribed guilds). Missing
+  prerequisites are added, priced and listed. Python API only until the GUI (M7).
 - **Rule changes mean a full re-price.** A saved character stores *what* was bought and
   *when* (timeline events), not the CP paid. On load, every purchase is re-priced under the
   current rules data. If that leaves the character over budget, it's a "not enough CP" warning,

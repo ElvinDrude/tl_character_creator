@@ -894,6 +894,29 @@ From the questions on the Barbarian companions (M4b step 5).
   - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/companions.py`.
 
+## Combat values
+
+From the questions on weapon damage, armour and shields (M5b, not built yet).
+
+- **R162** — Blade Sharp and Bludgeon are special cases: their bonus does raise how much
+  Strength can be added ("The enhancement from this spell increases the amount of
+  Strength that can be added to the damage"), despite the Castings page's general rule
+  that boosting a weapon's Normal damage "does not allow more Strength to be used".
+  - Pages: Earth (523), Castings (New) (797). Date: 2026-12-25. Applied in: `rules/PLAN.md`
+    (M5b).
+- **R163** — An item's quality counts in its base value, so it also raises every cap
+  measured from the base (Strength "limited to the base weapon damage", armour skills and
+  Strengthen up to double the base, Blade Sharp / Bludgeon up to the base).
+  - Pages: The System (New) (787), Skills (New) (799). Date: 2026-12-25. Applied in:
+    `rules/PLAN.md` (M5b).
+- **R164** — The old Changelog cap ("The maximum amount that a shield can be Strengthened
+  to is twice the shield's base Breakage Value") no longer applies.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in: `rules/PLAN.md` (M5b).
+- **R165** — Scale armour counts as Banded: 5 Normal protection (The System (New) and Armour
+  Standards; the Equipment Costs page's 4 is out of date).
+  - Pages: The System (New) (787), Armour Standards (651), Equipment Costs (545). Date:
+    2026-12-25. Applied in: `rules/PLAN.md` (M5b).
+
 ## Unclear: check with the user
 
 These look like rulings but aren't marked as the user's, or the sources disagree.
