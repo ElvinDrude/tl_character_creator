@@ -574,6 +574,19 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 1b-ii (committed `HASH`): weapons with the character's castings
+  (`character/whatif.py`, `CharacterSheet.weapons_with_castings`).
+  - The highest entry known in each chain, cast at full strength (15 minutes) or down-cast
+    one, two or three steps down the chain (1, 4, 16 hours); the down-casting table is
+    data (`DataSet.downcasting`, from the Castings page).
+  - Stacking: the spells of one School and the miracles of one Principle / Sect, each
+    pairing tried with each casting's options; the best for Normal damage and the best for
+    Power damage are shown side by side when they differ (R174). Normal damage at most
+    the base with quality (R163), Blade Sharp on Sharp damage, Bludgeon on Blunt, Shillelagh on non-metal weapons; Blade Sharp and
+    Bludgeon raise the Strength limit (R162); a cast Strength counts if higher than the
+    skill (R171); claws from Claw Hand (R169), with no weapon castings.
+  - `combat.mode_damage` takes the castings' `Boost`. Checked: Traci's Strengthen 2
+    example (4).
 - M5b, slice 1b-i (committed `f764ed3`): weapon casting effects as data (R170-R173).
   - Casting descriptions keep their Effect text (`CastingDescription.effect`, struck-out
     words left out): 410 of 415 descriptions have one.
@@ -815,7 +828,8 @@ changes what a character saves). To design with the user; the rules found so far
     quality, Favoured / Chosen, skill and Strength (numbers from the Skills page), soft
     fist damage. Claws (R169): never halved; their base comes from Claw Hand in 1b.
   - 1b-i (done, `f764ed3`): casting Effect text in the data; weapon effects
-    curated from a parsed draft (R170-R173). 1b-ii: the what-if values.
+    curated from a parsed draft (R170-R173). 1b-ii (done, `HASH`): the what-if
+    values.
   - 1b: weapon castings: effects parsed from the descriptions into a draft (Blade Sharp,
     Bludgeon, Strengthen, Shillelagh; the Power-damage castings such as Ice / Flame /
     Chaos Blade, Bless, Unholy Strike; Strength castings; Claw Hand), a short list of

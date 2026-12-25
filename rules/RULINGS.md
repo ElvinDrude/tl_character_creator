@@ -959,6 +959,10 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   damage, at most the weapon's base.
   - Pages: Tree (528). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/data/curated/casting_effects.yaml`.
+- **R174** — When castings that can't stack force a choice on a weapon, the what-if shows
+  both options side by side: the best for Normal damage and the best for Power damage
+  (one row when the same castings are best for both).
+  - Pages: Castings ("Stacking Weapon Spells/Miracles"). Date: 2026-12-25. Applied in: `src/tl_character_creator/character/whatif.py`.
 
 ## Unclear: check with the user
 

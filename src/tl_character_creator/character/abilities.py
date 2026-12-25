@@ -34,6 +34,7 @@ from .ranks import rank_items
 from .state import CharacterState
 from .stats import bonuses_in_force
 from .titles import guild_title
+from .whatif import WeaponWhatIf, weapon_what_if
 
 _LISTED = (
     Ability,
@@ -119,6 +120,9 @@ class CharacterSheet(BaseModel):
     """Player-created castings known (as rituals; instant casts are purchases)."""
     weapons: list[WeaponDamage]
     """The Normal damage of each weapon in the inventory, each way it's used."""
+    weapons_with_castings: list[WeaponWhatIf]
+    """The same with the character's own castings on, at full strength and down-cast
+    (and claws from Claw Hand)."""
 
 
 def character_sheet(
@@ -191,6 +195,7 @@ def character_sheet(
             for item in state.inventory
             for damage in weapon_damage(item, state, engine)
         ],
+        weapons_with_castings=weapon_what_if(state, engine),
     )
 
 

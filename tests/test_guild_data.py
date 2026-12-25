@@ -218,6 +218,7 @@ def test_unknown_group_is_rejected(data: DataSet) -> None:
             weapons=[],
             quality=data.quality,
             weapon_skills=data.weapon_skills,
+            downcasting=data.downcasting,
         )
 
 

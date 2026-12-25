@@ -7,7 +7,13 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from .backgrounds import Background
-from .castings import CastingKind, CastingList, CastingListKind, RankToLearn
+from .castings import (
+    CastingKind,
+    CastingList,
+    CastingListKind,
+    Downcasting,
+    RankToLearn,
+)
 from .companions import Companion
 from .equipment import QualityBonuses, WeaponKind
 from .guilds import Guild, GuildGroup
@@ -62,6 +68,8 @@ class DataSet(BaseModel):
     """The Normal Damage table: each weapon kind's base damage (The System page)."""
     quality: QualityBonuses
     """What each quality adds to a weapon, armour or a shield (The System page)."""
+    downcasting: Downcasting
+    """How dropping a casting's level extends it (the Castings page)."""
     weapon_skills: WeaponSkillRules
     """The Skills page's damage numbers: weapon skill steps, Strength, Favoured /
     Chosen Weapon."""

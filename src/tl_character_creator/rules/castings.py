@@ -98,6 +98,16 @@ class CastingLine(_Model):
     entries: list[CastingEntry]
 
 
+class Downcasting(_Model):
+    """The Castings page's down-casting table: "Spells and miracles with a 15 minute
+    duration can be extended by dropping the level of effect as follows"."""
+
+    from_duration: str
+    """The duration a casting must have to be extended ("15 minutes")."""
+    durations: dict[int, str]
+    """Levels dropped -> the duration it then lasts (1: "1 hour", 2: "4 hours", ...)."""
+
+
 class RankToLearn(_Model):
     """Minimum character Rank to learn spells/miracles of one level (Castings page).
 

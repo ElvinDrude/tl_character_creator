@@ -10,6 +10,7 @@ from .backgrounds_page import extract_backgrounds
 from .casting_tables import (
     NATURE_SECTS,
     extract_castings,
+    extract_downcasting,
     extract_rank_to_learn,
     extract_traps,
 )
@@ -46,5 +47,6 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         companions=extract_companions(pages),
         weapons=extract_weapons(pages),
         weapon_skills=skill_rules.weapons,
+        downcasting=extract_downcasting(pages),
         quality=extract_quality(pages),
     )

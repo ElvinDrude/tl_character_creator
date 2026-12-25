@@ -33,6 +33,7 @@ from tl_character_creator.rules.castings import (
     CastingLine,
     CastingList,
     CastingListKind,
+    Downcasting,
     RankToLearn,
 )
 from tl_character_creator.rules.models import Restriction
@@ -623,6 +624,29 @@ def extract_rank_to_learn(pages: SnapshotPages) -> list[RankToLearn]:
         return rows
 
     raise ValueError(f"{CASTINGS_PAGE}: no minimum-Rank table found")
+
+
+_EXTENDABLE = re.compile(r"with a (\d+) minute duration can be extended")
+
+
+def extract_downcasting(pages: SnapshotPages) -> Downcasting:
+    """The Castings page's down-casting table (levels dropped -> duration)."""
+    soup = pages.soup(CASTINGS_PAGE)
+    heading = soup.find(id="down")
+    table = heading.find_next("table") if heading is not None else None
+    intro = heading.find_next("p") if heading is not None else None
+    extendable = (
+        _EXTENDABLE.search(html.text(intro)) if isinstance(intro, Tag) else None
+    )
+    if not isinstance(table, Tag) or extendable is None:
+        raise ValueError(f"{CASTINGS_PAGE}: no down-casting table")
+
+    durations: dict[int, str] = {}
+    for row in table.find_all("tr")[1:]:
+        dropped, duration = (html.text(c) for c in html.cells(row))
+        durations[int(dropped)] = duration
+
+    return Downcasting(from_duration=f"{extendable[1]} minutes", durations=durations)
 
 
 def extract_castings(

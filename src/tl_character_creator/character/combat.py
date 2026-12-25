@@ -25,11 +25,13 @@ bruising. Off-hand damage isn't shown (R166). Weapon castings come later (M5b).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from pydantic import BaseModel, ConfigDict
 
 from ..engine import CostEngine, SkillPurchase
 from ..engine.details import FavouredDetail, WeaponDetail, chain_and_step
-from ..rules.equipment import DamageType, WeaponKind
+from ..rules.equipment import DamageMode, DamageType, WeaponKind
 from ..rules.skill_names import MasteryStep, SkillName
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import WEAPON_CHAINS
@@ -63,55 +65,95 @@ class WeaponDamage(BaseModel):
     """Soft damage (fists): no bruising damage."""
 
 
+@dataclass(frozen=True)
+class Boost:
+    """What castings add to a weapon's Normal damage (the what-if, `character.whatif`):
+    a Normal damage casting (at most the base, with quality: R163), maybe raising the
+    Strength limit by what it adds (R162); a cast Strength (the higher of it and the
+    skill counts: R171); the claws' base from Claw Hand (R169)."""
+
+    normal: int = 0
+    normal_source: str = ""
+    raises_strength_limit: bool = False
+    strength: int = 0
+    """Levels of a cast Strength (0: none)."""
+    strength_source: str = ""
+    base: int | None = None
+    """A base replacing the kind's (Claw Hand's level for claws)."""
+    base_source: str = ""
+
+
 def weapon_damage(
     item: WeaponItem, state: CharacterState, engine: CostEngine
 ) -> list[WeaponDamage]:
     """The Normal damage a weapon does, for each way it's used."""
     kind = engine.dataset.weapon(item.weapon)
+    return [mode_damage(item, mode, state, engine) for mode in kind.modes]
+
+
+def mode_damage(
+    item: WeaponItem,
+    mode: DamageMode,
+    state: CharacterState,
+    engine: CostEngine,
+    boost: Boost | None = None,
+) -> WeaponDamage:
+    """A weapon's Normal damage used one way, with castings' boost if any."""
+    boost = boost or Boost()
+    kind = engine.dataset.weapon(item.weapon)
     rules = engine.dataset.weapon_skills
-    shared: list[DamageLine] = []
+    base = mode.damage if boost.base is None else boost.base
+    source = kind.name if boost.base is None else boost.base_source
+    lines = [DamageLine(source=f"{source} base", amount=base)]
     quality = engine.dataset.quality.weapon[item.quality]
     if quality:
-        shared.append(DamageLine(source=f"{item.quality} quality", amount=quality))
+        lines.append(DamageLine(source=f"{item.quality} quality", amount=quality))
 
     focus = _focus(kind, state, rules)
     if focus is not None:
-        shared.append(focus)
+        lines.append(focus)
 
     step = _skill_step(kind, state)
     if step is not None and rules.step_damage[step]:
-        line = DamageLine(source=f"weapon {step}", amount=rules.step_damage[step])
-        shared.append(line)
-
-    row = rules.strength_for(kind.strength_class)
-    strength = character_stats(state, engine).strength * row.per_level
-    found: list[WeaponDamage] = []
-    for mode in kind.modes:
-        base = mode.damage + quality + (focus.amount if focus else 0)
-        lines = [DamageLine(source=f"{kind.name} base", amount=mode.damage), *shared]
-        if strength:
-            added = min(strength, base) if row.limited_to_base else strength
-            limited = f" (limited to the base, {base})" if added < strength else ""
-            lines.append(DamageLine(source=f"Strength{limited}", amount=added))
-
-        total = sum(line.amount for line in lines)
-        if step is None:
-            halved = total // 2
-            lines.append(DamageLine(source="no skill: halved", amount=halved - total))
-            total = halved
-
-        found.append(
-            WeaponDamage(
-                item=item.label(),
-                damage_type=mode.damage_type,
-                damage=max(total, 0),
-                lines=lines,
-                skilled=step is not None,
-                soft=kind.soft,
-            )
+        lines.append(
+            DamageLine(source=f"weapon {step}", amount=rules.step_damage[step])
         )
 
-    return found
+    normal = min(boost.normal, base + quality)  # castings: at most the base (R163)
+    if normal:
+        limited = (
+            f" (limited to the base, {base + quality})" if normal < boost.normal else ""
+        )
+        lines.append(
+            DamageLine(source=f"{boost.normal_source}{limited}", amount=normal)
+        )
+
+    row = rules.strength_for(kind.strength_class)
+    skill_levels = character_stats(state, engine).strength
+    levels = max(skill_levels, boost.strength)  # a cast Strength doesn't add (R171)
+    strength = levels * row.per_level
+    if strength:
+        limit = base + quality + (focus.amount if focus else 0)
+        limit += normal if boost.raises_strength_limit else 0
+        added = min(strength, limit) if row.limited_to_base else strength
+        name = boost.strength_source if boost.strength > skill_levels else "Strength"
+        limited = f" (limited to the base, {limit})" if added < strength else ""
+        lines.append(DamageLine(source=f"{name}{limited}", amount=added))
+
+    total = sum(line.amount for line in lines)
+    if step is None:
+        halved = total // 2
+        lines.append(DamageLine(source="no skill: halved", amount=halved - total))
+        total = halved
+
+    return WeaponDamage(
+        item=item.label(),
+        damage_type=mode.damage_type,
+        damage=max(total, 0),
+        lines=lines,
+        skilled=step is not None,
+        soft=kind.soft,
+    )
 
 
 def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:

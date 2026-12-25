@@ -1222,6 +1222,13 @@ quality:
     Superior: 3
     Masterwork: 6
     Legendary: 12
+downcasting:
+  from_duration: 15 minutes
+  durations:
+    '1': 1 hour
+    '2': 4 hours
+    '3': 16 hours
+    '4': 64 hours
 weapon_skills:
   step_damage:
     Proficiency: 0
