@@ -66,6 +66,7 @@ from ..engine.base import ORDER_SKILLS, PRINCIPLE_SKILLS, find_row
 from ..engine.details import BACKGROUND_ROW, BackgroundDetail
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind, CastingList, CastingListKind
+from ..rules.changelog import ChangeKind
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
 from ..rules.formulas import FormulaKind, Free
@@ -162,6 +163,7 @@ from .heroes import (
     use_influence,
 )
 from .identity import identity_findings, identity_prerequisites, normalise, refocus
+from .outdated import find_outdated, renamed_purchase
 from .ranks import change_style, demote, promote
 from .state import (
     CharacterCheck,
@@ -658,6 +660,19 @@ class Replayer:
         """Price, check and add a purchase; return the CP it cost. `cost_as`: a
         Kingdom Favour tuition's class (its base cost, no guild reduction)."""
         purchase = normalise(event.purchase)
+        outdated = find_outdated(purchase, self._engine.curation.rules_changes)
+        if outdated is not None:
+            message = outdated.change.describe(outdated.name)
+            findings.append(note(CharacterCheck.RULES_CHANGE, message))
+            if outdated.change.change is not ChangeKind.RENAMED:
+                return 0  # refunded: kept on the timeline, not owned (R156)
+
+            purchase = renamed_purchase(purchase, outdated)
+            if state.owns(purchase):  # two old chains merged into one (R160)
+                message = f"already owned as {purchase_name(purchase)}: refunded"
+                findings.append(note(CharacterCheck.RULES_CHANGE, message))
+                return 0
+
         if isinstance(purchase, StatPurchase):
             purchase = purchase.model_copy(
                 update={"bought_before": state.stat_points(purchase.stat)}

@@ -572,6 +572,19 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M4b step 6 (awaiting review): the rules-change map (R155-R161).
+  - `curated/rules_changes.yaml` (`rules/changelog.py`): 80 skills, castings and traps
+    renamed, removed or rescaled since 2019-10-8, each with the Changelog's words. A test
+    checks old names are gone and exact new names exist.
+  - The replay (`character/outdated.py`): a renamed purchase is replayed as the new name
+    with a note; a removed or rescaled one is kept on the timeline, refunded (0 CP, not
+    owned), with a note saying what replaced it.
+  - Old weapon skills (user's list, R159) move to the consolidated chain and weapon type
+    ("1H Axe Proficiency" -> 1H Weapon Proficiency, 1H Sharp); a merged duplicate is
+    refunded (R160); Hammer-Axes are flagged. Old Subdue Specialisation and above are
+    refunded (R161).
+  - Not yet: old weapon names inside a purchase's detail (a Weapon Adept "for 1H
+    Axe") don't load; that's M6's save migration.
 - M4b step 5, seventh slice (committed `faaa134`): conditional guild prices (R152-R154).
   - Worked out from the purchase: `SkillSelector` gains `details` (a background skill or
     Adept ability named), `max_level` and `for_castings` (a ritual / Runes skill's list,
@@ -658,7 +671,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    the replay using `Price.conditional` (R152-R154; done, `faaa134`).
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
-   (ruling 8). Needed before M6 loads older saves.
+   (ruling 8). Needed before M6 loads older saves. Built (R155-R161; awaiting review).
 
 **M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
 guild option, with notes and warnings (not taught, request, unbalanced miracles).
@@ -781,8 +794,8 @@ before building further. **LATER** = a named later milestone.
 - *Rules-change policy:* the Changelog refunds generously when things are removed (Defender NCO
   points, the Elf Death Threshold grant), but says nothing about cost increases. Saved
   timelines may hold removed or renamed items (Speed Cast, Shield Disarm, Throatslit → Lethal
-  Strike, traps 0-10 → 0-5, old weapon names). Needs a rename / removal map and a policy
-  before M6.
+  Strike, traps 0-10 → 0-5, old weapon names): the map in `curated/rules_changes.yaml`
+  (R155-R161).
 
 **Missing access checks (NOW, mostly cheap)**
 - *Form spells:* Fire / Water / Air / Earth / Light / Dark, Tree / Animal / Seasonal / Weather

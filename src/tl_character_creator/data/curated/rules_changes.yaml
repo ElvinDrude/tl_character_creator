@@ -1,0 +1,166 @@
+# Hand-curated from the Changelog page (213): purchasable things renamed, removed or
+# rescaled since the 2019-10-8 update (R155), for replaying older timelines
+# (rules/changelog.py). Each `text` quotes the Changelog.
+
+# Skills -------------------------------------------------------------------------------
+
+- {item: skill, old: Speed Cast, change: removed, date: "2026", text: Removed Speed Cast}
+- {item: skill, old: Shield Disarm, change: removed, date: "2025", text: Removed Shield Disarm}
+- item: skill
+  old: Medium Shield
+  prefix: true
+  change: renamed
+  new: Small Shield
+  date: "2025"
+  text: Medium Shields have been removed as a category and are now small shields.
+- item: skill
+  old: Disarm Trap
+  prefix: true
+  change: removed
+  date: "2025"
+  text: Disarming traps removed
+  note: Disable Trap is now a trap removal 'trap' (Create Trap)
+- item: skill
+  old: Throatslit
+  change: renamed
+  new: Lethal Strike
+  date: "2023"
+  text: "Throatslit: Removed and replaced with Lethal Strike. These have similar end results but significantly different rules around usage."
+- {item: skill, old: Skinning, change: removed, date: "2023", text: "Skinning, Make Melee Weapon, Make Missile Weapon, Make Light Armour, Make Heavy Armour: Removed."}
+- {item: skill, old: Make Melee Weapon, change: removed, date: "2023", text: "Skinning, Make Melee Weapon, Make Missile Weapon, Make Light Armour, Make Heavy Armour: Removed."}
+- {item: skill, old: Make Missile Weapon, change: removed, date: "2023", text: "Skinning, Make Melee Weapon, Make Missile Weapon, Make Light Armour, Make Heavy Armour: Removed."}
+- {item: skill, old: Make Light Armour, change: removed, date: "2023", text: "Skinning, Make Melee Weapon, Make Missile Weapon, Make Light Armour, Make Heavy Armour: Removed."}
+- {item: skill, old: Make Heavy Armour, change: removed, date: "2023", text: "Skinning, Make Melee Weapon, Make Missile Weapon, Make Light Armour, Make Heavy Armour: Removed."}
+- item: skill
+  old: Studded Leather
+  prefix: true
+  change: renamed
+  new: Reinforced Leather
+  date: "2024"
+  text: All reinforced leather (included but not limited to studded leather) is now Base 3 without casting penalty.
+- {item: skill, old: Tracking, change: removed, date: "2022", text: Removed Tracking}
+- {item: skill, old: Inscribe Circle, change: removed, date: "2019-10-8", text: Inscribe Circle and Join Cabal/Conclave removed}
+- {item: skill, old: Join Cabal, change: removed, date: "2019-10-8", text: Inscribe Circle and Join Cabal/Conclave removed}
+- {item: skill, old: Join Conclave, change: removed, date: "2019-10-8", text: Inscribe Circle and Join Cabal/Conclave removed}
+
+# Weapon skills before the 2026 consolidation (R159; a merged duplicate is refunded:
+# R160) and the old Subdue steps (R161) ---------------------------------------------
+
+- {item: skill, old: 1H Sword, prefix: true, change: renamed, new: 1H Weapon, weapon_type: 1H Sharp, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 1H Axe, prefix: true, change: renamed, new: 1H Weapon, weapon_type: 1H Sharp, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 1H Mace, prefix: true, change: renamed, new: 1H Weapon, weapon_type: 1H Blunt, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 1H Hammer, prefix: true, change: renamed, new: 1H Weapon, weapon_type: 1H Blunt, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 1H Club, prefix: true, change: renamed, new: 1H Weapon, weapon_type: 1H Blunt, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 2H Sword, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Sharp, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 2H Axe, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Sharp, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 2H Mace, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Blunt, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 2H Hammer, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Blunt, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 2H Club, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Blunt, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: Spear, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Polearm, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: 2H Spear, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Polearm, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: Polearm, prefix: true, change: renamed, new: 2H Weapon, weapon_type: 2H Polearm, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff"}
+- {item: skill, old: Throwing Knife, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Sharp, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Throwing Dagger, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Sharp, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Throwing Axe, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Sharp, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Throwing Star, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Sharp, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Throwing Rock, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Blunt, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Throwing Hammer, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Blunt, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Throwing Mace, prefix: true, change: renamed, new: Throwing, weapon_type: Throwing Blunt, date: "2026", text: "Throwing weapon skills have been consolidated to Sharp and Blunt"}
+- {item: skill, old: Shortbow, prefix: true, change: renamed, new: Longbow, weapon_type: Longbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Short Bow, prefix: true, change: renamed, new: Longbow, weapon_type: Longbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Long Bow, prefix: true, change: renamed, new: Longbow, weapon_type: Longbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Bow, prefix: true, change: renamed, new: Longbow, weapon_type: Longbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Light Crossbow, prefix: true, change: renamed, new: 1H Crossbow, weapon_type: 1H Crossbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Hand Crossbow, prefix: true, change: renamed, new: 1H Crossbow, weapon_type: 1H Crossbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Heavy Crossbow, prefix: true, change: renamed, new: 2H Crossbow, weapon_type: 2H Crossbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: Crossbow, prefix: true, change: renamed, new: 2H Crossbow, weapon_type: 2H Crossbow, date: "2026", text: "Missile weapon skills consolidated to Longbow, 1/2H Crossbow"}
+- {item: skill, old: 1H Hammer-Axe, prefix: true, change: rescaled, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff", note: "choose 1H Sharp or 1H Blunt (an axe-hammer needs Sharp and/or Blunt skills, by the damage type wanted)"}
+- {item: skill, old: 2H Hammer-Axe, prefix: true, change: rescaled, date: "2026", text: "Melee weapon skills have been consolidated to 1/2H Sharp, 1/2H Blunt, Polearm, Fist, Dagger and Staff", note: "choose 2H Sharp or 2H Blunt (an axe-hammer needs Sharp and/or Blunt skills, by the damage type wanted)"}
+- {item: skill, old: Subdue Specialisation, change: removed, date: "2023", text: "Subdue Skills: Reworked to be 1 single skill which allows the user to call all their normal damage as Subdue Damage.", note: Subdue is now one skill (Subdue Proficiency)}
+- {item: skill, old: Subdue Expertise, change: removed, date: "2023", text: "Subdue Skills: Reworked to be 1 single skill which allows the user to call all their normal damage as Subdue Damage.", note: Subdue is now one skill (Subdue Proficiency)}
+- {item: skill, old: Subdue Mastery, change: removed, date: "2023", text: "Subdue Skills: Reworked to be 1 single skill which allows the user to call all their normal damage as Subdue Damage.", note: Subdue is now one skill (Subdue Proficiency)}
+- {item: skill, old: Subdue Advanced Mastery, change: removed, date: "2023", text: "Subdue Skills: Reworked to be 1 single skill which allows the user to call all their normal damage as Subdue Damage.", note: Subdue is now one skill (Subdue Proficiency)}
+- {item: skill, old: Subdue Legendary Mastery, change: removed, date: "2023", text: "Subdue Skills: Reworked to be 1 single skill which allows the user to call all their normal damage as Subdue Damage.", note: Subdue is now one skill (Subdue Proficiency)}
+
+# Castings -----------------------------------------------------------------------------
+
+- {item: casting, old: Aspect of the Schools, prefix: true, change: removed, date: "2026", text: Removed Aspect of the Schools and Aspect of the Principles}
+- {item: casting, old: Aspect of the Principles, prefix: true, change: removed, date: "2026", text: Removed Aspect of the Schools and Aspect of the Principles}
+- {item: casting, old: Shadow Merge, prefix: true, change: removed, date: "2026", text: Removed Shadow Merge}
+- {item: casting, old: Dark Skin, prefix: true, change: removed, date: "2026", text: Removed Dark Skin}
+- {item: casting, old: Trigger Trap, prefix: true, change: removed, date: "2025", text: Trigger and Hold trap removed.}
+- {item: casting, old: Hold Trap, prefix: true, change: removed, date: "2025", text: Trigger and Hold trap removed.}
+- item: casting
+  old: Aura of Trap Immunity
+  prefix: true
+  change: rescaled
+  date: "2025"
+  text: Aura of Trap Immunity replaced by Trap Immunity starting at Trap Immunity 1 at level 5 on Water and Tree
+  note: choose a Trap Immunity level (1 at level 5)
+- {item: casting, old: Revive, prefix: true, change: removed, date: "2024", text: Revive and Restore removed from Life and Order}
+- {item: casting, old: Restore, prefix: true, change: removed, date: "2024", text: Revive and Restore removed from Life and Order}
+- {item: casting, old: Enhance Undead, prefix: true, change: removed, date: "2024", text: Enhance Undead is removed}
+- item: casting
+  old: Dark Entangle
+  prefix: true
+  change: rescaled
+  date: "2024"
+  text: Dark Entangle is removed and replaced by Shadow Web.
+  note: Shadow Web (Dark, level 2) replaced it
+- item: casting
+  old: Discern Spiritual Strength
+  change: removed
+  date: "2024"
+  text: Discern Spiritual Strength removed from Life and Necromancy, added as a medical skill
+  note: it is now a Medical skill
+- {item: casting, old: Will to Live, prefix: true, change: removed, date: "2023", text: Removed Will to Live and redistributed the effects to Courage and Life Shield}
+- {item: casting, old: Mass Detect Lie, prefix: true, change: removed, date: "2023", text: Removed Mass Detect Lie}
+- {item: casting, old: Freedom 1, casting_list: Freedom, change: renamed, new: Freedom, date: "2023", text: "Renamed Freedom 1,2,3,4 to Freedom, Double Freedom, Triple Freedom, Quadruple Freedom"}
+- {item: casting, old: Freedom 2, casting_list: Freedom, change: renamed, new: Double Freedom, date: "2023", text: "Renamed Freedom 1,2,3,4 to Freedom, Double Freedom, Triple Freedom, Quadruple Freedom"}
+- {item: casting, old: Freedom 3, casting_list: Freedom, change: rescaled, date: "2023", text: "Renamed Freedom 1,2,3,4 to Freedom, Double Freedom, Triple Freedom, Quadruple Freedom", note: Triple Freedom is no longer on the Freedom list}
+- {item: casting, old: Freedom 4, casting_list: Freedom, change: rescaled, date: "2023", text: "Renamed Freedom 1,2,3,4 to Freedom, Double Freedom, Triple Freedom, Quadruple Freedom", note: Quadruple Freedom is no longer on the Freedom list}
+- item: casting
+  old: Subdue
+  prefix: true
+  casting_list: Spellsword
+  change: removed
+  date: "2023"
+  text: Removed castable subdue skill from Spellsword. Added subdue to cast Weapon specialisation and above
+- {item: casting, old: Spellsword Dexterity, prefix: true, casting_list: Spellsword, change: renamed, new: Mystic Dexterity, date: "2019-10-8", text: Renamed to Mystic Dexterity and Toughness}
+- {item: casting, old: Spellsword Toughness, prefix: true, casting_list: Spellsword, change: renamed, new: Mystic Toughness, date: "2019-10-8", text: Renamed to Mystic Dexterity and Toughness}
+- {item: casting, old: Discern Sect, prefix: true, change: removed, date: "2019-10-8", text: Discern Sect removed}
+- {item: casting, old: Talk with Animal, casting_list: Tree, change: removed, date: "2019-10-8", text: Talk with Animal removed from Tree}
+- {item: casting, old: Talk with Tree, casting_list: Animal, change: removed, date: "2019-10-8", text: Talk with Tree removed from Animal}
+- item: casting
+  old: Tree Blink
+  prefix: true
+  change: rescaled
+  date: "2019-10-8"
+  text: Tree Blink replaced with Tree Recall
+  note: choose a Tree Recall level
+- item: casting
+  old: Tree Merge
+  prefix: true
+  change: rescaled
+  date: "2019-10-8"
+  text: Tree Merge changed to Tree Withdraw, lowered in level
+  note: Tree Withdraw (S) is level 1, (T) level 3
+- {item: casting, old: Discern Nature of Undead, change: renamed, new: Detect Undead 3, date: "2019-10-8", text: "Renamed to Detect Undead 3, merged into Detect Undead chain"}
+
+# Traps --------------------------------------------------------------------------------
+
+- {item: trap, old: Mass Fear Trap, prefix: true, change: renamed, new: Mass Scare Trap, date: "2025", text: Mass Fear trap renamed Mass Scare trap to disambiguate from fear.}
+- item: trap
+  old: Trip Trap
+  prefix: true
+  change: removed
+  date: "2025"
+  text: Trip and Mass Trip traps removed.
+  note: the Trip and Entangle traps remain
+- item: trap
+  old: Mass Trip Trap
+  prefix: true
+  change: removed
+  date: "2025"
+  text: Trip and Mass Trip traps removed.
+  note: the Mass Trip and Entangle traps remain

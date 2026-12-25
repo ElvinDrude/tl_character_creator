@@ -90,6 +90,9 @@ class CharacterCheck(StrEnum):
     REFINED = "refined"
     """A player-created casting learnt as an instant cast: approve once it has been
     refined (R149)."""
+    RULES_CHANGE = "rules_change"
+    """A purchase naming something a rules change renamed (replayed as the new name)
+    or removed (refunded, for the player to edit)."""
     CONDITION = "condition"
     """A cheaper guild price with a condition: offered, or charged once confirmed."""
     TITLE = "title"

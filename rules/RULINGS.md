@@ -46,7 +46,44 @@ None at present.
   Throatslit, old trap levels, old weapon names) stay on the timeline, flagged, and the
   user can edit them.
   - Pages: Changelog (213). Date: 2026-12-24 (review ruling 8). Applied in:
-    `rules/PLAN.md` (M4b step 6, not built yet).
+    `rules/PLAN.md`, `src/tl_character_creator/data/curated/rules_changes.yaml` (R155-R158).
+- **R155** — The rename / removal map covers changes since the 2019-10-8 update.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/rules_changes.yaml`.
+- **R156** — A purchase of something since removed is kept on the timeline but refunded:
+  no longer owned, 0 CP, with a note saying when it was removed.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/replay.py`, `src/tl_character_creator/character/outdated.py`.
+- **R157** — A purchase of something since renamed is replayed as the new name, priced
+  under the current rules, with a note naming the old one. Throatslit counts as renamed to
+  Lethal Strike.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/outdated.py`,
+    `src/tl_character_creator/data/curated/rules_changes.yaml`.
+- **R158** — Rescales are mapped where the change is one-to-one (Medium Shield -> Small
+  Shield); anything needing judgement (Tree Merge lowered in level as Tree Withdraw,
+  Aura of Trap Immunity, Freedom 3 and 4) is flagged and refunded like a removal, with
+  what replaced it, for the player to edit.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/rules_changes.yaml`.
+- **R159** — Weapon skills from before the 2026 consolidation ("1H Axe Proficiency",
+  "2H Sword Mastery") move to the consolidated chain and weapon type: Sword / Axe to
+  Sharp; Mace / Hammer / Club to Blunt; Spear / Polearm to 2H Polearm; throwing knives,
+  daggers, axes and stars to Throwing Sharp, rocks, hammers and maces to Throwing Blunt;
+  bows to Longbow; light / hand crossbows to 1H Crossbow, heavy crossbows to 2H Crossbow.
+  A Hammer-Axe could be either, so it's refunded and flagged for the player to choose.
+  - Pages: Changelog (213), Skills (529). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/rules_changes.yaml`,
+    `src/tl_character_creator/character/outdated.py`.
+- **R160** — When two old chains merge into one (1H Axe and 1H Sword are both 1H Sharp),
+  the later duplicate is refunded with a note.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/replay.py`.
+- **R161** — The old Subdue chain (Proficiency to Legendary Mastery) became one skill in
+  2023: old Subdue Proficiency replays as today's Subdue Proficiency; Specialisation and
+  above are refunded and flagged.
+  - Pages: Changelog (213). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/rules_changes.yaml`.
 - **R6** — Refused grants (e.g. a refused Summon Undead Servant, which still spends the CP
   and Life) aren't modelled; they're settled with the Character Refs.
   - Date: 2026-12-24 (review ruling 7). Applied in: `rules/PLAN.md`.
