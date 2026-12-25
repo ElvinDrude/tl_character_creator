@@ -572,7 +572,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M4b step 6 (awaiting review): the rules-change map (R155-R161).
+- M4b step 6 (committed `7722d0d`): the rules-change map (R155-R161).
   - `curated/rules_changes.yaml` (`rules/changelog.py`): 80 skills, castings and traps
     renamed, removed or rescaled since 2019-10-8, each with the Changelog's words. A test
     checks old names are gone and exact new names exist.
@@ -671,7 +671,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    the replay using `Price.conditional` (R152-R154; done, `faaa134`).
 6. *Rules-change map*: skills removed or renamed by rules changes (Speed Cast, Shield
    Disarm, Throatslit → Lethal Strike, traps 0-10 → 0-5, old weapon names), kept and flagged
-   (ruling 8). Needed before M6 loads older saves. Built (R155-R161; awaiting review).
+   (ruling 8). Needed before M6 loads older saves. Done (R155-R161; `7722d0d`).
 
 **M5: Planner:** price a wish list for every race × class/multi-class × guild, choosing the cheapest
 guild option, with notes and warnings (not taught, request, unbalanced miracles).
