@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 3a (committed `HASH`): shield breakage on the sheet.
+- M5b, slice 3a (committed `d785edc`): shield breakage on the sheet.
   - The base Breakage Value from The System page (`DataSet.shield_breakage`), the
     shield skill steps and sizes by area from the Skills page (`DataSet.shield_skills`).
   - `ShieldItem` in the inventory (area, quality); `CharacterSheet.shields`
@@ -974,7 +974,7 @@ changes what a character saves). To design with the user; the rules found so far
       Strengthen on the suit; the Animal Druid's Fur Skin penalty; the Bladesinger's
       Mystic Armour trade.
   - 3: shields, in two parts:
-    - 3a (done, `HASH`): shield breakage on the sheet: the base 12 (The System page),
+    - 3a (done, `d785edc`): shield breakage on the sheet: the base 12 (The System page),
       quality, the shield skill steps (Skills page); shields in the inventory by area
       (size from it: R205), with a warning when a large shield needs more Strength
       (R203); no Proficiency, no use.
