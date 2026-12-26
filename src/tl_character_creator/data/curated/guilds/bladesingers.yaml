@@ -61,10 +61,7 @@ bonuses:
       - type: casting_modifier
         castings: {chains: [Mystic Armour]}
         change: Trade Power protection for Normal protection 1 for 1.
-        option:
-          label: Normal protection (Bladesinger)
-          effects:
-            - {type: normal_armour, times: 2}
+        trade: {gives: power}
 
   - text: "They gain the Self Healing ability once per day. This ability requires you to Concentrate for a minute and restores the Bladesinger to full Life and full Wounds on all present locations. Broken locations are healed during this process if they have been set with the Set Broken Bone skill (although note that the Bladesinger cannot concentrate with a broken location unless under the effects of Sacrifice)."
     effects:

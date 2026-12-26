@@ -583,6 +583,36 @@ class RaceStatChange(_EffectBase):
     threshold: int | None = None
 
 
+class Protection(StrEnum):
+    """The two kinds of protection armour gives."""
+
+    NORMAL = "normal"
+    POWER = "power"
+
+    def other(self) -> Protection:
+        """The other kind."""
+        return Protection.POWER if self is Protection.NORMAL else Protection.NORMAL
+
+
+class ArmourTrade(FrozenModel):
+    """Protection given as the other kind instead, as far as it goes: every `ratio`
+    points of what it `gives` become 1 of the other (e.g. a Tree Druid's Bark Skin:
+    Normal to Power at 2:1; a Bladesinger's Mystic Armour: "increase Normal protection
+    by 1 by reducing its Power protection by 1")."""
+
+    gives: Protection
+    ratio: int = Field(default=1, ge=1)
+
+    def apply(self, normal: int, power: int) -> tuple[int, int]:
+        """The Normal and Power protection after trading as much as goes."""
+        if self.gives is Protection.NORMAL:
+            moved = normal // self.ratio
+            return normal - moved * self.ratio, power + moved
+
+        moved = power // self.ratio
+        return normal + moved, power - moved * self.ratio
+
+
 class Armour(_EffectBase):
     """Normal and/or Power armour. "This is armour" on the site."""
 
@@ -592,6 +622,14 @@ class Armour(_EffectBase):
     stacks_with_castings: bool = True
     """Whether spells/miracles/physical armour add to it."""
     dexterity_penalty: bool = False
+    castings: CastingSelector | None = None
+    """The castings this is an innate version of, added to one when it's cast (e.g. a
+    Tree Druid's "Innate Bark Skin equal to Guild Rank/20 ... This stacks with the
+    Bark Skin miracle": R234)."""
+    trade: ArmourTrade | None = None
+    """Its protection may be given as the other kind instead (e.g. "This normal
+    protection can be converted to power protection the same as the Bark Skin
+    miracle": 2:1)."""
 
 
 class Resistance(_EffectBase):
@@ -639,6 +677,11 @@ class CastingModifier(_EffectBase):
     """Its armouring Dexterity Penalty is at most the character's Dexterity (the Animal
     Druid's Fur Skin: "the minimum of (Normal armour provided by the Fur Skin, Your
     Dexterity)")."""
+    trade: ArmourTrade | None = None
+    """Its protection may be given as the other kind, its Dexterity Penalty then that
+    of the Normal protection left (e.g. the Tree Druid's Barkskin bonus: "assign some
+    of the defensive bonus as Power protection on a 2:1 basis"; the Bladesinger's
+    Mystic Armour)."""
 
 
 class Ability(_EffectBase):

@@ -58,6 +58,7 @@ The numbers come from the Skills page (`DataSet.armour_skills`) and The System p
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 from itertools import permutations
 from math import ceil
 from typing import NamedTuple
@@ -67,7 +68,12 @@ from ..engine.details import (
     ArmourDetail,
     ArmourPairDetail,
 )
-from ..rules.effects import Armour, amount_value
+from ..rules.effects import (
+    Armour,
+    ArmourTrade,
+    CastingSelector,
+    amount_value,
+)
 from ..rules.equipment import BodyLocation
 from ..rules.frozen import FrozenModel
 from ..rules.skill_names import (
@@ -151,6 +157,32 @@ class ArmourSheet(FrozenModel):
     """E.g. a piece's quality split spending more than its quality gives."""
 
 
+class InnateUse(StrEnum):
+    """How guild armour that's an innate casting (e.g. a Tree Druid's innate Bark
+    Skin) is used (R234)."""
+
+    WORN = "worn"
+    """As guild armour, Normal (the plain sheet)."""
+    CAST = "cast"
+    """Added to its casting, cast: the casting's line carries it."""
+    POWER = "power"
+    """Given as Power at its ratio, alone."""
+
+
+@dataclass(frozen=True)
+class InnateArmour:
+    """Guild armour that's an innate version of a casting: which castings, how much,
+    and how it may be given as Power (None: it can't)."""
+
+    castings: CastingSelector
+    amount: int
+    trade: ArmourTrade | None
+
+    def label(self) -> str:
+        """How it's shown: "Innate Bark Skin 2"."""
+        return f"Innate {' / '.join(self.castings.chains)} {self.amount}"
+
+
 @dataclass(frozen=True)
 class ArmourBoost:
     """What castings and abilities in use add to the armour (the what-if,
@@ -179,6 +211,8 @@ class ArmourBoost:
     """Dexterity levels from an ability in use (e.g. Noble Sacrifice)."""
     power_bonus: ValueLine = NO_LINE
     """Gladiator Points' Temporary Power Armour, added to Daily Power Armour."""
+    innate: InnateUse = InnateUse.WORN
+    """How innate armour castings are used (R234)."""
 
 
 def armour_sheet(
@@ -191,7 +225,7 @@ def armour_sheet(
     problems = [p for item in worn for p in _split_problems(item, engine)]
     daily = daily_power_armour(state, engine)
     problems += daily.problems
-    guild = _guild_armour(state, engine)
+    guild = _guild_armour(state, engine, boost.innate)
     stats = character_stats(state, engine)
     if only_gladiator_power_armour(state, engine):  # R233
         power = daily.power.amount + boost.power_bonus.amount  # they stack (517)
@@ -499,17 +533,27 @@ class _GuildArmour(NamedTuple):
     Penalty is the same as the protective value")."""
 
 
-def _guild_armour(state: CharacterState, engine: CostEngine) -> _GuildArmour:
+def _guild_armour(
+    state: CharacterState, engine: CostEngine, innate: InnateUse = InnateUse.WORN
+) -> _GuildArmour:
     """The guild armour in force, Normal and Power, by whether it stacks (R189,
-    R208)."""
+    R208); innate armour castings used this way (R234)."""
     stacking = alone = stacking_power = alone_power = armouring = 0
     for bonus in bonuses_in_force(state, engine):
         effect = bonus.active.effect
         if not isinstance(effect, Armour) or effect.condition is not None:
             continue
 
+        if effect.castings is not None and innate is InnateUse.CAST:
+            continue  # the casting's line carries it
+
         if effect.normal is not None:
             normal = amount_value(effect.normal, bonus.guild_rank, bonus.rank)
+            if effect.castings is not None and innate is InnateUse.POWER:
+                if effect.trade is not None:
+                    normal, power = effect.trade.apply(normal, 0)
+                    alone_power = max(alone_power, power)
+
             if effect.stacks_with_castings:
                 stacking += normal
             else:
@@ -526,3 +570,20 @@ def _guild_armour(state: CharacterState, engine: CostEngine) -> _GuildArmour:
                 alone_power = max(alone_power, power)
 
     return _GuildArmour(stacking, alone, stacking_power, alone_power, armouring)
+
+
+def innate_armour(state: CharacterState, engine: CostEngine) -> list[InnateArmour]:
+    """Guild armour that's an innate version of a casting (e.g. a Tree Druid's innate
+    Bark Skin), with its amount now."""
+    return [
+        InnateArmour(
+            castings=effect.castings,
+            amount=amount_value(effect.normal, bonus.guild_rank, bonus.rank),
+            trade=effect.trade,
+        )
+        for bonus in bonuses_in_force(state, engine)
+        if isinstance(effect := bonus.active.effect, Armour)
+        and effect.castings is not None
+        and effect.normal is not None
+        and effect.condition is None
+    ]

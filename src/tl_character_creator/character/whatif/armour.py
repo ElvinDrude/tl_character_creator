@@ -26,6 +26,10 @@ what-if; M5b slice 2b-ii), at full strength and down-cast (1 hour, 4 hours, 16 h
 - Abilities in use (`whatif.abilities`), each in rows of its own, with and without
   castings: Toughness and Dexterity on top of the skill and castings (e.g. Greater
   Berserk Rage; the highest Sacrifice held, R230; all of Self Preservation's, R229).
+- Innate armour castings (a Tree Druid's innate Bark Skin: R234) add to a cast of
+  their chain; a casting a guild modifier lets be given as Power (Bark Skin, 2:1) is
+  also shown converted, as far as it goes, its Dexterity Penalty that of the Normal
+  left; and the innate alone is shown as Power in a row of its own.
 - Gladiator Points' boosts, each in rows of its own: every point left after Daily
   Power Armour (R232) on Temporary Power Armour, which adds to the daily, or every
   point on Toughness. A Gladiator's only Power armour is Gladiator Points': castings
@@ -50,6 +54,7 @@ from itertools import product
 from pydantic import Field
 
 from ...engine import CostEngine
+from ...engine.base import casting_matches
 from ...rules.casting_effects import (
     CastDamageReduction,
     CastingEffect,
@@ -63,10 +68,18 @@ from ...rules.casting_effects import (
 from ...rules.castings import CastingType
 from ...rules.effects import (
     PointBoostKind,
+    Protection,
 )
 from ...rules.frozen import FrozenModel
 from ...rules.stats import Stat
-from ..armour import ArmourBoost, ArmourSheet, DamageReduction, armour_sheet
+from ..armour import (
+    ArmourBoost,
+    ArmourSheet,
+    DamageReduction,
+    InnateUse,
+    armour_sheet,
+    innate_armour,
+)
 from ..gladiator_points import (
     gladiator_boosts,
     gladiator_points_left,
@@ -153,6 +166,8 @@ class _Group:
     )
     notes: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
     """(note, casting)."""
+    absorbed: bool = False
+    """Whether a casting carries innate armour of its chain (R234)."""
 
 
 def armour_what_if(state: CharacterState, engine: CostEngine) -> list[ArmourCase]:
@@ -166,6 +181,7 @@ def armour_what_if(state: CharacterState, engine: CostEngine) -> list[ArmourCase
         _NO_ABILITY,
         *_abilities(state, engine),
         *_gladiator_points(state, engine),
+        *_innate_as_power(state, engine),
     ]
     return [
         case
@@ -223,6 +239,21 @@ def _gladiator_points(state: CharacterState, engine: CostEngine) -> list[_Varian
     return found
 
 
+def _innate_as_power(state: CharacterState, engine: CostEngine) -> list[_Variant]:
+    """Innate armour given as Power at its ratio, with no casting (e.g. a Tree Druid's
+    innate Bark Skin 2 as Power 1: "if you Concentrate ... for 30 seconds": R234)."""
+    return [
+        _Variant(
+            ArmourBoost(innate=InnateUse.POWER),
+            f"{innate.label()} as Power (Concentrate for 30 seconds)",
+        )
+        for innate in innate_armour(state, engine)
+        if innate.trade is not None
+        and innate.trade.gives is Protection.NORMAL
+        and innate.trade.apply(innate.amount, 0)[1]
+    ]
+
+
 def _cases(
     dropped: int,
     known: list[Known],
@@ -240,13 +271,19 @@ def _cases(
     others = [c for c in protecting if c not in defensive]
     using = [variant.label] if variant.label else []
     cast_power = not only_gladiator_power_armour(state, engine)  # R233
+    carried = (
+        {}
+        if variant.boost.innate is InnateUse.POWER
+        else _carried(casts, state, engine)
+    )
     scored: list[tuple[tuple[int, ...], tuple[int, ...], ArmourCase]] = []
     for person, person_used in _people(casts, way, variant):
         for grouped in stackable(defensive):
             chosen = [*grouped, *others]
             options = [options_of(c.known) for c in chosen]
-            for picks in product(*options):
-                group = _group(chosen, picks, cast_power)
+            trades = (False, True) if any(c.known.trade for c in chosen) else (False,)
+            for picks, trade in product(product(*options), trades):
+                group = _group(chosen, picks, cast_power, carried, trade)
                 boost, used = _boost(person, group)
                 castings = list(dict.fromkeys([*used, *person_used]))
                 if not (castings or using) or (dropped and not castings):
@@ -348,44 +385,97 @@ def _scores(sheet: ArmourSheet) -> tuple[tuple[int, ...], tuple[int, ...]]:
     return (normal, power, reduction), (power, normal, reduction)
 
 
+def _carried(
+    casts: list[Cast], state: CharacterState, engine: CostEngine
+) -> dict[str, int]:
+    """The innate armour each cast carries, by its label: the innate armour castings
+    whose selector covers it (e.g. a Tree Druid's innate Bark Skin 2 on a cast Bark
+    Skin 4: R234)."""
+    innate = innate_armour(state, engine)
+    primary = engine.primary_school(state.context())
+    carried: dict[str, int] = {}
+    for cast in casts:
+        added = sum(
+            i.amount
+            for i in innate
+            if casting_matches(
+                i.castings, cast.known.casting_list, cast.entry, primary_school=primary
+            )
+        )
+        if added:
+            carried[cast.label] = added
+
+    return carried
+
+
 def _group(
-    chosen: list[Cast], picks: tuple[list[CastingEffect], ...], cast_power: bool
+    chosen: list[Cast],
+    picks: tuple[list[CastingEffect], ...],
+    cast_power: bool,
+    carried: dict[str, int],
+    trade: bool,
 ) -> _Group:
     """What a set of castings (with these options) gives: the best unconditional
     Normal and Power armour (R194; no Power armour unless `cast_power`: a Gladiator's
     only Power armour is Gladiator Points', R233), the Armouring castings' worst
     Dexterity Penalty, damage reduction, and notes for protection only against some
-    attacks (R193)."""
+    attacks (R193). A casting adds the innate armour it `carried` (e.g. a Tree
+    Druid's Bark Skin: R234); if `trade`, a casting that may be given as the other
+    kind of protection is, as far as it goes, its Dexterity Penalty that of the Normal
+    left."""
     group = _Group()
     for cast, effects in zip(chosen, picks, strict=True):
+        armouring = CastingType.ARMOURING in cast.known.types
+        normal = power = 0
         for effect in effects:
             if not isinstance(effect, _PROTECTION):
                 continue
 
-            if isinstance(effect, PowerArmour) and not cast_power:
-                continue
-
             amount = effect.amount(cast.n)
-            if amount <= 0:
+            if amount <= 0 or (isinstance(effect, PowerArmour) and not cast_power):
                 continue
-
-            armouring = CastingType.ARMOURING in cast.known.types
-            if isinstance(effect, NormalArmour) and armouring:  # even if a note (R213)
-                if amount > group.armouring[0]:
-                    capped = cast.known.penalty_at_most_dexterity
-                    group.armouring = (amount, capped)
 
             if effect.against is not None:
+                if isinstance(effect, NormalArmour) and armouring:  # still (R213)
+                    _armouring(group, amount, cast)
+
                 group.notes.append((_note(effect, amount, cast), cast.label))
             elif isinstance(effect, NormalArmour):
-                if amount > group.normal.amount:
-                    group.normal = ValueLine(source=cast.label, amount=amount)
-            elif isinstance(effect, PowerArmour) and amount > group.power.amount:
-                group.power = ValueLine(source=cast.label, amount=amount)
-            elif isinstance(effect, CastDamageReduction):
+                normal = max(normal, amount)
+            elif isinstance(effect, PowerArmour):
+                power = max(power, amount)
+            else:
                 group.reductions.append((effect, cast))
 
+        label = cast.label
+        added = carried.get(cast.label, 0) if normal else 0
+        if added:
+            normal += added
+            label = f"{cast.label} (+{added} innate)"
+            group.absorbed = True
+
+        exchange = cast.known.trade
+        if trade and exchange is not None and cast_power:
+            normal, power = exchange.apply(normal, power)
+            label = f"{label} as {exchange.gives.other().title()}"
+
+        if armouring:
+            _armouring(group, normal, cast)
+
+        if normal > group.normal.amount:
+            group.normal = ValueLine(source=label, amount=normal)
+
+        if power > group.power.amount:
+            group.power = ValueLine(source=label, amount=power)
+
     return group
+
+
+def _armouring(group: _Group, amount: int, cast: Cast) -> None:
+    """Take an Armouring casting's Dexterity Penalty (its Normal armour) if it's the
+    worst so far."""
+    if amount > group.armouring[0]:
+        group.armouring = (amount, cast.known.penalty_at_most_dexterity)
 
 
 def _note(effect: CastingEffect, amount: int, cast: Cast) -> str:
@@ -418,6 +508,7 @@ def _boost(person: ArmourBoost, group: _Group) -> tuple[ArmourBoost, list[str]]:
         armouring=group.armouring[0],
         armouring_at_most_dexterity=group.armouring[1],
         damage_reduction=tuple(reductions),
+        innate=InnateUse.CAST if group.absorbed else person.innate,
     )
     return boost, used
 

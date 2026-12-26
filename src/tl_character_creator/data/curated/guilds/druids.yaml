@@ -121,10 +121,20 @@ subtypes:
             condition: on their chosen tree only, with no Standing cost
 
       - text: "Innate Bark Skin equal to Guild Rank/20 (rounded down). This stacks with the Bark Skin miracle. Other defensive miracles can also be cast on the Druid, but the normal rules apply (i.e. only the best defensive miracle/effect is used). This normal protection can be converted to power protection the same as the Bark Skin miracle if you Concentrate (and additionally cannot move or talk) for 30 seconds."
+        note: >-
+          Always on: guild armour on the plain sheet, with Bark Skin's Dexterity Penalty,
+          the best of it and other defensive castings, and added to a cast Bark Skin. The
+          what-if also shows it as Power at 2:1 (R234).
         effects:
           - type: innate_casting
             casting: Bark Skin
             level: {per: guild_rank, every: 20}
+          - type: armour
+            normal: {per: guild_rank, every: 20}
+            stacks_with_castings: false
+            dexterity_penalty: true
+            castings: {chains: [Bark Skin]}
+            trade: {gives: normal, ratio: 2}
 
       - text: "Innate Tree Charm 1 once/day at Guild Rank 20. This ability improves by 1 for every 10 Guild Ranks, allowing the Tree Druid to either use the ability more than once/day or increase its effect. Thus a Guild Rank 30 Tree Druid can either use Tree Charm 1 twice in a day or Tree Charm 2 once."
         effects:
@@ -146,6 +156,7 @@ subtypes:
           - type: casting_modifier
             castings: {chains: [Bark Skin]}
             change: When cast on a Tree Druid, protection can be given as Power at 2:1; its Dexterity penalty equals its Normal protection.
+            trade: {gives: normal, ratio: 2}
 
   Animal:
     bonuses:

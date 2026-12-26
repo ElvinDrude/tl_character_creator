@@ -199,7 +199,7 @@ A small hand-written table, because the site uses these phrases without defining
 | --- | --- | --- |
 | `stat_bonus` | `stat` (life, mana, standing, willpower, toughness, dexterity, strength), `amount`, `condition` | Circle Mana = Guild Rank; Temple of Order Standing = Guild Rank; Wildcat Dexterity GR/20 in Furs; Bear Strength steps |
 | `race_stat_change` | `stat`, `start` and/or `threshold` | Barbarian Berserker "Life Point Threshold to 45", "Base Life Points of 33" |
-| `armour` | `normal`, `power` (Scale), `condition`, `stacks_with_castings`, `dexterity_penalty: false` | Temple of Order GR/5 rounded up; Humacti GR/10 "only against Undead"; Paladins per 10 GR, not stacking |
+| `armour` | `normal`, `power` (Scale), `condition`, `stacks_with_castings`, `dexterity_penalty: false`, `castings` (selector: the castings it's an innate version of, added to one when cast), `trade` (`gives`: normal or power, `ratio`: given as the other kind) | Temple of Order GR/5 rounded up; Humacti GR/10 "only against Undead"; Paladins per 10 GR, not stacking; Tree Druid innate Bark Skin (`castings`, `trade: {gives: normal, ratio: 2}`: R234) |
 | `resistance` | `against`, `amount` | Demon Hunters "Demon Resistance equal to Guild Rank/10 (Rounded up)" |
 | `immunity` | `to`, `condition` | Paladins "immune to all fear inducing spells, miracles and effects"; Snake "Immunity to Poison" |
 
@@ -208,7 +208,7 @@ A small hand-written table, because the site uses these phrases without defining
 | Type | Fields | Real examples |
 | --- | --- | --- |
 | `innate_casting` | `casting`, `level` (Scale), `uses_per_day` (Scale), `natural: bool`, `target` | Tree Druids "Innate Plant Walk"; "Innate Tree Charm 1 once/day at Guild Rank 20 ... improves by 1 for every 10"; Corporal "Remove Fear(R) on one Defender 1/day" |
-| `casting_modifier` | `casting` (selector), `change` (text), optional `level_bonus` (Scale), optional `option` (another way to cast it on a weapon: a casting effects option) | Temple of Death "All Fear miracles gain a bonus of Guild Rank/15"; Humacti "+GR/10 Willpower added to Turn/Destroy Undead"; Weather Druid Lightning Dart chaining; Bladesinger Mystic Blade as Normal damage (`option`) |
+| `casting_modifier` | `casting` (selector), `change` (text), optional `level_bonus` (Scale), optional `option` (another way to cast it on a weapon: a casting effects option), optional `trade` (`gives`, `ratio`: its protection may be given as the other kind) | Temple of Death "All Fear miracles gain a bonus of Guild Rank/15"; Humacti "+GR/10 Willpower added to Turn/Destroy Undead"; Weather Druid Lightning Dart chaining; Bladesinger Mystic Blade as Normal damage (`option`); Bladesinger Mystic Armour Power to Normal 1:1 and Tree Druid Barkskin bonus Normal to Power 2:1 (`trade`) |
 | `ability` | `name`, `level` (Scale), `uses_per_day` (Scale), `pool` (Scale), `text` | Paladins Lay on Hands (pool = Guild Rank); Gladiator Points; Bladesinger Self Healing; Berserk Rage (uses = Rank/5) |
 | `point_boost` | `ability` (whose pool pays), `boost` (normal_damage, power_damage, strength, power_armour, toughness), `cost`, `overuse`, `call` (Power damage only), `duration` | Gladiator Points: Normal Damage, Power Damage, Boost Strength, Temporary Power Armour, Boost Toughness |
 | `daily_power_armour` | `ability`, `stats` (the physical stats setting the thresholds), `beyond` (points per point past them) | Gladiator Points' Daily Power Armour, in an `any_time` choice whose `level` value is the amount (R232) |

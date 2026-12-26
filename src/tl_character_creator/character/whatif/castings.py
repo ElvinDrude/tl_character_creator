@@ -32,7 +32,11 @@ from ...rules.casting_effects import (
     Scaled,
 )
 from ...rules.castings import CastingKind, CastingLine, CastingList, CastingType
-from ...rules.effects import CastingModifier, amount_value
+from ...rules.effects import (
+    ArmourTrade,
+    CastingModifier,
+    amount_value,
+)
 from ...rules.names import chain_name
 from ..lines import ValueLine
 from ..state import CharacterState
@@ -77,6 +81,10 @@ class Known:
     casting modifier: the Animal Druid's Fur Skin)."""
     types: tuple[CastingType, ...]
     """Its description's types (Defensive, Armouring ...)."""
+    trade: ArmourTrade | None = None
+    """Its protection may be given as the other kind (a guild casting modifier: e.g.
+    the Tree Druid's Bark Skin, Normal to Power at 2:1; the Bladesinger's Mystic
+    Armour, Power to Normal at 1:1)."""
 
     def cast(self, dropped: int) -> tuple[str, int] | None:
         """The entry cast with `dropped` levels dropped, and its number (n), with any
@@ -227,6 +235,7 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
             b.active.effect.level_bonus is not None
             or b.active.effect.option
             or b.active.effect.penalty_at_most_dexterity
+            or b.active.effect.trade
         )
     ]
     highest: dict[tuple[str, str], Known] = {}
@@ -268,6 +277,7 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
                 tuple(o for b in covering if (o := _option(b)) is not None),
                 any(_caps_penalty(b) for b in covering),
                 tuple(description.types),
+                next((t for b in covering if (t := _trade(b)) is not None), None),
             )
 
     return list(highest.values())
@@ -297,6 +307,13 @@ def _level_bonus(bonus: BonusInForce) -> int:
         return 0
 
     return amount_value(effect.level_bonus, bonus.guild_rank, bonus.rank)
+
+
+def _trade(bonus: BonusInForce) -> ArmourTrade | None:
+    """How a guild casting modifier lets protection be given as the other kind."""
+    effect = bonus.active.effect
+    assert isinstance(effect, CastingModifier)
+    return effect.trade
 
 
 def _caps_penalty(bonus: BonusInForce) -> bool:

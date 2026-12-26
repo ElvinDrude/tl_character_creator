@@ -1251,6 +1251,17 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/character/armour.py`,
     `src/tl_character_creator/character/whatif/armour.py`,
     `tests/test_gladiator_armour.py`.
+- **R234** — A Tree Druid's innate Bark Skin (Guild Rank / 20) is always on: on the
+  plain armour sheet it's Normal armour with Bark Skin's Dexterity Penalty, the best
+  of it and other defensive castings counting. A cast Bark Skin adds it ("effectively
+  in Bark Skin 6"). The what-if also shows Bark Skin, cast with the innate or the
+  innate alone, given as Power at 2:1.
+  - Pages: Druids (488, Tree: "Innate Bark Skin", "Barkskin bonus"). Date:
+    2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guilds/druids.yaml`,
+    `src/tl_character_creator/character/armour.py` (`InnateUse`),
+    `src/tl_character_creator/character/whatif/armour.py`,
+    `tests/test_tree_druid_armour.py`.
 
 ## Unclear: check with the user
 

@@ -800,7 +800,22 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       Power Armour (adding to the daily) or all on Toughness (`point_boost` kinds
       `power_armour`, `toughness`). A Gladiator's only Power armour is Gladiator
       Points' (`own_power_armour_only`: castings and other armour give none, R233).
-    - Part 3: Tree Druid Bark Skin.
+    - Done (not yet committed), part 3: Tree Druid Bark Skin (R234). The innate Bark
+      Skin is also an `armour` effect (`castings: {chains: [Bark Skin]}`, a selector,
+      checked by the curation report like any other; `trade`): on the plain sheet,
+      guild armour that doesn't stack, with its Dexterity Penalty. In the what-if
+      (`ArmourBoost.innate`: worn, cast or as Power): a cast Bark Skin carries it ("Bark
+      Skin 4 (+2 innate)", Silvanus's 6), matched by `casting_matches`; the innate
+      alone as Power is a row of its own. Trading protection between Normal and Power
+      is one model, `ArmourTrade` (`gives`, `ratio`, `apply`), on a casting modifier or
+      guild armour: the Tree Druid's Barkskin bonus (Normal to Power 2:1) and the
+      Bladesinger's Mystic Armour (Power to Normal 1:1, before an `option` of
+      `normal_armour times: 2`). A casting with one is also shown traded as far as it
+      goes, its Dexterity Penalty that of the Normal left (0 Normal and 3 Power;
+      Agincourt's 8 Normal). Partial splits (Sapwood's 6 Normal and 2 Power) aren't
+      shown: the best for Normal and the best for Power are. The Bladesinger's Mystic
+      Blade (Power damage to Normal damage) stays an `option`: a weapon effect, capped
+      at the weapon's base.
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting
