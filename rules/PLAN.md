@@ -739,7 +739,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     (`weapons.BACKSTAB_TYPES`), Sniping for missile and thrown weapons; every what-if
     row carries it too. Ambidexterity's second hand isn't shown (the sheet is per
     weapon).
-  - Done (not yet committed): guild "never wear" rules against the inventory
+  - Done (committed `a01203f`): guild "never wear" rules against the inventory
     (`CharacterSheet.equipment`, `character/equipment_rules.py`; the
     `forbid_equipment` effect). The user's rulings (2026-12-26):
     - Pathfinders and Archers: heavy armour and large shields are problems (R60).
