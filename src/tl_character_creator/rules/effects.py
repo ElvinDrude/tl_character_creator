@@ -612,8 +612,12 @@ class CastingModifier(_EffectBase):
     """Cast this many levels higher ("<n+1>"); in the weapon what-if, the highest bonus
     that covers a casting counts."""
     option: CastingOption | None = None
-    """Another way the casting works on a weapon, for the weapon what-if (the
+    """Another way the casting works on a weapon or the person, for the what-if (the
     Bladesinger's Mystic Blade traded for Normal damage)."""
+    penalty_at_most_dexterity: bool = False
+    """Its armouring Dexterity Penalty is at most the character's Dexterity (the Animal
+    Druid's Fur Skin: "the minimum of (Normal armour provided by the Fur Skin, Your
+    Dexterity)")."""
 
 
 class Ability(_EffectBase):

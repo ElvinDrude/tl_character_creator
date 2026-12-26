@@ -37,12 +37,21 @@ metal armour (R187, R190), less 1 per level of Transcend Armour.
 enough locations ("If 4/6 of your body locations are covered by Troll Skin"); damage
 reduction of one type doesn't stack, so the best counts.
 
+Castings (the what-if, `character.whatif.armour`) come in as an `ArmourBoost`: a
+Strengthen on the armour pieces (at most each piece's base, apart from its skill's:
+R191; halved with the rest if the piece is unskilled; not counted for the penalties),
+the best cast Normal and Power armour (the best of physical armour, guild armour and
+castings counts: R194, R189), its armouring Dexterity Penalty (the worse taken),
+Toughness, Dexterity and Transcend Armour added to the skills, and cast damage
+reduction (the best of each type, with the worn armour's).
+
 The numbers come from the Skills page (`DataSet.armour_skills`) and The System page
-(`DataSet.armours`, `DataSet.quality`). Armour castings come in M5b slice 2b.
+(`DataSet.armours`, `DataSet.quality`).
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from itertools import permutations
 from math import ceil
 
@@ -133,18 +142,48 @@ class ArmourSheet(BaseModel):
     """E.g. a piece's quality split spending more than its quality gives."""
 
 
-def armour_sheet(state: CharacterState, engine: CostEngine) -> ArmourSheet:
+@dataclass(frozen=True)
+class ArmourBoost:
+    """What castings add to the armour (the what-if, `character.whatif.armour`)."""
+
+    piece: int = 0
+    """A Strengthen's Normal protection on each piece (at most its base: R191)."""
+    piece_source: str = ""
+    normal: int = 0
+    """The best cast Normal armour on the person."""
+    normal_source: str = ""
+    power: int = 0
+    """The best cast Power armour on the person."""
+    power_source: str = ""
+    armouring: int = 0
+    """The Dexterity Penalty of the cast armouring (its value)."""
+    armouring_at_most_dexterity: bool = False
+    """The armouring's penalty is at most the character's Dexterity (the Animal
+    Druid's Fur Skin)."""
+    toughness: int = 0
+    toughness_source: str = ""
+    dexterity: int = 0
+    dexterity_source: str = ""
+    transcend: int = 0
+    transcend_source: str = ""
+    damage_reduction: tuple[DamageReduction, ...] = ()
+
+
+def armour_sheet(
+    state: CharacterState, engine: CostEngine, boost: ArmourBoost | None = None
+) -> ArmourSheet:
     """The protection at each body location from the armour worn, guild armour and
-    Toughness."""
+    Toughness, with castings' boost if any."""
+    boost = boost or ArmourBoost()
     worn = [item for item in state.inventory if isinstance(item, ArmourItem)]
     problems = [p for item in worn for p in _split_problems(item, engine)]
-    stacking, alone, power, armouring = _guild_armour(state, engine)
+    stacking, alone, guild_power, armouring = _guild_armour(state, engine)
     stats = character_stats(state, engine)
-    toughness = stats.toughness
+    power = max(guild_power, boost.power)
     locations: list[LocationArmour] = []
     for location in BodyLocation:
         pieces = [item for item in worn if location in item.locations]
-        layers = _layers(pieces, state, engine)
+        layers = _layers(pieces, state, engine, boost)
         lines: list[DamageLine] = []
         combination = _combination(layers, pieces, state, engine)
         if combination is not None:
@@ -157,19 +196,28 @@ def armour_sheet(state: CharacterState, engine: CostEngine) -> ArmourSheet:
             lines.append(DamageLine(source="guild armour", amount=stacking))
             physical += stacking
 
-        normal = physical
-        if alone > physical:  # the higher (R189)
+        normal, instead = physical, ""
+        if alone > normal:  # the higher (R189)
+            normal, instead = alone, "guild armour"
+
+        if boost.normal > normal:  # the best protective value (R194)
+            normal, instead = boost.normal, boost.normal_source
+
+        if instead:
             lines.append(
                 DamageLine(
-                    source="guild armour (instead of the worn armour)",
-                    amount=alone - physical,
+                    source=f"{instead} (instead of the worn armour)",
+                    amount=normal - physical,
                 )
             )
-            normal = alone
 
-        if toughness:
-            lines.append(DamageLine(source=SkillName.TOUGHNESS, amount=toughness))
-            normal += toughness
+        for source, amount in (
+            (SkillName.TOUGHNESS, stats.toughness),
+            (boost.toughness_source, boost.toughness),
+        ):
+            if amount:
+                lines.append(DamageLine(source=source, amount=amount))
+                normal += amount
 
         locations.append(
             LocationArmour(
@@ -182,23 +230,35 @@ def armour_sheet(state: CharacterState, engine: CostEngine) -> ArmourSheet:
         )
 
     rules = engine.dataset.armour_skills
+    dexterity = stats.dexterity + boost.dexterity
+    cast_armouring = boost.armouring
+    if boost.armouring_at_most_dexterity:
+        cast_armouring = min(cast_armouring, dexterity)
+
     dexterity_penalty = _penalty(
         sum(layer.dexterity_points for loc in locations for layer in loc.layers),
         stats.manoeuvre * rules.manoeuvre_per_level,
-        armouring,
+        max(armouring, cast_armouring),  # the worse
     )
-    transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR)
+    transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR) + boost.transcend
     casting_penalty = _penalty(
         sum(layer.casting_points for loc in locations for layer in loc.layers),
         transcend * rules.transcend_per_level,
         0,
     )
+    reductions = [*_damage_reduction(worn, engine), *boost.damage_reduction]
+    best: dict[str, DamageReduction] = {}
+    for reduction in reductions:  # the best of each type
+        current = best.get(reduction.against)
+        if current is None or reduction.amount > current.amount:
+            best[reduction.against] = reduction
+
     return ArmourSheet(
         locations=locations,
         dexterity_penalty=dexterity_penalty,
-        dexterity=max(stats.dexterity - dexterity_penalty.penalty, 0),
+        dexterity=max(dexterity - dexterity_penalty.penalty, 0),
         casting_penalty=casting_penalty,
-        damage_reduction=_damage_reduction(worn, engine),
+        damage_reduction=list(best.values()),
         problems=problems,
     )
 
@@ -263,27 +323,37 @@ def _split_problems(item: ArmourItem, engine: CostEngine) -> list[str]:
 
 
 def _layers(
-    pieces: list[ArmourItem], state: CharacterState, engine: CostEngine
+    pieces: list[ArmourItem],
+    state: CharacterState,
+    engine: CostEngine,
+    boost: ArmourBoost,
 ) -> list[ArmourLayer]:
     """The pieces at a location as layers: two of one armour skill take its layers 1
     and 2, the better way round; otherwise each takes layer 1."""
     skills = [engine.dataset.armour(p.armour).skill for p in pieces]
     if len(pieces) < 2 or skills[0] != skills[1]:
-        return [_layer(p, 1, state, engine) for p in pieces]
+        return [_layer(p, 1, state, engine, boost) for p in pieces]
 
     ways = [
-        [_layer(p, layer, state, engine) for layer, p in enumerate(order, start=1)]
+        [
+            _layer(p, layer, state, engine, boost)
+            for layer, p in enumerate(order, start=1)
+        ]
         for order in permutations(pieces)
     ]
     return max(ways, key=lambda way: sum(layer.protection for layer in way))
 
 
 def _layer(
-    item: ArmourItem, layer: int, state: CharacterState, engine: CostEngine
+    item: ArmourItem,
+    layer: int,
+    state: CharacterState,
+    engine: CostEngine,
+    boost: ArmourBoost,
 ) -> ArmourLayer:
     """A piece's protection using an armour skill layer: base and quality's
-    protection, plus the skill step (at most double the base), or halved without
-    skill (R188)."""
+    protection, plus the skill step (at most double the base) and a Strengthen (at most
+    the base: R191), or all halved without skill (R188)."""
     kind = engine.dataset.armour(item.armour)
     rules = engine.dataset.armour_skills
     lines = [DamageLine(source=f"{kind.name} base", amount=kind.normal)]
@@ -296,11 +366,8 @@ def _layer(
     dexterity_points = max(base - item.lower_dexterity_penalty, 0)
     casting_points = max(base - item.lower_casting_penalty, 0) if kind.metal else 0
     step = _armour_step(kind.skill, layer, state)
-    if step is None:
-        halved = base // 2
-        lines.append(DamageLine(source="no skill: halved", amount=halved - base))
-        protection = halved
-    else:
+    added = 0
+    if step is not None:
         wanted = rules.step_protection[step]
         added = min(wanted, base * rules.cap_multiple - base)
         if added:
@@ -309,7 +376,16 @@ def _layer(
                 DamageLine(source=f"{kind.skill} {step}{limited}", amount=added)
             )
 
-        protection = base + added
+    piece = min(boost.piece, base)  # at most the base, apart from the skill (R191)
+    if piece:
+        limited = f" (limited to the base, {base})" if piece < boost.piece else ""
+        lines.append(DamageLine(source=f"{boost.piece_source}{limited}", amount=piece))
+
+    protection = base + added + piece
+    if step is None:
+        halved = protection // 2
+        lines.append(DamageLine(source="no skill: halved", amount=halved - protection))
+        protection = halved
 
     if step is None:  # doubled; none if it gives no protection
         double = 2 if protection else 0

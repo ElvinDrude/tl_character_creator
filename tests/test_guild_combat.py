@@ -20,7 +20,7 @@ from tl_character_creator.character import (
 from tl_character_creator.character.abilities import CharacterSheet
 from tl_character_creator.character.combat import Boost, mode_damage
 from tl_character_creator.character.inventory import WeaponItem
-from tl_character_creator.character.whatif import BestFor, WhatIfCase
+from tl_character_creator.character.whatif import BestFor, WeaponCase
 from tl_character_creator.engine import (
     CastingPurchase,
     ChoiceValue,
@@ -76,7 +76,7 @@ def sheet(
     return character_sheet(replayer.replay(character).state, engine)
 
 
-def calls(case: WhatIfCase) -> list[str]:
+def calls(case: WeaponCase) -> list[str]:
     """A row's Power damage calls, as called."""
     return [call.label() for call in case.power]
 

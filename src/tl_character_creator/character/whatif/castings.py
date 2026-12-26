@@ -1,0 +1,254 @@
+"""The character's own castings, for the what-if values (weapons:
+`character.whatif.weapons`; armour: `character.whatif.armour`): the highest entry
+known in each chain with curated effects (`data/curated/casting_effects.yaml`), cast at
+full strength or down-cast, with the guild casting modifiers that cover it, and the
+sets that can stack.
+
+- The character's highest entry in each chain is cast, or an entry one, two or three
+  steps down the chain (which needn't be known): the Castings page's down-casting.
+- Weapon and defensive castings stack only from one School (spells) and one Principle /
+  Sect (miracles) (Castings page, "Stacking Spells/Miracles").
+- Guild casting modifiers count: a level bonus ("<n+1>": the clawed Animal Druid's
+  Claw Hand, R178; the Towers' specialised chain), the highest that covers a casting
+  (R184); another way to cast it (the Bladesinger's Mystic Blade as Normal damage); a
+  Dexterity Penalty at most the character's Dexterity (the Animal Druid's Fur Skin).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from enum import StrEnum
+
+from ...engine import CastingPurchase, CostEngine
+from ...engine.base import value_covers
+from ...rules.casting_effects import CastingEffect, CastingEffects, CastingOption
+from ...rules.castings import CastingKind, CastingLine, CastingList, CastingType
+from ...rules.effects import CastingModifier, amount_value
+from ..state import CharacterState
+from ..stats import BonusInForce, bonuses_in_force
+
+WHAT_IF_DROPS = (0, 1, 2, 3)
+"""Levels dropped shown in the what-if: full strength, then 1 hour, 4 hours, 16 hours
+(the user's choice)."""
+
+
+_NUMBER = re.compile(r"(\d+)$")
+
+
+class BestFor(StrEnum):
+    """What a row is the best for, when castings that can't stack (Blade Sharp or Ice
+    Blade), or an ability's choices (Gladiator Points), force a choice: both options
+    are shown side by side."""
+
+    BOTH = "Normal and Power damage"
+    NORMAL = "Normal damage"
+    POWER = "Power damage"
+
+
+@dataclass(frozen=True)
+class Known:
+    """A chain of a casting the character knows, with its curated effects."""
+
+    casting_list: CastingList
+    line: CastingLine
+    index: int
+    """The highest entry known in the line."""
+    effects: CastingEffects
+    extendable: bool
+    """Whether it lasts 15 minutes, so it can be down-cast."""
+    bonus: int
+    """Levels added by a guild's casting modifier ("<n+1>")."""
+    extra: tuple[CastingOption, ...]
+    """Other ways to cast it on a weapon or the person, from guild casting
+    modifiers."""
+    penalty_at_most_dexterity: bool
+    """Its armouring Dexterity Penalty is at most the character's Dexterity (a guild
+    casting modifier: the Animal Druid's Fur Skin)."""
+    types: tuple[CastingType, ...]
+    """Its description's types (Defensive, Armouring ...)."""
+
+    def cast(self, dropped: int) -> tuple[str, int] | None:
+        """The entry cast with `dropped` levels dropped, and its number (n), with any
+        level bonus: added to a numbered entry's number ("<n+1>"; "a specialised Flame
+        Blade 10 would act as a Flame Blade 11"); for an unnumbered one, the highest
+        entry at most that many levels higher (Towers: "if the gaps are only one
+        level, such as for the Earth spell Strength, the mastered spell will be cast at
+        the next highest effect"). None if the chain is too short or it can't be
+        down-cast."""
+        if dropped and not self.extendable:
+            return None
+
+        index = self.index - dropped
+        if index < 0:
+            return None
+
+        entries = self.line.entries
+        name = entries[index].name
+        number = _NUMBER.search(name)
+        if number:
+            return name, int(number[1]) + self.bonus
+
+        reach = entries[index].level + self.bonus
+        return name, max(i for i, e in enumerate(entries) if e.level <= reach) + 1
+
+    def group(self) -> tuple[CastingKind, str]:
+        """What it stacks with: its School (spells) or Principle / Sect (miracles)."""
+        listed = self.casting_list
+        return listed.casting_kind, listed.extends[0] if listed.extends else listed.name
+
+
+@dataclass(frozen=True)
+class Cast:
+    """One known casting cast at one level."""
+
+    known: Known
+    entry: str
+    n: int
+    label: str
+
+
+def stackable(casts: list[Cast]) -> list[list[Cast]]:
+    """Every set of weapon castings that can be on a weapon together: the spells of
+    one School and the miracles of one Principle / Sect (or none of either)."""
+    spells = sorted(
+        {c.known.group()[1] for c in casts if c.known.group()[0] is CastingKind.SPELL}
+    )
+    miracles = sorted(
+        {c.known.group()[1] for c in casts if c.known.group()[0] is CastingKind.MIRACLE}
+    )
+    sets: list[list[Cast]] = []
+    for school in [None, *spells]:
+        for principle in [None, *miracles]:
+            sets.append([c for c in casts if c.known.group()[1] in (school, principle)])
+
+    return sets
+
+
+def options_of(known: Known) -> list[list[CastingEffect]]:
+    """A casting's alternatives: its options' effects (or its one set of effects),
+    and any a guild adds."""
+    effects = known.effects
+    own = [o.effects for o in effects.options] if effects.options else [effects.effects]
+    return [list(o) for o in own] + [list(o.effects) for o in known.extra]
+
+
+def effects_of(known: Known, kind: type | tuple[type, ...]) -> list[CastingEffect]:
+    """A casting's effects of one type (or of any of several)."""
+    return [e for option in options_of(known) for e in option if isinstance(e, kind)]
+
+
+def cast_at(known: Known, dropped: int) -> Cast | None:
+    """A known casting cast with `dropped` levels dropped (None: it can't be)."""
+    cast = known.cast(dropped)
+    if cast is None:
+        return None
+
+    entry, n = cast
+    highest = known.line.entries[known.index].name
+    label = entry if not dropped else f"{highest} as {entry}"
+    if known.bonus:
+        label += f" (+{known.bonus})"
+
+    return Cast(known, entry, n, label)
+
+
+def duration_of(dropped: int, engine: CostEngine) -> str:
+    """How long a casting lasts with `dropped` levels dropped."""
+    downcasting = engine.dataset.downcasting
+    return downcasting.durations[dropped] if dropped else downcasting.from_duration
+
+
+def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
+    """The character's castings with curated effects: the highest entry known in each
+    chain (line), with the guild casting modifiers that cover it."""
+    curated = {
+        (list_name, e.casting): e
+        for e in engine.curation.casting_effects
+        for list_name in e.lists
+        if e.effects or e.options
+    }
+    context = state.context()
+    modifiers = [
+        b
+        for b in bonuses_in_force(state, engine)
+        if isinstance(b.active.effect, CastingModifier)
+        and (
+            b.active.effect.level_bonus is not None
+            or b.active.effect.option
+            or b.active.effect.penalty_at_most_dexterity
+        )
+    ]
+    highest: dict[tuple[str, int], Known] = {}
+    for owned in state.owned:
+        purchase = owned.purchase
+        if owned.lost or not isinstance(purchase, CastingPurchase):
+            continue
+
+        casting_list = engine.casting_list(purchase.casting_list, context)
+        line = casting_list.line_of(purchase.entry)
+        index = [e.name for e in line.entries].index(purchase.entry)
+        title = line.entries[index].description
+        effects = curated.get((casting_list.name, title or ""))
+        if effects is None:
+            continue
+
+        description = casting_list.description(effects.casting)
+        key = (casting_list.name, id(line))
+        if key not in highest or index > highest[key].index:
+            extendable = (
+                description.duration == engine.dataset.downcasting.from_duration
+            )
+            covering = [b for b in modifiers if _covers(b, purchase, engine, state)]
+            highest[key] = Known(
+                casting_list,
+                line,
+                index,
+                effects,
+                extendable,
+                max((_level_bonus(b) for b in covering), default=0),
+                tuple(o for b in covering if (o := _option(b)) is not None),
+                any(_caps_penalty(b) for b in covering),
+                tuple(description.types),
+            )
+
+    return list(highest.values())
+
+
+def _covers(
+    bonus: BonusInForce,
+    purchase: CastingPurchase,
+    engine: CostEngine,
+    state: CharacterState,
+) -> bool:
+    """Whether a guild casting modifier covers a casting: by its selector, or by the
+    chain its choice named (the Towers' specialised chain)."""
+    context = state.context()
+    target = engine.target(purchase, context)
+    effect = bonus.active.effect
+    if getattr(effect, "castings", None) is not None:
+        return engine.covers(effect, target, engine.race(context), context)
+
+    return any(value_covers(v, target) for v in bonus.active.chosen)
+
+
+def _level_bonus(bonus: BonusInForce) -> int:
+    """A casting modifier's level bonus at the character's Guild Rank and Rank."""
+    effect = bonus.active.effect
+    if not isinstance(effect, CastingModifier) or effect.level_bonus is None:
+        return 0
+
+    return amount_value(effect.level_bonus, bonus.guild_rank, bonus.rank)
+
+
+def _caps_penalty(bonus: BonusInForce) -> bool:
+    """Whether a casting modifier caps the casting's Dexterity Penalty at the
+    character's Dexterity."""
+    effect = bonus.active.effect
+    return isinstance(effect, CastingModifier) and effect.penalty_at_most_dexterity
+
+
+def _option(bonus: BonusInForce) -> CastingOption | None:
+    """Another way a casting modifier lets a casting work on a weapon."""
+    effect = bonus.active.effect
+    return effect.option if isinstance(effect, CastingModifier) else None

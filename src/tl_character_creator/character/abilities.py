@@ -36,7 +36,7 @@ from .ranks import rank_items
 from .state import CharacterState
 from .stats import bonuses_in_force
 from .titles import guild_title
-from .whatif import WeaponWhatIf, weapon_what_if
+from .whatif import ArmourCase, WeaponWhatIf, armour_what_if, weapon_what_if
 
 _LISTED = (
     Ability,
@@ -127,6 +127,9 @@ class CharacterSheet(BaseModel):
     (and claws from Claw Hand)."""
     armour: ArmourSheet
     """The protection at each body location."""
+    armour_with_castings: list[ArmourCase]
+    """The same with the character's own castings on, at full strength and
+    down-cast."""
 
 
 def character_sheet(
@@ -202,6 +205,7 @@ def character_sheet(
         ],
         weapons_with_castings=weapon_what_if(state, engine),
         armour=armour_sheet(state, engine),
+        armour_with_castings=armour_what_if(state, engine),
     )
 
 

@@ -169,6 +169,7 @@ subtypes:
           - type: casting_modifier
             castings: {chains: [Fur Skin]}
             change: When cast on the Druid, its armour penalty is the lower of its Normal armour and the Druid's Dexterity.
+            penalty_at_most_dexterity: true
 
       - text: "A special ability based on their chosen animal."
         note: See the druid_animal choice and the options below.

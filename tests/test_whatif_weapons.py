@@ -14,7 +14,7 @@ from tl_character_creator.character import (
     character_sheet,
 )
 from tl_character_creator.character.inventory import WeaponItem
-from tl_character_creator.character.whatif import BestFor, WeaponWhatIf, WhatIfCase
+from tl_character_creator.character.whatif import BestFor, WeaponCase, WeaponWhatIf
 from tl_character_creator.engine import CastingPurchase, CostEngine, SkillPurchase
 from tl_character_creator.rules import DataSet, load_curation, load_dataset
 from tl_character_creator.rules.equipment import Quality
@@ -66,7 +66,7 @@ def damages(weapon: WeaponWhatIf) -> dict[str | None, int]:
     return {case.duration: case.damage.damage for case in weapon.cases}
 
 
-def calls(case: WhatIfCase) -> list[str]:
+def calls(case: WeaponCase) -> list[str]:
     """A row's Power damage calls, as called."""
     return [call.label() for call in case.power]
 

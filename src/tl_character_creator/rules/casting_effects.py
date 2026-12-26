@@ -19,9 +19,10 @@ Amounts scale with the casting's number: Ice Blade 2 is <n> = 2 (`times` x n +
 The armour effects (slice 2b):
 
 - **Normal / Power armour** on the person (Iron / Bark / Fur Skin, Mystic Armour,
-  Harden, Eye of the Storm; Fire / Storm Skin): Normal armour is "armouring", with a
-  Dexterity Penalty of its value. Armour that works only against some attacks (Bless
-  on a person: against Undead) names its targets, shown as a note (R193).
+  Harden, Eye of the Storm; Fire / Storm Skin). Whether it's defensive and armouring
+  (a Dexterity Penalty of its value) is the description's Type (`CastingType`), not
+  the effect's. Armour that works only against some attacks (Bless on a person:
+  against Undead) names its targets, shown as a note (R193).
 - **Piece protection** (Strengthen on armour): +n to each piece, at most its base
   (R191).
 - **Damage reduction** (Displacement, Camouflage, the Immunities, the Forms' DR
@@ -119,8 +120,8 @@ class ClawDamage(_Scaled):
 
 class NormalArmour(_Scaled):
     """+n Normal armour on every location ("The target gains <n> points of Normal
-    Armour"): "armouring", so its Dexterity Penalty is its value ("the Dexterity
-    Penalty is the same as the protective value")."""
+    Armour"). If the casting's Type is Armouring, its Dexterity Penalty is its value
+    ("the Dexterity Penalty is the same as the protective value")."""
 
     type: Literal[CastingEffectType.NORMAL_ARMOUR] = CastingEffectType.NORMAL_ARMOUR
     against: str | None = None

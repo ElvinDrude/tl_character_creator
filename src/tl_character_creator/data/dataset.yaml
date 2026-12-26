@@ -489,6 +489,7 @@ traps:
     range: null
     duration: 15 minutes
     type: null
+    types: []
     target: Person
     resisted_by: Strength
     power: null
@@ -502,6 +503,7 @@ traps:
     range: null
     duration: 15 minutes
     type: null
+    types: []
     target: Person
     resisted_by: Strength
     power: null
@@ -517,6 +519,7 @@ traps:
     range: null
     duration: 15 minutes
     type: null
+    types: []
     target: Person
     resisted_by: Strength
     power: null
@@ -528,6 +531,7 @@ traps:
     range: 10’ radius
     duration: 10 seconds
     type: null
+    types: []
     target: Person
     resisted_by: Toughness
     power: null
@@ -539,6 +543,7 @@ traps:
     range: null
     duration: 10 seconds
     type: null
+    types: []
     target: Person
     resisted_by: Toughness
     power: null
@@ -554,6 +559,7 @@ traps:
     range: null
     duration: Instantaneous
     type: null
+    types: []
     target: Person
     resisted_by: Normal Armour, Dexterity, Immolate, Float.
     power: null
@@ -576,6 +582,8 @@ traps:
     range: null
     duration: Instantaneous
     type: Offensive
+    types:
+    - Offensive
     target: Person
     resisted_by: null
     power: null
@@ -603,6 +611,8 @@ traps:
     range: null
     duration: 15 minutes
     type: Offensive
+    types:
+    - Offensive
     target: Person
     resisted_by: Power armour
     power: null
@@ -634,6 +644,8 @@ traps:
     range: 20’
     duration: 15 minutes
     type: Offensive
+    types:
+    - Offensive
     target: Person
     resisted_by: –
     power: null
@@ -650,6 +662,8 @@ traps:
     range: null
     duration: Instantaneous
     type: Offensive
+    types:
+    - Offensive
     target: Person
     resisted_by: Strength
     power: null
@@ -664,6 +678,8 @@ traps:
     range: null
     duration: 15 minutes
     type: Offensive
+    types:
+    - Offensive
     target: Person
     resisted_by: '-'
     power: null
@@ -676,6 +692,9 @@ traps:
     range: null
     duration: 1 minute
     type: Offensive, Mental
+    types:
+    - Offensive
+    - Mental
     target: Person
     resisted_by: Willpower
     power: null
@@ -697,6 +716,7 @@ traps:
     range: null
     duration: Instantaneous
     type: '-'
+    types: []
     target: Trap
     resisted_by: '-'
     power: null

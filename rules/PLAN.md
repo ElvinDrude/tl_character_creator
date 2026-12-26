@@ -574,6 +574,29 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 2b-ii (committed `HASH`): the armour what-if.
+  - `CharacterSheet.armour_with_castings` (`character/whatif/armour.py`): for each way
+    of casting Strengthen on the armour (each piece / the suit: R195) and each duration,
+    the best castings for Normal and for Power protection, side by side.
+  - Each description's Type read as `CastingType`s (R198). Defensive / DR castings
+    (R196) from one School and one Principle / Sect, each group's best Normal and Power
+    value (R194); others (the Forms) with any (R197); the best of physical, guild and
+    cast armour at each location; Armouring castings' Dexterity Penalty only, the worse
+    taken (the Animal Druid's Fur Skin: at most Dexterity, a new casting modifier
+    field); Toughness,
+    Dexterity and Transcend Armour castings with the skills; damage reduction by type,
+    added where a casting says it stacks; notes for protection only against some
+    attacks (R193).
+  - `armour_sheet` takes an `ArmourBoost` (Strengthen per piece inside each layer,
+    halved with it if unskilled: R191). The what-if modules are now a package,
+    `character/whatif/` (`castings.py`, shared; `weapons.py`; `armour.py`), with
+    `WhatIfCase` renamed `WeaponCase`; tests `test_whatif_weapons.py`,
+    `test_whatif_armour.py`. Strengthen isn't tied to a Principle (R199); cast and guild
+    Power armour don't add (R200); conditional armour gives no penalty (R201).
+  - Checked: Grunhilda's 7 / 3 with Strengthen 2, Castlemaine's three Strengthen
+    options, Dingly-del's Iron Skin penalty, Grazer's Harden penalty, Aramis's Harden,
+    G'Mord's Bless, Earth Form with Metal Immunity (DR 12), Tiddles' Fur Skin,
+    Agincourt's Mystic Armour.
 - M5b, slice 2b-i (committed `4d5e5f2`): armour casting effects as data.
   - New casting effect types (`rules.casting_effects`): Normal armour (armouring, with
     any targets it works against), Power armour, piece protection (Strengthen on
@@ -617,7 +640,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     examples, G'Mord's Studded Leather with Toughness, the Master Chain shirt splits.
 - M5b, slice 1c-ii (committed `e37313d`): ability rows in the weapon what-if.
   - Each ability in rows of its own, with and without castings (a row without
-    castings has no duration; `CastingCase` is now `WhatIfCase`, with `abilities`):
+    castings has no duration; `CastingCase` is now `WhatIfCase` (since renamed `WeaponCase`), with `abilities`):
     - Berserk / Greater Rage (`strength_while`): Strength levels on the skill (R177);
     - Gladiator Points (`point_boost`, with overuse): the best split of the pool
       between Normal damage (not capped, raising the Strength limit) and Strength
@@ -642,7 +665,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - The clawed Animal Druid: the new `druid_claws` choice gives Claw Hand <n+1> (R178).
   - Checked: Agincourt's Mystic Blade example (16), the Towers' Flame Blade example.
 - M5b, slice 1b-ii (committed `ad70b1d`): weapons with the character's castings
-  (`character/whatif.py`, `CharacterSheet.weapons_with_castings`).
+  (`character/whatif/weapons.py`, `CharacterSheet.weapons_with_castings`).
   - The highest entry known in each chain, cast at full strength (15 minutes) or down-cast
     one, two or three steps down the chain (1, 4, 16 hours); the down-casting table is
     data (`DataSet.downcasting`, from the Castings page).
@@ -937,7 +960,7 @@ changes what a character saves). To design with the user; the rules found so far
       Camouflage, the Immunities; the Forms' options: R192; Toughness and Dexterity
       castings; Transcend Armour; conditional ones as notes: R193), and the review of
       every candidate.
-    - 2b-ii: the armour what-if with the character's own castings at full strength and
+    - 2b-ii (done, `HASH`): the armour what-if with the character's own castings at full strength and
       down-cast: one School / Principle each, each group's best value (R194), the best
       of physical, spells and miracles; armouring castings' Dexterity Penalty (the
       worse taken); Toughness / Dexterity castings with the skill (the best cast);

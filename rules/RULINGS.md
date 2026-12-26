@@ -963,13 +963,13 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   both options side by side: the best for Normal damage and the best for Power damage
   (one row when the same castings are best for both).
   - Pages: Castings (797, "Stacking Weapon Spells/Miracles"). Date: 2026-12-25. Applied
-    in: `src/tl_character_creator/character/whatif.py`.
+    in: `src/tl_character_creator/character/whatif/weapons.py`.
 - **R175** — Gladiator Points in the weapon what-if: two rows side by side (as R174), every
   point split the best way between Normal damage and Strength for the most Normal damage,
   and every point on Mystic Power damage. Normal damage from Gladiator Points isn't
   capped by the weapon's base (the page doesn't say; the user's ruling).
   - Pages: Gladiators (517, "Gladiator Points"). Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/whatif.py`,
+    `src/tl_character_creator/character/whatif/weapons.py`,
     `src/tl_character_creator/data/curated/guilds/gladiators.yaml`.
 - **R176** — Gladiator Points' Normal damage boosts the base, so it raises the Strength
   limit too ("limited to the base weapon damage").
@@ -985,7 +985,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   cast on them does <n+1>.
   - Pages: Druids (488, "Animal"). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/data/curated/guilds/druids.yaml` (`druid_claws`),
-    `src/tl_character_creator/character/whatif.py`.
+    `src/tl_character_creator/character/whatif/weapons.py`.
 - **R179** — A Strengthen cast on a Paladin's weapon dedicated with Strengthen doesn't
   stack with it: the higher counts. A different miracle (a Strengthen on a Bless weapon)
   stacks, as the page's example says.
@@ -995,7 +995,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   damage is used in the "best for Power damage" row when it gives more Power damage; the
   Normal row never converts.
   - Pages: Skills (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/whatif.py`.
+    `src/tl_character_creator/character/whatif/weapons.py`.
 - **R181** — When Favoured / Chosen Weapon's bonus is converted to Mystic damage (R180),
   the Strength limit keeps the bonus: only the bonus damage itself turns Mystic.
   - Pages: Skills (799, "Chosen Weapon"). Date: 2026-12-25. Applied in:
@@ -1014,7 +1014,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   many levels higher (Towers: specialised Strength has no effect, mastered reaches the
   next entry).
   - Pages: Towers (80), Druids (488). Date: 2026-12-26. Applied in:
-    `src/tl_character_creator/character/whatif.py`.
+    `src/tl_character_creator/character/whatif/weapons.py`.
 - **R185** — A character has only one dedicated weapon.
   - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/events.py` (`Character`).
@@ -1022,7 +1022,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Strength: every level adds per the Strength table (still limited to the base for 1H
   and 2H weapons).
   - Pages: Gladiators (517), Barbarians (538). Date: 2026-12-26. Applied in:
-    `src/tl_character_creator/character/whatif.py`.
+    `src/tl_character_creator/character/whatif/weapons.py`.
 - **R187** — Metal armour (for the Casting Penalty) is Heavy armour: Chain, Scale, Banded,
   Plate and their Magnetic Beast Alloy versions.
   - Pages: Magic (44, "Casting Penalty"), The System (New) (787, "Armour"). Date:
@@ -1046,8 +1046,8 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   the piece's base (with quality), so armour can reach triple its base (as weapons:
   R163).
   - Pages: Order (790, "Strengthen"), Skills (799, "Armour"). Date: 2026-12-26. Applied
-    in: `src/tl_character_creator/rules/casting_effects.py` (`PieceProtection`); M5b
-    slice 2b-ii (to build).
+    in: `src/tl_character_creator/rules/casting_effects.py` (`PieceProtection`),
+    `src/tl_character_creator/character/armour.py`.
 - **R192** — The Forms (Fire / Earth / Water / Air / Light / Dark Form, Tree / Were /
   Cloud / Seasonal / Dire Form) are in the armour what-if: their armour and damage
   reduction options are curated, the best mix picked.
@@ -1057,18 +1057,49 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Undead, Elemental Protection, Life Shield) is shown as notes with what it works
   against, not in the locations' totals.
   - Pages: Life (493), Seasonal (68). Date: 2026-12-26. Applied in:
-    `src/tl_character_creator/data/curated/casting_effects.yaml`; M5b slice 2b-ii (to
-    build).
+    `src/tl_character_creator/data/curated/casting_effects.yaml`,
+    `src/tl_character_creator/character/whatif/armour.py`.
 - **R194** — Within one School / Principle / Sect, the defensive castings' Normal and
   Power protective values are each the highest of its castings'; then the best of
   physical armour, spells and miracles counts.
   - Pages: Castings (797, "Stacking Defensive Spells/Miracles"). Date: 2026-12-26.
-    Applied in: M5b slice 2b (to build).
+    Applied in: `src/tl_character_creator/character/whatif/armour.py`.
 - **R195** — Strengthen on armour is shown both ways in the armour what-if: one casting
   on each piece (<n> each, at most its base) and one on the whole suit ("only <n/2>").
   - Pages: Order (790, "Strengthen"). Date: 2026-12-26. Applied in:
-    `src/tl_character_creator/data/curated/casting_effects.yaml`; M5b slice 2b-ii (to
-    build).
+    `src/tl_character_creator/data/curated/casting_effects.yaml`,
+    `src/tl_character_creator/character/whatif/armour.py`.
+- **R196** — Castings typed DR ("DR <n>[Normal]", "DR10 [Metal]") are defensive for
+  stacking, as Defensive ones are: one School / Principle, others bounce ("DR<n>: The
+  provides Damage Reduction defensive bonus").
+  - Pages: Castings (797, "Types"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/rules/castings.py` (`CastingType`),
+    `src/tl_character_creator/character/whatif/armour.py`.
+- **R197** — The Forms (typed "Non-stackable", not Defensive) go by their Type: their
+  damage reduction and armour combine with defensive castings of any School /
+  Principle.
+  - Pages: Castings (797, "Types"), the Forms' lists. Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/whatif/armour.py`.
+- **R198** — A casting's Types come from its description's Type field (Castings page,
+  "Types"): only Armouring castings give a Dexterity Penalty (Iron / Bark / Fur Skin,
+  Harden, Elemental Protection; not Mystic Armour or Eye of the Storm), and Defensive
+  (or DR: R196) ones stack by School / Principle. "see Effect" (Bless) takes the
+  Effect's bracketed types.
+  - Pages: Castings (797, "Types"). Date: 2026-12-26 (the user pointed out the Type
+    field). Applied in: `src/tl_character_creator/extract/casting_tables.py`,
+    `src/tl_character_creator/character/whatif/armour.py`.
+- **R199** — Strengthen on armour is Protective, not Defensive, so it isn't tied to the
+  defensive castings' Principle: it combines with defensive miracles of any Principle.
+  - Pages: Order (790, "Strengthen"), Castings (797, "Types"). Date: 2026-12-26. Applied
+    in: `src/tl_character_creator/character/whatif/armour.py`.
+- **R200** — Cast Power armour and guild Power armour don't add: the higher counts (as
+  Paladin protection).
+  - Pages: Castings (797, "Stacking Defensive Spells/Miracles"), Paladins (86). Date:
+    2026-12-26. Applied in: `src/tl_character_creator/character/armour.py`.
+- **R201** — Armour that works only against some attacks (Bless on a person) gives no
+  Dexterity Penalty in the what-if.
+  - Pages: Life (493). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/whatif/armour.py`.
 
 ## Unclear: check with the user
 

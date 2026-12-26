@@ -25,7 +25,7 @@ the base; a cast one doesn't add: R179), or a Bless's Power damage call.
 The numbers come from the Skills page (`DataSet.weapon_skills`) and The System page
 (`DataSet.weapons`, `DataSet.quality`). A fist's damage is Soft: it causes no
 bruising. Off-hand damage isn't shown (R166). The character's own castings are in the
-what-if (`character.whatif`).
+what-if (`character.whatif.weapons`).
 """
 
 from __future__ import annotations
@@ -100,12 +100,13 @@ class WeaponDamage(BaseModel):
 @dataclass(frozen=True)
 class Boost:
     """What castings and abilities add to a weapon's damage (the what-if,
-    `character.whatif`): a Normal damage casting (at most the base, with quality:
-    R163), maybe raising the Strength limit by what it adds (R162); a cast Strength
-    (the higher of it and the skill counts: R171); the claws' base from Claw Hand
-    (R169); an ability's base bonus (Gladiator Points: not capped, raising the Strength
-    limit: R175, R176), Strength levels on the skill (Rage, Gladiator Points: R177) and
-    Power damage; Favoured / Chosen Weapon's bonus as Power damage (R180, R181)."""
+    `character.whatif.weapons`): a Normal damage casting (at most the base, with
+    quality: R163), maybe raising the Strength limit by what it adds (R162); a cast
+    Strength (the higher of it and the skill counts: R171); the claws' base from Claw
+    Hand (R169); an ability's base bonus (Gladiator Points: not capped, raising the
+    Strength limit: R175, R176), Strength levels on the skill (Rage, Gladiator Points:
+    R177) and Power damage; Favoured / Chosen Weapon's bonus as Power damage (R180,
+    R181)."""
 
     normal: int = 0
     normal_source: str = ""
