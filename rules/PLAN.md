@@ -679,7 +679,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     through `SnapshotPages.page` (split out of `soup`). Same 43 missing / 5
     mismatch / 1 ok; the report's second column is the list, not the table
     section. `/update-rules` runs it after regenerating the data set.
-  - Done (not yet committed): strings where an enum exists, and rules facts into
+  - Done (committed `dbd6be0`): strings where an enum exists, and rules facts into
     rules/.
     - Rules types: `SkillSelector.steps` / `up_to` are `MasteryStep`s (checked on
       loading; the hand checks went); an Adept need is a `SkillNeed | GroupNeed`
