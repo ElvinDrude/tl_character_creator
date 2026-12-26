@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 2b-i (committed `HASH`): armour casting effects as data.
+- M5b, slice 2b-i (committed `4d5e5f2`): armour casting effects as data.
   - New casting effect types (`rules.casting_effects`): Normal armour (armouring, with
     any targets it works against), Power armour, piece protection (Strengthen on
     armour; halved on a suit), damage reduction (types, targets, what it stacks with),
@@ -932,7 +932,7 @@ changes what a character saves). To design with the user; the rules found so far
       R190; Manoeuvre in Armour, Transcend Armour), effective Dexterity, Troll Skin /
       Magnetic Beast Alloy DR.
   - 2b: armour castings, in two parts:
-    - 2b-i (done, `HASH`): their effects as curated data (Strengthen on armour: R191; Iron / Bark / Fur
+    - 2b-i (done, `4d5e5f2`): their effects as curated data (Strengthen on armour: R191; Iron / Bark / Fur
       Skin, Mystic Armour, Harden, Eye of the Storm; Fire / Storm Skin; Displacement,
       Camouflage, the Immunities; the Forms' options: R192; Toughness and Dexterity
       castings; Transcend Armour; conditional ones as notes: R193), and the review of
