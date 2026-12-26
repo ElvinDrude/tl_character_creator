@@ -62,6 +62,22 @@ class DamageLine(BaseModel):
     amount: int
 
 
+class PowerCall(BaseModel):
+    """A Power damage call on a hit ("Ice 2"), with the targets it works against."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    call: str
+    amount: int
+    against: str | None = None
+    """Only these targets ("Undead and extra planar creatures of ..."): R170."""
+
+    def label(self) -> str:
+        """The call as shown: "Holy 2 (against Undead ...)"."""
+        against = f" (against {self.against})" if self.against else ""
+        return f"{self.call} {self.amount}{against}"
+
+
 class WeaponDamage(BaseModel):
     """A weapon's Normal damage, used one way, with how it's made up."""
 
@@ -76,17 +92,20 @@ class WeaponDamage(BaseModel):
     """Whether the character has a skill for the weapon (without one, it's halved)."""
     soft: bool
     """Soft damage (fists): no bruising damage."""
-    power: list[str]
-    """Power damage calls always on the weapon (a dedicated Bless: "Holy 2"), with
-    any targets."""
+    power: list[PowerCall]
+    """Power damage calls: the weapon's own (a dedicated Bless), and an ability's
+    (Gladiator Points, Favoured / Chosen Weapon's bonus as Mystic damage)."""
 
 
 @dataclass(frozen=True)
 class Boost:
-    """What castings add to a weapon's Normal damage (the what-if, `character.whatif`):
-    a Normal damage casting (at most the base, with quality: R163), maybe raising the
-    Strength limit by what it adds (R162); a cast Strength (the higher of it and the
-    skill counts: R171); the claws' base from Claw Hand (R169)."""
+    """What castings and abilities add to a weapon's damage (the what-if,
+    `character.whatif`): a Normal damage casting (at most the base, with quality:
+    R163), maybe raising the Strength limit by what it adds (R162); a cast Strength
+    (the higher of it and the skill counts: R171); the claws' base from Claw Hand
+    (R169); an ability's base bonus (Gladiator Points: not capped, raising the Strength
+    limit: R175, R176), Strength levels on the skill (Rage, Gladiator Points: R177) and
+    Power damage; Favoured / Chosen Weapon's bonus as Power damage (R180, R181)."""
 
     normal: int = 0
     normal_source: str = ""
@@ -97,6 +116,16 @@ class Boost:
     base: int | None = None
     """A base replacing the kind's (Claw Hand's level for claws)."""
     base_source: str = ""
+    base_bonus: int = 0
+    base_bonus_source: str = ""
+    strength_bonus: int = 0
+    """Levels added to the Strength skill."""
+    strength_bonus_source: str = ""
+    power: int = 0
+    """An ability's Power damage, called `power_call`."""
+    power_call: str = ""
+    focus_to_power: bool = False
+    """Favoured / Chosen Weapon's bonus converted to Power damage."""
 
 
 @dataclass(frozen=True)
@@ -108,13 +137,12 @@ class _Dedication:
     normal: int
     label: str
     """The dedication as shown: "Dedicated weapon (Strengthen 2)"."""
-    power: list[str]
+    power: list[PowerCall]
 
 
-def power_call(effect: PowerDamage, amount: int) -> str:
-    """A Power damage call ("Ice 2"), with the targets it works against."""
-    against = f" (against {effect.against})" if effect.against else ""
-    return f"{effect.call} {amount}{against}"
+def power_call(effect: PowerDamage, amount: int) -> PowerCall:
+    """A casting's Power damage call ("Ice 2"), with the targets it works against."""
+    return PowerCall(call=effect.call, amount=amount, against=effect.against)
 
 
 def weapon_damage(
@@ -146,7 +174,7 @@ def mode_damage(
         why = "" if grade is item.quality else " (dedicated)"
         lines.append(DamageLine(source=f"{grade} quality{why}", amount=quality))
 
-    focus = _focus(kind, state, rules)
+    focus = focus_line(kind, state, rules)
     if focus is not None:
         lines.append(focus)
 
@@ -154,6 +182,11 @@ def mode_damage(
     if step is not None and rules.step_damage[step]:
         lines.append(
             DamageLine(source=f"weapon {step}", amount=rules.step_damage[step])
+        )
+
+    if boost.base_bonus:  # not capped by the base (R175)
+        lines.append(
+            DamageLine(source=boost.base_bonus_source, amount=boost.base_bonus)
         )
 
     wanted, normal_source = boost.normal, boost.normal_source
@@ -168,15 +201,34 @@ def mode_damage(
 
     row = rules.strength_for(kind.strength_class)
     skill_levels = character_stats(state, engine).strength
-    levels = max(skill_levels, boost.strength)  # a cast Strength doesn't add (R171)
+    boosted = skill_levels + boost.strength_bonus  # Rage: on the skill (R177)
+    levels = max(boosted, boost.strength)  # a cast Strength doesn't add (R171)
     strength = levels * row.per_level
     if strength:
-        limit = base + quality + (focus.amount if focus else 0)
+        limit = base + quality + (focus.amount if focus else 0) + boost.base_bonus
         limit += normal if raises_limit else 0
         added = min(strength, limit) if row.limited_to_base else strength
-        name = boost.strength_source if boost.strength > skill_levels else "Strength"
+        name = "Strength"
+        if boost.strength > boosted:
+            name = boost.strength_source
+        elif boost.strength_bonus:
+            name = f"Strength +{boost.strength_bonus} ({boost.strength_bonus_source})"
+
         limited = f" (limited to the base, {limit})" if added < strength else ""
         lines.append(DamageLine(source=f"{name}{limited}", amount=added))
+
+    calls = dict[str, int]()
+    if boost.focus_to_power and focus is not None and focus.amount > 0:
+        # Only the bonus turns to Power damage: the Strength limit keeps it (R181).
+        calls[rules.focus_call] = focus.amount
+        lines.append(
+            DamageLine(
+                source=f"{focus.source} as {rules.focus_call}", amount=-focus.amount
+            )
+        )
+
+    if boost.power:  # stacks with the Favoured / Chosen bonus's ("Mystic <n>")
+        calls[boost.power_call] = calls.get(boost.power_call, 0) + boost.power
 
     total = sum(line.amount for line in lines)
     if step is None:
@@ -191,7 +243,10 @@ def mode_damage(
         lines=lines,
         skilled=step is not None,
         soft=kind.soft,
-        power=dedication.power if dedication else [],
+        power=[
+            *(dedication.power if dedication else []),
+            *(PowerCall(call=call, amount=amount) for call, amount in calls.items()),
+        ],
     )
 
 
@@ -270,7 +325,7 @@ def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
     return best
 
 
-def _focus(
+def focus_line(
     kind: WeaponKind, state: CharacterState, rules: WeaponSkillRules
 ) -> DamageLine | None:
     """Favoured / Chosen Weapon's change to the base: the Chosen bonus for a Chosen

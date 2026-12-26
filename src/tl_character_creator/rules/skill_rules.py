@@ -58,6 +58,9 @@ class WeaponSkillRules(_Model):
     """Chosen Weapon: "The base damage for the specified weapon is increased by 3"."""
     chosen_elsewhere: int
     """Chosen Weapon: "all other weapons have their base damage reduced by 1" (-1)."""
+    focus_call: str
+    """What Favoured / Chosen Weapon's bonus can be converted to: "convert the bonus
+    Normal damage from Favoured Weapon to Mystic damage" (R180)."""
 
     def strength_for(self, strength_class: StrengthClass) -> StrengthDamage:
         """The Strength table's row for a kind of weapon."""

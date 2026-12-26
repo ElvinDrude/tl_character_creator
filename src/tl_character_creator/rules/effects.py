@@ -269,6 +269,8 @@ class EffectType(StrEnum):
     CASTING_MODIFIER = "casting_modifier"
     ABILITY = "ability"
     DEDICATED_WEAPON = "dedicated_weapon"
+    POINT_BOOST = "point_boost"
+    STRENGTH_WHILE = "strength_while"
     TREATED_AS_HAVING = "treated_as_having"
     EQUIPMENT = "equipment"
     TITLE = "title"
@@ -650,6 +652,67 @@ class DedicatedWeapon(_EffectBase):
     qualities: list[QualityStep]
 
 
+class PointBoostKind(StrEnum):
+    """What a `PointBoost` boosts."""
+
+    NORMAL_DAMAGE = "normal_damage"
+    """+1 base Normal damage per unit: not capped by the base (R175), and raising the
+    Strength limit (R176)."""
+    POWER_DAMAGE = "power_damage"
+    """+1 Power damage per unit, with its call."""
+    STRENGTH = "strength"
+    """+1 Strength level per unit, on the skill."""
+
+
+class PointBoost(_EffectBase):
+    """Spending an ability's pool on a combat boost for a while (Gladiator Points:
+    "For 1 point the Gladiator can boost his base Normal damage by 1"). Each unit costs
+    `cost`; past `overuse` units, each unit costs 1 more, and 1 more again past each
+    further `overuse` ("To do 11 Power Damage it would cost 12 Gladiator Points, 20
+    Power Damage 30 Gladiator Points, 21 Power Damage 33")."""
+
+    type: Literal[EffectType.POINT_BOOST] = EffectType.POINT_BOOST
+    ability: str
+    """The `Ability` whose pool pays."""
+    boost: PointBoostKind
+    cost: int = Field(ge=1)
+    overuse: int = Field(ge=1)
+    call: str | None = None
+    """The Power damage call (Power damage only)."""
+    duration: str
+
+    @model_validator(mode="after")
+    def _call_for_power(self) -> PointBoost:
+        """Power damage needs its call; nothing else has one."""
+        if (self.call is None) == (self.boost is PointBoostKind.POWER_DAMAGE):
+            raise ValueError(f"{self.ability}: a call goes with Power damage only")
+
+        return self
+
+    def units_cost(self, units: int) -> int:
+        """Points for this many units, with overuse."""
+        return sum(self.cost + i // self.overuse for i in range(units))
+
+    def most_units(self, points: int) -> int:
+        """The most units these points buy."""
+        units = 0
+        while self.units_cost(units + 1) <= points:
+            units += 1
+
+        return units
+
+
+class StrengthWhile(_EffectBase):
+    """Strength levels added to the Strength skill while an ability is in use
+    (Berserk Rage: "A Strength increase of 1 category"; a cast Strength still doesn't
+    add: R177)."""
+
+    type: Literal[EffectType.STRENGTH_WHILE] = EffectType.STRENGTH_WHILE
+    ability: str
+    levels: int = Field(ge=1)
+    duration: str
+
+
 class TreatedAsHaving(_EffectBase):
     """Treated as having a skill within a scope ("with other members of a Tower")."""
 
@@ -816,6 +879,8 @@ Effect = Annotated[
     | CastingModifier
     | Ability
     | DedicatedWeapon
+    | PointBoost
+    | StrengthWhile
     | TreatedAsHaving
     | Equipment
     | Title

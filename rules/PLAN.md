@@ -574,6 +574,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 1c-ii (committed `HASH`): ability rows in the weapon what-if.
+  - Each ability in rows of its own, with and without castings (a row without
+    castings has no duration; `CastingCase` is now `WhatIfCase`, with `abilities`):
+    - Berserk / Greater Rage (`strength_while`): Strength levels on the skill (R177);
+    - Gladiator Points (`point_boost`, with overuse): the best split of the pool
+      between Normal damage (not capped, raising the Strength limit) and Strength
+      levels (no cap: R186), and all on Mystic damage, side by side (R175, R176).
+  - Favoured / Chosen Weapon's bonus converted to Mystic in the Power row (R180; the
+    Strength limit keeps it: R181); the call is from the Skills page
+    (`WeaponSkillRules.focus_call`); Gladiator Mystic stacks with it.
+  - Power damage calls are now structured (`combat.PowerCall`).
+  - Checked: the Gladiators page's overuse examples, Macey's Chosen Mace.
 - M5b, slice 1c-i (committed `114e73c`): guild casting sources of weapon damage.
   - A Paladin's dedicated weapon (`WeaponItem.dedicated`; the `dedicated_weapon` effect
     on the new `paladin_dedication` choice, Strengthen or Bless): at least Superior /
@@ -859,7 +871,7 @@ changes what a character saves). To design with the user; the rules found so far
       - casting level bonuses on weapon castings: Animal Druid claws (a "chosen animal
         has claws" selection gives Claw Hand <n+1>: R178), the Towers' specialised and
         mastered chain.
-    - 1c-ii, ability rows:
+    - 1c-ii (done, `HASH`), ability rows:
       - Gladiator Points: best Normal (Normal damage and Strength) and all-Mystic rows
         (R175); not capped by the base, and raising the Strength limit (R176);
       - Berserk / Greater Rage rows: +1 / +2 Strength categories on the skill (R177);

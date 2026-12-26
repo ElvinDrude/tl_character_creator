@@ -17,11 +17,38 @@ bonuses:
         skills: {group: melee_weapons, steps: all}
 
   - text: "The Gladiator gains Gladiator Points to use on exceptional physical & mental feats."
-    note: '"The Gladiator gains one Gladiator point for every 3 Guild Ranks." (Gladiator Points section)'
+    note: >-
+      "The Gladiator gains one Gladiator point for every 3 Guild Ranks." (Gladiator Points
+      section). The boosts that change weapon damage (the section's Normal Damage, Power
+      Damage and Boost Strength, each "Overuse: ..." and "For N points ...") are
+      `point_boost`s, for the weapon what-if (R175, R176); the others are in the text.
     effects:
       - type: ability
         name: Gladiator Points
         pool: {per: guild_rank, every: 3}
+        text: >-
+          Spent on boosts for 15 minutes (Power Damage, Normal Damage, Boost Strength,
+          Willpower, Toughness, Dexterity, Power Armour) or to resist effects; recovered
+          after 2 hours' sleep or a daily trance.
+      - type: point_boost
+        ability: Gladiator Points
+        boost: normal_damage
+        cost: 1
+        overuse: 10
+        duration: 15 minutes
+      - type: point_boost
+        ability: Gladiator Points
+        boost: power_damage
+        call: Mystic
+        cost: 1
+        overuse: 10
+        duration: 15 minutes
+      - type: point_boost
+        ability: Gladiator Points
+        boost: strength
+        cost: 3
+        overuse: 3
+        duration: 15 minutes
 
 advanced_training:
   - text: "Melee Weapon skills to Legendary Mastery."

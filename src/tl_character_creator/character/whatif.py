@@ -1,5 +1,6 @@
-"""What a character's weapons do with the character's own castings on (the what-if
-values; M5b slice 1b, user: "castings the character knows").
+"""What a character's weapons do with the character's own castings on, and with
+their abilities in use (the what-if values; M5b slices 1b and 1c, user: "castings the
+character knows").
 
 For each weapon (and claws, if the character knows Claw Hand), each way it's used:
 the damage with the best of the character's castings cast at full strength (15
@@ -25,6 +26,14 @@ can be extended by dropping the level of effect": 1 hour, 4 hours, 16 hours).
   and another way to cast it (the Bladesinger's Mystic Blade as Normal damage).
 - A dedicated weapon's casting is always on it (`combat`): its Power damage calls join
   the castings', and a cast Strengthen doesn't add to a dedicated one (R179).
+- Abilities, each in rows of its own (with and without castings): Berserk Rage's
+  Strength levels on the skill (R177); Gladiator Points, every point split the best
+  way between Normal damage (not capped, raising the Strength limit) and Strength, or
+  every point on Mystic damage (R175, R176), with overuse, and no cap on Strength
+  (R186). In every row, Favoured / Chosen Weapon's bonus may be converted to Mystic
+  damage for the most Power damage (R180), the Strength limit keeping it (R181).
+- Rows without castings are shown once, with no duration; a row with neither
+  castings nor abilities is the sheet's plain damage, so it isn't shown.
 
 Effects come from `data/curated/casting_effects.yaml` (`rules.casting_effects`).
 """
@@ -50,9 +59,23 @@ from ..rules.casting_effects import (
     StrengthLevels,
 )
 from ..rules.castings import CastingKind, CastingLine, CastingList
-from ..rules.effects import CastingModifier, amount_value
+from ..rules.effects import (
+    Ability,
+    CastingModifier,
+    PointBoost,
+    PointBoostKind,
+    StrengthWhile,
+    amount_value,
+)
 from ..rules.equipment import DamageMode
-from .combat import Boost, WeaponDamage, mode_damage, power_call
+from .combat import (
+    Boost,
+    PowerCall,
+    WeaponDamage,
+    focus_line,
+    mode_damage,
+    power_call,
+)
 from .inventory import WeaponItem
 from .state import CharacterState
 from .stats import BonusInForce, bonuses_in_force
@@ -68,37 +91,56 @@ _NUMBER = re.compile(r"(\d+)$")
 
 
 class BestFor(StrEnum):
-    """What a set of castings is the best for, when castings that can't stack force a
-    choice (Blade Sharp or Ice Blade): both options are shown side by side."""
+    """What a row is the best for, when castings that can't stack (Blade Sharp or Ice
+    Blade), or an ability's choices (Gladiator Points), force a choice: both options
+    are shown side by side."""
 
     BOTH = "Normal and Power damage"
     NORMAL = "Normal damage"
     POWER = "Power damage"
 
 
-class CastingCase(BaseModel):
-    """A weapon's damage with castings on for one duration."""
+class WhatIfCase(BaseModel):
+    """A weapon's damage with castings on for one duration, and abilities in use."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    duration: str
+    duration: str | None
+    """How long the castings last (None: no castings, only abilities)."""
     best_for: BestFor
     damage: WeaponDamage
-    power: list[str]
-    """The Power damage calls ("Ice 2"), with any targets: the weapon's own (a
-    dedicated Bless), then the castings'."""
+    power: list[PowerCall]
+    """The Power damage calls: the weapon's own (a dedicated Bless), the abilities',
+    then the castings'."""
     castings: list[str]
     """The castings cast, as cast: "Blade Sharp 3", or down-cast "Blade Sharp 4 as
     Blade Sharp 3"; with a level bonus, "Claw Hand 6 (+1)"."""
+    abilities: list[str]
+    """Abilities in use, with how long they last: "Berserk Rage (until no standing
+    enemies are in sight)", "Chosen Weapon bonus as Mystic"."""
 
 
 class WeaponWhatIf(BaseModel):
-    """A weapon used one way, with the character's castings at each duration."""
+    """A weapon used one way, with the character's castings at each duration and
+    abilities in use."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: str
-    cases: list[CastingCase]
+    cases: list[WhatIfCase]
+
+
+@dataclass(frozen=True)
+class _Variant:
+    """One way to use an ability: what it adds to the damage, and how it's shown."""
+
+    boost: Boost
+    """Only the ability fields (`base_bonus`, `strength_bonus`, `power`) are set."""
+    label: str
+
+
+_NO_ABILITY = (_Variant(Boost(), ""),)
+"""Rows with castings alone."""
 
 
 @dataclass(frozen=True)
@@ -159,8 +201,10 @@ class _Cast:
 
 def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhatIf]:
     """Each inventory weapon (and claws from Claw Hand), each way it's used, with the
-    character's castings at full strength and down-cast."""
+    character's castings at full strength and down-cast; then with each ability in use
+    (Berserk Rage, Gladiator Points), with and without castings."""
     known = _known_castings(state, engine)
+    bonuses = bonuses_in_force(state, engine)
     found: list[WeaponWhatIf] = []
     items = list(state.inventory)
     claws = [k for k in known if _effects_of(k, ClawDamage)]
@@ -169,10 +213,16 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
 
     for item in items:
         for mode in engine.dataset.weapon(item.weapon).modes:
+            situations = [
+                _NO_ABILITY,
+                *_rages(bonuses),
+                *_point_boosts(item, mode, bonuses, state, engine),
+            ]
             cases = [
                 case
+                for variants in situations
                 for dropped in WHAT_IF_DROPS
-                for case in _cases(item, mode, dropped, known, state, engine)
+                for case in _cases(item, mode, dropped, known, variants, state, engine)
             ]
             if cases:
                 found.append(
@@ -184,17 +234,123 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
     return found
 
 
+def _rages(bonuses: list[BonusInForce]) -> list[tuple[_Variant, ...]]:
+    """Each ability that adds Strength levels while in use (Berserk Rage, Greater
+    Berserk Rage: R177)."""
+    found: list[tuple[_Variant, ...]] = []
+    for bonus in bonuses:
+        effect = bonus.active.effect
+        if isinstance(effect, StrengthWhile):
+            boost = Boost(
+                strength_bonus=effect.levels, strength_bonus_source=effect.ability
+            )
+            found.append((_Variant(boost, f"{effect.ability} ({effect.duration})"),))
+
+    return found
+
+
+def _point_boosts(
+    item: WeaponItem,
+    mode: DamageMode,
+    bonuses: list[BonusInForce],
+    state: CharacterState,
+    engine: CostEngine,
+) -> list[tuple[_Variant, ...]]:
+    """Each ability whose pool buys combat boosts (Gladiator Points), as two variants
+    (R175): every point split between Normal damage and Strength for the most Normal
+    damage on this weapon, and every point on Power damage."""
+    pools = {
+        b.active.effect.name: amount_value(b.active.effect.pool, b.guild_rank, b.rank)
+        for b in bonuses
+        if isinstance(b.active.effect, Ability) and b.active.effect.pool is not None
+    }
+    boosts: dict[str, dict[PointBoostKind, PointBoost]] = {}
+    for bonus in bonuses:
+        effect = bonus.active.effect
+        if isinstance(effect, PointBoost) and pools.get(effect.ability):
+            boosts.setdefault(effect.ability, {})[effect.boost] = effect
+
+    found: list[tuple[_Variant, ...]] = []
+    for ability, kinds in boosts.items():
+        points = pools[ability]
+        variants: list[_Variant] = []
+        normal = _best_normal(ability, points, kinds, item, mode, state, engine)
+        if normal is not None:
+            variants.append(normal)
+
+        power = kinds.get(PointBoostKind.POWER_DAMAGE)
+        units = power.most_units(points) if power else 0
+        if power and units:
+            boost = Boost(power=units, power_call=power.call or "")
+            label = f"{ability} ({power.duration}): {power.call} {units}"
+            variants.append(_Variant(boost, label))
+
+        if variants:
+            found.append(tuple(variants))
+
+    return found
+
+
+def _best_normal(
+    ability: str,
+    points: int,
+    kinds: dict[PointBoostKind, PointBoost],
+    item: WeaponItem,
+    mode: DamageMode,
+    state: CharacterState,
+    engine: CostEngine,
+) -> _Variant | None:
+    """The split of a pool between Normal damage and Strength levels that does the
+    most Normal damage with this weapon (fewer Strength levels on a tie); None if
+    neither can be bought."""
+    normal = kinds.get(PointBoostKind.NORMAL_DAMAGE)
+    strength = kinds.get(PointBoostKind.STRENGTH)
+    best: tuple[int, _Variant] | None = None
+    levels = 0
+    while strength is not None or levels == 0:
+        spent = strength.units_cost(levels) if strength else 0
+        if spent > points:
+            break
+
+        units = normal.most_units(points - spent) if normal else 0
+        if units or levels:
+            boost = Boost(
+                base_bonus=units,
+                base_bonus_source=ability,
+                strength_bonus=levels,
+                strength_bonus_source=ability,
+            )
+            damage = mode_damage(item, mode, state, engine, boost).damage
+            if best is None or damage > best[0]:
+                parts = [f"+{units} Normal damage"] if units else []
+                parts += [f"+{levels} Strength"] if levels else []
+                duration = (
+                    normal or strength or kinds[PointBoostKind.POWER_DAMAGE]
+                ).duration
+                label = f"{ability} ({duration}): {', '.join(parts)}"
+                best = (damage, _Variant(boost, label))
+
+        if strength is None:
+            break
+
+        levels += 1
+
+    return best[1] if best else None
+
+
 def _cases(
     item: WeaponItem,
     mode: DamageMode,
     dropped: int,
     known: list[_Known],
+    variants: tuple[_Variant, ...],
     state: CharacterState,
     engine: CostEngine,
-) -> list[CastingCase]:
-    """The best castings for a weapon used one way, at one duration: for the most
-    Normal damage and for the most Power damage, side by side when they differ (none
-    if nothing applies at that duration)."""
+) -> list[WhatIfCase]:
+    """The best castings (and choice of the ability's variants) for a weapon used one
+    way, at one duration: for the most Normal damage and for the most Power damage,
+    side by side when they differ. Down-cast rows need castings; a row with neither
+    castings nor abilities is the sheet's plain damage, so it isn't shown."""
     casts = [c for k in known if (c := _cast(k, dropped)) is not None]
     kind = engine.dataset.weapon(item.weapon)
     claws = kind.name == CLAWS
@@ -223,43 +379,70 @@ def _cases(
     person_labels = [label for _, label in (strength, base or (0, "")) if label]
     weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known)]
     metal = "Metal" in (item.material or kind.material or "")
-    scored: list[tuple[int, int, CastingCase]] = []
+    rules = engine.dataset.weapon_skills
+    focus = focus_line(kind, state, rules)
+    conversions = (False, True) if focus is not None and focus.amount > 0 else (False,)
+    scored: list[tuple[int, int, WhatIfCase]] = []
     for chosen in _stackable(weapon_casts):
         options = [_options(c.known) for c in chosen]
-        for picks in product(*options):
+        for picks, variant, convert in product(
+            product(*options), variants, conversions
+        ):
             normal, power, used = _combine(chosen, picks, mode, metal)
+            ability = variant.boost
             boost = replace(
                 person,
                 normal=normal.normal,
                 normal_source=normal.normal_source,
                 raises_strength_limit=normal.raises_strength_limit,
+                base_bonus=ability.base_bonus,
+                base_bonus_source=ability.base_bonus_source,
+                strength_bonus=ability.strength_bonus,
+                strength_bonus_source=ability.strength_bonus_source,
+                power=ability.power,
+                power_call=ability.power_call,
+                focus_to_power=convert,
             )
             damage = mode_damage(item, mode, state, engine, boost)
             calls = damage.power + [_call(p, c, damage) for p, c in power]
-            labels = used + person_labels
-            best_power = max((p.amount(c.n) for p, c in power), default=0)
-            case = CastingCase(
-                duration=_duration(dropped, engine),
+            castings = list(dict.fromkeys(used + person_labels))
+            abilities = [variant.label] if variant.label else []
+            if convert and focus is not None:
+                abilities.append(f"{focus.source} bonus as {rules.focus_call}")
+
+            if dropped and not castings:
+                continue
+
+            case = WhatIfCase(
+                duration=_duration(dropped, engine) if castings else None,
                 best_for=BestFor.BOTH,
                 damage=damage,
                 power=calls,
-                castings=list(dict.fromkeys(labels)),
+                castings=castings,
+                abilities=abilities,
             )
-            if case.castings:
-                scored.append((damage.damage, best_power, case))
+            best_power = max((call.amount for call in calls), default=0)
+            scored.append((damage.damage, best_power, case))
 
     if not scored:
         return []
 
-    normal = max(scored, key=lambda s: (s[0], s[1]))
-    power = max(scored, key=lambda s: (s[1], s[0]))
-    if normal[2] == power[2]:
-        return [normal[2]]
+    normal = max(scored, key=lambda s: (s[0], s[1]))[2]
+    power = max(scored, key=lambda s: (s[1], s[0]))[2]
+    if normal == power:
+        return [normal] if _shown(normal) else []
 
     return [
-        normal[2].model_copy(update={"best_for": BestFor.NORMAL}),
-        power[2].model_copy(update={"best_for": BestFor.POWER}),
+        case.model_copy(update={"best_for": best_for})
+        for case, best_for in ((normal, BestFor.NORMAL), (power, BestFor.POWER))
+        if _shown(case)
     ]
+
+
+def _shown(case: WhatIfCase) -> bool:
+    """Whether a row adds anything to the sheet's plain damage: castings or
+    abilities."""
+    return bool(case.castings or case.abilities)
 
 
 def _stackable(casts: list[_Cast]) -> list[list[_Cast]]:
@@ -320,7 +503,7 @@ def _fits(effect: NormalDamage, mode: DamageMode, metal: bool) -> bool:
     return not (effect.non_metal and metal)
 
 
-def _call(effect: PowerDamage, cast: _Cast, damage: WeaponDamage) -> str:
+def _call(effect: PowerDamage, cast: _Cast, damage: WeaponDamage) -> PowerCall:
     """A Power damage call ("Ice 2"), limited to the base if it must be, with its
     targets."""
     amount = effect.amount(cast.n)

@@ -49,6 +49,10 @@
             Death Threshold), ignore pain in locations at 0 or below (severed or crushed at
             -10), Natural Endurance 15. An extra use gives Natural Endurance 6 more, or a
             Bounce against a Spell.
+        - type: strength_while
+          ability: Berserk Rage
+          levels: 1
+          duration: until no standing enemies are in sight
 
     - text: "At Rank 40, Barbarians can enter a Greater Berserk Rage, a stronger version of Berserk Rage, which counts as 3 uses of the Berserk Rage ability. As with Rage, the Greater Rage lasts until there are no standing enemies in sight and known party Mages can be considered enemies, though this is a decision left to the individual Barbarian. Whilst in a Greater Rage, the Barbarian gains all the abilities of Rage given above (except where superseded) and also gain the following:"
       note: Uses come from the Berserk Rage pool (3 each).
@@ -62,6 +66,11 @@
             Natural Endurance 6 more, a Bounce against a Spell, or one Disarm or Knockback
             (if at least one use is bought); 3 extra uses give one True Strike (if at least
             one use is bought).
+        - type: strength_while
+          ability: Greater Berserk Rage
+          levels: 2
+          from_rank: 40
+          duration: until no standing enemies are in sight
 
   requirements:
     - &be_human

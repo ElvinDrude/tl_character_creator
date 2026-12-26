@@ -64,6 +64,9 @@ _STEP_DAMAGE = re.compile(r"do (\d+) additional points of damage")
 _WEAPON_STEP = re.compile(r"^<(?:Melee|Throwing|Missile) Weapon> (?P<step>.+)$")
 _INCREASED = re.compile(r"base damage for the specified weapon is increased by (\d+)")
 _REDUCED = re.compile(r"base damage reduced by (\d+)")
+_CONVERTED = re.compile(
+    r"convert the bonus Normal damage from (?:Favoured|Chosen) Weapon to (\w+) damage"
+)
 
 
 @dataclass(frozen=True)
@@ -145,7 +148,25 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
         favoured_bonus=favoured,
         chosen_bonus=chosen,
         chosen_elsewhere=-elsewhere,
+        focus_call=_focus_call(found),
     )
+
+
+def _focus_call(found: dict[str, Tag]) -> str:
+    """The damage Favoured and Chosen Weapon's bonus can be converted to ("convert the
+    bonus Normal damage from Favoured Weapon to Mystic damage"); both must agree."""
+    calls = set[str]()
+    for skill in (SkillName.FAVOURED_WEAPON, SkillName.CHOSEN_WEAPON):
+        match = _CONVERTED.search(text(found[skill]))
+        if match is None:
+            raise ValueError(f"{SKILLS_PAGE}: {skill}: no conversion of its bonus")
+
+        calls.add(match[1])
+
+    if len(calls) != 1:
+        raise ValueError(f"{SKILLS_PAGE}: Favoured and Chosen convert differently")
+
+    return calls.pop()
 
 
 def _number(pattern: re.Pattern[str], found: dict[str, Tag], skill: str) -> int:

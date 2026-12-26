@@ -1,6 +1,7 @@
-"""Guild damage sources (M5b slice 1c-i): a Paladin's dedicated weapon, the
-Bladesinger's Mystic Blade as Normal damage, and casting level bonuses (a clawed Animal
-Druid's Claw Hand, a Tower Mage's specialised chain); R178, R179."""
+"""Guild and skill damage sources (M5b slice 1c): a Paladin's dedicated weapon, the
+Bladesinger's Mystic Blade as Normal damage, casting level bonuses (a clawed Animal
+Druid's Claw Hand, a Tower Mage's specialised chain), Gladiator Points, Berserk Rage,
+and Favoured / Chosen Weapon's bonus as Mystic damage; R175-R186."""
 
 from collections.abc import Sequence
 
@@ -17,15 +18,16 @@ from tl_character_creator.character import (
     character_sheet,
 )
 from tl_character_creator.character.abilities import CharacterSheet
+from tl_character_creator.character.combat import Boost, mode_damage
 from tl_character_creator.character.inventory import WeaponItem
-from tl_character_creator.character.whatif import BestFor
+from tl_character_creator.character.whatif import BestFor, WhatIfCase
 from tl_character_creator.engine import (
     CastingPurchase,
     ChoiceValue,
     CostEngine,
     SkillPurchase,
 )
-from tl_character_creator.engine.details import WeaponDetail
+from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, load_curation, load_dataset
 from tl_character_creator.rules.equipment import Quality
 from tl_character_creator.rules.weapons import WeaponType
@@ -72,6 +74,11 @@ def sheet(
     """The character sheet for a timeline and inventory."""
     character = Character(name="Test", events=list(events), inventory=list(items))
     return character_sheet(replayer.replay(character).state, engine)
+
+
+def calls(case: WhatIfCase) -> list[str]:
+    """A row's Power damage calls, as called."""
+    return [call.label() for call in case.power]
 
 
 def paladin(dedication: str, cp: int, classes: str = "Warrior") -> Created:
@@ -121,7 +128,7 @@ def test_a_dedicated_bless_calls_holy(replayer: Replayer, engine: CostEngine) ->
     Rank 25, called Holy 3, against its targets."""
     events = [paladin("Bless", 250), *SWORD_SKILL]
     [sword] = sheet(replayer, engine, events, DEDICATED_SWORD).weapons
-    assert sword.power[0].startswith("Holy 3 (against Undead")
+    assert sword.power[0].label().startswith("Holy 3 (against Undead")
 
 
 def test_fists_cant_be_dedicated(replayer: Replayer, engine: CostEngine) -> None:
@@ -175,12 +182,12 @@ def test_a_bladesinger_trades_mystic_blade_for_normal_damage(
     sword = WeaponItem(weapon="2H Sword", quality=Quality.SUPERIOR)
     [found] = sheet(replayer, engine, events, sword).weapons_with_castings
     normal, power = found.cases[:2]
-    assert (normal.best_for, normal.damage.damage, normal.power) == (
+    assert (normal.best_for, normal.damage.damage, calls(normal)) == (
         BestFor.NORMAL,
         16,
         [],
     )
-    assert (power.best_for, power.damage.damage, power.power) == (
+    assert (power.best_for, power.damage.damage, calls(power)) == (
         BestFor.POWER,
         12,
         ["Mystic 4"],
@@ -245,4 +252,138 @@ def test_a_tower_mage_s_specialised_chain(
     dagger = WeaponItem(weapon="1H Dagger")
     [found] = sheet(replayer, engine, events, dagger).weapons_with_castings
     first = found.cases[0]
-    assert (first.power, first.castings) == (["Fire 5"], ["Flame Blade 4 (+1)"])
+    assert (calls(first), first.castings) == (["Fire 5"], ["Flame Blade 4 (+1)"])
+
+
+# Abilities: Gladiator Points, Berserk Rage, Favoured / Chosen as Mystic -------------
+
+SWORD_2H = WeaponItem(weapon="2H Sword")
+SWORD_2H_SKILL = weapon_skill("2H Weapon", WeaponType.TWO_HANDED_SHARP, 1)
+STRENGTH = [
+    "Strength",
+    "Double Strength",
+    "Triple Strength",
+    "Quadruple Strength",
+]
+
+
+def strength(levels: int) -> list[Buy]:
+    """Strength up to a level (1: Strength, 2: Double Strength, ...)."""
+    return [Buy(purchase=SkillPurchase(skill=name)) for name in STRENGTH[:levels]]
+
+
+def gladiator() -> list[Event]:
+    """A Gladiator from creation at Guild Rank 90 (30 Gladiator Points: "one Gladiator
+    point for every 3 Guild Ranks"), with a 2H Sword skill and Strength."""
+    created = Created(race="Human", classes=["Warrior"], cp=900, guild="Gladiators")
+    return [created, *SWORD_2H_SKILL, *strength(1)]
+
+
+def test_gladiator_points_split_for_the_most_normal_damage(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R175, R176: 30 points on a 2H Sword (7, Strength +2 a level). All on Normal
+    damage buys 20 (overuse: 21 would cost 33), 7 + 20 + 2 = 29; 6 points on two
+    Strength levels and 24 on 17 Normal damage gives 7 + 17 + 6 = 30, the most (the
+    Strength limit rising with the boosted base)."""
+    [found] = sheet(replayer, engine, gladiator(), SWORD_2H).weapons_with_castings
+    normal = found.cases[0]
+    assert (normal.best_for, normal.damage.damage, normal.abilities) == (
+        BestFor.NORMAL,
+        30,
+        ["Gladiator Points (15 minutes): +17 Normal damage, +2 Strength"],
+    )
+
+
+def test_gladiator_points_all_on_mystic_damage(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R175: the other row, every point on Power damage: Mystic 20 for 30 points, on
+    the sword's own 7 + 2."""
+    [found] = sheet(replayer, engine, gladiator(), SWORD_2H).weapons_with_castings
+    power = found.cases[1]
+    assert (power.best_for, power.damage.damage, calls(power), power.duration) == (
+        BestFor.POWER,
+        9,
+        ["Mystic 20"],
+        None,
+    )
+
+
+def barbarian(cp: int) -> list[Event]:
+    """A Barbarian Berserker (an OutKingdom class section, so no guild to join), with a
+    2H Sword skill and Double Strength."""
+    created = Created(race="Barbarian", classes=["Berserker"], cp=cp)
+    return [created, *SWORD_2H_SKILL, *strength(2)]
+
+
+def test_berserk_rage_adds_a_strength_level(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """Barbarians page: "A Strength increase of 1 category (i.e. a Barbarian with
+    Strength effectively has Double Strength)": Double Strength becomes Triple,
+    7 + 6."""
+    [found] = sheet(replayer, engine, barbarian(200), SWORD_2H).weapons_with_castings
+    rows = [(c.abilities, c.damage.damage) for c in found.cases]
+    assert rows == [(["Berserk Rage (until no standing enemies are in sight)"], 13)]
+
+
+def test_greater_berserk_rage_from_rank_40(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """ "At Rank 40, Barbarians can enter a Greater Berserk Rage": two categories, so
+    Quadruple Strength, +8 limited to the base, 7."""
+    [found] = sheet(replayer, engine, barbarian(400), SWORD_2H).weapons_with_castings
+    greater = found.cases[1]
+    assert (greater.abilities[0].startswith("Greater"), greater.damage.damage) == (
+        True,
+        14,
+    )
+
+
+def test_rage_raises_the_skill_not_a_cast_strength(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R177: Strength (1) in Rage is 2 levels; a cast Triple Strength (3) is higher, so
+    it counts alone: 7 + 6, not 7 + 7 (4 levels, limited to the base)."""
+    events = [Created(race="Human", classes=["Warrior"], cp=200), *SWORD_2H_SKILL]
+    character = Character(name="Test", events=[*events, *strength(1)])
+    state = replayer.replay(character).state
+    boost = Boost(
+        strength=3,
+        strength_source="Triple Strength",
+        strength_bonus=1,
+        strength_bonus_source="Berserk Rage",
+    )
+    mode = engine.dataset.weapon("2H Sword").modes[0]
+    assert mode_damage(SWORD_2H, mode, state, engine, boost).damage == 13
+
+
+def test_a_chosen_weapon_s_bonus_as_mystic(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R180, R181: Macey's Chosen Mace (Skills page: base 4 + 3, Quadruple Strength
+    adds 4) with the bonus converted: 4 + 4 Normal, Mystic 3; the Strength limit keeps
+    the bonus. The Power row only: the Normal row is the sheet's plain damage."""
+    blunt = WeaponType.ONE_HANDED_BLUNT
+    events = [
+        Created(race="Human", classes=["Warrior"], cp=1500),
+        *weapon_skill("1H Weapon", blunt, 1),
+        *strength(4),
+        Buy(
+            purchase=SkillPurchase(
+                skill="Favoured Weapon", detail=FavouredDetail(type=blunt)
+            )
+        ),
+        Buy(
+            purchase=SkillPurchase(
+                skill="Chosen Weapon", detail=FavouredDetail(type=blunt)
+            )
+        ),
+    ]
+    mace = WeaponItem(weapon="1H Mace")
+    [found] = sheet(replayer, engine, events, mace).weapons_with_castings
+    rows = [(c.best_for, c.damage.damage, calls(c), c.abilities) for c in found.cases]
+    assert rows == [
+        (BestFor.POWER, 8, ["Mystic 3"], ["Chosen Weapon bonus as Mystic"]),
+    ]

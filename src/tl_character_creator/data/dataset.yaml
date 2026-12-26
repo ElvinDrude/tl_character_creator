@@ -1253,6 +1253,7 @@ weapon_skills:
   favoured_bonus: 1
   chosen_bonus: 3
   chosen_elsewhere: -1
+  focus_call: Mystic
 race_files:
 - human
 - elf

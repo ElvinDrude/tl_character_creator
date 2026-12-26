@@ -968,16 +968,18 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   point split the best way between Normal damage and Strength for the most Normal damage,
   and every point on Mystic Power damage. Normal damage from Gladiator Points isn't
   capped by the weapon's base (the page doesn't say; the user's ruling).
-  - Pages: Gladiators (517, "Gladiator Points"). Date: 2026-12-25. Applied in: M5b
-    slice 1c (to build).
+  - Pages: Gladiators (517, "Gladiator Points"). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/whatif.py`,
+    `src/tl_character_creator/data/curated/guilds/gladiators.yaml`.
 - **R176** — Gladiator Points' Normal damage boosts the base, so it raises the Strength
   limit too ("limited to the base weapon damage").
   - Pages: Gladiators (517), Skills (799, Strength table). Date: 2026-12-25. Applied in:
-    M5b slice 1c (to build).
+    `src/tl_character_creator/character/combat.py`.
 - **R177** — Berserk Rage's Strength categories raise the Strength skill only: the
   Strength that counts is the higher of skill + Rage and a cast Strength (R171).
-  - Pages: Barbarians (538, "Berserk Rage"). Date: 2026-12-25. Applied in: M5b slice 1c
-    (to build).
+  - Pages: Barbarians (538, "Berserk Rage"). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/combat.py`,
+    `src/tl_character_creator/data/curated/guilds/barbarians.yaml`.
 - **R178** — Animal Druids: rather than listing which animals have claws (any animal may
   be chosen), the Druid selects whether their chosen animal has claws; if so Claw Hand
   cast on them does <n+1>.
@@ -992,12 +994,12 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
 - **R180** — Favoured / Chosen Weapon's conversion of its bonus Normal damage to Mystic
   damage is used in the "best for Power damage" row when it gives more Power damage; the
   Normal row never converts.
-  - Pages: Skills (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-25. Applied
-    in: M5b slice 1c (to build).
+  - Pages: Skills (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/whatif.py`.
 - **R181** — When Favoured / Chosen Weapon's bonus is converted to Mystic damage (R180),
   the Strength limit keeps the bonus: only the bonus damage itself turns Mystic.
-  - Pages: Skills (799, "Chosen Weapon"). Date: 2026-12-25. Applied in: M5b slice 1c
-    (to build).
+  - Pages: Skills (799, "Chosen Weapon"). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/combat.py`.
 - **R182** — A Paladin's dedication (Strengthen or Bless) is the player's pick, whatever
   the Path (Paladins needn't have one); the page's Path guidance is a note, not enforced.
   For now.
@@ -1016,6 +1018,11 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
 - **R185** — A character has only one dedicated weapon.
   - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/events.py` (`Character`).
+- **R186** — Boosted Strength (Gladiator Points, Greater Rage) isn't capped at Quintuple
+  Strength: every level adds per the Strength table (still limited to the base for 1H
+  and 2H weapons).
+  - Pages: Gladiators (517), Barbarians (538). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/whatif.py`.
 
 ## Unclear: check with the user
 

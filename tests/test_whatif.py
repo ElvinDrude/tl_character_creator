@@ -14,7 +14,7 @@ from tl_character_creator.character import (
     character_sheet,
 )
 from tl_character_creator.character.inventory import WeaponItem
-from tl_character_creator.character.whatif import BestFor, WeaponWhatIf
+from tl_character_creator.character.whatif import BestFor, WeaponWhatIf, WhatIfCase
 from tl_character_creator.engine import CastingPurchase, CostEngine, SkillPurchase
 from tl_character_creator.rules import DataSet, load_curation, load_dataset
 from tl_character_creator.rules.equipment import Quality
@@ -61,9 +61,14 @@ def what_if(
     ).weapons_with_castings
 
 
-def damages(weapon: WeaponWhatIf) -> dict[str, int]:
+def damages(weapon: WeaponWhatIf) -> dict[str | None, int]:
     """A weapon's damage by duration."""
     return {case.duration: case.damage.damage for case in weapon.cases}
+
+
+def calls(case: WhatIfCase) -> list[str]:
+    """A row's Power damage calls, as called."""
+    return [call.label() for call in case.power]
 
 
 MAGE = Created(race="Human", classes=["Mage"], cp=2000)
@@ -125,12 +130,12 @@ def test_spells_from_two_schools_dont_stack(
     [dagger] = what_if(replayer, engine, events, WeaponItem(weapon="1H Dagger"))
     normal, power = dagger.cases[:2]
     assert (normal.duration, power.duration) == ("15 minutes", "15 minutes")
-    assert (normal.best_for, normal.castings, normal.power) == (
+    assert (normal.best_for, normal.castings, calls(normal)) == (
         BestFor.NORMAL,
         ["Blade Sharp 2"],
         [],
     )
-    assert (power.best_for, power.castings, power.power) == (
+    assert (power.best_for, power.castings, calls(power)) == (
         BestFor.POWER,
         ["Ice Blade 2"],
         ["Ice 2"],
@@ -148,7 +153,7 @@ def test_power_damage_is_called_separately(
     ]
     [dagger] = what_if(replayer, engine, events, WeaponItem(weapon="1H Dagger"))
     first = dagger.cases[0]
-    assert (first.damage.damage, first.power) == (2, ["Ice 2"])
+    assert (first.damage.damage, calls(first)) == (2, ["Ice 2"])
 
 
 def test_claws_and_a_cast_strength(replayer: Replayer, engine: CostEngine) -> None:
