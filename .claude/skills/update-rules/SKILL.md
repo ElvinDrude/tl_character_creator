@@ -28,12 +28,13 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
 
 3. **Report.** Run `uv run python -m tl_character_creator.extract.report_changes`. It lists pages added, removed and
    renamed, precedence changes, and changed pages (cost-critical ones first).
-   Then run `uv run python -m tl_character_creator.extract.find_prereq_gaps` to regenerate `rules/PREREQUISITE_GAPS.md`
-   and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
-   fixed on the site and which new ones appeared.
    Then regenerate the app's bundled data set with `uv run python -m tl_character_creator.extract`
    and run `uv run pytest`. `git diff HEAD -- src/tl_character_creator/data` shows the
    cost changes as data. If extraction fails (the page layout changed), stop and tell the user.
+   Then run `uv run python -m tl_character_creator.extract.find_prereq_gaps` (it reads the
+   regenerated data set) to regenerate `rules/PREREQUISITE_GAPS.md`
+   and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
+   fixed on the site and which new ones appeared.
    Then run `uv run python -m tl_character_creator.rules` for the curation report. Any
    **stale** entry means a guild text the user's curated effects depend on has changed on the
    site: show the old and new wording and ask how the curation should change (don't guess).

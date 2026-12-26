@@ -7,7 +7,7 @@ import re
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
-from typing import Any, NotRequired, TypedDict
+from typing import NotRequired, TypedDict
 
 from bs4 import BeautifulSoup, Tag
 
@@ -160,17 +160,19 @@ class SnapshotPages:
     def __init__(self, rules_dir: Path) -> None:
         """Index the snapshot's manifest, skipping pages replaced by a "(New)" page."""
         self.rules_dir = rules_dir
-        manifest = json.loads((rules_dir / "manifest.json").read_text(encoding="utf-8"))
+        manifest = read_manifest(
+            (rules_dir / "manifest.json").read_text(encoding="utf-8")
+        )
         self.snapshot = date.fromisoformat(manifest["fetched_at"][:10])
-        self._by_title: dict[str, list[dict[str, Any]]] = {}
+        self._by_title: dict[str, list[ManifestPage]] = {}
         for page in manifest["pages"]:
             if page.get("superseded_by") or "html_file" not in page:
                 continue
 
             self._by_title.setdefault(base_title(page["title"]), []).append(page)
 
-    def soup(self, title: str, menu: str | None = None) -> BeautifulSoup:
-        """Parse the saved HTML of the current page with this base title.
+    def page(self, title: str, menu: str | None = None) -> ManifestPage:
+        """The current page with this base title.
 
         `menu` picks between pages that share a title (e.g. "Animal" is both a
         Religion page and a Monster Manual page): only pages with that heading in
@@ -185,5 +187,12 @@ class SnapshotPages:
             where = f" under {menu!r}" if menu else ""
             raise ValueError(f"{len(candidates)} pages titled {title!r}{where}")
 
-        path = self.rules_dir / str(candidates[0]["html_file"])
+        return candidates[0]
+
+    def soup(self, title: str, menu: str | None = None) -> BeautifulSoup:
+        """Parse the saved HTML of the current page with this base title (see
+        `page`)."""
+        html_file = self.page(title, menu).get("html_file")
+        assert html_file is not None  # only fetched pages are indexed
+        path = self.rules_dir / html_file
         return BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
