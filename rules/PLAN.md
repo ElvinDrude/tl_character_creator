@@ -760,7 +760,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       too.
     - Druids are warned off Make Superior Heavy Armour, as the Dark Druids are
       ("manufacture any metal armour" on both pages; user).
-  - Done (not yet committed): Spellsword skill spells (550) in the what-if. The page
+  - Done (committed `2bea1d3`): Spellsword skill spells (550) in the what-if. The page
     has four, not two: "1H Weapon <skill>" (1H Sharp / Blunt and Dagger, not Fist),
     "2H Weapon <skill>" (with Staff), "Throwing <skill>" and "Shield <skill>" (an
     option per size). New casting effects `weapon_skill` / `shield_skill`: the step
