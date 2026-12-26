@@ -672,7 +672,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     a `PowerCall`, `combat.NO_POWER` when none); `best_cast` gives a `ValueLine`
     (None: no casting applies), which a shield's casting takes as is; `capped_line`
     caps a `ValueLine`, giving `NO_LINE` when it adds nothing.
-  - Done (not yet committed): `find_prereq_gaps` reads the bundled data set (each
+  - Done (committed `1777991`): `find_prereq_gaps` reads the bundled data set (each
     list's lines and stated prerequisites, chain names by `names.chain_name`)
     instead of its own copy of the table and description parsers (258 lines to
     about 150). Each list's page comes from the extractor's `CASTING_SOURCES`
