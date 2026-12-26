@@ -966,7 +966,14 @@ changes what a character saves). To design with the user; the rules found so far
       worse taken); Toughness / Dexterity castings with the skill (the best cast);
       Strengthen on the suit; the Animal Druid's Fur Skin penalty; the Bladesinger's
       Mystic Armour trade.
-  - 3: shields: breakage 12 + skill steps + quality, Strengthen / Reinforce.
+  - 3: shields, in two parts:
+    - 3a (in progress): shield breakage on the sheet: the base 12 (The System page),
+      quality, the shield skill steps (Skills page); shields in the inventory by area
+      (size from it: R205), with a warning when a large shield needs more Strength
+      (R203); no Proficiency, no use.
+    - 3b: shield castings in the what-if: Strengthen's own +<n> (R202), Reinforce
+      curated from the Player Created Castings page for a created casting of that chain
+      (R204; armour too), each capped at the base (R206).
   - Later, for the planner: choosing which armour to wear (a helmet left off) to
     minimise the Dexterity Penalty.
 - *Settled* (user, 2026-12-25): quality counts in the base, so it raises every cap measured
