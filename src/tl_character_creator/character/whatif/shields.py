@@ -54,7 +54,7 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
                 cases.append(
                     ShieldCase(
                         duration=duration_of(dropped, engine),
-                        castings=[best[1]],
+                        castings=[best.source],
                         shield=shield_breakage(shield, state, engine, best),
                     )
                 )

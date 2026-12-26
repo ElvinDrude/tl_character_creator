@@ -21,6 +21,7 @@ from tl_character_creator.character import (
 from tl_character_creator.character.abilities import CharacterSheet
 from tl_character_creator.character.combat import Boost, mode_damage
 from tl_character_creator.character.inventory import WeaponFocus, WeaponItem
+from tl_character_creator.character.lines import ValueLine
 from tl_character_creator.character.whatif import BestFor, WeaponCase
 from tl_character_creator.engine import (
     CastingPurchase,
@@ -361,10 +362,8 @@ def test_rage_raises_the_skill_not_a_cast_strength(
     character = Character(name="Test", events=[*events, *strength(1)])
     state = replayer.replay(character).state
     boost = Boost(
-        strength=3,
-        strength_source="Triple Strength",
-        strength_bonus=1,
-        strength_bonus_source="Berserk Rage",
+        strength=ValueLine(source="Triple Strength", amount=3),
+        strength_bonus=ValueLine(source="Berserk Rage", amount=1),
     )
     mode = engine.dataset.weapon("2H Sword").modes[0]
     assert mode_damage(SWORD_2H, mode, state, engine, boost).damage == 13

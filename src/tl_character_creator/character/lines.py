@@ -1,5 +1,5 @@
 """The lines a sheet value is made up of (weapon damage, armour protection, shield
-breakage), for display."""
+breakage), for display; also what a casting or ability adds, before it's capped."""
 
 from __future__ import annotations
 
@@ -13,14 +13,16 @@ class ValueLine(FrozenModel):
     amount: int
 
 
-def capped_line(
-    source: str, wanted: int, cap: int, limit: str = "the base"
-) -> ValueLine | None:
-    """A line adding `wanted`, at most `cap` ("limited to the base, 7" when capped);
-    None if it adds nothing."""
-    amount = min(wanted, cap)
-    if not amount:
-        return None
+NO_LINE = ValueLine(source="", amount=0)
+"""A line adding nothing: what isn't there (no casting, no ability)."""
 
-    limited = f" (limited to {limit}, {cap})" if amount < wanted else ""
-    return ValueLine(source=f"{source}{limited}", amount=amount)
+
+def capped_line(line: ValueLine, cap: int, limit: str = "the base") -> ValueLine:
+    """The line, adding at most `cap` ("limited to the base, 7" when capped);
+    `NO_LINE` if it adds nothing."""
+    amount = min(line.amount, cap)
+    if not amount:
+        return NO_LINE
+
+    limited = f" (limited to {limit}, {cap})" if amount < line.amount else ""
+    return ValueLine(source=f"{line.source}{limited}", amount=amount)

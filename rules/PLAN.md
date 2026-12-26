@@ -666,8 +666,13 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       steps, no longer raw strings); `Pricer.cost_effects`; `state.overspent`;
       `casting_effects._effect_matches`; the rules-change index on `Curation`
       (no module cache left keyed on object ids).
-  - Then: the what-if's `Boost` / `ArmourBoost` amount-and-source pairs
-    (`Sourced`); `find_prereq_gaps` rewritten over the data set; strings where an
+  - Done (not yet committed): the what-if's amount-and-source pairs. `Boost`'s and
+    `ArmourBoost`'s twelve amount / source field pairs are each one `ValueLine`,
+    `lines.NO_LINE` (adding nothing) when there's none (an ability's Power damage is
+    a `PowerCall`, `combat.NO_POWER` when none); `best_cast` gives a `ValueLine`
+    (None: no casting applies), which a shield's casting takes as is; `capped_line`
+    caps a `ValueLine`, giving `NO_LINE` when it adds nothing.
+  - Then: `find_prereq_gaps` rewritten over the data set; strings where an
     enum exists (moving `ThresholdStat` and the Kingdom Favour constants into rules/
     with them);
     splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /

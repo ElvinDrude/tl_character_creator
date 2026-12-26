@@ -34,7 +34,7 @@ differ (as weapons: R174); damage reduction breaks ties.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import product
 
 from ...engine import CostEngine
@@ -51,6 +51,7 @@ from ...rules.casting_effects import (
 from ...rules.castings import CastingType
 from ...rules.frozen import FrozenModel
 from ..armour import ArmourBoost, ArmourSheet, DamageReduction, armour_sheet
+from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
 from .castings import (
     WHAT_IF_DROPS,
@@ -103,12 +104,12 @@ class _Group:
     """What one School's or Principle's castings give: the best Normal and Power
     armour, damage reduction, and notes."""
 
-    normal: tuple[int, str] = (0, "")
-    """The best Normal armour, and its casting."""
+    normal: ValueLine = NO_LINE
+    """The best Normal armour, from its casting."""
     armouring: tuple[int, bool] = (0, False)
     """The worst Dexterity Penalty of the Armouring castings (their Normal armour),
     and whether it's at most the character's Dexterity."""
-    power: tuple[int, str] = (0, "")
+    power: ValueLine = NO_LINE
     reductions: list[tuple[CastDamageReduction, Cast]] = field(
         default_factory=list[tuple[CastDamageReduction, Cast]]
     )
@@ -142,7 +143,6 @@ def _cases(
     if no casting applies)."""
     casts = casts_at(known, dropped)
     person = _person(casts, way)
-    person_labels = [label for label in person[1] if label]
     protecting = [c for c in casts if effects_of(c.known, _PROTECTION)]
     defensive = [c for c in protecting if _DEFENSIVE_TYPES & set(c.known.types)]
     others = [c for c in protecting if c not in defensive]
@@ -153,7 +153,7 @@ def _cases(
         for picks in product(*options):
             group = _group(chosen, picks)
             boost, used = _boost(person[0], group)
-            castings = list(dict.fromkeys([*used, *person_labels]))
+            castings = list(dict.fromkeys([*used, *person[1]]))
             if not castings:
                 continue
 
@@ -185,10 +185,10 @@ def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[st
     """What's cast on the person and the armour, whatever the groups: the best
     Toughness, Dexterity and Transcend Armour castings, and the best casting on the
     armour (Strengthen or Reinforce, not both: R207), this way."""
-    toughness = best_cast(casts, ToughnessLevels) or (0, "")
-    dexterity = best_cast(casts, DexterityLevels) or (0, "")
-    transcend = best_cast(casts, TranscendLevels) or (0, "")
-    piece = (0, "")
+    toughness = best_cast(casts, ToughnessLevels) or NO_LINE
+    dexterity = best_cast(casts, DexterityLevels) or NO_LINE
+    transcend = best_cast(casts, TranscendLevels) or NO_LINE
+    piece = NO_LINE
     for cast in casts:
         for effect in effects_of(cast.known, PieceProtection):
             assert isinstance(effect, PieceProtection)
@@ -199,21 +199,14 @@ def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[st
             if way.on_suit:
                 amount //= effect.suit_divisor
 
-            if amount > piece[0]:
-                piece = (amount, f"{cast.label} {way.label()}")
+            if amount > piece.amount:
+                piece = ValueLine(source=f"{cast.label} {way.label()}", amount=amount)
 
     boost = ArmourBoost(
-        piece=piece[0],
-        piece_source=piece[1],
-        toughness=toughness[0],
-        toughness_source=toughness[1],
-        dexterity=dexterity[0],
-        dexterity_source=dexterity[1],
-        transcend=transcend[0],
-        transcend_source=transcend[1],
+        piece=piece, toughness=toughness, dexterity=dexterity, transcend=transcend
     )
-    labels = [found[1] for found in (piece, toughness, dexterity, transcend)]
-    return boost, labels
+    found = (piece, toughness, dexterity, transcend)
+    return boost, [line.source for line in found if line.source]
 
 
 def _group(chosen: list[Cast], picks: tuple[list[CastingEffect], ...]) -> _Group:
@@ -239,10 +232,10 @@ def _group(chosen: list[Cast], picks: tuple[list[CastingEffect], ...]) -> _Group
             if effect.against is not None:
                 group.notes.append((_note(effect, amount, cast), cast.label))
             elif isinstance(effect, NormalArmour):
-                if amount > group.normal[0]:
-                    group.normal = (amount, cast.label)
-            elif isinstance(effect, PowerArmour) and amount > group.power[0]:
-                group.power = (amount, cast.label)
+                if amount > group.normal.amount:
+                    group.normal = ValueLine(source=cast.label, amount=amount)
+            elif isinstance(effect, PowerArmour) and amount > group.power.amount:
+                group.power = ValueLine(source=cast.label, amount=amount)
             elif isinstance(effect, CastDamageReduction):
                 group.reductions.append((effect, cast))
 
@@ -269,24 +262,15 @@ def _boost(person: ArmourBoost, group: _Group) -> tuple[ArmourBoost, list[str]]:
     and Power armour (Normal armour is armouring) and damage reduction; and the
     castings that count."""
     reductions = _reductions(group.reductions)
-    used = [label for label in (group.normal[1], group.power[1]) if label]
+    used = [line.source for line in (group.normal, group.power) if line.source]
     used += [r.source for r in reductions]
     used += [casting for _, casting in group.notes]
-    boost = ArmourBoost(
-        piece=person.piece,
-        piece_source=person.piece_source,
-        normal=group.normal[0],
-        normal_source=group.normal[1],
-        power=group.power[0],
-        power_source=group.power[1],
+    boost = replace(
+        person,
+        normal=group.normal,
+        power=group.power,
         armouring=group.armouring[0],
         armouring_at_most_dexterity=group.armouring[1],
-        toughness=person.toughness,
-        toughness_source=person.toughness_source,
-        dexterity=person.dexterity,
-        dexterity_source=person.dexterity_source,
-        transcend=person.transcend,
-        transcend_source=person.transcend_source,
         damage_reduction=tuple(reductions),
     )
     return boost, used

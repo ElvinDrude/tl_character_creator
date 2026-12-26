@@ -74,7 +74,7 @@ from ..rules.skill_names import (
     chain_step,
 )
 from .inventory import ArmourItem
-from .lines import ValueLine, capped_line
+from .lines import NO_LINE, ValueLine, capped_line
 from .state import CharacterState
 from .stats import (
     best_step,
@@ -152,27 +152,21 @@ class ArmourSheet(FrozenModel):
 class ArmourBoost:
     """What castings add to the armour (the what-if, `character.whatif.armour`)."""
 
-    piece: int = 0
+    piece: ValueLine = NO_LINE
     """A casting's Normal protection on each piece (Strengthen or Reinforce: only one
     counts, R207), at most the piece's base (R191)."""
-    piece_source: str = ""
-    normal: int = 0
+    normal: ValueLine = NO_LINE
     """The best cast Normal armour on the person."""
-    normal_source: str = ""
-    power: int = 0
+    power: ValueLine = NO_LINE
     """The best cast Power armour on the person."""
-    power_source: str = ""
     armouring: int = 0
     """The Dexterity Penalty of the cast armouring (its value)."""
     armouring_at_most_dexterity: bool = False
     """The armouring's penalty is at most the character's Dexterity (the Animal
     Druid's Fur Skin)."""
-    toughness: int = 0
-    toughness_source: str = ""
-    dexterity: int = 0
-    dexterity_source: str = ""
-    transcend: int = 0
-    transcend_source: str = ""
+    toughness: ValueLine = NO_LINE
+    dexterity: ValueLine = NO_LINE
+    transcend: ValueLine = NO_LINE
     damage_reduction: tuple[DamageReduction, ...] = ()
 
 
@@ -186,7 +180,7 @@ def armour_sheet(
     problems = [p for item in worn for p in _split_problems(item, engine)]
     guild = _guild_armour(state, engine)
     stats = character_stats(state, engine)
-    power = guild.stacking_power + max(guild.alone_power, boost.power)  # R208
+    power = guild.stacking_power + max(guild.alone_power, boost.power.amount)  # R208
     locations: list[LocationArmour] = []
     for location in BodyLocation:
         pieces = [item for item in worn if location in item.locations]
@@ -203,8 +197,8 @@ def armour_sheet(
         if guild.alone > normal:  # the higher (R189)
             normal, instead = guild.alone, "guild armour"
 
-        if boost.normal > normal:  # the best protective value (R194)
-            normal, instead = boost.normal, boost.normal_source
+        if boost.normal.amount > normal:  # the best protective value (R194)
+            normal, instead = boost.normal.amount, boost.normal.source
 
         if instead:
             lines.append(
@@ -218,13 +212,11 @@ def armour_sheet(
             lines.append(ValueLine(source="guild armour", amount=guild.stacking))
             normal += guild.stacking
 
-        for source, amount in (
-            (SkillName.TOUGHNESS, stats.toughness),
-            (boost.toughness_source, boost.toughness),
-        ):
-            if amount:
-                lines.append(ValueLine(source=source, amount=amount))
-                normal += amount
+        toughness = ValueLine(source=SkillName.TOUGHNESS, amount=stats.toughness)
+        for line in (toughness, boost.toughness):
+            if line.amount:
+                lines.append(line)
+                normal += line.amount
 
         locations.append(
             LocationArmour(
@@ -237,7 +229,7 @@ def armour_sheet(
         )
 
     rules = engine.dataset.armour_skills
-    dexterity = stats.dexterity + boost.dexterity
+    dexterity = stats.dexterity + boost.dexterity.amount
     cast_armouring = boost.armouring
     if boost.armouring_at_most_dexterity:
         cast_armouring = min(cast_armouring, dexterity)
@@ -247,7 +239,8 @@ def armour_sheet(
         stats.manoeuvre * rules.manoeuvre_per_level,
         max(guild.armouring, cast_armouring),  # the worse
     )
-    transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR) + boost.transcend
+    transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR)
+    transcend += boost.transcend.amount
     casting_penalty = _penalty(
         sum(layer.casting_points for loc in locations for layer in loc.layers),
         transcend * rules.transcend_per_level,
@@ -380,18 +373,23 @@ def _layer(
     added = 0
     if step is not None:
         line = capped_line(
-            chain_step(kind.skill, step),
-            rules.step_protection[step],
+            ValueLine(
+                source=chain_step(kind.skill, step), amount=rules.step_protection[step]
+            ),
             base * rules.cap_multiple - base,
             limit="double the base",
         )
-        lines += [line] if line else []
-        added = line.amount if line else 0
+        if line.amount:
+            lines.append(line)
+
+        added = line.amount
 
     # at most the base, apart from the skill (R191)
-    line = capped_line(boost.piece_source, boost.piece, base)
-    lines += [line] if line else []
-    piece = line.amount if line else 0
+    line = capped_line(boost.piece, base)
+    if line.amount:
+        lines.append(line)
+
+    piece = line.amount
 
     protection = base + added + piece
     if step is None:

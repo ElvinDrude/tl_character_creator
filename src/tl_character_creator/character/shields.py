@@ -34,7 +34,7 @@ from ..rules.equipment import ShieldSize
 from ..rules.frozen import FrozenModel
 from ..rules.skill_names import MasteryStep, chain_step
 from .inventory import ShieldItem
-from .lines import ValueLine, capped_line
+from .lines import NO_LINE, ValueLine, capped_line
 from .state import CharacterState
 from .stats import (
     best_step,
@@ -67,11 +67,10 @@ def shield_breakage(
     shield: ShieldItem,
     state: CharacterState,
     engine: CostEngine,
-    casting: tuple[int, str] | None = None,
+    casting: ValueLine = NO_LINE,
 ) -> ShieldBreakage:
     """A shield's Breakage Value from its base, quality, the character's shield skill
-    and a casting's breakage (and its source; at most the base), and any problems
-    using it."""
+    and a casting's breakage (at most the base), and any problems using it."""
     size = shield_size(shield, engine)
     rules = engine.dataset.shield_skills
     lines = [ValueLine(source="shield base", amount=engine.dataset.shield_breakage)]
@@ -91,10 +90,9 @@ def shield_breakage(
         )
 
     base = engine.dataset.shield_breakage + quality
-    if casting is not None:  # at most the base
-        wanted, source = casting
-        line = capped_line(source, wanted, base)
-        lines += [line] if line else []
+    line = capped_line(casting, base)  # at most the base
+    if line.amount:
+        lines.append(line)
 
     needed = _strength_needed(shield, size, engine)
     have = character_stats(state, engine).strength

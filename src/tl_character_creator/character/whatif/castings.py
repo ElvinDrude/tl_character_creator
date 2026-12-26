@@ -34,6 +34,7 @@ from ...rules.casting_effects import (
 from ...rules.castings import CastingKind, CastingLine, CastingList, CastingType
 from ...rules.effects import CastingModifier, amount_value
 from ...rules.names import chain_name
+from ..lines import ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
 
@@ -171,16 +172,16 @@ def casts_at(known: list[Known], dropped: int) -> list[Cast]:
     return [cast for k in known if (cast := cast_at(k, dropped)) is not None]
 
 
-def best_cast(casts: list[Cast], kind: type[Scaled]) -> tuple[int, str] | None:
-    """The cast giving the most of one kind of effect: (amount, the cast's label);
-    None if none gives any."""
+def best_cast(casts: list[Cast], kind: type[Scaled]) -> ValueLine | None:
+    """The cast giving the most of one kind of effect, as a line (its label and the
+    amount); None if none gives any."""
     found = [
-        (effect.amount(cast.n), cast.label)
+        ValueLine(source=cast.label, amount=effect.amount(cast.n))
         for cast in casts
         for effect in effects_of(cast.known, kind)
         if isinstance(effect, kind)
     ]
-    return max(found, key=lambda f: f[0], default=None)
+    return max(found, key=lambda line: line.amount, default=None)
 
 
 def side_by_side(

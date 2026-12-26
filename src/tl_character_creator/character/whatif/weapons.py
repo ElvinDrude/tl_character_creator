@@ -68,6 +68,7 @@ from ..combat import (
     skilled_with,
 )
 from ..inventory import WeaponItem
+from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
 from .castings import (
@@ -171,7 +172,7 @@ def _rages(bonuses: list[BonusInForce]) -> list[tuple[_Variant, ...]]:
         effect = bonus.active.effect
         if isinstance(effect, StrengthWhile):
             boost = Boost(
-                strength_bonus=effect.levels, strength_bonus_source=effect.ability
+                strength_bonus=ValueLine(source=effect.ability, amount=effect.levels)
             )
             found.append((_Variant(boost, f"{effect.ability} ({effect.duration})"),))
 
@@ -211,7 +212,7 @@ def _point_boosts(
         units = power.most_units(points) if power else 0
         skilled = skilled_with(engine.dataset.weapon(item.weapon), state)
         if power and units and skilled:
-            boost = Boost(power=units, power_call=power.call or "")
+            boost = Boost(power=PowerCall(call=power.call or "", amount=units))
             label = f"{ability} ({power.duration}): {power.call} {units}"
             variants.append(_Variant(boost, label))
 
@@ -245,10 +246,8 @@ def _best_normal(
         units = normal.most_units(points - spent) if normal else 0
         if units or levels:
             boost = Boost(
-                base_bonus=units,
-                base_bonus_source=ability,
-                strength_bonus=levels,
-                strength_bonus_source=ability,
+                base_bonus=ValueLine(source=ability, amount=units),
+                strength_bonus=ValueLine(source=ability, amount=levels),
             )
             damage = mode_damage(item, mode, state, engine, boost).damage
             if best is None or damage > best[0]:
@@ -290,18 +289,18 @@ def _cases(
         return []
 
     strength = max(
-        ((c.n, c.label) for c in casts if effects_of(c.known, StrengthLevels)),
-        default=(0, ""),
+        (
+            ValueLine(source=c.label, amount=c.n)
+            for c in casts
+            if effects_of(c.known, StrengthLevels)
+        ),
+        key=lambda line: (line.amount, line.source),
+        default=NO_LINE,
     )
     # What's on the character (Strength) and the claws' base, whatever the weapon
     # castings.
-    person = Boost(
-        strength=strength[0],
-        strength_source=strength[1],
-        base=base[0] if base else None,
-        base_source=base[1] if base else "",
-    )
-    person_labels = [label for _, label in (strength, base or (0, "")) if label]
+    person = Boost(strength=strength, base=base or NO_LINE)
+    person_labels = [line.source for line in (strength, person.base) if line.source]
     skilled = skilled_with(kind, state)
     weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known, skilled)]
     metal = item.material is not None or kind.metal  # rare materials are metals
@@ -320,14 +319,10 @@ def _cases(
             boost = replace(
                 person,
                 normal=normal.normal,
-                normal_source=normal.normal_source,
                 raises_strength_limit=normal.raises_strength_limit,
                 base_bonus=ability.base_bonus,
-                base_bonus_source=ability.base_bonus_source,
                 strength_bonus=ability.strength_bonus,
-                strength_bonus_source=ability.strength_bonus_source,
                 power=ability.power,
-                power_call=ability.power_call,
                 focus_to_power=convert,
             )
             damage = mode_damage(item, mode, state, engine, boost)
@@ -386,10 +381,9 @@ def _combine(
         for effect in effects:
             if isinstance(effect, NormalDamage) and _fits(effect, mode, metal):
                 amount = effect.amount(cast.n)
-                if amount > normal.normal:
+                if amount > normal.normal.amount:
                     normal = Boost(
-                        normal=amount,
-                        normal_source=cast.label,
+                        normal=ValueLine(source=cast.label, amount=amount),
                         raises_strength_limit=effect.raises_strength_limit,
                     )
             elif (
@@ -401,8 +395,8 @@ def _combine(
                     power.append((effect, cast))
                     used.append(cast.label)
 
-    if normal.normal:
-        used.insert(0, normal.normal_source)
+    if normal.normal.source:
+        used.insert(0, normal.normal.source)
 
     return normal, power, used
 

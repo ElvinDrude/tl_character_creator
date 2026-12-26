@@ -51,7 +51,7 @@ from ..rules.skill_names import MasteryStep, SkillName
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import WEAPON_CHAINS
 from .inventory import WeaponFocus, WeaponItem
-from .lines import ValueLine, capped_line
+from .lines import NO_LINE, ValueLine, capped_line
 from .state import CharacterState
 from .stats import (
     best_step,
@@ -72,6 +72,10 @@ class PowerCall(FrozenModel):
         """The call as shown: "Holy 2 (against Undead ...)"."""
         against = f" (against {self.against})" if self.against else ""
         return f"{self.call} {self.amount}{against}"
+
+
+NO_POWER = PowerCall(call="", amount=0)
+"""No Power damage (no ability adding any)."""
 
 
 class WeaponDamage(FrozenModel):
@@ -107,23 +111,19 @@ class Boost:
     Strength levels on the skill (Rage, Gladiator Points: R177) and Power damage;
     Favoured / Chosen Weapon's bonus as Power damage (R180, R181)."""
 
-    normal: int = 0
-    normal_source: str = ""
+    normal: ValueLine = NO_LINE
+    """A casting's Normal damage (at most the base)."""
     raises_strength_limit: bool = False
-    strength: int = 0
-    """Levels of a cast Strength (0: none)."""
-    strength_source: str = ""
-    base: int | None = None
+    strength: ValueLine = NO_LINE
+    """Levels of a cast Strength."""
+    base: ValueLine = NO_LINE
     """A base replacing the kind's (Claw Hand's level for claws)."""
-    base_source: str = ""
-    base_bonus: int = 0
-    base_bonus_source: str = ""
-    strength_bonus: int = 0
-    """Levels added to the Strength skill."""
-    strength_bonus_source: str = ""
-    power: int = 0
-    """An ability's Power damage, called `power_call`."""
-    power_call: str = ""
+    base_bonus: ValueLine = NO_LINE
+    """An ability's bonus to the base (not capped)."""
+    strength_bonus: ValueLine = NO_LINE
+    """Levels an ability adds to the Strength skill."""
+    power: PowerCall = NO_POWER
+    """An ability's Power damage."""
     focus_to_power: bool = False
     """Favoured / Chosen Weapon's bonus converted to Power damage."""
 
@@ -164,8 +164,8 @@ def mode_damage(
     boost = boost or Boost()
     kind = engine.dataset.weapon(item.weapon)
     rules = engine.dataset.weapon_skills
-    base = mode.damage if boost.base is None else boost.base
-    source = kind.name if boost.base is None else boost.base_source
+    base = boost.base.amount or mode.damage
+    source = boost.base.source if boost.base.amount else kind.name
     lines = [ValueLine(source=f"{source} base", amount=base)]
     dedication = _dedication(item, kind, state, engine)
     grade = item.quality if dedication is None else dedication.quality
@@ -182,34 +182,44 @@ def mode_damage(
     if step is not None and rules.step_damage[step]:
         lines.append(ValueLine(source=f"weapon {step}", amount=rules.step_damage[step]))
 
-    if boost.base_bonus:  # not capped by the base (R175)
-        lines.append(ValueLine(source=boost.base_bonus_source, amount=boost.base_bonus))
+    if boost.base_bonus.amount:  # not capped by the base (R175)
+        lines.append(boost.base_bonus)
 
-    wanted, normal_source = boost.normal, boost.normal_source
-    raises_limit = boost.raises_strength_limit
-    if dedication is not None and dedication.normal > wanted:  # the higher (R179)
-        wanted, normal_source, raises_limit = dedication.normal, dedication.label, False
+    wanted, raises_limit = boost.normal, boost.raises_strength_limit
+    if dedication is not None and dedication.normal > wanted.amount:  # R179
+        wanted = ValueLine(source=dedication.label, amount=dedication.normal)
+        raises_limit = False
 
-    line = capped_line(normal_source, wanted, base + quality)  # at most the base (R163)
-    lines += [line] if line else []
-    normal = line.amount if line else 0
+    line = capped_line(wanted, base + quality)  # at most the base (R163)
+    if line.amount:
+        lines.append(line)
+
+    normal = line.amount
 
     row = rules.strength_for(kind.strength_class)
     skill_levels = character_stats(state, engine).strength
-    boosted = skill_levels + boost.strength_bonus  # Rage: on the skill (R177)
-    levels = max(boosted, boost.strength)  # a cast Strength doesn't add to the skill
+    bonus = boost.strength_bonus
+    boosted = skill_levels + bonus.amount  # Rage: on the skill (R177)
+    cast = boost.strength.amount
+    levels = max(boosted, cast)  # a cast Strength doesn't add to the skill
     strength = levels * row.per_level
     if strength:
-        limit = base + quality + (focus.amount if focus else 0) + boost.base_bonus
+        limit = (
+            base + quality + (focus.amount if focus else 0) + boost.base_bonus.amount
+        )
         limit += normal if raises_limit else 0
         name = "Strength"
-        if boost.strength > boosted:
-            name = boost.strength_source
-        elif boost.strength_bonus:
-            name = f"Strength +{boost.strength_bonus} ({boost.strength_bonus_source})"
+        if cast > boosted:
+            name = boost.strength.source
+        elif bonus.amount:
+            name = f"Strength +{bonus.amount} ({bonus.source})"
 
-        line = capped_line(name, strength, limit if row.limited_to_base else strength)
-        lines += [line] if line else []
+        line = capped_line(
+            ValueLine(source=name, amount=strength),
+            limit if row.limited_to_base else strength,
+        )
+        if line.amount:
+            lines.append(line)
 
     calls = dict[str, int]()
     skilled = step is not None
@@ -222,8 +232,9 @@ def mode_damage(
             )
         )
 
-    if skilled and boost.power:  # stacks with the Favoured / Chosen bonus's
-        calls[boost.power_call] = calls.get(boost.power_call, 0) + boost.power
+    if skilled and boost.power.amount:  # stacks with the Favoured / Chosen bonus's
+        call = boost.power.call
+        calls[call] = calls.get(call, 0) + boost.power.amount
 
     total = sum(line.amount for line in lines)
     if not skilled:
