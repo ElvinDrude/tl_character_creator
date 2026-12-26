@@ -30,6 +30,7 @@ from tl_character_creator.rules.paths import PATHS
 from tl_character_creator.rules.skill_names import MasteryStep, SkillName
 from tl_character_creator.rules.skill_rules import (
     AdeptAbility,
+    ArmourSkillRules,
     PathRestriction,
     SkillPrerequisite,
     StrengthDamage,
@@ -64,6 +65,15 @@ _STEP_DAMAGE = re.compile(r"do (\d+) additional points of damage")
 _WEAPON_STEP = re.compile(r"^<(?:Melee|Throwing|Missile) Weapon> (?P<step>.+)$")
 _INCREASED = re.compile(r"base damage for the specified weapon is increased by (\d+)")
 _REDUCED = re.compile(r"base damage reduced by (\d+)")
+_ARMOUR_STEP = re.compile(r"^<Armour> (?P<step>.+)$")
+_STEP_PROTECTION = re.compile(
+    r"Increases the Normal protection granted by the type of the armour by (\d+)"
+)
+_ARMOUR_CAP = re.compile(r"cannot exceed (\w+) the base Normal protection")
+_LAYERS_PLUS = re.compile(r"sum of the two armour types plus (\w+)")
+_LAYERS_STEP = re.compile(r"needs to have learnt (\w+) in both")
+_NUMBER_WORDS = {"one": 1, "two": 2, "double": 2, "three": 3, "triple": 3}
+"""Numbers the page writes as words ("plus one", "double the base")."""
 _CONVERTED = re.compile(
     r"convert the bonus Normal damage from (?:Favoured|Chosen) Weapon to (\w+) damage"
 )
@@ -77,6 +87,7 @@ class SkillPageRules:
     adept_abilities: list[AdeptAbility]
     path_restrictions: list[PathRestriction]
     weapons: WeaponSkillRules
+    armours: ArmourSkillRules
 
 
 def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
@@ -112,7 +123,9 @@ def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
             paths = _path_names(barred["paths"], skill)
             restrictions.append(PathRestriction(skill=skill, paths=paths))
 
-    return SkillPageRules(prerequisites, abilities, restrictions, _weapon_rules(soup))
+    return SkillPageRules(
+        prerequisites, abilities, restrictions, _weapon_rules(soup), _armour_rules(soup)
+    )
 
 
 def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
@@ -150,6 +163,62 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
         chosen_elsewhere=-elsewhere,
         focus_call=_focus_call(found),
     )
+
+
+def _armour_rules(soup: BeautifulSoup) -> ArmourSkillRules:
+    """Each armour skill step's extra protection (all with the same cap), and
+    Combination / Enhanced Combination's bonus and the step they need."""
+    steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
+    caps: set[int] = set()
+    found: dict[str, str] = {}
+    for dt in soup.find_all("dt"):
+        dd = dt.find_next_sibling("dd")
+        if not isinstance(dd, Tag):
+            continue
+
+        name, words = text(dt), text(dd)
+        found[name] = words
+        step = _ARMOUR_STEP.match(name)
+        protection = _STEP_PROTECTION.search(words)
+        if step is None or protection is None:
+            continue
+
+        steps[MasteryStep(step["step"])] = int(protection[1])
+        caps.add(_number_word(_ARMOUR_CAP, words, name))
+
+    if len(steps) != len(MasteryStep) or len(caps) != 1:
+        raise ValueError(f"{SKILLS_PAGE}: armour steps' protection or cap not found")
+
+    combination, enhanced = found["Combination"], found["Enhanced Combination"]
+    return ArmourSkillRules(
+        step_protection=steps,
+        cap_multiple=caps.pop(),
+        combination=_number_word(_LAYERS_PLUS, combination, "Combination"),
+        combination_step=_layers_step(combination, "Combination"),
+        enhanced_combination=_number_word(
+            _LAYERS_PLUS, enhanced, "Enhanced Combination"
+        ),
+        enhanced_combination_step=_layers_step(enhanced, "Enhanced Combination"),
+    )
+
+
+def _number_word(pattern: re.Pattern[str], words: str, skill: str) -> int:
+    """A number a skill's description states, as digits or a word ("plus one")."""
+    match = pattern.search(words)
+    if match is None:
+        raise ValueError(f"{SKILLS_PAGE}: {skill}: {pattern.pattern!r} not found")
+
+    value = match[1]
+    return int(value) if value.isdigit() else _NUMBER_WORDS[value.lower()]
+
+
+def _layers_step(words: str, skill: str) -> MasteryStep:
+    """The step both layers need for Combination / Enhanced Combination."""
+    match = _LAYERS_STEP.search(words)
+    if match is None:
+        raise ValueError(f"{SKILLS_PAGE}: {skill}: the step it needs not found")
+
+    return MasteryStep(match[1])
 
 
 def _focus_call(found: dict[str, Tag]) -> str:

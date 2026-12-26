@@ -1,5 +1,6 @@
 """Equipment as the rules describe it (The System page): weapon kinds with their base
-damage, and the bonus each quality of weapon, shield or armour gives.
+damage, armour kinds with their base protection, the body locations armour covers, and
+the bonus each quality of weapon, shield or armour gives.
 
 A weapon kind is a row of the "Normal Damage" table ("1H Sword", 4, Metal, Sharp),
 with the weapon types whose skills use it (Skills page: "1H Weapon (Sharp)
@@ -78,6 +79,55 @@ class WeaponKind(_Model):
     soft: bool = False
     """Its damage is "Soft" (fists): no bruising damage."""
     characteristics: str | None = None
+
+
+class BodyLocation(StrEnum):
+    """The six body locations (The System page, "Life Points, Body Points and Taking
+    Damage")."""
+
+    HEAD = "Head"
+    RIGHT_ARM = "Right Arm"
+    LEFT_ARM = "Left Arm"
+    CHEST = "Chest"
+    LEFT_LEG = "Left Leg"
+    RIGHT_LEG = "Right Leg"
+
+
+class ArmourGroup(StrEnum):
+    """The armour table's Type column."""
+
+    LIGHT = "Light"
+    HEAVY = "Heavy"
+
+
+class CoverageDR(_Model):
+    """Damage reduction for covering enough body locations with one material: "If 4/6
+    of your body locations are covered by Troll Skin then you gain the benefit of 1
+    point of DR 1 [Power]"."""
+
+    material: str
+    locations: int = Field(ge=1)
+    amount: int = Field(ge=1)
+    against: str
+    """The damage type it reduces ("Power")."""
+
+
+class ArmourKind(_Model):
+    """A row of the armour table: Chain, 4 Normal protection, the Chain skill."""
+
+    name: str
+    group: ArmourGroup
+    normal: int = Field(ge=0)
+    skill: str
+    """The armour skill chain bought for it: the table's Skill column as the race tables
+    name it (Fur and Leather are "Furs/Leather": R21; Scale is Banded: R165)."""
+    coverage_dr: CoverageDR | None = None
+    characteristics: str | None = None
+
+    @property
+    def metal(self) -> bool:
+        """Metal armour, for the Casting Penalty: Heavy armour (R187)."""
+        return self.group is ArmourGroup.HEAVY
 
 
 class QualityBonuses(_Model):

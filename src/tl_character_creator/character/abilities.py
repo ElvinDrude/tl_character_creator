@@ -27,9 +27,11 @@ from ..rules.effects import (
     TreatedAsHaving,
     amount_value,
 )
+from .armour import ArmourSheet, armour_sheet
 from .combat import WeaponDamage, weapon_damage
 from .companions import CompanionEntry, companion_entry
 from .heroes import known
+from .inventory import WeaponItem
 from .ranks import rank_items
 from .state import CharacterState
 from .stats import bonuses_in_force
@@ -123,6 +125,8 @@ class CharacterSheet(BaseModel):
     weapons_with_castings: list[WeaponWhatIf]
     """The same with the character's own castings on, at full strength and down-cast
     (and claws from Claw Hand)."""
+    armour: ArmourSheet
+    """The protection at each body location."""
 
 
 def character_sheet(
@@ -193,9 +197,11 @@ def character_sheet(
         weapons=[
             damage
             for item in state.inventory
+            if isinstance(item, WeaponItem)
             for damage in weapon_damage(item, state, engine)
         ],
         weapons_with_castings=weapon_what_if(state, engine),
+        armour=armour_sheet(state, engine),
     )
 
 

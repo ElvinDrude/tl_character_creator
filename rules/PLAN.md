@@ -574,6 +574,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 2a-i (committed `HASH`): armour protection per body location.
+  - The armour table from The System page (`DataSet.armours`: base, Light / Heavy,
+    the skill chain as bought, Troll Skin / Magnetic Beast Alloy coverage DR; a row of
+    alternatives is a kind each) and the Skills page's armour numbers
+    (`DataSet.armour_skills`).
+  - `ArmourItem` in the inventory: a kind, quality, the locations it covers, and the
+    quality bonus spent lowering each penalty; at most 2 layers on a location.
+  - `CharacterSheet.armour` (`character/armour.py`): per location, each layer's base +
+    quality's protection, + the layer's skill step (capped at double the base), or
+    halved without skill (R188); one armour skill twice takes both layers, the better
+    way round; Combination / Enhanced Combination; guild armour (R189) and Toughness;
+    problems with a quality split.
+  - Checked: Grunhilda's Fur, superior Fur, Combination and Enhanced Combination
+    examples, G'Mord's Studded Leather with Toughness, the Master Chain shirt splits.
 - M5b, slice 1c-ii (committed `e37313d`): ability rows in the weapon what-if.
   - Each ability in rows of its own, with and without castings (a row without
     castings has no duration; `CastingCase` is now `WhatIfCase`, with `abilities`):
@@ -881,7 +895,7 @@ changes what a character saves). To design with the user; the rules found so far
     CO equipment (quality in the inventory). Left out: Creature Lore and the Humacti's
     undead lore (bonuses against particular creatures).
   - 2a: armour, in two parts:
-    - 2a-i (in progress): the armour table (The System page), armour pieces in the
+    - 2a-i (done, `HASH`): the armour table (The System page), armour pieces in the
       inventory (body locations, quality split between protection and lower Dexterity /
       Casting Penalty), protection per location: base and quality, skills by layer
       (the better assignment when one armour skill covers both layers) capped at double

@@ -1254,6 +1254,159 @@ weapon_skills:
   chosen_bonus: 3
   chosen_elsewhere: -1
   focus_call: Mystic
+armours:
+- name: Fur
+  group: Light
+  normal: 1
+  skill: Furs/Leather
+  coverage_dr: null
+  characteristics: null
+- name: Padded
+  group: Light
+  normal: 1
+  skill: Furs/Leather
+  coverage_dr: null
+  characteristics: null
+- name: Leather
+  group: Light
+  normal: 2
+  skill: Furs/Leather
+  coverage_dr: null
+  characteristics: null
+- name: Reinforced Leather
+  group: Light
+  normal: 3
+  skill: Reinforced Leather
+  coverage_dr: null
+  characteristics: null
+- name: Troll Skin
+  group: Light
+  normal: 2
+  skill: Furs/Leather
+  coverage_dr:
+    material: Troll Skin
+    locations: 4
+    amount: 1
+    against: Power
+  characteristics: The only way to get Troll Skin is to kill a troll without using any sharp weapons,
+    skin it before it regenerates using the Background skill Tanning Mastery and then burn the rest of
+    the body. The skin can then be made into armour using the Leatherworking or Make Superior Light Armour
+    skill. A single Troll Skin can only make exactly 1 helmet, 1 breastplate, 2 bracers and 2 greaves.
+    If 4/6 of your body locations are covered by Troll Skin then you gain the benefit of 1 point of DR
+    1 [Power]. This follows the usual rules for stacking Damage Reduction.
+- name: Reinforced Troll Skin
+  group: Light
+  normal: 3
+  skill: Reinforced Leather
+  coverage_dr:
+    material: Troll Skin
+    locations: 4
+    amount: 1
+    against: Power
+  characteristics: The only way to get Troll Skin is to kill a troll without using any sharp weapons,
+    skin it before it regenerates using the Background skill Tanning Mastery and then burn the rest of
+    the body. The skin can then be made into armour using the Leatherworking or Make Superior Light Armour
+    skill. A single Troll Skin can only make exactly 1 helmet, 1 breastplate, 2 bracers and 2 greaves.
+    If 4/6 of your body locations are covered by Troll Skin then you gain the benefit of 1 point of DR
+    1 [Power]. This follows the usual rules for stacking Damage Reduction.
+- name: Chain
+  group: Heavy
+  normal: 4
+  skill: Chain
+  coverage_dr: null
+  characteristics: null
+- name: Scale
+  group: Heavy
+  normal: 5
+  skill: Banded
+  coverage_dr: null
+  characteristics: null
+- name: Banded
+  group: Heavy
+  normal: 5
+  skill: Banded
+  coverage_dr: null
+  characteristics: Banded covers metal armour made from individual plates held together by rings (as opposed
+    to sewn onto leather or similar backing).
+- name: Plate
+  group: Heavy
+  normal: 6
+  skill: Plate
+  coverage_dr: null
+  characteristics: null
+- name: Magnetic Beast Alloy Chain
+  group: Heavy
+  normal: 4
+  skill: Chain
+  coverage_dr:
+    material: Magnetic Beast Alloy
+    locations: 4
+    amount: 1
+    against: Power
+  characteristics: The only way to get Magnetic Beast Alloy is to kill a Magnetic Beast without using
+    any blunt weapons and extract its metallic carapace using the Background skill Blacksmithing Mastery.
+    The skin can then be made into armour using the Blacksmithing Mastery or Make Superior Heavy Armour
+    skill. A single Magnetic Beast Carapace can only make exactly 1 helmet, 1 breastplate, 2 bracers and
+    2 greaves. If 4/6 of your body locations are covered by Magnetic Beast Alloy armour then you gain
+    the benefit of DR 1 [Power]. This follows the usual rules for stacking Damage Reduction.
+- name: Magnetic Beast Alloy Scale
+  group: Heavy
+  normal: 5
+  skill: Banded
+  coverage_dr:
+    material: Magnetic Beast Alloy
+    locations: 4
+    amount: 1
+    against: Power
+  characteristics: The only way to get Magnetic Beast Alloy is to kill a Magnetic Beast without using
+    any blunt weapons and extract its metallic carapace using the Background skill Blacksmithing Mastery.
+    The skin can then be made into armour using the Blacksmithing Mastery or Make Superior Heavy Armour
+    skill. A single Magnetic Beast Carapace can only make exactly 1 helmet, 1 breastplate, 2 bracers and
+    2 greaves. If 4/6 of your body locations are covered by Magnetic Beast Alloy armour then you gain
+    the benefit of DR 1 [Power]. This follows the usual rules for stacking Damage Reduction.
+- name: Magnetic Beast Alloy Banded
+  group: Heavy
+  normal: 5
+  skill: Banded
+  coverage_dr:
+    material: Magnetic Beast Alloy
+    locations: 4
+    amount: 1
+    against: Power
+  characteristics: The only way to get Magnetic Beast Alloy is to kill a Magnetic Beast without using
+    any blunt weapons and extract its metallic carapace using the Background skill Blacksmithing Mastery.
+    The skin can then be made into armour using the Blacksmithing Mastery or Make Superior Heavy Armour
+    skill. A single Magnetic Beast Carapace can only make exactly 1 helmet, 1 breastplate, 2 bracers and
+    2 greaves. If 4/6 of your body locations are covered by Magnetic Beast Alloy armour then you gain
+    the benefit of DR 1 [Power]. This follows the usual rules for stacking Damage Reduction.
+- name: Magnetic Beast Alloy Plate
+  group: Heavy
+  normal: 6
+  skill: Plate
+  coverage_dr:
+    material: Magnetic Beast Alloy
+    locations: 4
+    amount: 1
+    against: Power
+  characteristics: The only way to get Magnetic Beast Alloy is to kill a Magnetic Beast without using
+    any blunt weapons and extract its metallic carapace using the Background skill Blacksmithing Mastery.
+    The skin can then be made into armour using the Blacksmithing Mastery or Make Superior Heavy Armour
+    skill. A single Magnetic Beast Carapace can only make exactly 1 helmet, 1 breastplate, 2 bracers and
+    2 greaves. If 4/6 of your body locations are covered by Magnetic Beast Alloy armour then you gain
+    the benefit of DR 1 [Power]. This follows the usual rules for stacking Damage Reduction.
+armour_skills:
+  step_protection:
+    Proficiency: 0
+    Specialisation: 1
+    Expertise: 2
+    Mastery: 3
+    Advanced Mastery: 4
+    Legendary Mastery: 5
+  cap_multiple: 2
+  combination: 1
+  combination_step: Expertise
+  enhanced_combination: 2
+  enhanced_combination_step: Mastery
 race_files:
 - human
 - elf

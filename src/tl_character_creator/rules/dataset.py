@@ -15,12 +15,13 @@ from .castings import (
     RankToLearn,
 )
 from .companions import Companion
-from .equipment import QualityBonuses, WeaponKind
+from .equipment import ArmourKind, QualityBonuses, WeaponKind
 from .guilds import Guild, GuildGroup
 from .hero_abilities import HeroAbilityExample
 from .models import Race
 from .skill_rules import (
     AdeptAbility,
+    ArmourSkillRules,
     PathRestriction,
     SkillPrerequisite,
     WeaponSkillRules,
@@ -73,6 +74,10 @@ class DataSet(BaseModel):
     weapon_skills: WeaponSkillRules
     """The Skills page's damage numbers: weapon skill steps, Strength, Favoured /
     Chosen Weapon."""
+    armours: list[ArmourKind]
+    """The armour table: each armour kind's base protection (The System page)."""
+    armour_skills: ArmourSkillRules
+    """The Skills page's armour numbers: skill steps, their cap, Combination."""
 
     def background(self, name: str) -> Background:
         """Look up a background by name."""
@@ -89,6 +94,14 @@ class DataSet(BaseModel):
                 return weapon
 
         raise KeyError(f"no weapon kind {name!r}")
+
+    def armour(self, name: str) -> ArmourKind:
+        """Look up an armour kind by name ("Chain")."""
+        for armour in self.armours:
+            if armour.name == name:
+                return armour
+
+        raise KeyError(f"no armour kind {name!r}")
 
     def companion(self, class_name: str) -> Companion | None:
         """The companion a class calls, if any."""

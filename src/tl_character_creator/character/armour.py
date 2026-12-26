@@ -1,0 +1,301 @@
+"""Armour on the sheet: the Normal protection at each body location (The System page,
+"Armour"; Skills page, "Armour").
+
+At each location, each piece of armour worn there (a layer; at most two) gives:
+
+- its kind's **base** protection (Chain 4), plus the part of its **quality** bonus not
+  spent lowering a penalty (Superior +1, Master +2, Legendary +4);
+- with the **armour skill** for that layer (Proficiency at least), Specialisation +1
+  ... Legendary Mastery +5, "the total protection provided from the armour and this
+  skill cannot exceed double the base Normal protection" (quality counts in the base:
+  "a set of superior Fur ... If she learnt Fur Expertise, it would provide her with 4");
+- without one, half its protection, rounded down (that piece only: R188).
+
+Two pieces of one armour skill (Chain on Chain, or Fur and Leather: R21) take its two
+layers (R119), the better way round; pieces of different skills each take layer 1.
+Two layers add up, plus Combination's 1 when both layers' skills are at least
+Expertise, or Enhanced Combination's 2 when both are at least Mastery and it's learnt
+for that pair (R120).
+
+Then guild armour (Normal: the higher of it and the worn armour if it doesn't stack,
+a Paladin's; added if it does: R189; Power armour on every location) and Toughness
+("1 point of Normal protection which is added to the Normal protection they gain from
+any physical armour"). Guild armour with a condition ("against Undead") is in the
+stats' conditional bonuses, not here.
+
+The numbers come from the Skills page (`DataSet.armour_skills`) and The System page
+(`DataSet.armours`, `DataSet.quality`). The Dexterity and Casting Penalties come in
+M5b slice 2a-ii, armour castings in 2b.
+"""
+
+from __future__ import annotations
+
+from itertools import permutations
+
+from pydantic import BaseModel, ConfigDict
+
+from ..engine import CostEngine, SkillPurchase
+from ..engine.details import ArmourDetail, ArmourPairDetail, chain_and_step
+from ..rules.effects import Armour, amount_value
+from ..rules.equipment import BodyLocation
+from ..rules.skill_names import MasteryStep, SkillName
+from .combat import DamageLine
+from .inventory import ArmourItem
+from .state import CharacterState
+from .stats import bonuses_in_force, character_stats
+
+
+class ArmourLayer(BaseModel):
+    """One piece of armour's protection at a location, with how it's made up."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    item: str
+    """The piece's label."""
+    layer: int
+    """The armour skill's layer (copy) it uses."""
+    step: MasteryStep | None
+    """The armour skill step for that layer (None: no skill, so it's halved)."""
+    protection: int
+    lines: list[DamageLine]
+
+
+class LocationArmour(BaseModel):
+    """The Normal and Power protection at one body location."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    location: BodyLocation
+    layers: list[ArmourLayer]
+    normal: int
+    lines: list[DamageLine]
+    """How the Normal protection is made up beyond the layers: Combination, guild
+    armour, Toughness."""
+    power: int
+
+
+class ArmourSheet(BaseModel):
+    """The protection at every body location, and any problems with the armour."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    locations: list[LocationArmour]
+    problems: list[str]
+    """E.g. a piece's quality split spending more than its quality gives."""
+
+
+def armour_sheet(state: CharacterState, engine: CostEngine) -> ArmourSheet:
+    """The protection at each body location from the armour worn, guild armour and
+    Toughness."""
+    worn = [item for item in state.inventory if isinstance(item, ArmourItem)]
+    problems = [p for item in worn for p in _split_problems(item, engine)]
+    stacking, alone, power = _guild_armour(state, engine)
+    toughness = character_stats(state, engine).toughness
+    locations: list[LocationArmour] = []
+    for location in BodyLocation:
+        pieces = [item for item in worn if location in item.locations]
+        layers = _layers(pieces, state, engine)
+        lines: list[DamageLine] = []
+        combination = _combination(layers, pieces, state, engine)
+        if combination is not None:
+            lines.append(combination)
+
+        physical = sum(layer.protection for layer in layers) + sum(
+            line.amount for line in lines
+        )
+        if stacking:
+            lines.append(DamageLine(source="guild armour", amount=stacking))
+            physical += stacking
+
+        normal = physical
+        if alone > physical:  # the higher (R189)
+            lines.append(
+                DamageLine(
+                    source="guild armour (instead of the worn armour)",
+                    amount=alone - physical,
+                )
+            )
+            normal = alone
+
+        if toughness:
+            lines.append(DamageLine(source=SkillName.TOUGHNESS, amount=toughness))
+            normal += toughness
+
+        locations.append(
+            LocationArmour(
+                location=location,
+                layers=layers,
+                normal=normal,
+                lines=lines,
+                power=power,
+            )
+        )
+
+    return ArmourSheet(locations=locations, problems=problems)
+
+
+def _split_problems(item: ArmourItem, engine: CostEngine) -> list[str]:
+    """A piece whose quality split spends more than its quality gives, or lowers the
+    Casting Penalty of armour that isn't metal."""
+    bonus = engine.dataset.quality.armour[item.quality]
+    spent = item.lower_dexterity_penalty + item.lower_casting_penalty
+    problems: list[str] = []
+    if spent > bonus:
+        problems.append(f"{item.label()}: spends {spent} of its quality's {bonus}")
+
+    if item.lower_casting_penalty and not engine.dataset.armour(item.armour).metal:
+        problems.append(f"{item.label()}: no Casting Penalty to lower (not metal)")
+
+    return problems
+
+
+def _layers(
+    pieces: list[ArmourItem], state: CharacterState, engine: CostEngine
+) -> list[ArmourLayer]:
+    """The pieces at a location as layers: two of one armour skill take its layers 1
+    and 2, the better way round; otherwise each takes layer 1."""
+    skills = [engine.dataset.armour(p.armour).skill for p in pieces]
+    if len(pieces) < 2 or skills[0] != skills[1]:
+        return [_layer(p, 1, state, engine) for p in pieces]
+
+    ways = [
+        [_layer(p, layer, state, engine) for layer, p in enumerate(order, start=1)]
+        for order in permutations(pieces)
+    ]
+    return max(ways, key=lambda way: sum(layer.protection for layer in way))
+
+
+def _layer(
+    item: ArmourItem, layer: int, state: CharacterState, engine: CostEngine
+) -> ArmourLayer:
+    """A piece's protection using an armour skill layer: base and quality's
+    protection, plus the skill step (at most double the base), or halved without
+    skill (R188)."""
+    kind = engine.dataset.armour(item.armour)
+    rules = engine.dataset.armour_skills
+    lines = [DamageLine(source=f"{kind.name} base", amount=kind.normal)]
+    bonus = engine.dataset.quality.armour[item.quality]
+    quality = max(bonus - item.lower_dexterity_penalty - item.lower_casting_penalty, 0)
+    if quality:
+        lines.append(DamageLine(source=f"{item.quality} quality", amount=quality))
+
+    base = kind.normal + quality
+    step = _armour_step(kind.skill, layer, state)
+    if step is None:
+        halved = base // 2
+        lines.append(DamageLine(source="no skill: halved", amount=halved - base))
+        protection = halved
+    else:
+        wanted = rules.step_protection[step]
+        added = min(wanted, base * rules.cap_multiple - base)
+        if added:
+            limited = f" (limited to double the base, {base})" if added < wanted else ""
+            lines.append(
+                DamageLine(source=f"{kind.skill} {step}{limited}", amount=added)
+            )
+
+        protection = base + added
+
+    return ArmourLayer(
+        item=item.label(), layer=layer, step=step, protection=protection, lines=lines
+    )
+
+
+def _armour_step(chain: str, layer: int, state: CharacterState) -> MasteryStep | None:
+    """The best step owned of an armour skill's layer (None: no skill)."""
+    steps = list(MasteryStep)
+    best: MasteryStep | None = None
+    for owned in state.owned:
+        purchase = owned.purchase
+        if owned.lost or not isinstance(purchase, SkillPurchase):
+            continue
+
+        where = chain_and_step(purchase.skill)
+        detail = purchase.detail
+        if (
+            where is not None
+            and where[0] == chain
+            and isinstance(detail, ArmourDetail)
+            and detail.layer == layer
+        ):
+            step = MasteryStep(where[1])
+            if best is None or steps.index(step) > steps.index(best):
+                best = step
+
+    return best
+
+
+def _combination(
+    layers: list[ArmourLayer],
+    pieces: list[ArmourItem],
+    state: CharacterState,
+    engine: CostEngine,
+) -> DamageLine | None:
+    """Combination's bonus for two layers whose skills are both at least Expertise,
+    or Enhanced Combination's if both are at least Mastery and it's learnt for the
+    pair (R120); None if neither applies."""
+    if len(layers) < 2:
+        return None
+
+    rules = engine.dataset.armour_skills
+    steps = list(MasteryStep)
+    reached = [steps.index(layer.step) if layer.step else -1 for layer in layers]
+    pair = sorted(engine.dataset.armour(p.armour).skill for p in pieces)
+    owned = _combination_skills(state)
+    enhanced = min(reached) >= steps.index(rules.enhanced_combination_step)
+    if enhanced and pair in owned[SkillName.ENHANCED_COMBINATION]:
+        return DamageLine(
+            source=SkillName.ENHANCED_COMBINATION, amount=rules.enhanced_combination
+        )
+
+    combination = min(reached) >= steps.index(rules.combination_step)
+    if combination and owned[SkillName.COMBINATION]:
+        return DamageLine(source=SkillName.COMBINATION, amount=rules.combination)
+
+    return None
+
+
+def _combination_skills(state: CharacterState) -> dict[str, list[list[str]]]:
+    """Combination (owned: a list with one empty pair) and the armour pairs
+    Enhanced Combination is learnt for, each sorted."""
+    found: dict[str, list[list[str]]] = {
+        SkillName.COMBINATION: [],
+        SkillName.ENHANCED_COMBINATION: [],
+    }
+    for owned in state.owned:
+        purchase = owned.purchase
+        if owned.lost or not isinstance(purchase, SkillPurchase):
+            continue
+
+        if purchase.skill == SkillName.COMBINATION:
+            found[SkillName.COMBINATION].append([])
+        elif purchase.skill == SkillName.ENHANCED_COMBINATION and isinstance(
+            purchase.detail, ArmourPairDetail
+        ):
+            found[SkillName.ENHANCED_COMBINATION].append(
+                sorted(purchase.detail.armours)
+            )
+
+    return found
+
+
+def _guild_armour(state: CharacterState, engine: CostEngine) -> tuple[int, int, int]:
+    """Guild Normal armour that stacks with worn armour, Normal armour that doesn't
+    (the higher counts: R189), and Power armour; unconditional only."""
+    stacking = alone = power = 0
+    for bonus in bonuses_in_force(state, engine):
+        effect = bonus.active.effect
+        if not isinstance(effect, Armour) or effect.condition is not None:
+            continue
+
+        if effect.normal is not None:
+            normal = amount_value(effect.normal, bonus.guild_rank, bonus.rank)
+            if effect.stacks_with_castings:
+                stacking += normal
+            else:
+                alone = max(alone, normal)
+
+        if effect.power is not None:
+            power += amount_value(effect.power, bonus.guild_rank, bonus.rank)
+
+    return stacking, alone, power

@@ -1,21 +1,22 @@
-"""What the character owns now: weapons (armour and shields to come), each with its
-kind, quality and material. Saved with the character, not as timeline events: the
-sheet shows what the character has today."""
+"""What the character owns now: weapons and armour (shields to come), each with its
+kind and quality. Saved with the character, not as timeline events: the sheet shows
+what the character has today."""
 
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-from ..rules.equipment import Quality
+from ..rules.equipment import BodyLocation, Quality
 
 
 class ItemKind(StrEnum):
     """What an inventory item is: the `kind` field in saved data."""
 
     WEAPON = "weapon"
+    ARMOUR = "armour"
 
 
 class WeaponItem(BaseModel):
@@ -43,5 +44,34 @@ class WeaponItem(BaseModel):
         return f"{self.name} ({kind})" if self.name else kind
 
 
-Item = WeaponItem
-"""Anything the inventory holds (armour and shields will join it)."""
+class ArmourItem(BaseModel):
+    """A piece of armour the character owns: a kind of the armour table ("Chain"),
+    covering some body locations (a Chain shirt: Chest and both arms). Its quality's
+    bonus is split between "Improved Normal protection", "Reduced Dexterity Penalty"
+    and "Reduced Casting Penalty" (The System page, "Armour Quality"): what isn't
+    spent lowering a penalty raises its protection."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: Literal[ItemKind.ARMOUR] = ItemKind.ARMOUR
+    armour: str
+    """The armour kind, as the armour table names it."""
+    name: str | None = None
+    quality: Quality = Quality.STANDARD
+    locations: list[BodyLocation] = Field(min_length=1)
+    lower_dexterity_penalty: int = Field(default=0, ge=0)
+    """Quality bonus spent lowering the Dexterity Penalty (per location)."""
+    lower_casting_penalty: int = Field(default=0, ge=0)
+    """Quality bonus spent lowering the Casting Penalty (per location)."""
+
+    def label(self) -> str:
+        """The piece as shown: "Superior Chain (Chest, Left Arm, Right Arm)", or its
+        name with its kind."""
+        quality = "" if self.quality is Quality.STANDARD else f"{self.quality} "
+        kind = f"{quality}{self.armour}"
+        where = ", ".join(self.locations)
+        return f"{self.name} ({kind}: {where})" if self.name else f"{kind} ({where})"
+
+
+Item = Annotated[WeaponItem | ArmourItem, Field(discriminator="kind")]
+"""Anything the inventory holds (shields will join it)."""

@@ -206,7 +206,7 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
     known = _known_castings(state, engine)
     bonuses = bonuses_in_force(state, engine)
     found: list[WeaponWhatIf] = []
-    items = list(state.inventory)
+    items = [item for item in state.inventory if isinstance(item, WeaponItem)]
     claws = [k for k in known if _effects_of(k, ClawDamage)]
     if claws:
         items.append(WeaponItem(weapon=CLAWS))

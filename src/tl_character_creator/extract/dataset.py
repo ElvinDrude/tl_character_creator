@@ -20,7 +20,7 @@ from .hero_abilities_page import extract_hero_abilities
 from .pages import SnapshotPages
 from .race_tables import extract_races
 from .skills_page import extract_skill_rules
-from .system_page import extract_quality, extract_weapons
+from .system_page import extract_armours, extract_quality, extract_weapons
 
 
 def extract_dataset(rules_dir: Path) -> DataSet:
@@ -47,6 +47,8 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         companions=extract_companions(pages),
         weapons=extract_weapons(pages),
         weapon_skills=skill_rules.weapons,
+        armours=extract_armours(pages),
+        armour_skills=skill_rules.armours,
         downcasting=extract_downcasting(pages),
         quality=extract_quality(pages),
     )

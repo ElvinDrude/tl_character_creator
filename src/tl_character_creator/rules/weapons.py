@@ -54,6 +54,10 @@ through the Claw Hand miracle (R125)."""
 ARMOUR_CHAINS = ("Furs/Leather", "Reinforced Leather", "Chain", "Banded", "Plate")
 """The armour chains (Furs/Leather is one skill for buying: R21)."""
 
+ARMOUR_SKILLS = {"Fur": "Furs/Leather", "Leather": "Furs/Leather", "Scale": "Banded"}
+"""The armour table's Skill column entries bought on another chain: Fur and Leather are
+one skill (R21); Scale counts as Banded (R165)."""
+
 
 def weapon_types(chain: str) -> list[WeaponType]:
     """The weapon types bought on a chain ("1H Weapon": 1H Sharp, 1H Blunt)."""

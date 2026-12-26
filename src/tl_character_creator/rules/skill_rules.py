@@ -67,6 +67,27 @@ class WeaponSkillRules(_Model):
         return next(s for s in self.strength if s.strength_class is strength_class)
 
 
+class ArmourSkillRules(_Model):
+    """The Skills page's armour numbers: each armour skill step's extra protection, its
+    cap, and Combination / Enhanced Combination's bonus for two layers."""
+
+    step_protection: dict[MasteryStep, int]
+    """Protection per step: Specialisation 1, ... Legendary Mastery 5 (Proficiency
+    0)."""
+    cap_multiple: int
+    """"The total protection provided from the armour and this skill cannot exceed
+    double the base Normal protection" (2)."""
+    combination: int
+    """"With this skill the amount of protection is the sum of the two armour types
+    plus one"."""
+    combination_step: MasteryStep
+    """"The character needs to have learnt Expertise in both types of armour"."""
+    enhanced_combination: int
+    """Enhanced Combination: "the sum of the two armour types plus 2"."""
+    enhanced_combination_step: MasteryStep
+    """"The character needs to have learnt Mastery in both types of armour"."""
+
+
 class PathRestriction(_Model):
     """A skill that followers of these Paths can't take, and whose holders can't
     follow them."""

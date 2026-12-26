@@ -24,7 +24,8 @@ from ..engine import (
     ThresholdStat,
 )
 from ..rules.companions import CompanionAbility
-from .inventory import Item
+from ..rules.equipment import BodyLocation
+from .inventory import ArmourItem, Item, WeaponItem
 
 
 class EventType(StrEnum):
@@ -601,8 +602,24 @@ class Character(BaseModel):
     def _one_dedicated_weapon(self) -> Character:
         """A character has at most one dedicated weapon ("The Paladin's main weapon is
         dedicated": R185)."""
-        dedicated = [item.label() for item in self.inventory if item.dedicated]
+        dedicated = [
+            item.label()
+            for item in self.inventory
+            if isinstance(item, WeaponItem) and item.dedicated
+        ]
         if len(dedicated) > 1:
             raise ValueError(f"only one weapon can be dedicated: {dedicated}")
+
+        return self
+
+    @model_validator(mode="after")
+    def _two_layers_at_most(self) -> Character:
+        """At most two pieces of armour on a location ("You cannot wear more than 2
+        layers!": The System page, "Armour")."""
+        worn = [item for item in self.inventory if isinstance(item, ArmourItem)]
+        for location in BodyLocation:
+            pieces = [item.label() for item in worn if location in item.locations]
+            if len(pieces) > 2:
+                raise ValueError(f"more than 2 layers on the {location}: {pieces}")
 
         return self

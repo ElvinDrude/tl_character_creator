@@ -9,6 +9,9 @@ import re
 from bs4 import BeautifulSoup, Tag
 
 from tl_character_creator.rules.equipment import (
+    ArmourGroup,
+    ArmourKind,
+    CoverageDR,
     DamageMode,
     DamageType,
     Quality,
@@ -17,7 +20,7 @@ from tl_character_creator.rules.equipment import (
     WeaponCategory,
     WeaponKind,
 )
-from tl_character_creator.rules.weapons import WeaponType
+from tl_character_creator.rules.weapons import ARMOUR_SKILLS, WeaponType
 
 from .pages import SnapshotPages, cells, own_text
 
@@ -84,6 +87,79 @@ def extract_weapons(pages: SnapshotPages) -> list[WeaponKind]:
         )
 
     return found
+
+
+_COVERAGE = re.compile(
+    r"If (\d)/6 of your body locations are covered by (?P<material>.+?)(?: armour)? "
+    r"then you gain the benefit of (?:\d+ points? of )?DR (\d+) \[(\w+)\]"
+)
+
+
+def extract_armours(pages: SnapshotPages) -> list[ArmourKind]:
+    """The armour table's armour kinds. A Type cell spans its group's rows, and a
+    Characteristics cell may span rows (Troll Skin's covers Reinforced Troll Skin); a
+    row of alternatives ("Magnetic Beast Alloy Chain/Scale/Banded/Plate", "4/5/5/6") is
+    one kind each."""
+    table = _table_after(pages.soup(SYSTEM_PAGE), "armour")
+    found: list[ArmourKind] = []
+    groups = {g.value: g for g in ArmourGroup}
+    group: ArmourGroup | None = None
+    shared: str | None = None
+    shared_rows = 0
+    for row in table.find_all("tr")[1:]:
+        row_cells = cells(row)
+        if own_text(row_cells[0]) in groups:
+            group = groups[own_text(row_cells[0])]
+            row_cells = row_cells[1:]
+
+        if group is None or len(row_cells) < 3:
+            raise ValueError(f"{SYSTEM_PAGE}: unexpected armour row {row_cells}")
+
+        name, normal, skill = (own_text(c) for c in row_cells[:3])
+        if len(row_cells) > 3:
+            shared = own_text(row_cells[3]) or None
+            shared_rows = int(str(row_cells[3].get("rowspan") or 1))
+        elif shared_rows <= 0:
+            shared = None
+
+        shared_rows -= 1
+        skills = skill.split("/")
+        normals = normal.split("/")
+        prefix = name.removesuffix(skill) if len(skills) > 1 else ""
+        names = [prefix + s for s in skills] if prefix else [name]
+        if not len(names) == len(normals) == len(skills):
+            raise ValueError(f"{SYSTEM_PAGE}: armour row {name!r} doesn't line up")
+
+        for kind_name, kind_normal, kind_skill in zip(
+            names, normals, skills, strict=True
+        ):
+            found.append(
+                ArmourKind(
+                    name=kind_name,
+                    group=group,
+                    normal=int(kind_normal),
+                    skill=ARMOUR_SKILLS.get(kind_skill, kind_skill),
+                    coverage_dr=_coverage_dr(shared),
+                    characteristics=shared,
+                )
+            )
+
+    return found
+
+
+def _coverage_dr(characteristics: str | None) -> CoverageDR | None:
+    """The damage reduction an armour's material gives for covering enough locations,
+    from its Characteristics."""
+    match = _COVERAGE.search(characteristics or "")
+    if match is None:
+        return None
+
+    return CoverageDR(
+        material=match["material"],
+        locations=int(match[1]),
+        amount=int(match[3]),
+        against=match[4],
+    )
 
 
 def extract_quality(pages: SnapshotPages) -> QualityBonuses:
