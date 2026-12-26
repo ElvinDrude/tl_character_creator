@@ -86,6 +86,12 @@ class ArmourSkillRules(_Model):
     """Enhanced Combination: "the sum of the two armour types plus 2"."""
     enhanced_combination_step: MasteryStep
     """"The character needs to have learnt Mastery in both types of armour"."""
+    manoeuvre_per_level: int
+    """Manoeuvre in Armour: "Every level of this skill reduces a character's Dexterity
+    Penalty by 1"."""
+    transcend_per_level: int
+    """Transcend Armour: "offsets the casting penalty for wearing metal armour whilst
+    casting spells by 1 per level"."""
 
 
 class PathRestriction(_Model):

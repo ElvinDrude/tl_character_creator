@@ -23,14 +23,28 @@ a Paladin's; added if it does: R189; Power armour on every location) and Toughne
 any physical armour"). Guild armour with a condition ("against Undead") is in the
 stats' conditional bonuses, not here.
 
+The **Dexterity Penalty** is "the average of his Normal armour on all locations
+rounded up": each layer's armour points are its base and quality's protection bonus,
+less any quality spent lowering the penalty (no skills: "Buying Specialisation,
+Expertise etc. does not increase the Dexterity Penalty"), doubled without skill ("the
+armour points are doubled when determining the Dexterity Penalty and Casting Penalty"),
+but none if it gives no protection. Manoeuvre in Armour takes 1 off per level, and the
+penalty comes off Dexterity. Guild armour that imposes one counts as "armouring":
+its protective value, the worse penalty taken. The **Casting Penalty** is the same over
+metal armour (R187, R190), less 1 per level of Transcend Armour.
+
+**Damage reduction** from a material (Troll Skin, Magnetic Beast Alloy) needs it on
+enough locations ("If 4/6 of your body locations are covered by Troll Skin"); damage
+reduction of one type doesn't stack, so the best counts.
+
 The numbers come from the Skills page (`DataSet.armour_skills`) and The System page
-(`DataSet.armours`, `DataSet.quality`). The Dexterity and Casting Penalties come in
-M5b slice 2a-ii, armour castings in 2b.
+(`DataSet.armours`, `DataSet.quality`). Armour castings come in M5b slice 2b.
 """
 
 from __future__ import annotations
 
 from itertools import permutations
+from math import ceil
 
 from pydantic import BaseModel, ConfigDict
 
@@ -42,7 +56,7 @@ from ..rules.skill_names import MasteryStep, SkillName
 from .combat import DamageLine
 from .inventory import ArmourItem
 from .state import CharacterState
-from .stats import bonuses_in_force, character_stats
+from .stats import bonuses_in_force, character_stats, highest_level
 
 
 class ArmourLayer(BaseModel):
@@ -58,6 +72,10 @@ class ArmourLayer(BaseModel):
     """The armour skill step for that layer (None: no skill, so it's halved)."""
     protection: int
     lines: list[DamageLine]
+    dexterity_points: int
+    """Armour points for the Dexterity Penalty."""
+    casting_points: int
+    """Armour points for the Casting Penalty (0 for armour that isn't metal)."""
 
 
 class LocationArmour(BaseModel):
@@ -74,12 +92,43 @@ class LocationArmour(BaseModel):
     power: int
 
 
+class Penalty(BaseModel):
+    """The Dexterity or Casting Penalty: the armour points over all six locations,
+    their average rounded up, and what a skill takes off."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    armour_points: int
+    from_armour: int
+    """The average of the armour points over the locations, rounded up (or an
+    armouring guild bonus's, if worse)."""
+    offset: int
+    """Taken off by Manoeuvre in Armour / Transcend Armour."""
+    penalty: int
+
+
+class DamageReduction(BaseModel):
+    """Damage reduction against a type of damage ("DR 1 [Power]"), and its source."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    amount: int
+    against: str
+    source: str
+
+
 class ArmourSheet(BaseModel):
-    """The protection at every body location, and any problems with the armour."""
+    """The protection at every body location, the penalties armour gives, damage
+    reduction, and any problems with the armour."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     locations: list[LocationArmour]
+    dexterity_penalty: Penalty
+    dexterity: int
+    """Dexterity after the Dexterity Penalty (never below 0)."""
+    casting_penalty: Penalty
+    damage_reduction: list[DamageReduction]
     problems: list[str]
     """E.g. a piece's quality split spending more than its quality gives."""
 
@@ -89,8 +138,9 @@ def armour_sheet(state: CharacterState, engine: CostEngine) -> ArmourSheet:
     Toughness."""
     worn = [item for item in state.inventory if isinstance(item, ArmourItem)]
     problems = [p for item in worn for p in _split_problems(item, engine)]
-    stacking, alone, power = _guild_armour(state, engine)
-    toughness = character_stats(state, engine).toughness
+    stacking, alone, power, armouring = _guild_armour(state, engine)
+    stats = character_stats(state, engine)
+    toughness = stats.toughness
     locations: list[LocationArmour] = []
     for location in BodyLocation:
         pieces = [item for item in worn if location in item.locations]
@@ -131,7 +181,70 @@ def armour_sheet(state: CharacterState, engine: CostEngine) -> ArmourSheet:
             )
         )
 
-    return ArmourSheet(locations=locations, problems=problems)
+    rules = engine.dataset.armour_skills
+    dexterity_penalty = _penalty(
+        sum(layer.dexterity_points for loc in locations for layer in loc.layers),
+        stats.manoeuvre * rules.manoeuvre_per_level,
+        armouring,
+    )
+    transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR)
+    casting_penalty = _penalty(
+        sum(layer.casting_points for loc in locations for layer in loc.layers),
+        transcend * rules.transcend_per_level,
+        0,
+    )
+    return ArmourSheet(
+        locations=locations,
+        dexterity_penalty=dexterity_penalty,
+        dexterity=max(stats.dexterity - dexterity_penalty.penalty, 0),
+        casting_penalty=casting_penalty,
+        damage_reduction=_damage_reduction(worn, engine),
+        problems=problems,
+    )
+
+
+def _penalty(points: int, offset: int, armouring: int) -> Penalty:
+    """A penalty from armour points: their average over the locations rounded up (or
+    an armouring bonus's value, if worse), less a skill's offset."""
+    from_armour = max(ceil(points / len(BodyLocation)), armouring)
+    return Penalty(
+        armour_points=points,
+        from_armour=from_armour,
+        offset=offset,
+        penalty=max(from_armour - offset, 0),
+    )
+
+
+def _damage_reduction(
+    worn: list[ArmourItem], engine: CostEngine
+) -> list[DamageReduction]:
+    """Damage reduction from materials covering enough locations: the best of each
+    type (it "does not stack with other sources of damage reduction of the same
+    type")."""
+    best: dict[str, DamageReduction] = {}
+    materials = {
+        dr.material: dr
+        for item in worn
+        if (dr := engine.dataset.armour(item.armour).coverage_dr) is not None
+    }
+    for material, dr in materials.items():
+        covered = {
+            location
+            for item in worn
+            if (found := engine.dataset.armour(item.armour).coverage_dr) is not None
+            and found.material == material
+            for location in item.locations
+        }
+        if len(covered) < dr.locations:
+            continue
+
+        reduction = DamageReduction(
+            amount=dr.amount, against=dr.against, source=material
+        )
+        if dr.against not in best or dr.amount > best[dr.against].amount:
+            best[dr.against] = reduction
+
+    return list(best.values())
 
 
 def _split_problems(item: ArmourItem, engine: CostEngine) -> list[str]:
@@ -180,6 +293,8 @@ def _layer(
         lines.append(DamageLine(source=f"{item.quality} quality", amount=quality))
 
     base = kind.normal + quality
+    dexterity_points = max(base - item.lower_dexterity_penalty, 0)
+    casting_points = max(base - item.lower_casting_penalty, 0) if kind.metal else 0
     step = _armour_step(kind.skill, layer, state)
     if step is None:
         halved = base // 2
@@ -196,8 +311,21 @@ def _layer(
 
         protection = base + added
 
+    if step is None:  # doubled; none if it gives no protection
+        double = 2 if protection else 0
+        dexterity_points, casting_points = (
+            dexterity_points * double,
+            casting_points * double,
+        )
+
     return ArmourLayer(
-        item=item.label(), layer=layer, step=step, protection=protection, lines=lines
+        item=item.label(),
+        layer=layer,
+        step=step,
+        protection=protection,
+        lines=lines,
+        dexterity_points=dexterity_points,
+        casting_points=casting_points,
     )
 
 
@@ -279,10 +407,14 @@ def _combination_skills(state: CharacterState) -> dict[str, list[list[str]]]:
     return found
 
 
-def _guild_armour(state: CharacterState, engine: CostEngine) -> tuple[int, int, int]:
+def _guild_armour(
+    state: CharacterState, engine: CostEngine
+) -> tuple[int, int, int, int]:
     """Guild Normal armour that stacks with worn armour, Normal armour that doesn't
-    (the higher counts: R189), and Power armour; unconditional only."""
-    stacking = alone = power = 0
+    (the higher counts: R189), Power armour, and the Dexterity Penalty of armouring
+    guild armour (its value: "the Dexterity Penalty is the same as the protective
+    value"); unconditional only."""
+    stacking = alone = power = armouring = 0
     for bonus in bonuses_in_force(state, engine):
         effect = bonus.active.effect
         if not isinstance(effect, Armour) or effect.condition is not None:
@@ -295,7 +427,10 @@ def _guild_armour(state: CharacterState, engine: CostEngine) -> tuple[int, int, 
             else:
                 alone = max(alone, normal)
 
+            if effect.dexterity_penalty:
+                armouring = max(armouring, normal)
+
         if effect.power is not None:
             power += amount_value(effect.power, bonus.guild_rank, bonus.rank)
 
-    return stacking, alone, power
+    return stacking, alone, power, armouring

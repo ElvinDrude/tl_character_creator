@@ -106,10 +106,10 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
         add(stat, change.amount, change.reason.replace("_", " "))
 
     for stat, skill in _LEVEL_STATS.items():
-        add(stat, _highest_level(state, skill), skill)
+        add(stat, highest_level(state, skill), skill)
 
     add(Stat.STRENGTH, _strength(state), "Strength skills")
-    manoeuvre = _highest_level(state, "Manoeuvre in Armour")
+    manoeuvre = highest_level(state, SkillName.MANOEUVRE_IN_ARMOUR)
 
     conditional: list[ConditionalBonus] = []
     armour = {"normal": 0, "power": 0}
@@ -227,7 +227,7 @@ def _while_restricted(active: ActiveEffect, guild: str) -> ActiveEffect:
     return ActiveEffect(effect, active.source, active.chosen)
 
 
-def _highest_level(state: CharacterState, skill: str) -> int:
+def highest_level(state: CharacterState, skill: str) -> int:
     """The highest level owned of a per-level skill."""
     return max(
         (

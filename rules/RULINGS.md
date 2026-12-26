@@ -1027,7 +1027,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Plate and their Magnetic Beast Alloy versions.
   - Pages: Magic (44, "Casting Penalty"), The System (New) (787, "Armour"). Date:
     2026-12-26. Applied in: `src/tl_character_creator/rules/equipment.py`
-    (`ArmourKind.metal`).
+    (`ArmourKind.metal`), `src/tl_character_creator/character/armour.py`.
 - **R188** — Armour worn without skill: only that piece's protection is halved (rounded
   down), at each location it covers; a skilled layer and Toughness aren't.
   - Pages: The System (New) (787, "Armour"). Date: 2026-12-26. Applied in:
@@ -1041,7 +1041,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   (base + quality's protection bonus, less quality spent lowering that penalty, doubled
   without skill; no armour skills), metal armour only.
   - Pages: Magic (44), The System (New) (787, "Dexterity Penalty"). Date: 2026-12-26.
-    Applied in: M5b slice 2a (to build).
+    Applied in: `src/tl_character_creator/character/armour.py`.
 
 ## Unclear: check with the user
 

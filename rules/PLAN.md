@@ -574,6 +574,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 2a-ii (committed `HASH`): what armour costs and gives beyond protection.
+  - Each layer's armour points (base and quality's protection, less quality spent on
+    that penalty; doubled without skill, none if it gives no protection); the
+    Dexterity Penalty (their average over the six locations rounded up, or an
+    armouring guild bonus's if worse, less Manoeuvre in Armour) and Dexterity after
+    it; the Casting Penalty over metal armour (R187, R190), less Transcend Armour; the
+    per-level offsets from the Skills page (`ArmourSkillRules`).
+  - Damage reduction from Troll Skin / Magnetic Beast Alloy on enough locations (the
+    best of each type).
+  - Checked: Grazer's three Dexterity Penalty examples, Grunhilda's 5 / 9, the Master
+    Chain shirt's points, Karn's Manoeuvre in Armour, Hurl's and Chuck's Casting
+    Penalties.
 - M5b, slice 2a-i (committed `614f5ad`): armour protection per body location.
   - The armour table from The System page (`DataSet.armours`: base, Light / Heavy,
     the skill chain as bought, Troll Skin / Magnetic Beast Alloy coverage DR; a row of
@@ -901,7 +913,7 @@ changes what a character saves). To design with the user; the rules found so far
       (the better assignment when one armour skill covers both layers) capped at double
       the base, Combination / Enhanced Combination, an unskilled piece halved (R188),
       at most 2 layers; Toughness, and guild armour (R189).
-    - 2a-ii: the Dexterity and Casting Penalties (metal: R187; the same armour points:
+    - 2a-ii (done, `HASH`): the Dexterity and Casting Penalties (metal: R187; the same armour points:
       R190; Manoeuvre in Armour, Transcend Armour), effective Dexterity, Troll Skin /
       Magnetic Beast Alloy DR.
   - 2b: armour castings (Strengthen, Iron / Bark / Fur Skin, Fire Skin and other Power

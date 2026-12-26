@@ -72,6 +72,10 @@ _STEP_PROTECTION = re.compile(
 _ARMOUR_CAP = re.compile(r"cannot exceed (\w+) the base Normal protection")
 _LAYERS_PLUS = re.compile(r"sum of the two armour types plus (\w+)")
 _LAYERS_STEP = re.compile(r"needs to have learnt (\w+) in both")
+_MANOEUVRE = re.compile(r"reduces a character.s Dexterity Penalty by (\d+)")
+_TRANSCEND = re.compile(
+    r"casting penalty for wearing metal armour.* by (\d+) per level"
+)
 _NUMBER_WORDS = {"one": 1, "two": 2, "double": 2, "three": 3, "triple": 3}
 """Numbers the page writes as words ("plus one", "double the base")."""
 _CONVERTED = re.compile(
@@ -166,8 +170,9 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
 
 
 def _armour_rules(soup: BeautifulSoup) -> ArmourSkillRules:
-    """Each armour skill step's extra protection (all with the same cap), and
-    Combination / Enhanced Combination's bonus and the step they need."""
+    """Each armour skill step's extra protection (all with the same cap),
+    Combination / Enhanced Combination's bonus and the step they need, and what
+    Manoeuvre in Armour and Transcend Armour take off the penalties per level."""
     steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
     caps: set[int] = set()
     found: dict[str, str] = {}
@@ -199,6 +204,14 @@ def _armour_rules(soup: BeautifulSoup) -> ArmourSkillRules:
             _LAYERS_PLUS, enhanced, "Enhanced Combination"
         ),
         enhanced_combination_step=_layers_step(enhanced, "Enhanced Combination"),
+        manoeuvre_per_level=_number_word(
+            _MANOEUVRE,
+            found[SkillName.MANOEUVRE_IN_ARMOUR],
+            SkillName.MANOEUVRE_IN_ARMOUR,
+        ),
+        transcend_per_level=_number_word(
+            _TRANSCEND, found[SkillName.TRANSCEND_ARMOUR], SkillName.TRANSCEND_ARMOUR
+        ),
     )
 
 

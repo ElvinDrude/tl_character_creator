@@ -1,6 +1,7 @@
 """Armour on the sheet: the armour table and the Skills page's armour numbers as data,
 and the protection at each body location, as the rules' worked examples work it out
-(M5b slice 2a-i, R119-R120, R165, R188, R189)."""
+and the Dexterity and Casting Penalties and damage reduction it gives (M5b slice 2a,
+R119-R120, R165, R187-R190)."""
 
 from collections.abc import Sequence
 
@@ -309,3 +310,188 @@ def test_a_paladin_s_armour_under_stronger_armour(
     events = armour_skill("Chain", 1)
     sheet = armour(replayer, engine, events, piece("Chain"), created=PALADIN)
     assert at(sheet, CHEST).normal == 4
+
+
+# The Dexterity Penalty ---------------------------------------------------------------
+
+LEGS = [BodyLocation.LEFT_LEG, BodyLocation.RIGHT_LEG]
+GRAZER_CHAIN = piece("Chain", CHEST, *LEGS)
+JACKET = piece("Leather", *SHIRT)
+CHAIN_SKILLS = [*armour_skill("Chain", 1), *armour_skill("Furs/Leather", 1)]
+
+
+def test_the_average_armour_rounded_up(replayer: Replayer, engine: CostEngine) -> None:
+    """787, "Dexterity Penalty": "Grazer is wearing Chain on his Body and Legs, which
+    totals 12 points of armour. His Dexterity Penalty is thus 2"."""
+    sheet = armour(replayer, engine, CHAIN_SKILLS, GRAZER_CHAIN)
+    penalty = sheet.dexterity_penalty
+    assert (penalty.armour_points, penalty.penalty) == (12, 2)
+
+
+def test_layers_add_to_the_penalty(replayer: Replayer, engine: CostEngine) -> None:
+    """787: "adding a Thick Leather jacket, which covers his Body and Arms and
+    increases his total armour points to 18. His Dexterity Penalty thus increases to
+    3"."""
+    sheet = armour(replayer, engine, CHAIN_SKILLS, GRAZER_CHAIN, JACKET)
+    assert sheet.dexterity_penalty.penalty == 3
+
+
+def test_superior_protection_adds_to_the_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787: "a Superior Chain shirt that provides 5 points of Normal protection to his
+    Body and Legs. This increases his total armour points to 21 and hence his Dexterity
+    penalty increases to 4"."""
+    superior = piece("Chain", CHEST, *LEGS, quality=Quality.SUPERIOR)
+    sheet = armour(replayer, engine, CHAIN_SKILLS, superior, JACKET)
+    penalty = sheet.dexterity_penalty
+    assert (penalty.armour_points, penalty.penalty) == (21, 4)
+
+
+def test_armour_skills_dont_add_to_the_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787: "Buying Specialisation, Expertise etc. does not increase the Dexterity
+    Penalty": Grazer's Chain with Chain Expertise is still 12 points."""
+    events = armour_skill("Chain", 3)
+    sheet = armour(replayer, engine, events, GRAZER_CHAIN)
+    assert sheet.dexterity_penalty.armour_points == 12
+
+
+GRUNHILDA = piece("Chain", *SHIRT, *LEGS, quality=Quality.SUPERIOR)
+
+
+def test_grunhilda_s_penalty_with_proficiency(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787, "Armour": superior Chain on Body, Arms and Legs with Chain Proficiency: "a
+    Dexterity/Casting Penalty of 5 [25 armour points / 6 rounded up N.B. The Strengthen
+    does not affect]"."""
+    sheet = armour(replayer, engine, armour_skill("Chain", 1), GRUNHILDA)
+    penalties = (sheet.dexterity_penalty.penalty, sheet.casting_penalty.penalty)
+    assert penalties == (5, 5)
+
+
+def test_grunhilda_s_penalty_without_skill(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787: without the skill, "a Dexterity/Casting Penalty of 9 [50 armour points / 6
+    rounded up]"."""
+    sheet = armour(replayer, engine, [], GRUNHILDA)
+    penalty = sheet.dexterity_penalty
+    assert (penalty.armour_points, penalty.penalty) == (50, 9)
+
+
+def test_quality_lowering_the_dexterity_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787, "Armour Quality": the Master Chain shirt with "-2 Dexterity Penalty ... 6
+    Armour points for Dexterity Penalty & 12 Armour points for Casting Penalty"."""
+    shirt = piece(
+        "Chain", *SHIRT, quality=Quality.MASTERWORK, lower_dexterity_penalty=2
+    )
+    sheet = armour(replayer, engine, armour_skill("Chain", 1), shirt)
+    points = (
+        sheet.dexterity_penalty.armour_points,
+        sheet.casting_penalty.armour_points,
+    )
+    assert points == (6, 12)
+
+
+KARN = [skill("Dexterity", level=n) for n in range(1, 4)]
+THIN_LEATHER = piece("Padded", *SHIRT, *LEGS)
+
+
+def test_the_penalty_comes_off_dexterity(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799, Manoeuvre in Armour: "Karn has Dexterity 3 and usually wears Thin Leather
+    that provides 1 point of Normal armour to his Body, Arms and Legs. His Dexterity
+    Penalty is -1" (Padded: the Changelog removed thin leather)."""
+    events = [*KARN, *armour_skill("Furs/Leather", 1)]
+    sheet = armour(replayer, engine, events, THIN_LEATHER)
+    assert (sheet.dexterity_penalty.penalty, sheet.dexterity) == (1, 2)
+
+
+def test_manoeuvre_in_armour_offsets_the_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799: "He then learns Manoeuvre in Armour 1, which removes this penalty and
+    allows him to use his full Dexterity"."""
+    manoeuvre = skill("Manoeuvre in Armour", level=1)
+    events = [*KARN, *armour_skill("Furs/Leather", 1), manoeuvre]
+    sheet = armour(replayer, engine, events, THIN_LEATHER)
+    assert (sheet.dexterity_penalty.penalty, sheet.dexterity) == (0, 3)
+
+
+# The Casting Penalty -----------------------------------------------------------------
+
+MAGE = Created(race="Human", classes=["Mage"], cp=1500)
+HURL_CHAIN = piece("Chain", *SHIRT)
+
+
+def test_metal_armour_s_casting_penalty(replayer: Replayer, engine: CostEngine) -> None:
+    """44, "Casting Penalty": "Hurl ... wears Chain on his Body and Arms, which totals
+    12 points of metal armour. His Casting Penalty is hence 2"."""
+    events = armour_skill("Chain", 1)
+    sheet = armour(replayer, engine, events, HURL_CHAIN, created=MAGE)
+    assert sheet.casting_penalty.penalty == 2
+
+
+def test_superior_metal_armour_s_casting_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """44: "superior (increased Normal protection) Chain for his Body and Arms, which
+    totals 15 points of metal armour. His Casting Penalty is now 3"."""
+    superior = piece("Chain", *SHIRT, quality=Quality.SUPERIOR)
+    sheet = armour(replayer, engine, armour_skill("Chain", 1), superior, created=MAGE)
+    assert sheet.casting_penalty.penalty == 3
+
+
+def test_transcend_armour_offsets_the_casting_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """44, the ritual example: "Hurl - Transcend Armour 2 - Chain on Body & Arms (12
+    points) - Casting Penalty 0"."""
+    transcend = [skill("Transcend Armour", level=n) for n in (1, 2)]
+    events = [*armour_skill("Chain", 1), *transcend]
+    sheet = armour(replayer, engine, events, HURL_CHAIN, created=MAGE)
+    assert sheet.casting_penalty.penalty == 0
+
+
+def test_full_plate_s_casting_penalty(replayer: Replayer, engine: CostEngine) -> None:
+    """44: "Chuck - Transcend Armour 0 - Full plate on all locations (36 points) -
+    Casting Penalty 6"."""
+    plate = piece("Plate", *BodyLocation)
+    sheet = armour(replayer, engine, armour_skill("Plate", 1), plate, created=MAGE)
+    assert sheet.casting_penalty.penalty == 6
+
+
+def test_leather_isn_t_metal(replayer: Replayer, engine: CostEngine) -> None:
+    """R187: only Heavy armour is metal, so a Leather jacket gives no Casting
+    Penalty (but still a Dexterity Penalty)."""
+    events = armour_skill("Furs/Leather", 1)
+    sheet = armour(replayer, engine, events, JACKET, created=MAGE)
+    penalties = (sheet.dexterity_penalty.penalty, sheet.casting_penalty.penalty)
+    assert penalties == (1, 0)
+
+
+# Damage reduction --------------------------------------------------------------------
+
+
+def test_troll_skin_on_four_locations(replayer: Replayer, engine: CostEngine) -> None:
+    """787: "If 4/6 of your body locations are covered by Troll Skin then you gain the
+    benefit of 1 point of DR 1 [Power]"; Reinforced Troll Skin counts."""
+    skin = [
+        piece("Troll Skin", *SHIRT),
+        piece("Reinforced Troll Skin", BodyLocation.HEAD),
+    ]
+    sheet = armour(replayer, engine, [], *skin)
+    found = [(dr.amount, dr.against, dr.source) for dr in sheet.damage_reduction]
+    assert found == [(1, "Power", "Troll Skin")]
+
+
+def test_troll_skin_on_three_locations(replayer: Replayer, engine: CostEngine) -> None:
+    """Three locations of Troll Skin aren't enough."""
+    sheet = armour(replayer, engine, [], piece("Troll Skin", *SHIRT))
+    assert sheet.damage_reduction == []

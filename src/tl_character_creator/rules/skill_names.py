@@ -44,6 +44,8 @@ class SkillName(StrEnum):
     WILLPOWER = "Willpower"
     DEXTERITY = "Dexterity"
     STRENGTH = "Strength"
+    MANOEUVRE_IN_ARMOUR = "Manoeuvre in Armour"
+    TRANSCEND_ARMOUR = "Transcend Armour"
 
 
 class SkillChain(StrEnum):

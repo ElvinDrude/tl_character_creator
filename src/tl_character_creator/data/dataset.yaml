@@ -1407,6 +1407,8 @@ armour_skills:
   combination_step: Expertise
   enhanced_combination: 2
   enhanced_combination_step: Mastery
+  manoeuvre_per_level: 1
+  transcend_per_level: 1
 race_files:
 - human
 - elf
