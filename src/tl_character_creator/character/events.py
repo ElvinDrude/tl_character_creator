@@ -12,7 +12,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..engine import (
     Check,
@@ -596,3 +596,13 @@ class Character(BaseModel):
     events: list[Event] = Field(min_length=1)
     inventory: list[Item] = Field(default_factory=list[Item])
     """What the character owns now (weapons; not timeline events)."""
+
+    @model_validator(mode="after")
+    def _one_dedicated_weapon(self) -> Character:
+        """A character has at most one dedicated weapon ("The Paladin's main weapon is
+        dedicated": R185)."""
+        dedicated = [item.label() for item in self.inventory if item.dedicated]
+        if len(dedicated) > 1:
+            raise ValueError(f"only one weapon can be dedicated: {dedicated}")
+
+        return self

@@ -379,7 +379,11 @@ def test_unknown_path_or_race_is_invalid(
 
 def test_druid_animal_options_depend_on_the_animal_choice(curation: Curation) -> None:
     druids = guild_curation(curation, "Druids")
-    assert [c.id for c in druids.choices] == ["druid_animal", "druid_season"]
+    assert [c.id for c in druids.choices] == [
+        "druid_animal",
+        "druid_claws",
+        "druid_season",
+    ]
     bear = druids.subtypes["Animal"].options["Bear"]
     needed = [e.requires_choice for item in bear for e in item.effects]
     assert needed == [ChoiceRequirement(id="druid_animal", option="Bear")] * 3

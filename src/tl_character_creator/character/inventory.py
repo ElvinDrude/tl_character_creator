@@ -31,6 +31,9 @@ class WeaponItem(BaseModel):
     quality: Quality = Quality.STANDARD
     material: str | None = None
     """A rare material, if it isn't the kind's usual one (Silver, Cold Iron)."""
+    dedicated: bool = False
+    """The character's dedicated weapon (a Paladin's main weapon), which takes the
+    dedication's quality and casting; only one (R185)."""
 
     def label(self) -> str:
         """The item as shown: "Superior 1H Sword", or its name with its kind."""

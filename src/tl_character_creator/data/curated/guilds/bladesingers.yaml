@@ -51,6 +51,10 @@ bonuses:
       - type: casting_modifier
         castings: {chains: [Mystic Blade]}
         change: Trade Power damage for Normal damage 1 for 1 (up to double the weapon's damage).
+        option:
+          label: Normal damage (Bladesinger)
+          effects:
+            - {type: normal_damage}
 
   - text: "Ability to modify Mystic Armour to increase Normal protection by 1 by reducing its Power protection by 1. This modification can be performed as the spell is cast or if the spell is active if you Concentrate for 30 seconds (for any amount of modification). The modification cannot be done on permanent items."
     effects:

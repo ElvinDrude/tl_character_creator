@@ -68,12 +68,39 @@ bonuses:
       Dedicated Weapon section - level 0 at first, +1 per 10 Guild Ranks, maximum 10;
       Strengthen (Order), Bless (Life, Freedom), either (Justice). The Paladin Weapon vow
       is the Paladin's own, sworn at Guild Rank 5 and never changed (Paladinic Vows).
+      The dedication is the Paladin's pick (the page's Path guidance above; a Paladin
+      with no Path picks too). A Strengthen cast on a weapon dedicated with Strengthen
+      doesn't stack with it (R179). The bar on miracles of the opposite Principle isn't
+      modelled.
     effects:
       - type: ability
         name: Dedicated weapon
         level: {per: guild_rank, start: 5, every: 10, maximum: 10}
         from_guild_rank: 5
-        text: A Superior weapon (Master at level 5) with a permanent Strengthen or Bless of this level.
+        text: A Superior weapon (Master at level 5, Legendary at 10) with a permanent Strengthen or Bless of this level (Bless one higher); not fists or claws.
+      - type: choice
+        id: paladin_dedication
+        made: on_gaining
+        from_guild_rank: 5
+        options:
+          - label: Strengthen
+            effects:
+              - type: dedicated_weapon
+                ability: Dedicated weapon
+                casting_list: Order
+                casting: Strengthen <n>
+                qualities: &dedicated_qualities
+                  - {quality: Superior}
+                  - {from_level: 5, quality: Masterwork}
+                  - {from_level: 10, quality: Legendary}
+          - label: Bless
+            effects:
+              - type: dedicated_weapon
+                ability: Dedicated weapon
+                casting_list: Life
+                casting: Bless <n>
+                plus: 1
+                qualities: *dedicated_qualities
       - type: choice
         id: paladin_weapon_vow
         made: on_gaining

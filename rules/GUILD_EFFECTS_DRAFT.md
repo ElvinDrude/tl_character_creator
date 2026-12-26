@@ -206,8 +206,9 @@ A small hand-written table, because the site uses these phrases without defining
 | Type | Fields | Real examples |
 | --- | --- | --- |
 | `innate_casting` | `casting`, `level` (Scale), `uses_per_day` (Scale), `natural: bool`, `target` | Tree Druids "Innate Plant Walk"; "Innate Tree Charm 1 once/day at Guild Rank 20 ... improves by 1 for every 10"; Corporal "Remove Fear(R) on one Defender 1/day" |
-| `casting_modifier` | `casting` (selector), `change` (text), optional `level_bonus` (Scale) | Temple of Death "All Fear miracles gain a bonus of Guild Rank/15"; Humacti "+GR/10 Willpower added to Turn/Destroy Undead"; Weather Druid Lightning Dart chaining |
+| `casting_modifier` | `casting` (selector), `change` (text), optional `level_bonus` (Scale), optional `option` (another way to cast it on a weapon: a casting effects option) | Temple of Death "All Fear miracles gain a bonus of Guild Rank/15"; Humacti "+GR/10 Willpower added to Turn/Destroy Undead"; Weather Druid Lightning Dart chaining; Bladesinger Mystic Blade as Normal damage (`option`) |
 | `ability` | `name`, `level` (Scale), `uses_per_day` (Scale), `pool` (Scale), `text` | Paladins Lay on Hands (pool = Guild Rank); Gladiator Points; Bladesinger Self Healing; Berserk Rage (uses = Rank/5) |
+| `dedicated_weapon` | `ability` (the ability whose level it takes), `casting_list`, `casting` (a curated casting effects title), `plus`, `qualities` (list of `{from_level, quality}`) | Paladin dedicated weapon: Strengthen <n>, or Bless <n+1>; Superior, Master at level 5, Legendary at 10 |
 | `treated_as_having` | `skill`, `scope` | Towers "Work with Cabal skill with other members of their Tower" |
 | `equipment` | `choose` (items), `quality` | Defender Lieutenant "a Superior weapon, Superior shield or a suit of Superior armour" |
 | `title` | `titles`: list of `{title, from_guild_rank / from_rank}` | Druids "Acolyte up to GR 10, Druid above GR 10 and Hierophant above GR 100" |

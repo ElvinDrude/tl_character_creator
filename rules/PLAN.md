@@ -574,6 +574,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 1c-i (committed `HASH`): guild casting sources of weapon damage.
+  - A Paladin's dedicated weapon (`WeaponItem.dedicated`; the `dedicated_weapon` effect
+    on the new `paladin_dedication` choice, Strengthen or Bless): at least Superior /
+    Master at level 5 / Legendary at 10, with Strengthen <level> (Normal damage, at most
+    the base) or Bless <level + 1> (a Holy call, `WeaponDamage.power`), on the sheet's
+    weapons and in the what-if; a cast Strengthen doesn't add (R179). Not fists or
+    claws. The player picks the dedication (R182); the opposite-Principle bar isn't
+    modelled (R183); only one weapon is dedicated (R185).
+  - Guild casting modifiers in the what-if: the highest `level_bonus` covering a casting
+    (on a numbered entry's number; an unnumbered one's level, as the Towers page's
+    Strength note says: R184), and `option` (another way to cast it: the Bladesinger's Mystic
+    Blade as Normal damage).
+  - The clawed Animal Druid: the new `druid_claws` choice gives Claw Hand <n+1> (R178).
+  - Checked: Agincourt's Mystic Blade example (16), the Towers' Flame Blade example.
 - M5b, slice 1b-ii (committed `ad70b1d`): weapons with the character's castings
   (`character/whatif.py`, `CharacterSheet.weapons_with_castings`).
   - The highest entry known in each chain, cast at full strength (15 minutes) or down-cast
@@ -837,7 +851,7 @@ changes what a character saves). To design with the user; the rules found so far
     at full level and downcast to last 1 / 4 / 16 hours, with the stacking rules (one
     School / Principle / Sect; best Normal and best Power damage) and caps (R162).
   - 1c: guild and class damage sources (list confirmed, user 2026-12-25), in two parts:
-    - 1c-i (in progress), casting sources:
+    - 1c-i (done, `HASH`), casting sources:
       - a Paladin's dedicated weapon: Superior / Master / Legendary with a permanent
         Strengthen or Bless; a cast Strengthen doesn't stack with a dedicated one
         (R179);

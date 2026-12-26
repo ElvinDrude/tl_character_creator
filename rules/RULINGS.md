@@ -981,13 +981,14 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
 - **R178** — Animal Druids: rather than listing which animals have claws (any animal may
   be chosen), the Druid selects whether their chosen animal has claws; if so Claw Hand
   cast on them does <n+1>.
-  - Pages: Druids (488, "Animal"). Date: 2026-12-25. Applied in: M5b slice 1c (to
-    build).
+  - Pages: Druids (488, "Animal"). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/data/curated/guilds/druids.yaml` (`druid_claws`),
+    `src/tl_character_creator/character/whatif.py`.
 - **R179** — A Strengthen cast on a Paladin's weapon dedicated with Strengthen doesn't
   stack with it: the higher counts. A different miracle (a Strengthen on a Bless weapon)
   stacks, as the page's example says.
-  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-25. Applied in: M5b slice 1c
-    (to build).
+  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/character/combat.py`.
 - **R180** — Favoured / Chosen Weapon's conversion of its bonus Normal damage to Mystic
   damage is used in the "best for Power damage" row when it gives more Power damage; the
   Normal row never converts.
@@ -997,6 +998,24 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   the Strength limit keeps the bonus: only the bonus damage itself turns Mystic.
   - Pages: Skills (799, "Chosen Weapon"). Date: 2026-12-25. Applied in: M5b slice 1c
     (to build).
+- **R182** — A Paladin's dedication (Strengthen or Bless) is the player's pick, whatever
+  the Path (Paladins needn't have one); the page's Path guidance is a note, not enforced.
+  For now.
+  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guilds/paladins.yaml` (`paladin_dedication`).
+- **R183** — The bar on a dedicated weapon taking "an enhancing miracle of the opposite
+  Principle" isn't modelled.
+  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guilds/paladins.yaml` (note).
+- **R184** — A casting level bonus adds to a numbered entry's number ("<n+1>"); on an
+  unnumbered chain (Strength) it raises the level, casting the highest entry at most that
+  many levels higher (Towers: specialised Strength has no effect, mastered reaches the
+  next entry).
+  - Pages: Towers (80), Druids (488). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/whatif.py`.
+- **R185** — A character has only one dedicated weapon.
+  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/events.py` (`Character`).
 
 ## Unclear: check with the user
 

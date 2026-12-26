@@ -1,6 +1,7 @@
 # Hand-curated effects for the Druids. Each "text" quotes the site.
 # A Druid belongs to one subtype (Tree, Animal, Weather or Seasonal); subtype bonuses only
-# apply to that subtype. Animal and Seasonal Druids also pick an animal / a season.
+# apply to that subtype. Animal and Seasonal Druids also pick an animal / a season (and
+# Animal Druids whether their animal has claws).
 guild: Druids
 
 choices:
@@ -16,6 +17,12 @@ choices:
       - {label: Wombat}
       - {label: Drokken}
       - {label: Cassowary}
+  - id: druid_claws
+    made: at_guild_rank
+    from_guild_rank: 10
+    options:
+      - {label: Has claws}
+      - {label: No claws}
   - id: druid_season
     made: at_guild_rank
     from_guild_rank: 10
@@ -147,11 +154,15 @@ subtypes:
             condition: on their chosen animal only, with no Standing cost
 
       - text: "Claw Hands bonus"
-        note: The miracle is "Claw Hand" on the Animal list.
+        note: >-
+          The miracle is "Claw Hand" on the Animal list. Any animal may be chosen, so the
+          Druid says whether theirs has claws (`druid_claws`, R178).
         effects:
           - type: casting_modifier
             castings: {chains: [Claw Hand]}
             change: Does <n+1> Normal damage per hit when cast on the Druid, if their chosen animal has claws.
+            level_bonus: 1
+            requires_choice: {id: druid_claws, option: Has claws}
 
       - text: "Fur Skin bonus"
         effects:

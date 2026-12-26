@@ -29,7 +29,9 @@ from pydantic import (
     model_validator,
 )
 
+from .casting_effects import CastingOption
 from .castings import CastingKind, CastingListKind
+from .equipment import Quality
 
 
 class _Model(BaseModel):
@@ -266,6 +268,7 @@ class EffectType(StrEnum):
     INNATE_CASTING = "innate_casting"
     CASTING_MODIFIER = "casting_modifier"
     ABILITY = "ability"
+    DEDICATED_WEAPON = "dedicated_weapon"
     TREATED_AS_HAVING = "treated_as_having"
     EQUIPMENT = "equipment"
     TITLE = "title"
@@ -604,6 +607,11 @@ class CastingModifier(_EffectBase):
     castings: CastingSelector | None = None
     change: str
     level_bonus: Amount | None = None
+    """Cast this many levels higher ("<n+1>"); in the weapon what-if, the highest bonus
+    that covers a casting counts."""
+    option: CastingOption | None = None
+    """Another way the casting works on a weapon, for the weapon what-if (the
+    Bladesinger's Mystic Blade traded for Normal damage)."""
 
 
 class Ability(_EffectBase):
@@ -615,6 +623,31 @@ class Ability(_EffectBase):
     uses_per_day: Amount | None = None
     pool: Amount | None = None
     text: str | None = None
+
+
+class QualityStep(_Model):
+    """An item's quality from a level of an ability (a Paladin's dedicated weapon is
+    Superior, then Master at level 5)."""
+
+    from_level: int = 0
+    quality: Quality
+
+
+class DedicatedWeapon(_EffectBase):
+    """A weapon dedicated by the character (a Paladin's main weapon): at least a
+    quality, with a permanent casting on it, both from the level of an `Ability` of the
+    character's (named `ability`). The weapon is marked in the inventory."""
+
+    type: Literal[EffectType.DEDICATED_WEAPON] = EffectType.DEDICATED_WEAPON
+    ability: str
+    casting_list: str
+    casting: str
+    """The casting's description title ("Strengthen <n>"), with curated effects
+    (`data/curated/casting_effects.yaml`)."""
+    plus: int = 0
+    """The casting's number is the ability's level plus this ("Strengthen 0 or
+    Bless 1" at level 0)."""
+    qualities: list[QualityStep]
 
 
 class TreatedAsHaving(_EffectBase):
@@ -782,6 +815,7 @@ Effect = Annotated[
     | InnateCasting
     | CastingModifier
     | Ability
+    | DedicatedWeapon
     | TreatedAsHaving
     | Equipment
     | Title

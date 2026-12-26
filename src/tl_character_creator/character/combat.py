@@ -18,9 +18,14 @@ with the haft):
   due to Strength"), but not for claws and fists;
 - with no skill in the weapon, "their total damage is halved (rounded down)".
 
+A **dedicated weapon** (a Paladin's: `rules.effects.DedicatedWeapon`) is at least the
+dedication's quality, with its permanent casting: a Strengthen's Normal damage (at most
+the base; a cast one doesn't add: R179), or a Bless's Power damage call.
+
 The numbers come from the Skills page (`DataSet.weapon_skills`) and The System page
 (`DataSet.weapons`, `DataSet.quality`). A fist's damage is Soft: it causes no
-bruising. Off-hand damage isn't shown (R166). Weapon castings come later (M5b).
+bruising. Off-hand damage isn't shown (R166). The character's own castings are in the
+what-if (`character.whatif`).
 """
 
 from __future__ import annotations
@@ -31,13 +36,21 @@ from pydantic import BaseModel, ConfigDict
 
 from ..engine import CostEngine, SkillPurchase
 from ..engine.details import FavouredDetail, WeaponDetail, chain_and_step
-from ..rules.equipment import DamageMode, DamageType, WeaponKind
+from ..rules.casting_effects import NormalDamage, PowerDamage
+from ..rules.effects import Ability, DedicatedWeapon, amount_value
+from ..rules.equipment import (
+    DamageMode,
+    DamageType,
+    Quality,
+    StrengthClass,
+    WeaponKind,
+)
 from ..rules.skill_names import MasteryStep, SkillName
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import WEAPON_CHAINS
 from .inventory import WeaponItem
 from .state import CharacterState
-from .stats import character_stats
+from .stats import bonuses_in_force, character_stats
 
 
 class DamageLine(BaseModel):
@@ -63,6 +76,9 @@ class WeaponDamage(BaseModel):
     """Whether the character has a skill for the weapon (without one, it's halved)."""
     soft: bool
     """Soft damage (fists): no bruising damage."""
+    power: list[str]
+    """Power damage calls always on the weapon (a dedicated Bless: "Holy 2"), with
+    any targets."""
 
 
 @dataclass(frozen=True)
@@ -81,6 +97,24 @@ class Boost:
     base: int | None = None
     """A base replacing the kind's (Claw Hand's level for claws)."""
     base_source: str = ""
+
+
+@dataclass(frozen=True)
+class _Dedication:
+    """What a dedicated weapon has: its quality, and its casting's Normal damage and
+    Power damage calls."""
+
+    quality: Quality
+    normal: int
+    label: str
+    """The dedication as shown: "Dedicated weapon (Strengthen 2)"."""
+    power: list[str]
+
+
+def power_call(effect: PowerDamage, amount: int) -> str:
+    """A Power damage call ("Ice 2"), with the targets it works against."""
+    against = f" (against {effect.against})" if effect.against else ""
+    return f"{effect.call} {amount}{against}"
 
 
 def weapon_damage(
@@ -105,9 +139,12 @@ def mode_damage(
     base = mode.damage if boost.base is None else boost.base
     source = kind.name if boost.base is None else boost.base_source
     lines = [DamageLine(source=f"{source} base", amount=base)]
-    quality = engine.dataset.quality.weapon[item.quality]
+    dedication = _dedication(item, kind, state, engine)
+    grade = item.quality if dedication is None else dedication.quality
+    quality = engine.dataset.quality.weapon[grade]
     if quality:
-        lines.append(DamageLine(source=f"{item.quality} quality", amount=quality))
+        why = "" if grade is item.quality else " (dedicated)"
+        lines.append(DamageLine(source=f"{grade} quality{why}", amount=quality))
 
     focus = _focus(kind, state, rules)
     if focus is not None:
@@ -119,14 +156,15 @@ def mode_damage(
             DamageLine(source=f"weapon {step}", amount=rules.step_damage[step])
         )
 
-    normal = min(boost.normal, base + quality)  # castings: at most the base (R163)
+    wanted, normal_source = boost.normal, boost.normal_source
+    raises_limit = boost.raises_strength_limit
+    if dedication is not None and dedication.normal > wanted:  # the higher (R179)
+        wanted, normal_source, raises_limit = dedication.normal, dedication.label, False
+
+    normal = min(wanted, base + quality)  # castings: at most the base (R163)
     if normal:
-        limited = (
-            f" (limited to the base, {base + quality})" if normal < boost.normal else ""
-        )
-        lines.append(
-            DamageLine(source=f"{boost.normal_source}{limited}", amount=normal)
-        )
+        limited = f" (limited to the base, {base + quality})" if normal < wanted else ""
+        lines.append(DamageLine(source=f"{normal_source}{limited}", amount=normal))
 
     row = rules.strength_for(kind.strength_class)
     skill_levels = character_stats(state, engine).strength
@@ -134,7 +172,7 @@ def mode_damage(
     strength = levels * row.per_level
     if strength:
         limit = base + quality + (focus.amount if focus else 0)
-        limit += normal if boost.raises_strength_limit else 0
+        limit += normal if raises_limit else 0
         added = min(strength, limit) if row.limited_to_base else strength
         name = boost.strength_source if boost.strength > skill_levels else "Strength"
         limited = f" (limited to the base, {limit})" if added < strength else ""
@@ -153,7 +191,52 @@ def mode_damage(
         lines=lines,
         skilled=step is not None,
         soft=kind.soft,
+        power=dedication.power if dedication else [],
     )
+
+
+def _dedication(
+    item: WeaponItem, kind: WeaponKind, state: CharacterState, engine: CostEngine
+) -> _Dedication | None:
+    """A dedicated weapon's quality and casting, from the character's dedication and
+    its ability's level (None: not dedicated, or no dedication in force; never fists or
+    claws)."""
+    if not item.dedicated or kind.strength_class in (
+        StrengthClass.CLAWS,
+        StrengthClass.FIST,
+    ):
+        return None
+
+    bonuses = bonuses_in_force(state, engine)
+    levels = {
+        b.active.effect.name: amount_value(b.active.effect.level, b.guild_rank, b.rank)
+        for b in bonuses
+        if isinstance(b.active.effect, Ability) and b.active.effect.level is not None
+    }
+    grades = list(Quality)
+    for bonus in bonuses:
+        effect = bonus.active.effect
+        if not isinstance(effect, DedicatedWeapon) or effect.ability not in levels:
+            continue
+
+        level = levels[effect.ability]
+        n = level + effect.plus
+        reached = [s.quality for s in effect.qualities if s.from_level <= level]
+        quality = max([item.quality, *reached], key=grades.index)
+        curated = next(
+            e
+            for e in engine.curation.casting_effects
+            if e.casting == effect.casting and effect.casting_list in e.lists
+        )
+        effects = curated.effects
+        normal = sum(e.amount(n) for e in effects if isinstance(e, NormalDamage))
+        calls = [
+            power_call(e, e.amount(n)) for e in effects if isinstance(e, PowerDamage)
+        ]
+        label = f"{effect.ability} ({effect.casting.replace('<n>', str(n))})"
+        return _Dedication(quality, normal, label, calls)
+
+    return None
 
 
 def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:

@@ -21,12 +21,14 @@ from __future__ import annotations
 
 import re
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .dataset import DataSet
 from .equipment import DamageType
+
+if TYPE_CHECKING:  # guild effects use these models, and the dataset loads guilds
+    from .dataset import DataSet
 
 
 class _Model(BaseModel):
