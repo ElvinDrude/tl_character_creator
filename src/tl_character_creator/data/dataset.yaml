@@ -969,7 +969,7 @@ weapons:
   modes:
   - damage: 1
     damage_type: Blunt
-  material: null
+  material: Body
   weapon_types:
   - Fist
   strength_class: Fist
@@ -981,7 +981,7 @@ weapons:
   modes:
   - damage: 2
     damage_type: Sharp
-  material: null
+  material: Body
   weapon_types:
   - Claw
   strength_class: Claws
@@ -1014,7 +1014,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Sharp
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 1H Sharp
   strength_class: 1H Weapon
@@ -1025,7 +1025,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Blunt
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 1H Blunt
   strength_class: 1H Weapon
@@ -1036,7 +1036,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Blunt
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 1H Blunt
   strength_class: 1H Weapon
@@ -1058,7 +1058,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Sharp
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 1H Sharp
   strength_class: 1H Weapon
@@ -1081,7 +1081,7 @@ weapons:
   modes:
   - damage: 7
     damage_type: Sharp
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 2H Sharp
   strength_class: 2H Weapon
@@ -1092,7 +1092,7 @@ weapons:
   modes:
   - damage: 7
     damage_type: Blunt
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 2H Blunt
   strength_class: 2H Weapon
@@ -1103,7 +1103,7 @@ weapons:
   modes:
   - damage: 7
     damage_type: Blunt
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 2H Blunt
   strength_class: 2H Weapon
@@ -1140,7 +1140,7 @@ weapons:
     damage_type: Sharp
   - damage: 6
     damage_type: Blunt
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - 2H Polearm
   strength_class: 2H Weapon
@@ -1154,7 +1154,7 @@ weapons:
   modes:
   - damage: 7
     damage_type: Sharp
-  material: 'Bow: Wood, Arrow: Wood'
+  material: Wood
   weapon_types:
   - Longbow
   strength_class: 2H Weapon
@@ -1165,7 +1165,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Sharp
-  material: 'Bow: Wood, Quarrel: Wood'
+  material: Wood
   weapon_types:
   - 1H Crossbow
   strength_class: 1H Weapon
@@ -1176,7 +1176,7 @@ weapons:
   modes:
   - damage: 7
     damage_type: Sharp
-  material: 'Bow: Wood, Quarrel: Wood'
+  material: Wood
   weapon_types:
   - 2H Crossbow
   strength_class: 2H Weapon
@@ -1187,7 +1187,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Sharp
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - Throwing Sharp
   strength_class: 1H Weapon
@@ -1220,7 +1220,7 @@ weapons:
   modes:
   - damage: 4
     damage_type: Sharp
-  material: 'Head: Metal, Haft: Wood'
+  material: Metal
   weapon_types:
   - Throwing Sharp
   strength_class: 1H Weapon

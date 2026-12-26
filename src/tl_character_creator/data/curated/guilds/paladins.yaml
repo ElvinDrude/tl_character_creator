@@ -49,7 +49,8 @@ bonuses:
   - text: "For every 10 Guild Ranks the Paladin’s Power and Normal armour increase by 1. This is armour (See Avoiding Damage). Spells, Miracles or physical armour which provide armour DO NOT have their effects added to this value. This does not impose a Dexterity penalty"
     note: >-
       The Paladin Protection vow is the Paladin's own, sworn at Guild Rank 10 and never
-      changed (Paladinic Vows section).
+      changed (Paladinic Vows section): the Vow of Poverty or the Paladin's own words
+      (R227).
     effects:
       - type: armour
         normal: {per: guild_rank, every: 10}
@@ -60,6 +61,16 @@ bonuses:
         made: on_gaining
         value: text
         from_guild_rank: 10
+        options: &paladin_vows
+          - label: Vow of Poverty
+            effects:
+              - type: forbid_equipment
+                rule: Vow of Poverty
+                standard_quality_only: true
+              - type: forbid_boons
+                rule: Vow of Poverty
+                boons: [gift_of_wealth]
+          - label: Own vow
         effects:
           - {type: narrative, text: "Vow for Paladin Protection"}
 
@@ -67,7 +78,8 @@ bonuses:
     note: >-
       Dedicated Weapon section - level 0 at first, +1 per 10 Guild Ranks, maximum 10;
       Strengthen (Order), Bless (Life, Freedom), either (Justice). The Paladin Weapon vow
-      is the Paladin's own, sworn at Guild Rank 5 and never changed (Paladinic Vows).
+      is the Paladin's own, sworn at Guild Rank 5 and never changed (Paladinic Vows):
+      the Vow of Poverty or the Paladin's own words (R227).
       The dedication is the Paladin's pick (the page's Path guidance above; a Paladin
       with no Path picks too). A Strengthen cast on a weapon dedicated with Strengthen
       doesn't stack with it (R179). The bar on miracles of the opposite Principle isn't
@@ -106,6 +118,7 @@ bonuses:
         made: on_gaining
         value: text
         from_guild_rank: 5
+        options: *paladin_vows
         effects:
           - {type: narrative, text: "Vow for the Paladin Weapon"}
 

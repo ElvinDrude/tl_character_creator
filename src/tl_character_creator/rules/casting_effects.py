@@ -43,7 +43,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from .equipment import DamageType
+from .equipment import DamageType, Material
 from .frozen import FrozenModel
 
 if TYPE_CHECKING:  # guild effects use these models, and the dataset loads guilds
@@ -78,27 +78,35 @@ class Scaled(FrozenModel):
         return self.times * n + self.plus
 
 
-class NormalDamage(Scaled):
+class _WeaponDamage(Scaled):
+    """Damage a casting adds to a weapon, maybe only to a weapon that isn't metal."""
+
+    non_metal: bool = False
+    """Only non-metal weapons (Shillelagh)."""
+
+    def suits(self, material: Material) -> bool:
+        """Whether it can be on a weapon made of this material."""
+        return not (self.non_metal and material.metal)
+
+
+class NormalDamage(_WeaponDamage):
     """+n Normal damage to a weapon, at most the weapon's base (with its quality:
     R163; not Favoured / Chosen Weapon's bonus)."""
 
     type: Literal[CastingEffectType.NORMAL_DAMAGE] = CastingEffectType.NORMAL_DAMAGE
     damage_type: DamageType | None = None
     """Only weapons doing this damage (Blade Sharp: bladed; Bludgeon: bludgeoning)."""
-    non_metal: bool = False
-    """Only non-metal weapons (Shillelagh)."""
     raises_strength_limit: bool = False
     """"The enhancement from this spell increases the amount of Strength that can be
     added to the damage" (Blade Sharp, Bludgeon: R162)."""
 
 
-class PowerDamage(Scaled):
+class PowerDamage(_WeaponDamage):
     """+n Power damage on a weapon, called separately ("Ice 2")."""
 
     type: Literal[CastingEffectType.POWER_DAMAGE] = CastingEffectType.POWER_DAMAGE
     call: str
     """The damage type called: "Ice", "Holy"."""
-    non_metal: bool = False
     limited_to_base: bool = False
     """At most the weapon's base (Shillelagh's Power option: R173)."""
     against: str | None = None

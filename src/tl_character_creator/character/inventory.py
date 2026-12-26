@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from ..rules.equipment import BodyLocation, Quality, RareMaterial
+from ..rules.equipment import BodyLocation, Material, Quality, WeaponKind
 from ..rules.frozen import FrozenModel
 
 
@@ -40,8 +40,9 @@ class WeaponItem(FrozenModel):
     """The weapon kind, as the Normal Damage table names it."""
     name: str | None = None
     quality: Quality = Quality.STANDARD
-    material: RareMaterial | None = None
-    """A rare material, if it isn't the kind's usual one (a metal either way)."""
+    material: Material = Material.DEFAULT
+    """What it's made of, if not its kind's default material, e.g. Silver, or bone
+    (R226)."""
     focus: WeaponFocus | None = None
     """The character's Favoured or Chosen Weapon, if it is one: only it gets the bonus
     (R212), with a purchase for its style."""
@@ -50,10 +51,15 @@ class WeaponItem(FrozenModel):
     dedication's quality and casting; only one ("The Paladin's main weapon is
     dedicated", Paladins)."""
 
+    def made_of(self, kind: WeaponKind) -> Material:
+        """What it's made of: its own material, or its kind's default."""
+        return kind.material if self.material is Material.DEFAULT else self.material
+
     def label(self) -> str:
         """The item as shown: "Superior 1H Sword", or its name with its kind."""
         quality = "" if self.quality is Quality.STANDARD else f"{self.quality} "
-        material = f"{self.material} " if self.material else ""
+        default = self.material is Material.DEFAULT
+        material = "" if default else f"{self.material} "
         kind = f"{quality}{material}{self.weapon}"
         return f"{self.name} ({kind})" if self.name else kind
 

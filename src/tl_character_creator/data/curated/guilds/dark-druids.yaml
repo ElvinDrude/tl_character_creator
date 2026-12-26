@@ -84,11 +84,16 @@ requirements:
   - text: "not use/manufacture any metal weapon or wear/manufacture any metal armour"
     note: >-
       Shown, and buying heavy armour or Reinforced (Studded) Leather skills, or Make Superior
-      Heavy Armour, gives a warning (as for the Foresters' metal armour rule).
+      Heavy Armour, gives a warning (as for the Foresters' metal armour rule). In the
+      inventory, heavy armour and metal weapons are problems on the sheet, a Reinforced
+      Leather piece a note (R73, R225, R226).
     effects:
       - type: requirement
       - type: forbid_skills
         skills: {group: heavy_armour, chain: Reinforced Leather, names: [Make Superior Heavy Armour]}
+      - type: forbid_equipment
+        metal_armour: true
+        metal_weapons: true
 
   - text: "learn Death as their Primary Sect"
     note: They follow the Path of Nature, with Death as their primary Sect.

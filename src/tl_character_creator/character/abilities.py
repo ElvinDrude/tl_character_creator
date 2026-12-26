@@ -29,6 +29,7 @@ from ..rules.frozen import FrozenModel
 from .armour import ArmourSheet, armour_sheet
 from .combat import WeaponDamage, weapon_damage
 from .companions import CompanionEntry, companion_entry
+from .equipment_rules import EquipmentCheck, equipment_check
 from .heroes import known
 from .inventory import ShieldItem, WeaponItem
 from .ranks import rank_items
@@ -134,6 +135,9 @@ class CharacterSheet(FrozenModel):
     shields_with_castings: list[ShieldWhatIf]
     """The same with the character's own castings on, at full strength and
     down-cast."""
+    equipment: EquipmentCheck
+    """Items the guild's requirements or a vow bar (e.g. heavy armour for a
+    Pathfinder)."""
 
 
 def character_sheet(
@@ -216,6 +220,7 @@ def character_sheet(
             if isinstance(item, ShieldItem)
         ],
         shields_with_castings=shield_what_if(state, engine),
+        equipment=equipment_check(state, engine),
     )
 
 

@@ -597,8 +597,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - Multicast / Combined Prayer: spells only / miracles only, each of a different
       type, as Multitrap's traps.
     - No Power damage with an unskilled weapon (The System); Shillelagh's Power capped
-      at the base with quality (`WeaponDamage.base`); rare materials (`RareMaterial`:
-      Silver, Cold Iron) are metal, as is `WeaponKind.metal`.
+      at the base with quality (`WeaponDamage.base`); rare materials (`RareMaterial`,
+      now `Material`: R226) are metal, as is `WeaponKind.metal`.
     - The curation checker covers choices' own effects, `for_castings`, and dedicated
       weapons' lists and curated castings.
     - `report_changes` flags pages by base title, the extracted pages, the casting-list
@@ -739,6 +739,27 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     (`weapons.BACKSTAB_TYPES`), Sniping for missile and thrown weapons; every what-if
     row carries it too. Ambidexterity's second hand isn't shown (the sheet is per
     weapon).
+  - Done (not yet committed): guild "never wear" rules against the inventory
+    (`CharacterSheet.equipment`, `character/equipment_rules.py`; the
+    `forbid_equipment` effect). The user's rulings (2026-12-26):
+    - Pathfinders and Archers: heavy armour and large shields are problems (R60).
+    - Foresters, Druids and Dark Druids: heavy armour is a problem, a Reinforced
+      Leather piece a note (it may be studded: R225). The Druids' Reinforced Leather
+      skills now warn too, as the other two's do.
+    - Weapons carry a material (`Material`, replacing `RareMaterial`: Bone, Wood,
+      Stone, Metal, Silver, Cold Iron); `Material.DEFAULT` (not None) means the kind's.
+      `WeaponKind.material` is a `Material` too, parsed from the table ("Head: Metal,
+      Haft: Wood" is Metal; blank, for fists and claws, is Body), so one property,
+      `Material.metal`, decides for the equipment check and Shillelagh alike (its
+      Normal and Power effects share `suits`). Druids and Dark Druids get a problem for
+      a metal weapon (R226, superseding R73's weapon half).
+    - The Paladins' two chosen vows are the Vow of Poverty or their own words: the
+      Vow of Poverty bars items above Standard quality (the dedicated weapon apart),
+      and Gift of Wealth warns (the `forbid_boons` effect; `BoonKind` moved to
+      `rules/favour.py`): R227. Once magic items land, an enchanted item breaks it
+      too.
+    - Druids are warned off Make Superior Heavy Armour, as the Dark Druids are
+      ("manufacture any metal armour" on both pages; user).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting

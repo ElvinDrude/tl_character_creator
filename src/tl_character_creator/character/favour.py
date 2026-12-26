@@ -27,6 +27,7 @@ from ..engine import (
 from ..engine.details import BackgroundDetail
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind
+from ..rules.effects import ForbidBoons
 from ..rules.favour import (
     ARCANE_CLASSES,
     FAVOUR_EVERY,
@@ -226,6 +227,20 @@ def record_spending(index: int, boon: Boon, state: CharacterState) -> None:
     )
 
 
+def _barred_boon(
+    boon: Boon, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """A warning for a boon the guild's rules or a vow bar (the Vow of Poverty: "They
+    may not choose the 'Gift of Wealth' Kingdom Favour option", R227)."""
+    return [
+        warning(
+            CharacterCheck.FAVOUR, f"the {active.effect.rule} bars {boon.kind.label}"
+        )
+        for active in engine.effects(state.context())
+        if isinstance(active.effect, ForbidBoons) and boon.kind in active.effect.boons
+    ]
+
+
 def spend_favour(
     event: SpendFavour, index: int, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
@@ -242,6 +257,7 @@ def spend_favour(
             )
         )
 
+    findings += _barred_boon(boon, state, engine)
     if isinstance(boon, ThresholdIncrease):
         gained = THRESHOLD_INCREASE[boon.stat]
         bonus = state.threshold_bonus.get(boon.stat, 0)

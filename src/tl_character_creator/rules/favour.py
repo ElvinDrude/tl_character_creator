@@ -24,6 +24,25 @@ GIFT_GROATS = 21
 value up to 21 groats")."""
 
 
+class BoonKind(StrEnum):
+    """The Kingdom Favour boons (650): the `kind` field in saved data."""
+
+    THRESHOLD_INCREASE = "threshold_increase"
+    ADEPT_SKILL = "adept_skill"
+    GIFT_OF_WEALTH = "gift_of_wealth"
+    SPECIAL_TUITION = "special_tuition"
+    TUITION = "tuition"
+    BACKGROUND_APPRENTICESHIP = "background_apprenticeship"
+    HERO_ABILITY = "hero_ability"
+    RESTORATION_OF_THE_SPIRIT = "restoration_of_the_spirit"
+
+    @property
+    def label(self) -> str:
+        """The boon as the page names it ("Gift of Wealth")."""
+        small = ("of", "the")
+        return " ".join(w if w in small else w.title() for w in self.split("_"))
+
+
 class TuitionKind(StrEnum):
     """Which tuition: the class whose base cost it uses."""
 

@@ -396,9 +396,11 @@ From the questions on player-created spells and miracles (M4b step 5).
     `rules/GUILD_EFFECTS_DRAFT.md`.
 - **R60** — "Never wear heavy armour" and "never use any shield other than a small shield"
   are shown, and buying heavy armour or Large Shield skills gives a warning (Archers and
-  Pathfinders).
+  Pathfinders). Heavy armour or a large shield in the inventory is a problem on the
+  character sheet (added 2026-12-26).
   - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/archers.yaml`,
-    `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`.
+    `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
+    `src/tl_character_creator/character/equipment_rules.py`, `tests/test_equipment_rules.py`.
 
 ### Artificers
 
@@ -466,7 +468,8 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Druids (488). Applied in: `src/tl_character_creator/data/curated/guilds/druids.yaml`.
 - **R73** — "Not use any metal weapon or wear any metal armour": metal armour is the heavy
   armour chains (buying them warns, as for Pathfinders). Weapons are ignored: the
-  character is assumed to use non-metal versions.
+  character is assumed to use non-metal versions. **Superseded by R225 and R226**
+  (2026-12-26): metal armour as for the Foresters, and weapons checked by material.
   - Pages: Druids (488). Applied in: `src/tl_character_creator/data/curated/guilds/druids.yaml`.
 
 ### Foresters
@@ -1162,6 +1165,40 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Seasonal (68, "Elemental Protection"), The System (New) (787, "Dexterity
     Penalty"). Date: 2026-12-26 (code review). Applied in:
     `src/tl_character_creator/character/whatif/armour.py`, `tests/test_whatif_armour.py`.
+- **R225** — "Metal armour" for Foresters ("this includes studded leather"), Druids and
+  Dark Druids alike: heavy armour is metal; the armour table has no studded leather,
+  and Reinforced Leather is "included but not limited to studded leather", so a
+  Reinforced Leather or Reinforced Troll Skin piece in the inventory gets a note
+  (barred if it's studded), not a problem. Buying heavy armour or Reinforced Leather
+  skills warns for all three, and Make Superior Heavy Armour for Druids and Dark Druids
+  ("manufacture any metal armour").
+  - Pages: Foresters (548), Druids (488), Dark Druids (250), Changelog (213,
+    "reinforced leather"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/equipment_rules.py`, the three guilds' curated
+    files, `tests/test_equipment_rules.py`.
+- **R226** — A weapon's material is marked on the item when it isn't the Normal Damage
+  table's default (e.g. a sword made entirely of bone; Silver, Cold Iron). Unmarked,
+  it's the kind's: the table's Material, where a metal head on a wooden haft makes a
+  metal weapon, and fists and claws are the body. Shillelagh's "non-metal weapons"
+  uses the same material. Druids and Dark
+  Druids ("not use ... any metal weapon") get a problem on the sheet for a metal one.
+  - Pages: Druids (488), Dark Druids (250), The System (New) (787, "Normal Damage",
+    "Weapon Material"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/rules/equipment.py` (`Material`, `WeaponKind.material`),
+    `src/tl_character_creator/extract/system_page.py`,
+    `src/tl_character_creator/character/inventory.py` (`WeaponItem.made_of`),
+    `src/tl_character_creator/character/whatif/weapons.py`,
+    `src/tl_character_creator/character/equipment_rules.py`,
+    `tests/test_equipment_rules.py`.
+- **R227** — The Paladin's two chosen vows (Paladin Weapon, Paladin Protection) are
+  each the Vow of Poverty or the Paladin's own words. The Vow of Poverty's "mundane
+  quality equipment (except their Paladin Weapon)" is Standard quality, the dedicated
+  weapon apart: other items are problems on the sheet. Spending Kingdom Favour on Gift
+  of Wealth gives a warning.
+  - Pages: Paladins (86, "Example Vows"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guilds/paladins.yaml`,
+    `src/tl_character_creator/character/equipment_rules.py`,
+    `src/tl_character_creator/character/favour.py`, `tests/test_equipment_rules.py`.
 
 ## Unclear: check with the user
 

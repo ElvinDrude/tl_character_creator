@@ -22,7 +22,7 @@ from tl_character_creator.engine import (
     WeaponDetail,
 )
 from tl_character_creator.rules import DataSet, load_curation
-from tl_character_creator.rules.equipment import Quality, RareMaterial
+from tl_character_creator.rules.equipment import Material, Quality
 from tl_character_creator.rules.weapons import WeaponType
 
 
@@ -222,7 +222,7 @@ def test_shillelagh_power_is_capped_at_the_base_with_quality(
         *castings("Tree", "Trip", *shillelagh),
     ]
     club = WeaponItem(weapon="1H Club", quality=Quality.LEGENDARY)
-    silver = WeaponItem(weapon="2H Staff", material=RareMaterial.SILVER)
+    silver = WeaponItem(weapon="2H Staff", material=Material.SILVER)
     [found] = what_if(replayer, engine, events, club, silver)
     normal, power = found.cases[:2]
     assert (normal.best_for, normal.damage.damage) == (BestFor.NORMAL, 7 + 6)

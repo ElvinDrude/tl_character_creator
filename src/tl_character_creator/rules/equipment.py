@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from .frozen import FrozenModel
 from .skill_names import SkillChain
@@ -30,13 +30,29 @@ class Quality(StrEnum):
     LEGENDARY = "Legendary"
 
 
-class RareMaterial(StrEnum):
-    """A rare material a weapon can be made of (The System page, "Weapon Material"):
-    "Silver | Does Through damage to Were-creatures", Cold Iron likewise to Fae.
-    Both are metals."""
+class Material(StrEnum):
+    """What a weapon is made of: its kind's, from the Normal Damage table's Material
+    column ("the default material that the weapon is constructed from"), or an item's
+    own when it's different, e.g. a rare metal (The System page, "Weapon Material":
+    "Silver | Does Through damage to Were-creatures", Cold Iron likewise to Fae) or a
+    sword made of bone (R226)."""
 
+    DEFAULT = "Default"
+    """An item made of its kind's default material (never a kind's own)."""
+    METAL = "Metal"
     SILVER = "Silver"
     COLD_IRON = "Cold Iron"
+    WOOD = "Wood"
+    BONE = "Bone"
+    STONE = "Stone"
+    BODY = "Body"
+    """Fists and claws (the table's Material is blank)."""
+
+    @property
+    def metal(self) -> bool:
+        """Whether it's a metal (Silver and Cold Iron are; an item's `DEFAULT` isn't
+        known until `WeaponItem.made_of` resolves it)."""
+        return self in (Material.SILVER, Material.COLD_IRON, Material.METAL)
 
 
 class DamageType(StrEnum):
@@ -77,7 +93,9 @@ class WeaponKind(FrozenModel):
     name: str
     category: WeaponCategory
     modes: list[DamageMode] = Field(min_length=1)
-    material: str | None = None
+    material: Material
+    """What it's made of: the table's Material, with a metal head on a wooden haft
+    ("Head: Metal, Haft: Wood") as metal (R226)."""
     weapon_types: list[WeaponType] = Field(min_length=1)
     """The weapon types whose skills it's used with (a Staff: Staff or 2H Polearm)."""
     strength_class: StrengthClass
@@ -87,11 +105,14 @@ class WeaponKind(FrozenModel):
     """Its damage is "Soft" (fists): no bruising damage."""
     characteristics: str | None = None
 
-    @property
-    def metal(self) -> bool:
-        """Whether it's made of metal, as the table's Material says ("Metal", or a
-        "Head: Metal" on a wooden haft)."""
-        return "Metal" in (self.material or "")
+    @field_validator("material")
+    @classmethod
+    def _own_material(cls, material: Material) -> Material:
+        """A kind's material is the default, so it can't be `Material.DEFAULT`."""
+        if material is Material.DEFAULT:
+            raise ValueError("a weapon kind's material is its own, not DEFAULT")
+
+        return material
 
 
 class ShieldSize(StrEnum):

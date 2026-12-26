@@ -21,8 +21,8 @@ from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.equipment import (
     DamageType,
+    Material,
     Quality,
-    RareMaterial,
     StrengthClass,
     WeaponCategory,
 )
@@ -150,7 +150,7 @@ def test_quality_and_no_skill(replayer: Replayer, engine: CostEngine) -> None:
     """787: Reena's "Superior Cold Iron 1H Sword" with Proficiency and Strength does
     6; with no skill the total is halved (Traci, before her Strengthen: 7 -> 3)."""
     reena = WeaponItem(
-        weapon="1H Sword", quality=Quality.SUPERIOR, material=RareMaterial.COLD_IRON
+        weapon="1H Sword", quality=Quality.SUPERIOR, material=Material.COLD_IRON
     )
     events = [*weapon_skill("1H Weapon", ONE_SHARP, 1), *strength(1)]
     [result] = damage(replayer, engine, events, reena)

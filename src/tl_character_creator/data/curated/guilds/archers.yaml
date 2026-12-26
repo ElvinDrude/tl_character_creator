@@ -128,15 +128,23 @@ requirements:
       - type: requirement
 
   - text: "never wear heavy armour,"
-    note: Shown, and buying heavy armour skills gives a warning (user ruling).
+    note: >-
+      Shown; buying heavy armour skills gives a warning, and heavy armour in the inventory
+      is a problem on the sheet (R60).
     effects:
       - type: requirement
       - type: forbid_skills
         skills: {group: heavy_armour}
+      - type: forbid_equipment
+        heavy_armour: true
 
   - text: "never use any shield other than a small shield,"
-    note: Shown, and buying Large Shield skills gives a warning (user ruling).
+    note: >-
+      Shown; buying Large Shield skills gives a warning, and a large shield in the
+      inventory is a problem on the sheet (R60).
     effects:
       - type: requirement
       - type: forbid_skills
         skills: {group: large_shields}
+      - type: forbid_equipment
+        small_shields_only: true

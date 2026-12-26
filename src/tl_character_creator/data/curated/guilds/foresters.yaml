@@ -104,11 +104,14 @@ requirements:
   - text: "not wear metal armour (this includes studded leather)."
     note: >-
       Shown, and buying heavy armour or Reinforced (Studded) Leather skills gives a warning
-      (as for the Pathfinders' armour rule).
+      (as for the Pathfinders' armour rule). In the inventory, heavy armour is a problem
+      on the sheet, a Reinforced Leather piece a note: it may be studded (R225).
     effects:
       - type: requirement
       - type: forbid_skills
         skills: {group: heavy_armour, chain: Reinforced Leather}
+      - type: forbid_equipment
+        metal_armour: true
 
   - text: "always assist a fellow Forester if he is in trouble."
     effects:

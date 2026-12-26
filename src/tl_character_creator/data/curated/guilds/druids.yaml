@@ -82,12 +82,17 @@ requirements:
 
   - text: "not use/manufacturer any metal weapon or wear/manufacturer any metal armour."
     note: >-
-      Metal armour is the heavy armour chains; buying those warns, as for the Pathfinders.
-      Weapons are ignored: the character is assumed to use non-metal versions (user ruling).
+      Metal armour as for the Foresters: buying heavy armour or Reinforced (Studded)
+      Leather skills, or Make Superior Heavy Armour, warns, as for the Dark Druids; in
+      the inventory, heavy armour is a problem on the sheet, a Reinforced Leather piece a
+      note (R73, R225). A weapon is metal by its material, or its kind's (R226).
     effects:
       - type: requirement
       - type: forbid_skills
-        skills: {group: heavy_armour}
+        skills: {group: heavy_armour, chain: Reinforced Leather, names: [Make Superior Heavy Armour]}
+      - type: forbid_equipment
+        metal_armour: true
+        metal_weapons: true
 
   - text: "never learn spells which needlessly destroy nature (e.g. Radiate/Immolate)."
     note: The named examples warn; other spells are a matter of judgement (shown).

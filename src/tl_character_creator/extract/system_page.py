@@ -14,6 +14,7 @@ from tl_character_creator.rules.equipment import (
     CoverageDR,
     DamageMode,
     DamageType,
+    Material,
     Quality,
     QualityBonuses,
     StrengthClass,
@@ -62,6 +63,23 @@ SPECIAL_TYPES = {
 _DAMAGE = re.compile(r"^(\d+)\+?$")
 
 
+def _material(name: str, text: str) -> Material:
+    """A weapon kind's material from the table's Material column: blank for fists and
+    claws, one material ("Metal"), or one per part ("Head: Metal, Haft: Wood"), where
+    any metal part makes it metal (R226)."""
+    if not text:
+        return Material.BODY
+
+    parts = {Material(part.split(":")[-1].strip()) for part in text.split(",")}
+    if Material.METAL in parts:
+        return Material.METAL
+
+    if len(parts) != 1:
+        raise ValueError(f"{SYSTEM_PAGE}: {name}: unexpected materials {text!r}")
+
+    return parts.pop()
+
+
 def extract_weapons(pages: SnapshotPages) -> list[WeaponKind]:
     """The Normal Damage table's weapon kinds."""
     table = _table_after(pages.soup(SYSTEM_PAGE), "normal")
@@ -83,7 +101,7 @@ def extract_weapons(pages: SnapshotPages) -> list[WeaponKind]:
                 name=name,
                 category=category,
                 modes=_modes(name, damage, damage_type),
-                material=material or None,
+                material=_material(name, material),
                 weapon_types=_weapon_types(name, category, damage_type),
                 strength_class=_strength_class(name),
                 soft="is Soft" in (characteristics or ""),

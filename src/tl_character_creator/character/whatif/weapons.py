@@ -56,7 +56,7 @@ from ...rules.effects import (
     StrengthWhile,
     amount_value,
 )
-from ...rules.equipment import DamageMode
+from ...rules.equipment import DamageMode, Material
 from ...rules.frozen import FrozenModel
 from ..combat import (
     Boost,
@@ -303,7 +303,7 @@ def _cases(
     person_labels = [line.source for line in (strength, person.base) if line.source]
     skilled = skilled_with(kind, state)
     weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known, skilled)]
-    metal = item.material is not None or kind.metal  # rare materials are metals
+    material = item.made_of(kind)
     rules = engine.dataset.weapon_skills
     focus = focus_line(item, kind, state, rules)
     converts = skilled and focus is not None and focus.amount > 0
@@ -314,7 +314,7 @@ def _cases(
         for picks, variant, convert in product(
             product(*options), variants, conversions
         ):
-            normal, power, used = _combine(chosen, picks, mode, metal, skilled)
+            normal, power, used = _combine(chosen, picks, mode, material, skilled)
             ability = variant.boost
             boost = replace(
                 person,
@@ -368,7 +368,7 @@ def _combine(
     chosen: list[Cast],
     picks: tuple[list[CastingEffect], ...],
     mode: DamageMode,
-    metal: bool,
+    material: Material,
     skilled: bool,
 ) -> tuple[Boost, list[tuple[PowerDamage, Cast]], list[str]]:
     """The best Normal damage and the Power damage these castings (with these options)
@@ -379,18 +379,14 @@ def _combine(
     used: list[str] = []
     for cast, effects in zip(chosen, picks, strict=True):
         for effect in effects:
-            if isinstance(effect, NormalDamage) and _fits(effect, mode, metal):
+            if isinstance(effect, NormalDamage) and _fits(effect, mode, material):
                 amount = effect.amount(cast.n)
                 if amount > normal.normal.amount:
                     normal = Boost(
                         normal=ValueLine(source=cast.label, amount=amount),
                         raises_strength_limit=effect.raises_strength_limit,
                     )
-            elif (
-                isinstance(effect, PowerDamage)
-                and skilled
-                and not (effect.non_metal and metal)
-            ):
+            elif isinstance(effect, PowerDamage) and skilled and effect.suits(material):
                 if effect.amount(cast.n) > 0:
                     power.append((effect, cast))
                     used.append(cast.label)
@@ -401,13 +397,13 @@ def _combine(
     return normal, power, used
 
 
-def _fits(effect: NormalDamage, mode: DamageMode, metal: bool) -> bool:
+def _fits(effect: NormalDamage, mode: DamageMode, material: Material) -> bool:
     """Whether a Normal damage casting can be on a weapon used this way (Blade Sharp:
     Sharp damage; Bludgeon: Blunt; Shillelagh: non-metal)."""
     if effect.damage_type is not None and effect.damage_type is not mode.damage_type:
         return False
 
-    return not (effect.non_metal and metal)
+    return effect.suits(material)
 
 
 def _call(effect: PowerDamage, cast: Cast, damage: WeaponDamage) -> PowerCall:

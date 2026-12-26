@@ -25,7 +25,7 @@ from ..engine import (
 from ..rules.characters import STARTING_CP
 from ..rules.companions import CompanionAbility
 from ..rules.equipment import BodyLocation
-from ..rules.favour import TuitionKind
+from ..rules.favour import BoonKind, TuitionKind
 from ..rules.frozen import FrozenModel
 from ..rules.stats import Stat, ThresholdStat
 from .findings import CharacterCheck
@@ -255,19 +255,6 @@ class AdjustFavour(_Event):
 
     type: Literal[EventType.ADJUST_FAVOUR] = EventType.ADJUST_FAVOUR
     amount: int
-
-
-class BoonKind(StrEnum):
-    """The Kingdom Favour boons (650): the `kind` field in saved data."""
-
-    THRESHOLD_INCREASE = "threshold_increase"
-    ADEPT_SKILL = "adept_skill"
-    GIFT_OF_WEALTH = "gift_of_wealth"
-    SPECIAL_TUITION = "special_tuition"
-    TUITION = "tuition"
-    BACKGROUND_APPRENTICESHIP = "background_apprenticeship"
-    HERO_ABILITY = "hero_ability"
-    RESTORATION_OF_THE_SPIRIT = "restoration_of_the_spirit"
 
 
 class ThresholdIncrease(_Boon):

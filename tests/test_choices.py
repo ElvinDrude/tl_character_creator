@@ -291,7 +291,9 @@ def test_paladin_vows_once_from_their_guild_rank(replayer: Replayer) -> None:
         race="Human", classes=["Warrior"], cp=50, joins=GuildJoining(guild="Paladins")
     )
     vow = MakeChoice(
-        choice="paladin_weapon_vow", value=text("I shall never strike first")
+        choice="paladin_weapon_vow",
+        option="Own vow",
+        value=text("I shall never strike first"),
     )
     replay = play(replayer, paladin, vow, vow)
     assert checks(replay, 1) == []

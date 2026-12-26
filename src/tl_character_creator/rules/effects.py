@@ -30,6 +30,7 @@ from pydantic import (
 from .casting_effects import CastingOption
 from .castings import CastingKind, CastingListKind
 from .equipment import Quality
+from .favour import BoonKind
 from .frozen import FrozenModel
 from .skill_names import MasteryStep
 from .stats import Stat, ThresholdStat
@@ -252,6 +253,8 @@ class EffectType(StrEnum):
     CASTING_LIST_ACCESS = "casting_list_access"
     EXTRA_CASTINGS = "extra_castings"
     FORBID_SKILLS = "forbid_skills"
+    FORBID_EQUIPMENT = "forbid_equipment"
+    FORBID_BOONS = "forbid_boons"
     RESTRICTED = "restricted"
     REQUIRE_PATH = "require_path"
     REQUIRE_RACE = "require_race"
@@ -452,6 +455,40 @@ class ForbidSkills(_TargetsSkillsOrCastings):
     """A guild requirement never to learn some skills: a warning on the character."""
 
     type: Literal[EffectType.FORBID_SKILLS] = EffectType.FORBID_SKILLS
+
+
+class ForbidEquipment(_EffectBase):
+    """A guild requirement or vow never to wear or use some equipment, checked against
+    the inventory: a problem on the character sheet, or a note where the inventory
+    can't tell (`character.equipment_rules`)."""
+
+    type: Literal[EffectType.FORBID_EQUIPMENT] = EffectType.FORBID_EQUIPMENT
+    rule: str | None = None
+    """What the sheet calls the rule (e.g. "Vow of Poverty"; default: the curated
+    text)."""
+    heavy_armour: bool = False
+    """Heavy armour: Pathfinders and Archers "never wear heavy armour" (R60)."""
+    metal_armour: bool = False
+    """Metal armour: heavy armour, with a note on Reinforced Leather pieces, which may
+    be studded ("not wear metal armour (this includes studded leather)": R225)."""
+    metal_weapons: bool = False
+    """Metal weapons, by the item's material or its kind's (R226)."""
+    small_shields_only: bool = False
+    """"Never use any shield other than a small shield" (R60)."""
+    standard_quality_only: bool = False
+    """Only Standard quality items, the dedicated weapon apart: the Vow of Poverty's
+    "use only mundane quality equipment (except their Paladin Weapon)" (R227)."""
+
+
+class ForbidBoons(_EffectBase):
+    """Kingdom Favour boons the character may not choose: a warning on spending
+    Favour on one (the Vow of Poverty: "They may not choose the 'Gift of Wealth'
+    Kingdom Favour option", R227)."""
+
+    type: Literal[EffectType.FORBID_BOONS] = EffectType.FORBID_BOONS
+    rule: str
+    """What the warning calls the rule (e.g. "Vow of Poverty")."""
+    boons: list[BoonKind] = Field(min_length=1)
 
 
 class Restricted(_TargetsSkillsOrCastings):
@@ -851,6 +888,8 @@ Effect = Annotated[
     | CastingListAccess
     | ExtraCastings
     | ForbidSkills
+    | ForbidEquipment
+    | ForbidBoons
     | Restricted
     | RequirePath
     | RequireRace
