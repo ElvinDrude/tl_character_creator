@@ -1042,6 +1042,25 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   without skill; no armour skills), metal armour only.
   - Pages: Magic (44), The System (New) (787, "Dexterity Penalty"). Date: 2026-12-26.
     Applied in: `src/tl_character_creator/character/armour.py`.
+- **R191** — Strengthen on armour and armour skills have separate caps: each adds at most
+  the piece's base (with quality), so armour can reach triple its base (as weapons:
+  R163).
+  - Pages: Order (790, "Strengthen"), Skills (799, "Armour"). Date: 2026-12-26. Applied
+    in: M5b slice 2b (to build).
+- **R192** — The Forms (Fire / Earth / Water / Air / Light / Dark Form, Tree / Were /
+  Cloud / Seasonal / Dire Form) are in the armour what-if: their armour and damage
+  reduction options are curated, the best mix picked.
+  - Pages: the Forms' lists. Date: 2026-12-26. Applied in: M5b slice 2b (to build).
+- **R193** — Protection that works only against some attacks (Bless on a person against
+  Undead, Elemental Protection, Life Shield) is shown as notes with what it works
+  against, not in the locations' totals.
+  - Pages: Life (493), Seasonal (68). Date: 2026-12-26. Applied in: M5b slice 2b (to
+    build).
+- **R194** — Within one School / Principle / Sect, the defensive castings' Normal and
+  Power protective values are each the highest of its castings'; then the best of
+  physical armour, spells and miracles counts.
+  - Pages: Castings (797, "Stacking Defensive Spells/Miracles"). Date: 2026-12-26.
+    Applied in: M5b slice 2b (to build).
 
 ## Unclear: check with the user
 

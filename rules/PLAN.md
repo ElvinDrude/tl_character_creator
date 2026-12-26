@@ -916,8 +916,18 @@ changes what a character saves). To design with the user; the rules found so far
     - 2a-ii (done, `c6a51b8`): the Dexterity and Casting Penalties (metal: R187; the same armour points:
       R190; Manoeuvre in Armour, Transcend Armour), effective Dexterity, Troll Skin /
       Magnetic Beast Alloy DR.
-  - 2b: armour castings (Strengthen, Iron / Bark / Fur Skin, Fire Skin and other Power
-    armour, Bless against Undead, damage reduction and its stacking) in the what-if.
+  - 2b: armour castings, in two parts:
+    - 2b-i: their effects as curated data (Strengthen on armour: R191; Iron / Bark / Fur
+      Skin, Mystic Armour, Harden, Eye of the Storm; Fire / Storm Skin; Displacement,
+      Camouflage, the Immunities; the Forms' options: R192; Toughness and Dexterity
+      castings; Transcend Armour; conditional ones as notes: R193), and the review of
+      every candidate.
+    - 2b-ii: the armour what-if with the character's own castings at full strength and
+      down-cast: one School / Principle each, each group's best value (R194), the best
+      of physical, spells and miracles; armouring castings' Dexterity Penalty (the
+      worse taken); Toughness / Dexterity castings with the skill (the best cast);
+      Strengthen on the suit; the Animal Druid's Fur Skin penalty; the Bladesinger's
+      Mystic Armour trade.
   - 3: shields: breakage 12 + skill steps + quality, Strengthen / Reinforce.
   - Later, for the planner: choosing which armour to wear (a helmet left off) to
     minimise the Dexterity Penalty.
