@@ -23,7 +23,9 @@ which provide armour have their effects added to this value": R208), the higher 
 them if it doesn't (a Paladin's: R189, R208); and Toughness ("1 point of Normal
 protection which is added to the Normal protection they gain from any physical
 armour"). Guild armour with a condition ("against Undead") is in the
-stats' conditional bonuses, not here.
+stats' conditional bonuses, not here. A Gladiator's only Power armour is Gladiator
+Points': Daily Power Armour, with the what-if's Temporary Power Armour, which stacks
+with it (R232, R233).
 
 The **Dexterity Penalty** is "the average of his Normal armour on all locations
 rounded up": each layer's armour points are its base and quality's protection bonus,
@@ -73,6 +75,7 @@ from ..rules.skill_names import (
     SkillName,
     chain_step,
 )
+from .gladiator_points import daily_power_armour, only_gladiator_power_armour
 from .inventory import ArmourItem
 from .lines import NO_LINE, ValueLine, capped_line
 from .state import CharacterState
@@ -174,6 +177,8 @@ class ArmourBoost:
     the skill and the castings."""
     dexterity_bonus: ValueLine = NO_LINE
     """Dexterity levels from an ability in use (e.g. Noble Sacrifice)."""
+    power_bonus: ValueLine = NO_LINE
+    """Gladiator Points' Temporary Power Armour, added to Daily Power Armour."""
 
 
 def armour_sheet(
@@ -184,9 +189,15 @@ def armour_sheet(
     boost = boost or ArmourBoost()
     worn = [item for item in state.inventory if isinstance(item, ArmourItem)]
     problems = [p for item in worn for p in _split_problems(item, engine)]
+    daily = daily_power_armour(state, engine)
+    problems += daily.problems
     guild = _guild_armour(state, engine)
     stats = character_stats(state, engine)
-    power = guild.stacking_power + max(guild.alone_power, boost.power.amount)  # R208
+    if only_gladiator_power_armour(state, engine):  # R233
+        power = daily.power.amount + boost.power_bonus.amount  # they stack (517)
+    else:
+        power = guild.stacking_power + max(guild.alone_power, boost.power.amount)
+
     locations: list[LocationArmour] = []
     for location in BodyLocation:
         pieces = [item for item in worn if location in item.locations]

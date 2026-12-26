@@ -210,7 +210,9 @@ A small hand-written table, because the site uses these phrases without defining
 | `innate_casting` | `casting`, `level` (Scale), `uses_per_day` (Scale), `natural: bool`, `target` | Tree Druids "Innate Plant Walk"; "Innate Tree Charm 1 once/day at Guild Rank 20 ... improves by 1 for every 10"; Corporal "Remove Fear(R) on one Defender 1/day" |
 | `casting_modifier` | `casting` (selector), `change` (text), optional `level_bonus` (Scale), optional `option` (another way to cast it on a weapon: a casting effects option) | Temple of Death "All Fear miracles gain a bonus of Guild Rank/15"; Humacti "+GR/10 Willpower added to Turn/Destroy Undead"; Weather Druid Lightning Dart chaining; Bladesinger Mystic Blade as Normal damage (`option`) |
 | `ability` | `name`, `level` (Scale), `uses_per_day` (Scale), `pool` (Scale), `text` | Paladins Lay on Hands (pool = Guild Rank); Gladiator Points; Bladesinger Self Healing; Berserk Rage (uses = Rank/5) |
-| `point_boost` | `ability` (whose pool pays), `boost` (normal_damage, power_damage, strength), `cost`, `overuse`, `call` (Power damage only), `duration` | Gladiator Points: Normal Damage, Power Damage, Boost Strength |
+| `point_boost` | `ability` (whose pool pays), `boost` (normal_damage, power_damage, strength, power_armour, toughness), `cost`, `overuse`, `call` (Power damage only), `duration` | Gladiator Points: Normal Damage, Power Damage, Boost Strength, Temporary Power Armour, Boost Toughness |
+| `daily_power_armour` | `ability`, `stats` (the physical stats setting the thresholds), `beyond` (points per point past them) | Gladiator Points' Daily Power Armour, in an `any_time` choice whose `level` value is the amount (R232) |
+| `own_power_armour_only` | `ability` | Gladiators: their only Power armour is Gladiator Points' (R233) |
 | `stat_while` | `ability`, `stat` (strength, toughness, dexterity), `levels`, `duration`, `supersedes` (abilities it improves on), `minimum` (the stat is at least `levels`, not raised by them) | Berserk Rage +1 Strength category, Greater Berserk Rage +2 and +2 Toughness; Noble / Heroic / Supreme Sacrifice's Dexterity and Toughness (Heroic supersedes Noble) and Strength (`minimum`: Noble's Double Strength); Self Preservation's |
 | `dedicated_weapon` | `ability` (the ability whose level it takes), `casting_list`, `casting` (a curated casting effects title), `plus`, `qualities` (list of `{from_level, quality}`) | Paladin dedicated weapon: Strengthen <n>, or Bless <n+1>; Superior, Master at level 5, Legendary at 10 |
 | `treated_as_having` | `skill`, `scope` | Towers "Work with Cabal skill with other members of their Tower" |
@@ -225,7 +227,7 @@ When a bonus offers options, the effects sit inside a `choice`:
 ```yaml
 - type: choice
   id: pathfinder_weapon_chain          # saved on the character
-  made: on_joining                     # on_joining | each_time | at_guild_rank
+  made: on_joining                     # on_joining | each_time | at_guild_rank | any_time (the latest pick replaces the earlier)
   options:
     - label: Dagger
       effects: [{type: cost_multiplier, factor: 1/2, skills: {chain: Dagger, steps: basic}}]
@@ -276,7 +278,7 @@ something the options can't list; the character records it with the pick
 
 | Field | Meaning | Example |
 | --- | --- | --- |
-| `value` | `text` (free text), `chain` (a list and chain), `skill` (a skill, a ritual / Enchant Item level, a spell chain, or a level of a list's spells) | Artificer item type; Towers chain; Temple of Freedom pick |
+| `value` | `text` (free text), `chain` (a list and chain), `skill` (a skill, a ritual / Enchant Item level, a spell chain, or a level of a list's spells), `level` (a number alone) | Artificer item type; Towers chain; Temple of Freedom pick; Gladiator Daily Power Armour |
 | `effects` | effects of each pick, whatever its option, shown with its value | Towers' +1 for the chosen chain; an Amazon immunity |
 | `level` | each pick names a level, at most this (an `Amount`) when it's made | Amazon abilities: `{per: rank, every: 20, step: 2, maximum: 10}` |
 | `count_from` | the count is one per `every` levels of these skills (all lists) | Artificers: `{skills: [Enchant Item, Consecrate Item], every: 5}` |

@@ -270,6 +270,8 @@ class EffectType(StrEnum):
     ABILITY = "ability"
     DEDICATED_WEAPON = "dedicated_weapon"
     POINT_BOOST = "point_boost"
+    DAILY_POWER_ARMOUR = "daily_power_armour"
+    OWN_POWER_ARMOUR_ONLY = "own_power_armour_only"
     STAT_WHILE = "stat_while"
     TREATED_AS_HAVING = "treated_as_having"
     EQUIPMENT = "equipment"
@@ -685,6 +687,11 @@ class PointBoostKind(StrEnum):
     """+1 Power damage per unit, with its call."""
     STRENGTH = "strength"
     """+1 Strength level per unit, on the skill."""
+    POWER_ARMOUR = "power_armour"
+    """+1 Power armour per unit (Temporary Power Armour), adding to Daily Power
+    Armour."""
+    TOUGHNESS = "toughness"
+    """+1 Toughness level per unit, on the skill and castings."""
 
 
 class PointBoost(_EffectBase):
@@ -723,6 +730,49 @@ class PointBoost(_EffectBase):
             units += 1
 
         return units
+
+
+PhysicalStat = Literal[Stat.WILLPOWER, Stat.TOUGHNESS, Stat.DEXTERITY]
+"""The physical stats whose levels set Daily Power Armour's thresholds."""
+
+
+class DailyPowerArmour(_EffectBase):
+    """Points of an ability's pool set aside for the day as Power protection (Gladiator
+    Points: "For 1 point the Gladiator can have 1 point of Power Protection. This is a
+    permanent effect. The amount may be changed at dawn or during trancing"). Each
+    point costs more past thresholds of the character's physical stats, highest first:
+    1 each up to the first, 2 up to the second, 3 up to the third, then `beyond` (e.g.
+    "Nightshade has 5 Dexterity, 2 Willpower and 1 Toughness. He has a first Daily
+    Power Armour threshold of 5 (at 1 GP per point), a second of 2 (at 2 GP per
+    point), and a third of 1 (at 3 GP per point). All further Daily Power Armour above
+    8 is 4 GP per point"). The amount is a guild pick, made again when it changes
+    (R232)."""
+
+    type: Literal[EffectType.DAILY_POWER_ARMOUR] = EffectType.DAILY_POWER_ARMOUR
+    ability: str
+    """The `Ability` whose pool pays."""
+    stats: list[PhysicalStat] = Field(min_length=1)
+    beyond: int = Field(ge=1)
+    """Points per point past the last threshold."""
+
+    def cost(self, amount: int, levels: list[int]) -> int:
+        """The points this much Power protection costs, with these stat levels."""
+        total, left = 0, amount
+        for price, size in enumerate(sorted(levels, reverse=True), start=1):
+            used = min(left, size)
+            total += used * price
+            left -= used
+
+        return total + left * self.beyond
+
+
+class OwnPowerArmourOnly(_EffectBase):
+    """The character's only Power armour is this ability's: castings and other
+    armour give them none (Gladiators: "Never allow spells or miracles which enhance
+    their natural fighting abilities to be cast on them": R233)."""
+
+    type: Literal[EffectType.OWN_POWER_ARMOUR_ONLY] = EffectType.OWN_POWER_ARMOUR_ONLY
+    ability: str
 
 
 BoostedStat = Literal[Stat.STRENGTH, Stat.TOUGHNESS, Stat.DEXTERITY]
@@ -813,6 +863,9 @@ class ChoiceTiming(StrEnum):
     at their first officer rank)."""
     EACH_TIME = "each_time"
     """Every time the bonus comes round (Circle / Druid surcharge reductions)."""
+    ANY_TIME = "any_time"
+    """Made again whenever it changes, the latest pick replacing the earlier (e.g.
+    Daily Power Armour: "The amount may be changed at dawn or during trancing")."""
     AT_GUILD_RANK = "at_guild_rank"
 
 
@@ -835,6 +888,8 @@ class ValueKind(StrEnum):
     """Free text: an item type, a vow, an immunity, an ability."""
     CHAIN = "chain"
     """A spell / miracle chain: a casting list and a chain name (Towers)."""
+    LEVEL = "level"
+    """A number alone (e.g. the Daily Power Armour a Gladiator sets)."""
     SKILL = "skill"
     """A race-table skill (with a list and level for rituals / Enchant Item), a spell
     chain, or a level of a list's spells (Temple of Freedom's half-cost picks)."""
@@ -918,6 +973,8 @@ Effect = Annotated[
     | Ability
     | DedicatedWeapon
     | PointBoost
+    | DailyPowerArmour
+    | OwnPowerArmourOnly
     | StatWhile
     | TreatedAsHaving
     | Equipment

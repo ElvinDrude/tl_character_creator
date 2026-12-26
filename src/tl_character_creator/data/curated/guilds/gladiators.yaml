@@ -21,7 +21,10 @@ bonuses:
       "The Gladiator gains one Gladiator point for every 3 Guild Ranks." (Gladiator Points
       section). The boosts that change weapon damage (the section's Normal Damage, Power
       Damage and Boost Strength, each "Overuse: ..." and "For N points ...") are
-      `point_boost`s, for the weapon what-if (R175, R176); the others are in the text.
+      `point_boost`s, for the weapon what-if (R175, R176); so are Temporary Power Armour
+      and Boost Toughness, for the armour what-if. Daily Power Armour is a pick, made
+      again whenever the Gladiator changes it (R232). The Gladiator's only Power armour
+      is Gladiator Points' (R233). The others are in the text.
     effects:
       - type: ability
         name: Gladiator Points
@@ -49,6 +52,29 @@ bonuses:
         cost: 3
         overuse: 3
         duration: 15 minutes
+      - type: point_boost
+        ability: Gladiator Points
+        boost: power_armour
+        cost: 1
+        overuse: 10
+        duration: 15 minutes
+      - type: point_boost
+        ability: Gladiator Points
+        boost: toughness
+        cost: 2
+        overuse: 3
+        duration: 15 minutes
+      - type: choice
+        id: gladiator_daily_power_armour
+        made: any_time
+        value: level
+        effects:
+          - type: daily_power_armour
+            ability: Gladiator Points
+            stats: [willpower, toughness, dexterity]
+            beyond: 4
+      - type: own_power_armour_only
+        ability: Gladiator Points
 
 advanced_training:
   - text: "Melee Weapon skills to Legendary Mastery."

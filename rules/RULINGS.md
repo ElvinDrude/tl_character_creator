@@ -1228,6 +1228,29 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/rules/effects.py` (`StatWhile.minimum`),
     `src/tl_character_creator/character/whatif/weapons.py`,
     `tests/test_ability_armour.py`.
+- **R232** — A Gladiator's Daily Power Armour is a guild pick (a `MakeChoice` naming the
+  amount), made again whenever it changes ("The amount may be changed at dawn or
+  during trancing"): the latest counts. It's shown on the plain armour sheet, with its
+  Gladiator Points set aside (a problem if they're more than the pool). The what-ifs
+  spend only the points left: on Temporary Power Armour or Toughness for armour, and
+  on weapon boosts.
+  - Pages: Gladiators (517, "Daily Power Armour"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
+    `src/tl_character_creator/character/gladiator_points.py`,
+    `src/tl_character_creator/character/guilds.py` (`any_time` picks),
+    `src/tl_character_creator/character/armour.py`,
+    `src/tl_character_creator/character/whatif/armour.py`,
+    `src/tl_character_creator/character/whatif/weapons.py`,
+    `tests/test_gladiator_armour.py`.
+- **R233** — A Gladiator's only Power armour is Gladiator Points' (Daily Power Armour,
+  with Temporary Power Armour, which stack with each other): it doesn't add to other
+  Power armour, and castings or other armour give a Gladiator none.
+  - Pages: Gladiators (517, "Daily Power Armour"; "Never allow spells or miracles which
+    enhance their natural fighting abilities to be cast on them"). Date: 2026-12-26.
+    Applied in: `src/tl_character_creator/rules/effects.py` (`OwnPowerArmourOnly`),
+    `src/tl_character_creator/character/armour.py`,
+    `src/tl_character_creator/character/whatif/armour.py`,
+    `tests/test_gladiator_armour.py`.
 
 ## Unclear: check with the user
 

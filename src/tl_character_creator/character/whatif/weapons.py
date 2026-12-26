@@ -55,10 +55,8 @@ from ...rules.casting_effects import (
     WeaponSkill,
 )
 from ...rules.effects import (
-    Ability,
     PointBoost,
     PointBoostKind,
-    amount_value,
 )
 from ...rules.equipment import (
     DamageMode,
@@ -78,10 +76,10 @@ from ..combat import (
     skilled_with,
     weapon_step,
 )
+from ..gladiator_points import gladiator_boosts, gladiator_points_left
 from ..inventory import WeaponItem
 from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
-from ..stats import BonusInForce, bonuses_in_force
 from .abilities import abilities_in_use
 from .castings import (
     WHAT_IF_DROPS,
@@ -147,7 +145,6 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
     character's castings at full strength and down-cast; then with each ability in use
     (Berserk Rage, Gladiator Points), with and without castings."""
     known = known_castings(state, engine)
-    bonuses = bonuses_in_force(state, engine)
     found: list[WeaponWhatIf] = []
     items = [item for item in state.inventory if isinstance(item, WeaponItem)]
     claws = [k for k in known if effects_of(k, ClawDamage)]
@@ -159,7 +156,7 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
             situations = [
                 _NO_ABILITY,
                 *_strength_abilities(state, engine),
-                *_point_boosts(item, mode, bonuses, state, engine),
+                *_gladiator_points(item, mode, state, engine),
             ]
             cases = [
                 case
@@ -198,51 +195,35 @@ def _strength_abilities(
     return found
 
 
-def _point_boosts(
-    item: WeaponItem,
-    mode: DamageMode,
-    bonuses: list[BonusInForce],
-    state: CharacterState,
-    engine: CostEngine,
+def _gladiator_points(
+    item: WeaponItem, mode: DamageMode, state: CharacterState, engine: CostEngine
 ) -> list[tuple[_Variant, ...]]:
-    """Each ability whose pool buys combat boosts (Gladiator Points), as two variants
-    (R175): every point split between Normal damage and Strength for the most Normal
-    damage on this weapon, and every point on Power damage."""
-    pools = {
-        b.active.effect.name: amount_value(b.active.effect.pool, b.guild_rank, b.rank)
-        for b in bonuses
-        if isinstance(b.active.effect, Ability) and b.active.effect.pool is not None
-    }
-    boosts: dict[str, dict[PointBoostKind, PointBoost]] = {}
-    for bonus in bonuses:
-        effect = bonus.active.effect
-        if isinstance(effect, PointBoost) and pools.get(effect.ability):
-            boosts.setdefault(effect.ability, {})[effect.boost] = effect
+    """Gladiator Points' boosts, as two variants (R175): every point split between
+    Normal damage and Strength for the most Normal damage on this weapon, and every
+    point on Power damage; the points Daily Power Armour sets aside aren't spent
+    (R232)."""
+    points = gladiator_points_left(state, engine)
+    kinds = {boost.boost: boost for boost in gladiator_boosts(state, engine)}
+    if not points or not kinds:
+        return []
 
-    found: list[tuple[_Variant, ...]] = []
-    for ability, kinds in boosts.items():
-        points = pools[ability]
-        variants: list[_Variant] = []
-        normal = _best_normal(ability, points, kinds, item, mode, state, engine)
-        if normal is not None:
-            variants.append(normal)
+    variants: list[_Variant] = []
+    normal = _gladiator_normal(points, kinds, item, mode, state, engine)
+    if normal is not None:
+        variants.append(normal)
 
-        power = kinds.get(PointBoostKind.POWER_DAMAGE)
-        units = power.most_units(points) if power else 0
-        skilled = skilled_with(engine.dataset.weapon(item.weapon), state)
-        if power and units and skilled:
-            boost = Boost(power=PowerCall(call=power.call or "", amount=units))
-            label = f"{ability} ({power.duration}): {power.call} {units}"
-            variants.append(_Variant(boost, label))
+    power = kinds.get(PointBoostKind.POWER_DAMAGE)
+    units = power.most_units(points) if power else 0
+    skilled = skilled_with(engine.dataset.weapon(item.weapon), state)
+    if power and units and skilled:
+        boost = Boost(power=PowerCall(call=power.call or "", amount=units))
+        label = f"{power.ability} ({power.duration}): {power.call} {units}"
+        variants.append(_Variant(boost, label))
 
-        if variants:
-            found.append(tuple(variants))
-
-    return found
+    return [tuple(variants)] if variants else []
 
 
-def _best_normal(
-    ability: str,
+def _gladiator_normal(
     points: int,
     kinds: dict[PointBoostKind, PointBoost],
     item: WeaponItem,
@@ -250,11 +231,12 @@ def _best_normal(
     state: CharacterState,
     engine: CostEngine,
 ) -> _Variant | None:
-    """The split of a pool between Normal damage and Strength levels that does the
-    most Normal damage with this weapon (fewer Strength levels on a tie); None if
-    neither can be bought."""
+    """The split of the Gladiator Points left between Normal damage and Strength
+    levels that does the most Normal damage with this weapon (fewer Strength levels on
+    a tie); None if neither can be bought."""
     normal = kinds.get(PointBoostKind.NORMAL_DAMAGE)
     strength = kinds.get(PointBoostKind.STRENGTH)
+    ability = next(iter(kinds.values())).ability
     best: tuple[int, _Variant] | None = None
     levels = 0
     while strength is not None or levels == 0:

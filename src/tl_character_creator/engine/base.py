@@ -640,6 +640,9 @@ def _value_problem(choice: Choice, value: ChoiceValue, dataset: DataSet) -> str 
     if choice.value is ValueKind.TEXT:
         return None if value.text else "say what is chosen"
 
+    if choice.value is ValueKind.LEVEL:
+        return None if value.level is not None else "say the level"
+
     if value.casting_list is not None:
         try:
             casting_list = dataset.casting_list(value.casting_list)

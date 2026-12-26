@@ -789,7 +789,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       then Double / Triple / Quadruple for the highest Noble line tier held) is a
       `minimum`: in the weapon what-if it counts like a cast Strength, only if higher
       than the character's (R231).
-    - Part 2: Gladiator Points. Part 3: Tree Druid Bark Skin.
+    - Done (not yet committed), part 2: Gladiator Points (`character/gladiator_points.py`).
+      Daily Power Armour is a Gladiator guild pick (user: not a field on `Character`
+      or `CharacterState`, as few characters are Gladiators): an `any_time` choice
+      (the latest pick replaces the earlier) with a `level` value, whose
+      `daily_power_armour` effect prices it by the thresholds of Willpower, Toughness
+      and Dexterity (highest first at 1, 2, 3 GP, then 4), a problem if over the pool
+      (R232). It's Power protection on the plain sheet. The Gladiator Points left are
+      what the weapon what-if spends, and the armour what-if's rows: all on Temporary
+      Power Armour (adding to the daily) or all on Toughness (`point_boost` kinds
+      `power_armour`, `toughness`). A Gladiator's only Power armour is Gladiator
+      Points' (`own_power_armour_only`: castings and other armour give none, R233).
+    - Part 3: Tree Druid Bark Skin.
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting

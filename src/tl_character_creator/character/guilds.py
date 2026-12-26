@@ -6,9 +6,13 @@ the Rank at joining (minimum 1)."""
 from __future__ import annotations
 
 from ..engine import (
+    ChoiceValue,
     CostEngine,
 )
-from ..rules.effects import Choice
+from ..rules.effects import (
+    Choice,
+    ChoiceTiming,
+)
 from .checks import (
     first_joining_choices,
     joining_findings,
@@ -113,6 +117,12 @@ def make_choice(
         state.guild = Membership(guild=section.curation.guild, joined_at_rank=0)
 
     guild = state.guild
+    declared = engine.declared_choice(guild.guild, event.choice)
+    earlier = (guild.choices.get(event.choice), guild.values.get(event.choice))
+    if declared is not None and declared.made is ChoiceTiming.ANY_TIME:
+        guild.choices.pop(event.choice, None)  # the latest pick replaces the earlier
+        guild.values.pop(event.choice, None)
+
     if event.option is not None:
         guild.choices.setdefault(event.choice, []).append(event.option)
 
@@ -128,13 +138,28 @@ def make_choice(
         if event.value is not None:
             guild.values[event.choice].pop()
 
+        _restore(guild, event.choice, earlier)
         return findings
 
-    choice = engine.declared_choice(guild.guild, event.choice)
-    if choice is not None:
-        findings += pick_findings(choice, event.value, state, engine)
+    if declared is not None:
+        findings += pick_findings(declared, event.value, state, engine)
 
     return findings
+
+
+def _restore(
+    guild: Membership,
+    choice: str,
+    earlier: tuple[list[str] | None, list[ChoiceValue] | None],
+) -> None:
+    """Put back the picks a refused any-time pick replaced (left as they are
+    otherwise)."""
+    options, values = earlier
+    if options and not guild.choices.get(choice):
+        guild.choices[choice] = options
+
+    if values and not guild.values.get(choice):
+        guild.values[choice] = values
 
 
 def _group_choice(
