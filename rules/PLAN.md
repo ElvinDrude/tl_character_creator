@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 1c-ii (committed `HASH`): ability rows in the weapon what-if.
+- M5b, slice 1c-ii (committed `e37313d`): ability rows in the weapon what-if.
   - Each ability in rows of its own, with and without castings (a row without
     castings has no duration; `CastingCase` is now `WhatIfCase`, with `abilities`):
     - Berserk / Greater Rage (`strength_while`): Strength levels on the skill (R177);
@@ -871,7 +871,7 @@ changes what a character saves). To design with the user; the rules found so far
       - casting level bonuses on weapon castings: Animal Druid claws (a "chosen animal
         has claws" selection gives Claw Hand <n+1>: R178), the Towers' specialised and
         mastered chain.
-    - 1c-ii (done, `HASH`), ability rows:
+    - 1c-ii (done, `e37313d`), ability rows:
       - Gladiator Points: best Normal (Normal damage and Strength) and all-Mystic rows
         (R175); not capped by the base, and raising the Strength limit (R176);
       - Berserk / Greater Rage rows: +1 / +2 Strength categories on the skill (R177);
