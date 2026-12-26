@@ -666,7 +666,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       steps, no longer raw strings); `Pricer.cost_effects`; `state.overspent`;
       `casting_effects._effect_matches`; the rules-change index on `Curation`
       (no module cache left keyed on object ids).
-  - Done (not yet committed): the what-if's amount-and-source pairs. `Boost`'s and
+  - Done (committed `fde9330`): the what-if's amount-and-source pairs. `Boost`'s and
     `ArmourBoost`'s twelve amount / source field pairs are each one `ValueLine`,
     `lines.NO_LINE` (adding nothing) when there's none (an ability's Power damage is
     a `PowerCall`, `combat.NO_POWER` when none); `best_cast` gives a `ValueLine`
