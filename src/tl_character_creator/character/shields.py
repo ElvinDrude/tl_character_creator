@@ -32,7 +32,7 @@ from math import ceil
 from ..engine import CostEngine
 from ..rules.equipment import ShieldSize
 from ..rules.frozen import FrozenModel
-from ..rules.skill_names import MasteryStep, chain_step
+from ..rules.skill_names import MasteryStep, chain_step, step_number
 from .inventory import ShieldItem
 from .lines import NO_LINE, ValueLine, capped_line
 from .state import CharacterState
@@ -68,9 +68,12 @@ def shield_breakage(
     state: CharacterState,
     engine: CostEngine,
     casting: ValueLine = NO_LINE,
+    skill: ValueLine = NO_LINE,
 ) -> ShieldBreakage:
     """A shield's Breakage Value from its base, quality, the character's shield skill
-    and a casting's breakage (at most the base), and any problems using it."""
+    (or a cast `skill` step, by number, if higher: e.g. the Spellsword's "Shield
+    Specialisation") and a casting's breakage (at most the base), and any problems
+    using it."""
     size = shield_size(shield, engine)
     rules = engine.dataset.shield_skills
     lines = [ValueLine(source="shield base", amount=engine.dataset.shield_breakage)]
@@ -80,14 +83,17 @@ def shield_breakage(
 
     chain = size.chain
     step = best_step(state, chain)
+    step_source = chain_step(chain, step) if step is not None else ""
+    if skill.amount > step_number(step):
+        step = MasteryStep.numbered(skill.amount)
+        step_source = skill.source
+
     problems: list[str] = []
     if step is None:
         proficiency = chain_step(chain, MasteryStep.PROFICIENCY)
         problems.append(f"{shield.label()}: can't be used without {proficiency}")
     elif rules.step_breakage[step]:
-        lines.append(
-            ValueLine(source=chain_step(chain, step), amount=rules.step_breakage[step])
-        )
+        lines.append(ValueLine(source=step_source, amount=rules.step_breakage[step]))
 
     base = engine.dataset.shield_breakage + quality
     line = capped_line(casting, base)  # at most the base

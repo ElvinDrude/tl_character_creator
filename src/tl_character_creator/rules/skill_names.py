@@ -89,6 +89,22 @@ class MasteryStep(StrEnum):
         """Its place in the chain: Proficiency 0 ... Legendary Mastery 5."""
         return list(MasteryStep).index(self)
 
+    @property
+    def number(self) -> int:
+        """Its number, counting from 1: Proficiency 1 ... Legendary Mastery 6 (e.g. a
+        cast "1H Weapon Specialisation" is numbered 2)."""
+        return self.position + 1
+
+    @classmethod
+    def numbered(cls, number: int) -> MasteryStep:
+        """The step with this number (1: Proficiency)."""
+        return list(cls)[number - 1]
+
+
+def step_number(step: MasteryStep | None) -> int:
+    """A step's number (Proficiency 1), or 0 for none (no skill)."""
+    return 0 if step is None else step.number
+
 
 ORDER_SKILLS = (
     SkillName.MAGIC_RITUAL,

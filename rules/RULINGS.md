@@ -1199,6 +1199,14 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/data/curated/guilds/paladins.yaml`,
     `src/tl_character_creator/character/equipment_rules.py`,
     `src/tl_character_creator/character/favour.py`, `tests/test_equipment_rules.py`.
+- **R228** — A cast skill step ("as if they had a skill level of <skill>": the
+  Spellsword's 1H Weapon, 2H Weapon, Throwing and Shield spells) counts as having the
+  skill for everything that needs it: e.g. Backstab and Sniping's "at least
+  Proficient in the weapon you are wielding", Power damage, and not being halved.
+  - Pages: Spellsword (550), Skills (New) (799, "Backstab", "Sniping"). Date:
+    2026-12-26. Applied in: `src/tl_character_creator/character/combat.py`,
+    `src/tl_character_creator/character/whatif/weapons.py`,
+    `tests/test_skill_spells.py`.
 
 ## Unclear: check with the user
 

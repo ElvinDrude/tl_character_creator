@@ -48,7 +48,13 @@ from ..rules.equipment import (
     WeaponKind,
 )
 from ..rules.frozen import FrozenModel
-from ..rules.skill_names import MasteryStep, SkillChain, SkillName, chain_step
+from ..rules.skill_names import (
+    MasteryStep,
+    SkillChain,
+    SkillName,
+    chain_step,
+    step_number,
+)
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import BACKSTAB_TYPES, WEAPON_CHAINS
 from .inventory import WeaponFocus, WeaponItem
@@ -120,7 +126,9 @@ class Boost:
     Strength increasing skill"); the claws' base from Claw Hand (R169); an ability's
     base bonus (Gladiator Points: not capped, raising the Strength limit: R175, R176),
     Strength levels on the skill (Rage, Gladiator Points: R177) and Power damage;
-    Favoured / Chosen Weapon's bonus as Power damage (R180, R181)."""
+    Favoured / Chosen Weapon's bonus as Power damage (R180, R181); a cast weapon skill
+    step (e.g. the Spellsword's "1H Weapon Specialisation": the higher of it and the
+    character's own step counts)."""
 
     normal: ValueLine = NO_LINE
     """A casting's Normal damage (at most the base)."""
@@ -137,6 +145,8 @@ class Boost:
     """An ability's Power damage."""
     focus_to_power: bool = False
     """Favoured / Chosen Weapon's bonus converted to Power damage."""
+    skill: ValueLine = NO_LINE
+    """A cast weapon skill step, by number (`MasteryStep.number`: Specialisation 2)."""
 
 
 @dataclass(frozen=True)
@@ -189,9 +199,14 @@ def mode_damage(
     if focus is not None:
         lines.append(focus)
 
-    step = _skill_step(kind, state)
+    step = weapon_step(kind, state)
+    step_source = f"weapon {step}"
+    if boost.skill.amount > step_number(step):
+        step = MasteryStep.numbered(boost.skill.amount)
+        step_source = f"weapon {step} ({boost.skill.source})"
+
     if step is not None and rules.step_damage[step]:
-        lines.append(ValueLine(source=f"weapon {step}", amount=rules.step_damage[step]))
+        lines.append(ValueLine(source=step_source, amount=rules.step_damage[step]))
 
     if boost.base_bonus.amount:  # not capped by the base (R175)
         lines.append(boost.base_bonus)
@@ -336,10 +351,10 @@ def _dedication(
 def skilled_with(kind: WeaponKind, state: CharacterState) -> bool:
     """Whether the character has a skill for a weapon: without one, its damage is
     halved and it can't do Power damage."""
-    return _skill_step(kind, state) is not None
+    return weapon_step(kind, state) is not None
 
 
-def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
+def weapon_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
     """The best weapon skill step owned for any of the kind's weapon types (None: no
     skill). Claws have no skill chain for player characters (R125), so they're never
     halved: they count as Proficiency (R169)."""

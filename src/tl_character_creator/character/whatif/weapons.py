@@ -21,6 +21,10 @@ can be extended by dropping the level of effect": 1 hour, 4 hours, 16 hours).
 - A cast Strength is on the character, not the weapon: the higher of it and the skill
   counts (Strength: "not cumulative with ... any Strength increasing skill"),
   whatever the weapon castings.
+- A cast weapon skill step (the Spellsword's "1H Weapon <skill>", "2H Weapon
+  <skill>", "Throwing <skill>") is on the character too: for a weapon of its types,
+  the higher of it and the character's own step counts, for the step's damage, for
+  being skilled (Power damage; Backstab and Sniping) and against halving.
 - Claws: Claw Hand's level is their base (R169).
 - A dedicated weapon's casting is always on it (`combat`): its Power damage calls join
   the castings', and a cast Strengthen doesn't add to a dedicated one (R179).
@@ -48,6 +52,7 @@ from ...rules.casting_effects import (
     NormalDamage,
     PowerDamage,
     StrengthLevels,
+    WeaponSkill,
 )
 from ...rules.effects import (
     Ability,
@@ -56,8 +61,13 @@ from ...rules.effects import (
     StrengthWhile,
     amount_value,
 )
-from ...rules.equipment import DamageMode, Material
+from ...rules.equipment import (
+    DamageMode,
+    Material,
+    WeaponKind,
+)
 from ...rules.frozen import FrozenModel
+from ...rules.skill_names import step_number
 from ..combat import (
     Boost,
     PowerCall,
@@ -66,6 +76,7 @@ from ..combat import (
     mode_damage,
     power_call,
     skilled_with,
+    weapon_step,
 )
 from ..inventory import WeaponItem
 from ..lines import NO_LINE, ValueLine
@@ -299,9 +310,12 @@ def _cases(
     )
     # What's on the character (Strength) and the claws' base, whatever the weapon
     # castings.
-    person = Boost(strength=strength, base=base or NO_LINE)
-    person_labels = [line.source for line in (strength, person.base) if line.source]
-    skilled = skilled_with(kind, state)
+    skill = _skill_cast(casts, kind, state)
+    person = Boost(strength=strength, base=base or NO_LINE, skill=skill)
+    person_labels = [
+        line.source for line in (strength, person.base, skill) if line.source
+    ]
+    skilled = skilled_with(kind, state) or skill.amount > 0
     weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known, skilled)]
     material = item.made_of(kind)
     rules = engine.dataset.weapon_skills
@@ -414,6 +428,26 @@ def _call(effect: PowerDamage, cast: Cast, damage: WeaponDamage) -> PowerCall:
         amount = min(amount, damage.base)
 
     return power_call(effect, amount)
+
+
+def _skill_cast(
+    casts: list[Cast], kind: WeaponKind, state: CharacterState
+) -> ValueLine:
+    """The best cast weapon skill step for one of the kind's weapon types (e.g. "1H
+    Weapon Specialisation" for a sword), by number, if it's higher than the
+    character's own step (NO_LINE otherwise)."""
+    best = max(
+        (
+            ValueLine(source=cast.label, amount=cast.n)
+            for cast in casts
+            for effect in effects_of(cast.known, WeaponSkill)
+            if isinstance(effect, WeaponSkill)
+            and set(effect.weapon_types) & set(kind.weapon_types)
+        ),
+        key=lambda line: line.amount,
+        default=NO_LINE,
+    )
+    return best if best.amount > step_number(weapon_step(kind, state)) else NO_LINE
 
 
 def _on_weapon(known: Known, skilled: bool) -> bool:

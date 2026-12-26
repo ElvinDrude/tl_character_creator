@@ -368,7 +368,49 @@
   effects:
     - {type: transcend_armour}
 
+- casting: 1H Weapon <skill>
+  lists: [Spellsword]
+  text: "This spell allows the target to use a particular one handed weapon type (chosen when the spell is cast) as if they had a skill level of <skill>."
+  note: '"This includes Dagger. This DOES NOT include Fist." The type chosen is the weapon''s.'
+  effects:
+    - {type: weapon_skill, weapon_types: [1H Sharp, 1H Blunt, Dagger]}
+
+- casting: 2H Weapon <skill>
+  lists: [Spellsword]
+  text: "This spell allows the target to use a particular two handed weapon type (chosen when the spell is cast) as if they had a skill level of <skill>."
+  note: '"This includes Staff." The type chosen is the weapon''s.'
+  effects:
+    - {type: weapon_skill, weapon_types: [2H Sharp, 2H Blunt, 2H Polearm, Staff]}
+
+- casting: Throwing <skill>
+  lists: [Spellsword]
+  text: "This spell allows the target to use a particular throwing weapon type (chosen when the spell is cast) as if they had a skill level of <skill>."
+  note: The type chosen is the weapon's.
+  effects:
+    - {type: weapon_skill, weapon_types: [Throwing Sharp, Throwing Blunt]}
+
+- casting: Shield <skill>
+  lists: [Spellsword]
+  text: "This spell allows the target to use a shield as if they had a skill level of <skill>. The size of shield (either small or large) is chosen at the time of casting."
+  options:
+    - label: Small shield
+      effects:
+        - {type: shield_skill, size: Small}
+    - label: Large shield
+      effects:
+        - {type: shield_skill, size: Large}
+
 # Reviewed: no effect on combat values ------------------------------------------------
+
+- casting: Ambidexterity
+  lists: [Spellsword]
+  text: "This spell gives the target the Ambidexterity skill."
+  note: Changes only off-hand damage, which the sheet doesn't show (R166).
+
+- casting: Recognise Smell
+  lists: [Animal]
+  text: "Increases the character’s Recognise Smell skill by one level"
+  note: A knowledge skill, not a combat value.
 
 - casting: Protection
   lists: [Order]

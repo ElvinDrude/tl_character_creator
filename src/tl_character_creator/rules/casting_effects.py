@@ -33,6 +33,11 @@ The armour effects (slice 2b):
 
 The shield effect (slice 3b): **breakage** (Strengthen, Reinforce: only one counts,
 R206), at most the shield's base (R202).
+
+The skill effects: **a weapon or shield skill step** (the Spellsword's "1H Weapon
+<skill>", "Shield <skill>" ...: "use a particular one handed weapon type ... as if they
+had a skill level of <skill>"), the step numbered n (Specialisation: 2); the higher of
+it and the character's own step counts.
 """
 
 from __future__ import annotations
@@ -43,8 +48,10 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from .equipment import DamageType, Material
+from .equipment import DamageType, Material, ShieldSize
 from .frozen import FrozenModel
+from .skill_names import MasteryStep
+from .weapons import WeaponType
 
 if TYPE_CHECKING:  # guild effects use these models, and the dataset loads guilds
     from .dataset import DataSet
@@ -65,6 +72,8 @@ class CastingEffectType(StrEnum):
     DEXTERITY = "dexterity"
     TRANSCEND_ARMOUR = "transcend_armour"
     SHIELD_BREAKAGE = "shield_breakage"
+    WEAPON_SKILL = "weapon_skill"
+    SHIELD_SKILL = "shield_skill"
 
 
 class Scaled(FrozenModel):
@@ -209,6 +218,31 @@ class BreakageBonus(Scaled):
     type: Literal[CastingEffectType.SHIELD_BREAKAGE] = CastingEffectType.SHIELD_BREAKAGE
 
 
+class _SkillStep(FrozenModel):
+    """A skill step for the casting's duration: the step numbered n (a cast "1H Weapon
+    Specialisation" is Specialisation)."""
+
+    def step(self, n: int) -> MasteryStep:
+        """The step a casting numbered n gives."""
+        return MasteryStep.numbered(n)
+
+
+class WeaponSkill(_SkillStep):
+    """Use a weapon of one of these types "as if they had a skill level of <skill>"
+    (the type is chosen when cast: the what-if takes the weapon's)."""
+
+    type: Literal[CastingEffectType.WEAPON_SKILL] = CastingEffectType.WEAPON_SKILL
+    weapon_types: list[WeaponType] = Field(min_length=1)
+
+
+class ShieldSkill(_SkillStep):
+    """Use a shield of this size "as if they had a skill level of <skill>" (the size
+    is chosen when cast: an option)."""
+
+    type: Literal[CastingEffectType.SHIELD_SKILL] = CastingEffectType.SHIELD_SKILL
+    size: ShieldSize
+
+
 CastingEffect = Annotated[
     NormalDamage
     | PowerDamage
@@ -221,7 +255,9 @@ CastingEffect = Annotated[
     | ToughnessLevels
     | DexterityLevels
     | TranscendLevels
-    | BreakageBonus,
+    | BreakageBonus
+    | WeaponSkill
+    | ShieldSkill,
     Field(discriminator="type"),
 ]
 """Any casting effect, told apart by `type`."""
@@ -279,6 +315,19 @@ _PROTECTIVE = re.compile(
 
 
 _BREAKAGE = re.compile(r"Breakage Value", re.IGNORECASE)
+
+
+_SKILL = re.compile(
+    r"skill level|gives? the target the [\w ]+ skill|as the [\w ]+ skill",
+    re.IGNORECASE,
+)
+
+
+def skill_candidates(dataset: DataSet) -> list[tuple[str, str]]:
+    """The (list, description title) pairs that may give a skill: e.g. "as if they had
+    a skill level of <skill>", "gives the target the Ambidexterity skill". Each must
+    be curated."""
+    return _effect_matches(dataset, _SKILL)
 
 
 def shield_candidates(dataset: DataSet) -> list[tuple[str, str]]:

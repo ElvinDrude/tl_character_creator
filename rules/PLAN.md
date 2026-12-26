@@ -760,6 +760,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       too.
     - Druids are warned off Make Superior Heavy Armour, as the Dark Druids are
       ("manufacture any metal armour" on both pages; user).
+  - Done (not yet committed): Spellsword skill spells (550) in the what-if. The page
+    has four, not two: "1H Weapon <skill>" (1H Sharp / Blunt and Dagger, not Fist),
+    "2H Weapon <skill>" (with Staff), "Throwing <skill>" and "Shield <skill>" (an
+    option per size). New casting effects `weapon_skill` / `shield_skill`: the step
+    numbered n (`MasteryStep.number` / `numbered`; Specialisation 2), so down-casting
+    drops a step. Like a cast Strength they're on the person (no School stacking);
+    the higher of the cast and the character's own step counts (`Boost.skill`,
+    `shield_breakage(skill=...)`), for the step's damage or breakage, for being
+    skilled (no halving, Power damage, Backstab / Sniping: R228) and for using a
+    shield at all. A `skill_candidates` test makes every casting that may give a skill be
+    curated: Ambidexterity (off-hand damage only, not shown: R166) and Animal's
+    Recognise Smell are reviewed with no effects.
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting
