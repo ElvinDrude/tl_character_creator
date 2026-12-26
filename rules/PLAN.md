@@ -603,7 +603,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       weapons' lists and curated castings.
     - `report_changes` flags pages by base title, the extracted pages, the casting-list
       menus (proscribed ones too) and "(New)" pages replacing a flagged one.
-  - Done (awaiting review): the rulings settled with the user (2026-12-26).
+  - Done (committed `6a3cd50`): the rulings settled with the user (2026-12-26).
     - Register: the 22 rulings that only restated a page removed (IDs listed in its
       header); the "Unclear" list settled (stated by the pages, or R214-R223); R24's
       wording fixed; R164 withdrawn; R207 reworded as the user's own.
