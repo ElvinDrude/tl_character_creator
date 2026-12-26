@@ -649,7 +649,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       prerequisites (`identity.listed_missing`).
     - One model base, `rules.frozen.FrozenModel`, for the 55 models that repeated
       the frozen / forbid-extra config.
-  - Done (awaiting review): logic written twice, second slice (the copied helpers).
+  - Done (committed `88f50a7`): logic written twice, second slice (the copied
+    helpers).
     - Combat: one `stats.best_step` (and `MasteryStep.position`) for the weapon,
       armour and shield steps; one `lines.capped_line` (and `ValueLine`, which
       was combat's `DamageLine`) for every "limited to the base" line; the what-if's
