@@ -616,7 +616,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - R211 (no Path at creation) was withdrawn the same day: followers of a
       non-Principle Path with only Principle miracles (Bastian, Gaheris, Terciel)
       need the Path given at creation (R26 stands).
-  - Done (awaiting review): the save-format items, before M6.
+  - Done (committed `e086c19`): the save-format items, before M6.
     - `GrantFree.source` (`FreeSource`) is guild, background or other only; the
       replay's own grants (the race table's, Kingdom Favour's) are a `FreeOrigin` on
       the owned record, so a saved file can't claim them.
