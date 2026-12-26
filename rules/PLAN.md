@@ -776,7 +776,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Daily Power Armour a saved daily setting on the sheet, the rest of the points on
     Temporary Power Armour or Toughness in the what-if; only the highest Sacrifice;
     innate Bark Skin always on; Self Preservation's boosts together).
-    - Done (not yet committed), part 1: `strength_while` became `stat_while`
+    - Done (committed `c7052b3`), part 1: `strength_while` became `stat_while`
       (Strength, Toughness, Dexterity; `supersedes`), gathered by
       `whatif.abilities.abilities_in_use` from the guild's bonuses and the officer's
       rank abilities. Greater Berserk Rage's +2 Toughness, the Sacrifices' Dexterity
