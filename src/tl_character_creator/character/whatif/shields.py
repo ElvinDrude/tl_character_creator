@@ -4,9 +4,8 @@
 - The castings are `character.whatif.castings`'s; shield castings (Strengthen: "+<n>",
   R202; a created Reinforce: "<n> x 2", R204) are Protective, not Defensive, so they
   don't stack by School or Principle.
-- The best of each casting counts, each adding at most the shield's base with its
-  quality (R206): Strengthen and Reinforce together can take a shield to triple its
-  base.
+- Only one casting counts, the best (Strengthen or Reinforce, not both: R206),
+  adding at most the shield's base with its quality.
 """
 
 from __future__ import annotations
@@ -48,22 +47,20 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
     for shield in (i for i in state.inventory if isinstance(i, ShieldItem)):
         cases: list[ShieldCase] = []
         for dropped in WHAT_IF_DROPS:
-            best: dict[str, tuple[int, str]] = {}
+            best: tuple[int, str] | None = None
             for cast in (c for k in known if (c := cast_at(k, dropped)) is not None):
                 for effect in effects_of(cast.known, BreakageBonus):
                     assert isinstance(effect, BreakageBonus)
                     amount = effect.amount(cast.n)
-                    casting = cast.known.effects.casting
-                    if amount > best.get(casting, (0, ""))[0]:
-                        best[casting] = (amount, cast.label)
+                    if best is None or amount > best[0]:
+                        best = (amount, cast.label)
 
-            if best:
-                castings = tuple(best.values())
+            if best is not None:
                 cases.append(
                     ShieldCase(
                         duration=duration_of(dropped, engine),
-                        castings=[label for _, label in castings],
-                        shield=shield_breakage(shield, state, engine, castings),
+                        castings=[best[1]],
+                        shield=shield_breakage(shield, state, engine, best),
                     )
                 )
 

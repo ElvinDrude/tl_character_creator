@@ -580,10 +580,11 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     of its chain on its list (R204).
   - A breakage effect (`BreakageBonus`): Strengthen "+<n>" (R202), Reinforce "<n> x 2";
     `shield_candidates` reviewed. `CharacterSheet.shields_with_castings`
-    (`character/whatif/shields.py`): each shield at each duration with the best of
-    each casting, each at most the base with quality (R206).
-  - Reinforce on armour too (each piece / the suit, as Strengthen); a Strengthen and a
-    Reinforce on one piece each add at most its base (taken from R206; to confirm).
+    (`character/whatif/shields.py`): each shield at each duration with the best
+    shield casting: only the better of Strengthen and Reinforce (R206, changed by the
+    user after the commit), at most the base with quality.
+  - Reinforce on armour too (each piece / the suit, as Strengthen); with a Strengthen,
+    only the better counts (R207, user 2026-12-26, changed after the commit).
   - Chains in the what-if are keyed by their first entry (a created chain's lines are
     rebuilt per lookup).
 - M5b, slice 3a (committed `d785edc`): shield breakage on the sheet.
@@ -992,7 +993,7 @@ changes what a character saves). To design with the user; the rules found so far
       (R203); no Proficiency, no use.
     - 3b (done, `e87759a`): shield castings in the what-if: Strengthen's own +<n> (R202), Reinforce
       curated from the Player Created Castings page for a created casting of that chain
-      (R204; armour too), each capped at the base (R206).
+      (R204; armour too), only the better one counting (R206, R207).
   - Later, for the planner: choosing which armour to wear (a helmet left off) to
     minimise the Dexterity Penalty.
 - *Settled* (user, 2026-12-25): quality counts in the base, so it raises every cap measured

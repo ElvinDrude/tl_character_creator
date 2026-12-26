@@ -30,8 +30,8 @@ The armour effects (slice 2b):
 - **Toughness / Dexterity / Transcend Armour** levels, added to the skill's (the best
   casting of each).
 
-The shield effect (slice 3b): **breakage** (Strengthen, Reinforce), each at most the
-shield's base (R202, R206).
+The shield effect (slice 3b): **breakage** (Strengthen, Reinforce: only one counts,
+R206), at most the shield's base (R202).
 """
 
 from __future__ import annotations
@@ -197,8 +197,8 @@ class TranscendLevels(_Scaled):
 
 class BreakageBonus(_Scaled):
     """+n to a shield's Breakage Value (Strengthen: "increases its Breakage Value by
-    <n>"; Reinforce: "by <n> x 2"), at most the shield's base (with quality); each
-    casting capped on its own (R206)."""
+    <n>"; Reinforce: "by <n> x 2"), at most the shield's base (with quality); only the
+    better of them counts (R206)."""
 
     type: Literal[CastingEffectType.SHIELD_BREAKAGE] = CastingEffectType.SHIELD_BREAKAGE
 

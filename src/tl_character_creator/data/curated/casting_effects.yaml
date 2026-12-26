@@ -5,7 +5,7 @@
 #
 # Weapons (M5b slice 1b), armour (slice 2b: R191-R195; every candidate,
 # rules.casting_effects.armour_candidates, has an entry too) and shields (slice 3b:
-# R202, R204, R206; rules.casting_effects.shield_candidates). `created: true` marks an
+# R202, R204, R206, R207; rules.casting_effects.shield_candidates). `created: true` marks an
 # example from the Player-created Castings page (R204).
 
 # Normal damage -----------------------------------------------------------------------

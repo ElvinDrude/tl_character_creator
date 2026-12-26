@@ -110,15 +110,16 @@ def test_reinforce_at_most_the_base(replayer: Replayer, engine: CostEngine) -> N
     assert (first.castings, first.shield.breakage) == (["Reinforce 7"], 24)
 
 
-def test_strengthen_and_reinforce_both_add(
+def test_only_one_casting_improves_a_shield(
     replayer: Replayer, engine: CostEngine
 ) -> None:
-    """R206: each adds at most the base, so a shield (12) with Strengthen 4 and
-    Reinforce 7 (12) reaches 28."""
+    """R206: Strengthen and Reinforce don't add: a shield (12) with Strengthen 4 and
+    Reinforce 7 (12, the better) reaches 24, not 28."""
     both = Created(race="Human", classes=["Mage", "Priest"], cp=3000, path="Order")
     events = [both, SMALL, *STRENGTHEN_4, *reinforce(7)]
     [found] = sheet(replayer, engine, events, ShieldItem(area=3)).shields_with_castings
-    assert found.cases[0].shield.breakage == 28
+    first = found.cases[0]
+    assert (first.castings, first.shield.breakage) == (["Reinforce 7"], 24)
 
 
 def test_reinforce_on_armour(replayer: Replayer, engine: CostEngine) -> None:
@@ -135,3 +136,25 @@ def test_reinforce_on_armour(replayer: Replayer, engine: CostEngine) -> None:
         if found.location is BodyLocation.CHEST and case.duration == "15 minutes"
     }
     assert chest == {"Reinforce 3 on each piece": 7, "Reinforce 3 on the suit": 5}
+
+
+def test_only_one_casting_improves_armour(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R207: "there can only be one source of improvement to normal armour at a time":
+    Chain (4) with Strengthen 4 and Reinforce 3 takes the Strengthen alone, 8 (not
+    11)."""
+    both = Created(race="Human", classes=["Mage", "Priest"], cp=3000, path="Order")
+    chain = ArmourItem(armour="Chain", locations=[BodyLocation.CHEST])
+    proficiency = buy("Chain Proficiency", detail=ArmourDetail(layer=1))
+    events = [both, proficiency, *STRENGTHEN_4, *reinforce(3)]
+    cases = sheet(replayer, engine, events, chain).armour_with_castings
+    each = next(
+        c
+        for c in cases
+        if c.duration == "15 minutes" and c.castings[0].endswith("on each piece")
+    )
+    chest = next(
+        found for found in each.armour.locations if found.location is BodyLocation.CHEST
+    )
+    assert (each.castings, chest.normal) == (["Strengthen 4 on each piece"], 8)

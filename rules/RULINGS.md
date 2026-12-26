@@ -1120,10 +1120,17 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Large.
   - Pages: Skills (799, "<Shield> Proficiency"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/shields.py`.
-- **R206** — Strengthen and Reinforce on one shield each add at most the base (with
-  quality), so it can reach triple its base Breakage Value.
+- **R206** — Strengthen and Reinforce on one shield don't add: only the better one counts
+  (at most the base, with quality). Changed by the user the same day: it first said each
+  added at most the base.
   - Pages: Order (790), Player Created Castings (791). Date: 2026-12-26. Applied in:
-    `src/tl_character_creator/character/shields.py`.
+    `src/tl_character_creator/character/whatif/shields.py`.
+- **R207** — On armour, Strengthen and Reinforce don't add: "there can only be one source
+  of improvement to normal armour at a time", so the better one counts (as on a shield:
+  R206).
+  - Pages: Order (790, "Strengthen"), Player Created Castings (791). Date: 2026-12-26.
+    Applied in: `src/tl_character_creator/character/whatif/armour.py`,
+    `src/tl_character_creator/character/armour.py`.
 
 ## Unclear: check with the user
 

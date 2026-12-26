@@ -38,8 +38,9 @@ enough locations ("If 4/6 of your body locations are covered by Troll Skin"); da
 reduction of one type doesn't stack, so the best counts.
 
 Castings (the what-if, `character.whatif.armour`) come in as an `ArmourBoost`: a
-Strengthen on the armour pieces (at most each piece's base, apart from its skill's:
-R191; halved with the rest if the piece is unskilled; not counted for the penalties),
+Strengthen or Reinforce on the armour pieces (only one: R207; at most each piece's
+base, apart from its skill's: R191; halved with the rest if the piece is unskilled; not
+counted for the penalties),
 the best cast Normal and Power armour (the best of physical armour, guild armour and
 castings counts: R194, R189), its armouring Dexterity Penalty (the worse taken),
 Toughness, Dexterity and Transcend Armour added to the skills, and cast damage
@@ -146,9 +147,10 @@ class ArmourSheet(BaseModel):
 class ArmourBoost:
     """What castings add to the armour (the what-if, `character.whatif.armour`)."""
 
-    pieces: tuple[tuple[int, str], ...] = ()
-    """Castings' Normal protection on each piece, and their sources (Strengthen,
-    Reinforce): each at most the piece's base (R191, R206)."""
+    piece: int = 0
+    """A casting's Normal protection on each piece (Strengthen or Reinforce: only one
+    counts, R207), at most the piece's base (R191)."""
+    piece_source: str = ""
     normal: int = 0
     """The best cast Normal armour on the person."""
     normal_source: str = ""
@@ -376,13 +378,10 @@ def _layer(
                 DamageLine(source=f"{kind.skill} {step}{limited}", amount=added)
             )
 
-    piece = 0
-    for wanted, source in boost.pieces:  # each at most the base (R191, R206)
-        amount = min(wanted, base)
-        if amount:
-            limited = f" (limited to the base, {base})" if amount < wanted else ""
-            lines.append(DamageLine(source=f"{source}{limited}", amount=amount))
-            piece += amount
+    piece = min(boost.piece, base)  # at most the base, apart from the skill (R191)
+    if piece:
+        limited = f" (limited to the base, {base})" if piece < boost.piece else ""
+        lines.append(DamageLine(source=f"{boost.piece_source}{limited}", amount=piece))
 
     protection = base + added + piece
     if step is None:
