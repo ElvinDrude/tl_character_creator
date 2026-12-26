@@ -17,7 +17,7 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
 2. **Download.** From the repo root:
 
    ```bash
-   uv run rules/fetch_rules.py
+   uv run python -m tl_character_creator.extract.fetch_rules
    ```
 
    Takes about 2-3 minutes (one request per second, to be polite to the club's server).
@@ -26,9 +26,9 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    If the script fails because the menu layout changed (e.g. "menu 'System' not found"),
    stop and tell the user. Don't guess at a new structure.
 
-3. **Report.** Run `python3 rules/report_changes.py`. It lists pages added, removed and
+3. **Report.** Run `uv run python -m tl_character_creator.extract.report_changes`. It lists pages added, removed and
    renamed, precedence changes, and changed pages (cost-critical ones first).
-   Then run `uv run rules/find_prereq_gaps.py` to regenerate `rules/PREREQUISITE_GAPS.md`
+   Then run `uv run python -m tl_character_creator.extract.find_prereq_gaps` to regenerate `rules/PREREQUISITE_GAPS.md`
    and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
    fixed on the site and which new ones appeared.
    Then regenerate the app's bundled data set with `uv run python -m tl_character_creator.extract`
@@ -68,5 +68,5 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
 - The per-race cost tables (pages 532-536) sit under the old "Skills" page, but the user
   has confirmed they are current.
 - Both Player Rules and GM Rules are in scope.
-- `uv run rules/fetch_rules.py --offline` re-converts saved HTML to Markdown without
+- `uv run python -m tl_character_creator.extract.fetch_rules --offline` re-converts saved HTML to Markdown without
   downloading. Use it after changing the converter.

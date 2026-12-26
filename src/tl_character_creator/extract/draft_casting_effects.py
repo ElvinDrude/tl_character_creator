@@ -1,6 +1,6 @@
 """Draft curated casting effects from the casting descriptions, for review.
 
-    python rules/draft_casting_effects.py > draft.yaml
+    python -m tl_character_creator.extract.draft_casting_effects > draft.yaml
 
 Each candidate casting (`rules.casting_effects.weapon_candidates`) gets an entry with
 the effects its words parse as, and the sentence they came from; anything it can't

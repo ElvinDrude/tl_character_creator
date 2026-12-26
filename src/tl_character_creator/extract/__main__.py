@@ -6,14 +6,13 @@ from pathlib import Path
 from tl_character_creator.rules.loading import BUNDLED_DATA_DIR, save_dataset
 
 from .dataset import extract_dataset
+from .pages import RULES_DIR
 
 
 def main() -> None:
     """Extract the data set from `--rules` and write it to `--out`."""
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--rules", type=Path, default=Path("rules"), help="snapshot dir"
-    )
+    parser.add_argument("--rules", type=Path, default=RULES_DIR, help="snapshot dir")
     parser.add_argument("--out", type=Path, default=BUNDLED_DATA_DIR, help="output dir")
     args = parser.parse_args()
     dataset = extract_dataset(args.rules)

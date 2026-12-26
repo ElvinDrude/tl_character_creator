@@ -9,16 +9,23 @@ The website is the authority; this folder is a snapshot (see `fetched_at` in
 
 | Path | What |
 | --- | --- |
-| `fetch_rules.py` | Downloader / converter (`uv run rules/fetch_rules.py`; `--offline` re-converts saved HTML only) |
-| `report_changes.py` | Compares the snapshot with the last committed one (used by `/update-rules`) |
-| `find_prereq_gaps.py` | Writes `PREREQUISITE_GAPS.md`: table rows that change name without a stated prerequisite |
-| `draft_casting_effects.py` | Drafts casting effects for `data/curated/casting_effects.yaml` from the descriptions, for review (`python rules/draft_casting_effects.py`; prints nothing once every candidate is curated) |
 | `PREREQUISITE_GAPS.md` | Generated list of those gaps (a likely site inconsistency, reported to the rules team) |
 | `manifest.json` | Every page: id, title, menu path(s), files, and `(New)` precedence links |
 | `html/` | Raw `#content-space` HTML of each page (lossless; keep for re-parsing) |
 | `md/` | Markdown conversion, readable by humans and Claude |
 
 Files are named `<page id>-<slug>`, e.g. `md/799-skills-new.md`.
+
+The tools that maintain this folder are in `src/tl_character_creator/extract/`. Run
+them from the repo root:
+
+| Command | What |
+| --- | --- |
+| `uv run python -m tl_character_creator.extract.fetch_rules` | Downloader / converter (`--offline` re-converts saved HTML only) |
+| `uv run python -m tl_character_creator.extract.report_changes` | Compares the snapshot with the last committed one (used by `/update-rules`) |
+| `uv run python -m tl_character_creator.extract.find_prereq_gaps` | Writes `PREREQUISITE_GAPS.md`: table rows that change name without a stated prerequisite |
+| `uv run python -m tl_character_creator.extract` | Regenerates the app's bundled data set (`src/tl_character_creator/data/`) |
+| `uv run python -m tl_character_creator.extract.draft_casting_effects` | Drafts casting effects for `data/curated/casting_effects.yaml` from the descriptions, for review (prints nothing once every candidate is curated) |
 
 ## Precedence: "(New)" pages
 

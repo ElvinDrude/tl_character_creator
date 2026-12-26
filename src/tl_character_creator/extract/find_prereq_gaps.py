@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["beautifulsoup4"]
-# ///
 """List casting/trap table rows that change name without a stated prerequisite.
 
 Rule (from the user): within a row of a casting/trap table, each entry requires the
@@ -9,20 +5,21 @@ earlier entries in that row. When the name changes partway along a row
 (e.g. Ignite -> Combust 2), the later entry's description should say
 "Prerequisite: <earlier entry>". This script finds the name changes and checks for that.
 
-Writes rules/PREREQUISITE_GAPS.md.  Run:  uv run rules/find_prereq_gaps.py
+Writes rules/PREREQUISITE_GAPS.md. Run from the repository root:
+  uv run python -m tl_character_creator.extract.find_prereq_gaps
 Only current pages are checked: a page superseded by a "(New)" page is skipped.
 """
 
 from __future__ import annotations
 
-import json
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
-from pathlib import Path
 
 from bs4 import BeautifulSoup, Tag
 
-RULES = Path(__file__).parent
+from .pages import RULES_DIR, ManifestPage, css_classes, read_manifest
+
 LEVEL_RE = re.compile(r"^Level\s+(\d+)$", re.IGNORECASE)
 VARIANT_RE = re.compile(r"\s*\((?:[A-Z]|Single|Double)\)\s*$")
 # Words that scale a spell/trap rather than rename it, anywhere in the name
@@ -40,6 +37,7 @@ MASTERY = re.compile(
 
 
 def clean(text: str) -> str:
+    """Text with runs of whitespace collapsed to single spaces, and trimmed."""
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -59,6 +57,8 @@ def base_name(entry: str) -> str:
 
 @dataclass
 class Entry:
+    """A casting or trap in a table row, with its level and description link."""
+
     text: str
     level: int
     anchor: str | None
@@ -66,7 +66,9 @@ class Entry:
 
 @dataclass
 class Finding:
-    page: dict
+    """An entry whose name differs from the entry before it in the row."""
+
+    page: ManifestPage
     table_label: str
     prev: Entry
     new: Entry
@@ -74,6 +76,8 @@ class Finding:
 
     @property
     def status(self) -> str:
+        """missing (no stated prerequisite), ok (it names the earlier entry) or
+        mismatch (it names something else)."""
         if self.prereq is None:
             return "missing"
 
@@ -92,7 +96,7 @@ def descriptions(soup: BeautifulSoup) -> dict[str, tuple[str, str | None]]:
         if dd is not None:
             for cite in dd.find_all("cite"):
                 if clean(cite.get_text()).lower().startswith("prerequisite"):
-                    parts = []
+                    parts: list[str] = []
                     for sib in cite.next_siblings:
                         if isinstance(sib, Tag) and sib.name in ("br", "cite"):
                             break
@@ -116,14 +120,14 @@ def descriptions(soup: BeautifulSoup) -> dict[str, tuple[str, str | None]]:
         value = (title, prereq)
         span = dt.find(id=True)
         if span is not None:
-            out[span["id"]] = value
+            out[str(span["id"])] = value
 
         out[base_name(title)] = value
 
     return out
 
 
-def level_tables(soup: BeautifulSoup):
+def level_tables(soup: BeautifulSoup) -> Iterator[tuple[str, list[Entry]]]:
     """Yield (label, row entries) for each data row under a 'Level N' header row.
 
     One HTML table can hold several sections (e.g. 'Low Level' levels 0-4, then
@@ -131,7 +135,8 @@ def level_tables(soup: BeautifulSoup):
     label and column->level map are updated whenever a new header row appears.
     """
     for table in soup.find_all("table"):
-        label, levels = "", {}
+        label = ""
+        levels: dict[int, int] = {}
         for tr in table.find_all("tr"):
             cells = tr.find_all(["td", "th"])
             found = {
@@ -143,9 +148,9 @@ def level_tables(soup: BeautifulSoup):
                 levels = found
                 continue
 
-            if "title" in (tr.get("class") or []):
+            if "title" in css_classes(tr):
                 first = clean(cells[0].get_text()) if cells else ""
-                if first and "clarification" not in tr.get("class", []):
+                if first and "clarification" not in css_classes(tr):
                     label = first
 
                 continue
@@ -153,7 +158,7 @@ def level_tables(soup: BeautifulSoup):
             if not levels:
                 continue
 
-            entries = []
+            entries: list[Entry] = []
             for c, cell in enumerate(cells):
                 for struck in cell.find_all("span", class_="oldtext"):
                     struck.decompose()  # struck through on the site: being removed
@@ -167,21 +172,24 @@ def level_tables(soup: BeautifulSoup):
                     continue
 
                 a = cell.find("a", href=re.compile(r"^#"))
-                entries.append(Entry(text, levels[c], a["href"][1:] if a else None))
+                entries.append(
+                    Entry(text, levels[c], str(a["href"])[1:] if a else None)
+                )
 
             if len(entries) >= 2:
                 yield label, entries
 
 
 def main() -> None:
-    manifest = json.loads((RULES / "manifest.json").read_text(encoding="utf-8"))
+    """Write `PREREQUISITE_GAPS.md` from the current snapshot pages."""
+    manifest = read_manifest((RULES_DIR / "manifest.json").read_text(encoding="utf-8"))
     findings: list[Finding] = []
     for page in manifest["pages"]:
         if page.get("superseded_by") or "html_file" not in page:
             continue
 
         soup = BeautifulSoup(
-            (RULES / page["html_file"]).read_text(encoding="utf-8"), "html.parser"
+            (RULES_DIR / page["html_file"]).read_text(encoding="utf-8"), "html.parser"
         )
         descs = descriptions(soup)
         for label, row in level_tables(soup):
@@ -197,7 +205,8 @@ def main() -> None:
     lines = [
         "# Prerequisite gaps in casting and trap tables",
         "",
-        f"Generated by `rules/find_prereq_gaps.py` from the snapshot fetched "
+        "Generated by `python -m tl_character_creator.extract.find_prereq_gaps` "
+        f"from the snapshot fetched "
         f"{manifest['fetched_at']}. Do not edit by hand.",
         "",
         "Within a table row, every entry requires the earlier entries. "
@@ -238,7 +247,7 @@ def main() -> None:
 
         lines.append("")
 
-    (RULES / "PREREQUISITE_GAPS.md").write_text("\n".join(lines), encoding="utf-8")
+    (RULES_DIR / "PREREQUISITE_GAPS.md").write_text("\n".join(lines), encoding="utf-8")
     counts = {
         s: sum(f.status == s for f in findings) for s in ("missing", "mismatch", "ok")
     }

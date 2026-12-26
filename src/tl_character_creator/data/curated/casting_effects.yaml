@@ -1,5 +1,5 @@
 # Hand-curated from the casting descriptions (rules/casting_effects.py): what each casting
-# does to combat values. Drafted by rules/draft_casting_effects.py, then reviewed. Each
+# does to combat values. Drafted by extract/draft_casting_effects.py, then reviewed. Each
 # `text` quotes the description's Effect; a test checks it's still there, and that every
 # candidate casting (rules.casting_effects.weapon_candidates) has an entry.
 #

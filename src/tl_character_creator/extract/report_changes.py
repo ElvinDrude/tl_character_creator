@@ -5,18 +5,16 @@ Compares rules/manifest.json with the version in git HEAD and lists:
   - "(New)" precedence changes
   - pages whose content changed, with cost-critical pages listed first
 
-Run from the repo root:  python3 rules/report_changes.py
-Standard library only.
+Run from the repository root:
+  uv run python -m tl_character_creator.extract.report_changes
 """
 
 from __future__ import annotations
 
-import json
 import subprocess
 from pathlib import Path
 
-RULES = Path(__file__).parent
-ROOT = RULES.parent
+from .pages import RULES_DIR, Manifest, ManifestPage, read_manifest
 
 # Pages that feed CP costs directly.
 # Changes here almost certainly need data/test updates.
@@ -41,27 +39,32 @@ GUILD_MENU = "Guilds"
 
 
 def git(*args: str) -> str:
+    """The output of a git command (empty if it fails)."""
     return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
+        ["git", *args], capture_output=True, text=True, check=False
     ).stdout
 
 
-def load_old() -> dict | None:
+def load_old() -> Manifest | None:
+    """The manifest in git HEAD, or None if there's no commit or no manifest yet."""
     if not git("rev-parse", "--verify", "HEAD").strip():
         return None
 
-    text = git("show", "HEAD:rules/manifest.json")
-    return json.loads(text) if text.strip() else None
+    text = git("show", f"HEAD:{RULES_DIR.as_posix()}/manifest.json")
+    return read_manifest(text) if text.strip() else None
 
 
-def is_cost_critical(p: dict) -> bool:
+def is_cost_critical(p: ManifestPage) -> bool:
+    """Whether a change to the page probably changes CP costs (see
+    `COST_CRITICAL_TITLES`; every guild page counts)."""
     return p["title"] in COST_CRITICAL_TITLES or any(
-        GUILD_MENU in path[:-1] for path in p.get("menu_paths", [])
+        GUILD_MENU in path[:-1] for path in p["menu_paths"]
     )
 
 
 def main() -> None:
-    new = json.loads((RULES / "manifest.json").read_text(encoding="utf-8"))
+    """Print the change report as Markdown."""
+    new = read_manifest((RULES_DIR / "manifest.json").read_text(encoding="utf-8"))
     old = load_old()
     print(f"# Rules change report\n\nNew snapshot fetched: {new['fetched_at']}")
     if old is None:
@@ -86,6 +89,7 @@ def main() -> None:
     ]
 
     def section(title: str, rows: list[str]) -> None:
+        """Print one report section, or "none"."""
         print(f"## {title}\n")
         print("\n".join(rows) if rows else "- none")
         print()
@@ -100,7 +104,7 @@ def main() -> None:
         "Precedence changes",
         [f"- {p['id']} {p['title']}: superseded_by {a} -> {b}" for p, a, b in prec]
         + [
-            f"- NEW page {p['id']} {p['title']} supersedes {p['supersedes']}"
+            f"- NEW page {p['id']} {p['title']} supersedes {p.get('supersedes')}"
             for p in added
             if p.get("supersedes")
         ],
@@ -108,22 +112,23 @@ def main() -> None:
 
     # Content changes in tracked files (new pages are listed under "Pages added").
     stat: dict[str, tuple[str, str]] = {}
-    for line in git("diff", "--numstat", "HEAD", "--", "rules/md").splitlines():
+    md_dir = f"{RULES_DIR.as_posix()}/md"
+    for line in git("diff", "--numstat", "HEAD", "--", md_dir).splitlines():
         a, d, path = line.split("\t")
         stat[Path(path).name] = (a, d)
 
     by_file = {Path(p["md_file"]).name: p for p in new["pages"] if "md_file" in p}
-    changed = [(by_file[f], s) for f, s in stat.items() if f in by_file]
+    changed = [(by_file[f], f, s) for f, s in stat.items() if f in by_file]
     changed.sort(key=lambda x: (not is_cost_critical(x[0]), x[0]["id"]))
     section(
         "Content changed (cost-critical first)",
         [
             f"- {'**COST** ' if is_cost_critical(p) else ''}{p['id']} {p['title']}"
-            f"  (+{a} / -{d} lines)  `{p['md_file']}`"
-            for p, (a, d) in changed
+            f"  (+{a} / -{d} lines)  `md/{f}`"
+            for p, f, (a, d) in changed
         ],
     )
-    print("Inspect a page with:  git diff HEAD -- rules/md/<file>")
+    print(f"Inspect a page with:  git diff HEAD -- {md_dir}/<file>")
 
 
 if __name__ == "__main__":

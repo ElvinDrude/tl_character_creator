@@ -1,5 +1,5 @@
 """What castings do to a character's combat values, as data (M5b): parsed from the
-casting descriptions into a draft (`rules/draft_casting_effects.py`), then reviewed
+casting descriptions into a draft (`extract/draft_casting_effects.py`), then reviewed
 and kept in `data/curated/casting_effects.yaml`. Each entry quotes the description's
 words, so a test notices when the page changes.
 

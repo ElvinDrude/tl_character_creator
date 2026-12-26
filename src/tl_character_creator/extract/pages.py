@@ -6,11 +6,46 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 from bs4 import BeautifulSoup, Tag
 
 from tl_character_creator.rules.models import RestrictionKind
+
+RULES_DIR = Path("rules")
+"""The rules snapshot folder, relative to the repository root (run the tools from
+there)."""
+
+
+class ManifestPage(TypedDict):
+    """One page in the snapshot's `manifest.json`, as `fetch_rules` writes it."""
+
+    id: int
+    title: str
+    menu_paths: list[list[str]]
+    is_new: bool
+    superseded_by: NotRequired[int]
+    supersedes: NotRequired[list[int]]
+    url: NotRequired[str]
+    html_file: NotRequired[str]
+    md_file: NotRequired[str]
+    error: NotRequired[str]
+
+
+class Manifest(TypedDict):
+    """The snapshot's `manifest.json`: where and when it was fetched, and its pages."""
+
+    source: str
+    menu: str
+    fetched_at: str
+    precedence_rule: str
+    pages: list[ManifestPage]
+
+
+def read_manifest(text: str) -> Manifest:
+    """Parse a `manifest.json` (from the snapshot, or an older one from git)."""
+    return json.loads(text)
+
 
 MARKER_KINDS = {
     "restrict": RestrictionKind.RESTRICTED,
