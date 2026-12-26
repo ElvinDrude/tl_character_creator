@@ -1,5 +1,5 @@
-"""What the character owns now: weapons and armour (shields to come), each with its
-kind and quality. Saved with the character, not as timeline events: the sheet shows
+"""What the character owns now: weapons, armour and shields, each with its kind and
+quality. Saved with the character, not as timeline events: the sheet shows
 what the character has today."""
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ class ItemKind(StrEnum):
 
     WEAPON = "weapon"
     ARMOUR = "armour"
+    SHIELD = "shield"
 
 
 class WeaponItem(BaseModel):
@@ -73,5 +74,24 @@ class ArmourItem(BaseModel):
         return f"{self.name} ({kind}: {where})" if self.name else f"{kind} ({where})"
 
 
-Item = Annotated[WeaponItem | ArmourItem, Field(discriminator="kind")]
-"""Anything the inventory holds (shields will join it)."""
+class ShieldItem(BaseModel):
+    """A shield the character owns, by its surface area (its size, Small or Large,
+    follows from it: R205)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: Literal[ItemKind.SHIELD] = ItemKind.SHIELD
+    area: float = Field(gt=0)
+    """Its surface area in square feet."""
+    name: str | None = None
+    quality: Quality = Quality.STANDARD
+
+    def label(self) -> str:
+        """The shield as shown: "Superior shield (5 sq ft)", or its name."""
+        quality = "" if self.quality is Quality.STANDARD else f"{self.quality} "
+        kind = f"{quality}shield ({self.area:g} sq ft)"
+        return f"{self.name} ({kind})" if self.name else kind[0].upper() + kind[1:]
+
+
+Item = Annotated[WeaponItem | ArmourItem | ShieldItem, Field(discriminator="kind")]
+"""Anything the inventory holds."""

@@ -199,6 +199,8 @@ def test_unknown_parent_list_is_rejected(data: DataSet) -> None:
             weapon_skills=data.weapon_skills,
             armours=[],
             armour_skills=data.armour_skills,
+            shield_breakage=data.shield_breakage,
+            shield_skills=data.shield_skills,
             downcasting=data.downcasting,
         )
 

@@ -162,6 +162,23 @@ def _coverage_dr(characteristics: str | None) -> CoverageDR | None:
     )
 
 
+_SHIELD_BREAKAGE = re.compile(
+    r"If an attack does more than (\d+) points of Normal damage, it will break any "
+    r"shield"
+)
+
+
+def extract_shield_breakage(pages: SnapshotPages) -> int:
+    """A shield's base Breakage Value: "If an attack does more than 12 points of Normal
+    damage, it will break any shield that it strikes"."""
+    words = " ".join(pages.soup(SYSTEM_PAGE).get_text().split())
+    match = _SHIELD_BREAKAGE.search(words)
+    if match is None:
+        raise ValueError(f"{SYSTEM_PAGE}: no shield breakage")
+
+    return int(match[1])
+
+
 def extract_quality(pages: SnapshotPages) -> QualityBonuses:
     """The weapon, armour and shield quality tables."""
     soup = pages.soup(SYSTEM_PAGE)

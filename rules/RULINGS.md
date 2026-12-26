@@ -1108,8 +1108,8 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
 - **R203** — A shield's area is recorded, and the sheet warns when the character lacks
   the Strength a large shield needs ("Each additional 2 square feet, or part thereof,
   above 6 square feet requires the character to have a level of strength").
-  - Pages: Skills (799, "<Shield> Proficiency"). Date: 2026-12-26. Applied in: M5b slice
-    3 (to build).
+  - Pages: Skills (799, "<Shield> Proficiency"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/shields.py`.
 - **R204** — Reinforce, an example on the Player Created Castings page, is curated: a
   created casting of that chain on the Earth list gets its effects (shield Breakage
   +<n> x 2; armour +<n>, or <n/2> on a suit).
@@ -1117,8 +1117,8 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     build).
 - **R205** — A shield's size comes from its area: under 4 square feet Small, 4 or more
   Large.
-  - Pages: Skills (799, "<Shield> Proficiency"). Date: 2026-12-26. Applied in: M5b slice
-    3 (to build).
+  - Pages: Skills (799, "<Shield> Proficiency"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/shields.py`.
 - **R206** — Strengthen and Reinforce on one shield each add at most the base (with
   quality), so it can reach triple its base Breakage Value.
   - Pages: Order (790), Player Created Castings (791). Date: 2026-12-26. Applied in: M5b

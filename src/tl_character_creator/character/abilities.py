@@ -31,8 +31,9 @@ from .armour import ArmourSheet, armour_sheet
 from .combat import WeaponDamage, weapon_damage
 from .companions import CompanionEntry, companion_entry
 from .heroes import known
-from .inventory import WeaponItem
+from .inventory import ShieldItem, WeaponItem
 from .ranks import rank_items
+from .shields import ShieldBreakage, shield_breakage
 from .state import CharacterState
 from .stats import bonuses_in_force
 from .titles import guild_title
@@ -130,6 +131,8 @@ class CharacterSheet(BaseModel):
     armour_with_castings: list[ArmourCase]
     """The same with the character's own castings on, at full strength and
     down-cast."""
+    shields: list[ShieldBreakage]
+    """Each shield's Breakage Value."""
 
 
 def character_sheet(
@@ -206,6 +209,11 @@ def character_sheet(
         weapons_with_castings=weapon_what_if(state, engine),
         armour=armour_sheet(state, engine),
         armour_with_castings=armour_what_if(state, engine),
+        shields=[
+            shield_breakage(item, state, engine)
+            for item in state.inventory
+            if isinstance(item, ShieldItem)
+        ],
     )
 
 

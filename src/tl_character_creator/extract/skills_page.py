@@ -32,6 +32,7 @@ from tl_character_creator.rules.skill_rules import (
     AdeptAbility,
     ArmourSkillRules,
     PathRestriction,
+    ShieldSkillRules,
     SkillPrerequisite,
     StrengthDamage,
     WeaponSkillRules,
@@ -72,6 +73,15 @@ _STEP_PROTECTION = re.compile(
 _ARMOUR_CAP = re.compile(r"cannot exceed (\w+) the base Normal protection")
 _LAYERS_PLUS = re.compile(r"sum of the two armour types plus (\w+)")
 _LAYERS_STEP = re.compile(r"needs to have learnt (\w+) in both")
+_SHIELD_STEP = re.compile(r"^<Shield> (?P<step>.+)$")
+_STEP_BREAKAGE = re.compile(r"damage required to break the shield by (\d+)")
+_SMALL_SHIELD = re.compile(
+    r"small shield has a surface area less than (\d+) square feet"
+)
+_SHIELD_STRENGTH = re.compile(
+    r"Each additional (\d+) square feet, or part thereof, above (\d+) square feet "
+    r"requires the character to have a level of strength"
+)
 _MANOEUVRE = re.compile(r"reduces a character.s Dexterity Penalty by (\d+)")
 _TRANSCEND = re.compile(
     r"casting penalty for wearing metal armour.* by (\d+) per level"
@@ -92,6 +102,7 @@ class SkillPageRules:
     path_restrictions: list[PathRestriction]
     weapons: WeaponSkillRules
     armours: ArmourSkillRules
+    shields: ShieldSkillRules
 
 
 def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
@@ -128,7 +139,12 @@ def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
             restrictions.append(PathRestriction(skill=skill, paths=paths))
 
     return SkillPageRules(
-        prerequisites, abilities, restrictions, _weapon_rules(soup), _armour_rules(soup)
+        prerequisites,
+        abilities,
+        restrictions,
+        _weapon_rules(soup),
+        _armour_rules(soup),
+        _shield_rules(soup),
     )
 
 
@@ -212,6 +228,41 @@ def _armour_rules(soup: BeautifulSoup) -> ArmourSkillRules:
         transcend_per_level=_number_word(
             _TRANSCEND, found[SkillName.TRANSCEND_ARMOUR], SkillName.TRANSCEND_ARMOUR
         ),
+    )
+
+
+def _shield_rules(soup: BeautifulSoup) -> ShieldSkillRules:
+    """Each shield skill step's extra breakage, and the shield sizes by area (from
+    Shield Proficiency's description)."""
+    steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
+    proficiency = ""
+    for dt in soup.find_all("dt"):
+        dd = dt.find_next_sibling("dd")
+        if not isinstance(dd, Tag):
+            continue
+
+        name, words = text(dt), text(dd)
+        step = _SHIELD_STEP.match(name)
+        if step is None:
+            continue
+
+        if step["step"] == MasteryStep.PROFICIENCY:
+            proficiency = words
+
+        breakage = _STEP_BREAKAGE.search(words)
+        if breakage is not None:
+            steps[MasteryStep(step["step"])] = int(breakage[1])
+
+    small = _SMALL_SHIELD.search(proficiency)
+    strength = _SHIELD_STRENGTH.search(proficiency)
+    if len(steps) != len(MasteryStep) or small is None or strength is None:
+        raise ValueError(f"{SKILLS_PAGE}: shield steps or sizes not found")
+
+    return ShieldSkillRules(
+        step_breakage=steps,
+        small_below=int(small[1]),
+        strength_above=int(strength[2]),
+        strength_every=int(strength[1]),
     )
 
 

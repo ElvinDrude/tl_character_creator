@@ -81,6 +81,14 @@ class WeaponKind(_Model):
     characteristics: str | None = None
 
 
+class ShieldSize(StrEnum):
+    """A shield's size, which its skills are bought for ("Small Shield
+    Proficiency")."""
+
+    SMALL = "Small"
+    LARGE = "Large"
+
+
 class BodyLocation(StrEnum):
     """The six body locations (The System page, "Life Points, Body Points and Taking
     Damage")."""

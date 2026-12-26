@@ -1429,6 +1429,18 @@ armour_skills:
   enhanced_combination_step: Mastery
   manoeuvre_per_level: 1
   transcend_per_level: 1
+shield_breakage: 12
+shield_skills:
+  step_breakage:
+    Proficiency: 0
+    Specialisation: 3
+    Expertise: 6
+    Mastery: 9
+    Advanced Mastery: 12
+    Legendary Mastery: 15
+  small_below: 4
+  strength_above: 6
+  strength_every: 2
 race_files:
 - human
 - elf

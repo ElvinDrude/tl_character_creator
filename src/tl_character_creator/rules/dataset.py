@@ -23,6 +23,7 @@ from .skill_rules import (
     AdeptAbility,
     ArmourSkillRules,
     PathRestriction,
+    ShieldSkillRules,
     SkillPrerequisite,
     WeaponSkillRules,
 )
@@ -78,6 +79,11 @@ class DataSet(BaseModel):
     """The armour table: each armour kind's base protection (The System page)."""
     armour_skills: ArmourSkillRules
     """The Skills page's armour numbers: skill steps, their cap, Combination."""
+    shield_breakage: int
+    """A shield's base Breakage Value (The System page: "more than 12 points of Normal
+    damage ... will break any shield")."""
+    shield_skills: ShieldSkillRules
+    """The Skills page's shield numbers: skill steps, sizes by area."""
 
     def background(self, name: str) -> Background:
         """Look up a background by name."""

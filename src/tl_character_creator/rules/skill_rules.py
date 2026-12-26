@@ -94,6 +94,23 @@ class ArmourSkillRules(_Model):
     casting spells by 1 per level"."""
 
 
+class ShieldSkillRules(_Model):
+    """The Skills page's shield numbers: each shield skill step's extra breakage, and
+    the sizes by area."""
+
+    step_breakage: dict[MasteryStep, int]
+    """"Increases the amount of damage required to break the shield by 3"
+    (Specialisation) ... 15 (Legendary Mastery); Proficiency 0."""
+    small_below: int
+    """"A small shield has a surface area less than 4 square feet" (4 or more is Large:
+    R205)."""
+    strength_above: int
+    """Square feet above which a large shield needs Strength (6)."""
+    strength_every: int
+    """"Each additional 2 square feet, or part thereof, above 6 square feet requires the
+    character to have a level of strength" (2)."""
+
+
 class PathRestriction(_Model):
     """A skill that followers of these Paths can't take, and whose holders can't
     follow them."""
