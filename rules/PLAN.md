@@ -582,7 +582,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     moved from `rules/` into `src/tl_character_creator/extract/` (run as
     `python -m tl_character_creator.extract.<name>`), typed for strict pyright, sharing a
     typed manifest (`extract/pages.py`); markdownify is a dev dependency.
-  - Done (awaiting review): the bugs found, each with a test that fails without the fix.
+  - Done (committed `79535d0`): the bugs found, each with a test that fails without
+    the fix.
     - Stat points and combined purchases can be removed (`matches()`); removing a stat
       point takes the latest one (R209).
     - Lost purchases no longer count anywhere: `CharacterState.held()` replaces the
