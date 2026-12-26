@@ -706,7 +706,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - Left as strings: `StrengthClass` (the Strength table's rows, a different table
       from the chains), and the class and category names, which have no enum (the
       data names them).
-  - Done (not yet committed): `replay.py` split (1214 lines to 354).
+  - Done (committed `299b2bb`): `replay.py` split (1214 lines to 354).
     - Every event handler has one shape, `(event, index, state, engine) -> findings`,
       dispatched by a `match` ending in `assert_never`; an event's cost is the change
       in CP spent it made (negative: a refund), so `EventResult.cost` is an `int`
