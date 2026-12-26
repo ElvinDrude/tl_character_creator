@@ -260,6 +260,10 @@ def gain_influence(
     if any(i.name == event.name and not i.removed for i in state.influences):
         return [block(CharacterCheck.INFLUENCE, f"{event.name} is held already")]
 
+    if event.casting_list not in {c.name for c in engine.dataset.castings}:
+        message = f"no casting list {event.casting_list!r}"
+        return [block(CharacterCheck.UNKNOWN_NAME, message)]
+
     state.influences.append(
         InfluenceHeld(
             name=event.name,

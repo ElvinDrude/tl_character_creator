@@ -220,3 +220,18 @@ def test_removed_skills_no_longer_count(replayer: Replayer, engine: CostEngine) 
     assert checks(replay, 3) == []
     stats = character_stats(replay.state, engine)
     assert (stats.strength, stats.toughness) == (0, 0)
+
+
+def test_a_removal_takes_the_latest_match(replayer: Replayer) -> None:
+    """Of two uses of Lethal Strike, a removal takes the later (R224)."""
+    lethal = SkillPurchase(skill=SkillName.LETHAL_STRIKE)
+    replay = play(
+        replayer,
+        HUMAN,
+        skill("Dagger Proficiency"),
+        Buy(purchase=lethal),
+        Buy(purchase=lethal),
+        RemovePurchases(purchases=[lethal], reason=RemovalReason.OTHER),
+    )
+    assert checks(replay, 4) == []
+    assert [o.index for o in replay.state.all_owned(lethal)] == [2]

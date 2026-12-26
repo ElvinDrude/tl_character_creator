@@ -127,8 +127,6 @@ class SkillPurchase(_Model):
     level: int = 0
     """The level bought, for level-priced skills (Toughness 3, Magic Ritual 2,
     Create Trap 4)."""
-    principles: int | None = None
-    """p, for Religious Ceremony and Consecrate Item."""
     detail: Detail | None = None
     """What exactly is bought, for rows covering several things (`details`): a
     weapon type, an armour layer, an Adept ability, a Favoured Weapon, a background
@@ -175,8 +173,9 @@ class StatPurchase(_Model):
 
     kind: Literal[PurchaseKind.STAT] = PurchaseKind.STAT
     stat: ThresholdStat
-    bought_before: int = Field(default=0, ge=0)
-    """Points of this stat already bought with CP (guild bonuses don't count)."""
+    bought_before: int = Field(default=0, ge=0, exclude=True)
+    """Points of this stat already bought with CP (guild bonuses don't count). Worked
+    out when a character is replayed, so it isn't saved."""
 
 
 class CombinedPurchase(_Model):

@@ -334,8 +334,8 @@ class RulesView:
                 self._dataset.casting_list(purchase.casting_list)  # must exist
                 order_list = purchase.casting_list
 
-            count = purchase.principles
-            if count is None and order_list and row.skill in PRINCIPLE_SKILLS:
+            count = None
+            if order_list and row.skill in PRINCIPLE_SKILLS:  # p: the list's Principles
                 count = len(principles(order_list))  # a Sect counts as one
 
             return Target(

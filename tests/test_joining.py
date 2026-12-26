@@ -9,6 +9,7 @@ from tl_character_creator.character import (
     Created,
     EarnCP,
     Event,
+    GuildJoining,
     JoinGuild,
     LeaveGuild,
     Replay,
@@ -87,7 +88,7 @@ def test_ranks_with_no_guild_are_counted_before_joining(replayer: Replayer) -> N
         EarnCP(cp=50),  # Rank 7
         LeaveGuild(),
         EarnCP(cp=30),  # Rank 10
-        JoinGuild(guild="Temple of Life", approved=["joining"]),
+        JoinGuild(guild="Temple of Life", approved=[CharacterCheck.JOINING]),
     )
     [message] = joining(replay, 5)
     assert "(3 since leaving Guards)" in message
@@ -105,7 +106,9 @@ def test_proof_tests_and_open_guilds(replayer: Replayer) -> None:
 def test_bladesingers_cannot_leave(replayer: Replayer) -> None:
     """87: "The only way to leave the Bladesingers is by permanent death": leaving, or
     joining another guild, is blocked."""
-    bladesinger = Created(race="Elf", classes=["Warrior"], guild="Bladesingers")
+    bladesinger = Created(
+        race="Elf", classes=["Warrior"], joins=GuildJoining(guild="Bladesingers")
+    )
     leaving = (CharacterCheck.LEAVING, Severity.BLOCK)
 
     def checks(replay: Replay, index: int) -> list[tuple[str, Severity]]:
@@ -122,7 +125,11 @@ def test_the_wardens_choice_is_kept_from_first_joining(replayer: Replayer) -> No
     be changed afterwards": carried over on rejoining, a change blocked."""
     weapon = {"warden_weapon_chain": ["2H Weapon"]}
     first = {**weapon, "warden_casting_bonus": ["Mage defensive"]}
-    mage = Created(race="Human", classes=["Mage"], guild="Wardens", guild_choices=first)
+    mage = Created(
+        race="Human",
+        classes=["Mage"],
+        joins=GuildJoining(guild="Wardens", choices=first),
+    )
     rejoined = play(
         replayer, mage, LeaveGuild(), JoinGuild(guild="Wardens", choices=weapon)
     )
@@ -152,6 +159,8 @@ def test_a_refused_membership_is_blocked_not_kept(replayer: Replayer) -> None:
         assert replay.state.guild is None, refused
         assert blocks(replay, 1) == [CharacterCheck.GUILD], refused
 
-    created = play(replayer, HUMAN.model_copy(update={"guild": "Nope"}))
+    created = play(
+        replayer, HUMAN.model_copy(update={"joins": GuildJoining(guild="Nope")})
+    )
     assert created.state.guild is None
     assert blocks(created, 0) == [CharacterCheck.GUILD]

@@ -8,6 +8,7 @@ from tl_character_creator.character import (
     CharacterCheck,
     Created,
     Event,
+    GuildJoining,
     MakeChoice,
     Replay,
     Replayer,
@@ -75,7 +76,9 @@ def test_towers_specialise_in_a_known_chain_of_their_school(
 ) -> None:
     """Towers: at Guild Rank 20, a chain of the primary school known to level 4 (the
     chain itself, not its mass versions: R126)."""
-    mage = Created(race="Human", classes=["Mage"], cp=300, guild="Towers")
+    mage = Created(
+        race="Human", classes=["Mage"], cp=300, joins=GuildJoining(guild="Towers")
+    )
     blades = [spell("Fire", f"Flame Blade {n}") for n in range(5)]
     specialise = MakeChoice(
         choice="towers_specialised_chain", value=chain("Fire", "Flame Blade")
@@ -94,7 +97,9 @@ def test_towers_specialise_in_a_known_chain_of_their_school(
 
 def test_towers_master_the_specialised_chain(replayer: Replayer) -> None:
     """Towers: the mastered chain must be the specialised one."""
-    mage = Created(race="Human", classes=["Mage"], cp=2000, guild="Towers")
+    mage = Created(
+        race="Human", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Towers")
+    )
     blades = [spell("Fire", f"Flame Blade {n}") for n in range(9)]
     specialise = MakeChoice(
         choice="towers_specialised_chain", value=chain("Fire", "Flame Blade")
@@ -119,8 +124,8 @@ def test_freedom_halves_the_named_skill(replayer: Replayer) -> None:
         race="Human",
         classes=["Priest"],
         cp=200,
-        guild="Temple of Freedom",
         path="Freedom",
+        joins=GuildJoining(guild="Temple of Freedom"),
     )
     pick = MakeChoice(
         choice="freedom_half_cost_skill",
@@ -253,7 +258,11 @@ def test_artificer_expertise_per_five_item_levels(replayer: Replayer) -> None:
     """Artificers, Ylevn: Enchant Item (Earth) 0-1, (Fire) 0 and Consecrate Item
     (Freedom) 0-1 are 5 levels, so one item type."""
     artificer = Created(
-        race="Human", classes=["Mage"], cp=300, guild="Artificers", path="Freedom"
+        race="Human",
+        classes=["Mage"],
+        cp=300,
+        path="Freedom",
+        joins=GuildJoining(guild="Artificers"),
     )
 
     def level(skill: str, casting_list: str, n: int) -> Buy:
@@ -278,7 +287,9 @@ def test_artificer_expertise_per_five_item_levels(replayer: Replayer) -> None:
 
 def test_paladin_vows_once_from_their_guild_rank(replayer: Replayer) -> None:
     """Paladins: a Vow from Guild Rank 5, sworn once and never changed."""
-    paladin = Created(race="Human", classes=["Warrior"], cp=50, guild="Paladins")
+    paladin = Created(
+        race="Human", classes=["Warrior"], cp=50, joins=GuildJoining(guild="Paladins")
+    )
     vow = MakeChoice(
         choice="paladin_weapon_vow", value=text("I shall never strike first")
     )
@@ -293,7 +304,9 @@ def test_illuminati_reduce_dark_spells_per_twenty_guild_ranks(
     replayer: Replayer, engine: CostEngine
 ) -> None:
     """Illuminati, Alitae: Shadow Web at Guild Rank 20, Dark Weakness at 40."""
-    illuminati = Created(race="Elf", classes=["Mage"], cp=400, guild="Illuminati")
+    illuminati = Created(
+        race="Elf", classes=["Mage"], cp=400, joins=GuildJoining(guild="Illuminati")
+    )
     web = MakeChoice(choice="illuminati_dark_reduction", option="Shadow Web")
     weakness = MakeChoice(choice="illuminati_dark_reduction", option="Dark Weakness")
     replay = play(replayer, illuminati, web, weakness, web)

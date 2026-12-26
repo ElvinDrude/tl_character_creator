@@ -1,6 +1,7 @@
 """The character model: timelines replayed against the rules."""
 
 import pytest
+from pydantic import ValidationError
 
 from tl_character_creator.character import (
     Adjustment,
@@ -13,9 +14,11 @@ from tl_character_creator.character import (
     Event,
     FreeSource,
     GrantFree,
+    GuildJoining,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
+    ReduceSurcharge,
     Replay,
     Replayer,
     SpendMP,
@@ -46,14 +49,19 @@ def play(replayer: Replayer, *events: Event) -> Replay:
 
 
 def buy(
-    skill: str, level: int = 0, approved: list[str] | None = None, **extra: object
+    skill: str,
+    level: int = 0,
+    approved: list[Check | CharacterCheck] | None = None,
+    **extra: object,
 ) -> Buy:
     """Buy a skill step or level (extra: the purchase's other fields)."""
     purchase = SkillPurchase(skill=skill, level=level, **extra)  # pyright: ignore[reportArgumentType]
     return Buy(purchase=purchase, approved=list(approved or []))
 
 
-def spell(casting_list: str, entry: str, approved: list[str] | None = None) -> Buy:
+def spell(
+    casting_list: str, entry: str, approved: list[Check | CharacterCheck] | None = None
+) -> Buy:
     """Buy a spell or miracle."""
     purchase = CastingPurchase(casting_list=casting_list, entry=entry)
     return Buy(purchase=purchase, approved=list(approved or []))
@@ -154,14 +162,14 @@ def test_ceremonies_for_the_own_path_only(replayer: Replayer) -> None:
         justice,
         buy("Religious Ceremony", casting_list="Justice"),
         buy("Religious Ceremony", casting_list="Life"),
-        buy("Consecrate Item", casting_list="Order", principles=1),
-        buy("Consecrate Item", casting_list="Justice", principles=1),
+        buy("Consecrate Item", casting_list="Order"),
+        buy("Consecrate Item", casting_list="Justice"),
     )
     assert replay.results[1].cost == 16  # p x (8 + 0), p = 2 worked out
     assert checks(replay, 1) == []
     assert checks(replay, 2) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
     assert checks(replay, 3) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
-    assert checks(replay, 4) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
+    assert (checks(replay, 4), replay.results[4].cost) == ([], 16)  # p = 2 too
     nature = Created(race="Human", classes=["Priest"], path="Nature", cp=100)
     sects = play(
         replayer,
@@ -177,7 +185,11 @@ def test_artificers_consecrate_for_adjacent_paths(replayer: Replayer) -> None:
     """Artificers: Consecrate Item for adjacent Paths, at +1 surcharge (user ruling);
     two-thirds cost. Not for other Paths, and not for non-members."""
     artificer = Created(
-        race="Human", classes=["Priest"], path="Order", cp=100, guild="Artificers"
+        race="Human",
+        classes=["Priest"],
+        path="Order",
+        cp=100,
+        joins=GuildJoining(guild="Artificers"),
     )
     replay = play(
         replayer,
@@ -190,7 +202,7 @@ def test_artificers_consecrate_for_adjacent_paths(replayer: Replayer) -> None:
     assert replay.results[2].cost == 12  # 2 x (8 + 0 + 1) = 18, x 2/3
     assert checks(replay, 2) == []
     assert checks(replay, 3) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
-    priest = artificer.model_copy(update={"guild": None})
+    priest = artificer.model_copy(update={"joins": None})
     alone = play(replayer, priest, buy("Consecrate Item", casting_list="Justice"))
     assert checks(alone, 1) == [(CharacterCheck.NOT_YOUR_PATH, Severity.BLOCK)]
 
@@ -202,9 +214,26 @@ def test_school_runes_set_the_school_order(replayer: Replayer) -> None:
     assert replay.state.schools == [["Fire"], ["Air", "Earth"]]
 
 
-def test_runes_need_their_list(replayer: Replayer) -> None:
-    with pytest.raises(ValueError, match="casting_list"):
-        play(replayer, ELF_MAGE, buy("Read/Write School Runes"))
+def test_unknown_names_block_rather_than_stop_the_replay(replayer: Replayer) -> None:
+    """A saved purchase naming something the rules don't have, or not naming the list
+    it needs, is a block (nothing is added), and the replay goes on (R100)."""
+    replay = play(
+        replayer,
+        ELF_MAGE,
+        buy("Read/Write School Runes"),
+        buy("Juggling"),
+        spell("Fire", "Fire Dart 3"),
+        spell("Nope", "Fire Dart 2"),
+        ReduceSurcharge(casting_list="Nope"),
+        spell("Fire", "Fire Dart 2"),
+    )
+    for index in range(1, 6):
+        assert checks(replay, index) == [(CharacterCheck.UNKNOWN_NAME, Severity.BLOCK)]
+
+    assert checks(replay, 6) == []
+    assert [o.purchase for o in replay.state.held()][-1] == CastingPurchase(
+        casting_list="Fire", entry="Fire Dart 2"
+    )
 
 
 def test_sect_order(replayer: Replayer) -> None:
@@ -251,7 +280,12 @@ def test_advanced_and_legendary_mastery_follow_mastery(replayer: Replayer) -> No
     steps += ["Advanced Mastery", "Legendary Mastery"]
     replay = play(
         replayer,
-        Created(race="Human", classes=["Warrior"], cp=2000, guild="Guards"),
+        Created(
+            race="Human",
+            classes=["Warrior"],
+            cp=2000,
+            joins=GuildJoining(guild="Guards"),
+        ),
         *[buy(f"Dagger {s}") for s in steps],
     )
     prerequisites = [
@@ -342,7 +376,7 @@ def test_cp_accounting_and_approvals(replayer: Replayer) -> None:
         buy("Plate Proficiency"),  # 6 of 27
         buy("Plate Specialisation"),  # 12 of 27
         buy("Plate Expertise"),  # 24: overspent
-        buy("Plate Mastery", approved=["not_enough_cp"]),
+        buy("Plate Mastery", approved=[CharacterCheck.NOT_ENOUGH_CP]),
     )
     assert replay.state.rank == 2  # the adjustment doesn't count for Rank
     assert replay.state.cp_available == 27 - (6 + 12 + 24 + 48)
@@ -381,7 +415,7 @@ def test_rank_to_learn_uses_cp_spent_before_the_purchase(
     replay = play(
         replayer,
         ELF_MAGE.model_copy(update={"cp": 300}),
-        spell("Fire", level_5, approved=["request"]),
+        spell("Fire", level_5, approved=[Check.REQUEST]),
     )
     rank = [f for f in replay.results[1].findings if f.check == Check.RANK_TO_LEARN]
     assert rank and rank[0].severity is Severity.BLOCK
@@ -424,14 +458,22 @@ def test_guild_rank_counts_from_joining(replayer: Replayer) -> None:
         EarnCP(cp=100),
     )
     assert joined.state.guild_rank == 10  # joined at Rank 17, now Rank 27
-    founder = play(replayer, Created(race="Human", classes=["Warrior"], guild="Guards"))
+    founder = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"], joins=GuildJoining(guild="Guards")),
+    )
     assert founder.state.guild_rank == 2  # joined at creation: Guild Rank = Rank
 
 
 def test_leaving_a_guild_ends_its_reductions(replayer: Replayer) -> None:
     replay = play(
         replayer,
-        Created(race="Human", classes=["Warrior"], cp=100, guild="Guards"),
+        Created(
+            race="Human",
+            classes=["Warrior"],
+            cp=100,
+            joins=GuildJoining(guild="Guards"),
+        ),
         buy("Plate Proficiency"),
         LeaveGuild(),
         buy("Plate Specialisation"),
@@ -445,7 +487,7 @@ def test_leaving_a_guild_ends_its_reductions(replayer: Replayer) -> None:
 def test_joining_needs_leaving_first(replayer: Replayer) -> None:
     replay = play(
         replayer,
-        Created(race="Human", classes=["Warrior"], guild="Guards"),
+        Created(race="Human", classes=["Warrior"], joins=GuildJoining(guild="Guards")),
         JoinGuild(guild="Gladiators"),
     )
     assert checks(replay, 1) == [(CharacterCheck.GUILD, Severity.BLOCK)]
@@ -456,7 +498,9 @@ def test_joining_needs_leaving_first(replayer: Replayer) -> None:
 def test_choices_made_later(replayer: Replayer) -> None:
     replay = play(
         replayer,
-        Created(race="Human", classes=["Scout"], guild="Pathfinders"),
+        Created(
+            race="Human", classes=["Scout"], joins=GuildJoining(guild="Pathfinders")
+        ),
         buy("Dagger Proficiency"),
         MakeChoice(choice="pathfinder_weapon_chain", option="Dagger"),
         buy("Dagger Specialisation"),
@@ -500,3 +544,23 @@ def test_timelines_round_trip_through_plain_data() -> None:
 def test_first_event_must_be_creation(replayer: Replayer) -> None:
     with pytest.raises(ValueError, match="first event"):
         play(replayer, EarnCP(cp=5))
+
+
+def test_an_approval_names_a_known_check() -> None:
+    """A saved approval names an engine or timeline check: a misspelt one doesn't load
+    (it would approve nothing)."""
+    purchase = {"kind": "skill", "skill": "Evaluate"}
+    assert Buy.model_validate({"purchase": purchase, "approved": ["request"]})
+    with pytest.raises(ValidationError):
+        Buy.model_validate({"purchase": purchase, "approved": ["requets"]})
+
+
+def test_a_character_starts_with_its_creation() -> None:
+    """A saved character whose first event isn't its creation, or that is created
+    twice, doesn't load."""
+    created = Created(race="Human", classes=["Warrior"])
+    with pytest.raises(ValidationError, match="first event"):
+        Character(name="Test", events=[EarnCP(cp=5), created])
+
+    with pytest.raises(ValidationError, match="once"):
+        Character(name="Test", events=[created, created])

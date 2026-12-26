@@ -13,6 +13,7 @@ from tl_character_creator.character import (
     Event,
     FreeSource,
     GrantFree,
+    GuildJoining,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
@@ -87,11 +88,17 @@ def first_entry(data: DataSet, casting_list: str, level: int) -> str:
 
 def test_guild_race_requirement(replayer: Replayer) -> None:
     human = play(
-        replayer, Created(race="Human", classes=["Mage"], guild="Bladesingers")
+        replayer,
+        Created(
+            race="Human", classes=["Mage"], joins=GuildJoining(guild="Bladesingers")
+        ),
     )
     assert checks(human, 0) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
     assert human.results[0].findings[0].source == "be an Elf."
-    elf = play(replayer, Created(race="Elf", classes=["Mage"], guild="Bladesingers"))
+    elf = play(
+        replayer,
+        Created(race="Elf", classes=["Mage"], joins=GuildJoining(guild="Bladesingers")),
+    )
     assert elf.results[0].findings == []
 
 
@@ -111,7 +118,9 @@ def test_temples_take_no_path_or_their_own(replayer: Replayer) -> None:
 def test_a_guild_allowing_no_path_checks_the_first_path(replayer: Replayer) -> None:
     """Paladins may join with no Path; the first miracle must then be for one of
     theirs (Guilds page)."""
-    paladin = Created(race="Human", classes=["Priest"], guild="Paladins")
+    paladin = Created(
+        race="Human", classes=["Priest"], joins=GuildJoining(guild="Paladins")
+    )
     assert play(replayer, paladin).blocked == []
     chaos = play(replayer, paladin, miracle("Chaos", "Destroy (T)"))
     assert checks(chaos, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
@@ -134,7 +143,9 @@ def test_outkingdom_characters_cannot_join_guilds(replayer: Replayer) -> None:
 
 def test_tower_school_balance(replayer: Replayer, data: DataSet) -> None:
     """Towers: the primary school's spell levels must be at least 3 x the others'."""
-    tower = Created(race="Elf", classes=["Mage"], cp=200, guild="Towers")
+    tower = Created(
+        race="Elf", classes=["Mage"], cp=200, joins=GuildJoining(guild="Towers")
+    )
     replay = play(
         replayer,
         tower,
@@ -172,7 +183,9 @@ def test_principle_alternation(replayer: Replayer) -> None:
 
 def test_guild_free_skills_are_limited(replayer: Replayer) -> None:
     """Guards: two Armour Proficiencies of their choice."""
-    guard = Created(race="Human", classes=["Warrior"], guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], joins=GuildJoining(guild="Guards")
+    )
     replay = play(
         replayer,
         guard,
@@ -189,7 +202,9 @@ def test_guild_free_skills_are_limited(replayer: Replayer) -> None:
 
 def test_named_free_skills_once_each(replayer: Replayer) -> None:
     """Healers: Discern Wounds and Bind Wounds."""
-    healer = Created(race="Human", classes=["Priest"], guild="Healers")
+    healer = Created(
+        race="Human", classes=["Priest"], joins=GuildJoining(guild="Healers")
+    )
     replay = play(
         replayer,
         healer,
@@ -206,7 +221,12 @@ def test_named_free_skills_once_each(replayer: Replayer) -> None:
 
 def test_free_skill_that_comes_with_a_purchase(replayer: Replayer) -> None:
     """Bounty Hunters: a free Subdue Proficiency with a weapon Specialisation."""
-    hunter = Created(race="Human", classes=["Warrior"], cp=50, guild="Bounty Hunters")
+    hunter = Created(
+        race="Human",
+        classes=["Warrior"],
+        cp=50,
+        joins=GuildJoining(guild="Bounty Hunters"),
+    )
     sharp = WeaponDetail(type=WeaponType("1H Sharp"))
     subdue = GrantFree(
         purchase=SkillPurchase(skill="Subdue Proficiency", detail=sharp),
@@ -257,7 +277,9 @@ def test_free_background_skills(replayer: Replayer) -> None:
 
 
 def test_promotions_give_bonus_cp(replayer: Replayer) -> None:
-    guard = Created(race="Human", classes=["Warrior"], cp=200, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=200, joins=GuildJoining(guild="Guards")
+    )
     replay = play(
         replayer,
         guard,
@@ -314,7 +336,11 @@ def test_guild_bonuses_and_kept_ones(replayer: Replayer, engine: CostEngine) -> 
     [KEEP RESTRICTED]: after leaving, they're kept at their value on leaving, while
     following the Temple's requirements."""
     sage = Created(
-        race="Human", classes=["Priest"], cp=250, path="Life", guild="Temple of Life"
+        race="Human",
+        classes=["Priest"],
+        cp=250,
+        path="Life",
+        joins=GuildJoining(guild="Temple of Life"),
     )
     member = play(replayer, sage)
     stats = character_stats(member.state, engine)
@@ -345,7 +371,12 @@ def test_stated_prerequisites_add_to_the_row(replayer: Replayer) -> None:
 
 def test_skill_prerequisites_of_castings(replayer: Replayer) -> None:
     """Healers' Triage needs the Discern Wounds skill."""
-    healer = Created(race="Human", classes=["Priest"], path="Life", guild="Healers")
+    healer = Created(
+        race="Human",
+        classes=["Priest"],
+        path="Life",
+        joins=GuildJoining(guild="Healers"),
+    )
     triage = Buy(
         purchase=CastingPurchase(
             casting_list="Healers (Triage)", entry="Triage 1", order_list="Life"
@@ -412,7 +443,10 @@ def test_path_change(replayer: Replayer) -> None:
 
 def test_path_change_breaks_a_temple_membership(replayer: Replayer) -> None:
     priest = Created(
-        race="Human", classes=["Priest"], path="Justice", guild="Temple of Justice"
+        race="Human",
+        classes=["Priest"],
+        path="Justice",
+        joins=GuildJoining(guild="Temple of Justice"),
     )
     replay = play(replayer, priest, ChangePath(path="Freedom"), ChangePath(path="Fish"))
     assert checks(replay, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
@@ -425,7 +459,11 @@ def test_path_change_breaks_a_temple_membership(replayer: Replayer) -> None:
 def druid_at(cp: int) -> Created:
     """A Human Priest Druid (Path of Nature), joined at creation."""
     return Created(
-        race="Human", classes=["Priest"], cp=cp, path="Nature", guild="Druids"
+        race="Human",
+        classes=["Priest"],
+        cp=cp,
+        path="Nature",
+        joins=GuildJoining(guild="Druids"),
     )
 
 
@@ -485,7 +523,9 @@ def test_defender_title_and_rank_abilities(
 ) -> None:
     """A Sergeant's abilities replace the Corporal's; officer abilities follow the
     chosen style."""
-    guard = Created(race="Human", classes=["Warrior"], cp=500, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=500, joins=GuildJoining(guild="Guards")
+    )
     replay = play(
         replayer,
         guard,
@@ -518,7 +558,9 @@ def test_officer_bonuses_come_one_title_late(
     """Defenders page, Kelvor: a Sergeant who becomes a Lieutenant gains nothing; as a
     Captain he gains the Lieutenant bonuses, as an Overcaptain the Captain's, always one
     title behind. He keeps the Sergeant bonuses (user rulings)."""
-    guard = Created(race="Human", classes=["Warrior"], cp=800, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=800, joins=GuildJoining(guild="Guards")
+    )
     events: list[Event] = [
         guard,
         Promoted(title="Corporal"),
@@ -552,7 +594,9 @@ def test_equipment_gifts_add_up_and_go_on_demotion(
 ) -> None:
     """Defenders page: each new officer rank gives a piece of equipment (they add up,
     user ruling); on demotion it's taken back, and given back on re-promotion."""
-    guard = Created(race="Human", classes=["Warrior"], cp=1200, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=1200, joins=GuildJoining(guild="Guards")
+    )
     officer: list[Event] = [
         guard,
         Promoted(title="Lieutenant"),
@@ -577,7 +621,9 @@ def test_equipment_gifts_add_up_and_go_on_demotion(
 def test_bonus_cp_once_per_title(replayer: Replayer) -> None:
     """Defenders page, Marduk: demoted to Corporal and promoted to Sergeant again, he
     doesn't get the 10 bonus CP again."""
-    guard = Created(race="Human", classes=["Warrior"], cp=500, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=500, joins=GuildJoining(guild="Guards")
+    )
     replay = play(
         replayer,
         guard,
@@ -597,7 +643,9 @@ def test_bonus_cp_once_per_title(replayer: Replayer) -> None:
 
 
 def test_demotion_drops_the_abilities(replayer: Replayer, engine: CostEngine) -> None:
-    guard = Created(race="Human", classes=["Warrior"], cp=500, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=500, joins=GuildJoining(guild="Guards")
+    )
     replay = play(
         replayer,
         guard,
@@ -612,7 +660,9 @@ def test_demotion_drops_the_abilities(replayer: Replayer, engine: CostEngine) ->
 def test_bought_commission(replayer: Replayer, engine: CostEngine) -> None:
     """Defenders page, Issuis: a bought commission has no minimum Guild Rank and no
     superior equipment, and later promotions must be bought too."""
-    guard = Created(race="Human", classes=["Warrior"], cp=100, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=100, joins=GuildJoining(guild="Guards")
+    )
     style = MakeChoice(choice="defender_officer_style", option="Self Preservation")
     replay = play(
         replayer,
@@ -644,7 +694,9 @@ def test_officer_style_change_restarts_at_lieutenant(
 ) -> None:
     """Defenders page: a changed style starts with the Lieutenant ability and improves
     with every title; after a second change, with every other title (user ruling)."""
-    guard = Created(race="Human", classes=["Warrior"], cp=1500, guild="Guards")
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=1500, joins=GuildJoining(guild="Guards")
+    )
     inspire = MakeChoice(choice="defender_officer_style", option="Inspire")
     preserve = MakeChoice(choice="defender_officer_style", option="Self Preservation")
     officer: list[Event] = [

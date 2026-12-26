@@ -11,8 +11,8 @@
   what was paid refunded or not. Rebirth refunds one purchase, or up to 10 % of the
   character's CP ("10 % of a characters points or 1 skill, whichever is the
   greater"), with the Character Ref's approval. Purchases that needed a removed one
-  are listed (a warning). Removing a stat point removes the latest one: points are
-  priced in the order bought, so the latest is the one to undo.
+  are listed (a warning). A removal takes the latest matching purchase (the last
+  bought is the one to undo; stat points are priced in the order bought): R224.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import math
 import re
 from collections.abc import Callable
 
-from ..engine import CastingPurchase, CostEngine, Purchase, StatPurchase
+from ..engine import CastingPurchase, CostEngine, Purchase
 from ..rules.names import chain_name
 from .events import (
     Buy,
@@ -208,10 +208,6 @@ def remove_purchases(
 
 
 def _to_remove(purchase: Purchase, state: CharacterState) -> Owned | None:
-    """The owned purchase a removal takes: the first that matches, or for a stat
-    point the latest (see the module docstring)."""
+    """The owned purchase a removal takes: the latest that matches (R224)."""
     matching = state.all_owned(purchase)
-    if isinstance(purchase, StatPurchase):
-        return matching[-1] if matching else None
-
-    return next(iter(matching), None)
+    return matching[-1] if matching else None

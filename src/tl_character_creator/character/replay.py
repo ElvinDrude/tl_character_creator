@@ -121,7 +121,6 @@ from .events import (
     Demoted,
     EarnCP,
     Event,
-    FreeSource,
     GainCreatedCasting,
     GainHeroAbility,
     GainInfluence,
@@ -170,6 +169,7 @@ from .state import (
     CharacterCheck,
     CharacterState,
     EventFinding,
+    FreeOrigin,
     Membership,
     Missing,
     Owned,
@@ -295,12 +295,7 @@ class Replayer:
 
     def replay(self, character: Character) -> Replay:
         """Apply every event in order."""
-        first = character.events[0]
-        if not isinstance(first, Created):
-            raise ValueError("a character's first event must be 'created'")
-
-        if any(isinstance(e, Created) for e in character.events[1:]):
-            raise ValueError("a character can only be created once")
+        first = character.created
 
         state = CharacterState(
             race=first.race,
@@ -454,6 +449,11 @@ class Replayer:
         findings: list[EventFinding],
     ) -> None:
         """Take a Circle / Druid surcharge reduction for a School / Sect."""
+        if event.casting_list not in {c.name for c in self._dataset.castings}:
+            message = f"no casting list {event.casting_list!r}"
+            findings.append(block(CharacterCheck.UNKNOWN_NAME, message))
+            return
+
         reduction = next(
             (
                 e.effect
@@ -526,12 +526,12 @@ class Replayer:
             findings += unknown
             state.path = None if unknown else event.path
 
-        if event.guild is not None:
+        if event.joins is not None:
             state.guild = Membership(
-                guild=event.guild,
+                guild=event.joins.guild,
                 joined_at_rank=0,
-                subtype=event.guild_subtype,
-                choices={k: list(v) for k, v in event.guild_choices.items()},
+                subtype=event.joins.subtype,
+                choices={k: list(v) for k, v in event.joins.choices.items()},
             )
 
         race = self._engine.race(state.context())  # unknown races / classes raise
@@ -539,7 +539,7 @@ class Replayer:
             if all(isinstance(row.costs[c], Free) for c in state.classes):
                 purchase = normalise(SkillPurchase(skill=row.skill))
                 state.owned.append(
-                    Owned(purchase=purchase, cost=0, index=0, free=FreeSource.RACE)
+                    Owned(purchase=purchase, cost=0, index=0, free=FreeOrigin.RACE)
                 )
 
         self._settle_membership(state, findings)
@@ -702,9 +702,11 @@ class Replayer:
         state: CharacterState,
         findings: list[EventFinding],
         cost_as: str | None = None,
+        free: FreeOrigin | None = None,
     ) -> int:
         """Price, check and add a purchase; return the CP it cost. `cost_as`: a
-        Kingdom Favour tuition's class (its base cost, no guild reduction)."""
+        Kingdom Favour tuition's class (its base cost, no guild reduction); `free`:
+        where a purchase the replay grants itself comes from (Kingdom Favour)."""
         purchase = normalise(event.purchase)
         outdated = find_outdated(purchase, self._engine.curation.rules_changes)
         if outdated is not None:
@@ -718,6 +720,11 @@ class Replayer:
                 message = f"already owned as {purchase_name(purchase)}: refunded"
                 findings.append(note(CharacterCheck.RULES_CHANGE, message))
                 return 0
+
+        unknown = self._unknown_name(purchase, state)
+        if unknown is not None:
+            findings.append(block(CharacterCheck.UNKNOWN_NAME, unknown))
+            return 0
 
         if isinstance(purchase, StatPurchase):
             purchase = purchase.model_copy(
@@ -738,7 +745,6 @@ class Replayer:
         findings += created_purchase_findings(purchase, state)
         findings += path_restriction_findings(purchase, state, self._engine)
         findings += self._prerequisites(purchase, state)
-        findings += self._principle_count(purchase, state)
         context = state.context()
         if cost_as is not None:
             context = context.model_copy(update={"cost_as": cost_as})
@@ -752,17 +758,17 @@ class Replayer:
             order = {**context.casting_order, purchase.casting_list: 1}
             context = context.model_copy(update={"casting_order": order})
 
-        free = isinstance(event, GrantFree)
-        entitlement = None
         if isinstance(event, GrantFree):
-            more, entitlement = free_skill_findings(
-                purchase, event.source, state, self._engine
-            )
+            free = FreeOrigin(event.source.value)
+
+        entitlement = None
+        if free is not None:
+            more, entitlement = free_skill_findings(purchase, free, state, self._engine)
             findings += more
 
         cost = 0
         blocked = any(f.severity is Severity.BLOCK for f in findings)
-        if not free:
+        if free is None and isinstance(event, Buy):
             try:
                 price = self._engine.price(purchase, context)
                 cost = conditional_cost(price, event.condition_met, findings)
@@ -802,7 +808,7 @@ class Replayer:
                 purchase=purchase,
                 cost=cost,
                 index=index,
-                free=event.source if isinstance(event, GrantFree) else None,
+                free=free,
                 entitlement=entitlement,
                 guild_rank=state.guild_rank,
             )
@@ -818,6 +824,30 @@ class Replayer:
 
         findings += school_balance_findings(state, self._engine)
         return cost
+
+    def _unknown_name(self, purchase: Purchase, state: CharacterState) -> str | None:
+        """What a purchase (or a combined one's part) names that the rules don't have,
+        or a list it needs but doesn't name, if anything: nothing can be priced or
+        checked with it, so a saved typo blocks rather than stopping the replay."""
+        parts = purchase.parts if isinstance(purchase, CombinedPurchase) else [purchase]
+        context = state.context()
+        for part in parts:
+            base = (
+                skill_base_name(part.skill) if isinstance(part, SkillPurchase) else None
+            )
+            if (
+                base in _RUNES
+                and isinstance(part, SkillPurchase)
+                and not part.casting_list
+            ):
+                return f"{base} needs the casting_list it is for"
+
+            try:
+                self._engine.target(part, context)
+            except (KeyError, ValueError) as error:
+                return str(error.args[0])
+
+        return None
 
     def _paid_for_parts(
         self, purchase: CombinedPurchase, state: CharacterState, priced: int
@@ -867,10 +897,10 @@ class Replayer:
                         "a legal Kingdom guild must give access to the adept",
                     )
                 )
-                grant = GrantFree(
-                    purchase=boon.purchase, source=FreeSource.KINGDOM_FAVOUR
+                bought = Buy(purchase=boon.purchase)
+                self._purchase(
+                    index, bought, state, findings, free=FreeOrigin.KINGDOM_FAVOUR
                 )
-                self._purchase(index, grant, state, findings)
         elif isinstance(boon, GiftOfWealth):
             rank = GIFT_MINIMUM_RANK[min(boon.favour, max(GIFT_MINIMUM_RANK))]
             if boon.equipment and state.rank < rank:  # value has no Rank limit (R135)
@@ -900,6 +930,11 @@ class Replayer:
             problems = tuition_problems(boon, state.race, self._engine)
             findings += [block(CharacterCheck.FAVOUR, p) for p in problems]
             for purchase in boon.purchases:
+                unknown = self._unknown_name(purchase, state)
+                if unknown is not None:
+                    findings.append(block(CharacterCheck.UNKNOWN_NAME, unknown))
+                    continue
+
                 klass = tuition_class(boon, purchase, self._engine)
                 buy = Buy(purchase=purchase)
                 cost += self._purchase(index, buy, state, findings, cost_as=klass)
@@ -910,10 +945,13 @@ class Replayer:
                     skill=BACKGROUND_ROW, level=level, detail=detail
                 )
                 if not state.owns(purchase):
-                    grant = GrantFree(
-                        purchase=purchase, source=FreeSource.KINGDOM_FAVOUR
+                    self._purchase(
+                        index,
+                        Buy(purchase=purchase),
+                        state,
+                        findings,
+                        free=FreeOrigin.KINGDOM_FAVOUR,
                     )
-                    self._purchase(index, grant, state, findings)
         elif isinstance(boon, HeroAbilityBoon):
             findings.append(_refs_approve("a Hero Ability"))
             findings += gain_hero_ability(
@@ -1091,30 +1129,6 @@ class Replayer:
             and self._engine.covers(e.effect, target, race, context)
             for e in self._engine.effects(context)
         )
-
-    def _principle_count(
-        self, purchase: Purchase, state: CharacterState
-    ) -> list[EventFinding]:
-        """A block if a ceremony / consecration gives the wrong p for its Path."""
-        if (
-            not isinstance(purchase, SkillPurchase)
-            or purchase.principles is None
-            or purchase.casting_list is None
-            or skill_base_name(purchase.skill) not in PRINCIPLE_SKILLS
-        ):
-            return []
-
-        expected = len(principles(purchase.casting_list))
-        if purchase.principles == expected:
-            return []
-
-        return [
-            block(
-                CharacterCheck.PREREQUISITE,
-                f"{purchase.casting_list} has {expected} Principle(s), "
-                f"not p = {purchase.principles}",
-            )
-        ]
 
     def _missing(self, purchase: Purchase, state: CharacterState) -> list[str]:
         """What a purchase still owned lacks now (after some were removed)."""

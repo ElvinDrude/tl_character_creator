@@ -13,6 +13,7 @@ from tl_character_creator.character import (
     Character,
     Created,
     Event,
+    GuildJoining,
     Replayer,
     character_sheet,
 )
@@ -284,7 +285,9 @@ def test_quality_spent_twice_is_a_problem(
 
 # Guild armour ------------------------------------------------------------------------
 
-PALADIN = Created(race="Human", classes=["Warrior"], cp=300, guild="Paladins")
+PALADIN = Created(
+    race="Human", classes=["Warrior"], cp=300, joins=GuildJoining(guild="Paladins")
+)
 
 
 def test_a_paladin_s_armour_instead_of_weaker_armour(

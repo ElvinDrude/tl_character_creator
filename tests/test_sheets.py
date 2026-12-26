@@ -155,9 +155,7 @@ def test_details_in_brackets(data: DataSet) -> None:
         )
     ]
     assert purchases("Religious Ceremony (Justice) 0", data) == [
-        SkillPurchase(
-            skill="Religious Ceremony", level=0, casting_list="Justice", principles=2
-        )
+        SkillPurchase(skill="Religious Ceremony", level=0, casting_list="Justice")
     ]
 
 

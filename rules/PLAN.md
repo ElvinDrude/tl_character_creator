@@ -616,8 +616,21 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - R211 (no Path at creation) was withdrawn the same day: followers of a
       non-Principle Path with only Principle miracles (Bastian, Gaheris, Terciel)
       need the Path given at creation (R26 stands).
-  - Then: the M6 save-format items (event sources, derived values in
-    saved purchases, approvals as free text, raise vs block, event identity); moving
+  - Done (awaiting review): the save-format items, before M6.
+    - `GrantFree.source` (`FreeSource`) is guild, background or other only; the
+      replay's own grants (the race table's, Kingdom Favour's) are a `FreeOrigin` on
+      the owned record, so a saved file can't claim them.
+    - `SkillPurchase.principles` removed (p is always worked out from the list);
+      `StatPurchase.bought_before` isn't saved.
+    - Approvals are `Check | CharacterCheck` (`character/findings.py`): a misspelt
+      one doesn't load.
+    - Unknown skills, lists or entries (and a missing list) in a purchase, a
+      surcharge reduction, a tuition or an influence are an `unknown_name` block.
+    - "Created first, and once" is checked on loading (`Character.created`).
+    - A removal takes the latest match (R224, superseding R209).
+    - `Created.joins: GuildJoining` replaces `guild` / `guild_subtype` /
+      `guild_choices`.
+  - Then: moving
     rules facts out of engine/ and character/ into rules/ and removing logic written
     twice (Rank to learn, the curated-effects walk, the combat what-if helpers);
     splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /
@@ -1351,6 +1364,12 @@ Decided questions are struck through; their answers are under **Decisions**.
 ## Decisions
 
 **Process and technology**
+- Save format (code review, 2026-12-26): events have no ids, and refer to purchases by
+  what they are (R224); the creation event names its guild as `joins` (guild,
+  subtype, choices), the shape `JoinGuild` uses; values the replay works out
+  (`StatPurchase.bought_before`, p for ceremonies) aren't saved; approvals name a
+  known check; a name the rules don't have is a block when replayed, not an error
+  (an unknown race or class at creation is still an error: nothing can be replayed).
 - Code, tests and test data are reviewed by the user before they're committed; docs may be
   committed directly.
 - Rules data files and save files use **YAML**. Rules and character models use **Pydantic**

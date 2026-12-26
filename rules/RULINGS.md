@@ -851,9 +851,16 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
     `src/tl_character_creator/character/replay.py`.
 - **R209** — Removing a stat point (Life, Mana or Standing) removes the latest one
   bought, refunding what it cost: points are priced in the order bought, so the latest
-  is the one to undo (past a threshold, it cost the most).
+  is the one to undo (past a threshold, it cost the most). **Superseded by R224**
+  (2026-12-26): the latest, for every kind of purchase.
   - Pages: none (`RemovePurchases`). Date: 2026-12-26 (code review). Applied in:
     `src/tl_character_creator/character/changes.py`, `tests/test_changes.py`.
+- **R224** — Saved events have no ids: a removal names the purchase by what it is, and
+  takes the latest matching one (the last bought is the one to undo, and its price is
+  what's refunded), for every kind of purchase.
+  - Pages: none (`RemovePurchases`; the save format). Date: 2026-12-26 (code review).
+    Applied in: `src/tl_character_creator/character/changes.py`,
+    `tests/test_changes.py`.
 
 ## Fetch and Spirit Guide
 

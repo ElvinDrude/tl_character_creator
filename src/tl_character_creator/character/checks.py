@@ -32,11 +32,11 @@ from ..rules.names import skill_base_name
 from ..rules.paths import PRINCIPLES, principles
 from ..rules.selectors import resolve_skills
 from ..rules.skill_names import SkillName, chain_step
-from .events import FreeSource
 from .state import (
     CharacterCheck,
     CharacterState,
     EventFinding,
+    FreeOrigin,
     block,
     purchase_name,
     warning,
@@ -406,16 +406,16 @@ def path_balance_findings(
 
 def free_skill_findings(
     purchase: Purchase,
-    source: FreeSource,
+    source: FreeOrigin,
     state: CharacterState,
     engine: CostEngine,
 ) -> tuple[list[EventFinding], str | None]:
     """Warnings for a free skill the character isn't entitled to, and (for a guild's
     free skill) the entitlement it uses."""
-    if source is FreeSource.BACKGROUND:
+    if source is FreeOrigin.BACKGROUND:
         return _free_background(purchase, state, engine), None
 
-    if source is FreeSource.GUILD:
+    if source is FreeOrigin.GUILD:
         return _free_from_guild(purchase, state, engine)
 
     return [], None
@@ -477,7 +477,7 @@ def _free_background(
                 )
             )
 
-    used = sum(1 for o in state.held() if o.free is FreeSource.BACKGROUND)
+    used = sum(1 for o in state.held() if o.free is FreeOrigin.BACKGROUND)
     allowed = free_background_allowance(state.rank)
     if used >= allowed:
         findings.append(

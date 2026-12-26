@@ -343,7 +343,6 @@ def _level_purchase(
 
     base = skill_base_name(name)
     casting_list = None
-    count = None
     if base in (
         SkillName.MAGIC_RITUAL,
         SkillName.ENCHANT_ITEM,
@@ -356,14 +355,11 @@ def _level_purchase(
             )
 
         casting_list = detail
-        if base in (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM):
-            count = len(principles(detail))
 
     return SkillPurchase(
         skill=name,
         level=level,
         casting_list=casting_list,
-        principles=count,
         detail=purchase_detail(name, detail, sheet, race),
     )
 

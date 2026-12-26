@@ -54,7 +54,7 @@ def ritual(level: int) -> Buy:
     )
 
 
-def spell(entry: str, approved: list[str] | None = None) -> Buy:
+def spell(entry: str, approved: list[CharacterCheck] | None = None) -> Buy:
     """Buy a Fire spell (listed or created) as an instant cast."""
     purchase = CastingPurchase(casting_list="Fire", entry=entry)
     return Buy(purchase=purchase, approved=list(approved or []))
@@ -108,7 +108,7 @@ def test_an_instant_cast_costs_as_usual_once_refined(replayer: Replayer) -> None
         MAGE,
         ritual(0),
         gain("Sear Flesh 4", 0),
-        spell("Sear Flesh 4", approved=["refined"]),
+        spell("Sear Flesh 4", approved=[CharacterCheck.REFINED]),
     )
     assert approved.unapproved == []
     assert approved.blocked == []
@@ -124,13 +124,15 @@ def test_a_created_chain_is_learnt_in_order(replayer: Replayer) -> None:
         gain("Sear Flesh 4", 0),
         gain("Sear Flesh 9", 1, follows="Sear Flesh 4"),
     ]
-    early = play(replayer, *events, spell("Sear Flesh 9", approved=["refined"]))
+    early = play(
+        replayer, *events, spell("Sear Flesh 9", approved=[CharacterCheck.REFINED])
+    )
     assert (CharacterCheck.PREREQUISITE, Severity.BLOCK) in checks(early, 5)
     ordered = play(
         replayer,
         *events,
-        spell("Sear Flesh 4", approved=["refined"]),
-        spell("Sear Flesh 9", approved=["refined"]),
+        spell("Sear Flesh 4", approved=[CharacterCheck.REFINED]),
+        spell("Sear Flesh 9", approved=[CharacterCheck.REFINED]),
     )
     assert ordered.blocked == []
     unknown = play(replayer, MAGE, ritual(0), gain("Sear Flesh 9", 0, follows="Sear"))

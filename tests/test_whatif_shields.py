@@ -9,6 +9,7 @@ import pytest
 from tl_character_creator.character import (
     Buy,
     Character,
+    CharacterCheck,
     Created,
     Event,
     GainCreatedCasting,
@@ -48,7 +49,7 @@ def castings(casting_list: str, *entries: str) -> list[Buy]:
     return [
         Buy(
             purchase=CastingPurchase(casting_list=casting_list, entry=entry),
-            approved=["refined"],
+            approved=[CharacterCheck.REFINED],
         )
         for entry in entries
     ]

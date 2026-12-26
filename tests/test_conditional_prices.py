@@ -10,6 +10,7 @@ from tl_character_creator.character import (
     CharacterCheck,
     Created,
     Event,
+    GuildJoining,
     Replay,
     Replayer,
 )
@@ -153,7 +154,9 @@ def test_a_condition_is_offered_then_confirmed(replayer: Replayer) -> None:
     """Temple of Chaos: "spells which destroy objects or cause damage directly" at half
     cost. Unconfirmed: the full price, with a note offering the cheaper one;
     confirmed: the cheaper price (R152)."""
-    chaos = CHAOS_MAGE.model_copy(update={"guild": "Temple of Chaos", "path": "Chaos"})
+    chaos = CHAOS_MAGE.model_copy(
+        update={"joins": GuildJoining(guild="Temple of Chaos"), "path": "Chaos"}
+    )
     offered = play(replayer, chaos, fire_dart())
     [offer] = conditions(offered, 1)
     assert "if confirmed" in offer

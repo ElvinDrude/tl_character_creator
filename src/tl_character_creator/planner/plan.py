@@ -39,7 +39,16 @@ from itertools import combinations as pairs
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..character import Buy, Character, Created, EarnCP, Event, Replay, Replayer
+from ..character import (
+    Buy,
+    Character,
+    Created,
+    EarnCP,
+    Event,
+    GuildJoining,
+    Replay,
+    Replayer,
+)
 from ..character.identity import REPEATABLE_ROWS, normalise
 from ..character.ordering import buying_order
 from ..character.state import CharacterCheck, purchase_name
@@ -519,9 +528,13 @@ def _replay(
         Created(
             race=combination.race,
             classes=combination.classes,
-            guild=combination.guild,
-            guild_subtype=combination.subtype,
-            guild_choices=picks.joining,
+            joins=None
+            if combination.guild is None
+            else GuildJoining(
+                guild=combination.guild,
+                subtype=combination.subtype,
+                choices=picks.joining,
+            ),
         )
     ]
     if cp > STARTING_CP:

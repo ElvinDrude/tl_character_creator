@@ -72,9 +72,7 @@ def test_sect_order_for_miracles_and_ceremonies(engine: CostEngine) -> None:
     assert cost(engine, spell("Animal", "Claw Hand 3"), tiddles) == 2
     assert cost(engine, spell("Tree", "Shillelagh 0"), tiddles) == 4
     for sect, expected in [("Animal", 8), ("Tree", 9)]:
-        ceremony = SkillPurchase(
-            skill="Religious Ceremony", level=0, principles=1, casting_list=sect
-        )
+        ceremony = SkillPurchase(skill="Religious Ceremony", level=0, casting_list=sect)
         assert cost(engine, ceremony, tiddles) == expected
 
 

@@ -25,6 +25,7 @@ from ..character import (
     Event,
     FreeSource,
     GrantFree,
+    GuildJoining,
     ImproveCompanion,
     SpendCP,
 )
@@ -68,11 +69,16 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
         classes=sheet.classes,
         cp=sheet.cp or 20,
         path=sheet.path,
-        guild=sheet.guild,
-        guild_subtype=sheet.guild_subtype,
-        guild_choices={
-            k: [v] if isinstance(v, str) else v for k, v in sheet.guild_choices.items()
-        },
+        joins=None
+        if sheet.guild is None
+        else GuildJoining(
+            guild=sheet.guild,
+            subtype=sheet.guild_subtype,
+            choices={
+                k: [v] if isinstance(v, str) else v
+                for k, v in sheet.guild_choices.items()
+            },
+        ),
     )
     gains: list[tuple[Purchase, bool]] = []
     for line in sheet.skills:

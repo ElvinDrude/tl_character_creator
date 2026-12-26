@@ -25,6 +25,7 @@ from ..engine import (
 )
 from ..rules.companions import CompanionAbility
 from ..rules.equipment import BodyLocation
+from .findings import CharacterCheck
 from .inventory import ArmourItem, Item, WeaponItem
 
 
@@ -70,13 +71,28 @@ class _Boon(BaseModel):
 
 
 class _Event(BaseModel):
+    """What every timeline event has: a note, and the warnings approved for it."""
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     note: str | None = None
     """Why it happened, or anything else worth keeping."""
-    approved: list[Check | str] = Field(default_factory=list[Check | str])
+    approved: list[Check | CharacterCheck] = Field(
+        default_factory=list[Check | CharacterCheck]
+    )
     """Warnings approved for this event (by the Character Ref, or the player), by
     check name: "request", "not_taught", "not_enough_cp", "free_skill", ..."""
+
+
+class GuildJoining(BaseModel):
+    """A guild joined at creation: the guild, its subtype (a Druid's Sect) and the
+    choices made on joining, as a `JoinGuild` names them."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    guild: str
+    subtype: str | None = None
+    choices: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
 
 
 class Created(_Event):
@@ -94,10 +110,8 @@ class Created(_Event):
     """The Path, if chosen at creation. Otherwise it is set by the first miracle bought
     (a Principle's own list, or Nature for a Sect); a non-Principle Path (Justice,
     Freedom, Might, Balance) must be given here."""
-    guild: str | None = None
+    joins: GuildJoining | None = None
     """A guild joined at creation (its Guild Rank is then the character's Rank)."""
-    guild_subtype: str | None = None
-    guild_choices: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
 
 
 class EarnCP(_Event):
@@ -156,7 +170,9 @@ class Buy(_Gain):
 
 
 class FreeSource(StrEnum):
-    """Where a free skill comes from, which decides how it's checked."""
+    """Where a free skill recorded on the timeline (`GrantFree`) comes from, which
+    decides how it's checked. Skills the replay itself grants (the race's, Kingdom
+    Favour's) aren't recorded so: see `state.FreeOrigin`."""
 
     GUILD = "guild"
     """A free skill from the guild's bonuses (or an OutKingdom class section's, e.g.
@@ -165,13 +181,6 @@ class FreeSource(StrEnum):
     BACKGROUND = "background"
     """A free background skill level: 4 up to Rank 10, then one more every 10 Ranks
     (Backgrounds page). Background levels bought with CP don't count."""
-    RACE = "race"
-    """A skill the race's table gives free for the character's classes (Recognise
-    Creature Proficiency): every character has it from creation (user ruling), added by
-    the replay."""
-    KINGDOM_FAVOUR = "kingdom_favour"
-    """Bought with Kingdom Favour (an Adept Skill, a Background Apprenticeship): not
-    counted against any limit."""
     OTHER = "other"
     """Anything else agreed with the Character Ref (not checked)."""
 
@@ -597,6 +606,24 @@ class Character(BaseModel):
     events: list[Event] = Field(min_length=1)
     inventory: list[Item] = Field(default_factory=list[Item])
     """What the character owns now (weapons; not timeline events)."""
+
+    @property
+    def created(self) -> Created:
+        """The character's creation, the first event."""
+        first = self.events[0]
+        assert isinstance(first, Created)  # checked on loading
+        return first
+
+    @model_validator(mode="after")
+    def _created_first_and_once(self) -> Character:
+        """The first event is the character's creation, and there's no other."""
+        if not isinstance(self.events[0], Created):
+            raise ValueError("a character's first event must be 'created'")
+
+        if any(isinstance(e, Created) for e in self.events[1:]):
+            raise ValueError("a character can only be created once")
+
+        return self
 
     @model_validator(mode="after")
     def _one_dedicated_weapon(self) -> Character:

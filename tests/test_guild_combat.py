@@ -13,6 +13,7 @@ from tl_character_creator.character import (
     Character,
     Created,
     Event,
+    GuildJoining,
     MakeChoice,
     Replayer,
     character_sheet,
@@ -85,8 +86,9 @@ def paladin(dedication: str, cp: int, classes: str = "Warrior") -> Created:
         classes=[classes],
         cp=cp,
         path="Order",
-        guild="Paladins",
-        guild_choices={"paladin_dedication": [dedication]},
+        joins=GuildJoining(
+            guild="Paladins", choices={"paladin_dedication": [dedication]}
+        ),
     )
 
 
@@ -168,7 +170,9 @@ def test_a_bladesinger_trades_mystic_blade_for_normal_damage(
     """Bladesingers page: "Agincourt is wielding a 2H Sword and doing 12's ... he
     decides to cast Mystic Blade 4 and modifies it to increase his Normal damage to
     16". A Superior 2H Sword with Expertise: 7 + 1 + 4 = 12."""
-    bladesinger = Created(race="Elf", classes=["Mage"], cp=2000, guild="Bladesingers")
+    bladesinger = Created(
+        race="Elf", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Bladesingers")
+    )
     mystic = [f"Mystic Blade {n}" for n in range(5)]
     events = [
         bladesinger,
@@ -201,9 +205,11 @@ def animal_druid(claws: str) -> Created:
         classes=["Priest"],
         cp=2000,
         path="Nature",
-        guild="Druids",
-        guild_subtype="Animal",
-        guild_choices={"druid_animal": ["Wildcat"], "druid_claws": [claws]},
+        joins=GuildJoining(
+            guild="Druids",
+            subtype="Animal",
+            choices={"druid_animal": ["Wildcat"], "druid_claws": [claws]},
+        ),
     )
 
 
@@ -238,7 +244,9 @@ def test_a_tower_mage_s_specialised_chain(
     """Towers page: "a Fire Mage who has specialised in Flame Blade can cast a Flame
     Blade 0 as a Flame Blade 1": Flame Blade 4 is cast as 5 (on a dagger the mage is
     proficient with, as Power damage needs)."""
-    mage = Created(race="Human", classes=["Mage"], cp=500, guild="Towers")
+    mage = Created(
+        race="Human", classes=["Mage"], cp=500, joins=GuildJoining(guild="Towers")
+    )
     flame = [f"Flame Blade {n}" for n in range(5)]
     chain = ChoiceValue(casting_list="Fire", chain="Flame Blade")
     events = [
@@ -273,7 +281,12 @@ def strength(levels: int) -> list[Buy]:
 def gladiator() -> list[Event]:
     """A Gladiator from creation at Guild Rank 90 (30 Gladiator Points: "one Gladiator
     point for every 3 Guild Ranks"), with a 2H Sword skill and Strength."""
-    created = Created(race="Human", classes=["Warrior"], cp=900, guild="Gladiators")
+    created = Created(
+        race="Human",
+        classes=["Warrior"],
+        cp=900,
+        joins=GuildJoining(guild="Gladiators"),
+    )
     return [created, *SWORD_2H_SKILL, *strength(1)]
 
 

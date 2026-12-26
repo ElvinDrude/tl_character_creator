@@ -10,6 +10,7 @@ from tl_character_creator.character import (
     Created,
     EarnCP,
     Event,
+    GuildJoining,
     JoinGuild,
     LeaveGuild,
     NameTitle,
@@ -52,8 +53,12 @@ def findings(replay: Replay, index: int) -> list[tuple[str, Severity]]:
     ]
 
 
-TOWERS_MAGE = Created(race="Human", classes=["Mage"], guild="Towers")  # Rank 2
-DRUID = Created(race="Human", classes=["Priest"], path="Nature", guild="Druids")
+TOWERS_MAGE = Created(
+    race="Human", classes=["Mage"], joins=GuildJoining(guild="Towers")
+)  # Rank 2
+DRUID = Created(
+    race="Human", classes=["Priest"], path="Nature", joins=GuildJoining(guild="Druids")
+)
 FIRE = Buy(purchase=CastingPurchase(casting_list="Fire", entry="Ignite"))
 
 
@@ -86,7 +91,9 @@ def test_towers_titles_name_the_primary_school(
 
 def test_artisans_have_no_title_yet(replayer: Replayer, engine: CostEngine) -> None:
     """R147: Artisan titles go by the best item made, which isn't modelled."""
-    artisan = Created(race="Human", classes=["Warrior"], guild="Artisans")
+    artisan = Created(
+        race="Human", classes=["Warrior"], joins=GuildJoining(guild="Artisans")
+    )
     assert title(replayer, engine, artisan) is None
 
 
@@ -107,7 +114,9 @@ def test_a_druid_name_before_guild_rank_10_needs_approval(replayer: Replayer) ->
     10"; R219): at Guild Rank 2 it's a warning to approve."""
     early = play(replayer, DRUID, NameTitle(name="Storm"))
     assert findings(early, 1) == [(CharacterCheck.TITLE, Severity.WARNING)]
-    approved = play(replayer, DRUID, NameTitle(name="Storm", approved=["title"]))
+    approved = play(
+        replayer, DRUID, NameTitle(name="Storm", approved=[CharacterCheck.TITLE])
+    )
     assert approved.unapproved == []
     at_ten = play(
         replayer, DRUID.model_copy(update={"cp": 100}), NameTitle(name="Storm")
@@ -131,7 +140,12 @@ def test_rank_titles_only_in_their_groups_guilds(
     """A Defender's rank title (its abilities are [LOSE]) isn't held in a guild
     outside the Defenders."""
     corporal = [
-        Created(race="Human", classes=["Priest"], path="Life", guild="Guards"),
+        Created(
+            race="Human",
+            classes=["Priest"],
+            path="Life",
+            joins=GuildJoining(guild="Guards"),
+        ),
         Promoted(title="Corporal"),
     ]
     assert title(replayer, engine, *corporal) == "Guard Corporal"

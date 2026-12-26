@@ -10,6 +10,7 @@ from tl_character_creator.character import (
     Character,
     Created,
     Event,
+    GuildJoining,
     Replayer,
     character_sheet,
 )
@@ -217,7 +218,11 @@ def test_castings_add_to_guild_armour_that_stacks(
     their effects added to this value" (R208): its Normal and Power armour 4 (Guild
     Rank 20 / 5) and a Harden 4 make 8 of each."""
     templar = Created(
-        race="Human", classes=["Priest"], cp=200, path="Order", guild="Temple of Order"
+        race="Human",
+        classes=["Priest"],
+        cp=200,
+        path="Order",
+        joins=GuildJoining(guild="Temple of Order"),
     )
     cases = what_if(replayer, engine, [templar, *chain("Order", "Harden", 1, 2, 3, 4)])
     case = row(cases, ["Harden 4"])
@@ -301,8 +306,7 @@ def test_an_animal_druid_s_fur_skin_penalty(
         classes=["Priest"],
         cp=2000,
         path="Nature",
-        guild="Druids",
-        guild_subtype="Animal",
+        joins=GuildJoining(guild="Druids", subtype="Animal"),
     )
     events = [
         druid,
@@ -320,7 +324,9 @@ def test_a_bladesinger_s_mystic_armour_trade(
 ) -> None:
     """Bladesingers page: "Agincourt is fighting Orcs doing only Normal damage so casts
     Mystic Armour 4, modify it to provide 8 points of Normal protection"."""
-    bladesinger = Created(race="Elf", classes=["Mage"], cp=2000, guild="Bladesingers")
+    bladesinger = Created(
+        race="Elf", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Bladesingers")
+    )
     events = [bladesinger, *chain("Spellsword", "Mystic Armour", 1, 2, 3, 4)]
     normal = what_if(replayer, engine, events)[0]
     assert (normal.best_for, at(normal).normal, at(normal).power) == (
@@ -339,7 +345,9 @@ def test_defensive_but_not_armouring_has_no_penalty(
     """Mystic Armour is "Defensive, Optional", not Armouring ("counts as wearing armour
     for the purposes of calculating a character's Dexterity"), so Dexterity 2 stays
     2."""
-    bladesinger = Created(race="Elf", classes=["Mage"], cp=2000, guild="Bladesingers")
+    bladesinger = Created(
+        race="Elf", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Bladesingers")
+    )
     events = [
         bladesinger,
         skill("Dexterity", 1),

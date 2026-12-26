@@ -1,6 +1,7 @@
 """Kingdom Favour: the ledger and the boons (650)."""
 
 import pytest
+from pydantic import ValidationError
 
 from tl_character_creator.character import (
     AdeptSkill,
@@ -13,6 +14,7 @@ from tl_character_creator.character import (
     Event,
     GiftOfWealth,
     GrantFree,
+    GuildJoining,
     Replay,
     Replayer,
     SpecialTuition,
@@ -202,11 +204,13 @@ def test_battle_tuition_caled(replayer: Replayer) -> None:
         race="Elf",
         classes=["Mage"],
         cp=1000,
-        guild="Wardens",
-        guild_choices={
-            "warden_weapon_chain": ["2H Weapon"],
-            "warden_casting_bonus": ["Mage defensive"],
-        },
+        joins=GuildJoining(
+            guild="Wardens",
+            choices={
+                "warden_weapon_chain": ["2H Weapon"],
+                "warden_casting_bonus": ["Mage defensive"],
+            },
+        ),
     )
     axe = WeaponDetail(type=WeaponType("2H Sharp"))
     steps = [
@@ -259,3 +263,19 @@ def test_background_apprenticeship_is_outside_the_limit(replayer: Replayer) -> N
         skill="Background Skills", level=2, detail=BackgroundDetail(name="Scribing")
     )
     assert replay.state.owns(mastery)  # "at the Mastery level"
+
+
+def test_a_saved_grant_cant_claim_kingdom_favour() -> None:
+    """Only the replay grants a skill for Kingdom Favour (or from the race table): a
+    saved `GrantFree` naming either source doesn't load."""
+    for source in ("kingdom_favour", "race"):
+        with pytest.raises(ValidationError):
+            GrantFree.model_validate(
+                {"purchase": {"kind": "skill", "skill": "Evaluate"}, "source": source}
+            )
+
+
+def test_points_already_bought_arent_saved() -> None:
+    """A stat point's `bought_before` is worked out on replay, so it isn't saved."""
+    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE, bought_before=12))
+    assert "bought_before" not in life.model_dump()["purchase"]
