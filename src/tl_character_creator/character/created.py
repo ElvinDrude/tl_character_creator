@@ -47,11 +47,10 @@ def ritual_level(state: CharacterState, casting_list: str, skill: str) -> int | 
     for a list, if any."""
     levels = [
         o.purchase.level
-        for o in state.owned
+        for o in state.held()
         if isinstance(o.purchase, SkillPurchase)
         and skill_base_name(o.purchase.skill) == skill
         and o.purchase.casting_list == casting_list
-        and not o.lost
     ]
     return max(levels, default=None)
 

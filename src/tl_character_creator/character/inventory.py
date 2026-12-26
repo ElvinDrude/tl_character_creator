@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..rules.equipment import BodyLocation, Quality
+from ..rules.equipment import BodyLocation, Quality, RareMaterial
 
 
 class ItemKind(StrEnum):
@@ -31,8 +31,8 @@ class WeaponItem(BaseModel):
     """The weapon kind, as the Normal Damage table names it."""
     name: str | None = None
     quality: Quality = Quality.STANDARD
-    material: str | None = None
-    """A rare material, if it isn't the kind's usual one (Silver, Cold Iron)."""
+    material: RareMaterial | None = None
+    """A rare material, if it isn't the kind's usual one (a metal either way)."""
     dedicated: bool = False
     """The character's dedicated weapon (a Paladin's main weapon), which takes the
     dedication's quality and casting; only one (R185)."""

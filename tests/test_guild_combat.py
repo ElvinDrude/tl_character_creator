@@ -30,6 +30,7 @@ from tl_character_creator.engine import (
 from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.equipment import Quality
+from tl_character_creator.rules.skill_names import SkillChain
 from tl_character_creator.rules.weapons import WeaponType
 
 
@@ -235,12 +236,14 @@ def test_a_tower_mage_s_specialised_chain(
     replayer: Replayer, engine: CostEngine
 ) -> None:
     """Towers page: "a Fire Mage who has specialised in Flame Blade can cast a Flame
-    Blade 0 as a Flame Blade 1": Flame Blade 4 is cast as 5."""
+    Blade 0 as a Flame Blade 1": Flame Blade 4 is cast as 5 (on a dagger the mage is
+    proficient with, as Power damage needs)."""
     mage = Created(race="Human", classes=["Mage"], cp=500, guild="Towers")
     flame = [f"Flame Blade {n}" for n in range(5)]
     chain = ChoiceValue(casting_list="Fire", chain="Flame Blade")
     events = [
         mage,
+        *weapon_skill(SkillChain.DAGGER, WeaponType.DAGGER, 1),
         *castings("Fire", *flame),
         MakeChoice(choice="towers_specialised_chain", value=chain),
     ]

@@ -189,9 +189,9 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
         )
     ]
     highest: dict[tuple[str, str], Known] = {}
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
-        if owned.lost or not isinstance(purchase, CastingPurchase):
+        if not isinstance(purchase, CastingPurchase):
             continue
 
         casting_list = engine.casting_list(purchase.casting_list, context)

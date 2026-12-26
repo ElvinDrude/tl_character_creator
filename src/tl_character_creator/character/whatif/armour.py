@@ -8,8 +8,9 @@ what-if; M5b slice 2b-ii), at full strength and down-cast (1 hour, 4 hours, 16 h
   options (Harden: Normal and Power, or Power only). Other castings that give
   armour or damage reduction (the Forms, "Non-stackable") go with any (R197).
 - In each group, the Normal and Power protective values are its best casting's
-  (R194); at each location the best of physical armour, guild armour and the castings
-  counts. Only castings whose Type is Armouring (Iron / Bark / Fur Skin, Harden,
+  (R194); at each location the best of physical armour, guild armour that doesn't
+  stack and the castings counts, and guild armour that stacks adds to it (R208).
+  Only castings whose Type is Armouring (Iron / Bark / Fur Skin, Harden,
   Elemental Protection; not Mystic Armour or Eye of the Storm) give a Dexterity
   Penalty, of their Normal armour: the worse of it and the worn armour's is taken (at
   most the character's Dexterity for the Animal Druid's Fur Skin).

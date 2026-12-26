@@ -264,11 +264,10 @@ def lose_old_school(state: CharacterState, engine: CostEngine) -> list[str]:
     the Fetch's improvements (their CP stay spent); return what was lost."""
     primary = engine.primary_school(state.context())
     lost: list[str] = []
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
         if (
-            not owned.lost
-            and isinstance(purchase, SkillPurchase)
+            isinstance(purchase, SkillPurchase)
             and skill_base_name(purchase.skill) in ONE_SCHOOL_SKILLS
             and purchase.casting_list == primary
         ):

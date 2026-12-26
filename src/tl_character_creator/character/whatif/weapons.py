@@ -65,6 +65,7 @@ from ..combat import (
     focus_line,
     mode_damage,
     power_call,
+    skilled_with,
 )
 from ..inventory import WeaponItem
 from ..state import CharacterState
@@ -210,7 +211,8 @@ def _point_boosts(
 
         power = kinds.get(PointBoostKind.POWER_DAMAGE)
         units = power.most_units(points) if power else 0
-        if power and units:
+        skilled = skilled_with(engine.dataset.weapon(item.weapon), state)
+        if power and units and skilled:
             boost = Boost(power=units, power_call=power.call or "")
             label = f"{ability} ({power.duration}): {power.call} {units}"
             variants.append(_Variant(boost, label))
@@ -280,7 +282,8 @@ def _cases(
     """The best castings (and choice of the ability's variants) for a weapon used one
     way, at one duration: for the most Normal damage and for the most Power damage,
     side by side when they differ. Down-cast rows need castings; a row with neither
-    castings nor abilities is the sheet's plain damage, so it isn't shown."""
+    castings nor abilities is the sheet's plain damage, so it isn't shown. Without a
+    skill for the weapon, it can't do Power damage, so no Power castings count."""
     casts = [c for k in known if (c := cast_at(k, dropped)) is not None]
     kind = engine.dataset.weapon(item.weapon)
     claws = kind.name == CLAWS
@@ -307,18 +310,20 @@ def _cases(
         base_source=base[1] if base else "",
     )
     person_labels = [label for _, label in (strength, base or (0, "")) if label]
-    weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known)]
-    metal = "Metal" in (item.material or kind.material or "")
+    skilled = skilled_with(kind, state)
+    weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known, skilled)]
+    metal = item.material is not None or kind.metal  # rare materials are metals
     rules = engine.dataset.weapon_skills
     focus = focus_line(kind, state, rules)
-    conversions = (False, True) if focus is not None and focus.amount > 0 else (False,)
+    converts = skilled and focus is not None and focus.amount > 0
+    conversions = (False, True) if converts else (False,)
     scored: list[tuple[int, int, WeaponCase]] = []
     for chosen in stackable(weapon_casts):
         options = [options_of(c.known) for c in chosen]
         for picks, variant, convert in product(
             product(*options), variants, conversions
         ):
-            normal, power, used = _combine(chosen, picks, mode, metal)
+            normal, power, used = _combine(chosen, picks, mode, metal, skilled)
             ability = variant.boost
             boost = replace(
                 person,
@@ -380,9 +385,11 @@ def _combine(
     picks: tuple[list[CastingEffect], ...],
     mode: DamageMode,
     metal: bool,
+    skilled: bool,
 ) -> tuple[Boost, list[tuple[PowerDamage, Cast]], list[str]]:
     """The best Normal damage and the Power damage these castings (with these options)
-    give a weapon used one way, and the castings that count."""
+    give a weapon used one way (Power damage only if `skilled` with it), and the
+    castings that count."""
     normal = Boost()
     power: list[tuple[PowerDamage, Cast]] = []
     used: list[str] = []
@@ -396,7 +403,11 @@ def _combine(
                         normal_source=cast.label,
                         raises_strength_limit=effect.raises_strength_limit,
                     )
-            elif isinstance(effect, PowerDamage) and not (effect.non_metal and metal):
+            elif (
+                isinstance(effect, PowerDamage)
+                and skilled
+                and not (effect.non_metal and metal)
+            ):
                 if effect.amount(cast.n) > 0:
                     power.append((effect, cast))
                     used.append(cast.label)
@@ -417,22 +428,17 @@ def _fits(effect: NormalDamage, mode: DamageMode, metal: bool) -> bool:
 
 
 def _call(effect: PowerDamage, cast: Cast, damage: WeaponDamage) -> PowerCall:
-    """A Power damage call ("Ice 2"), limited to the base if it must be, with its
-    targets."""
+    """A Power damage call ("Ice 2"), limited to the base (with quality: R163, R173)
+    if it must be, with its targets."""
     amount = effect.amount(cast.n)
     if effect.limited_to_base:
-        base = next(
-            line.amount for line in damage.lines if line.source.endswith("base")
-        )
-        amount = min(amount, base)
+        amount = min(amount, damage.base)
 
     return power_call(effect, amount)
 
 
-def _on_weapon(known: Known) -> bool:
-    """Whether a casting changes a weapon's damage (Normal or Power damage)."""
-    return any(
-        isinstance(e, NormalDamage | PowerDamage)
-        for option in options_of(known)
-        for e in option
-    )
+def _on_weapon(known: Known, skilled: bool) -> bool:
+    """Whether a casting changes a weapon's damage: Normal damage, or Power damage if
+    the character is `skilled` with the weapon."""
+    kinds = (NormalDamage, PowerDamage) if skilled else (NormalDamage,)
+    return any(isinstance(e, kinds) for option in options_of(known) for e in option)

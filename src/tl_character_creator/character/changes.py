@@ -11,7 +11,8 @@
   what was paid refunded or not. Rebirth refunds one purchase, or up to 10 % of the
   character's CP ("10 % of a characters points or 1 skill, whichever is the
   greater"), with the Character Ref's approval. Purchases that needed a removed one
-  are listed (a warning).
+  are listed (a warning). Removing a stat point removes the latest one: points are
+  priced in the order bought, so the latest is the one to undo.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import math
 import re
 from collections.abc import Callable
 
-from ..engine import CastingPurchase, CostEngine, Purchase
+from ..engine import CastingPurchase, CostEngine, Purchase, StatPurchase
 from ..rules.names import chain_name
 from .events import (
     Buy,
@@ -35,6 +36,7 @@ from .state import (
     CharacterCheck,
     CharacterState,
     EventFinding,
+    Owned,
     StatChange,
     block,
     note,
@@ -153,15 +155,11 @@ def remove_purchases(
     """Remove purchases (refunding what was paid, if so); `missing` lists what a
     purchase still owned lacks, to warn about those this removal leaves lacking."""
     findings: list[EventFinding] = []
-    before = {
-        id(owned): set(missing(owned.purchase, state))
-        for owned in state.owned
-        if not owned.lost
-    }
+    before = {id(owned): set(missing(owned.purchase, state)) for owned in state.held()}
     refunded = 0
     removed: list[str] = []
     for purchase in event.purchases:
-        owned = state.find_owned(purchase)
+        owned = _to_remove(purchase, state)
         if owned is None:
             findings.append(
                 block(CharacterCheck.REMOVAL, f"{purchase_name(purchase)} isn't owned")
@@ -192,10 +190,7 @@ def remove_purchases(
                 )
             )
 
-    for owned in state.owned:
-        if owned.lost:
-            continue
-
+    for owned in state.held():
         lacking = [
             m
             for m in missing(owned.purchase, state)
@@ -210,3 +205,13 @@ def remove_purchases(
             )
 
     return findings
+
+
+def _to_remove(purchase: Purchase, state: CharacterState) -> Owned | None:
+    """The owned purchase a removal takes: the first that matches, or for a stat
+    point the latest (see the module docstring)."""
+    matching = state.all_owned(purchase)
+    if isinstance(purchase, StatPurchase):
+        return matching[-1] if matching else None
+
+    return next(iter(matching), None)

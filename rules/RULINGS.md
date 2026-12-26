@@ -869,6 +869,11 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/events.py`,
     `src/tl_character_creator/character/replay.py`.
+- **R209** — Removing a stat point (Life, Mana or Standing) removes the latest one
+  bought, refunding what it cost: points are priced in the order bought, so the latest
+  is the one to undo (past a threshold, it cost the most).
+  - Pages: none (`RemovePurchases`). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/changes.py`, `tests/test_changes.py`.
 
 ## Fetch and Spirit Guide
 
@@ -1093,9 +1098,10 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Order (790, "Strengthen"), Castings (797, "Types"). Date: 2026-12-26. Applied
     in: `src/tl_character_creator/character/whatif/armour.py`.
 - **R200** — Cast Power armour and guild Power armour don't add: the higher counts (as
-  Paladin protection).
+  Paladin protection). **Superseded by R208** (2026-12-26): only for guild armour that
+  doesn't stack.
   - Pages: Castings (797, "Stacking Defensive Spells/Miracles"), Paladins (86). Date:
-    2026-12-26. Applied in: `src/tl_character_creator/character/armour.py`.
+    2026-12-26. Applied in (formerly): `src/tl_character_creator/character/armour.py`.
 - **R201** — Armour that works only against some attacks (Bless on a person) gives no
   Dexterity Penalty in the what-if.
   - Pages: Life (493). Date: 2026-12-26. Applied in:
@@ -1131,6 +1137,15 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Order (790, "Strengthen"), Player Created Castings (791). Date: 2026-12-26.
     Applied in: `src/tl_character_creator/character/whatif/armour.py`,
     `src/tl_character_creator/character/armour.py`.
+- **R208** — Guild armour that stacks ("Spells, Miracles or physical armour which
+  provide armour have their effects added to this value": Temples of Order and Life,
+  Demon Hunters, Humacti) is added to the best of the worn armour and the castings,
+  Normal and Power alike: Temple of Order armour 4 and a Harden 4 make 8 of each.
+  Guild armour that doesn't stack (a Paladin's: "DO NOT have their effects added")
+  counts as the higher of it and the rest, Normal and Power alike (R189, R200).
+  - Pages: Temples (82), Demon Hunters (685), Humacti (487), Paladins (86). Date:
+    2026-12-26 (code review, bug 4). Applied in:
+    `src/tl_character_creator/character/armour.py`, `tests/test_whatif_armour.py`.
 
 ## Unclear: check with the user
 
@@ -1184,3 +1199,14 @@ These look like rulings but aren't marked as the user's, or the sources disagree
 - **A Druid's title name chosen at Guild Rank 10 or below is a warning to approve**
   (my reading while building R146): the Sects say "Above Guild Rank 10", but Weather
   says "At Guild Rank 10". `src/tl_character_creator/character/titles.py`.
+- **A Multicast's or Combined Prayer's "type" is the casting's name chain** (my reading
+  while fixing the review's bug 5): "Different types (i.e. if one spell is Fire Dart 6
+  you can't have any other Fire Dart spell" (https://www.bathlarp.co.uk/pages/799,
+  "Multicast"), as a Multitrap's trap already was. So two entries of one table row
+  with different names (Ignite and Combust 2) may be combined.
+  `src/tl_character_creator/character/identity.py`.
+- **A guild membership the cost engine refuses** (my reading while fixing the review's
+  bug 3): joining an unknown guild is a block and the character isn't in it; an
+  unknown subtype or choice is a block and the guild is kept without them, to pick
+  again (nothing can be priced with a refused membership, as with a refused pick).
+  `src/tl_character_creator/character/replay.py`.

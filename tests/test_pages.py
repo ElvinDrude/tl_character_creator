@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from tl_character_creator.extract.pages import SnapshotPages, base_title
+from tl_character_creator.extract.pages import SnapshotPages, base_title, read_manifest
+from tl_character_creator.extract.report_changes import cost_critical_ids
 
 
 def make_snapshot(tmp_path: Path, pages: list[dict[str, object]]) -> SnapshotPages:
@@ -63,3 +64,17 @@ def test_missing_page_is_an_error(tmp_path: Path) -> None:
     pages = make_snapshot(tmp_path, [page(1, "Castings")])
     with pytest.raises(ValueError, match="0 pages titled 'Skills'"):
         pages.soup("Skills")
+
+
+def test_cost_critical_pages() -> None:
+    """The change report puts first the pages the costs and data come from: the
+    tables, the casting lists and guilds (proscribed ones too), and "(New)" pages
+    replacing them; not the Monster Manual or Money."""
+    snapshot = Path(__file__).parent.parent / "rules"
+    manifest = read_manifest((snapshot / "manifest.json").read_text(encoding="utf-8"))
+    critical = cost_critical_ids(manifest["pages"])
+    for page in (799, 787, 794, 582, 742, 522, 221, 113, 118, 833):
+        assert page in critical, page
+
+    for page in (496, 546, 120):
+        assert page not in critical, page

@@ -582,13 +582,26 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     moved from `rules/` into `src/tl_character_creator/extract/` (run as
     `python -m tl_character_creator.extract.<name>`), typed for strict pyright, sharing a
     typed manifest (`extract/pages.py`); markdownify is a dev dependency.
-  - In progress: fixing the bugs found. Stat and combined purchases can't be removed;
-    lost purchases still count in stats and checks; crashes on an unknown guild and on a
-    rank title from another guild, and `Created.path` unchecked; stacking guild armour
-    replaced by a cast armour; Multicast / Combined Prayer limits unchecked; Power damage
-    on an unskilled weapon; Shillelagh's quality cap and metal check; curation-checker
-    blind spots (`Choice.effects`, `for_castings`, `DedicatedWeapon.casting_list`);
-    `report_changes`' cost-critical page list.
+  - Done (awaiting review): the bugs found, each with a test that fails without the fix.
+    - Stat points and combined purchases can be removed (`matches()`); removing a stat
+      point takes the latest one (R209).
+    - Lost purchases no longer count anywhere: `CharacterState.held()` replaces the
+      hand-written `lost` filters (stats, school totals, Principle alternation, free
+      background skills, `when_bought`).
+    - No more crashes on a refused guild membership (an unknown guild isn't joined; an
+      unknown subtype or choice is dropped, the guild kept; a block either way) or on a
+      rank title from another group's guild; an unknown `Created.path` is blocked, as
+      `ChangePath`'s is.
+    - Guild armour that stacks adds castings, Normal and Power (R208, superseding R200).
+    - Multicast / Combined Prayer: spells only / miracles only, each of a different
+      type, as Multitrap's traps.
+    - No Power damage with an unskilled weapon (The System); Shillelagh's Power capped
+      at the base with quality (`WeaponDamage.base`); rare materials (`RareMaterial`:
+      Silver, Cold Iron) are metal, as is `WeaponKind.metal`.
+    - The curation checker covers choices' own effects, `for_castings`, and dedicated
+      weapons' lists and curated castings.
+    - `report_changes` flags pages by base title, the extracted pages, the casting-list
+      menus (proscribed ones too) and "(New)" pages replacing a flagged one.
   - Then: the user's decisions on rulings the pages contradict (R24, R26, R58 / R72,
     R164, R168, R201, R207); the M6 save-format items (event sources, derived values in
     saved purchases, approvals as free text, raise vs block, event identity); moving
@@ -635,7 +648,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `character/whatif/` (`castings.py`, shared; `weapons.py`; `armour.py`), with
     `WhatIfCase` renamed `WeaponCase`; tests `test_whatif_weapons.py`,
     `test_whatif_armour.py`. Strengthen isn't tied to a Principle (R199); cast and guild
-    Power armour don't add (R200); conditional armour gives no penalty (R201).
+    Power armour don't add (R200, since superseded by R208); conditional armour gives no penalty (R201).
   - Checked: Grunhilda's 7 / 3 with Strengthen 2, Castlemaine's three Strengthen
     options, Dingly-del's Iron Skin penalty, Grazer's Harden penalty, Aramis's Harden,
     G'Mord's Bless, Earth Form with Metal Immunity (DR 12), Tiddles' Fur Skin,

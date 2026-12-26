@@ -37,6 +37,7 @@ from tl_character_creator.rules.prerequisites import (
     CastingRequirement,
     stated_prerequisites,
 )
+from tl_character_creator.rules.skill_names import SkillName
 
 
 @pytest.fixture(scope="module")
@@ -448,6 +449,42 @@ def test_multitrap_combines_different_known_traps(replayer: Replayer) -> None:
     assert checks(replay, 7) == []
     paid = (replay.results[4].cost or 0) + (replay.results[5].cost or 0)
     assert replay.results[7].cost == paid
+
+
+def test_multicast_and_combined_prayer_combine_different_castings(
+    replayer: Replayer, data: DataSet
+) -> None:
+    """Skills page: a Multicast's spells must be "Different types (i.e. if one spell
+    is Fire Dart 6 you can't have any other Fire Dart spell", instant casts ("You
+    cannot multicast rituals"), and "You CANNOT combine a spell and a miracle"; a
+    Combined Prayer's miracles likewise."""
+
+    def fire(entry: str) -> CastingPurchase:
+        """A Fire spell."""
+        return CastingPurchase(casting_list="Fire", entry=entry)
+
+    def combined(skill: str, *parts: CastingPurchase | SkillPurchase) -> Buy:
+        """Buy a Multicast or Combined Prayer of these parts."""
+        return Buy(purchase=CombinedPurchase(skill=skill, parts=list(parts)))
+
+    miracle = CastingPurchase(
+        casting_list="Life", entry=data.casting_list("Life").lines[0].entries[0].name
+    )
+    ritual = SkillPurchase(skill=SkillName.MAGIC_RITUAL, level=0, casting_list="Fire")
+    replay = play(
+        replayer,
+        Created(race="Elf", classes=["Mage"], cp=200),
+        *(Buy(purchase=fire(e)) for e in ("Fire Dart 2", "Fire Dart 4", "Ignite")),
+        combined("Multicast", fire("Fire Dart 2"), fire("Fire Dart 4")),
+        combined("Multicast", fire("Fire Dart 2"), miracle),
+        combined("Multicast", fire("Ignite"), ritual),
+        combined("Combined Prayer", fire("Fire Dart 2"), fire("Ignite")),
+        combined("Multicast", fire("Fire Dart 2"), fire("Ignite")),
+    )
+    for index in (4, 5, 6, 7):
+        assert (CharacterCheck.DETAIL, BLOCK) in checks(replay, index), index
+
+    assert checks(replay, 8) == []
 
 
 # Prerequisites between skills ---------------------------------------------------------

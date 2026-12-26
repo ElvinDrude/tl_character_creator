@@ -130,9 +130,9 @@ def _shield_step(chain: str, state: CharacterState) -> MasteryStep | None:
     """The best step owned of a shield chain ("Small Shield"), None if none."""
     steps = list(MasteryStep)
     best: MasteryStep | None = None
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
-        if owned.lost or not isinstance(purchase, SkillPurchase):
+        if not isinstance(purchase, SkillPurchase):
             continue
 
         where = chain_and_step(purchase.skill)

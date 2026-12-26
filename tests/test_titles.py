@@ -10,7 +10,10 @@ from tl_character_creator.character import (
     Created,
     EarnCP,
     Event,
+    JoinGuild,
+    LeaveGuild,
     NameTitle,
+    Promoted,
     Replay,
     Replayer,
 )
@@ -116,3 +119,17 @@ def test_other_titles_take_no_name(replayer: Replayer) -> None:
     unguilded = Created(race="Human", classes=["Mage"])
     alone = play(replayer, unguilded, NameTitle(name="Oak"))
     assert findings(alone, 1) == [(CharacterCheck.TITLE, Severity.BLOCK)]
+
+
+def test_rank_titles_only_in_their_groups_guilds(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """A Defender's rank title (its abilities are [LOSE]) isn't held in a guild
+    outside the Defenders."""
+    corporal = [
+        Created(race="Human", classes=["Priest"], path="Life", guild="Guards"),
+        Promoted(title="Corporal"),
+    ]
+    assert title(replayer, engine, *corporal) == "Guard Corporal"
+    temple = [*corporal, LeaveGuild(), JoinGuild(guild="Temple of Life")]
+    assert title(replayer, engine, *temple) == "Sage"

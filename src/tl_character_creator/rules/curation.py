@@ -41,6 +41,7 @@ from .effects import (
     Choice,
     CostAsClass,
     CostMultiplier,
+    DedicatedWeapon,
     Effect,
     ExtraCastings,
     FreeSkill,
@@ -234,10 +235,12 @@ def _compare_guild(
 
 
 def _all_effects(effects: list[Effect]) -> Iterator[Effect]:
-    """Every effect, including those inside choices."""
+    """Every effect, including those inside choices (each option's, and the choice's
+    own, which come with any pick)."""
     for effect in effects:
         yield effect
         if isinstance(effect, Choice):
+            yield from _all_effects(effect.effects)
             for option in effect.options:
                 yield from _all_effects(option.effects)
 
@@ -255,22 +258,24 @@ def _check_effect(
     if isinstance(effect, FreeSkill) and effect.choose is not None:
         skill_selectors.append(effect.choose.skills)
 
+    casting_selectors = [getattr(effect, "castings", None)]
     for selector in skill_selectors:
         if selector is not None:
+            casting_selectors.append(selector.for_castings)
             try:
                 resolve_skills(selector, race, groups)
             except ValueError as error:
                 problems.append(str(error))
 
-    casting_selector = getattr(effect, "castings", None)
-    if casting_selector is not None:
-        try:
-            resolve_castings(casting_selector, dataset.castings)
-        except ValueError as error:
-            problems.append(str(error))
+    for casting_selector in casting_selectors:
+        if casting_selector is not None:
+            try:
+                resolve_castings(casting_selector, dataset.castings)
+            except ValueError as error:
+                problems.append(str(error))
 
     lists: list[str] = []
-    if isinstance(effect, CastingListAccess | ExtraCastings):
+    if isinstance(effect, CastingListAccess | ExtraCastings | DedicatedWeapon):
         lists = [effect.casting_list]
     elif isinstance(effect, OrderSurcharge):
         lists = effect.lists
@@ -408,6 +413,18 @@ def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str
     return {c.id: {o.label for o in c.options} for c in choices}, repeated
 
 
+def _dedication_problem(effect: Effect, curation: Curation) -> str | None:
+    """A dedicated weapon's casting with no curated effects, if it is one: the weapon
+    damage needs them."""
+    if not isinstance(effect, DedicatedWeapon) or any(
+        c.casting == effect.casting and effect.casting_list in c.lists
+        for c in curation.casting_effects
+    ):
+        return None
+
+    return f"{effect.casting!r} on {effect.casting_list} has no curated casting effects"
+
+
 def _choice_problem(effect: Effect, declared: dict[str, set[str]]) -> str | None:
     """A `requires_choice` naming an undeclared choice or option, if any."""
     needed = effect.requires_choice
@@ -470,9 +487,14 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     for where, item, guild in located:
         for effect in _all_effects(item.effects):
             problems = _check_effect(effect, dataset, curation.skill_groups, guild)
-            choice_problem = _choice_problem(effect, declared)
-            if choice_problem is not None:
-                problems.append(choice_problem)
+            problems += [
+                problem
+                for problem in (
+                    _choice_problem(effect, declared),
+                    _dedication_problem(effect, curation),
+                )
+                if problem is not None
+            ]
 
             report.invalid += [f"{where}: {item.text!r}: {p}" for p in problems]
 

@@ -38,6 +38,13 @@ def joining(replay: Replay, index: int) -> list[str]:
     ]
 
 
+def blocks(replay: Replay, index: int) -> list[str]:
+    """One event's blocks, by check."""
+    return [
+        f.check for f in replay.results[index].findings if f.severity is Severity.BLOCK
+    ]
+
+
 HUMAN = Created(race="Human", classes=["Warrior"])  # Rank 2
 
 
@@ -130,3 +137,23 @@ def test_the_wardens_choice_is_kept_from_first_joining(replayer: Replayer) -> No
         f.check == CharacterCheck.GUILD and f.severity is Severity.BLOCK
         for f in refused.results[2].findings
     )
+
+
+def test_a_refused_membership_is_blocked_not_kept(replayer: Replayer) -> None:
+    """Nothing can be priced with a membership the cost engine refuses: an unknown
+    guild isn't joined, and an unknown subtype or choice is dropped (the guild is
+    kept). Either is a block, and the replay goes on."""
+    unknown = play(replayer, HUMAN, JoinGuild(guild="Nope"))
+    assert unknown.state.guild is None
+    assert blocks(unknown, 1) == [CharacterCheck.GUILD]
+    created = play(replayer, HUMAN.model_copy(update={"guild": "Nope"}))
+    assert created.state.guild is None
+    assert blocks(created, 0) == [CharacterCheck.GUILD]
+    subtype = play(replayer, HUMAN, JoinGuild(guild="Guards", subtype="Nope"))
+    assert subtype.state.guild is not None
+    assert (subtype.state.guild.guild, subtype.state.guild.subtype) == ("Guards", None)
+    assert blocks(subtype, 1) == [CharacterCheck.GUILD]
+    choice = play(replayer, HUMAN, JoinGuild(guild="Wardens", choices={"nope": ["x"]}))
+    assert choice.state.guild is not None
+    assert choice.state.guild.choices == {}
+    assert blocks(choice, 1) == [CharacterCheck.GUILD]

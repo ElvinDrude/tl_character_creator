@@ -112,9 +112,8 @@ def barred_path_findings(
     }
     held = [
         skill_base_name(o.purchase.skill)
-        for o in state.owned
+        for o in state.held()
         if isinstance(o.purchase, SkillPurchase)
-        and not o.lost
         and skill_base_name(o.purchase.skill) in barring
     ]
     return [
@@ -294,7 +293,7 @@ def _school_totals(
     """Spell levels (level + 1 per spell) or ritual levels per school."""
     totals: dict[str, int] = {}
     context = state.context()
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
         if measure is BalanceMeasure.SPELL_LEVELS and isinstance(
             purchase, CastingPurchase
@@ -335,13 +334,7 @@ def alternation_findings(
     if len(path_principles) < 2 or principle not in path_principles:
         return []
 
-    counts = dict.fromkeys(path_principles, 0)
-    for owned in state.owned:
-        if isinstance(owned.purchase, CastingPurchase):
-            other = _principle_of(owned.purchase, engine)
-            if other in counts:
-                counts[other] += 1
-
+    counts = principle_counts(state, engine)
     behind = [p for p in path_principles if counts[p] < counts[principle]]
     if not behind:
         return []
@@ -371,8 +364,8 @@ def _principle_of(purchase: CastingPurchase, engine: CostEngine) -> str | None:
 def principle_counts(state: CharacterState, engine: CostEngine) -> dict[str, int]:
     """Miracles owned (not lost) from each of the Path's Principles."""
     counts = dict.fromkeys(principles(state.path or ""), 0)
-    for owned in state.owned:
-        if not owned.lost and isinstance(owned.purchase, CastingPurchase):
+    for owned in state.held():
+        if isinstance(owned.purchase, CastingPurchase):
             principle = _principle_of(owned.purchase, engine)
             if principle in counts:
                 counts[principle] += 1
@@ -487,7 +480,7 @@ def _free_background(
                 )
             )
 
-    used = sum(1 for o in state.owned if o.free is FreeSource.BACKGROUND)
+    used = sum(1 for o in state.held() if o.free is FreeSource.BACKGROUND)
     allowed = free_background_allowance(state.rank)
     if used >= allowed:
         findings.append(
@@ -577,5 +570,5 @@ def _bought(when_bought: str, purchase: SkillPurchase, state: CharacterState) ->
 
     return any(
         isinstance(o.purchase, SkillPurchase) and o.purchase.skill.endswith(f" {step}")
-        for o in state.owned
+        for o in state.held()
     )

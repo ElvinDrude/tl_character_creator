@@ -14,16 +14,13 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from .pages import RULES_DIR, Manifest, ManifestPage, read_manifest
+from .pages import RULES_DIR, Manifest, ManifestPage, base_title, read_manifest
 
-# Pages that feed CP costs directly.
-# Changes here almost certainly need data/test updates.
 COST_CRITICAL_TITLES = {
     "Characters",
-    "Skills (New)",
     "Skills",
     "Guilds",
-    "Castings (New)",
+    "Castings",
     "Human",
     "Elf",
     "Half-Elf",
@@ -34,8 +31,25 @@ COST_CRITICAL_TITLES = {
     "OutKingdom",
     "Magic",
     "Religion",
+    "The System",
+    "Scouting Lore",
+    "Player-created Castings",
+    "Backgrounds",
+    "Example Hero Abilities",
 }
-GUILD_MENU = "Guilds"
+"""Pages that feed CP costs or the bundled data directly, by base title (a "(New)"
+page counts as its namesake): changes here almost certainly need data or test
+updates."""
+
+COST_CRITICAL_MENUS = (
+    "Guilds",
+    "Magic",
+    "Religion",
+    "Proscribed Guilds",
+    "Proscribed Castings",
+)
+"""Menus whose pages are all cost-critical: the guilds and the casting lists, the
+proscribed ones included (they're in the data too)."""
 
 
 def git(*args: str) -> str:
@@ -55,11 +69,20 @@ def load_old() -> Manifest | None:
 
 
 def is_cost_critical(p: ManifestPage) -> bool:
-    """Whether a change to the page probably changes CP costs (see
-    `COST_CRITICAL_TITLES`; every guild page counts)."""
-    return p["title"] in COST_CRITICAL_TITLES or any(
-        GUILD_MENU in path[:-1] for path in p["menu_paths"]
+    """Whether a change to the page probably changes CP costs or the bundled data
+    (`COST_CRITICAL_TITLES`, `COST_CRITICAL_MENUS`)."""
+    return base_title(p["title"]) in COST_CRITICAL_TITLES or any(
+        menu in path[:-1] for path in p["menu_paths"] for menu in COST_CRITICAL_MENUS
     )
+
+
+def cost_critical_ids(pages: list[ManifestPage]) -> set[int]:
+    """The cost-critical pages' ids: by title or menu, and every "(New)" page that
+    supersedes one (Demonology (New) is only under Future Rules Changes)."""
+    critical = {p["id"] for p in pages if is_cost_critical(p)}
+    return critical | {
+        p["id"] for p in pages if critical.intersection(p.get("supersedes", []))
+    }
 
 
 def main() -> None:
@@ -119,11 +142,12 @@ def main() -> None:
 
     by_file = {Path(p["md_file"]).name: p for p in new["pages"] if "md_file" in p}
     changed = [(by_file[f], f, s) for f, s in stat.items() if f in by_file]
-    changed.sort(key=lambda x: (not is_cost_critical(x[0]), x[0]["id"]))
+    critical = cost_critical_ids(new["pages"])
+    changed.sort(key=lambda x: (x[0]["id"] not in critical, x[0]["id"]))
     section(
         "Content changed (cost-critical first)",
         [
-            f"- {'**COST** ' if is_cost_critical(p) else ''}{p['id']} {p['title']}"
+            f"- {'**COST** ' if p['id'] in critical else ''}{p['id']} {p['title']}"
             f"  (+{a} / -{d} lines)  `md/{f}`"
             for p, f, (a, d) in changed
         ],

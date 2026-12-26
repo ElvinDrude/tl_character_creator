@@ -232,7 +232,7 @@ def highest_level(state: CharacterState, skill: str) -> int:
     return max(
         (
             o.purchase.level
-            for o in state.owned
+            for o in state.held()
             if isinstance(o.purchase, SkillPurchase)
             and skill_base_name(o.purchase.skill) == skill
         ),
@@ -244,7 +244,7 @@ def _strength(state: CharacterState) -> int:
     """The highest Strength step owned."""
     owned = {
         skill_base_name(o.purchase.skill)
-        for o in state.owned
+        for o in state.held()
         if isinstance(o.purchase, SkillPurchase)
     }
     return max(

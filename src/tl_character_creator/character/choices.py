@@ -30,9 +30,8 @@ def pick_findings(
     if choice.count_from is not None:
         levels = sum(
             1
-            for owned in state.owned
-            if not owned.lost
-            and isinstance(owned.purchase, SkillPurchase)
+            for owned in state.held()
+            if isinstance(owned.purchase, SkillPurchase)
             and skill_base_name(owned.purchase.skill) in choice.count_from.skills
         )
         allowed = levels // choice.count_from.every

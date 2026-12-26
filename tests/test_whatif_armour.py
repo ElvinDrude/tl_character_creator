@@ -210,6 +210,20 @@ def test_physical_normal_and_cast_power(replayer: Replayer, engine: CostEngine) 
     assert (at(case).normal, at(case).power) == (3, 2)
 
 
+def test_castings_add_to_guild_armour_that_stacks(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """Temple of Order: "Spells, Miracles or physical armour which provide armour have
+    their effects added to this value" (R208): its Normal and Power armour 4 (Guild
+    Rank 20 / 5) and a Harden 4 make 8 of each."""
+    templar = Created(
+        race="Human", classes=["Priest"], cp=200, path="Order", guild="Temple of Order"
+    )
+    cases = what_if(replayer, engine, [templar, *chain("Order", "Harden", 1, 2, 3, 4)])
+    case = row(cases, ["Harden 4"])
+    assert (at(case).normal, at(case).power) == (8, 8)
+
+
 def test_two_schools_side_by_side(replayer: Replayer, engine: CostEngine) -> None:
     """ "All spells must be from the same School": Iron Skin 4 (Earth) for Normal
     armour, or Fire Skin 3 (Fire) for Power armour."""

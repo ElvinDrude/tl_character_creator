@@ -283,12 +283,14 @@ def change_style(
 
 
 def display_title(state: CharacterState, engine: CostEngine) -> str | None:
-    """The highest title held, e.g. "Lieutenant" (None if none)."""
+    """The highest title held in the current guild's group, e.g. "Lieutenant" (None
+    if none: titles from another group's guild don't count)."""
     group = _current_group(state, engine)
-    if group is None or not state.ranks.held:
+    if group is None:
         return None
 
-    return max(state.ranks.held.values(), key=group.order)
+    titles = [t for t in state.ranks.held.values() if group.rank(t) is not None]
+    return max(titles, key=group.order, default=None)
 
 
 def rank_items(
@@ -303,8 +305,9 @@ def rank_items(
     if group is None:
         return []
 
+    bonuses = [(t, b) for t, b in ranks.bonus.items() if group.rank(b) is not None]
     found: list[tuple[str, list[tuple[str, Effect]]]] = []
-    for track, bonus in sorted(ranks.bonus.items(), key=lambda b: group.order(b[1])):
+    for track, bonus in sorted(bonuses, key=lambda b: group.order(b[1])):
         style_choice = group.rules(track).style_choice
         style_title = _style_title(ranks, group, bonus)
         for title, styled in ((bonus, False), (style_title, True)):
@@ -317,7 +320,7 @@ def rank_items(
             if items:
                 found.append((f"{title} ({track})", items))
 
-    for title in ranks.equipment:
+    for title in (t for t in ranks.equipment if group.rank(t) is not None):
         gifts: list[tuple[str, Effect]] = [
             (t, e) for t, e in group.items(title) if isinstance(e, Equipment)
         ]

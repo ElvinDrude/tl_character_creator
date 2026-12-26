@@ -87,6 +87,9 @@ class WeaponDamage(BaseModel):
     """The item's label ("Superior 1H Sword")."""
     damage_type: DamageType
     damage: int
+    base: int
+    """The weapon's base Normal damage with its quality: castings add at most this
+    much (R163)."""
     lines: list[DamageLine]
     skilled: bool
     """Whether the character has a skill for the weapon (without one, it's halved)."""
@@ -94,7 +97,9 @@ class WeaponDamage(BaseModel):
     """Soft damage (fists): no bruising damage."""
     power: list[PowerCall]
     """Power damage calls: the weapon's own (a dedicated Bless), and an ability's
-    (Gladiator Points, Favoured / Chosen Weapon's bonus as Mystic damage)."""
+    (Gladiator Points, Favoured / Chosen Weapon's bonus as Mystic damage). None
+    without a skill: "In order to do Power damage with a weapon, the character must
+    be proficient in the weapon" (The System)."""
 
 
 @dataclass(frozen=True)
@@ -219,7 +224,8 @@ def mode_damage(
         lines.append(DamageLine(source=f"{name}{limited}", amount=added))
 
     calls = dict[str, int]()
-    if boost.focus_to_power and focus is not None and focus.amount > 0:
+    skilled = step is not None
+    if skilled and boost.focus_to_power and focus is not None and focus.amount > 0:
         # Only the bonus turns to Power damage: the Strength limit keeps it (R181).
         calls[rules.focus_call] = focus.amount
         lines.append(
@@ -228,11 +234,11 @@ def mode_damage(
             )
         )
 
-    if boost.power:  # stacks with the Favoured / Chosen bonus's ("Mystic <n>")
+    if skilled and boost.power:  # stacks with the Favoured / Chosen bonus's
         calls[boost.power_call] = calls.get(boost.power_call, 0) + boost.power
 
     total = sum(line.amount for line in lines)
-    if step is None:
+    if not skilled:
         halved = total // 2
         lines.append(DamageLine(source="no skill: halved", amount=halved - total))
         total = halved
@@ -241,11 +247,12 @@ def mode_damage(
         item=item.label(),
         damage_type=mode.damage_type,
         damage=max(total, 0),
+        base=base + quality,
         lines=lines,
-        skilled=step is not None,
+        skilled=skilled,
         soft=kind.soft,
         power=[
-            *(dedication.power if dedication else []),
+            *(dedication.power if dedication and skilled else []),
             *(PowerCall(call=call, amount=amount) for call, amount in calls.items()),
         ],
     )
@@ -295,6 +302,12 @@ def _dedication(
     return None
 
 
+def skilled_with(kind: WeaponKind, state: CharacterState) -> bool:
+    """Whether the character has a skill for a weapon: without one, its damage is
+    halved and it can't do Power damage."""
+    return _skill_step(kind, state) is not None
+
+
 def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
     """The best weapon skill step owned for any of the kind's weapon types (None: no
     skill). Claws have no skill chain for player characters (R125), so they're never
@@ -306,9 +319,9 @@ def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
         if chain is None:
             return MasteryStep.PROFICIENCY
 
-        for owned in state.owned:
+        for owned in state.held():
             purchase = owned.purchase
-            if owned.lost or not isinstance(purchase, SkillPurchase):
+            if not isinstance(purchase, SkillPurchase):
                 continue
 
             where = chain_and_step(purchase.skill)
@@ -333,12 +346,10 @@ def focus_line(
     Weapon's style, the Favoured bonus for a Favoured one's, the Chosen penalty for any
     other weapon once a Chosen Weapon is owned (styles: R168)."""
     styles: dict[str, set[object]] = {}
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
-        if (
-            not owned.lost
-            and isinstance(purchase, SkillPurchase)
-            and isinstance(purchase.detail, FavouredDetail)
+        if isinstance(purchase, SkillPurchase) and isinstance(
+            purchase.detail, FavouredDetail
         ):
             styles.setdefault(purchase.skill, set()).add(purchase.detail.type)
 

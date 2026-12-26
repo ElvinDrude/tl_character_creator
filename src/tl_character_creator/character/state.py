@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -11,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from ..engine import (
     CastingPurchase,
     ChoiceValue,
+    CombinedPurchase,
     CreatedCasting,
     GuildMembership,
     PricingContext,
@@ -476,6 +478,11 @@ class CharacterState:
         )
         self.guild = None
 
+    def held(self) -> list[Owned]:
+        """The purchases the character still has: every one owned, less those lost
+        through a Path change or removed."""
+        return [o for o in self.owned if not o.lost]
+
     def owns(self, wanted: Purchase) -> bool:
         """Whether the character has this purchase (or, for a skill, that step / level
         of it, whatever was given in brackets)."""
@@ -489,14 +496,14 @@ class CharacterState:
         """Every owned purchase matching `wanted`: the same row and level (or
         casting and instance), and whatever list or detail `wanted` gives (an Adept
         bought three times matches three times)."""
-        return [o for o in self.owned if not o.lost and matches(wanted, o.purchase)]
+        return [o for o in self.held() if matches(wanted, o.purchase)]
 
     def stat_points(self, stat: str, *, bought_only: bool = True) -> int:
         """Points of a threshold stat owned (only those bought with CP, by default:
         they're what counts towards the threshold)."""
         return sum(
             1
-            for o in self.owned
+            for o in self.held()
             if isinstance(o.purchase, StatPurchase)
             and o.purchase.stat == stat
             and not (bought_only and o.free)
@@ -504,9 +511,10 @@ class CharacterState:
 
 
 def matches(wanted: Purchase, have: Purchase) -> bool:
-    """Whether an owned purchase is the one wanted: the same casting and instance,
-    or the same skill row and level with the list and detail `wanted` gives (none:
-    any)."""
+    """Whether an owned purchase is the one wanted: the same casting and instance;
+    the same skill row and level with the list and detail `wanted` gives (none:
+    any); a point of the same stat; or the same combined skill with matching parts,
+    in any order."""
     if isinstance(wanted, CastingPurchase) and isinstance(have, CastingPurchase):
         return (have.casting_list, have.entry, have.instance) == (
             wanted.casting_list,
@@ -525,7 +533,31 @@ def matches(wanted: Purchase, have: Purchase) -> bool:
             )
         )
 
+    if isinstance(wanted, StatPurchase) and isinstance(have, StatPurchase):
+        return wanted.stat == have.stat
+
+    if isinstance(wanted, CombinedPurchase) and isinstance(have, CombinedPurchase):
+        return skill_base_name(wanted.skill) == skill_base_name(
+            have.skill
+        ) and _parts_match(wanted.parts, have.parts)
+
     return False
+
+
+def _parts_match(wanted: Sequence[Purchase], have: Sequence[Purchase]) -> bool:
+    """Whether each wanted part matches a different owned part, in any order."""
+    if len(wanted) != len(have):
+        return False
+
+    unused = list(have)
+    for part in wanted:
+        found = next((h for h in unused if matches(part, h)), None)
+        if found is None:
+            return False
+
+        unused.remove(found)
+
+    return True
 
 
 def purchase_name(purchase: Purchase) -> str:

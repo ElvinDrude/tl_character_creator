@@ -17,10 +17,12 @@ Two layers add up, plus Combination's 1 when both layers' skills are at least
 Expertise, or Enhanced Combination's 2 when both are at least Mastery and it's learnt
 for that pair (R120).
 
-Then guild armour (Normal: the higher of it and the worn armour if it doesn't stack,
-a Paladin's; added if it does: R189; Power armour on every location) and Toughness
-("1 point of Normal protection which is added to the Normal protection they gain from
-any physical armour"). Guild armour with a condition ("against Undead") is in the
+Then guild armour, Normal and Power alike (Power on every location): added to the
+best of the worn armour and castings if it stacks ("Spells, Miracles or physical armour
+which provide armour have their effects added to this value": R208), the higher of
+them if it doesn't (a Paladin's: R189, R208); and Toughness ("1 point of Normal
+protection which is added to the Normal protection they gain from any physical
+armour"). Guild armour with a condition ("against Undead") is in the
 stats' conditional bonuses, not here.
 
 The **Dexterity Penalty** is "the average of his Normal armour on all locations
@@ -41,8 +43,9 @@ Castings (the what-if, `character.whatif.armour`) come in as an `ArmourBoost`: a
 Strengthen or Reinforce on the armour pieces (only one: R207; at most each piece's
 base, apart from its skill's: R191; halved with the rest if the piece is unskilled; not
 counted for the penalties),
-the best cast Normal and Power armour (the best of physical armour, guild armour and
-castings counts: R194, R189), its armouring Dexterity Penalty (the worse taken),
+the best cast Normal and Power armour (the best of physical armour, castings and guild
+armour that doesn't stack counts, and guild armour that stacks adds to it: R194,
+R208), its armouring Dexterity Penalty (the worse taken),
 Toughness, Dexterity and Transcend Armour added to the skills, and cast damage
 reduction (the best of each type, with the worn armour's).
 
@@ -55,6 +58,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from itertools import permutations
 from math import ceil
+from typing import NamedTuple
 
 from pydantic import BaseModel, ConfigDict
 
@@ -179,9 +183,9 @@ def armour_sheet(
     boost = boost or ArmourBoost()
     worn = [item for item in state.inventory if isinstance(item, ArmourItem)]
     problems = [p for item in worn for p in _split_problems(item, engine)]
-    stacking, alone, guild_power, armouring = _guild_armour(state, engine)
+    guild = _guild_armour(state, engine)
     stats = character_stats(state, engine)
-    power = max(guild_power, boost.power)
+    power = guild.stacking_power + max(guild.alone_power, boost.power)  # R208
     locations: list[LocationArmour] = []
     for location in BodyLocation:
         pieces = [item for item in worn if location in item.locations]
@@ -194,13 +198,9 @@ def armour_sheet(
         physical = sum(layer.protection for layer in layers) + sum(
             line.amount for line in lines
         )
-        if stacking:
-            lines.append(DamageLine(source="guild armour", amount=stacking))
-            physical += stacking
-
         normal, instead = physical, ""
-        if alone > normal:  # the higher (R189)
-            normal, instead = alone, "guild armour"
+        if guild.alone > normal:  # the higher (R189)
+            normal, instead = guild.alone, "guild armour"
 
         if boost.normal > normal:  # the best protective value (R194)
             normal, instead = boost.normal, boost.normal_source
@@ -212,6 +212,10 @@ def armour_sheet(
                     amount=normal - physical,
                 )
             )
+
+        if guild.stacking:  # added to the best of the rest (R208)
+            lines.append(DamageLine(source="guild armour", amount=guild.stacking))
+            normal += guild.stacking
 
         for source, amount in (
             (SkillName.TOUGHNESS, stats.toughness),
@@ -240,7 +244,7 @@ def armour_sheet(
     dexterity_penalty = _penalty(
         sum(layer.dexterity_points for loc in locations for layer in loc.layers),
         stats.manoeuvre * rules.manoeuvre_per_level,
-        max(armouring, cast_armouring),  # the worse
+        max(guild.armouring, cast_armouring),  # the worse
     )
     transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR) + boost.transcend
     casting_penalty = _penalty(
@@ -411,9 +415,9 @@ def _armour_step(chain: str, layer: int, state: CharacterState) -> MasteryStep |
     """The best step owned of an armour skill's layer (None: no skill)."""
     steps = list(MasteryStep)
     best: MasteryStep | None = None
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
-        if owned.lost or not isinstance(purchase, SkillPurchase):
+        if not isinstance(purchase, SkillPurchase):
             continue
 
         where = chain_and_step(purchase.skill)
@@ -468,9 +472,9 @@ def _combination_skills(state: CharacterState) -> dict[str, list[list[str]]]:
         SkillName.COMBINATION: [],
         SkillName.ENHANCED_COMBINATION: [],
     }
-    for owned in state.owned:
+    for owned in state.held():
         purchase = owned.purchase
-        if owned.lost or not isinstance(purchase, SkillPurchase):
+        if not isinstance(purchase, SkillPurchase):
             continue
 
         if purchase.skill == SkillName.COMBINATION:
@@ -485,14 +489,24 @@ def _combination_skills(state: CharacterState) -> dict[str, list[list[str]]]:
     return found
 
 
-def _guild_armour(
-    state: CharacterState, engine: CostEngine
-) -> tuple[int, int, int, int]:
-    """Guild Normal armour that stacks with worn armour, Normal armour that doesn't
-    (the higher counts: R189), Power armour, and the Dexterity Penalty of armouring
-    guild armour (its value: "the Dexterity Penalty is the same as the protective
-    value"); unconditional only."""
-    stacking = alone = power = armouring = 0
+class _GuildArmour(NamedTuple):
+    """The guild armour in force (unconditional only)."""
+
+    stacking: int
+    """Normal armour that worn armour and castings add to."""
+    alone: int
+    """Normal armour that doesn't stack: the higher of it and the rest counts."""
+    stacking_power: int
+    alone_power: int
+    armouring: int
+    """The Dexterity Penalty of armouring guild armour: its value ("the Dexterity
+    Penalty is the same as the protective value")."""
+
+
+def _guild_armour(state: CharacterState, engine: CostEngine) -> _GuildArmour:
+    """The guild armour in force, Normal and Power, by whether it stacks (R189,
+    R208)."""
+    stacking = alone = stacking_power = alone_power = armouring = 0
     for bonus in bonuses_in_force(state, engine):
         effect = bonus.active.effect
         if not isinstance(effect, Armour) or effect.condition is not None:
@@ -509,6 +523,10 @@ def _guild_armour(
                 armouring = max(armouring, normal)
 
         if effect.power is not None:
-            power += amount_value(effect.power, bonus.guild_rank, bonus.rank)
+            power = amount_value(effect.power, bonus.guild_rank, bonus.rank)
+            if effect.stacks_with_castings:
+                stacking_power += power
+            else:
+                alone_power = max(alone_power, power)
 
-    return stacking, alone, power, armouring
+    return _GuildArmour(stacking, alone, stacking_power, alone_power, armouring)

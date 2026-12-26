@@ -15,9 +15,15 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.inventory import WeaponItem
 from tl_character_creator.character.whatif import BestFor, WeaponCase, WeaponWhatIf
-from tl_character_creator.engine import CastingPurchase, CostEngine, SkillPurchase
+from tl_character_creator.engine import (
+    CastingPurchase,
+    CostEngine,
+    SkillPurchase,
+    WeaponDetail,
+)
 from tl_character_creator.rules import DataSet, load_curation
-from tl_character_creator.rules.equipment import Quality
+from tl_character_creator.rules.equipment import Quality, RareMaterial
+from tl_character_creator.rules.weapons import WeaponType
 
 
 @pytest.fixture(scope="module")
@@ -151,6 +157,16 @@ def test_power_damage_is_called_separately(
     assert (first.damage.damage, calls(first)) == (2, ["Ice 2"])
 
 
+def test_no_power_damage_without_the_weapon_skill(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """The System: "In order to do Power damage with a weapon, the character must be
+    proficient in the weapon", so Ice Blade on a dagger without Dagger Proficiency
+    adds nothing, and no row shows it."""
+    events = [MAGE, *castings("Water", "Ice Blade 1", "Ice Blade 2")]
+    assert what_if(replayer, engine, events, WeaponItem(weapon="1H Dagger")) == []
+
+
 def test_claws_and_a_cast_strength(replayer: Replayer, engine: CostEngine) -> None:
     """Claw Hand's level is the claws' base (R169); a cast Strength isn't limited by it
     (claws) and counts if it's higher than the skill (R171)."""
@@ -185,3 +201,29 @@ def test_shillelagh_only_on_non_metal_weapons(
     )
     assert [w.item for w in found] == ["2H Staff (Blunt)"]
     assert found[0].cases[0].castings == ["Shillelagh 2"]
+
+
+def test_shillelagh_power_is_capped_at_the_base_with_quality(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """Shillelagh's "total damage ... cannot exceed double the base" holds for both its
+    options (R173), with quality in the base (R163): a Legendary club (3 + 4) takes
+    all of Shillelagh 6, as Normal or as Power damage. A Silver staff is metal, so it
+    takes none."""
+    shillelagh = [f"Shillelagh {n}" for n in range(7)]
+    events = [
+        Created(race="Elf", classes=["Priest"], cp=4000, path="Nature"),
+        Buy(
+            purchase=SkillPurchase(
+                skill="1H Weapon Proficiency",
+                detail=WeaponDetail(type=WeaponType.ONE_HANDED_BLUNT),
+            )
+        ),
+        *castings("Tree", "Trip", *shillelagh),
+    ]
+    club = WeaponItem(weapon="1H Club", quality=Quality.LEGENDARY)
+    silver = WeaponItem(weapon="2H Staff", material=RareMaterial.SILVER)
+    [found] = what_if(replayer, engine, events, club, silver)
+    normal, power = found.cases[:2]
+    assert (normal.best_for, normal.damage.damage) == (BestFor.NORMAL, 7 + 6)
+    assert (power.best_for, calls(power)) == (BestFor.POWER, ["Sap 6"])

@@ -356,6 +356,14 @@ def test_skill_prerequisites_of_castings(replayer: Replayer) -> None:
 # Path changes -------------------------------------------------------------------------
 
 
+def test_an_unknown_path_at_creation_is_blocked(replayer: Replayer) -> None:
+    """A Path given at creation is checked as a change of Path is: an unknown one
+    is a block, and not set."""
+    replay = play(replayer, Created(race="Human", classes=["Priest"], path="Nopeness"))
+    assert replay.state.path is None
+    assert (CharacterCheck.PATH, Severity.BLOCK) in checks(replay, 0)
+
+
 def test_path_change(replayer: Replayer) -> None:
     """Religion page: a Priest of Justice who changes to Freedom loses his Order
     miracles, pays 1 CP more for everything, and must balance Life and Chaos."""

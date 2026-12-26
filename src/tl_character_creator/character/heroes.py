@@ -127,8 +127,8 @@ def _refunds(
         if not (isinstance(effect, PriceDifference) and effect.refund):
             continue
 
-        for owned in state.owned:
-            if owned.lost or owned.free is not None:
+        for owned in state.held():
+            if owned.free is not None:
                 continue
 
             difference = _difference(owned.purchase, held, effect, state, engine)
@@ -212,9 +212,8 @@ def _counterpart(
 
         found = [
             o.purchase
-            for o in state.owned
-            if not o.lost
-            and isinstance(o.purchase, SkillPurchase)
+            for o in state.held()
+            if isinstance(o.purchase, SkillPurchase)
             and skill_base_name(o.purchase.skill) == base
             and isinstance(o.purchase.detail, FavouredDetail)
             and o.purchase.detail.type is from_type

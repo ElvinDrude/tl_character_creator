@@ -13,8 +13,10 @@
   learnt again as a new instance (a second servant).
 - **Traps** (Scouting Lore): a Create Trap purchase names a trap of the trap table, at
   the trap's level; it needs the earlier traps in its row and its description's
-  prerequisites (Fracture Trap: Spike Trap 20). A Multitrap combines traps already
-  known, each of a different type (row).
+  prerequisites (Fracture Trap: Spike Trap 20).
+- **Combined skills:** a Multitrap combines traps, a Multicast spells and a Combined
+  Prayer miracles (instant casts: no rituals or ceremonies, and no spell with a
+  miracle), each of a different type, and each already known.
 - **Prerequisites between skills:** the Skills page's stated ones (Creature Lore
   needs Recognise Creature, ...); Subdue needs that weapon type's Proficiency; Lethal
   Strike needs Dagger Proficiency; Combination needs Expertise in two armour skills,
@@ -85,6 +87,13 @@ REPEATABLE_CASTINGS = ("summon undead servant",)
 """Casting chains that may be learnt again for a new instance: "if a character has
 only learnt this miracle once they cannot animate multiple corpses" (Death)."""
 
+_COMBINED_CASTINGS: dict[str, CastingKind] = {
+    SkillName.MULTICAST: CastingKind.SPELL,
+    SkillName.COMBINED_PRAYER: CastingKind.MIRACLE,
+}
+"""What a Multicast or Combined Prayer combines: "You CANNOT combine a spell and a
+miracle into a Multicast" (Skills page)."""
+
 _PRICED_BY_WEAPON = (SkillName.SUBDUE_PROFICIENCY, *FAVOURED_ROWS)
 """Rows priced "As Weapon ...", whose weapon type is needed for the price."""
 
@@ -118,7 +127,7 @@ def identity_findings(
         return _casting_findings(purchase, state)
 
     if isinstance(purchase, CombinedPurchase):
-        return _combined_findings(purchase)
+        return _combined_findings(purchase, state, engine)
 
     if not isinstance(purchase, SkillPurchase):
         return []
@@ -311,28 +320,44 @@ def _limit_findings(
     return []
 
 
-def _combined_findings(purchase: CombinedPurchase) -> list[EventFinding]:
-    """A Multitrap's parts must be traps, each of a different type: "if one trap is
-    Spike Trap 4, you can't have any other Spike Trap" (Skills page)."""
-    if skill_base_name(purchase.skill) != SkillName.MULTITRAP:
+def _combined_findings(
+    purchase: CombinedPurchase, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """A Multitrap's parts must be traps, a Multicast's spells and a Combined
+    Prayer's miracles, each of a different type: "if one spell is Fire Dart 6 you
+    can't have any other Fire Dart spell" (likewise Heal Life, Spike Trap: Skills
+    page)."""
+    base = skill_base_name(purchase.skill)
+    kind = _COMBINED_CASTINGS.get(base)
+    if base == SkillName.MULTITRAP:
+        what = "traps"
+        names = [
+            p.detail.trap
+            for p in purchase.parts
+            if isinstance(p, SkillPurchase) and isinstance(p.detail, TrapDetail)
+        ]
+    elif kind is not None:
+        what = f"{kind.value}s"
+        context = state.context()
+        known = {c.name for c in engine.dataset.castings}
+        names = [
+            p.entry
+            for p in purchase.parts
+            if isinstance(p, CastingPurchase)
+            and p.casting_list in known
+            and engine.casting_list(p.casting_list, context).casting_kind is kind
+        ]
+    else:
         return []
 
-    traps = [
-        p.detail.trap
-        for p in purchase.parts
-        if isinstance(p, SkillPurchase) and isinstance(p.detail, TrapDetail)
-    ]
-    if len(traps) != len(purchase.parts):
-        return [block(CharacterCheck.DETAIL, "a Multitrap combines traps only")]
+    if len(names) != len(purchase.parts):
+        return [block(CharacterCheck.DETAIL, f"a {base} combines {what} only")]
 
-    chains = [chain_name(t) for t in traps]
+    chains = [chain_name(n) for n in names]
     repeated = sorted({c for c in chains if chains.count(c) > 1})
     if repeated:
         return [
-            block(
-                CharacterCheck.DETAIL,
-                f"more than one {repeated[0]} trap in a Multitrap",
-            )
+            block(CharacterCheck.DETAIL, f"more than one {repeated[0]} in a {base}")
         ]
 
     return []
@@ -364,11 +389,11 @@ def _casting_findings(
 def refocus(event: Refocus, state: CharacterState) -> list[EventFinding]:
     """Move the Favoured and Chosen Weapon purchases for one weapon to another, at no
     CP (R17); blocks if there's none for the old weapon, or the new one has one."""
-    if any(_is_favoured(o, event.new) for o in state.owned):
+    if any(_is_favoured(o, event.new) for o in state.held()):
         new = describe(event.new)
         return [block(CharacterCheck.DUPLICATE, f"{new} is a Favoured Weapon already")]
 
-    moved = [o for o in state.owned if _is_favoured(o, event.old)]
+    moved = [o for o in state.held() if _is_favoured(o, event.old)]
     if not moved:
         old = describe(event.old)
         return [block(CharacterCheck.DETAIL, f"no Favoured Weapon for {old}")]
@@ -385,8 +410,7 @@ def _is_favoured(owned: Owned, detail: FavouredDetail) -> bool:
     """Whether an owned purchase is a Favoured / Chosen Weapon for this weapon."""
     have = owned.purchase
     return (
-        not owned.lost
-        and isinstance(have, SkillPurchase)
+        isinstance(have, SkillPurchase)
         and skill_base_name(have.skill) in FAVOURED_ROWS
         and identity(have.detail) == identity(detail)
     )
@@ -480,8 +504,7 @@ def _trap_missing(
         elif not any(
             isinstance(o.purchase, SkillPurchase)
             and skill_base_name(o.purchase.skill).startswith(need.skill)
-            for o in state.owned
-            if not o.lost
+            for o in state.held()
         ):
             missing.append(Missing(need.skill))
 
@@ -491,9 +514,9 @@ def _trap_missing(
 def _armours_at(state: CharacterState, step: str) -> set[tuple[str, int]]:
     """The armour skills (armour, layer) owned at a step."""
     found: set[tuple[str, int]] = set()
-    for owned in state.owned:
+    for owned in state.held():
         have = owned.purchase
-        if owned.lost or not isinstance(have, SkillPurchase):
+        if not isinstance(have, SkillPurchase):
             continue
 
         where = chain_and_step(have.skill)
@@ -538,15 +561,14 @@ def _curation(base: str, engine: CostEngine) -> AdeptCuration | None:
 
 def _uses(state: CharacterState, base: str, detail: AdeptDetail, ability: str) -> int:
     """How many uses of an ability the character owns for the same subject."""
-    return sum(1 for owned in state.owned if _is_use(owned, base, detail, ability))
+    return sum(1 for owned in state.held() if _is_use(owned, base, detail, ability))
 
 
 def _is_use(owned: Owned, base: str, detail: AdeptDetail, ability: str) -> bool:
     """Whether an owned purchase is a use of `ability` for `detail`'s subject."""
     have = owned.purchase
     return (
-        not owned.lost
-        and isinstance(have, SkillPurchase)
+        isinstance(have, SkillPurchase)
         and skill_base_name(have.skill) == base
         and isinstance(have.detail, AdeptDetail)
         and have.detail.ability == ability

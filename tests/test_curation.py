@@ -22,6 +22,7 @@ from tl_character_creator.rules.effects import (
     Choice,
     ChoiceRequirement,
     CostMultiplier,
+    DedicatedWeapon,
     ForbidSkills,
     RaceStatChange,
     Requirement,
@@ -178,6 +179,57 @@ def test_unknown_names_in_effects_are_invalid(
     assert report.invalid == [
         "Guards / bonuses: 'They can learn Shield skills at two-thirds cost.': "
         "unknown skill group 'bucklers'"
+    ]
+
+
+def test_effects_inside_choices_selectors_and_dedications_are_checked(
+    data: DataSet, curation: Curation
+) -> None:
+    """Unknown names are found everywhere an effect can name them: a choice's own
+    effects (which come with any pick), a skill selector's `for_castings`, and a
+    dedicated weapon's casting (its list, and its curated casting effects)."""
+    guards = guild_curation(curation, "Guards")
+    choice = Choice.model_validate(
+        {
+            "id": "test_pick",
+            "made": "on_gaining",
+            "value": "chain",
+            "effects": [
+                {
+                    "type": "cost_multiplier",
+                    "factor": "1/2",
+                    "skills": {"group": "bucklers"},
+                }
+            ],
+        }
+    )
+    for_castings = CostMultiplier.model_validate(
+        {
+            "factor": "1/2",
+            "skills": {"names": ["Magic Adept"], "for_castings": {"lists": ["Fiire"]}},
+        }
+    )
+    dedication = DedicatedWeapon(
+        ability="Dedicated weapon",
+        casting_list="Nolist",
+        casting="Fire Dart <n>",
+        qualities=[],
+    )
+    broken = guards.bonuses[3].model_copy(
+        update={"effects": [choice, for_castings, dedication]}
+    )
+    report = check_curation(
+        data,
+        _with_guards_bonuses(
+            curation, [*guards.bonuses[:3], broken, *guards.bonuses[4:]]
+        ),
+    )
+    problems = [line.split(": ", 2)[2] for line in report.invalid]
+    assert problems == [
+        "unknown skill group 'bucklers'",
+        "unknown casting list 'Fiire'",
+        "unknown casting list 'Nolist'",
+        "'Fire Dart <n>' on Nolist has no curated casting effects",
     ]
 
 

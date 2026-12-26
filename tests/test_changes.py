@@ -19,12 +19,16 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.engine import (
     CastingPurchase,
+    CombinedPurchase,
     CostEngine,
     Purchase,
     Severity,
     SkillPurchase,
+    StatPurchase,
+    ThresholdStat,
 )
 from tl_character_creator.rules import DataSet, load_curation
+from tl_character_creator.rules.skill_names import SkillName
 
 
 @pytest.fixture(scope="module")
@@ -157,3 +161,62 @@ def test_rebirth_respends_ten_percent_or_one_skill(replayer: Replayer) -> None:
         replayer, HUMAN, *bought, rebirth("Ambidexterity", "Evaluate", "Strength")
     )
     assert (CharacterCheck.REMOVAL, Severity.BLOCK) in checks(many, 4)  # over 20 CP
+
+
+def test_stat_points_can_be_removed(replayer: Replayer, engine: CostEngine) -> None:
+    """A stat point is removed like any purchase, the latest first: past a threshold
+    it cost more, and that's what's refunded."""
+    ogre = Created(race="Half-Ogre", classes=["Warrior"], cp=500)  # Mana threshold 20
+    mana = StatPurchase(stat=ThresholdStat.MANA)
+    bought = play(replayer, ogre, *[Buy(purchase=mana)] * 21)
+    last = bought.results[21].cost or 0
+    assert last > (bought.results[1].cost or 0)  # past the threshold
+    replay = play(
+        replayer,
+        ogre,
+        *[Buy(purchase=mana)] * 21,
+        RemovePurchases(purchases=[mana], reason=RemovalReason.OTHER),
+    )
+    assert checks(replay, 22) == []
+    assert replay.state.stat_points(ThresholdStat.MANA) == 20
+    assert replay.state.cp_spent == bought.state.cp_spent - last
+    before = character_stats(bought.state, engine).mana
+    assert character_stats(replay.state, engine).mana == before - 1
+
+
+def test_combined_purchases_can_be_removed(replayer: Replayer) -> None:
+    """A Multicast is removed by naming its parts, in any order."""
+    parts: list[CastingPurchase | SkillPurchase] = [
+        CastingPurchase(casting_list="Fire", entry="Fire Dart 2"),
+        CastingPurchase(casting_list="Fire", entry="Ignite"),
+    ]
+    multicast = CombinedPurchase(skill="Multicast", parts=parts)
+    removal = multicast.model_copy(update={"parts": parts[::-1]})
+    replay = play(
+        replayer,
+        Created(race="Elf", classes=["Mage"], cp=200),
+        *(Buy(purchase=p) for p in parts),
+        Buy(purchase=multicast),
+        RemovePurchases(purchases=[removal], reason=RemovalReason.OTHER),
+    )
+    assert checks(replay, 4) == []
+    assert not replay.state.owns(multicast)
+    assert replay.state.cp_spent == sum(r.cost or 0 for r in replay.results[1:3])
+
+
+def test_removed_skills_no_longer_count(replayer: Replayer, engine: CostEngine) -> None:
+    """Removed Strength and Toughness no longer add to the character's statistics."""
+    removal = RemovePurchases(
+        purchases=[
+            SkillPurchase(skill=SkillName.STRENGTH),
+            SkillPurchase(skill=SkillName.TOUGHNESS, level=1),
+        ],
+        reason=RemovalReason.OTHER,
+    )
+    bought = [Buy(purchase=p) for p in removal.purchases]
+    stats = character_stats(play(replayer, HUMAN, *bought).state, engine)
+    assert (stats.strength, stats.toughness) == (1, 1)
+    replay = play(replayer, HUMAN, *bought, removal)
+    assert checks(replay, 3) == []
+    stats = character_stats(replay.state, engine)
+    assert (stats.strength, stats.toughness) == (0, 0)

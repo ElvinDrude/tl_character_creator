@@ -32,6 +32,15 @@ class Quality(StrEnum):
     LEGENDARY = "Legendary"
 
 
+class RareMaterial(StrEnum):
+    """A rare material a weapon can be made of (The System page, "Weapon Material"):
+    "Silver | Does Through damage to Were-creatures", Cold Iron likewise to Fae.
+    Both are metals."""
+
+    SILVER = "Silver"
+    COLD_IRON = "Cold Iron"
+
+
 class DamageType(StrEnum):
     """The Normal damage a weapon causes."""
 
@@ -79,6 +88,12 @@ class WeaponKind(_Model):
     soft: bool = False
     """Its damage is "Soft" (fists): no bruising damage."""
     characteristics: str | None = None
+
+    @property
+    def metal(self) -> bool:
+        """Whether it's made of metal, as the table's Material says ("Metal", or a
+        "Head: Metal" on a wooden haft)."""
+        return "Metal" in (self.material or "")
 
 
 class ShieldSize(StrEnum):

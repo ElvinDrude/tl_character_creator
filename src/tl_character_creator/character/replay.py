@@ -263,6 +263,14 @@ def mp_rate(cp_total: int) -> int:
     return max(1, -(-cp_total // 100))
 
 
+def _unknown_path(path: str) -> list[EventFinding]:
+    """A block if `path` is neither one of the Nine Paths nor Nature."""
+    if path in (*PATHS, NATURE):
+        return []
+
+    return [block(CharacterCheck.PATH, f"no Path {path!r}")]
+
+
 def _refs_approve(what: str) -> EventFinding:
     """A restricted boon: "must be requested from and approved by the Character
     Refs" (650)."""
@@ -388,8 +396,9 @@ class Replayer:
         self, event: ChangePath, state: CharacterState, findings: list[EventFinding]
     ) -> None:
         """Change Path: later prices +1, lost lists' miracles marked lost."""
-        if event.path not in (*PATHS, NATURE):
-            findings.append(block(CharacterCheck.PATH, f"no Path {event.path!r}"))
+        unknown = _unknown_path(event.path)
+        if unknown:
+            findings += unknown
             return
 
         state.path = event.path
@@ -481,10 +490,9 @@ class Replayer:
             )
 
         learnt_in_time = any(
-            not o.lost
-            and (o.guild_rank is None or o.guild_rank < due)
+            (o.guild_rank is None or o.guild_rank < due)
             and self._order_list(o.purchase) is casting_list
-            for o in state.owned
+            for o in state.held()
         )
         if not learnt_in_time:
             findings.append(
@@ -506,7 +514,11 @@ class Replayer:
         if event.background is not None:
             findings += choose_background(event.background, state, self._engine)
 
-        state.path = event.path
+        if event.path is not None:
+            unknown = _unknown_path(event.path)
+            findings += unknown
+            state.path = None if unknown else event.path
+
         if event.guild is not None:
             state.guild = Membership(
                 guild=event.guild,
@@ -523,8 +535,7 @@ class Replayer:
                     Owned(purchase=purchase, cost=0, index=0, free=FreeSource.RACE)
                 )
 
-        self._check_guild(state, findings)
-        findings += membership_findings(state, self._engine)
+        self._settle_membership(state, findings)
 
     def _spend_mp(
         self, event: SpendMP, state: CharacterState, findings: list[EventFinding]
@@ -581,8 +592,7 @@ class Replayer:
             subtype=event.subtype,
             choices=choices,
         )
-        self._check_guild(state, findings)
-        findings += membership_findings(state, self._engine)
+        self._settle_membership(state, findings)
 
     def _choose(
         self, event: MakeChoice, state: CharacterState, findings: list[EventFinding]
@@ -622,9 +632,9 @@ class Replayer:
         if event.value is not None:
             guild.values.setdefault(event.choice, []).append(event.value)
 
-        before = len(findings)
-        self._check_guild(state, findings)
-        if len(findings) > before:  # the engine can't price with a refused pick
+        problem = self._guild_problem(state)
+        if problem is not None:  # the engine can't price with a refused pick
+            findings.append(block(CharacterCheck.GUILD, problem))
             if event.option is not None:
                 guild.choices[event.choice].pop()
 
@@ -652,12 +662,43 @@ class Replayer:
             else None
         )
 
-    def _check_guild(self, state: CharacterState, findings: list[EventFinding]) -> None:
-        """A block if the guild, subtype or choices aren't valid for the character."""
+    def _guild_problem(self, state: CharacterState) -> str | None:
+        """Why the cost engine refuses the character's guild, subtype or choices, if
+        it does."""
         try:
             self._engine.section(state.context())
         except (KeyError, ValueError) as error:
-            findings.append(block(CharacterCheck.GUILD, str(error.args[0])))
+            return str(error.args[0])
+
+        return None
+
+    def _settle_membership(
+        self, state: CharacterState, findings: list[EventFinding]
+    ) -> None:
+        """Check a guild joined (at creation or later). Nothing can be priced with a
+        membership the cost engine refuses, so an unknown subtype or choice is dropped
+        (the guild is kept), and an unknown guild isn't joined; either is a block."""
+        problem = self._guild_problem(state)
+        guild = state.guild
+        if problem is not None and guild is not None:
+            state.guild = Membership(
+                guild=guild.guild, joined_at_rank=guild.joined_at_rank
+            )
+            kept = self._guild_problem(state) is None
+            if not kept:
+                state.guild = None
+
+            problem += (
+                ": joined without the subtype and choices given"
+                if kept
+                else ": not joined"
+            )
+
+        if problem is not None:
+            findings.append(block(CharacterCheck.GUILD, problem))
+
+        if self._guild_problem(state) is None:
+            findings += membership_findings(state, self._engine)
 
     # Purchases -------------------------------------------------------------------
 
@@ -1126,10 +1167,9 @@ class Replayer:
                     if not state.owns(wanted):
                         missing.append(Missing(need.entry, wanted))
                 elif not any(
-                    not o.lost
-                    and isinstance(o.purchase, SkillPurchase)
+                    isinstance(o.purchase, SkillPurchase)
                     and skill_base_name(o.purchase.skill).startswith(need.skill)
-                    for o in state.owned
+                    for o in state.held()
                 ):
                     missing.append(Missing(need.skill))
         elif isinstance(purchase, CombinedPurchase):
