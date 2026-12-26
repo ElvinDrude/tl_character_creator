@@ -56,7 +56,7 @@ None at present.
 - **R156** — A purchase of something since removed is kept on the timeline but refunded:
   no longer owned, 0 CP, with a note saying when it was removed.
   - Pages: Changelog (213). Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/replay.py`, `src/tl_character_creator/character/outdated.py`.
+    `src/tl_character_creator/character/purchases.py`, `src/tl_character_creator/character/outdated.py`.
 - **R157** — A purchase of something since renamed is replayed as the new name, priced
   under the current rules, with a note naming the old one. Throatslit counts as renamed to
   Lethal Strike.
@@ -81,7 +81,7 @@ None at present.
 - **R160** — When two old chains merge into one (1H Axe and 1H Sword are both 1H Sharp),
   the later duplicate is refunded with a note.
   - Pages: Changelog (213). Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/purchases.py`.
 - **R161** — The old Subdue chain (Proficiency to Legendary Mastery) became one skill in
   2023: old Subdue Proficiency replays as today's Subdue Proficiency; Specialisation and
   above are refunded and flagged.
@@ -145,7 +145,7 @@ None at present.
   the cheaper one.
   - Pages: Temples (547), Artisans (347). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/events.py` (`Buy.condition_met`),
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/purchases.py`.
 - **R153** — When an example sheet's recorded cost matches a conditional price (and not
   the full one), the condition is taken as confirmed, in the report and the timeline.
   - Pages: none (the example sheets). Date: 2026-12-25. Applied in:
@@ -189,7 +189,7 @@ None at present.
   order, like schools.
   - Pages: Religion (45). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/engine/context.py`,
-    `src/tl_character_creator/character/replay.py`,
+    `src/tl_character_creator/character/paths.py`,
     `src/tl_character_creator/rules/paths.py`.
 - **R25** — Principle alternation (after a miracle from one Principle, one from every other
   Principle of the Path before another from it) applies to any class buying miracles. On a
@@ -203,7 +203,8 @@ None at present.
   withdrawn): a Path named at creation is how a follower of a non-Principle Path who
   buys only its Principles' miracles is told apart.
   - Pages: Religion (45). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/replay.py`,
+    `src/tl_character_creator/character/paths.py`.
 - **R211** — A character has no Path until the first miracle, Religious Ceremony,
   Consecrate Item or Read/Write Path Runes bought, which sets it ("A character does not
   have a Path until he has learnt his first Miracle, Ceremony level, Consecrate Item
@@ -221,7 +222,7 @@ None at present.
   - Pages: Religion (45). Date: 2026-12-24 ("class-based only": review ruling 3). Applied
     in: `rules/PLAN.md`, `src/tl_character_creator/engine/pricing.py`,
     `src/tl_character_creator/engine/context.py`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/paths.py`.
 - **R30** — Read/Write Runes has no order surcharge (a flat cost); buying it only sets the
   school or Path order.
   - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/base.py`.
@@ -229,7 +230,7 @@ None at present.
   entries (not their whole chains), as in the page's example. The entries are not priced
   again, so a later Path or guild change doesn't alter the cost.
   - Pages: Skills (New) (799). Date: 2026-12-24 (review ruling 4). Applied in:
-    `rules/PLAN.md`, `src/tl_character_creator/character/replay.py`,
+    `rules/PLAN.md`, `src/tl_character_creator/character/purchases.py`,
     `tests/test_character.py`.
 - **R33** — Rank to learn: castings use the instant-cast column; Magic Ritual and Religious
   Ceremony use the ritual column. Enchant Item and Consecrate Item don't use it.
@@ -243,7 +244,7 @@ None at present.
 - **R35** — Table rows are prerequisite chains: within a row of a spell, miracle or trap
   table, every earlier entry must be bought first.
   - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/prerequisites.py`.
 - **R36** — Low (0-4) and High (5-10) casting tables link by name: Fire Dart 10 continues
   Fire Dart 8. A row that starts in the High table (e.g. Fire Ball 2) has no prerequisite.
   - Applied in: `rules/PLAN.md`, `src/tl_character_creator/extract/casting_tables.py`.
@@ -334,7 +335,7 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R50** — Guild Rank = Rank minus the Rank at joining (minimum 1), as in the Yriana
   example; a guild joined at creation counts from Rank 0 (Guild Rank = Rank).
   - Pages: Guilds (77). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/guilds.py`.
 - **R51** — `[REQUEST]` always means asking the Character Ref, even when the guild's Advanced
   Training offers the skill. Guild training doesn't replace the request. `[REQUEST]` rows
   other than castings (Legendary Mastery, Create Trap 4+) need the training as well.
@@ -406,7 +407,8 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Artificers (516), Religion (45). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/data/curated/guilds/artificers.yaml`,
     `src/tl_character_creator/rules/effects.py`,
-    `src/tl_character_creator/character/replay.py`, `tests/test_character.py`,
+    `src/tl_character_creator/character/paths.py`,
+    `src/tl_character_creator/character/purchases.py`, `tests/test_character.py`,
     `rules/GUILD_EFFECTS_DRAFT.md`.
 
 ### Artisans
@@ -566,28 +568,28 @@ From the questions on guild joining (M4b step 5).
   joins at creation or before earning any CP (an `EarnCP` event); any later join is a
   non-starting character's.
   - Pages: the guild pages' Joining fields. Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/guilds.py`.
 - **R141** — "A minimum of 5 ranks where they must have no guild affiliation. The
   Character Ref will decide if/when they are ready" is always a warning to approve, saying
   how many such Ranks the character has: the Ref may waive the minimum.
   - Pages: Temples (82), Paladins (86), Bladesingers (87), Illuminati (245), Artisans
     (347), Druids (488), Foresters (548), Healers (805). Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/replay.py`, `src/tl_character_creator/rules/guilds.py`.
+    `src/tl_character_creator/character/guilds.py`, `src/tl_character_creator/rules/guilds.py`.
 - **R142** — Those Ranks are counted just before joining: since the character last left a
   guild, or since creation if they never had one (from Rank 0, as a guild joined at
   creation counts).
   - Pages: as R141. Date: 2026-12-25. Applied in:
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/guilds.py`.
 - **R143** — A non-starting character's proof test ("must prove their worth", or the
   Artificers' "construct a magical/miraculous item") is a warning to approve once passed.
   - Pages: Humacti (487), Bounty Hunters (486), Demon Hunters (685), Artificers (516).
-    Date: 2026-12-25. Applied in: `src/tl_character_creator/character/replay.py`,
+    Date: 2026-12-25. Applied in: `src/tl_character_creator/character/guilds.py`,
     `src/tl_character_creator/rules/guilds.py`.
 - **R223** — A guild membership the cost engine refuses (an unknown guild, subtype or
   choice) isn't joined: a block, and the character is in no guild until the event is
   fixed (nothing can be priced with it).
   - Pages: none (the app's handling of saved data). Date: 2026-12-26 (code review). Applied in:
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/guilds.py`.
 
 ### Titles
 
@@ -679,7 +681,7 @@ From the questions on titles (M4b step 5).
   Guild Rank (one per 15), for being delayed, and for the list having been learnt before
   then.
   - Pages: Circle (81), Druids (488). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/schools.py`.
 
 ## Example sheets
 
@@ -851,7 +853,7 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/rules/favour.py`,
     `src/tl_character_creator/character/events.py`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/favour.py`.
 - **R209** — Removing a stat point (Life, Mana or Standing) removes the latest one
   bought, refunding what it cost: points are priced in the order bought, so the latest
   is the one to undo (past a threshold, it cost the most). **Superseded by R224**
@@ -884,7 +886,7 @@ From the questions on the Barbarian companions (M4b step 5).
   from it as if it were learnt first.
   - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/companions.py`,
-    `src/tl_character_creator/character/replay.py`.
+    `src/tl_character_creator/character/schools.py`.
 - **R139** — The Fetch's spell store is recorded as slots by level only; which spell is in
   each slot changes in play and is left to the player.
   - Pages: Barbarians (538). Date: 2026-12-25. Applied in:

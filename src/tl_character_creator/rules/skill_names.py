@@ -106,6 +106,10 @@ RITUAL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.RELIGIOUS_CEREMONY)
 """Skills that use the ritual column of Rank to learn (R33: not Enchant Item or
 Consecrate Item)."""
 
+RUNE_SKILLS = (SkillName.SCHOOL_RUNES, SkillName.PATH_RUNES)
+"""Runes skills: bought for one school / Path / Sect, which they add to the order (and
+the first Path Runes set the character's Path)."""
+
 ADEPT_ROWS = (
     SkillName.WEAPON_ADEPT,
     SkillName.ARMOUR_ADEPT,

@@ -141,7 +141,7 @@ def plan(
     ordered = [wish[i] for i in buying_order(wish, dataset)]
     jobs = [_Job(ordered, wish, group, rank) for group in _groups(dataset, engine)]
     if workers == 1:
-        replayer = Replayer(dataset, engine)
+        replayer = Replayer(engine)
         planned = [job.plan(replayer) for job in jobs]
     else:
         with ProcessPoolExecutor(
@@ -211,7 +211,7 @@ _WORKER: list[Replayer] = []
 
 def _start_worker(dataset: DataSet, curation: Curation) -> None:
     """Set up a worker process: its own engine and replayer for the rules data."""
-    _WORKER.append(Replayer(dataset, CostEngine(dataset, curation)))
+    _WORKER.append(Replayer(CostEngine(dataset, curation)))
 
 
 def _run_job(job: _Job) -> list[PlanResult]:

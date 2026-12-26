@@ -43,7 +43,7 @@ def engine(data: DataSet) -> CostEngine:
 
 @pytest.fixture(scope="module")
 def replayer(data: DataSet, engine: CostEngine) -> Replayer:
-    return Replayer(data, engine)
+    return Replayer(engine)
 
 
 STEPS = ["Proficiency", "Specialisation", "Expertise"]

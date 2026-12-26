@@ -30,7 +30,7 @@ def curation() -> Curation:
 
 @pytest.fixture(scope="module")
 def replayer(data: DataSet, curation: Curation) -> Replayer:
-    return Replayer(data, CostEngine(data, curation))
+    return Replayer(CostEngine(data, curation))
 
 
 def play(replayer: Replayer, *events: Event) -> Replay:

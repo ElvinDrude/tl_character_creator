@@ -42,7 +42,7 @@ from tl_character_creator.rules.skill_names import SkillName
 
 @pytest.fixture(scope="module")
 def replayer(data: DataSet) -> Replayer:
-    return Replayer(data, CostEngine(data, load_curation()))
+    return Replayer(CostEngine(data, load_curation()))
 
 
 def play(replayer: Replayer, *events: Event) -> Replay:

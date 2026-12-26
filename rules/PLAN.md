@@ -706,7 +706,23 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - Left as strings: `StrengthClass` (the Strength table's rows, a different table
       from the chains), and the class and category names, which have no enum (the
       data names them).
-  - Then: splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /
+  - Done (not yet committed): `replay.py` split (1214 lines to 354).
+    - Every event handler has one shape, `(event, index, state, engine) -> findings`,
+      dispatched by a `match` ending in `assert_never`; an event's cost is the change
+      in CP spent it made (negative: a refund), so `EventResult.cost` is an `int`
+      (`improve_companion` no longer returns its cost).
+    - `Replayer(engine)`: the data set comes from the engine; its methods are module
+      functions taking `engine`.
+    - By topic: `purchases.py` (buying, unknown names, conditional prices, the order a
+      purchase sets), `prerequisites.py` (`missing_prerequisites`, which
+      `remove_purchases` calls directly instead of reading names back out of block
+      messages; chain steps by `chain_and_step`), `schools.py` (school order,
+      surcharge reductions, a change of school), `paths.py` (following a Path,
+      adjacent-Path access, a change of Path), `guilds.py` (joining, leaving,
+      choices); `spend_favour` to `favour.py`. The Runes skills are
+      `skill_names.RUNE_SKILLS`.
+    - Every example sheet replays identically (each event's cost and findings).
+  - Then: the rules gaps found (magic items' castings, Backstab /
     Sniping, Spellsword skill spells, ability boosts in the armour what-if, guild
     "never wear" rules against the inventory).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.

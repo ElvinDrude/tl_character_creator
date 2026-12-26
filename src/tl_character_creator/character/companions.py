@@ -74,18 +74,19 @@ def companion_of(state: CharacterState, engine: CostEngine) -> Companion | None:
 
 def improve_companion(
     event: ImproveCompanion, index: int, state: CharacterState, engine: CostEngine
-) -> tuple[int | None, list[EventFinding]]:
-    """Price, check and record a companion improvement; return its cost."""
+) -> list[EventFinding]:
+    """Price, check and record a companion improvement (its cost added to CP
+    spent)."""
     companion = companion_of(state, engine)
     if companion is None:
         classes = " / ".join(state.classes)
         message = f"a {classes} has no Fetch or Spirit Guide"
-        return None, [block(CharacterCheck.COMPANION, message)]
+        return [block(CharacterCheck.COMPANION, message)]
 
     row = companion.row(event.ability)
     if row is None:
         message = f"a {companion.name} has no {event.ability}"
-        return None, [block(CharacterCheck.COMPANION, message)]
+        return [block(CharacterCheck.COMPANION, message)]
 
     findings = _called(companion, state)
     findings += _fits(event, companion, row, state, engine)
@@ -97,8 +98,7 @@ def improve_companion(
     )
     state.cp_spent += cost
     findings += overspent(state)
-
-    return cost, findings
+    return findings
 
 
 def _called(companion: Companion, state: CharacterState) -> list[EventFinding]:

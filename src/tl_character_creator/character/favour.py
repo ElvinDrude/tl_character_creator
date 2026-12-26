@@ -24,11 +24,14 @@ from ..engine import (
     SkillPurchase,
     StatPurchase,
 )
+from ..engine.details import BackgroundDetail
+from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind
 from ..rules.favour import (
     ARCANE_CLASSES,
     FAVOUR_EVERY,
     GIFT_GROATS,
+    GIFT_MINIMUM_RANK,
     THRESHOLD_INCREASE,
     TUITION_CATEGORIES,
     TUITION_CLASSES,
@@ -38,19 +41,40 @@ from ..rules.favour import (
 )
 from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
-from ..rules.skill_names import ADEPT_ROWS
+from ..rules.skill_names import (
+    ADEPT_ROWS,
+    SkillName,
+)
 from ..rules.stats import Stat
 from .events import (
     AdeptSkill,
+    BackgroundApprenticeship,
     Boon,
+    Buy,
     GiftOfWealth,
     HeroAbilityBoon,
     RestorationOfTheSpirit,
     SpecialTuition,
+    SpendFavour,
     ThresholdIncrease,
     Tuition,
 )
-from .state import CharacterState, FavourSpent
+from .heroes import (
+    gain_hero_ability,
+    remove_influence,
+)
+from .purchases import add_purchase, unknown_name
+from .state import (
+    CharacterCheck,
+    CharacterState,
+    EventFinding,
+    FavourSpent,
+    FreeOrigin,
+    HeroSource,
+    block,
+    note,
+    warning,
+)
 
 
 def favour_due(state: CharacterState) -> int:
@@ -199,4 +223,111 @@ def record_spending(index: int, boon: Boon, state: CharacterState) -> None:
             favour=boon_favour(boon),
             what=describe_boon(boon),
         )
+    )
+
+
+def spend_favour(
+    event: SpendFavour, index: int, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """Spend Kingdom Favour on a boon (`favour`); a tuition's purchase adds to CP
+    spent."""
+    findings: list[EventFinding] = []
+    boon = event.boon
+    if favour_balance(state) < boon_favour(boon):
+        findings.append(
+            warning(
+                CharacterCheck.FAVOUR,
+                f"{boon_favour(boon)} Kingdom Favour spent with "
+                f"{favour_balance(state)} left",
+            )
+        )
+
+    if isinstance(boon, ThresholdIncrease):
+        gained = THRESHOLD_INCREASE[boon.stat]
+        bonus = state.threshold_bonus.get(boon.stat, 0)
+        state.threshold_bonus[boon.stat] = bonus + gained
+    elif isinstance(boon, AdeptSkill):
+        if not is_adept(boon.purchase):
+            findings.append(block(CharacterCheck.FAVOUR, "Adept Skill is for an Adept"))
+        else:
+            findings.append(
+                note(
+                    CharacterCheck.FAVOUR,
+                    "a legal Kingdom guild must give access to the adept",
+                )
+            )
+            bought = Buy(purchase=boon.purchase)
+            findings += add_purchase(
+                bought, index, state, engine, free=FreeOrigin.KINGDOM_FAVOUR
+            )
+    elif isinstance(boon, GiftOfWealth):
+        rank = GIFT_MINIMUM_RANK[min(boon.favour, max(GIFT_MINIMUM_RANK))]
+        if boon.equipment and state.rank < rank:  # value has no Rank limit (R135)
+            findings.append(
+                block(
+                    CharacterCheck.FAVOUR,
+                    f"Gift of Wealth equipment for {boon.favour} Favour needs "
+                    f"Rank {rank}",
+                )
+            )
+    elif isinstance(boon, SpecialTuition):
+        if boon.restricted:
+            findings.append(
+                warning(
+                    CharacterCheck.FAVOUR,
+                    "Special Tuition (Restricted) must be requested from and "
+                    "approved by the Character Refs",
+                )
+            )
+        elif len(boon.opens) > 1:
+            findings.append(
+                block(CharacterCheck.FAVOUR, "Special Tuition opens one skill")
+            )
+
+        state.tuition += boon.opens
+    elif isinstance(boon, Tuition):
+        problems = tuition_problems(boon, state.race, engine)
+        findings += [block(CharacterCheck.FAVOUR, p) for p in problems]
+        for purchase in boon.purchases:
+            unknown = unknown_name(purchase, state, engine)
+            if unknown is not None:
+                findings.append(block(CharacterCheck.UNKNOWN_NAME, unknown))
+                continue
+
+            klass = tuition_class(boon, purchase, engine)
+            buy = Buy(purchase=purchase)
+            findings += add_purchase(buy, index, state, engine, cost_as=klass)
+    elif isinstance(boon, BackgroundApprenticeship):
+        detail = BackgroundDetail(name=boon.skill)
+        for level in range(len(BACKGROUND_LEVELS)):  # every level to Mastery
+            purchase = SkillPurchase(
+                skill=SkillName.BACKGROUND_SKILLS, level=level, detail=detail
+            )
+            if not state.owns(purchase):
+                findings += add_purchase(
+                    Buy(purchase=purchase),
+                    index,
+                    state,
+                    engine,
+                    free=FreeOrigin.KINGDOM_FAVOUR,
+                )
+    elif isinstance(boon, HeroAbilityBoon):
+        findings.append(_refs_approve("a Hero Ability"))
+        findings += gain_hero_ability(
+            boon.ability, HeroSource.KINGDOM_FAVOUR, index, state, engine
+        )
+    else:
+        findings.append(_refs_approve("Restoration of the Spirit"))
+        findings += remove_influence(boon.influence, state)
+
+    record_spending(index, boon, state)
+    return findings
+
+
+def _refs_approve(what: str) -> EventFinding:
+    """A restricted boon: "must be requested from and approved by the Character
+    Refs" (650)."""
+    return warning(
+        CharacterCheck.FAVOUR,
+        f"{what} must be requested from and approved by the Character Refs",
     )

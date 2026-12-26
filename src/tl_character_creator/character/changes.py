@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable
 
 from ..engine import CastingPurchase, CostEngine, Purchase
 from ..rules.castings import LIFE_PER_DEATH_THRESHOLD, UNDEAD_SERVANT
@@ -34,6 +33,7 @@ from .events import (
     RemovalReason,
     RemovePurchases,
 )
+from .prerequisites import missing_prerequisites
 from .state import (
     CharacterCheck,
     CharacterState,
@@ -145,15 +145,22 @@ def servant_sacrifice(
     ]
 
 
+def _lacking(purchase: Purchase, state: CharacterState, engine: CostEngine) -> set[str]:
+    """The prerequisites an owned purchase lacks now, by name."""
+    return {m.name for m in missing_prerequisites(purchase, state, engine)}
+
+
 def remove_purchases(
     event: RemovePurchases,
     state: CharacterState,
-    missing: Callable[[Purchase, CharacterState], list[str]],
+    engine: CostEngine,
 ) -> list[EventFinding]:
-    """Remove purchases (refunding what was paid, if so); `missing` lists what a
-    purchase still owned lacks, to warn about those this removal leaves lacking."""
+    """Remove purchases (refunding what was paid, if so), warning about purchases
+    still owned that this leaves lacking a prerequisite."""
     findings: list[EventFinding] = []
-    before = {id(owned): set(missing(owned.purchase, state)) for owned in state.held()}
+    before = {
+        id(owned): _lacking(owned.purchase, state, engine) for owned in state.held()
+    }
     refunded = 0
     removed: list[str] = []
     for purchase in event.purchases:
@@ -191,7 +198,7 @@ def remove_purchases(
     for owned in state.held():
         lacking = [
             m
-            for m in missing(owned.purchase, state)
+            for m in _lacking(owned.purchase, state, engine)
             if m not in before.get(id(owned), set())
         ]
         if lacking:
