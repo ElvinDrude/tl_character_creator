@@ -473,17 +473,15 @@ class Restricted(_TargetsSkillsOrCastings):
 
 
 class RequirePath(_EffectBase):
-    """Membership needs the character to follow one of these Paths: a hard block.
-
-    `allow_no_path` follows the Guilds page's general rule (a character with no Path
-    may join, but their first miracle, ceremony, consecration or runes must then be for
-    the guild's Path). Temples need an exact match (user ruling), so don't allow it.
-    "Nature" names the Path of Nature (its Sects are the data set's `nature_sects`).
+    """Membership needs the character to follow one of these Paths, or none yet: a
+    hard block. "You may only join that guild if you follow that Path(s) OR you have no
+    Path" (Guilds page; R210): the first miracle, ceremony, consecration or Runes must
+    then be for one of them. "Nature" names the Path of Nature (its Sects are the data
+    set's `nature_sects`).
     """
 
     type: Literal[EffectType.REQUIRE_PATH] = EffectType.REQUIRE_PATH
     paths: list[str]
-    allow_no_path: bool = False
 
 
 class RequireRace(_EffectBase):

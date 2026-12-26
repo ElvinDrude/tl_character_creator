@@ -118,7 +118,7 @@
   text: "Gives the target additional levels of Strength"
   note: >-
     "Not cumulative with any other strength increasing spell/miracle or with any Strength
-    increasing skill": the higher counts (R171).
+    increasing skill": the higher counts.
   effects:
     - {type: strength}
 

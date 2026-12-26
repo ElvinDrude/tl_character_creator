@@ -157,11 +157,9 @@ advanced_training:
 
 requirements:
   - text: "be a follower of the Path of Order/Justice/Life/Freedom."
-    note: Paladins don't need a Path (user ruling); if they have one, it must be one of these.
     effects:
       - type: require_path
         paths: [Order, Justice, Life, Freedom]
-        allow_no_path: true
 
   - text: "never learn any subterfuge skills"
     effects:

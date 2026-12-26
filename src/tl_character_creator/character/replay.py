@@ -395,7 +395,14 @@ class Replayer:
     def _change_path(
         self, event: ChangePath, state: CharacterState, findings: list[EventFinding]
     ) -> None:
-        """Change Path: later prices +1, lost lists' miracles marked lost."""
+        """Change Path: later prices +1, lost lists' miracles marked lost. A character
+        with no Path has none to change: the first miracle, ceremony, consecration or
+        Runes bought sets it (Religion page)."""
+        if state.path is None:
+            message = "no Path to change: the first miracle, ceremony, consecration or "
+            findings.append(block(CharacterCheck.PATH, message + "Runes sets it"))
+            return
+
         unknown = _unknown_path(event.path)
         if unknown:
             findings += unknown
@@ -676,29 +683,15 @@ class Replayer:
         self, state: CharacterState, findings: list[EventFinding]
     ) -> None:
         """Check a guild joined (at creation or later). Nothing can be priced with a
-        membership the cost engine refuses, so an unknown subtype or choice is dropped
-        (the guild is kept), and an unknown guild isn't joined; either is a block."""
+        membership the cost engine refuses (an unknown guild, subtype or choice), so
+        it isn't joined: a block, until the event is fixed (R223)."""
         problem = self._guild_problem(state)
-        guild = state.guild
-        if problem is not None and guild is not None:
-            state.guild = Membership(
-                guild=guild.guild, joined_at_rank=guild.joined_at_rank
-            )
-            kept = self._guild_problem(state) is None
-            if not kept:
-                state.guild = None
-
-            problem += (
-                ": joined without the subtype and choices given"
-                if kept
-                else ": not joined"
-            )
-
-        if problem is not None:
-            findings.append(block(CharacterCheck.GUILD, problem))
-
-        if self._guild_problem(state) is None:
+        if problem is None:
             findings += membership_findings(state, self._engine)
+            return
+
+        findings.append(block(CharacterCheck.GUILD, f"{problem}: not joined"))
+        state.guild = None
 
     # Purchases -------------------------------------------------------------------
 

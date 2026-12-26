@@ -57,7 +57,6 @@ from ..rules.castings import Availability
 from ..rules.curation import Curation
 from ..rules.dataset import DataSet
 from ..rules.effects import (
-    RequirePath,
     amount_value,
 )
 from ..rules.guilds import GuildKind
@@ -76,7 +75,8 @@ adds one step of every chain still short)."""
 
 
 class Combination(BaseModel):
-    """A race, its class or classes, and a guild (with its subtype) and Path."""
+    """A race, its class or classes, and a guild (with its subtype). The wish list's
+    first miracle sets the Path."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -84,9 +84,6 @@ class Combination(BaseModel):
     classes: list[str]
     guild: str | None = None
     subtype: str | None = None
-    path: str | None = None
-    """Set when the guild needs one exact Path (a Temple); otherwise the wish list's
-    first miracle sets it."""
 
     def label(self) -> str:
         """ "Human Warrior/Scout, Pathfinders"."""
@@ -94,8 +91,7 @@ class Combination(BaseModel):
         if self.subtype:
             guild += f" ({self.subtype})"
 
-        path = f", {self.path}" if self.path else ""
-        return f"{self.race} {'/'.join(self.classes)}, {guild}{path}"
+        return f"{self.race} {'/'.join(self.classes)}, {guild}"
 
 
 class PlanResult(BaseModel):
@@ -231,12 +227,9 @@ def _groups(dataset: DataSet, engine: CostEngine) -> list[list[Combination]]:
 def _could_matter(combination: Combination, base: _Priced, engine: CostEngine) -> bool:
     """Whether the guild could change a purchase's price (one of its cost effects, at
     any Guild Rank, affects it as the pricer would see it, with the no-guild
-    character's schools), needs an exact Path, or offers a choice worth trying. If
-    not, the list should cost what it costs with no guild, so one replay gives the
-    guild's result (checked: a different cost means planning it in full)."""
-    if combination.path is not None:
-        return True  # the Path decides which miracles can be bought at all
-
+    character's schools), or offers a choice worth trying. If not, the list should
+    cost what it costs with no guild, so one replay gives the guild's result (checked:
+    a different cost means planning it in full)."""
     purchases = base.purchases
     member = _context(combination, guild_rank=_ANY_RANK).guild
     context = base.replay.state.context().model_copy(
@@ -491,22 +484,13 @@ def combinations(dataset: DataSet, engine: CostEngine) -> list[Combination]:
             for guild in guilds:
                 subtypes = [s.name for s in guild.subtypes] or [None]
                 for subtype in subtypes:
-                    member = base.model_copy(
-                        update={"guild": guild.name, "subtype": subtype}
+                    found.append(
+                        base.model_copy(
+                            update={"guild": guild.name, "subtype": subtype}
+                        )
                     )
-                    found += _with_paths(member, engine)
 
     return found
-
-
-def _with_paths(combination: Combination, engine: CostEngine) -> list[Combination]:
-    """The combination, or one per Path if its guild needs one exact Path."""
-    for active in engine.effects(_context(combination), ("requirements",)):
-        effect = active.effect
-        if isinstance(effect, RequirePath) and not effect.allow_no_path:
-            return [combination.model_copy(update={"path": p}) for p in effect.paths]
-
-    return [combination]
 
 
 def _context(combination: Combination, guild_rank: int = 1) -> PricingContext:
@@ -537,7 +521,6 @@ def _replay(
             classes=combination.classes,
             guild=combination.guild,
             guild_subtype=combination.subtype,
-            path=combination.path,
             guild_choices=picks.joining,
         )
     ]

@@ -47,13 +47,13 @@ def results(data: DataSet, engine: CostEngine) -> list[PlanResult]:
 
 def test_every_race_class_and_legal_guild(data: DataSet, engine: CostEngine) -> None:
     """Kingdom races: 4 classes and 6 multi-classes, in no guild or a legal guild
-    (Druids by Sect, Temples by Path); Amazons and Barbarians: their 3 class sections.
-    No proscribed guild."""
+    (Druids by Sect; no Path is needed to join: R210); Amazons and Barbarians: their 3
+    class sections. No proscribed guild."""
     found = combinations(data, engine)
     labels = {c.label() for c in found}
     assert "Human Warrior/Scout, Pathfinders" in labels
-    assert "Elf Priest, Druids (Tree), Nature" in labels
-    assert "Human Priest, Temple of Life, Life" in labels
+    assert "Elf Priest, Druids (Tree)" in labels
+    assert "Human Priest, Temple of Life" in labels
     assert "Amazon Battlestrider, no guild" in labels
     assert not any("Temple of Chaos" in label for label in labels)
     assert not any(c.race == "Barbarian" and c.guild for c in found)
@@ -186,9 +186,7 @@ def test_a_pick_names_a_skill_on_the_list(replayer: Replayer) -> None:
         SkillPurchase(skill="Bind Wounds"),
         SkillPurchase(skill="Plate Proficiency"),
     ]
-    freedom = Combination(
-        race="Human", classes=["Priest"], guild="Temple of Freedom", path="Freedom"
-    )
+    freedom = Combination(race="Human", classes=["Priest"], guild="Temple of Freedom")
     result = plan_one(wish, freedom, replayer, rank=20)
     assert result is not None
     assert result.choices == {"freedom_half_cost_skill": ["Medical skill: Bind Wounds"]}
@@ -207,9 +205,7 @@ def test_a_pick_names_a_spell_chain_or_level(replayer: Replayer) -> None:
     """A Freedom Priest at Guild Rank 10-19 has one pick: for Fire Dart 2 and 4 it
     names the Fire Dart chain; for Fire Dart 2 and Combust 2 the Fire level 1 they
     share (the cheaper of the chain and the level)."""
-    freedom = Combination(
-        race="Human", classes=["Priest"], guild="Temple of Freedom", path="Freedom"
-    )
+    freedom = Combination(race="Human", classes=["Priest"], guild="Temple of Freedom")
 
     def picks(*entries: str) -> list[str]:
         """The half-cost picks assumed for these Fire spells."""

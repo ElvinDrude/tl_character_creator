@@ -95,12 +95,17 @@ def test_guild_race_requirement(replayer: Replayer) -> None:
     assert elf.results[0].findings == []
 
 
-def test_temples_need_their_path_on_joining(replayer: Replayer) -> None:
+def test_temples_take_no_path_or_their_own(replayer: Replayer) -> None:
+    """Guilds page: "You may only join that guild if you follow that Path(s) OR you
+    have no Path" (R210): a Temple takes a character with no Path, or its own; with
+    another Path, joining is blocked."""
     priest = Created(race="Human", classes=["Priest"])
-    no_path = play(replayer, priest, JoinGuild(guild="Temple of Order"))
-    assert checks(no_path, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
+    temple = JoinGuild(guild="Temple of Order")
+    assert play(replayer, priest, temple).blocked == []
     order = priest.model_copy(update={"path": "Order"})
-    assert play(replayer, order, JoinGuild(guild="Temple of Order")).blocked == []
+    assert play(replayer, order, temple).blocked == []
+    chaos = play(replayer, priest.model_copy(update={"path": "Chaos"}), temple)
+    assert checks(chaos, 1) == [(CharacterCheck.MEMBERSHIP, Severity.BLOCK)]
 
 
 def test_a_guild_allowing_no_path_checks_the_first_path(replayer: Replayer) -> None:
@@ -362,6 +367,15 @@ def test_an_unknown_path_at_creation_is_blocked(replayer: Replayer) -> None:
     replay = play(replayer, Created(race="Human", classes=["Priest"], path="Nopeness"))
     assert replay.state.path is None
     assert (CharacterCheck.PATH, Severity.BLOCK) in checks(replay, 0)
+
+
+def test_no_path_to_change(replayer: Replayer) -> None:
+    """With no Path yet, there's none to change (and no +1 on later prices): the
+    first miracle, ceremony, consecration or Runes bought sets it (Religion page)."""
+    priest = Created(race="Human", classes=["Priest"])
+    replay = play(replayer, priest, ChangePath(path="Freedom"))
+    assert replay.state.path is None
+    assert checks(replay, 1) == [(CharacterCheck.PATH, Severity.BLOCK)]
 
 
 def test_path_change(replayer: Replayer) -> None:

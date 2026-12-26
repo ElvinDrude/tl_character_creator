@@ -227,10 +227,7 @@ def membership_findings(
                 )
             )
 
-        if isinstance(effect, RequirePath):
-            if state.path is None and effect.allow_no_path:
-                continue
-
+        if isinstance(effect, RequirePath) and state.path is not None:  # R210
             if state.path not in effect.paths:
                 follows = state.path or "no Path"
                 findings.append(

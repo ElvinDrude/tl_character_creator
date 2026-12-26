@@ -102,13 +102,17 @@ def test_a_druid_takes_a_name_in_the_title(
     assert character_sheet(later.state, engine).title == "Oak Hierophant"
 
 
-def test_a_druid_name_before_guild_rank_11_needs_approval(replayer: Replayer) -> None:
-    """At Guild Rank 2 the name is a warning to approve (Weather says "At Guild Rank
-    10")."""
+def test_a_druid_name_before_guild_rank_10_needs_approval(replayer: Replayer) -> None:
+    """The name is taken from Guild Rank 10, for every Sect (Weather: "At Guild Rank
+    10"; R219): at Guild Rank 2 it's a warning to approve."""
     early = play(replayer, DRUID, NameTitle(name="Storm"))
     assert findings(early, 1) == [(CharacterCheck.TITLE, Severity.WARNING)]
     approved = play(replayer, DRUID, NameTitle(name="Storm", approved=["title"]))
     assert approved.unapproved == []
+    at_ten = play(
+        replayer, DRUID.model_copy(update={"cp": 100}), NameTitle(name="Storm")
+    )
+    assert findings(at_ten, 1) == []
 
 
 def test_other_titles_take_no_name(replayer: Replayer) -> None:

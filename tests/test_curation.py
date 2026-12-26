@@ -369,14 +369,15 @@ def _all_curated_effects(curation: Curation, guild: str) -> list[object]:
     return [e for item in items for e in item.effects]
 
 
-def test_temples_need_an_exact_path(curation: Curation) -> None:
+def test_temples_need_their_path(curation: Curation) -> None:
+    """Each player Temple requires its own Path (or none yet: R210)."""
     for path in ["Justice", "Order", "Might", "Life", "Balance", "Freedom"]:
         found = [
             e
             for e in _all_curated_effects(curation, f"Temple of {path}")
             if isinstance(e, RequirePath)
         ]
-        assert found == [RequirePath(paths=[path], allow_no_path=False)]
+        assert found == [RequirePath(paths=[path])]
 
 
 def test_bladesingers_must_be_elves(curation: Curation) -> None:

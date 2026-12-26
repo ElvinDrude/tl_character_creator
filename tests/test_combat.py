@@ -4,6 +4,7 @@ Strength, as the rules' worked examples work them out (M5b, R163, R166-R168)."""
 from collections.abc import Sequence
 
 import pytest
+from pydantic import ValidationError
 
 from tl_character_creator.character import (
     Buy,
@@ -14,7 +15,7 @@ from tl_character_creator.character import (
     character_sheet,
 )
 from tl_character_creator.character.combat import WeaponDamage
-from tl_character_creator.character.inventory import WeaponItem
+from tl_character_creator.character.inventory import Item, WeaponFocus, WeaponItem
 from tl_character_creator.engine import CostEngine, SkillPurchase
 from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, load_curation
@@ -166,8 +167,9 @@ def test_quality_and_no_skill(replayer: Replayer, engine: CostEngine) -> None:
 def test_favoured_and_chosen_weapons(replayer: Replayer, engine: CostEngine) -> None:
     """799: Macey's Chosen Mace "base damage is increased from 4 to 7 and Macey can add
     4 points of extra damage from his Quadruple Strength"; his Sword "now has a base
-    damage of 3 ... he can only increase its damage to 6 for his Strength". Styles
-    decide which weapons (R168)."""
+    damage of 3 ... he can only increase its damage to 6 for his Strength". The bonus
+    is for the weapon marked Favoured or Chosen, not every weapon of its style
+    (R212)."""
     blunt = WeaponType.ONE_HANDED_BLUNT
     events = [
         *weapon_skill("1H Weapon", blunt, 1),
@@ -176,14 +178,29 @@ def test_favoured_and_chosen_weapons(replayer: Replayer, engine: CostEngine) -> 
         skill("Favoured Weapon", detail=FavouredDetail(type=blunt)),
         skill("Chosen Weapon", detail=FavouredDetail(type=blunt)),
     ]
-    mace, sword = damage(replayer, engine, events, WeaponItem(weapon="1H Mace"), SWORD)
+    chosen_mace = WeaponItem(weapon="1H Mace", focus=WeaponFocus.CHOSEN)
+    mace, sword = damage(replayer, engine, events, chosen_mace, SWORD)
     assert (mace.damage, sword.damage) == (11, 6)
     favoured = [
         *weapon_skill("1H Weapon", ONE_SHARP, 1),
         *strength(3),
         skill("Favoured Weapon", detail=FavouredDetail(type=ONE_SHARP)),
     ]
-    assert damage(replayer, engine, favoured, SWORD)[0].damage == 8  # 5 + 3
+    favoured_sword = SWORD.model_copy(update={"focus": WeaponFocus.FAVOURED})
+    found = damage(replayer, engine, favoured, favoured_sword, SWORD)
+    assert [d.damage for d in found] == [8, 7]  # 5 + 3; the other sword: 4 + 3
+
+
+def test_two_focus_weapons_at_most() -> None:
+    """Skills page: "A character can only have up to two Favoured Weapons" (a Chosen
+    Weapon among them), so at most two inventory weapons are marked."""
+    marked = [
+        WeaponItem(weapon=w, focus=WeaponFocus.FAVOURED)
+        for w in ("1H Sword", "1H Mace", "1H Axe")
+    ]
+    created = Created(race="Human", classes=["Warrior"])
+    with pytest.raises(ValidationError, match="at most two Favoured"):
+        Character(name="Test", events=[created], inventory=list[Item](marked))
 
 
 def test_each_way_a_weapon_is_used(replayer: Replayer, engine: CostEngine) -> None:

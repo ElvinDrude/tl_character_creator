@@ -186,7 +186,7 @@ A small hand-written table, because the site uses these phrases without defining
 | `extra_castings` | `list`, `extends` | Illuminati extra Light spells (already in the casting data; this links the bonus to it) |
 | `forbid_skills` | `skills` or `castings` | Gladiators "never learn any magic, religious or subterfuge skills"; Pathfinders "never use any shield other than a small shield" |
 | `restricted` | `skills` or `castings`, `above` (level) | OutKingdom classes: what the race "does not have access to" ("Weapon skills above Mastery", "Nature Miracles above level 4"). Like the race tables' `[RESTRICTED]`: the class's `training_access` lifts it |
-| `require_path` | `paths`, `allow_no_path` | Temples "be a follower of the Path of Justice": a hard block. Temples need an exact match (user); other guilds may allow no Path (Guilds page) |
+| `require_path` | `paths` | "be a follower of the Path of Justice": a hard block, but a character with no Path may join, as the Guilds page says (R210) |
 | `require_race` | `races` | Bladesingers "be an Elf" |
 | `school_balance` | `measure` (spell_levels / ritual_levels), `rule` (primary_at_least / none_above), `ratio` | Towers: primary school at least 3x the others; Circle: no school above 2x the others |
 | `requirement` | `text` only (shown, not enforced) | "never refuse a challenge to combat" |

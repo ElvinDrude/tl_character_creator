@@ -91,7 +91,7 @@ requirements:
         skills: {group: heavy_armour, chain: Reinforced Leather, names: [Make Superior Heavy Armour]}
 
   - text: "learn Death as their Primary Sect"
-    note: They follow the Path of Nature, with Death as their primary Sect (user decision).
+    note: They follow the Path of Nature, with Death as their primary Sect.
     effects:
       - type: require_path
         paths: [Nature]

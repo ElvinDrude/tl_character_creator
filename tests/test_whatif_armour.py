@@ -247,6 +247,19 @@ def test_bless_on_a_person_is_a_note(replayer: Replayer, engine: CostEngine) -> 
     )
 
 
+def test_elemental_protection_is_a_note_with_a_penalty(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """Elemental Protection is "Type: Defensive, Armouring, Optional": as Normal
+    armour against one element it's a note (R193), and still a Dexterity Penalty of its
+    value, as Armouring castings are (R213)."""
+    priest = Created(race="Human", classes=["Priest"], cp=2000, path="Nature")
+    events = [priest, *chain("Seasonal", "Elemental Protection", 2, 4)]
+    case = what_if(replayer, engine, events)[0]
+    assert case.notes[0].startswith("Elemental Protection 4: 4 Normal armour against")
+    assert (at(case).normal, case.armour.dexterity_penalty.penalty) == (0, 4)
+
+
 # Toughness, damage reduction, guild modifiers ----------------------------------------
 
 

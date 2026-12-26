@@ -601,7 +601,7 @@ class Character(BaseModel):
     @model_validator(mode="after")
     def _one_dedicated_weapon(self) -> Character:
         """A character has at most one dedicated weapon ("The Paladin's main weapon is
-        dedicated": R185)."""
+        dedicated", Paladins)."""
         dedicated = [
             item.label()
             for item in self.inventory
@@ -609,6 +609,20 @@ class Character(BaseModel):
         ]
         if len(dedicated) > 1:
             raise ValueError(f"only one weapon can be dedicated: {dedicated}")
+
+        return self
+
+    @model_validator(mode="after")
+    def _two_focus_weapons_at_most(self) -> Character:
+        """A character has at most two Favoured Weapons ("A character can only have up
+        to two Favoured Weapons", Skills page), a Chosen Weapon among them."""
+        marked = [
+            item.label()
+            for item in self.inventory
+            if isinstance(item, WeaponItem) and item.focus is not None
+        ]
+        if len(marked) > 2:
+            raise ValueError(f"at most two Favoured / Chosen Weapons: {marked}")
 
         return self
 

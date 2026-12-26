@@ -19,7 +19,7 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.abilities import CharacterSheet
 from tl_character_creator.character.combat import Boost, mode_damage
-from tl_character_creator.character.inventory import WeaponItem
+from tl_character_creator.character.inventory import WeaponFocus, WeaponItem
 from tl_character_creator.character.whatif import BestFor, WeaponCase
 from tl_character_creator.engine import (
     CastingPurchase,
@@ -136,7 +136,7 @@ def test_fists_cant_be_dedicated(replayer: Replayer, engine: CostEngine) -> None
 
 
 def test_only_one_weapon_can_be_dedicated() -> None:
-    """R185: "The Paladin's main weapon is dedicated": one weapon, not two."""
+    """Paladins: "The Paladin's main weapon is dedicated": one weapon, not two."""
     events: list[Event] = [paladin("Strengthen", 250)]
     second = WeaponItem(weapon="1H Mace", dedicated=True)
     with pytest.raises(ValidationError, match="only one weapon can be dedicated"):
@@ -379,7 +379,7 @@ def test_a_chosen_weapon_s_bonus_as_mystic(
             )
         ),
     ]
-    mace = WeaponItem(weapon="1H Mace")
+    mace = WeaponItem(weapon="1H Mace", focus=WeaponFocus.CHOSEN)
     [found] = sheet(replayer, engine, events, mace).weapons_with_castings
     rows = [(c.best_for, c.damage.damage, calls(c), c.abilities) for c in found.cases]
     assert rows == [

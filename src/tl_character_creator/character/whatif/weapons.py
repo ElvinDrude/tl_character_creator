@@ -19,7 +19,8 @@ can be extended by dropping the level of effect": 1 hour, 4 hours, 16 hours).
   Blade Sharp only on Sharp damage, Bludgeon on Blunt, Shillelagh on non-metal weapons;
   Blade Sharp and Bludgeon raise the Strength limit (R162). None of them on claws.
 - A cast Strength is on the character, not the weapon: the higher of it and the skill
-  counts (R171), whatever the weapon castings.
+  counts (Strength: "not cumulative with ... any Strength increasing skill"),
+  whatever the weapon castings.
 - Claws: Claw Hand's level is their base (R169).
 - A dedicated weapon's casting is always on it (`combat`): its Power damage calls join
   the castings', and a cast Strengthen doesn't add to a dedicated one (R179).
@@ -314,7 +315,7 @@ def _cases(
     weapon_casts = [] if claws else [c for c in casts if _on_weapon(c.known, skilled)]
     metal = item.material is not None or kind.metal  # rare materials are metals
     rules = engine.dataset.weapon_skills
-    focus = focus_line(kind, state, rules)
+    focus = focus_line(item, kind, state, rules)
     converts = skilled and focus is not None and focus.amount > 0
     conversions = (False, True) if converts else (False,)
     scored: list[tuple[int, int, WeaponCase]] = []

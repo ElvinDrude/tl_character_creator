@@ -24,7 +24,8 @@ what-if; M5b slice 2b-ii), at full strength and down-cast (1 hour, 4 hours, 16 h
 - Damage reduction: the best of each type, adding where a casting says it stacks
   (Light Form with Displacement; Earth Form with Metal Immunity).
 - Protection only against some attacks (Bless on a person, Elemental Protection, Life
-  Shield) is listed as notes, not in the totals (R193).
+  Shield) is listed as notes, not in the totals (R193); an Armouring one still gives
+  its Dexterity Penalty (Elemental Protection as Normal armour: R213).
 
 For each Strengthen way (or none), each duration: the best castings for Normal
 protection (summed over the locations) and for Power protection, side by side when they
@@ -239,16 +240,17 @@ def _group(chosen: list[Cast], picks: tuple[list[CastingEffect], ...]) -> _Group
             if amount <= 0:
                 continue
 
+            armouring = CastingType.ARMOURING in cast.known.types
+            if isinstance(effect, NormalArmour) and armouring:  # even if a note (R213)
+                if amount > group.armouring[0]:
+                    capped = cast.known.penalty_at_most_dexterity
+                    group.armouring = (amount, capped)
+
             if effect.against is not None:
                 group.notes.append((_note(effect, amount, cast), cast.label))
             elif isinstance(effect, NormalArmour):
                 if amount > group.normal[0]:
                     group.normal = (amount, cast.label)
-
-                armouring = CastingType.ARMOURING in cast.known.types
-                if armouring and amount > group.armouring[0]:
-                    capped = cast.known.penalty_at_most_dexterity
-                    group.armouring = (amount, capped)
             elif isinstance(effect, PowerArmour) and amount > group.power[0]:
                 group.power = (amount, cast.label)
             elif isinstance(effect, CastDamageReduction):

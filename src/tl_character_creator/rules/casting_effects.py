@@ -13,7 +13,8 @@ Amounts scale with the casting's number: Ice Blade 2 is <n> = 2 (`times` x n +
 - **Power damage** (Ice / Flame / Chaos / Shadow / Sun / Mystic Blade, Bless, Unholy
   Strike, Shillelagh's other option): +n, called separately ("Ice 2").
 - **Strength** (the Strength casting): levels of Strength by name (Double Strength: 2),
-  not added to the skill's: the higher counts (R171).
+  not added to the skill's ("not cumulative with ... any Strength increasing
+  skill"): the higher counts.
 - **Claws** (Claw Hand): the claws' base damage (R169).
 
 The armour effects (slice 2b):
@@ -110,7 +111,7 @@ class PowerDamage(_Scaled):
 
 class StrengthLevels(_Model):
     """Levels of Strength (the casting's name: Double Strength is 2), not added to the
-    skill's: the higher counts (R171)."""
+    skill's ("not cumulative"): the higher counts."""
 
     type: Literal[CastingEffectType.STRENGTH] = CastingEffectType.STRENGTH
 

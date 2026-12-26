@@ -10,7 +10,11 @@ the project owner, and later by the club's Character Refs. Each ruling has a sta
 is replaced stays here, marked **Superseded by R*n***.
 
 **New rulings must be added here** (with the next free ID), as well as wherever they are
-applied.
+applied. Only readings the pages don't settle are rulings: what a page says plainly is
+the rule, not a ruling. So on 2026-12-26 (code review) the rulings that only restated a
+page were removed: R2, R8, R12, R16, R19, R23, R27, R28, R32, R38, R41, R71, R76, R80,
+R83, R92, R98, R108, R110, R116, R171 and R185. Their IDs aren't reused; the pages they
+cited say what they said.
 
 Page numbers are the site's page ids (e.g. 35 = Characters, as in `rules/md/35-characters.md`).
 "Review ruling *n*" refers to the numbered list "Rulings on the review's questions" in
@@ -27,12 +31,11 @@ None at present.
   adjustment: extra CP, or an agreed cost on a purchase, each with a note.
   - Pages: none (outside the rules). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/events.py`, `tests/characters/gaheris.yaml`.
-- **R2** — Life / Mana / Standing threshold bands count only points bought: with a Life
-  Threshold of 57, the first 57 points bought cost the base, the next 57 base + 1, and so
-  on. Guild-granted points don't count. A guild reduction is applied before the threshold
-  increase.
-  - Pages: Characters (35). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/engine/pricing.py`.
+- **R214** — CP from an adjustment (a one-off reward, R1) count towards Rank only if the
+  adjustment says so: the Refs' rewards differ, and some CP don't count ("These CPs do not
+  count against their overall Rank", Defenders 518).
+  - Pages: Characters (35), Defenders (518). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/events.py` (`Adjustment`).
 - **R3** — The app doesn't track games, so the "at most 30 CP from MP between games" cap is
   not enforced (at most a note). MP spends are still recorded at a Rank, because the MP to
   CP rate depends on Rank.
@@ -94,10 +97,6 @@ None at present.
   - Pages: Kingdom Favour (650), Example Hero Abilities (742), Spiritual Influences (530).
     Date: 2026-12-24 (review ruling 9). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/events.py`.
-- **R8** — Every character has Recognise Creature Proficiency from creation (it's free in
-  every race table).
-  - Pages: race tables (532-538). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/events.py`, `tests/test_character.py`.
 
 ## Classes and multi-classing
 
@@ -119,9 +118,6 @@ None at present.
 
 ## Skill costs and pricing
 
-- **R12** — A chain is priced step by step: each step is its own purchase, so rounding and
-  discounts apply to each step.
-  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/pricing.py`.
 - **R13** — A coloured "Level N+" note on a skill row means levels N and above are
   restricted (`[REQUEST]` or `[RESTRICTED]`); lower levels are not. The cost formula is the
   same at every level.
@@ -138,10 +134,6 @@ None at present.
   - Pages: Backgrounds (582), race tables. Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/events.py`,
     `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
-- **R16** — Spell Weave is a General-school spell. "Self to Touch" is a Magic Adept ability:
-  bought per spell chain at the Magic Adept cost, one use per hour per purchase, and it can
-  be bought again.
-  - Pages: Skills (529 / 799), Magic (44). Applied in: `rules/PLAN.md`.
 - **R17** — Refocusing a Favoured Weapon costs no CP: the purchase's weapon just changes.
   The 3 games without the ability aren't tracked.
   - Date: 2026-12-24 (review ruling 6). Applied in: `rules/PLAN.md` (M4b step 2, not built
@@ -172,13 +164,6 @@ None at present.
   monsters). Throwing is a missile weapon, with Longbow, 1H Crossbow and 2H Crossbow.
   - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
     `rules/GUILD_EFFECTS_DRAFT.md`, `tests/test_selectors.py`.
-- **R19** — All melee attacks can Subdue; missile weapons (Throwing included) cannot. So a
-  half-cost missile chain (Pathfinders' Throwing, Wardens' missile options) leaves Subdue
-  out.
-  - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
-    `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
-    `src/tl_character_creator/data/curated/guilds/wardens.yaml`,
-    `rules/GUILD_EFFECTS_DRAFT.md`.
 - **R20** — "Armour skills" never include Manoeuvre in Armour.
   - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
     `rules/GUILD_EFFECTS_DRAFT.md`, `tests/test_selectors.py`.
@@ -197,15 +182,9 @@ None at present.
 
 ## Castings, schools, Paths and Sects
 
-- **R23** — A spell costs the race/class base x (level + school order + 1): primary school
-  +0, secondary +1, tertiary +2, and so on. The first elemental school makes both its
-  neighbours the next schools together.
-  - Pages: Magic (44). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/engine/pricing.py`,
-    `src/tl_character_creator/character/replay.py`,
-    `src/tl_character_creator/rules/paths.py`.
-- **R24** — A non-Principle Path (Justice, Freedom, Balance, Might) also draws on its two
-  adjacent Principles, which act like automatic secondary Paths: their miracles are learnt
+- **R24** — A non-Principle Path (Justice, Freedom, Balance, Might) also draws on its
+  adjacent Principles (two; all four for Balance), which act like automatic secondary
+  Paths: their miracles are learnt
   at level + 1; the Path's own miracles at their base level. The Path of Nature uses a Sect
   order, like schools.
   - Pages: Religion (45). Applied in: `rules/PLAN.md`,
@@ -220,19 +199,21 @@ None at present.
     `src/tl_character_creator/character/checks.py`.
 - **R26** — A character's Path is set at creation, or by the first miracle, Religious
   Ceremony, Consecrate Item or Read/Write Path Runes bought: Runes lock in the Path too.
-  Later miracles must come from the Path or its Principles.
+  Later miracles must come from the Path or its Principles. Confirmed 2026-12-26 (R211
+  withdrawn): a Path named at creation is how a follower of a non-Principle Path who
+  buys only its Principles' miracles is told apart.
   - Pages: Religion (45). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/replay.py`.
-- **R27** — Religious Ceremony and Consecrate Item can be learnt only for the character's own
-  Path or Sect, not for its Principles' lists (Artificers excepted for Consecrate Item:
-  R61).
-  - Pages: Skills (New) (799). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/replay.py`, `tests/test_character.py`.
-- **R28** — Read/Write Path Runes: the character's own Path first, then the Paths beside it
-  on the Religion page's grid (not diagonal).
-  - Pages: Skills (New) (799), Religion (45). Date: 2026-12-24. Applied in:
-    `rules/PLAN.md`, `src/tl_character_creator/character/replay.py`,
-    `src/tl_character_creator/rules/paths.py`.
+- **R211** — A character has no Path until the first miracle, Religious Ceremony,
+  Consecrate Item or Read/Write Path Runes bought, which sets it ("A character does not
+  have a Path until he has learnt his first Miracle, Ceremony level, Consecrate Item
+  level or Read/Write <Path> Runes"): a Path can't be given at creation. Runes lock in
+  the Path too; later miracles must come from the Path or its Principles.
+  **Withdrawn** (2026-12-26, the same day): Bastian (Justice), Gaheris (Might) and
+  Terciel (Balance) own only their Principles' miracles, so no purchase shows their
+  Path; R26 stands. A change of Path with no Path yet is blocked, though (there's
+  none to change: `ChangePath`).
+  - Pages: Religion (45, "Determining your Path"). Date: 2026-12-26 (code review).
 - **R29** — Each change of Path adds +1 CP to the final price of every later class-based
   purchase (a free skill stays free). Every race-table row is class-based, Background
   Skills included. Miracles the new Path lacks are marked lost. Until the new Principles
@@ -250,18 +231,13 @@ None at present.
   - Pages: Skills (New) (799). Date: 2026-12-24 (review ruling 4). Applied in:
     `rules/PLAN.md`, `src/tl_character_creator/character/replay.py`,
     `tests/test_character.py`.
-- **R32** — Rank to learn for castings means CP already spent: for a level 5+ spell or
-  miracle, the CP spent before this purchase must reach that level's Rank x 10. Unspent CP
-  don't count. Levels 0-4 compare the character's Rank.
-  - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/engine/access.py`,
-    `src/tl_character_creator/engine/context.py`.
 - **R33** — Rank to learn: castings use the instant-cast column; Magic Ritual and Religious
   Ceremony use the ritual column. Enchant Item and Consecrate Item don't use it.
   - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/engine/access.py`.
 - **R34** — `[REQUEST]` castings, rituals and ceremonies: a guild member also needs the
-  guild's Advanced Training; a character with no guild needs only the Ref request.
+  guild's Advanced Training; a character with no guild needs only the Ref request
+  (Castings (New), 797, over The Kingdom, 514; confirmed by the user 2026-12-26).
   - Pages: Castings (New) (797) over The Kingdom (514). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/engine/access.py`.
 - **R35** — Table rows are prerequisite chains: within a row of a spell, miracle or trap
@@ -274,19 +250,12 @@ None at present.
 - **R37** — Range variants (S)/(T)/(R) are separate purchases at their own level, chained in
   row order (Destroy (T) before Destroy (R)).
   - Applied in: `rules/PLAN.md`.
-- **R38** — A prerequisite stated in a casting's description adds to the row chain; it
-  doesn't replace it (Permanent Enervate needs Enervate (R) and Drain Life 68).
-  - Applied in: `rules/PLAN.md`, `src/tl_character_creator/rules/prerequisites.py`.
 - **R39** — Every casting list is kept, flagged: guild lists as guild-only extensions,
   proscribed lists as not for player characters. Buying from a guild-only list without
   the guild, or from a list not for PCs, is a warning that can be approved.
   - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`.
 - **R40** — The Death Sect of the Path of Nature uses the Death Path list.
   - Applied in: `rules/PLAN.md`.
-- **R41** — The Spellsword list's skill entries (weapon/shield proficiencies, Strength,
-  Ambidexterity, Mystic X) are spells, bought at the Learn Spell cost for their level; the
-  spell gives the skill's effect while it lasts.
-  - Pages: Spellsword (550). Applied in: `rules/PLAN.md`.
 
 ### Player-created castings
 
@@ -312,6 +281,11 @@ From the questions on player-created spells and miracles (M4b step 5).
   creator refined it).
   - Pages: Castings (New) (797), Player-created Castings (New) (791). Date: 2026-12-25.
     Applied in: `src/tl_character_creator/character/created.py`.
+- **R218** — A created casting goes on a School, Path or Sect list only (guild lists are
+  fixed extensions of their guilds), and can't take a name the list already has (two
+  castings couldn't be told apart).
+  - Pages: Castings (New) (797). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/created.py`.
 
 ## Traps and Scouting Lore
 
@@ -398,10 +372,20 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Guilds (77). Date: 2026-12-24 (review ruling 1). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/checks.py`.
 - **R58** — A Temple needs an exact Path match to join: having no Path is not enough. Other
-  guilds may accept a character with no Path, as the Guilds page says.
+  guilds may accept a character with no Path, as the Guilds page says. **Superseded by
+  R210** (2026-12-26).
   - Pages: Guilds (77), Temples (547). Applied in: `src/tl_character_creator/rules/effects.py`,
     `rules/GUILD_EFFECTS_DRAFT.md`, `src/tl_character_creator/data/curated/guilds/temple-of-*.yaml`
     (all nine Temples).
+- **R210** — Every guild that requires a Path accepts a character with no Path, as the
+  Guilds page says ("You may only join that guild if you follow that Path(s) OR you have
+  no Path"): Temples and Druids too, whose pages word it as the Paladins' do ("be a
+  follower of the Path of ..."). The first miracle, ceremony, consecration or Runes must
+  then be for the guild's Path (R57).
+  - Pages: Guilds (77, "Path"), Temples (82), Druids (488), Paladins (86). Date: 2026-12-26 (code review).
+    Applied in: `src/tl_character_creator/rules/effects.py` (`RequirePath`),
+    `src/tl_character_creator/character/checks.py`, `src/tl_character_creator/planner/plan.py`,
+    the curated guild files, `tests/test_character_rules.py`.
 
 ### Archers
 
@@ -442,6 +426,10 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R65** — "Never learn any skills which degrade or destroy an item" is shown only; no list of
   such skills is kept.
   - Pages: Artisans (347). Applied in: `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+- **R216** — The Bowyer's "Missile Weapon Skills" include Throwing, as every missile
+  weapon bonus does (R18).
+  - Pages: Artisans (347), Skills (New) (799). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
 
 ### Bladesingers
 
@@ -469,14 +457,10 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R70** — "Not be a follower of Order, Justice, Life or Freedom" is shown, not enforced.
   - Pages: Dark Blades (118). Applied in: `src/tl_character_creator/data/curated/guilds/dark-blades.yaml`.
 
-### Dark Druids
-
-- **R71** — Dark Druids follow the Path of Nature, with Death as their primary Sect.
-  - Pages: Dark Druids (250). Applied in: `src/tl_character_creator/data/curated/guilds/dark-druids.yaml`.
-
 ### Druids
 
 - **R72** — Druids must follow one of the Nature Sects; having no Path is not allowed.
+  **Superseded by R210** (2026-12-26): no Path is allowed, as for every guild.
   - Pages: Druids (488). Applied in: `src/tl_character_creator/data/curated/guilds/druids.yaml`.
 - **R73** — "Not use any metal weapon or wear any metal armour": metal armour is the heavy
   armour chains (buying them warns, as for Pathfinders). Weapons are ignored: the
@@ -494,10 +478,6 @@ From the questions on player-created spells and miracles (M4b step 5).
 
 - **R75** — "Never learn any magic, religious or subterfuge skills" means the whole Magic,
   Religious and Subterfuge blocks of the skill tables (a warning on the character).
-  - Pages: Gladiators (517). Applied in: `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
-    `rules/GUILD_EFFECTS_DRAFT.md`.
-- **R76** — Gladiator Points come from the page's separate "Gladiator Points" section: one
-  point per 3 Guild Ranks.
   - Pages: Gladiators (517). Applied in: `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
     `rules/GUILD_EFFECTS_DRAFT.md`.
 - **R77** — The Gladiator titles go by Guild Rank (the site's "Rank" is a slip): Champion
@@ -520,9 +500,6 @@ From the questions on player-created spells and miracles (M4b step 5).
 
 ### Humacti
 
-- **R80** — Destroy Undead is Turn Undead cast as "Destroy Undead at <n-2>", so the Turn
-  Undead chains cover it and it gets the Willpower bonus too.
-  - Pages: Humacti (487). Applied in: `src/tl_character_creator/data/curated/guilds/humacti.yaml`.
 - **R81** — The Willpower and Toughness bonuses "equal to his Rank divided by 10" mean Guild
   Rank.
   - Pages: Humacti (487). Applied in: `src/tl_character_creator/data/curated/guilds/humacti.yaml`.
@@ -531,9 +508,6 @@ From the questions on player-created spells and miracles (M4b step 5).
 
 - **R82** — Cure Disease: level 0 at Guild Rank 5, +1 per 5 Guild Ranks, up to 9, so level 9
   at Guild Rank 50. The site's "at Rank 55" is taken as a typo.
-  - Pages: Paladins (86). Applied in: `src/tl_character_creator/data/curated/guilds/paladins.yaml`.
-- **R83** — Paladins don't need a Path; if they have one, it must be Order, Justice, Life or
-  Freedom.
   - Pages: Paladins (86). Applied in: `src/tl_character_creator/data/curated/guilds/paladins.yaml`.
 
 ### Shadow Masters
@@ -583,9 +557,6 @@ From the questions on player-created spells and miracles (M4b step 5).
   Priest option, Mages a Mage option, Scouts and Warriors any. A Priest/Mage multi-class
   still makes only one choice.
   - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
-- **R92** — "One weapon skill chain at half cost" may be any weapon chain (missile options
-  leave Subdue out: R19).
-  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
 
 ### Joining and leaving
 
@@ -612,6 +583,11 @@ From the questions on guild joining (M4b step 5).
   - Pages: Humacti (487), Bounty Hunters (486), Demon Hunters (685), Artificers (516).
     Date: 2026-12-25. Applied in: `src/tl_character_creator/character/replay.py`,
     `src/tl_character_creator/rules/guilds.py`.
+- **R223** — A guild membership the cost engine refuses (an unknown guild, subtype or
+  choice) isn't joined: a block, and the character is in no guild until the event is
+  fixed (nothing can be priced with it).
+  - Pages: none (the app's handling of saved data). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/replay.py`.
 
 ### Titles
 
@@ -631,6 +607,10 @@ From the questions on titles (M4b step 5).
   best item made).
   - Pages: Artisans (347). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/data/curated/guilds/artisans.yaml`.
+- **R219** — A Druid may take the name in their title from Guild Rank 10, for every Sect
+  (Weather: "At Guild Rank 10"; Tree, Animal and Seasonal: "Above Guild Rank 10").
+  - Pages: Druids (488). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/data/curated/guilds/druids.yaml`, `tests/test_titles.py`.
 
 ## Defender ranks
 
@@ -665,13 +645,6 @@ From the questions on titles (M4b step 5).
   - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/ranks.py`,
     `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`.
-- **R98** — An officer's commission bought with Groats has no minimum Guild Rank and no
-  superior equipment, and every later officer promotion must then be bought too (a
-  warning).
-  - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/ranks.py`,
-    `src/tl_character_creator/character/events.py`,
-    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`.
 - **R99** — An officer who changes style (Inspire / Self Preservation) restarts at the
   Lieutenant ability, which then improves with every promotion; after a second or later
   change, with every other promotion.
@@ -679,6 +652,11 @@ From the questions on titles (M4b step 5).
     `src/tl_character_creator/character/ranks.py`,
     `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
     `tests/test_character_rules.py`.
+- **R220** — An officer's style ability never passes the title whose bonuses are in force:
+  after a change of style it catches up with it, but doesn't run ahead of a lagging
+  track (R95, R99).
+  - Pages: Defenders (518). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/ranks.py`.
 - **R118** — Each officer title's equipment gift (Superior / Master weapon, shield or
   armour) adds to the earlier ones. On demotion the gifts of the titles above are taken
   back ("usually confiscated"), and given back on re-promotion.
@@ -725,10 +703,6 @@ Facts about the example characters in `tests/characters/`, not rules rulings.
 
 ## OutKingdom races and classes
 
-- **R108** — Amazons and Barbarians have their own classes and cost tables, and can't
-  multi-class.
-  - Pages: Amazons (537), Barbarians (538). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/engine/base.py`.
 - **R109** — OutKingdom characters can't join guilds, so each class section is curated like a
   guild and is always in force. What the race "does not have access to" needs Advanced
   Training (like `[RESTRICTED]`); what the class "has access to" is its Advanced Training.
@@ -736,9 +710,6 @@ Facts about the example characters in `tests/characters/`, not rules rulings.
     `rules/GUILD_EFFECTS_DRAFT.md`, `src/tl_character_creator/engine/base.py`,
     `src/tl_character_creator/data/curated/guilds/amazons.yaml`,
     `src/tl_character_creator/data/curated/guilds/barbarians.yaml`.
-- **R110** — The Amazon page marks the whole Learn Spell row `[REQUEST]`, so every Amazon spell
-  needs Ref approval. This is intended.
-  - Pages: Amazons (537). Applied in: `rules/PLAN.md`.
 - **R111** — The OutKingdom "Read/Write Runes" and "Read/Write Temple Runes" are the same
   skills as "Read/Write School Runes" and "Read/Write Path Runes" (stored under the Kingdom
   name).
@@ -761,8 +732,6 @@ Facts about the example characters in `tests/characters/`, not rules rulings.
   - Pages: Barbarians (538). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/extract/guild_pages.py`,
     `src/tl_character_creator/extract/race_tables.py`.
-- **R116** — "Studded Leather" is the old name for Reinforced Leather.
-  - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`.
 - **R117** — Older pages' "Miracle Masteries" / "Armour Masteries" are the skill tables'
   Miracle Adept / Armour Adept.
   - Pages: Changelog (213), proscribed guilds. Applied in: `rules/GUILD_EFFECTS_DRAFT.md`,
@@ -794,6 +763,17 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
 - **R123** — A purchase that doesn't say which weapon type, armour copy, ability, weapon
   or name it's for gets a warning, not a block, so old sheets still load.
   - Date: 2026-12-24. Applied in: `rules/PURCHASE_IDENTITY_DRAFT.md`,
+    `src/tl_character_creator/character/identity.py`.
+- **R222** — Subdue, Favoured and Chosen Weapon without a weapon type are blocked, not
+  warned (an exception to R123): their price is "As Weapon ..." for that type, so it
+  can't be worked out without it.
+  - Pages: Skills (New) (799). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/identity.py`.
+- **R221** — A Multicast's or Combined Prayer's parts are of different "types" by the
+  casting's name ("if one spell is Fire Dart 6 you can't have any other Fire Dart
+  spell"), as a Multitrap's traps: Fire Dart 2 with Fire Dart 4 is refused; Ignite with
+  Combust 2, from one table row, is allowed.
+  - Pages: Skills (New) (799, "Multicast", "Combined Prayer"). Date: 2026-12-26 (code review). Applied in:
     `src/tl_character_creator/character/identity.py`.
 - **R124** — Background skill names are free text until the background skill tables
   are data (M4b step 5); then they're checked against them.
@@ -898,6 +878,11 @@ From the questions on the Barbarian companions (M4b step 5).
   each slot changes in play and is left to the player.
   - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/companions.py`.
+- **R215** — CP spent on a Fetch or Spirit Guide count as CP already spent for learning
+  castings and rituals of level 5+ (and traps and Lore steps): they're spent, and they
+  count for Rank ("still includes any that have been transferred to their Fetch").
+  - Pages: Barbarians (538), Castings (New) (797). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/companions.py`.
 
 ## Combat values
 
@@ -915,7 +900,9 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: The System (New) (787), Skills (New) (799). Date: 2026-12-25. Applied in:
     `rules/PLAN.md` (M5b).
 - **R164** — The old Changelog cap ("The maximum amount that a shield can be Strengthened
-  to is twice the shield's base Breakage Value") no longer applies.
+  to is twice the shield's base Breakage Value") no longer applies. **Withdrawn**
+  (2026-12-26): Order (New) (790, "Strengthen") still has the cap ("cannot exceed double
+  the base Breakage Value"), and it applies, with quality in the base (R163, R202).
   - Pages: Changelog (213). Date: 2026-12-25. Applied in: `rules/PLAN.md` (M5b).
 - **R165** — Scale armour counts as Banded: 5 Normal protection (The System (New) and Armour
   Standards; the Equipment Costs page's 4 is out of date).
@@ -933,7 +920,8 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/extract/system_page.py`,
     `src/tl_character_creator/character/combat.py`.
 - **R168** — Favoured and Chosen Weapon apply by style: to every weapon in the inventory
-  of the purchase's weapon type, not to one named weapon.
+  of the purchase's weapon type, not to one named weapon. **Superseded by R212**
+  (2026-12-26).
   - Pages: Skills (New) (799). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/combat.py`.
 - **R169** — A player character's claws come from the Claw Hand miracle: their base
@@ -949,11 +937,12 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   `<n>` with a note of who it's effective against.
   - Pages: Dark (242), Illuminati (245), Life (493), Death (526). Date: 2026-12-25.
     Applied in: `src/tl_character_creator/data/curated/casting_effects.yaml`.
-- **R171** — A cast Strength ("not cumulative with any other strength increasing
-  spell/miracle or with any Strength increasing skill") doesn't add to the Strength
-  skill: the higher of the two counts.
-  - Pages: Earth (523), Spellsword (550), Order (790), Animal (492). Date: 2026-12-25.
-    Applied in: `src/tl_character_creator/data/curated/casting_effects.yaml`.
+- **R217** — Strength follows the Strength table (+1 per level with a 1H weapon), not the
+  Tyrel example's +5 for Triple Strength with a sword ("instead of the usual 4"): the
+  table, the Macey and G'Mord examples and the 2019-10-8 Changelog ("Strength adds 1
+  damage to 1H weapons") agree; the example looks older.
+  - Pages: Skills (New) (799, "Strength", "Favoured Weapon"), Changelog (213). Date:
+    2026-12-26 (code review). Applied in: `src/tl_character_creator/character/combat.py`.
 - **R172** — Hand-attack effects (Storm Hand; the Forms' hand attacks, with their
   selections) are left out of the weapon slice for now; Claw Hand gives the claws' base
   (R169).
@@ -981,7 +970,8 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Gladiators (517), Skills (799, Strength table). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/combat.py`.
 - **R177** — Berserk Rage's Strength categories raise the Strength skill only: the
-  Strength that counts is the higher of skill + Rage and a cast Strength (R171).
+  Strength that counts is the higher of skill + Rage and a cast Strength (a cast
+  Strength is "not cumulative with ... any Strength increasing skill": Earth, 523).
   - Pages: Barbarians (538, "Berserk Rage"). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/combat.py`,
     `src/tl_character_creator/data/curated/guilds/barbarians.yaml`.
@@ -1020,9 +1010,6 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   next entry).
   - Pages: Towers (80), Druids (488). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/whatif/weapons.py`.
-- **R185** — A character has only one dedicated weapon.
-  - Pages: Paladins (86, "Dedicated Weapon"). Date: 2026-12-26. Applied in:
-    `src/tl_character_creator/character/events.py` (`Character`).
 - **R186** — Boosted Strength (Gladiator Points, Greater Rage) isn't capped at Quintuple
   Strength: every level adds per the Strength table (still limited to the base for 1H
   and 2H weapons).
@@ -1103,7 +1090,8 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Castings (797, "Stacking Defensive Spells/Miracles"), Paladins (86). Date:
     2026-12-26. Applied in (formerly): `src/tl_character_creator/character/armour.py`.
 - **R201** — Armour that works only against some attacks (Bless on a person) gives no
-  Dexterity Penalty in the what-if.
+  Dexterity Penalty in the what-if. **Superseded by R213** (2026-12-26): Bless on a person
+  is typed Defensive only, so it gives none anyway.
   - Pages: Life (493). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/whatif/armour.py`.
 - **R202** — Strengthen on a shield adds its own "+<n>" to the Breakage Value (at most
@@ -1131,9 +1119,10 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   added at most the base.
   - Pages: Order (790), Player Created Castings (791). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/whatif/shields.py`.
-- **R207** — On armour, Strengthen and Reinforce don't add: "there can only be one source
-  of improvement to normal armour at a time", so the better one counts (as on a shield:
-  R206).
+- **R207** — On armour, Strengthen and Reinforce don't add: there can only be one source
+  of improvement to normal armour at a time, so the better one counts (as on a shield:
+  R206). The user's own ruling, not a rules quote (reworded 2026-12-26: no rules page
+  says it).
   - Pages: Order (790, "Strengthen"), Player Created Castings (791). Date: 2026-12-26.
     Applied in: `src/tl_character_creator/character/whatif/armour.py`,
     `src/tl_character_creator/character/armour.py`.
@@ -1146,67 +1135,24 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Temples (82), Demon Hunters (685), Humacti (487), Paladins (86). Date:
     2026-12-26 (code review, bug 4). Applied in:
     `src/tl_character_creator/character/armour.py`, `tests/test_whatif_armour.py`.
+- **R212** — Favoured and Chosen Weapon are for one weapon ("select a particular weapon
+  (not weapon type)"; Tyrel's old sword "no longer gains the increase"): the player
+  marks the inventory weapon each purchase is for, and only it gets the bonus.
+  - Pages: Skills (New) (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-26 (code review). Applied
+    in: `src/tl_character_creator/character/inventory.py` (`WeaponFocus`),
+    `src/tl_character_creator/character/combat.py`, `src/tl_character_creator/character/events.py`,
+    `tests/test_combat.py`.
+- **R213** — Armouring castings give their Dexterity Penalty even when their protection
+  works only against some attacks and is shown as a note (R193): Elemental Protection
+  ("Type: Defensive, Armouring, Optional") cast as Normal armour gives a penalty of its
+  value. Castings not typed Armouring (Bless on a person: Defensive) give none (R198).
+  - Pages: Seasonal (68, "Elemental Protection"), The System (New) (787, "Dexterity
+    Penalty"). Date: 2026-12-26 (code review). Applied in:
+    `src/tl_character_creator/character/whatif/armour.py`, `tests/test_whatif_armour.py`.
 
 ## Unclear: check with the user
 
 These look like rulings but aren't marked as the user's, or the sources disagree.
 
-- **Character basics** (start with 20 CP, 80 MP for new players, MP rates by Rank, Rank =
-  total CP / 10 with unspent CP counting and guild bonus CP not): `rules/PLAN.md` says
-  "read from the page, not yet checked with the user".
-- **Off-rules CP don't count for Rank unless the adjustment says so**:
-  `src/tl_character_creator/character/events.py` (`Adjustment`); not marked as a ruling.
-- **Free background skill limit**: 4 free levels below Rank 10, then one more every 10
-  Ranks (5 at Rank 10, 6 at Rank 20, ...): `free_background_allowance` in
-  `src/tl_character_creator/character/checks.py`. Read from the Backgrounds page; not
-  marked as a ruling.
-- **Castings (New) over The Kingdom (514)** for `[REQUEST]` castings without a guild (R34):
-  the rules review asked to "just confirm the precedence"; no answer is recorded.
-- **Opposite elemental schools (and Light / Dark) are closed unless the guild teaches them**:
-  `src/tl_character_creator/character/replay.py`; not marked as a ruling.
-- **Adepts have no level chain** (each Adept is one ability at its own level): found by
-  replaying the sheets (`rules/PLAN.md`, M4 fourth slice; `character/replay.py`); not
-  marked as a ruling.
-- **The Barbarian classes' "be Human" accepts the Barbarian race**: commit b5f8797 and
-  `rules/PLAN.md` (M4 fourth slice); not marked as a ruling.
-- **An officer's style abilities never pass the title whose bonuses are in force**:
-  `src/tl_character_creator/character/ranks.py`; not in `rules/PLAN.md`.
-- **Purchases priced by their weapon type need it** (my reading while building R123):
-  Subdue, Favoured and Chosen Weapon without a weapon type are blocked, not warned,
-  because their price is "as" that weapon's skill. `character/identity.py`.
-- **No weapon or spell needed for an Adept**: Weapon Adepts don't need the weapon's
-  Proficiency, nor Magic / Miracle Adepts the chain's castings; the Skills page doesn't
-  say so. `character/identity.py`.
-- **A companion needs 50 CP spent on the character as well as Rank 5** (my reading of
-  "are at least a Rank 5 Witchdoctor and so your first 50 CPs spent must be on your
-  character"): both are checked. `src/tl_character_creator/character/companions.py`.
-- **CP spent on a companion count as CP already spent** for castings and rituals of
-  level 5+ (they are CP spent, and still count for Rank): `character/companions.py`.
-- **Artisans Bowyer's "Missile Weapon Skills" includes Throwing**:
-  `src/tl_character_creator/data/curated/guilds/artisans.yaml`; follows from R18, but not
-  marked.
-- **Strength follows the table (+1 per level with 1H weapons), not the Tyrel example**:
-  the Skills page's Favoured Weapon example (https://www.bathlarp.co.uk/pages/799,
-  "Favoured Weapon") has Triple Strength adding 5 with a 1H sword ("instead of the
-  usual 4"), where the table gives 3. The Macey and G'Mord examples
-  follow the table, and the 2019 Changelog made Strength "+1 damage to 1H weapons, 2
-  damage to 2H weapons", so the Tyrel example looks older. `character/combat.py`.
-- **Castings above level 10 can't be learnt as an instant cast once created** (797:
-  "You cannot refine a spell/miracle that is greater than level 10"): blocked, as the
-  page says; my reading alongside R149. `src/tl_character_creator/character/created.py`.
-- **Created castings go on a School, Path or Sect list only**, not a guild list, and
-  can't take a name the list already has. `src/tl_character_creator/character/created.py`.
-- **A Druid's title name chosen at Guild Rank 10 or below is a warning to approve**
-  (my reading while building R146): the Sects say "Above Guild Rank 10", but Weather
-  says "At Guild Rank 10". `src/tl_character_creator/character/titles.py`.
-- **A Multicast's or Combined Prayer's "type" is the casting's name chain** (my reading
-  while fixing the review's bug 5): "Different types (i.e. if one spell is Fire Dart 6
-  you can't have any other Fire Dart spell" (https://www.bathlarp.co.uk/pages/799,
-  "Multicast"), as a Multitrap's trap already was. So two entries of one table row
-  with different names (Ignite and Combust 2) may be combined.
-  `src/tl_character_creator/character/identity.py`.
-- **A guild membership the cost engine refuses** (my reading while fixing the review's
-  bug 3): joining an unknown guild is a block and the character isn't in it; an
-  unknown subtype or choice is a block and the guild is kept without them, to pick
-  again (nothing can be priced with a refused membership, as with a refused pick).
-  `src/tl_character_creator/character/replay.py`.
+None at present (the code review's list was settled on 2026-12-26: items the pages
+state were dropped as rules, the rest became R214-R223).

@@ -20,6 +20,16 @@ class ItemKind(StrEnum):
     SHIELD = "shield"
 
 
+class WeaponFocus(StrEnum):
+    """Which focus skill a weapon is the character's for: Favoured Weapon is "a
+    particular weapon (not weapon type)" (Skills page), and so is the Chosen Weapon it
+    becomes (R212)."""
+
+    FAVOURED = "favoured"
+    CHOSEN = "chosen"
+    """A Chosen Weapon, which is Favoured too."""
+
+
 class WeaponItem(BaseModel):
     """A weapon the character owns: a kind of the Normal Damage table ("1H Sword"),
     maybe named ("Uklor's Revenge")."""
@@ -33,9 +43,13 @@ class WeaponItem(BaseModel):
     quality: Quality = Quality.STANDARD
     material: RareMaterial | None = None
     """A rare material, if it isn't the kind's usual one (a metal either way)."""
+    focus: WeaponFocus | None = None
+    """The character's Favoured or Chosen Weapon, if it is one: only it gets the bonus
+    (R212), with a purchase for its style."""
     dedicated: bool = False
     """The character's dedicated weapon (a Paladin's main weapon), which takes the
-    dedication's quality and casting; only one (R185)."""
+    dedication's quality and casting; only one ("The Paladin's main weapon is
+    dedicated", Paladins)."""
 
     def label(self) -> str:
         """The item as shown: "Superior 1H Sword", or its name with its kind."""

@@ -48,7 +48,7 @@ from ..rules.equipment import (
 from ..rules.skill_names import MasteryStep, SkillName
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import WEAPON_CHAINS
-from .inventory import WeaponItem
+from .inventory import WeaponFocus, WeaponItem
 from .state import CharacterState
 from .stats import bonuses_in_force, character_stats
 
@@ -107,11 +107,11 @@ class Boost:
     """What castings and abilities add to a weapon's damage (the what-if,
     `character.whatif.weapons`): a Normal damage casting (at most the base, with
     quality: R163), maybe raising the Strength limit by what it adds (R162); a cast
-    Strength (the higher of it and the skill counts: R171); the claws' base from Claw
-    Hand (R169); an ability's base bonus (Gladiator Points: not capped, raising the
-    Strength limit: R175, R176), Strength levels on the skill (Rage, Gladiator Points:
-    R177) and Power damage; Favoured / Chosen Weapon's bonus as Power damage (R180,
-    R181)."""
+    Strength (the higher of it and the skill counts: it's "not cumulative with any
+    Strength increasing skill"); the claws' base from Claw Hand (R169); an ability's
+    base bonus (Gladiator Points: not capped, raising the Strength limit: R175, R176),
+    Strength levels on the skill (Rage, Gladiator Points: R177) and Power damage;
+    Favoured / Chosen Weapon's bonus as Power damage (R180, R181)."""
 
     normal: int = 0
     normal_source: str = ""
@@ -180,7 +180,7 @@ def mode_damage(
         why = "" if grade is item.quality else " (dedicated)"
         lines.append(DamageLine(source=f"{grade} quality{why}", amount=quality))
 
-    focus = focus_line(kind, state, rules)
+    focus = focus_line(item, kind, state, rules)
     if focus is not None:
         lines.append(focus)
 
@@ -208,7 +208,7 @@ def mode_damage(
     row = rules.strength_for(kind.strength_class)
     skill_levels = character_stats(state, engine).strength
     boosted = skill_levels + boost.strength_bonus  # Rage: on the skill (R177)
-    levels = max(boosted, boost.strength)  # a cast Strength doesn't add (R171)
+    levels = max(boosted, boost.strength)  # a cast Strength doesn't add to the skill
     strength = levels * row.per_level
     if strength:
         limit = base + quality + (focus.amount if focus else 0) + boost.base_bonus
@@ -340,11 +340,12 @@ def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
 
 
 def focus_line(
-    kind: WeaponKind, state: CharacterState, rules: WeaponSkillRules
+    item: WeaponItem, kind: WeaponKind, state: CharacterState, rules: WeaponSkillRules
 ) -> DamageLine | None:
-    """Favoured / Chosen Weapon's change to the base: the Chosen bonus for a Chosen
-    Weapon's style, the Favoured bonus for a Favoured one's, the Chosen penalty for any
-    other weapon once a Chosen Weapon is owned (styles: R168)."""
+    """Favoured / Chosen Weapon's change to the base: the Chosen bonus for the weapon
+    marked Chosen, the Favoured bonus for one marked Favoured (or Chosen), each with a
+    purchase for its style; the Chosen penalty for any other weapon once a Chosen
+    Weapon is owned (R212)."""
     styles: dict[str, set[object]] = {}
     for owned in state.held():
         purchase = owned.purchase
@@ -355,10 +356,11 @@ def focus_line(
 
     types = set(kind.weapon_types)
     chosen = styles.get(SkillName.CHOSEN_WEAPON, set())
-    if types & chosen:
+    if item.focus is WeaponFocus.CHOSEN and types & chosen:
         return DamageLine(source=SkillName.CHOSEN_WEAPON, amount=rules.chosen_bonus)
 
-    if types & styles.get(SkillName.FAVOURED_WEAPON, set()):
+    favoured = styles.get(SkillName.FAVOURED_WEAPON, set())
+    if item.focus is not None and types & favoured:
         return DamageLine(source=SkillName.FAVOURED_WEAPON, amount=rules.favoured_bonus)
 
     if chosen:

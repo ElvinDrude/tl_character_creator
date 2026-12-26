@@ -603,8 +603,20 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       weapons' lists and curated castings.
     - `report_changes` flags pages by base title, the extracted pages, the casting-list
       menus (proscribed ones too) and "(New)" pages replacing a flagged one.
-  - Then: the user's decisions on rulings the pages contradict (R24, R26, R58 / R72,
-    R164, R168, R201, R207); the M6 save-format items (event sources, derived values in
+  - Done (awaiting review): the rulings settled with the user (2026-12-26).
+    - Register: the 22 rulings that only restated a page removed (IDs listed in its
+      header); the "Unclear" list settled (stated by the pages, or R214-R223); R24's
+      wording fixed; R164 withdrawn; R207 reworded as the user's own.
+    - Applied: no Path needed to join any guild (R210, superseding R58 / R72; the
+      planner's per-Path Temple combinations go); Favoured / Chosen Weapon for one
+      weapon marked in the inventory (`WeaponFocus`, at most two; R212, superseding
+      R168); Elemental Protection's Dexterity Penalty (R213, superseding R201); a
+      Druid's title name from Guild Rank 10 (R219); a refused guild membership isn't
+      joined at all (R223); a change of Path with no Path is blocked.
+    - R211 (no Path at creation) was withdrawn the same day: followers of a
+      non-Principle Path with only Principle miracles (Bastian, Gaheris, Terciel)
+      need the Path given at creation (R26 stands).
+  - Then: the M6 save-format items (event sources, derived values in
     saved purchases, approvals as free text, raise vs block, event identity); moving
     rules facts out of engine/ and character/ into rules/ and removing logic written
     twice (Rank to learn, the curated-effects walk, the combat what-if helpers);
@@ -714,7 +726,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     the base) or Bless <level + 1> (a Holy call, `WeaponDamage.power`), on the sheet's
     weapons and in the what-if; a cast Strengthen doesn't add (R179). Not fists or
     claws. The player picks the dedication (R182); the opposite-Principle bar isn't
-    modelled (R183); only one weapon is dedicated (R185).
+    modelled (R183); only one weapon is dedicated (Paladins page).
   - Guild casting modifiers in the what-if: the highest `level_bonus` covering a casting
     (on a numbered entry's number; an unnumbered one's level, as the Towers page's
     Strength note says: R184), and `option` (another way to cast it: the Bladesinger's Mystic
@@ -731,7 +743,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Power damage are shown side by side when they differ (R174). Normal damage at most
     the base with quality (R163), Blade Sharp on Sharp damage, Bludgeon on Blunt, Shillelagh on non-metal weapons; Blade Sharp and
     Bludgeon raise the Strength limit (R162); a cast Strength counts if higher than the
-    skill (R171); claws from Claw Hand (R169), with no weapon castings.
+    skill ("not cumulative"); claws from Claw Hand (R169), with no weapon castings.
   - `combat.mode_damage` takes the castings' `Boost`. Checked: Traci's Strengthen 2
     example (4).
 - M5b, slice 1b-i (committed `f764ed3`): weapon casting effects as data (R170-R173).
