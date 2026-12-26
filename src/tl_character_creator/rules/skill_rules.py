@@ -56,6 +56,11 @@ class WeaponSkillRules(FrozenModel):
     focus_call: str
     """What Favoured / Chosen Weapon's bonus can be converted to: "convert the bonus
     Normal damage from Favoured Weapon to Mystic damage" (R180)."""
+    backstab: dict[MasteryStep, int]
+    """Backstab's extra Normal damage per step (Proficiency 3 ... Legendary Mastery
+    18) "if an opponent has their back turned to them, is Stunned, or is helpless"."""
+    sniping: dict[MasteryStep, int]
+    """Sniping's, the same for missile and thrown weapons."""
 
     def strength_for(self, strength_class: StrengthClass) -> StrengthDamage:
         """The Strength table's row for a kind of weapon."""

@@ -1591,6 +1591,20 @@ weapon_skills:
   chosen_bonus: 3
   chosen_elsewhere: -1
   focus_call: Mystic
+  backstab:
+    Proficiency: 3
+    Specialisation: 6
+    Expertise: 9
+    Mastery: 12
+    Advanced Mastery: 15
+    Legendary Mastery: 18
+  sniping:
+    Proficiency: 3
+    Specialisation: 6
+    Expertise: 9
+    Mastery: 12
+    Advanced Mastery: 15
+    Legendary Mastery: 18
 armours:
 - name: Fur
   group: Light

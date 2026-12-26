@@ -53,6 +53,16 @@ WEAPON_CHAINS: dict[WeaponType, SkillChain | None] = {
 Expertise" too). Player characters have no Claw chain: Claw is for Weapon Adepts
 through the Claw Hand miracle (R125)."""
 
+BACKSTAB_TYPES = (
+    WeaponType.ONE_HANDED_SHARP,
+    WeaponType.ONE_HANDED_BLUNT,
+    WeaponType.DAGGER,
+    WeaponType.FIST,
+    WeaponType.CLAW,
+)
+"""The weapon types Backstab is for: "a One Handed Weapon (including Dagger) &
+Fist/Claws" (Skills page). Sniping is for missile and thrown weapons."""
+
 ARMOUR_CHAINS = (
     SkillChain.FURS_LEATHER,
     SkillChain.REINFORCED_LEATHER,

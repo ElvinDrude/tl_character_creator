@@ -27,7 +27,12 @@ from tl_character_creator.rules.equipment import StrengthClass
 from tl_character_creator.rules.models import Race
 from tl_character_creator.rules.names import skill_base_name
 from tl_character_creator.rules.paths import PATHS
-from tl_character_creator.rules.skill_names import ADEPT_ROWS, MasteryStep, SkillName
+from tl_character_creator.rules.skill_names import (
+    ADEPT_ROWS,
+    MasteryStep,
+    SkillChain,
+    SkillName,
+)
 from tl_character_creator.rules.skill_rules import (
     AdeptAbility,
     ArmourSkillRules,
@@ -66,6 +71,10 @@ _PATHS_BARRED = re.compile(
 
 _STEP_DAMAGE = re.compile(r"do (\d+) additional points of damage")
 _WEAPON_STEP = re.compile(r"^<(?:Melee|Throwing|Missile) Weapon> (?P<step>.+)$")
+_SURPRISE_STEP = re.compile(r"^(?P<chain>Backstab|Sniping) (?P<step>.+)$")
+_SURPRISE_DAMAGE = re.compile(
+    r"Increases the Normal damage a character does .*?by (\d+)"
+)
 _INCREASED = re.compile(r"base damage for the specified weapon is increased by (\d+)")
 _REDUCED = re.compile(r"base damage reduced by (\d+)")
 _ARMOUR_STEP = re.compile(r"^<Armour> (?P<step>.+)$")
@@ -150,10 +159,20 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
     """The weapon skill steps' damage, Strength's table, and Favoured / Chosen
     Weapon's change to the base. Melee, throwing and missile steps must agree."""
     steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
+    surprise: dict[str, dict[MasteryStep, int]] = {
+        SkillChain.BACKSTAB: {},
+        SkillChain.SNIPING: {},
+    }
     found: dict[str, Tag] = {}
     for dt, dd in definitions(soup):
         name = text(dt)
         found[name] = dd
+        surprise_step = _SURPRISE_STEP.match(name)
+        if surprise_step is not None:
+            step = MasteryStep(surprise_step["step"])
+            extra = _number_word(_SURPRISE_DAMAGE, text(dd), name)
+            surprise[surprise_step["chain"]][step] = extra
+
         weapon_step = _WEAPON_STEP.match(name)
         damage = _STEP_DAMAGE.search(text(dd))
         if weapon_step is None or damage is None:
@@ -165,6 +184,10 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
 
     if len(steps) != len(MasteryStep):
         raise ValueError(f"{SKILLS_PAGE}: weapon step damage not found for every step")
+
+    for chain, extras in surprise.items():
+        if len(extras) != len(MasteryStep):
+            raise ValueError(f"{SKILLS_PAGE}: {chain} damage not found for every step")
 
     favoured = _number_word(
         _INCREASED, text(found[SkillName.FAVOURED_WEAPON]), SkillName.FAVOURED_WEAPON
@@ -182,6 +205,8 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
         chosen_bonus=chosen,
         chosen_elsewhere=-elsewhere,
         focus_call=_focus_call(found),
+        backstab=surprise[SkillChain.BACKSTAB],
+        sniping=surprise[SkillChain.SNIPING],
     )
 
 

@@ -44,12 +44,13 @@ from ..rules.equipment import (
     DamageType,
     Quality,
     StrengthClass,
+    WeaponCategory,
     WeaponKind,
 )
 from ..rules.frozen import FrozenModel
-from ..rules.skill_names import MasteryStep, SkillName
+from ..rules.skill_names import MasteryStep, SkillChain, SkillName, chain_step
 from ..rules.skill_rules import WeaponSkillRules
-from ..rules.weapons import WEAPON_CHAINS
+from ..rules.weapons import BACKSTAB_TYPES, WEAPON_CHAINS
 from .inventory import WeaponFocus, WeaponItem
 from .lines import NO_LINE, ValueLine, capped_line
 from .state import CharacterState
@@ -98,6 +99,16 @@ class WeaponDamage(FrozenModel):
     (Gladiator Points, Favoured / Chosen Weapon's bonus as Mystic damage). None
     without a skill: "In order to do Power damage with a weapon, the character must
     be proficient in the weapon" (The System)."""
+    surprise: ValueLine = NO_LINE
+    """A surprise attack: the Normal damage Backstab (one-handed weapons, daggers,
+    fists and claws) or Sniping (missile and thrown weapons) adds against an opponent
+    whose back is turned, or who is Stunned or helpless; it needs a skill for the
+    weapon ("You must be at least Proficient in the weapon you are wielding")."""
+
+    @property
+    def with_surprise(self) -> int:
+        """The Normal damage with a surprise attack (Backstab or Sniping)."""
+        return self.damage + self.surprise.amount
 
 
 @dataclass(frozen=True)
@@ -254,7 +265,28 @@ def mode_damage(
             *(dedication.power if dedication and skilled else []),
             *(PowerCall(call=call, amount=amount) for call, amount in calls.items()),
         ],
+        surprise=_surprise(kind, state, rules) if skilled else NO_LINE,
     )
+
+
+def _surprise(
+    kind: WeaponKind, state: CharacterState, rules: WeaponSkillRules
+) -> ValueLine:
+    """What Backstab (a one-handed melee weapon, a dagger, a fist or claws) or Sniping
+    (a missile or thrown weapon) adds with this weapon, at the character's step."""
+    if kind.category is WeaponCategory.MELEE:
+        if not set(kind.weapon_types) & set(BACKSTAB_TYPES):
+            return NO_LINE
+
+        chain, extras = SkillChain.BACKSTAB, rules.backstab
+    else:
+        chain, extras = SkillChain.SNIPING, rules.sniping
+
+    step = best_step(state, chain)
+    if step is None:
+        return NO_LINE
+
+    return ValueLine(source=chain_step(chain, step), amount=extras[step])
 
 
 def _dedication(

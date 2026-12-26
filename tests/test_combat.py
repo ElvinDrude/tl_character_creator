@@ -212,3 +212,66 @@ def test_each_way_a_weapon_is_used(replayer: Replayer, engine: CostEngine) -> No
     )
     assert (sharp.damage, sharp.damage_type) == (11, DamageType.SHARP)
     assert (blunt.damage, blunt.damage_type) == (10, DamageType.BLUNT)
+
+
+DAGGER = WeaponItem(weapon="1H Dagger")
+BACKSTAB = [skill("Backstab Proficiency"), skill("Backstab Specialisation")]
+
+
+def test_backstab_and_sniping_are_data(data: DataSet) -> None:
+    """799: Backstab and Sniping add 3, 6, 9, 12, 15, 18 by step."""
+    rules = data.weapon_skills
+    assert [rules.backstab[s] for s in MasteryStep] == [3, 6, 9, 12, 15, 18]
+    assert rules.sniping == rules.backstab
+
+
+def test_backstab_with_a_dagger(replayer: Replayer, engine: CostEngine) -> None:
+    """799: Bunty "has learned Backstab Specialisation ... in addition to her Dagger
+    Proficiency. She may attack a target for "8 ..." ... as long as they are a valid
+    target for Backstab": the dagger's 2, and 6."""
+    events = [*weapon_skill("Dagger", WeaponType.DAGGER, 1), *BACKSTAB]
+    [dagger] = damage(replayer, engine, events, DAGGER)
+    assert (dagger.damage, dagger.with_surprise) == (2, 8)
+    assert dagger.surprise.source == "Backstab Specialisation"
+
+
+def test_backstab_needs_the_weapon_skill(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799: "You must be at least Proficient in the weapon you are wielding when
+    performing a Backstab"."""
+    [dagger] = damage(replayer, engine, BACKSTAB, DAGGER)
+    assert dagger.with_surprise == dagger.damage
+
+
+def test_backstab_is_for_one_handed_weapons(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799: Backstab is for "a One Handed Weapon (including Dagger) & Fist/Claws": not
+    a 2H Sword."""
+    two_sharp = WeaponType.TWO_HANDED_SHARP
+    events = [*weapon_skill("2H Weapon", two_sharp, 1), *BACKSTAB]
+    [sword] = damage(replayer, engine, events, WeaponItem(weapon="2H Sword"))
+    assert sword.surprise.amount == 0
+
+
+def test_sniping_with_missile_and_thrown_weapons(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799: Sniping adds 3 at Proficiency with "a missile weapon (Bow, Crossbow or
+    Thrown)"; Backstab doesn't count for them."""
+    events = [
+        *weapon_skill("Longbow", WeaponType.LONGBOW, 1),
+        *weapon_skill("Throwing", WeaponType.THROWING_SHARP, 1),
+        skill("Sniping Proficiency"),
+        *BACKSTAB,
+    ]
+    bow, thrown = damage(
+        replayer,
+        engine,
+        events,
+        WeaponItem(weapon="Longbow"),
+        WeaponItem(weapon="Throwing Dagger"),
+    )
+    assert (bow.surprise.source, bow.surprise.amount) == ("Sniping Proficiency", 3)
+    assert thrown.surprise.amount == 3

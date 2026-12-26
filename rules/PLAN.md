@@ -722,9 +722,23 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       choices); `spend_favour` to `favour.py`. The Runes skills are
       `skill_names.RUNE_SKILLS`.
     - Every example sheet replays identically (each event's cost and findings).
-  - Then: the rules gaps found (magic items' castings, Backstab /
-    Sniping, Spellsword skill spells, ability boosts in the armour what-if, guild
-    "never wear" rules against the inventory).
+  - The rules gaps the review found are all built before M6 (user, 2026-12-26), in
+    this order: Backstab / Sniping; guild "never wear" rules against the inventory
+    (518, 548, 488, 250; the Paladin Vow of Poverty, 86, which also bars Gift of
+    Wealth); Spellsword skill spells (550: "1H Weapon <skill>", "Shield <skill>",
+    Ambidexterity) in the what-if; ability boosts in the armour what-if (Gladiator
+    Points' armour boosts and Daily Power Armour, 517; Sacrifice, 87; Greater Rage's
+    Toughness, 538; Defender Inspire / Self Preservation, 518; Tree Druid Bark Skin
+    and Seasonal Enhancement, 488 / 68); then magic items with permanent castings
+    (549: an enchantment on an inventory item, before the save format is fixed).
+  - Done (not yet committed): Backstab and Sniping (799). Their extra Normal damage
+    per step (3 ... 18) is extracted (`WeaponSkillRules.backstab` / `sniping`);
+    `WeaponDamage.surprise` ("surprise" names the pair; `backstab` means Backstab
+    only) is the line for a weapon the character is skilled with:
+    Backstab for a one-handed melee weapon, dagger, fist or claws
+    (`weapons.BACKSTAB_TYPES`), Sniping for missile and thrown weapons; every what-if
+    row carries it too. Ambidexterity's second hand isn't shown (the sheet is per
+    weapon).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting

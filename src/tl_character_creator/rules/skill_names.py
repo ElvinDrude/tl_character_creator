@@ -67,6 +67,8 @@ class SkillChain(StrEnum):
     PLATE = "Plate"
     SMALL_SHIELD = "Small Shield"
     LARGE_SHIELD = "Large Shield"
+    BACKSTAB = "Backstab"
+    SNIPING = "Sniping"
     RECOGNISE_TRACKS = "Recognise Tracks"
     CREATURE_LORE = "Creature Lore"
     FORAGER_LORE = "Forager Lore"
