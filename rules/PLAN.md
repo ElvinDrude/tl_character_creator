@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 2a-ii (committed `HASH`): what armour costs and gives beyond protection.
+- M5b, slice 2a-ii (committed `c6a51b8`): what armour costs and gives beyond protection.
   - Each layer's armour points (base and quality's protection, less quality spent on
     that penalty; doubled without skill, none if it gives no protection); the
     Dexterity Penalty (their average over the six locations rounded up, or an
@@ -913,7 +913,7 @@ changes what a character saves). To design with the user; the rules found so far
       (the better assignment when one armour skill covers both layers) capped at double
       the base, Combination / Enhanced Combination, an unskilled piece halved (R188),
       at most 2 layers; Toughness, and guild armour (R189).
-    - 2a-ii (done, `HASH`): the Dexterity and Casting Penalties (metal: R187; the same armour points:
+    - 2a-ii (done, `c6a51b8`): the Dexterity and Casting Penalties (metal: R187; the same armour points:
       R190; Manoeuvre in Armour, Transcend Armour), effective Dexterity, Troll Skin /
       Magnetic Beast Alloy DR.
   - 2b: armour castings (Strengthen, Iron / Bark / Fur Skin, Fire Skin and other Power
