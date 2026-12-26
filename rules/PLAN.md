@@ -731,7 +731,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Toughness, 538; Defender Inspire / Self Preservation, 518; Tree Druid Bark Skin
     and Seasonal Enhancement, 488 / 68); then magic items with permanent castings
     (549: an enchantment on an inventory item, before the save format is fixed).
-  - Done (not yet committed): Backstab and Sniping (799). Their extra Normal damage
+  - Done (committed `c6cd6b9`): Backstab and Sniping (799). Their extra Normal damage
     per step (3 ... 18) is extracted (`WeaponSkillRules.backstab` / `sniping`);
     `WeaponDamage.surprise` ("surprise" names the pair; `backstab` means Backstab
     only) is the line for a weapon the character is skilled with:
