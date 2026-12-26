@@ -649,10 +649,26 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       prerequisites (`identity.listed_missing`).
     - One model base, `rules.frozen.FrozenModel`, for the 55 models that repeated
       the frozen / forbid-extra config.
-  - Then: the combat what-if helpers (best step, best cast, the capped line, the
-    side-by-side rows, amount-and-source pairs); the sheets' copy of the casting
-    order; the extractors' copied helpers; strings where an enum exists (moving
-    `ThresholdStat` and the Kingdom Favour constants into rules/ with them);
+  - Done (awaiting review): logic written twice, second slice (the copied helpers).
+    - Combat: one `stats.best_step` (and `MasteryStep.position`) for the weapon,
+      armour and shield steps; one `lines.capped_line` (and `ValueLine`, which
+      was combat's `DamageLine`) for every "limited to the base" line; the what-if's
+      `casts_at`, `best_cast` and `side_by_side`. A cast Claw Hand's base now comes
+      from its effect's amount, as other scaled effects' do.
+    - Sheets: one `paths.casting_order` (the character state adds its guild's
+      reductions); `Sheet.choice_lists`; `Race.free_rows`; `rules/characters.py`
+      holds `STARTING_CP` (was 20 in four places) and `mp_rate`.
+    - Extractors: `pages.table_after`, `cite_value`, `definitions` (the `<dt>` /
+      `<dd>` walk) and `spelling_fixed`, each once; the Skills page's two number
+      readers are one.
+    - `names.MULTIPLIERS` builds the multiplier and step patterns (and the Strength
+      steps, no longer raw strings); `Pricer.cost_effects`; `state.overspent`;
+      `casting_effects._effect_matches`; the rules-change index on `Curation`
+      (no module cache left keyed on object ids).
+  - Then: the what-if's `Boost` / `ArmourBoost` amount-and-source pairs
+    (`Sourced`); `find_prereq_gaps` rewritten over the data set; strings where an
+    enum exists (moving `ThresholdStat` and the Kingdom Favour constants into rules/
+    with them);
     splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /
     Sniping, Spellsword skill spells, ability boosts in the armour what-if, guild
     "never wear" rules against the inventory).

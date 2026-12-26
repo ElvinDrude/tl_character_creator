@@ -37,8 +37,8 @@ from ..engine import (
     SkillPurchase,
 )
 from ..engine.details import ArmourDetail
+from ..rules.characters import STARTING_CP
 from ..rules.dataset import DataSet
-from ..rules.formulas import Free
 from ..rules.models import Race
 from .report import line_price
 from .sheet import (
@@ -67,17 +67,14 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
     created = Created(
         race=sheet.race,
         classes=sheet.classes,
-        cp=sheet.cp or 20,
+        cp=sheet.cp or STARTING_CP,
         path=sheet.path,
         joins=None
         if sheet.guild is None
         else GuildJoining(
             guild=sheet.guild,
             subtype=sheet.guild_subtype,
-            choices={
-                k: [v] if isinstance(v, str) else v
-                for k, v in sheet.guild_choices.items()
-            },
+            choices=sheet.choice_lists(),
         ),
     )
     gains: list[tuple[Purchase, bool]] = []
@@ -162,5 +159,4 @@ def _free_from_creation(purchase: Purchase, sheet: Sheet, race: Race) -> bool:
     if not isinstance(purchase, SkillPurchase):
         return False
 
-    row = race.skill(purchase.skill)
-    return all(isinstance(row.costs[c], Free) for c in sheet.classes)
+    return race.skill(purchase.skill) in race.free_rows(sheet.classes)

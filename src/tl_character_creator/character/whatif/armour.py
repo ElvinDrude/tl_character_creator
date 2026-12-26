@@ -57,11 +57,13 @@ from .castings import (
     BestFor,
     Cast,
     Known,
-    cast_at,
+    best_cast,
+    casts_at,
     duration_of,
     effects_of,
     known_castings,
     options_of,
+    side_by_side,
     stackable,
 )
 
@@ -138,13 +140,13 @@ def _cases(
 ) -> list[ArmourCase]:
     """The best castings at one duration, for Normal and for Power protection (none
     if no casting applies)."""
-    casts = [c for k in known if (c := cast_at(k, dropped)) is not None]
+    casts = casts_at(known, dropped)
     person = _person(casts, way)
     person_labels = [label for label in person[1] if label]
     protecting = [c for c in casts if effects_of(c.known, _PROTECTION)]
     defensive = [c for c in protecting if _DEFENSIVE_TYPES & set(c.known.types)]
     others = [c for c in protecting if c not in defensive]
-    scored: list[tuple[int, int, int, ArmourCase]] = []
+    scored: list[tuple[tuple[int, ...], tuple[int, ...], ArmourCase]] = []
     for grouped in stackable(defensive):
         chosen = [*grouped, *others]
         options = [options_of(c.known) for c in chosen]
@@ -166,19 +168,16 @@ def _cases(
             normal = sum(location.normal for location in sheet.locations)
             power = sum(location.power for location in sheet.locations)
             reduction = sum(dr.amount for dr in sheet.damage_reduction)
-            scored.append((normal, power, reduction, case))
+            scored.append(
+                ((normal, power, reduction), (power, normal, reduction), case)
+            )
 
     if not scored:
         return []
 
-    normal = max(scored, key=lambda s: (s[0], s[1], s[2]))[3]
-    power = max(scored, key=lambda s: (s[1], s[0], s[2]))[3]
-    if normal == power:
-        return [normal]
-
     return [
-        normal.model_copy(update={"best_for": BestFor.NORMAL}),
-        power.model_copy(update={"best_for": BestFor.POWER}),
+        case.model_copy(update={"best_for": best_for})
+        for case, best_for in side_by_side(scored)
     ]
 
 
@@ -186,29 +185,23 @@ def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[st
     """What's cast on the person and the armour, whatever the groups: the best
     Toughness, Dexterity and Transcend Armour castings, and the best casting on the
     armour (Strengthen or Reinforce, not both: R207), this way."""
-    best: dict[type, tuple[int, str]] = {}
-    for kind in (ToughnessLevels, DexterityLevels, TranscendLevels, PieceProtection):
-        for cast in casts:
-            for effect in effects_of(cast.known, kind):
-                assert isinstance(effect, kind)
-                amount = effect.amount(cast.n)
-                label = cast.label
-                if isinstance(effect, PieceProtection):
-                    if way is None:
-                        continue
+    toughness = best_cast(casts, ToughnessLevels) or (0, "")
+    dexterity = best_cast(casts, DexterityLevels) or (0, "")
+    transcend = best_cast(casts, TranscendLevels) or (0, "")
+    piece = (0, "")
+    for cast in casts:
+        for effect in effects_of(cast.known, PieceProtection):
+            assert isinstance(effect, PieceProtection)
+            if way is None:
+                continue
 
-                    if way.on_suit:
-                        amount //= effect.suit_divisor
+            amount = effect.amount(cast.n)
+            if way.on_suit:
+                amount //= effect.suit_divisor
 
-                    label = f"{cast.label} {way.label()}"
+            if amount > piece[0]:
+                piece = (amount, f"{cast.label} {way.label()}")
 
-                if amount > best.get(kind, (0, ""))[0]:
-                    best[kind] = (amount, label)
-
-    toughness = best.get(ToughnessLevels, (0, ""))
-    dexterity = best.get(DexterityLevels, (0, ""))
-    transcend = best.get(TranscendLevels, (0, ""))
-    piece = best.get(PieceProtection, (0, ""))
     boost = ArmourBoost(
         piece=piece[0],
         piece_source=piece[1],

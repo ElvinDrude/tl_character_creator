@@ -16,17 +16,26 @@ Furs") isn't added: it's listed in `conditional`.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from pydantic import Field
 
 from ..engine import CostEngine, SkillPurchase
 from ..engine.base import ActiveEffect
+from ..engine.details import Detail
 from ..rules.effects import Armour, RaceStatChange, Stat, StatBonus, amount_value
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import BonusTag
-from ..rules.names import skill_base_name
-from ..rules.skill_names import SkillName
+from ..rules.names import (
+    MULTIPLIERS,
+    chain_and_step,
+    skill_base_name,
+)
+from ..rules.skill_names import (
+    MasteryStep,
+    SkillName,
+)
 from .state import CharacterState
 
 _LEVEL_STATS = {
@@ -36,11 +45,9 @@ _LEVEL_STATS = {
 }
 _STRENGTH_STEPS = (
     SkillName.STRENGTH,
-    "Double Strength",
-    "Triple Strength",
-    "Quadruple Strength",
-    "Quintuple Strength",
+    *(f"{word} {SkillName.STRENGTH}" for word in MULTIPLIERS[1:]),
 )
+"""Strength's levels: Strength, Double Strength ... Quintuple Strength."""
 _KEPT_TAGS = {BonusTag.KEEP, BonusTag.KEEP_GAINED, BonusTag.KEEP_RESTRICTED}
 
 
@@ -222,6 +229,24 @@ def _while_restricted(active: ActiveEffect, guild: str) -> ActiveEffect:
 
     effect = active.effect.model_copy(update={"condition": condition})
     return ActiveEffect(effect, active.source, active.chosen)
+
+
+def best_step(
+    state: CharacterState,
+    chain: str,
+    fits: Callable[[Detail | None], bool] = lambda _: True,
+) -> MasteryStep | None:
+    """The best step owned of a chain ("Small Shield"), among the purchases whose
+    detail `fits` (a weapon type, an armour layer); None if none."""
+    steps = [
+        where[1]
+        for owned in state.held()
+        if isinstance(owned.purchase, SkillPurchase)
+        and (where := chain_and_step(owned.purchase.skill)) is not None
+        and where[0] == chain
+        and fits(owned.purchase.detail)
+    ]
+    return max(steps, key=lambda step: step.position, default=None)
 
 
 def highest_level(state: CharacterState, skill: str) -> int:

@@ -47,20 +47,17 @@ from ..rules.equipment import (
     WeaponKind,
 )
 from ..rules.frozen import FrozenModel
-from ..rules.names import chain_and_step
 from ..rules.skill_names import MasteryStep, SkillName
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import WEAPON_CHAINS
 from .inventory import WeaponFocus, WeaponItem
+from .lines import ValueLine, capped_line
 from .state import CharacterState
-from .stats import bonuses_in_force, character_stats
-
-
-class DamageLine(FrozenModel):
-    """One part of a weapon's damage, for display."""
-
-    source: str
-    amount: int
+from .stats import (
+    best_step,
+    bonuses_in_force,
+    character_stats,
+)
 
 
 class PowerCall(FrozenModel):
@@ -87,7 +84,7 @@ class WeaponDamage(FrozenModel):
     base: int
     """The weapon's base Normal damage with its quality: castings add at most this
     much (R163)."""
-    lines: list[DamageLine]
+    lines: list[ValueLine]
     skilled: bool
     """Whether the character has a skill for the weapon (without one, it's halved)."""
     soft: bool
@@ -169,13 +166,13 @@ def mode_damage(
     rules = engine.dataset.weapon_skills
     base = mode.damage if boost.base is None else boost.base
     source = kind.name if boost.base is None else boost.base_source
-    lines = [DamageLine(source=f"{source} base", amount=base)]
+    lines = [ValueLine(source=f"{source} base", amount=base)]
     dedication = _dedication(item, kind, state, engine)
     grade = item.quality if dedication is None else dedication.quality
     quality = engine.dataset.quality.weapon[grade]
     if quality:
         why = "" if grade is item.quality else " (dedicated)"
-        lines.append(DamageLine(source=f"{grade} quality{why}", amount=quality))
+        lines.append(ValueLine(source=f"{grade} quality{why}", amount=quality))
 
     focus = focus_line(item, kind, state, rules)
     if focus is not None:
@@ -183,24 +180,19 @@ def mode_damage(
 
     step = _skill_step(kind, state)
     if step is not None and rules.step_damage[step]:
-        lines.append(
-            DamageLine(source=f"weapon {step}", amount=rules.step_damage[step])
-        )
+        lines.append(ValueLine(source=f"weapon {step}", amount=rules.step_damage[step]))
 
     if boost.base_bonus:  # not capped by the base (R175)
-        lines.append(
-            DamageLine(source=boost.base_bonus_source, amount=boost.base_bonus)
-        )
+        lines.append(ValueLine(source=boost.base_bonus_source, amount=boost.base_bonus))
 
     wanted, normal_source = boost.normal, boost.normal_source
     raises_limit = boost.raises_strength_limit
     if dedication is not None and dedication.normal > wanted:  # the higher (R179)
         wanted, normal_source, raises_limit = dedication.normal, dedication.label, False
 
-    normal = min(wanted, base + quality)  # castings: at most the base (R163)
-    if normal:
-        limited = f" (limited to the base, {base + quality})" if normal < wanted else ""
-        lines.append(DamageLine(source=f"{normal_source}{limited}", amount=normal))
+    line = capped_line(normal_source, wanted, base + quality)  # at most the base (R163)
+    lines += [line] if line else []
+    normal = line.amount if line else 0
 
     row = rules.strength_for(kind.strength_class)
     skill_levels = character_stats(state, engine).strength
@@ -210,15 +202,14 @@ def mode_damage(
     if strength:
         limit = base + quality + (focus.amount if focus else 0) + boost.base_bonus
         limit += normal if raises_limit else 0
-        added = min(strength, limit) if row.limited_to_base else strength
         name = "Strength"
         if boost.strength > boosted:
             name = boost.strength_source
         elif boost.strength_bonus:
             name = f"Strength +{boost.strength_bonus} ({boost.strength_bonus_source})"
 
-        limited = f" (limited to the base, {limit})" if added < strength else ""
-        lines.append(DamageLine(source=f"{name}{limited}", amount=added))
+        line = capped_line(name, strength, limit if row.limited_to_base else strength)
+        lines += [line] if line else []
 
     calls = dict[str, int]()
     skilled = step is not None
@@ -226,7 +217,7 @@ def mode_damage(
         # Only the bonus turns to Power damage: the Strength limit keeps it (R181).
         calls[rules.focus_call] = focus.amount
         lines.append(
-            DamageLine(
+            ValueLine(
                 source=f"{focus.source} as {rules.focus_call}", amount=-focus.amount
             )
         )
@@ -237,7 +228,7 @@ def mode_damage(
     total = sum(line.amount for line in lines)
     if not skilled:
         halved = total // 2
-        lines.append(DamageLine(source="no skill: halved", amount=halved - total))
+        lines.append(ValueLine(source="no skill: halved", amount=halved - total))
         total = halved
 
     return WeaponDamage(
@@ -309,36 +300,25 @@ def _skill_step(kind: WeaponKind, state: CharacterState) -> MasteryStep | None:
     """The best weapon skill step owned for any of the kind's weapon types (None: no
     skill). Claws have no skill chain for player characters (R125), so they're never
     halved: they count as Proficiency (R169)."""
-    steps = list(MasteryStep)
-    best: MasteryStep | None = None
+    found: list[MasteryStep] = []
     for weapon_type in kind.weapon_types:
         chain = WEAPON_CHAINS[weapon_type]
         if chain is None:
             return MasteryStep.PROFICIENCY
 
-        for owned in state.held():
-            purchase = owned.purchase
-            if not isinstance(purchase, SkillPurchase):
-                continue
+        step = best_step(
+            state,
+            chain,
+            lambda d, t=weapon_type: isinstance(d, WeaponDetail) and d.type is t,
+        )
+        found += [step] if step is not None else []
 
-            where = chain_and_step(purchase.skill)
-            detail = purchase.detail
-            if (
-                where is not None
-                and where[0] == chain
-                and isinstance(detail, WeaponDetail)
-                and detail.type is weapon_type
-            ):
-                step = MasteryStep(where[1])
-                if best is None or steps.index(step) > steps.index(best):
-                    best = step
-
-    return best
+    return max(found, key=lambda step: step.position, default=None)
 
 
 def focus_line(
     item: WeaponItem, kind: WeaponKind, state: CharacterState, rules: WeaponSkillRules
-) -> DamageLine | None:
+) -> ValueLine | None:
     """Favoured / Chosen Weapon's change to the base: the Chosen bonus for the weapon
     marked Chosen, the Favoured bonus for one marked Favoured (or Chosen), each with a
     purchase for its style; the Chosen penalty for any other weapon once a Chosen
@@ -354,14 +334,14 @@ def focus_line(
     types = set(kind.weapon_types)
     chosen = styles.get(SkillName.CHOSEN_WEAPON, set())
     if item.focus is WeaponFocus.CHOSEN and types & chosen:
-        return DamageLine(source=SkillName.CHOSEN_WEAPON, amount=rules.chosen_bonus)
+        return ValueLine(source=SkillName.CHOSEN_WEAPON, amount=rules.chosen_bonus)
 
     favoured = styles.get(SkillName.FAVOURED_WEAPON, set())
     if item.focus is not None and types & favoured:
-        return DamageLine(source=SkillName.FAVOURED_WEAPON, amount=rules.favoured_bonus)
+        return ValueLine(source=SkillName.FAVOURED_WEAPON, amount=rules.favoured_bonus)
 
     if chosen:
-        return DamageLine(
+        return ValueLine(
             source="a Chosen Weapon elsewhere", amount=rules.chosen_elsewhere
         )
 

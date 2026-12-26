@@ -35,7 +35,11 @@ from dataclasses import dataclass
 
 from .castings import CastingList
 from .dataset import DataSet
-from .names import MASTERY_STEPS, skill_base_name
+from .names import (
+    MASTERY_STEPS,
+    MULTIPLIERS,
+    skill_base_name,
+)
 
 
 @dataclass(frozen=True)
@@ -60,7 +64,7 @@ class PrerequisiteError(ValueError):
     """A stated prerequisite that can't be matched to a casting or skill."""
 
 
-_STRENGTH = r"(?P<strength>(?:(?:Single|Double|Triple|Quadruple|Quintuple) )?)"
+_STRENGTH = rf"(?P<strength>(?:(?:{'|'.join(MULTIPLIERS)}) )?)"
 _VARIANTS = re.compile(r"((?:\([A-Z]\)/)+\([A-Z]\))")
 _N = re.compile(r"<\s*n\s*(?:\+\s*(\d+))?\s*>")
 _STEPS = "|".join(sorted(MASTERY_STEPS, key=len, reverse=True))

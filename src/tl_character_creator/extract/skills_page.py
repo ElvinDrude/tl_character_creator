@@ -38,7 +38,13 @@ from tl_character_creator.rules.skill_rules import (
     WeaponSkillRules,
 )
 
-from .pages import SnapshotPages, cells, own_text, text
+from .pages import (
+    SnapshotPages,
+    cells,
+    definitions,
+    own_text,
+    text,
+)
 
 SKILLS_PAGE = "Skills"
 """The Skills page's base title (its "(New)" version while there is one)."""
@@ -114,11 +120,7 @@ def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
     prerequisites: list[SkillPrerequisite] = []
     abilities: list[AdeptAbility] = []
     restrictions: list[PathRestriction] = []
-    for dt in soup.find_all("dt"):
-        dd = dt.find_next_sibling("dd")
-        if not isinstance(dd, Tag):
-            continue
-
+    for dt, dd in definitions(soup):
         skill = text(dt)
         for paragraph in dd.find_all("p"):
             match = _NEEDS.match(text(paragraph))
@@ -153,11 +155,7 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
     Weapon's change to the base. Melee, throwing and missile steps must agree."""
     steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
     found: dict[str, Tag] = {}
-    for dt in soup.find_all("dt"):
-        dd = dt.find_next_sibling("dd")
-        if not isinstance(dd, Tag):
-            continue
-
+    for dt, dd in definitions(soup):
         name = text(dt)
         found[name] = dd
         weapon_step = _WEAPON_STEP.match(name)
@@ -172,9 +170,15 @@ def _weapon_rules(soup: BeautifulSoup) -> WeaponSkillRules:
     if len(steps) != len(MasteryStep):
         raise ValueError(f"{SKILLS_PAGE}: weapon step damage not found for every step")
 
-    favoured = _number(_INCREASED, found, SkillName.FAVOURED_WEAPON)
-    chosen = _number(_INCREASED, found, SkillName.CHOSEN_WEAPON)
-    elsewhere = _number(_REDUCED, found, SkillName.CHOSEN_WEAPON)
+    favoured = _number_word(
+        _INCREASED, text(found[SkillName.FAVOURED_WEAPON]), SkillName.FAVOURED_WEAPON
+    )
+    chosen = _number_word(
+        _INCREASED, text(found[SkillName.CHOSEN_WEAPON]), SkillName.CHOSEN_WEAPON
+    )
+    elsewhere = _number_word(
+        _REDUCED, text(found[SkillName.CHOSEN_WEAPON]), SkillName.CHOSEN_WEAPON
+    )
     return WeaponSkillRules(
         step_damage=steps,
         strength=_strength_table(found[f"<{SkillName.STRENGTH}> {SkillName.STRENGTH}"]),
@@ -192,11 +196,7 @@ def _armour_rules(soup: BeautifulSoup) -> ArmourSkillRules:
     steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
     caps: set[int] = set()
     found: dict[str, str] = {}
-    for dt in soup.find_all("dt"):
-        dd = dt.find_next_sibling("dd")
-        if not isinstance(dd, Tag):
-            continue
-
+    for dt, dd in definitions(soup):
         name, words = text(dt), text(dd)
         found[name] = words
         step = _ARMOUR_STEP.match(name)
@@ -236,11 +236,7 @@ def _shield_rules(soup: BeautifulSoup) -> ShieldSkillRules:
     Shield Proficiency's description)."""
     steps: dict[MasteryStep, int] = {MasteryStep.PROFICIENCY: 0}
     proficiency = ""
-    for dt in soup.find_all("dt"):
-        dd = dt.find_next_sibling("dd")
-        if not isinstance(dd, Tag):
-            continue
-
+    for dt, dd in definitions(soup):
         name, words = text(dt), text(dd)
         step = _SHIELD_STEP.match(name)
         if step is None:
@@ -300,15 +296,6 @@ def _focus_call(found: dict[str, Tag]) -> str:
         raise ValueError(f"{SKILLS_PAGE}: Favoured and Chosen convert differently")
 
     return calls.pop()
-
-
-def _number(pattern: re.Pattern[str], found: dict[str, Tag], skill: str) -> int:
-    """A number a skill's description states."""
-    match = pattern.search(text(found[skill]))
-    if match is None:
-        raise ValueError(f"{SKILLS_PAGE}: {skill}: {pattern.pattern!r} not found")
-
-    return int(match[1])
 
 
 def _strength_table(dd: Tag) -> list[StrengthDamage]:

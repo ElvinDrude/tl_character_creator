@@ -5,11 +5,15 @@ Data files are YAML and validated through these models on load.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from enum import StrEnum
 
 from pydantic import Field, PrivateAttr, model_validator
 
-from .formulas import Formula
+from .formulas import (
+    Formula,
+    Free,
+)
 from .frozen import FrozenModel
 from .names import skill_base_name
 
@@ -93,6 +97,15 @@ class Race(FrozenModel):
                 )
 
         return self
+
+    def free_rows(self, classes: Sequence[str]) -> list[SkillCost]:
+        """The rows free for these classes: every character of the race knows them
+        from creation (Recognise Creature Proficiency)."""
+        return [
+            row
+            for row in self.skills
+            if all(isinstance(row.costs[c], Free) for c in classes)
+        ]
 
     def skill(self, name: str) -> SkillCost:
         """A skill row by name, with or without the table's "(per level)"."""

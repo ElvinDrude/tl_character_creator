@@ -59,7 +59,7 @@ from .events import (
     UseInfluence,
 )
 from .favour import FavourLedger, favour_ledger
-from .replay import EventResult, Replay, Replayer, mp_rate
+from .replay import EventResult, Replay, Replayer
 from .state import CharacterCheck, CharacterState, EventFinding, FormerGuild, Owned
 from .stats import CharacterStats, ConditionalBonus, character_stats
 
@@ -131,5 +131,4 @@ __all__ = [
     "character_sheet",
     "character_stats",
     "favour_ledger",
-    "mp_rate",
 ]

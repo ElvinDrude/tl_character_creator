@@ -427,22 +427,6 @@ def _cite_label(cite: Tag) -> str:
     return "prerequisite" if label.startswith("prerequisite") else label
 
 
-def _cite_value(cite: Tag) -> str:
-    """The text after a `<cite>` label, up to the next line break or label.
-
-    Some labels leave their colon outside the `<cite>` ("<cite>Type</cite>: ..."), so
-    a leading colon is dropped.
-    """
-    parts: list[str] = []
-    for sibling in cite.next_siblings:
-        if isinstance(sibling, Tag) and sibling.name in ("br", "cite"):
-            break
-
-        parts.append(sibling.get_text() if isinstance(sibling, Tag) else str(sibling))
-
-    return " ".join("".join(parts).split()).removeprefix(":").strip()
-
-
 @dataclass
 class _Descriptions:
     """A page's descriptions, findable by anchor id or by chain name."""
@@ -508,15 +492,11 @@ def _descriptions(soup: BeautifulSoup) -> _Descriptions:
     can only be learnt and cast if X is the primary School / Sect".
     """
     found = _Descriptions()
-    for dt in soup.find_all("dt"):
-        dd = dt.find_next_sibling("dd")
-        if not isinstance(dd, Tag):
-            continue
-
+    for dt, dd in html.definitions(soup):
         fields: dict[str, str] = {}
         for cite in dd.find_all("cite"):
             key = _DESCRIPTION_FIELDS.get(_cite_label(cite))
-            value = _cite_value(cite)
+            value = html.cite_value(cite)
             if key and value and key not in fields:
                 fields[key] = value
 
@@ -745,10 +725,8 @@ def extract_castings(
 def _mage_names(pages: SnapshotPages) -> dict[str, str]:
     """The Types of Mage table: Primary School -> name ("Fire": "Pyromancer"), without
     the footnote marks."""
-    soup = pages.soup(MAGIC_PAGE)
-    heading = soup.find(id="mages")
-    table = heading.find_next("table") if heading is not None else None
-    if not isinstance(table, Tag):
+    table = html.table_after(pages.soup(MAGIC_PAGE), "mages")
+    if table is None:
         raise ValueError(f"{MAGIC_PAGE}: no Types of Mage table")
 
     names: dict[str, str] = {}

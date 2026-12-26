@@ -16,7 +16,13 @@ from ...rules.frozen import FrozenModel
 from ..inventory import ShieldItem
 from ..shields import ShieldBreakage, shield_breakage
 from ..state import CharacterState
-from .castings import WHAT_IF_DROPS, cast_at, duration_of, effects_of, known_castings
+from .castings import (
+    WHAT_IF_DROPS,
+    best_cast,
+    casts_at,
+    duration_of,
+    known_castings,
+)
 
 
 class ShieldCase(FrozenModel):
@@ -42,13 +48,7 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
     for shield in (i for i in state.inventory if isinstance(i, ShieldItem)):
         cases: list[ShieldCase] = []
         for dropped in WHAT_IF_DROPS:
-            best: tuple[int, str] | None = None
-            for cast in (c for k in known if (c := cast_at(k, dropped)) is not None):
-                for effect in effects_of(cast.known, BreakageBonus):
-                    assert isinstance(effect, BreakageBonus)
-                    amount = effect.amount(cast.n)
-                    if best is None or amount > best[0]:
-                        best = (amount, cast.label)
+            best = best_cast(casts_at(known, dropped), BreakageBonus)
 
             if best is not None:
                 cases.append(

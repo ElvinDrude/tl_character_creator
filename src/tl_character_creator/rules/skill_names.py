@@ -67,6 +67,11 @@ class MasteryStep(StrEnum):
     ADVANCED_MASTERY = "Advanced Mastery"
     LEGENDARY_MASTERY = "Legendary Mastery"
 
+    @property
+    def position(self) -> int:
+        """Its place in the chain: Proficiency 0 ... Legendary Mastery 5."""
+        return list(MasteryStep).index(self)
+
 
 ORDER_SKILLS = (
     SkillName.MAGIC_RITUAL,

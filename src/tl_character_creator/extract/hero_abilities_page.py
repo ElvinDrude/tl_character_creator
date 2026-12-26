@@ -7,11 +7,14 @@ extracted, for the curation check to notice new or changed examples.
 
 from __future__ import annotations
 
-from bs4 import Tag
-
 from tl_character_creator.rules.hero_abilities import HeroAbilityExample
 
-from .pages import SnapshotPages, text
+from .pages import (
+    SnapshotPages,
+    cite_value,
+    definitions,
+    text,
+)
 
 HERO_ABILITIES_PAGE = "Example Hero Abilities"
 
@@ -20,14 +23,10 @@ def extract_hero_abilities(pages: SnapshotPages) -> list[HeroAbilityExample]:
     """The example Hero Abilities, in page order."""
     soup = pages.soup(HERO_ABILITIES_PAGE)
     found: list[HeroAbilityExample] = []
-    for dt in soup.find_all("dt"):
-        dd = dt.find_next_sibling("dd")
-        if not isinstance(dd, Tag):
-            continue
-
+    for dt, dd in definitions(soup):
         cost = next(
             (
-                _after(cite)
+                cite_value(cite)
                 for cite in dd.find_all("cite")
                 if text(cite).rstrip(":").lower() == "cost"
             ),
@@ -43,15 +42,3 @@ def extract_hero_abilities(pages: SnapshotPages) -> list[HeroAbilityExample]:
         raise ValueError(f"{HERO_ABILITIES_PAGE}: no Hero Abilities found")
 
     return found
-
-
-def _after(cite: Tag) -> str:
-    """The text after a `<cite>` label, up to the next line break."""
-    parts: list[str] = []
-    for sibling in cite.next_siblings:
-        if isinstance(sibling, Tag) and sibling.name in ("br", "cite"):
-            break
-
-        parts.append(sibling.get_text() if isinstance(sibling, Tag) else str(sibling))
-
-    return " ".join("".join(parts).split())

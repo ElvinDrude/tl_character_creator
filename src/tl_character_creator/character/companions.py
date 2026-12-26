@@ -38,8 +38,8 @@ from .state import (
     CompanionImprovement,
     EventFinding,
     block,
+    overspent,
     purchase_name,
-    warning,
 )
 
 ONE_SCHOOL_CLASS = "Witch Doctor"
@@ -100,10 +100,7 @@ def improve_companion(
         )
     )
     state.cp_spent += cost
-    if state.cp_available < 0:
-        findings.append(
-            warning(CharacterCheck.NOT_ENOUGH_CP, f"{-state.cp_available} CP overspent")
-        )
+    findings += overspent(state)
 
     return cost, findings
 

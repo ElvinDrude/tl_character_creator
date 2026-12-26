@@ -21,10 +21,16 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import TypeVar
 
 from ...engine import CastingPurchase, CostEngine
 from ...engine.base import value_covers
-from ...rules.casting_effects import CastingEffect, CastingEffects, CastingOption
+from ...rules.casting_effects import (
+    CastingEffect,
+    CastingEffects,
+    CastingOption,
+    Scaled,
+)
 from ...rules.castings import CastingKind, CastingLine, CastingList, CastingType
 from ...rules.effects import CastingModifier, amount_value
 from ...rules.names import chain_name
@@ -154,6 +160,40 @@ def cast_at(known: Known, dropped: int) -> Cast | None:
         label += f" (+{known.bonus})"
 
     return Cast(known, entry, n, label)
+
+
+T = TypeVar("T")
+"""A what-if case (weapon or armour)."""
+
+
+def casts_at(known: list[Known], dropped: int) -> list[Cast]:
+    """The known castings that can be cast with `dropped` levels dropped, as cast."""
+    return [cast for k in known if (cast := cast_at(k, dropped)) is not None]
+
+
+def best_cast(casts: list[Cast], kind: type[Scaled]) -> tuple[int, str] | None:
+    """The cast giving the most of one kind of effect: (amount, the cast's label);
+    None if none gives any."""
+    found = [
+        (effect.amount(cast.n), cast.label)
+        for cast in casts
+        for effect in effects_of(cast.known, kind)
+        if isinstance(effect, kind)
+    ]
+    return max(found, key=lambda f: f[0], default=None)
+
+
+def side_by_side(
+    scored: list[tuple[tuple[int, ...], tuple[int, ...], T]],
+) -> list[tuple[T, BestFor]]:
+    """The best case for Normal and the best for Power (each by its own score), side
+    by side when they differ (R174), else one case best for both."""
+    normal = max(scored, key=lambda s: s[0])[2]
+    power = max(scored, key=lambda s: s[1])[2]
+    if normal == power:
+        return [(normal, BestFor.BOTH)]
+
+    return [(normal, BestFor.NORMAL), (power, BestFor.POWER)]
 
 
 def duration_of(dropped: int, engine: CostEngine) -> str:

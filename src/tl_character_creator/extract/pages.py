@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
 from typing import Any, NotRequired, TypedDict
@@ -57,6 +58,18 @@ LEVEL_GATE = re.compile(r"Level\s+(\d+)\+")
 """A "Level N+" marker: the restriction applies from level N upwards."""
 
 
+SPELLING_FIXES = {"Beserker": "Berserker"}
+"""The site's misspellings, corrected wherever they're read (R115)."""
+
+
+def spelling_fixed(text: str) -> str:
+    """Text with the site's misspellings corrected ("Beserker" -> "Berserker")."""
+    for wrong, right in SPELLING_FIXES.items():
+        text = text.replace(wrong, right)
+
+    return text
+
+
 def text(tag: Tag) -> str:
     """A tag's visible text with whitespace collapsed to single spaces.
 
@@ -83,6 +96,42 @@ def own_text(cell: Tag) -> str:
         if not any(p.name == "sup" for p in piece.parents)
     ]
     return " ".join("".join(parts).split())
+
+
+def table_after(soup: BeautifulSoup, heading_id: str) -> Tag | None:
+    """The first table after the element with this id (None: no such element or
+    table)."""
+    heading = soup.find(id=heading_id)
+    table = heading.find_next("table") if heading is not None else None
+    return table if isinstance(table, Tag) else None
+
+
+def cite_value(cite: Tag) -> str:
+    """The text after a `<cite>` label, up to the next line break or label.
+
+    Some labels leave their colon outside the `<cite>` ("<cite>Type</cite>: ..."), so
+    a leading colon is dropped.
+    """
+    parts: list[str] = []
+    for sibling in cite.next_siblings:
+        if isinstance(sibling, Tag) and sibling.name in ("br", "cite"):
+            break
+
+        parts.append(sibling.get_text() if isinstance(sibling, Tag) else str(sibling))
+
+    return " ".join("".join(parts).split()).removeprefix(":").strip()
+
+
+def definitions(
+    tag: BeautifulSoup | Tag, recursive: bool = True
+) -> Iterator[tuple[Tag, Tag]]:
+    """Each term of the definition lists in `tag` with its description (`<dt>`,
+    `<dd>`); a term with none is skipped. `recursive` False: only `tag`'s own
+    terms (`tag` being a `<dl>`)."""
+    for dt in tag.find_all("dt", recursive=recursive):
+        dd = dt.find_next_sibling("dd")
+        if isinstance(dd, Tag):
+            yield dt, dd
 
 
 def cells(row: Tag) -> list[Tag]:

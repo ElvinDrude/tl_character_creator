@@ -101,14 +101,15 @@ class Pricer(RulesView):
         `KeyError` / `ValueError` for unknown names or missing details.
         """
         race = self.race(context)
-        effects = [
-            e for e in self.effects(context) if isinstance(e.effect, COST_EFFECTS)
-        ]
         if isinstance(purchase, CombinedPurchase):
             return self._price_combined(purchase, race, context)
 
         target = self.target(purchase, context)
-        relevant = [e for e in effects if self.affects(e, target, race, context)]
+        relevant = [
+            e
+            for e in self.cost_effects(context)
+            if self.affects(e, target, race, context)
+        ]
         if context.cost_as is not None:  # a Kingdom Favour tuition: no guild reductions
             relevant = [e for e in relevant if not isinstance(e.effect, _REDUCTIONS)]
 
@@ -137,6 +138,10 @@ class Pricer(RulesView):
     ) -> list[Price]:
         """Price several purchases, each on its own (e.g. the steps of a chain)."""
         return [self.price(p, context) for p in purchases]
+
+    def cost_effects(self, context: PricingContext) -> list[ActiveEffect]:
+        """The effects in force that can change a price (`COST_EFFECTS`)."""
+        return [e for e in self.effects(context) if isinstance(e.effect, COST_EFFECTS)]
 
     def affects(
         self, active: ActiveEffect, target: Target, race: Race, context: PricingContext

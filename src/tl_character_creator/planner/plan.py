@@ -61,8 +61,8 @@ from ..engine import (
     Severity,
     SkillPurchase,
 )
-from ..engine.pricing import COST_EFFECTS
 from ..rules.castings import Availability
+from ..rules.characters import STARTING_CP
 from ..rules.curation import Curation
 from ..rules.dataset import DataSet
 from ..rules.effects import (
@@ -73,7 +73,6 @@ from ..rules.guilds import GuildKind
 from ..rules.names import skill_base_name
 from .choices import JOINING, Picks, candidate_picks, tried_choices
 
-STARTING_CP = 20
 """A new character's CP (Characters page)."""
 
 _SETTLE = 6
@@ -242,7 +241,7 @@ def _could_matter(combination: Combination, base: _Priced, engine: CostEngine) -
         update={"guild": member, "rank": _ANY_RANK}
     )
     race = engine.race(context)
-    costs = [a for a in engine.effects(context) if isinstance(a.effect, COST_EFFECTS)]
+    costs = engine.cost_effects(context)
     for purchase in purchases:
         try:
             target = engine.target(purchase, context)

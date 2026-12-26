@@ -65,6 +65,7 @@ from ..engine.details import (
     WeaponDetail,
     detail_kind,
 )
+from ..rules.characters import STARTING_CP
 from ..rules.companions import CompanionAbility
 from ..rules.dataset import DataSet
 from ..rules.formulas import Variable
@@ -72,7 +73,9 @@ from ..rules.frozen import FrozenModel
 from ..rules.loading import read_yaml
 from ..rules.models import Race
 from ..rules.names import MASTERY_STEPS, chain_and_step, chain_name, skill_base_name
-from ..rules.paths import principles
+from ..rules.paths import (
+    casting_order,
+)
 from ..rules.skill_names import SkillName, chain_step
 from ..rules.weapons import WeaponType, weapon_types
 
@@ -176,6 +179,12 @@ class Sheet(FrozenModel):
         """The class, or the two classes of a multi-class."""
         return [c.strip() for c in self.class_.split("/")]
 
+    def choice_lists(self) -> dict[str, list[str]]:
+        """The guild choices, each as a list of picks."""
+        return {
+            k: [v] if isinstance(v, str) else v for k, v in self.guild_choices.items()
+        }
+
     def context(self) -> PricingContext:
         """The engine context for this character."""
         guild = None
@@ -184,13 +193,10 @@ class Sheet(FrozenModel):
                 guild=self.guild,
                 guild_rank=self.guild_rank or 1,
                 subtype=self.guild_subtype,
-                choices={
-                    k: [v] if isinstance(v, str) else v
-                    for k, v in self.guild_choices.items()
-                },
+                choices=self.choice_lists(),
             )
 
-        cp = self.cp or 20
+        cp = self.cp or STARTING_CP
         return PricingContext(
             race=self.race,
             classes=self.classes,
@@ -202,19 +208,12 @@ class Sheet(FrozenModel):
 
     def casting_order(self) -> dict[str, int]:
         """List name -> order surcharge, from the schools, Path and Sects."""
-        order: dict[str, int] = {}
-        for sequence in (self.schools, self.sects):
-            for surcharge, step in enumerate(sequence):
-                for name in [step] if isinstance(step, str) else step:
-                    order[name] = surcharge
 
-        if self.path is not None and self.path != "Nature":
-            order[self.path] = 0
-            for principle in principles(self.path):
-                if principle != self.path:
-                    order[principle] = 1
+        def steps(order: list[str | list[str]]) -> list[list[str]]:
+            """An order's steps, each a list of the lists learnt together."""
+            return [[step] if isinstance(step, str) else step for step in order]
 
-        return order
+        return casting_order(steps(self.schools), steps(self.sects), self.path)
 
 
 def load_sheet(path: Path) -> Sheet:

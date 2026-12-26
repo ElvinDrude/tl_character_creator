@@ -28,12 +28,12 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from .adepts import AdeptCuration, check_adepts
 from .casting_effects import CastingEffects
 from .castings import CastingListKind
-from .changelog import RulesChange
+from .changelog import ChangedItem, RulesChange
 from .dataset import DataSet
 from .effects import (
     CastingListAccess,
@@ -154,6 +154,21 @@ class Curation(FrozenModel):
     """Things renamed or removed by rules changes (`changelog`)."""
     casting_effects: list[CastingEffects]
     """What castings do to combat values (`casting_effects`)."""
+    _changes_by_name: dict[tuple[ChangedItem, str], list[RulesChange]] = PrivateAttr(
+        default_factory=dict[tuple[ChangedItem, str], list[RulesChange]]
+    )
+    """The rules changes by (item, old name): every purchase is looked up."""
+
+    def model_post_init(self, context: object, /) -> None:
+        """Index the rules changes by (item, old name)."""
+        for change in self.rules_changes:
+            self._changes_by_name.setdefault((change.item, change.old), []).append(
+                change
+            )
+
+    def changes_named(self, item: ChangedItem, old: str) -> list[RulesChange]:
+        """The rules changes of something by its old name, in the map's order."""
+        return self._changes_by_name.get((item, old), [])
 
 
 class CurationReport(BaseModel):

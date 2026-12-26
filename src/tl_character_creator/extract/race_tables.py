@@ -62,11 +62,6 @@ SKILL_NAME_ALIASES = {
     "Read/Write Temple Runes": "Read/Write Path Runes",
 }
 
-CLASS_NAME_FIXES = {
-    # Misspelt on the site; the user asked for the correct spelling.
-    "Beserker": "Berserker",
-}
-
 STAT_ROWS = {"Life Points": "life", "Mana": "mana", "Standing": "standing"}
 """Starting/Threshold table row labels → `Race` field names."""
 
@@ -158,7 +153,7 @@ def _category_header(cells: list[Tag]) -> tuple[str, list[str]] | None:
     if not isinstance(link, Tag):
         return None
 
-    classes = [CLASS_NAME_FIXES.get(html.text(c), html.text(c)) for c in cells[1:]]
+    classes = [html.spelling_fixed(html.text(c)) for c in cells[1:]]
     return html.text(link), classes
 
 

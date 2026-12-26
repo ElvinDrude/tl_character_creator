@@ -75,11 +75,13 @@ from .castings import (
     BestFor,
     Cast,
     Known,
-    cast_at,
+    best_cast,
+    casts_at,
     duration_of,
     effects_of,
     known_castings,
     options_of,
+    side_by_side,
     stackable,
 )
 
@@ -280,18 +282,12 @@ def _cases(
     side by side when they differ. Down-cast rows need castings; a row with neither
     castings nor abilities is the sheet's plain damage, so it isn't shown. Without a
     skill for the weapon, it can't do Power damage, so no Power castings count."""
-    casts = [c for k in known if (c := cast_at(k, dropped)) is not None]
+    casts = casts_at(known, dropped)
     kind = engine.dataset.weapon(item.weapon)
     claws = kind.name == CLAWS
-    base: tuple[int, str] | None = None
-    if claws:
-        claw_casts = [
-            (c.n, c.label) for c in casts for _ in effects_of(c.known, ClawDamage)
-        ]
-        if not claw_casts:
-            return []
-
-        base = max(claw_casts)
+    base = best_cast(casts, ClawDamage) if claws else None
+    if claws and base is None:
+        return []
 
     strength = max(
         ((c.n, c.label) for c in casts if effects_of(c.known, StrengthLevels)),
@@ -313,7 +309,7 @@ def _cases(
     focus = focus_line(item, kind, state, rules)
     converts = skilled and focus is not None and focus.amount > 0
     conversions = (False, True) if converts else (False,)
-    scored: list[tuple[int, int, WeaponCase]] = []
+    scored: list[tuple[tuple[int, ...], tuple[int, ...], WeaponCase]] = []
     for chosen in stackable(weapon_casts):
         options = [options_of(c.known) for c in chosen]
         for picks, variant, convert in product(
@@ -353,19 +349,16 @@ def _cases(
                 abilities=abilities,
             )
             best_power = max((call.amount for call in calls), default=0)
-            scored.append((damage.damage, best_power, case))
+            scored.append(
+                ((damage.damage, best_power), (best_power, damage.damage), case)
+            )
 
     if not scored:
         return []
 
-    normal = max(scored, key=lambda s: (s[0], s[1]))[2]
-    power = max(scored, key=lambda s: (s[1], s[0]))[2]
-    if normal == power:
-        return [normal] if _shown(normal) else []
-
     return [
         case.model_copy(update={"best_for": best_for})
-        for case, best_for in ((normal, BestFor.NORMAL), (power, BestFor.POWER))
+        for case, best_for in side_by_side(scored)
         if _shown(case)
     ]
 

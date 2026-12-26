@@ -67,7 +67,7 @@ class CastingEffectType(StrEnum):
     SHIELD_BREAKAGE = "shield_breakage"
 
 
-class _Scaled(FrozenModel):
+class Scaled(FrozenModel):
     """An amount scaling with the casting's number: `times` x n + `plus`."""
 
     times: int = 1
@@ -78,7 +78,7 @@ class _Scaled(FrozenModel):
         return self.times * n + self.plus
 
 
-class NormalDamage(_Scaled):
+class NormalDamage(Scaled):
     """+n Normal damage to a weapon, at most the weapon's base (with its quality:
     R163; not Favoured / Chosen Weapon's bonus)."""
 
@@ -92,7 +92,7 @@ class NormalDamage(_Scaled):
     added to the damage" (Blade Sharp, Bludgeon: R162)."""
 
 
-class PowerDamage(_Scaled):
+class PowerDamage(Scaled):
     """+n Power damage on a weapon, called separately ("Ice 2")."""
 
     type: Literal[CastingEffectType.POWER_DAMAGE] = CastingEffectType.POWER_DAMAGE
@@ -113,14 +113,14 @@ class StrengthLevels(FrozenModel):
     type: Literal[CastingEffectType.STRENGTH] = CastingEffectType.STRENGTH
 
 
-class ClawDamage(_Scaled):
+class ClawDamage(Scaled):
     """The claws' base Normal damage (Claw Hand: "claws which do <n> points of Normal
     damage per hit"; R169)."""
 
     type: Literal[CastingEffectType.CLAWS] = CastingEffectType.CLAWS
 
 
-class NormalArmour(_Scaled):
+class NormalArmour(Scaled):
     """+n Normal armour on every location ("The target gains <n> points of Normal
     Armour"). If the casting's Type is Armouring, its Dexterity Penalty is its value
     ("the Dexterity Penalty is the same as the protective value")."""
@@ -131,7 +131,7 @@ class NormalArmour(_Scaled):
     shown as a note, not in the totals (R193)."""
 
 
-class PowerArmour(_Scaled):
+class PowerArmour(Scaled):
     """+n Power armour on every location ("gives the character touched <n> points of
     Power protection")."""
 
@@ -140,7 +140,7 @@ class PowerArmour(_Scaled):
     """Only against these attacks: a note, not in the totals (R193)."""
 
 
-class PieceProtection(_Scaled):
+class PieceProtection(Scaled):
     """+n Normal protection to each piece of armour it's cast on (Strengthen: "the
     total protection provided from the armour and this miracle cannot exceed double the
     base Normal Armour"): at most the piece's base, apart from its skill's (R191). It
@@ -154,7 +154,7 @@ class PieceProtection(_Scaled):
     increase in Normal Protection is only <n/2>"); the what-if shows both (R195)."""
 
 
-class CastDamageReduction(_Scaled):
+class CastDamageReduction(Scaled):
     """Damage reduction n against damage types ("DR <n> [Normal]"; "DR2 [Normal,
     Fire]")."""
 
@@ -171,21 +171,21 @@ class CastDamageReduction(_Scaled):
     Displacement")."""
 
 
-class ToughnessLevels(_Scaled):
+class ToughnessLevels(Scaled):
     """+n Toughness, added to the skill's ("they do stack with the character's
     skill"); casts don't stack with each other, the largest counts."""
 
     type: Literal[CastingEffectType.TOUGHNESS] = CastingEffectType.TOUGHNESS
 
 
-class DexterityLevels(_Scaled):
+class DexterityLevels(Scaled):
     """+n Dexterity, added to the skill's, the largest cast counting; "the Dexterity
     penalties for wearing armour and armouring spells/miracles still apply"."""
 
     type: Literal[CastingEffectType.DEXTERITY] = CastingEffectType.DEXTERITY
 
 
-class TranscendLevels(_Scaled):
+class TranscendLevels(Scaled):
     """+n levels of the Transcend Armour skill."""
 
     type: Literal[CastingEffectType.TRANSCEND_ARMOUR] = (
@@ -193,7 +193,7 @@ class TranscendLevels(_Scaled):
     )
 
 
-class BreakageBonus(_Scaled):
+class BreakageBonus(Scaled):
     """+n to a shield's Breakage Value (Strengthen: "increases its Breakage Value by
     <n>"; Reinforce: "by <n> x 2"), at most the shield's base (with quality); only the
     better of them counts (R206)."""
@@ -276,12 +276,7 @@ _BREAKAGE = re.compile(r"Breakage Value", re.IGNORECASE)
 def shield_candidates(dataset: DataSet) -> list[tuple[str, str]]:
     """The (list, description title) pairs that may change a shield's breakage: the
     Effect mentions a Breakage Value. Each must be curated."""
-    return [
-        (casting_list.name, description.title)
-        for casting_list in dataset.castings
-        for description in casting_list.descriptions
-        if _BREAKAGE.search(description.effect or "")
-    ]
+    return _effect_matches(dataset, _BREAKAGE)
 
 
 def armour_candidates(dataset: DataSet) -> list[tuple[str, str]]:
@@ -290,11 +285,18 @@ def armour_candidates(dataset: DataSet) -> list[tuple[str, str]]:
     damage reduction ("DR <n> ["), or increases Toughness, Dexterity or the Transcend
     Armour skill. Each must be curated (an entry with no effects if it doesn't change
     combat values), so a new or reworded casting isn't missed."""
+    return _effect_matches(dataset, _PROTECTIVE)
+
+
+def _effect_matches(
+    dataset: DataSet, pattern: re.Pattern[str]
+) -> list[tuple[str, str]]:
+    """The (list, description title) pairs whose Effect matches a pattern."""
     return [
         (casting_list.name, description.title)
         for casting_list in dataset.castings
         for description in casting_list.descriptions
-        if _PROTECTIVE.search(description.effect or "")
+        if pattern.search(description.effect or "")
     ]
 
 

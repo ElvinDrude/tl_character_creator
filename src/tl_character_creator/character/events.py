@@ -23,6 +23,7 @@ from ..engine import (
     SkillPurchase,
     ThresholdStat,
 )
+from ..rules.characters import STARTING_CP
 from ..rules.companions import CompanionAbility
 from ..rules.equipment import BodyLocation
 from ..rules.frozen import FrozenModel
@@ -100,7 +101,7 @@ class Created(_Event):
     classes: list[str] = Field(min_length=1, max_length=2)
     """One class, or the two of a multi-class. Classes can't change later (the
     Changelog removed class changes)."""
-    cp: int = Field(default=20, ge=0)
+    cp: int = Field(default=STARTING_CP, ge=0)
     """Starting CP (normally 20; MP spent at creation are a `SpendMP` event)."""
     background: str | None = None
     path: str | None = None

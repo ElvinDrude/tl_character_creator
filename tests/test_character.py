@@ -22,7 +22,6 @@ from tl_character_creator.character import (
     Replay,
     Replayer,
     SpendMP,
-    mp_rate,
 )
 from tl_character_creator.engine import (
     CastingPurchase,
@@ -36,6 +35,7 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.engine.details import FavouredDetail, TrapDetail
 from tl_character_creator.rules import DataSet, WeaponType, load_curation
+from tl_character_creator.rules.characters import mp_rate
 
 
 @pytest.fixture(scope="module")

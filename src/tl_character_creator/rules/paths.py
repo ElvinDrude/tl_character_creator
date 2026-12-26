@@ -17,7 +17,7 @@ These are fixed rules of the system, not data that changes with the snapshot.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
 Grid = tuple[tuple[str | None, ...], ...]
 """Names laid out in rows, as drawn on a rules page; None for an empty cell."""
@@ -152,3 +152,25 @@ def learnt_together(school: str) -> tuple[str, ...]:
     diagonals = [(row + dr, column + dc) for dr in (-1, 1) for dc in (-1, 1)]
     found = [_at(grid, r, c) for r, c in diagonals]
     return tuple(name for name in found if name is not None)
+
+
+def casting_order(
+    schools: Sequence[Sequence[str]],
+    sects: Sequence[Sequence[str]],
+    path: str | None,
+) -> dict[str, int]:
+    """List name -> order surcharge: each school and Sect by its place in its order
+    (primary first; lists learnt together share a place: R23), and a Path's own list
+    0 with its other Principles 1 (R24)."""
+    order: dict[str, int] = {}
+    for sequence in (schools, sects):
+        for surcharge, step in enumerate(sequence):
+            for name in step:
+                order[name] = surcharge
+
+    if path is not None and path != NATURE:
+        order[path] = 0
+        for principle in principles(path):
+            order.setdefault(principle, 1)
+
+    return order

@@ -66,9 +66,10 @@ from ..engine.details import BackgroundDetail
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.changelog import ChangeKind
+from ..rules.characters import mp_rate
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
-from ..rules.formulas import FormulaKind, Free
+from ..rules.formulas import FormulaKind
 from ..rules.frozen import FrozenModel
 from ..rules.names import MASTERY_STEPS, skill_base_name
 from ..rules.paths import (
@@ -187,6 +188,7 @@ from .state import (
     Owned,
     block,
     note,
+    overspent,
     purchase_name,
     unowned,
     warning,
@@ -264,11 +266,6 @@ def conditional_cost(
         findings.append(note(CharacterCheck.CONDITION, message))
 
     return price.cost
-
-
-def mp_rate(cp_total: int) -> int:
-    """MP per CP at this many total CP (Rank 2.1-10: 1, 10.1-20: 2, ...)."""
-    return max(1, -(-cp_total // 100))
 
 
 def _casting_purchase(casting_list: str, entry: str, instance: int) -> Purchase:
@@ -548,12 +545,11 @@ class Replayer:
             )
 
         race = self._engine.race(state.context())  # unknown races / classes raise
-        for row in race.skills:  # skills free for the classes: known from creation
-            if all(isinstance(row.costs[c], Free) for c in state.classes):
-                purchase = normalise(SkillPurchase(skill=row.skill))
-                state.owned.append(
-                    Owned(purchase=purchase, cost=0, index=0, free=FreeOrigin.RACE)
-                )
+        for row in race.free_rows(state.classes):  # known from creation
+            purchase = normalise(SkillPurchase(skill=row.skill))
+            state.owned.append(
+                Owned(purchase=purchase, cost=0, index=0, free=FreeOrigin.RACE)
+            )
 
         self._settle_membership(state, findings)
 
@@ -568,14 +564,10 @@ class Replayer:
 
         state.mp_spent += event.mp - left
         if left:
-            findings.append(
-                EventFinding(
-                    check=CharacterCheck.MP_LEFT_OVER,
-                    severity=Severity.NOTE,
-                    message=f"{left} MP left over (the next CP costs "
-                    f"{mp_rate(state.cp_total)} MP)",
-                )
+            message = (
+                f"{left} MP left over (the next CP costs {mp_rate(state.cp_total)} MP)"
             )
+            findings.append(note(CharacterCheck.MP_LEFT_OVER, message))
 
     def _join(
         self, event: JoinGuild, state: CharacterState, findings: list[EventFinding]
@@ -721,7 +713,7 @@ class Replayer:
         Kingdom Favour tuition's class (its base cost, no guild reduction); `free`:
         where a purchase the replay grants itself comes from (Kingdom Favour)."""
         purchase = normalise(event.purchase)
-        outdated = find_outdated(purchase, self._engine.curation.rules_changes)
+        outdated = find_outdated(purchase, self._engine.curation)
         if outdated is not None:
             message = outdated.change.describe(outdated.name)
             findings.append(note(CharacterCheck.RULES_CHANGE, message))
@@ -828,12 +820,7 @@ class Replayer:
         )
         state.cp_spent += cost
         findings += servant_sacrifice(event, index, state, self._engine)
-        if state.cp_available < 0:
-            findings.append(
-                warning(
-                    CharacterCheck.NOT_ENOUGH_CP, f"{-state.cp_available} CP overspent"
-                )
-            )
+        findings += overspent(state)
 
         findings += school_balance_findings(state, self._engine)
         return cost

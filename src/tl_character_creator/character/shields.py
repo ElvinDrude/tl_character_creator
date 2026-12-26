@@ -29,15 +29,17 @@ from __future__ import annotations
 
 from math import ceil
 
-from ..engine import CostEngine, SkillPurchase
+from ..engine import CostEngine
 from ..rules.equipment import ShieldSize
 from ..rules.frozen import FrozenModel
-from ..rules.names import chain_and_step
 from ..rules.skill_names import MasteryStep, chain_step
-from .combat import DamageLine
 from .inventory import ShieldItem
+from .lines import ValueLine, capped_line
 from .state import CharacterState
-from .stats import character_stats
+from .stats import (
+    best_step,
+    character_stats,
+)
 
 
 class ShieldBreakage(FrozenModel):
@@ -50,7 +52,7 @@ class ShieldBreakage(FrozenModel):
     used)."""
     breakage: int
     """It breaks on more Normal damage than this."""
-    lines: list[DamageLine]
+    lines: list[ValueLine]
     problems: list[str]
     """It can't be used without the skill, or without the Strength its size needs."""
 
@@ -72,28 +74,27 @@ def shield_breakage(
     using it."""
     size = shield_size(shield, engine)
     rules = engine.dataset.shield_skills
-    lines = [DamageLine(source="shield base", amount=engine.dataset.shield_breakage)]
+    lines = [ValueLine(source="shield base", amount=engine.dataset.shield_breakage)]
     quality = engine.dataset.quality.shield[shield.quality]
     if quality:
-        lines.append(DamageLine(source=f"{shield.quality} quality", amount=quality))
+        lines.append(ValueLine(source=f"{shield.quality} quality", amount=quality))
 
     chain = f"{size} Shield"
-    step = _shield_step(chain, state)
+    step = best_step(state, chain)
     problems: list[str] = []
     if step is None:
         proficiency = chain_step(chain, MasteryStep.PROFICIENCY)
         problems.append(f"{shield.label()}: can't be used without {proficiency}")
     elif rules.step_breakage[step]:
         lines.append(
-            DamageLine(source=chain_step(chain, step), amount=rules.step_breakage[step])
+            ValueLine(source=chain_step(chain, step), amount=rules.step_breakage[step])
         )
 
     base = engine.dataset.shield_breakage + quality
     if casting is not None:  # at most the base
         wanted, source = casting
-        amount = min(wanted, base)
-        limited = f" (limited to the base, {base})" if amount < wanted else ""
-        lines.append(DamageLine(source=f"{source}{limited}", amount=amount))
+        line = capped_line(source, wanted, base)
+        lines += [line] if line else []
 
     needed = _strength_needed(shield, size, engine)
     have = character_stats(state, engine).strength
@@ -121,21 +122,3 @@ def _strength_needed(shield: ShieldItem, size: ShieldSize, engine: CostEngine) -
         return 0
 
     return ceil(over / rules.strength_every)
-
-
-def _shield_step(chain: str, state: CharacterState) -> MasteryStep | None:
-    """The best step owned of a shield chain ("Small Shield"), None if none."""
-    steps = list(MasteryStep)
-    best: MasteryStep | None = None
-    for owned in state.held():
-        purchase = owned.purchase
-        if not isinstance(purchase, SkillPurchase):
-            continue
-
-        where = chain_and_step(purchase.skill)
-        if where is not None and where[0] == chain:
-            step = MasteryStep(where[1])
-            if best is None or steps.index(step) > steps.index(best):
-                best = step
-
-    return best

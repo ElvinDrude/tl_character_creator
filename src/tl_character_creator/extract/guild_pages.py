@@ -43,7 +43,10 @@ from tl_character_creator.rules.guilds import (
 )
 
 from . import pages as html
-from .pages import SnapshotPages
+from .pages import (
+    SnapshotPages,
+    spelling_fixed,
+)
 
 
 def _same_name(heading: str) -> str:
@@ -59,11 +62,6 @@ def _without_the(heading: str) -> str:
 def _temple_of(heading: str) -> str:
     """Temples page headings are Path names: "Justice" -> "Temple of Justice"."""
     return f"Temple of {heading}"
-
-
-def _spelling_fixed(heading: str) -> str:
-    """Correct the site's "Beserker" (user decision) in a section heading."""
-    return heading.replace("Beserker", "Berserker")
 
 
 @dataclass(frozen=True)
@@ -155,7 +153,7 @@ GUILD_PAGES = [
         menu="OutKingdom",
         kind=GuildKind.OUTKINGDOM_CLASS,
         group="Barbarians",
-        name=_spelling_fixed,
+        name=spelling_fixed,
         access=AccessLists(
             heading="Barbarian Skills",
             no_access="Barbarian characters do not have access to",
@@ -399,11 +397,7 @@ def _sections(soup: BeautifulSoup) -> list[_Section]:
         elif element.name == "h3":
             track = html.text(element)
         elif element.name == "dl":
-            for dt in element.find_all("dt", recursive=False):
-                dd = dt.find_next_sibling("dd")
-                if not isinstance(dd, Tag):
-                    continue
-
+            for dt, dd in html.definitions(element, recursive=False):
                 label = html.text(dt)
                 if sections[-1].heading == _RANKS_HEADING:
                     rank = _rank(dt, dd, track)

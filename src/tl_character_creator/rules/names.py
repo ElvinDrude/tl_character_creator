@@ -21,10 +21,13 @@ PER_LEVEL_SUFFIX = " (per level)"
 VARIANT = re.compile(r"\((?:[A-Z]|Single|Double)\)")
 """A range variant in a casting name: (S), (T), (R), ..."""
 
-_MULTIPLIER = re.compile(r"\b(?:Single|Double|Triple|Quadruple|Quintuple)\s+", re.I)
+MULTIPLIERS = ("Single", "Double", "Triple", "Quadruple", "Quintuple")
+"""Words that scale a casting or skill rather than rename it: Double Strength is
+Strength's second level, Double Trip and Entangle a stronger Trip and Entangle."""
+
+_MULTIPLIER = re.compile(rf"\b(?:{'|'.join(MULTIPLIERS)})\s+", re.I)
 _MASTERY = re.compile(
-    r"\s+(?:Proficiency|Specialisation|Expertise|(?:Advanced |Legendary )?Mastery)$",
-    re.IGNORECASE,
+    rf"\s+(?:{'|'.join(sorted(MasteryStep, key=len, reverse=True))})$", re.I
 )
 
 

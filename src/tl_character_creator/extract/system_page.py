@@ -22,7 +22,12 @@ from tl_character_creator.rules.equipment import (
 )
 from tl_character_creator.rules.weapons import ARMOUR_SKILLS, WeaponType
 
-from .pages import SnapshotPages, cells, own_text
+from .pages import (
+    SnapshotPages,
+    cells,
+    own_text,
+    table_after,
+)
 
 SYSTEM_PAGE = "The System"
 
@@ -191,9 +196,8 @@ def extract_quality(pages: SnapshotPages) -> QualityBonuses:
 
 def _table_after(soup: BeautifulSoup, heading_id: str) -> Tag:
     """The first table after a heading."""
-    heading = soup.find(id=heading_id)
-    table = heading.find_next("table") if heading is not None else None
-    if not isinstance(table, Tag):
+    table = table_after(soup, heading_id)
+    if table is None:
         raise ValueError(f"{SYSTEM_PAGE}: no table after #{heading_id}")
 
     return table

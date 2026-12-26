@@ -68,12 +68,20 @@ from ..engine.details import (
 from ..rules.effects import Armour, amount_value
 from ..rules.equipment import BodyLocation
 from ..rules.frozen import FrozenModel
-from ..rules.names import chain_and_step
-from ..rules.skill_names import MasteryStep, SkillName
-from .combat import DamageLine
+from ..rules.skill_names import (
+    MasteryStep,
+    SkillName,
+    chain_step,
+)
 from .inventory import ArmourItem
+from .lines import ValueLine, capped_line
 from .state import CharacterState
-from .stats import bonuses_in_force, character_stats, highest_level
+from .stats import (
+    best_step,
+    bonuses_in_force,
+    character_stats,
+    highest_level,
+)
 
 
 class ArmourLayer(FrozenModel):
@@ -86,7 +94,7 @@ class ArmourLayer(FrozenModel):
     step: MasteryStep | None
     """The armour skill step for that layer (None: no skill, so it's halved)."""
     protection: int
-    lines: list[DamageLine]
+    lines: list[ValueLine]
     dexterity_points: int
     """Armour points for the Dexterity Penalty."""
     casting_points: int
@@ -99,7 +107,7 @@ class LocationArmour(FrozenModel):
     location: BodyLocation
     layers: list[ArmourLayer]
     normal: int
-    lines: list[DamageLine]
+    lines: list[ValueLine]
     """How the Normal protection is made up beyond the layers: Combination, guild
     armour, Toughness."""
     power: int
@@ -183,7 +191,7 @@ def armour_sheet(
     for location in BodyLocation:
         pieces = [item for item in worn if location in item.locations]
         layers = _layers(pieces, state, engine, boost)
-        lines: list[DamageLine] = []
+        lines: list[ValueLine] = []
         combination = _combination(layers, pieces, state, engine)
         if combination is not None:
             lines.append(combination)
@@ -200,14 +208,14 @@ def armour_sheet(
 
         if instead:
             lines.append(
-                DamageLine(
+                ValueLine(
                     source=f"{instead} (instead of the worn armour)",
                     amount=normal - physical,
                 )
             )
 
         if guild.stacking:  # added to the best of the rest (R208)
-            lines.append(DamageLine(source="guild armour", amount=guild.stacking))
+            lines.append(ValueLine(source="guild armour", amount=guild.stacking))
             normal += guild.stacking
 
         for source, amount in (
@@ -215,7 +223,7 @@ def armour_sheet(
             (boost.toughness_source, boost.toughness),
         ):
             if amount:
-                lines.append(DamageLine(source=source, amount=amount))
+                lines.append(ValueLine(source=source, amount=amount))
                 normal += amount
 
         locations.append(
@@ -355,35 +363,40 @@ def _layer(
     the base: R191), or all halved without skill (R188)."""
     kind = engine.dataset.armour(item.armour)
     rules = engine.dataset.armour_skills
-    lines = [DamageLine(source=f"{kind.name} base", amount=kind.normal)]
+    lines = [ValueLine(source=f"{kind.name} base", amount=kind.normal)]
     bonus = engine.dataset.quality.armour[item.quality]
     quality = max(bonus - item.lower_dexterity_penalty - item.lower_casting_penalty, 0)
     if quality:
-        lines.append(DamageLine(source=f"{item.quality} quality", amount=quality))
+        lines.append(ValueLine(source=f"{item.quality} quality", amount=quality))
 
     base = kind.normal + quality
     dexterity_points = max(base - item.lower_dexterity_penalty, 0)
     casting_points = max(base - item.lower_casting_penalty, 0) if kind.metal else 0
-    step = _armour_step(kind.skill, layer, state)
+    step = best_step(
+        state,
+        kind.skill,
+        lambda d: isinstance(d, ArmourDetail) and d.layer == layer,
+    )
     added = 0
     if step is not None:
-        wanted = rules.step_protection[step]
-        added = min(wanted, base * rules.cap_multiple - base)
-        if added:
-            limited = f" (limited to double the base, {base})" if added < wanted else ""
-            lines.append(
-                DamageLine(source=f"{kind.skill} {step}{limited}", amount=added)
-            )
+        line = capped_line(
+            chain_step(kind.skill, step),
+            rules.step_protection[step],
+            base * rules.cap_multiple - base,
+            limit="double the base",
+        )
+        lines += [line] if line else []
+        added = line.amount if line else 0
 
-    piece = min(boost.piece, base)  # at most the base, apart from the skill (R191)
-    if piece:
-        limited = f" (limited to the base, {base})" if piece < boost.piece else ""
-        lines.append(DamageLine(source=f"{boost.piece_source}{limited}", amount=piece))
+    # at most the base, apart from the skill (R191)
+    line = capped_line(boost.piece_source, boost.piece, base)
+    lines += [line] if line else []
+    piece = line.amount if line else 0
 
     protection = base + added + piece
     if step is None:
         halved = protection // 2
-        lines.append(DamageLine(source="no skill: halved", amount=halved - protection))
+        lines.append(ValueLine(source="no skill: halved", amount=halved - protection))
         protection = halved
 
     if step is None:  # doubled; none if it gives no protection
@@ -404,36 +417,12 @@ def _layer(
     )
 
 
-def _armour_step(chain: str, layer: int, state: CharacterState) -> MasteryStep | None:
-    """The best step owned of an armour skill's layer (None: no skill)."""
-    steps = list(MasteryStep)
-    best: MasteryStep | None = None
-    for owned in state.held():
-        purchase = owned.purchase
-        if not isinstance(purchase, SkillPurchase):
-            continue
-
-        where = chain_and_step(purchase.skill)
-        detail = purchase.detail
-        if (
-            where is not None
-            and where[0] == chain
-            and isinstance(detail, ArmourDetail)
-            and detail.layer == layer
-        ):
-            step = MasteryStep(where[1])
-            if best is None or steps.index(step) > steps.index(best):
-                best = step
-
-    return best
-
-
 def _combination(
     layers: list[ArmourLayer],
     pieces: list[ArmourItem],
     state: CharacterState,
     engine: CostEngine,
-) -> DamageLine | None:
+) -> ValueLine | None:
     """Combination's bonus for two layers whose skills are both at least Expertise,
     or Enhanced Combination's if both are at least Mastery and it's learnt for the
     pair (R120); None if neither applies."""
@@ -441,19 +430,18 @@ def _combination(
         return None
 
     rules = engine.dataset.armour_skills
-    steps = list(MasteryStep)
-    reached = [steps.index(layer.step) if layer.step else -1 for layer in layers]
+    reached = [layer.step.position if layer.step else -1 for layer in layers]
     pair = sorted(engine.dataset.armour(p.armour).skill for p in pieces)
     owned = _combination_skills(state)
-    enhanced = min(reached) >= steps.index(rules.enhanced_combination_step)
+    enhanced = min(reached) >= rules.enhanced_combination_step.position
     if enhanced and pair in owned[SkillName.ENHANCED_COMBINATION]:
-        return DamageLine(
+        return ValueLine(
             source=SkillName.ENHANCED_COMBINATION, amount=rules.enhanced_combination
         )
 
-    combination = min(reached) >= steps.index(rules.combination_step)
+    combination = min(reached) >= rules.combination_step.position
     if combination and owned[SkillName.COMBINATION]:
-        return DamageLine(source=SkillName.COMBINATION, amount=rules.combination)
+        return ValueLine(source=SkillName.COMBINATION, amount=rules.combination)
 
     return None
 

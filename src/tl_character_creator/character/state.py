@@ -22,7 +22,9 @@ from ..engine import (
 from ..engine.details import describe, identity
 from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
-from ..rules.paths import NATURE, principles
+from ..rules.paths import (
+    casting_order,
+)
 from .events import FreeSource
 from .findings import CharacterCheck
 from .inventory import Item
@@ -58,6 +60,16 @@ def unowned(state: CharacterState, purchase: Purchase) -> list[Missing]:
         return []
 
     return [Missing(purchase_name(purchase), purchase)]
+
+
+def overspent(state: CharacterState) -> list[EventFinding]:
+    """A warning if the character has spent more CP than they have."""
+    if state.cp_available >= 0:
+        return []
+
+    return [
+        warning(CharacterCheck.NOT_ENOUGH_CP, f"{-state.cp_available} CP overspent")
+    ]
 
 
 def block(
@@ -352,16 +364,7 @@ class CharacterState:
 
     def casting_order(self) -> dict[str, int]:
         """List name -> order surcharge, from the schools, Path and Sects."""
-        order = {
-            name: surcharge
-            for surcharge, step in enumerate(self.schools)
-            for name in step
-        }
-        order.update({name: surcharge for surcharge, name in enumerate(self.sects)})
-        if self.path is not None and self.path != NATURE:
-            order[self.path] = 0
-            for principle in principles(self.path):
-                order.setdefault(principle, 1)
+        order = casting_order(self.schools, [[s] for s in self.sects], self.path)
 
         if self.guild is not None:  # reductions apply only while in the guild
             for name, taken in self.guild.reductions.items():
