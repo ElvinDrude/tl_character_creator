@@ -1046,21 +1046,29 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   the piece's base (with quality), so armour can reach triple its base (as weapons:
   R163).
   - Pages: Order (790, "Strengthen"), Skills (799, "Armour"). Date: 2026-12-26. Applied
-    in: M5b slice 2b (to build).
+    in: `src/tl_character_creator/rules/casting_effects.py` (`PieceProtection`); M5b
+    slice 2b-ii (to build).
 - **R192** — The Forms (Fire / Earth / Water / Air / Light / Dark Form, Tree / Were /
   Cloud / Seasonal / Dire Form) are in the armour what-if: their armour and damage
   reduction options are curated, the best mix picked.
-  - Pages: the Forms' lists. Date: 2026-12-26. Applied in: M5b slice 2b (to build).
+  - Pages: the Forms' lists. Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/casting_effects.yaml`.
 - **R193** — Protection that works only against some attacks (Bless on a person against
   Undead, Elemental Protection, Life Shield) is shown as notes with what it works
   against, not in the locations' totals.
-  - Pages: Life (493), Seasonal (68). Date: 2026-12-26. Applied in: M5b slice 2b (to
+  - Pages: Life (493), Seasonal (68). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/casting_effects.yaml`; M5b slice 2b-ii (to
     build).
 - **R194** — Within one School / Principle / Sect, the defensive castings' Normal and
   Power protective values are each the highest of its castings'; then the best of
   physical armour, spells and miracles counts.
   - Pages: Castings (797, "Stacking Defensive Spells/Miracles"). Date: 2026-12-26.
     Applied in: M5b slice 2b (to build).
+- **R195** — Strengthen on armour is shown both ways in the armour what-if: one casting
+  on each piece (<n> each, at most its base) and one on the whole suit ("only <n/2>").
+  - Pages: Order (790, "Strengthen"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/casting_effects.yaml`; M5b slice 2b-ii (to
+    build).
 
 ## Unclear: check with the user
 

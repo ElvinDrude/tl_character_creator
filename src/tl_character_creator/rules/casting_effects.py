@@ -15,6 +15,19 @@ Amounts scale with the casting's number: Ice Blade 2 is <n> = 2 (`times` x n +
 - **Strength** (the Strength casting): levels of Strength by name (Double Strength: 2),
   not added to the skill's: the higher counts (R171).
 - **Claws** (Claw Hand): the claws' base damage (R169).
+
+The armour effects (slice 2b):
+
+- **Normal / Power armour** on the person (Iron / Bark / Fur Skin, Mystic Armour,
+  Harden, Eye of the Storm; Fire / Storm Skin): Normal armour is "armouring", with a
+  Dexterity Penalty of its value. Armour that works only against some attacks (Bless
+  on a person: against Undead) names its targets, shown as a note (R193).
+- **Piece protection** (Strengthen on armour): +n to each piece, at most its base
+  (R191).
+- **Damage reduction** (Displacement, Camouflage, the Immunities, the Forms' DR
+  options: every selection on them, R192), against the damage types it names.
+- **Toughness / Dexterity / Transcend Armour** levels, added to the skill's (the best
+  casting of each).
 """
 
 from __future__ import annotations
@@ -42,6 +55,13 @@ class CastingEffectType(StrEnum):
     POWER_DAMAGE = "power_damage"
     STRENGTH = "strength"
     CLAWS = "claws"
+    NORMAL_ARMOUR = "normal_armour"
+    POWER_ARMOUR = "power_armour"
+    PIECE_PROTECTION = "piece_protection"
+    DAMAGE_REDUCTION = "damage_reduction"
+    TOUGHNESS = "toughness"
+    DEXTERITY = "dexterity"
+    TRANSCEND_ARMOUR = "transcend_armour"
 
 
 class _Scaled(_Model):
@@ -97,8 +117,91 @@ class ClawDamage(_Scaled):
     type: Literal[CastingEffectType.CLAWS] = CastingEffectType.CLAWS
 
 
+class NormalArmour(_Scaled):
+    """+n Normal armour on every location ("The target gains <n> points of Normal
+    Armour"): "armouring", so its Dexterity Penalty is its value ("the Dexterity
+    Penalty is the same as the protective value")."""
+
+    type: Literal[CastingEffectType.NORMAL_ARMOUR] = CastingEffectType.NORMAL_ARMOUR
+    against: str | None = None
+    """Only against these attacks (Bless: "effective against all Undead attacks"):
+    shown as a note, not in the totals (R193)."""
+
+
+class PowerArmour(_Scaled):
+    """+n Power armour on every location ("gives the character touched <n> points of
+    Power protection")."""
+
+    type: Literal[CastingEffectType.POWER_ARMOUR] = CastingEffectType.POWER_ARMOUR
+    against: str | None = None
+    """Only against these attacks: a note, not in the totals (R193)."""
+
+
+class PieceProtection(_Scaled):
+    """+n Normal protection to each piece of armour it's cast on (Strengthen: "the
+    total protection provided from the armour and this miracle cannot exceed double the
+    base Normal Armour"): at most the piece's base, apart from its skill's (R191). It
+    doesn't count towards the penalties."""
+
+    type: Literal[CastingEffectType.PIECE_PROTECTION] = (
+        CastingEffectType.PIECE_PROTECTION
+    )
+    suit_divisor: int = Field(ge=1)
+    """Cast on a whole suit instead of a piece, it gives n / this, rounded down ("The
+    increase in Normal Protection is only <n/2>"); the what-if shows both (R195)."""
+
+
+class CastDamageReduction(_Scaled):
+    """Damage reduction n against damage types ("DR <n> [Normal]"; "DR2 [Normal,
+    Fire]")."""
+
+    type: Literal[CastingEffectType.DAMAGE_REDUCTION] = (
+        CastingEffectType.DAMAGE_REDUCTION
+    )
+    types: list[str] = Field(min_length=1)
+    against: str | None = None
+    """Only against these attacks, or a type chosen when cast (Life Shield): a note,
+    not in the totals (R193)."""
+    stacks_with: list[str] = Field(default_factory=list[str])
+    """Castings whose damage reduction of the same type it adds to, though such
+    damage reduction doesn't usually stack (Light Form: "This stacks with DR from
+    Displacement")."""
+
+
+class ToughnessLevels(_Scaled):
+    """+n Toughness, added to the skill's ("they do stack with the character's
+    skill"); casts don't stack with each other, the largest counts."""
+
+    type: Literal[CastingEffectType.TOUGHNESS] = CastingEffectType.TOUGHNESS
+
+
+class DexterityLevels(_Scaled):
+    """+n Dexterity, added to the skill's, the largest cast counting; "the Dexterity
+    penalties for wearing armour and armouring spells/miracles still apply"."""
+
+    type: Literal[CastingEffectType.DEXTERITY] = CastingEffectType.DEXTERITY
+
+
+class TranscendLevels(_Scaled):
+    """+n levels of the Transcend Armour skill."""
+
+    type: Literal[CastingEffectType.TRANSCEND_ARMOUR] = (
+        CastingEffectType.TRANSCEND_ARMOUR
+    )
+
+
 CastingEffect = Annotated[
-    NormalDamage | PowerDamage | StrengthLevels | ClawDamage,
+    NormalDamage
+    | PowerDamage
+    | StrengthLevels
+    | ClawDamage
+    | NormalArmour
+    | PowerArmour
+    | PieceProtection
+    | CastDamageReduction
+    | ToughnessLevels
+    | DexterityLevels
+    | TranscendLevels,
     Field(discriminator="type"),
 ]
 """Any casting effect, told apart by `type`."""
@@ -141,6 +244,29 @@ _DAMAGE = re.compile(
     r"normal damage|power damage|additional .*damage|levels of strength|does <n>",
     re.IGNORECASE,
 )
+
+
+_PROTECTIVE = re.compile(
+    r"(gain|gives?|provides?|increases?)\w*\b[^.]{0,40}?"
+    r"((Normal|Power) (Armour|protection)|\bDR ?(\d+|<n>)|damage reduction)"
+    r"|\bDR ?(\d+|<n>) \[|increases the targets? Toughness"
+    r"|increases the target’s (Toughness|Dexterity)|Transcend Armour skill",
+    re.IGNORECASE,
+)
+
+
+def armour_candidates(dataset: DataSet) -> list[tuple[str, str]]:
+    """The (list, description title) pairs that may change protection: an Effect that
+    gains, gives, provides or increases armour, protection or damage reduction, names a
+    damage reduction ("DR <n> ["), or increases Toughness, Dexterity or the Transcend
+    Armour skill. Each must be curated (an entry with no effects if it doesn't change
+    combat values), so a new or reworded casting isn't missed."""
+    return [
+        (casting_list.name, description.title)
+        for casting_list in dataset.castings
+        for description in casting_list.descriptions
+        if _PROTECTIVE.search(description.effect or "")
+    ]
 
 
 def weapon_candidates(dataset: DataSet) -> list[tuple[str, str]]:

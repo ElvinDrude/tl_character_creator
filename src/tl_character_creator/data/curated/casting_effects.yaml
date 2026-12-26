@@ -3,7 +3,9 @@
 # `text` quotes the description's Effect; a test checks it's still there, and that every
 # candidate casting (rules.casting_effects.weapon_candidates) has an entry.
 #
-# Weapons (M5b slice 1b). Armour and shield effects come with their slices.
+# Weapons (M5b slice 1b) and armour (slice 2b: R191-R195; every candidate,
+# rules.casting_effects.armour_candidates, has an entry too). Shield effects come with
+# their slice.
 
 # Normal damage -----------------------------------------------------------------------
 
@@ -24,10 +26,12 @@
   text: "When cast on a weapon, Strengthen increases the amount of Normal Damage done by <n>"
   note: >-
     "The total damage provided from the weapon and this miracle cannot exceed double the
-    base Normal Damage": at most the base, as for Blade Sharp. Its armour and shield
-    effects come with those slices.
+    base Normal Damage": at most the base, as for Blade Sharp. On armour: "Strengthen
+    increases its Normal Protection by <n>", at most the base (R191), or "only <n/2>"
+    cast on a whole suit (R195). Its shield effect comes with that slice.
   effects:
     - {type: normal_damage}
+    - {type: piece_protection, suit_divisor: 2}
 
 - casting: Shillelagh <n>
   lists: [Tree]
@@ -73,11 +77,16 @@
 - casting: Bless <n>
   lists: [Life]
   text: "When cast on a weapon, it adds <n> Power damage"
-  note: Its armour on a person comes with the armour slice.
+  note: >-
+    On a person: "2x<n> Normal Armour and <n> Power Armour effective against all Undead
+    attacks", a note (R193).
   effects:
     - type: power_damage
       call: Holy
       against: Undead and extra planar creatures of Might, Death, Anarchy, Order, Chaos and Balance
+    - {type: normal_armour, times: 2, against: Undead attacks}
+    - type: power_armour
+      against: Undead attacks, and Unholy melee/missile attacks and spells/miracles
 
 - casting: Mystic Blade <n>
   lists: [Spellsword]
@@ -117,22 +126,234 @@
   effects:
     - {type: claws}
 
-# Reviewed: no effect on weapon damage ------------------------------------------------
+# Armour on the person ----------------------------------------------------------------
+
+- casting: Iron Skin <n>
+  lists: [Earth]
+  text: "The target gains <n> points of Normal Armour."
+  effects:
+    - {type: normal_armour}
+
+- casting: Bark Skin <n>
+  lists: [Tree]
+  text: "The target gains <n> points of Normal armour."
+  effects:
+    - {type: normal_armour}
+
+- casting: Fur Skin <n>
+  lists: [Animal]
+  text: "The character gains <n> points of Normal armour."
+  note: The Animal Druid's Dexterity Penalty bonus is a guild casting modifier.
+  effects:
+    - {type: normal_armour}
+
+- casting: Mystic Armour <n>
+  lists: [Spellsword]
+  text: "Mystic Armour gives the target <n> points of Normal armour and <n> Power armour."
+  effects:
+    - {type: normal_armour}
+    - {type: power_armour}
+
+- casting: Harden <n>
+  lists: [Order]
+  text: "It may be cast to give <n> points of Normal and Power protection, or cast to only give <n> Power protection"
+  note: '"If the Harden does not provide Normal protection, it has no Dexterity penalty."'
+  options:
+    - label: Normal and Power protection
+      effects:
+        - {type: normal_armour}
+        - {type: power_armour}
+    - label: Power protection only
+      effects:
+        - {type: power_armour}
+
+- casting: Eye of the Storm <n>
+  lists: [Weather]
+  text: "They gain <n> Normal and Power Armour."
+  effects:
+    - {type: normal_armour}
+    - {type: power_armour}
+
+- casting: Fire Skin <n>
+  lists: [Fire]
+  text: "Fire Skin <n> gives the character touched <n> points of Power protection."
+  effects:
+    - {type: power_armour}
+
+- casting: Storm Skin <n>
+  lists: [Air]
+  text: "Storm Skin <n> gives the character touched <n> points of Power protection."
+  effects:
+    - {type: power_armour}
+
+- casting: Elemental Protection <n>
+  lists: [Seasonal]
+  text: "Elemental Protection <n> gives <n> Normal Armour or Power Armour against a single element/principle chosen at the time of casting."
+  note: >-
+    A note (R193). Casting it a level lower for a second element isn't modelled.
+  options:
+    - label: Normal armour
+      effects:
+        - {type: normal_armour, against: "one element chosen when cast (Metal or Non-Metal)"}
+    - label: Power armour
+      effects:
+        - type: power_armour
+          against: one element / principle chosen when cast (Fire, Ice, Lightning, Sun, Dark, Chaos, Holy, Unholy, Sap or Mystic)
+
+# Damage reduction --------------------------------------------------------------------
+
+- casting: Displacement <n>
+  lists: [Light]
+  text: "The target gains DR <n> [Normal]."
+  effects:
+    - {type: damage_reduction, types: [Normal]}
+
+- casting: Camouflage <n>
+  lists: [Animal]
+  text: "The target gains a DR <n> [Normal] defensive bonus."
+  effects:
+    - {type: damage_reduction, types: [Normal]}
 
 - casting: Metal Immunity (S)/(T)
   lists: [Earth]
   text: "Metal Immunity provides DR10 [Metal]"
-  note: Damage reduction for the target (the armour slice), not weapon damage.
+  effects:
+    - {type: damage_reduction, times: 0, plus: 10, types: [Metal]}
 
 - casting: Wood Immunity (S)/(T)
   lists: [Tree]
   text: "Wood Immunity provides DR10 [Wood]"
-  note: Damage reduction for the target (the armour slice), not weapon damage.
+  effects:
+    - {type: damage_reduction, times: 0, plus: 10, types: [Wood]}
 
 - casting: Immunity to Normal Damage
   lists: [Necromancy]
   text: "Immunity to Normal Damage provides DR10 [Normal]"
-  note: Damage reduction for the target (the armour slice), not weapon damage.
+  effects:
+    - {type: damage_reduction, times: 0, plus: 10, types: [Normal]}
+
+- casting: Life Shield <n>
+  lists: [Life]
+  text: "Life Shield provides <n> points of damage reduction against a single type of damage as listed below chosen at the time of casting."
+  note: A note (R193). Splitting it between more types isn't modelled.
+  effects:
+    - type: damage_reduction
+      types: [chosen]
+      against: one type chosen when cast (Bleeding, or a Power type such as Fire or Unholy)
+
+- casting: Hide in Shadows
+  lists: [Dark]
+  text: "they are treated as having an additional DR5 [Normal]"
+  note: A note (R193).
+  effects:
+    - type: damage_reduction
+      times: 0
+      plus: 5
+      types: [Normal]
+      against: a wildly swinging attacker who knows someone invisible is nearby
+
+# The Forms: every selection on damage reduction (R192) --------------------------------
+
+- casting: Fire Form <n>
+  lists: [Fire]
+  text: "DR2 [Normal, Fire]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal, Fire]}
+
+- casting: Water Form <n>
+  lists: [Water]
+  text: "DR2 [Normal, Ice]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal, Ice]}
+
+- casting: Air Form <n>
+  lists: [Air]
+  text: "DR2 [Normal, Lightning]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal, Lightning]}
+
+- casting: Light Form <n>
+  lists: [Light]
+  text: "DR2 [Normal, Sun]. Additional selections increase the DR by 2 each time. This stacks with DR from Displacement."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal, Sun], stacks_with: [Displacement <n>]}
+
+- casting: Dark Form <n>
+  lists: [Dark]
+  text: "DR2 [Normal, Dark]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal, Dark]}
+
+- casting: Earth Form <n>
+  lists: [Earth]
+  text: "2 Power Armour and DR2 [Metal]. Note if the target also has Metal Immunity up, this stacks, effectively giving DR 12 [Metal]. Additional selections increase the Power Armour and DR by 2 each time."
+  effects:
+    - {type: power_armour, times: 2}
+    - {type: damage_reduction, times: 2, types: [Metal], stacks_with: [Metal Immunity (S)/(T)]}
+
+- casting: Tree Form
+  lists: [Tree]
+  text: "DR2 [Normal]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal]}
+
+- casting: Were Form
+  lists: [Animal]
+  text: "DR3 [Normal]. Additional selections increase the DR by 3 each time."
+  effects:
+    - {type: damage_reduction, times: 3, types: [Normal]}
+
+- casting: Cloud Form
+  lists: [Weather]
+  text: "DR2 [Normal]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal]}
+
+- casting: Seasonal Form
+  lists: [Seasonal]
+  text: "DR2 [Normal]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal]}
+
+- casting: Dire Form <n>
+  lists: [Dark Druids]
+  text: "DR2 [Normal]. Additional selections increase the DR by 2 each time."
+  effects:
+    - {type: damage_reduction, times: 2, types: [Normal]}
+
+# Toughness, Dexterity, Transcend Armour ----------------------------------------------
+
+- casting: Toughness <n>
+  lists: [Order, Death, Might]
+  text: "This miracle increases the targets Toughness by <n>."
+  effects:
+    - {type: toughness}
+
+- casting: Mystic Toughness <n>
+  lists: [Spellsword]
+  text: "This spell increases the target’s Toughness by <n>."
+  effects:
+    - {type: toughness}
+
+- casting: Dexterity <n>
+  lists: [Life, Chaos, Freedom]
+  text: "Dexterity <n> increases the target’s Dexterity by <n>."
+  effects:
+    - {type: dexterity}
+
+- casting: Mystic Dexterity <n>
+  lists: [Spellsword]
+  text: "Dexterity <n> increases the target’s Dexterity by <n>."
+  effects:
+    - {type: dexterity}
+
+- casting: Transcend Armour <n>
+  lists: [General]
+  text: "This spell increases the character’s Transcend Armour skill by <n>."
+  effects:
+    - {type: transcend_armour}
+
+# Reviewed: no effect on combat values ------------------------------------------------
 
 - casting: Protection
   lists: [Order]
@@ -158,3 +379,13 @@
   lists: [Weather]
   text: "For 15 minutes the character can cause <n> points of Power damage with their main hand."
   note: A hand-attack effect, left out for now (R172).
+
+- casting: Spell Weave <n>
+  lists: [General]
+  text: "Spell Weave allows two spells (one of level <n> and one of level <n> or less) that are usually incompatible to be combined together."
+  note: Lets two protective spells of different Schools stack; not modelled.
+
+- casting: Wall of Air <n>
+  lists: [Air]
+  text: "This spell allows the caster to create an immovable, solid wall of air up to 10’ long"
+  note: Protects those behind a wall, not the character's own armour.

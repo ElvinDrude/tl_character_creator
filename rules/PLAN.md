@@ -574,6 +574,21 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 2b-i (committed `HASH`): armour casting effects as data.
+  - New casting effect types (`rules.casting_effects`): Normal armour (armouring, with
+    any targets it works against), Power armour, piece protection (Strengthen on
+    armour; halved on a suit), damage reduction (types, targets, what it stacks with),
+    Toughness, Dexterity and Transcend Armour levels.
+  - Curated: Iron / Bark / Fur Skin, Mystic Armour, Harden (two options), Eye of the
+    Storm, Fire / Storm Skin, Elemental Protection and Bless on a person (notes: R193),
+    Strengthen on armour (R191, R195), Displacement, Camouflage, the Immunities, Life
+    Shield and Hide in Shadows (notes), the eleven Forms' damage reduction (every
+    selection: R192; Light Form with Displacement, Earth Form with Metal Immunity),
+    Toughness / Dexterity castings, Transcend Armour; the other candidates (Spell
+    Weave, Wall of Air) reviewed with no effects. `armour_candidates` finds 40: an
+    Effect that gains, gives, provides or increases armour, protection or DR (the
+    tighter search, user 2026-12-26). The Bladesinger's Mystic Armour trade (Normal
+    2n).
 - M5b, slice 2a-ii (committed `c6a51b8`): what armour costs and gives beyond protection.
   - Each layer's armour points (base and quality's protection, less quality spent on
     that penalty; doubled without skill, none if it gives no protection); the
@@ -917,7 +932,7 @@ changes what a character saves). To design with the user; the rules found so far
       R190; Manoeuvre in Armour, Transcend Armour), effective Dexterity, Troll Skin /
       Magnetic Beast Alloy DR.
   - 2b: armour castings, in two parts:
-    - 2b-i: their effects as curated data (Strengthen on armour: R191; Iron / Bark / Fur
+    - 2b-i (done, `HASH`): their effects as curated data (Strengthen on armour: R191; Iron / Bark / Fur
       Skin, Mystic Armour, Harden, Eye of the Storm; Fire / Storm Skin; Displacement,
       Camouflage, the Immunities; the Forms' options: R192; Toughness and Dexterity
       castings; Transcend Armour; conditional ones as notes: R193), and the review of
