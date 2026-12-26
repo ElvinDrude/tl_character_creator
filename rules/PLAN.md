@@ -576,7 +576,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     blocked.
 - Code review (2026-12-26, in progress): a full review before M6 (rules pages covered,
   rulings the pages already settle or contradict, simplicity and organisation).
-  - Done (awaiting commit): the rules data set is loaded once per test run (a session
+  - Done (committed `67eab0f`, `163802a`): the rules data set is loaded once per test run (a session
     fixture in `tests/conftest.py`; the suite takes ~35 s, was ~100 s). The snapshot
     tools (`fetch_rules`, `report_changes`, `find_prereq_gaps`, `draft_casting_effects`)
     moved from `rules/` into `src/tl_character_creator/extract/` (run as
