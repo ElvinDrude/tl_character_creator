@@ -25,6 +25,7 @@ Run `python -m tl_character_creator.rules` for the report.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 
@@ -78,6 +79,16 @@ class SubtypeCuration(FrozenModel):
     )
 
 
+class GuildPart(StrEnum):
+    """The parts of a guild page whose items are curated (`GuildCuration`'s
+    fields)."""
+
+    BONUSES = "bonuses"
+    ADVANCED_TRAINING = "advanced_training"
+    REQUIREMENTS = "requirements"
+    RESTRICTIONS = "restrictions"
+
+
 class GuildCuration(FrozenModel):
     """Curated effects for one guild."""
 
@@ -92,11 +103,21 @@ class GuildCuration(FrozenModel):
     choices: list[Choice] = Field(default_factory=list[Choice])
     """Choices made once and referred to by several effects (`requires_choice`)."""
 
+    def part(self, part: GuildPart) -> list[CuratedItem]:
+        """The curated items of one part of the guild page."""
+        parts = {
+            GuildPart.BONUSES: self.bonuses,
+            GuildPart.ADVANCED_TRAINING: self.advanced_training,
+            GuildPart.REQUIREMENTS: self.requirements,
+            GuildPart.RESTRICTIONS: self.restrictions,
+        }
+        return parts[part]
+
     def items(self) -> Iterator[tuple[str, CuratedItem]]:
         """Every curated item, with where it is ("Druids / Tree / Oak")."""
-        for field in ("bonuses", "advanced_training", "requirements", "restrictions"):
-            for item in getattr(self, field):
-                yield f"{self.guild} / {field}", item
+        for part in GuildPart:
+            for item in self.part(part):
+                yield f"{self.guild} / {part}", item
 
         for subtype_name, sub in self.subtypes.items():
             for item in sub.bonuses:
@@ -233,9 +254,13 @@ def _compare_guild(
     _compare(
         f"{name} / bonuses", [b.text for b in guild.bonuses], curation.bonuses, report
     )
-    for field in ("advanced_training", "requirements", "restrictions"):
-        extracted: list[str] = [item.text for item in getattr(guild, field)]
-        _compare(f"{name} / {field}", extracted, getattr(curation, field), report)
+    for part in (
+        GuildPart.ADVANCED_TRAINING,
+        GuildPart.REQUIREMENTS,
+        GuildPart.RESTRICTIONS,
+    ):
+        extracted: list[str] = [item.text for item in getattr(guild, part)]
+        _compare(f"{name} / {part}", extracted, curation.part(part), report)
 
     subtypes = {s.name: s for s in guild.subtypes}
     for subtype_name, sub in curation.subtypes.items():

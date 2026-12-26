@@ -16,6 +16,7 @@ from enum import StrEnum
 from pydantic import Field
 
 from .frozen import FrozenModel
+from .skill_names import SkillChain
 from .weapons import WeaponType
 
 
@@ -99,6 +100,11 @@ class ShieldSize(StrEnum):
 
     SMALL = "Small"
     LARGE = "Large"
+
+    @property
+    def chain(self) -> SkillChain:
+        """The skill chain for shields of this size ("Small Shield")."""
+        return SkillChain(f"{self} Shield")
 
 
 class BodyLocation(StrEnum):

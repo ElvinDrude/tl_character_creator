@@ -173,7 +173,7 @@ def character_sheet(
         HeroAbilityEntry(
             name=h.name,
             tier=h.tier,
-            source=h.source,
+            source=h.source_label(),
             text=h.text,
             parameters=dict(h.parameters),
             known=known(h.name, engine) is not None,

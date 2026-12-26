@@ -51,9 +51,10 @@ from ..engine.details import (
     identity,
     implied_detail,
 )
-from ..rules.adepts import AdeptCuration, Need
+from ..rules.adepts import AdeptCuration, Need, SkillNeed
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import (
+    REPEATABLE_CASTINGS,
     CastingKind,
     CastingList,
 )
@@ -91,10 +92,6 @@ per hour (Skills page)."""
 MOST_OWNED: dict[str, int] = {SkillName.FAVOURED_WEAPON: 2, SkillName.CHOSEN_WEAPON: 2}
 """Rows with a limit on purchases ("A character can only have up to two Favoured
 Weapons"; Chosen Weapon "may be purchased twice")."""
-
-REPEATABLE_CASTINGS = ("summon undead servant",)
-"""Casting chains that may be learnt again for a new instance: "if a character has
-only learnt this miracle once they cannot animate multiple corpses" (Death)."""
 
 _COMBINED_CASTINGS: dict[str, CastingKind] = {
     SkillName.MULTICAST: CastingKind.SPELL,
@@ -688,14 +685,11 @@ def _extra_adept(
 
 def _meets(need: Need, state: CharacterState, engine: CostEngine) -> bool:
     """Whether the character owns a skill meeting a curated need."""
-    if need.skill is not None:
+    if isinstance(need, SkillNeed):
         return state.owns(SkillPurchase(skill=need.skill, level=need.level))
 
-    step = need.step
-    if step is None:
-        return False
-
-    chains = engine.curation.skill_groups.groups.get(need.group or "", [])
+    chains = engine.curation.skill_groups.groups.get(need.group, [])
     return any(
-        state.owns(SkillPurchase(skill=chain_step(chain, step))) for chain in chains
+        state.owns(SkillPurchase(skill=chain_step(chain, need.step)))
+        for chain in chains
     )

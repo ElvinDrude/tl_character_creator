@@ -24,7 +24,8 @@ from pydantic import Field
 from ..engine import CostEngine, SkillPurchase
 from ..engine.base import ActiveEffect
 from ..engine.details import Detail
-from ..rules.effects import Armour, RaceStatChange, Stat, StatBonus, amount_value
+from ..rules.curation import GuildPart
+from ..rules.effects import Armour, RaceStatChange, StatBonus, amount_value
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import BonusTag
 from ..rules.names import (
@@ -36,6 +37,7 @@ from ..rules.skill_names import (
     MasteryStep,
     SkillName,
 )
+from ..rules.stats import THRESHOLD_SKILLS, Stat
 from .state import CharacterState
 
 _LEVEL_STATS = {
@@ -94,20 +96,19 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
         if amount:
             breakdown.setdefault(stat, []).append(f"{why}: {amount:+d}")
 
-    for stat in (Stat.LIFE, Stat.MANA, Stat.STANDING):
-        start = getattr(race, stat.value).start
+    for stat in THRESHOLD_SKILLS:
+        start = race.stat_block(stat).start
         for bonus in bonuses:
             effect = bonus.active.effect
             if isinstance(effect, RaceStatChange) and effect.stat is stat:
                 start = effect.start if effect.start is not None else start
 
         add(stat, start, f"{race.name} start")
-        add(stat, state.stat_points(stat.value, bought_only=False), "points owned")
+        add(stat, state.stat_points(stat, bought_only=False), "points owned")
 
     add(Stat.DEATH_THRESHOLD, race.death_threshold, f"{race.name}")
     for change in state.stat_changes:  # lasting changes (`changes`)
-        stat = Stat.LIFE if change.stat == "life" else Stat.DEATH_THRESHOLD
-        add(stat, change.amount, change.reason.replace("_", " "))
+        add(change.stat, change.amount, change.reason.replace("_", " "))
 
     for stat, skill in _LEVEL_STATS.items():
         add(stat, highest_level(state, skill), skill)
@@ -197,7 +198,9 @@ def bonuses_in_force(state: CharacterState, engine: CostEngine) -> list[BonusInF
     for former in state.former_guilds:
         tags = _bonus_tags(engine, former.guild)
         past = context.model_copy(update={"guild": None, "rank": former.rank})
-        for active in engine.guild_effects(former.membership(), past, ("bonuses",)):
+        for active in engine.guild_effects(
+            former.membership(), past, (GuildPart.BONUSES,)
+        ):
             tag = tags.get(active.source)
             if tag not in _KEPT_TAGS:
                 continue

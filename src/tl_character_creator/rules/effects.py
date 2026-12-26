@@ -31,6 +31,8 @@ from .casting_effects import CastingOption
 from .castings import CastingKind, CastingListKind
 from .equipment import Quality
 from .frozen import FrozenModel
+from .skill_names import MasteryStep
+from .stats import Stat, ThresholdStat
 
 
 def _parse_factor(value: object) -> Fraction:
@@ -154,8 +156,8 @@ class SkillSelector(FrozenModel):
     category: list[str] = Field(default_factory=list[str])
     group: list[str] = Field(default_factory=list[str])
     chain: list[str] = Field(default_factory=list[str])
-    steps: StepSet | list[str] | None = None
-    up_to: str | None = None
+    steps: StepSet | list[MasteryStep] | None = None
+    up_to: MasteryStep | None = None
     include: list[str] = Field(default_factory=list[str])
     exclude: list[str] = Field(default_factory=list[str])
     details: list[str] = Field(default_factory=list[str])
@@ -525,19 +527,6 @@ class Requirement(_EffectBase):
 # Stats and protection --------------------------------------------------------------
 
 
-class Stat(StrEnum):
-    """Character statistics that bonuses change."""
-
-    LIFE = "life"
-    MANA = "mana"
-    STANDING = "standing"
-    WILLPOWER = "willpower"
-    TOUGHNESS = "toughness"
-    DEXTERITY = "dexterity"
-    STRENGTH = "strength"
-    DEATH_THRESHOLD = "death_threshold"
-
-
 class StatBonus(_EffectBase):
     """Add to a statistic (Strength counts steps: 1 Strength, 2 Double Strength)."""
 
@@ -550,7 +539,7 @@ class RaceStatChange(_EffectBase):
     """Replace a race's starting value and/or threshold for a stat."""
 
     type: Literal[EffectType.RACE_STAT_CHANGE] = EffectType.RACE_STAT_CHANGE
-    stat: Stat
+    stat: ThresholdStat
     start: int | None = None
     threshold: int | None = None
 
@@ -722,7 +711,7 @@ class Equipment(_EffectBase):
     """An item granted by the guild (Defender officers)."""
 
     type: Literal[EffectType.EQUIPMENT] = EffectType.EQUIPMENT
-    quality: str
+    quality: Quality
     choose: list[str]
 
 

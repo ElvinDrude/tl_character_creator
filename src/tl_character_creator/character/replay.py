@@ -69,6 +69,7 @@ from ..rules.changelog import ChangeKind
 from ..rules.characters import mp_rate
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
+from ..rules.favour import GIFT_MINIMUM_RANK, THRESHOLD_INCREASE
 from ..rules.formulas import FormulaKind
 from ..rules.frozen import FrozenModel
 from ..rules.names import MASTERY_STEPS, skill_base_name
@@ -153,8 +154,6 @@ from .events import (
     UseInfluence,
 )
 from .favour import (
-    GIFT_MINIMUM_RANK,
-    THRESHOLD_INCREASE,
     boon_favour,
     favour_balance,
     is_adept,
@@ -183,6 +182,7 @@ from .state import (
     CharacterState,
     EventFinding,
     FreeOrigin,
+    HeroSource,
     Membership,
     Missing,
     Owned,
@@ -362,7 +362,7 @@ class Replayer:
             cost = self._spend_favour(index, event, state, findings)
         elif isinstance(event, GainHeroAbility):
             findings += gain_hero_ability(
-                event.ability, "granted", index, state, self._engine
+                event.ability, HeroSource.GRANTED, index, state, self._engine
             )
         elif isinstance(event, GainInfluence):
             findings += gain_influence(event, index, state, self._engine)
@@ -883,8 +883,8 @@ class Replayer:
 
         if isinstance(boon, ThresholdIncrease):
             gained = THRESHOLD_INCREASE[boon.stat]
-            stat = boon.stat.value
-            state.threshold_bonus[stat] = state.threshold_bonus.get(stat, 0) + gained
+            bonus = state.threshold_bonus.get(boon.stat, 0)
+            state.threshold_bonus[boon.stat] = bonus + gained
         elif isinstance(boon, AdeptSkill):
             if not is_adept(boon.purchase):
                 findings.append(
@@ -955,7 +955,7 @@ class Replayer:
         elif isinstance(boon, HeroAbilityBoon):
             findings.append(_refs_approve("a Hero Ability"))
             findings += gain_hero_ability(
-                boon.ability, "Kingdom Favour", index, state, self._engine
+                boon.ability, HeroSource.KINGDOM_FAVOUR, index, state, self._engine
             )
         else:
             findings.append(_refs_approve("Restoration of the Spirit"))

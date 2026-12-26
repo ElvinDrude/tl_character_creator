@@ -19,6 +19,16 @@ from .models import Restriction
 from .names import chain_and_step
 from .skill_names import LORE_CHAINS, RITUAL_SKILLS, MasteryStep, SkillName
 
+UNDEAD_SERVANT = "summon undead servant"
+"""The Summon Undead Servant chain (Death), as `names.chain_name` gives it."""
+
+REPEATABLE_CASTINGS = (UNDEAD_SERVANT,)
+"""Casting chains that may be learnt again for a new instance: "if a character has
+only learnt this miracle once they cannot animate multiple corpses" (Death)."""
+
+LIFE_PER_DEATH_THRESHOLD = 250
+"""Summon Undead Servant: "each Death Threshold being equivalent to 250 Life Points"."""
+
 
 class CastingKind(StrEnum):
     """What a list holds: spells (Learn Spell), miracles (Learn Miracle), or traps

@@ -27,7 +27,7 @@ from tl_character_creator.rules.equipment import StrengthClass
 from tl_character_creator.rules.models import Race
 from tl_character_creator.rules.names import skill_base_name
 from tl_character_creator.rules.paths import PATHS
-from tl_character_creator.rules.skill_names import MasteryStep, SkillName
+from tl_character_creator.rules.skill_names import ADEPT_ROWS, MasteryStep, SkillName
 from tl_character_creator.rules.skill_rules import (
     AdeptAbility,
     ArmourSkillRules,
@@ -63,10 +63,6 @@ _PATHS_BARRED = re.compile(
     r"character cannot follow the Path of (?P=paths) once"
 )
 """The page's sentence on Paths a skill can't be combined with."""
-
-ADEPTS = ("Weapon Adept", "Armour Adept", "Magic Adept", "Miracle Adept")
-"""The Adept skills whose abilities are listed on the page."""
-
 
 _STEP_DAMAGE = re.compile(r"do (\d+) additional points of damage")
 _WEAPON_STEP = re.compile(r"^<(?:Melee|Throwing|Missile) Weapon> (?P<step>.+)$")
@@ -130,7 +126,7 @@ def extract_skill_rules(pages: SnapshotPages, race: Race) -> SkillPageRules:
                 _check_row(needs, rows)
                 prerequisites.append(SkillPrerequisite(skill=skill, needs=needs))
 
-        if skill in ADEPTS:
+        if skill in ADEPT_ROWS:
             _check_row(skill, rows)
             abilities += _abilities(skill, dd)
 
@@ -210,16 +206,19 @@ def _armour_rules(soup: BeautifulSoup) -> ArmourSkillRules:
     if len(steps) != len(MasteryStep) or len(caps) != 1:
         raise ValueError(f"{SKILLS_PAGE}: armour steps' protection or cap not found")
 
-    combination, enhanced = found["Combination"], found["Enhanced Combination"]
+    combination = found[SkillName.COMBINATION]
+    enhanced = found[SkillName.ENHANCED_COMBINATION]
     return ArmourSkillRules(
         step_protection=steps,
         cap_multiple=caps.pop(),
-        combination=_number_word(_LAYERS_PLUS, combination, "Combination"),
-        combination_step=_layers_step(combination, "Combination"),
+        combination=_number_word(_LAYERS_PLUS, combination, SkillName.COMBINATION),
+        combination_step=_layers_step(combination, SkillName.COMBINATION),
         enhanced_combination=_number_word(
-            _LAYERS_PLUS, enhanced, "Enhanced Combination"
+            _LAYERS_PLUS, enhanced, SkillName.ENHANCED_COMBINATION
         ),
-        enhanced_combination_step=_layers_step(enhanced, "Enhanced Combination"),
+        enhanced_combination_step=_layers_step(
+            enhanced, SkillName.ENHANCED_COMBINATION
+        ),
         manoeuvre_per_level=_number_word(
             _MANOEUVRE,
             found[SkillName.MANOEUVRE_IN_ARMOUR],

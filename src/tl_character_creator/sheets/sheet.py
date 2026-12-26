@@ -50,9 +50,7 @@ from ..engine import (
     Purchase,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
-from ..engine.context import THRESHOLD_SKILLS
 from ..engine.details import (
     AdeptDetail,
     ArmourDetail,
@@ -77,6 +75,7 @@ from ..rules.paths import (
     casting_order,
 )
 from ..rules.skill_names import SkillName, chain_step
+from ..rules.stats import THRESHOLD_SKILLS
 from ..rules.weapons import WeaponType, weapon_types
 
 
@@ -330,7 +329,7 @@ def _level_purchase(
     """One level (or threshold point) of a skill."""
     for stat, skill in THRESHOLD_SKILLS.items():
         if skill_base_name(name) == skill:
-            return StatPurchase(stat=ThresholdStat(stat), bought_before=level - 1)
+            return StatPurchase(stat=stat, bought_before=level - 1)
 
     base = skill_base_name(name)
     casting_list = None

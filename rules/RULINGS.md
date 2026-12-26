@@ -807,13 +807,15 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   all their Kingdom Favour on it, e.g. a Human Mage). Each one only changes the price of
   points bought after it.
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/character/favour.py`,
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/rules/favour.py`,
+    `src/tl_character_creator/character/favour.py`,
     `src/tl_character_creator/engine/pricing.py`.
 - **R129** — Arcane Tuition prices a spell at Mage cost and a miracle at Priest cost for
   the race. Every tuition (Arcane, Battle, Scouting) covers a single purchase (the
   Mana / Standing / Life points excepted, as the page says).
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
-    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/character/favour.py`.
+    `rules/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/rules/favour.py`,
+    `src/tl_character_creator/character/favour.py`.
 - **R130** — Hero Abilities can be invented by the Character Refs at any time, often
   following the example list but for other skills (a Flexible Fighter for axes, an adept
   for another spell). The app keeps a curated list of known Hero Abilities, each with its
@@ -847,6 +849,7 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   weapons, armour, foci, base items). Taken as value instead, each Favour gives up to 21
   groats with no Rank limit: a Rank 60 character can spend 3 Favour on 63 groats.
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/rules/favour.py`,
     `src/tl_character_creator/character/events.py`,
     `src/tl_character_creator/character/replay.py`.
 - **R209** — Removing a stat point (Life, Mana or Standing) removes the latest one
@@ -873,6 +876,7 @@ From the questions on the Barbarian companions (M4b step 5).
 - **R137** — A Witch Doctor's one school covers Magic Ritual and Enchant Item: either in
   a school other than their primary school is blocked.
   - Pages: Barbarians (538). Date: 2026-12-25. Applied in:
+    `src/tl_character_creator/rules/companions.py`,
     `src/tl_character_creator/character/companions.py`.
 - **R138** — A Witch Doctor who changes school loses the Magic Ritual and Enchant Item
   levels of the old school: removed with no refund (kept on the record), like the CP spent

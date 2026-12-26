@@ -31,7 +31,6 @@ from tl_character_creator.rules.effects import (
     Restricted,
     SchoolBalance,
     SkillSelector,
-    Stat,
     TemporarySkills,
     Title,
     TitleStep,
@@ -40,6 +39,7 @@ from tl_character_creator.rules.effects import (
     amount_value,
 )
 from tl_character_creator.rules.selectors import resolve_skills
+from tl_character_creator.rules.stats import Stat
 
 CURATED_GUILDS = [
     "Guards",

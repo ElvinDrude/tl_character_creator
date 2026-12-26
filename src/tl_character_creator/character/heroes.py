@@ -43,6 +43,7 @@ from .state import (
     CharacterState,
     EventFinding,
     HeroAbilityHeld,
+    HeroSource,
     InfluenceHeld,
     block,
     note,
@@ -67,10 +68,11 @@ def hero_effects(
 
 def gain_hero_ability(
     ability: HeroAbility,
-    source: str,
+    source: HeroSource,
     index: int,
     state: CharacterState,
     engine: CostEngine,
+    influence: str | None = None,
 ) -> list[EventFinding]:
     """Add a Hero Ability (or Favour to one held from Kingdom Favour), applying the
     refunds of any `price_difference` it newly brings."""
@@ -89,7 +91,8 @@ def gain_hero_ability(
         (
             h
             for h in state.hero_abilities
-            if h.name == ability.name and h.source == source == "Kingdom Favour"
+            if h.name == ability.name
+            and h.source is source is HeroSource.KINGDOM_FAVOUR
         ),
         None,
     )
@@ -104,6 +107,7 @@ def gain_hero_ability(
             text=ability.text,
             source=source,
             index=index,
+            influence=influence,
         )
         state.hero_abilities.append(held)
 
@@ -276,8 +280,9 @@ def gain_influence(
     if event.hero_ability is None:
         return []
 
-    source = f"influence: {event.name}"
-    return gain_hero_ability(event.hero_ability, source, index, state, engine)
+    return gain_hero_ability(
+        event.hero_ability, HeroSource.INFLUENCE, index, state, engine, event.name
+    )
 
 
 def use_influence(event: UseInfluence, state: CharacterState) -> list[EventFinding]:
@@ -310,9 +315,7 @@ def remove_influence(name: str, state: CharacterState) -> list[EventFinding]:
         return [block(CharacterCheck.INFLUENCE, f"no Spiritual Influence {name!r}")]
 
     held.removed = True
-    state.hero_abilities = [
-        h for h in state.hero_abilities if h.source != f"influence: {name}"
-    ]
+    state.hero_abilities = [h for h in state.hero_abilities if h.influence != name]
     return []
 
 

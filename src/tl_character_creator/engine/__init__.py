@@ -13,7 +13,6 @@ from .context import (
     PurchaseKind,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
 from .details import (
     AdeptDetail,
@@ -55,7 +54,6 @@ __all__ = [
     "Severity",
     "SkillPurchase",
     "StatPurchase",
-    "ThresholdStat",
     "TrapDetail",
     "WeaponDetail",
 ]

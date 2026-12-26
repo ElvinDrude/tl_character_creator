@@ -36,6 +36,7 @@ from ..rules.castings import (
     CastingList,
     rank_to_learn,
 )
+from ..rules.curation import GuildPart
 from ..rules.effects import (
     CastingListAccess,
     ForbidSkills,
@@ -107,9 +108,7 @@ class AccessChecker(RulesView):
         race = self.race(context)
         target = self.target(purchase, context)
         section = self.section(context)
-        effects = self.effects(
-            context, ("bonuses", "advanced_training", "requirements", "restrictions")
-        )
+        effects = self.effects(context, tuple(GuildPart))
         findings: list[Finding] = []
         findings += self._rank_to_learn(target, context)
         findings += self._training_and_request(target, race, context, section, effects)
@@ -288,7 +287,7 @@ class AccessChecker(RulesView):
                     for e in self.guild_effects(
                         GuildMembership(guild=active.effect.guild),
                         context,
-                        ("advanced_training",),
+                        (GuildPart.ADVANCED_TRAINING,),
                     )
                     if isinstance(e.effect, TrainingAccess)
                 ]

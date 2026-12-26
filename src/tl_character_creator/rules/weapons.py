@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from .skill_names import SkillChain
+
 
 class WeaponType(StrEnum):
     """The weapon types skills are learnt for (Skills page's lists; Claw: R125)."""
@@ -31,30 +33,40 @@ class WeaponType(StrEnum):
     TWO_HANDED_CROSSBOW = "2H Crossbow"
 
 
-WEAPON_CHAINS: dict[WeaponType, str | None] = {
-    WeaponType.ONE_HANDED_SHARP: "1H Weapon",
-    WeaponType.ONE_HANDED_BLUNT: "1H Weapon",
-    WeaponType.TWO_HANDED_SHARP: "2H Weapon",
-    WeaponType.TWO_HANDED_BLUNT: "2H Weapon",
-    WeaponType.TWO_HANDED_POLEARM: "2H Weapon",
-    WeaponType.FIST: "Fist",
+WEAPON_CHAINS: dict[WeaponType, SkillChain | None] = {
+    WeaponType.ONE_HANDED_SHARP: SkillChain.ONE_HANDED_WEAPON,
+    WeaponType.ONE_HANDED_BLUNT: SkillChain.ONE_HANDED_WEAPON,
+    WeaponType.TWO_HANDED_SHARP: SkillChain.TWO_HANDED_WEAPON,
+    WeaponType.TWO_HANDED_BLUNT: SkillChain.TWO_HANDED_WEAPON,
+    WeaponType.TWO_HANDED_POLEARM: SkillChain.TWO_HANDED_WEAPON,
+    WeaponType.FIST: SkillChain.FIST,
     WeaponType.CLAW: None,
-    WeaponType.DAGGER: "Dagger",
-    WeaponType.STAFF: "Staff",
-    WeaponType.THROWING_SHARP: "Throwing",
-    WeaponType.THROWING_BLUNT: "Throwing",
-    WeaponType.LONGBOW: "Longbow",
-    WeaponType.ONE_HANDED_CROSSBOW: "1H Crossbow",
-    WeaponType.TWO_HANDED_CROSSBOW: "2H Crossbow",
+    WeaponType.DAGGER: SkillChain.DAGGER,
+    WeaponType.STAFF: SkillChain.STAFF,
+    WeaponType.THROWING_SHARP: SkillChain.THROWING,
+    WeaponType.THROWING_BLUNT: SkillChain.THROWING,
+    WeaponType.LONGBOW: SkillChain.LONGBOW,
+    WeaponType.ONE_HANDED_CROSSBOW: SkillChain.ONE_HANDED_CROSSBOW,
+    WeaponType.TWO_HANDED_CROSSBOW: SkillChain.TWO_HANDED_CROSSBOW,
 }
 """Weapon type -> the race-table chain its skills are bought on (prices "As Weapon
 Expertise" too). Player characters have no Claw chain: Claw is for Weapon Adepts
 through the Claw Hand miracle (R125)."""
 
-ARMOUR_CHAINS = ("Furs/Leather", "Reinforced Leather", "Chain", "Banded", "Plate")
+ARMOUR_CHAINS = (
+    SkillChain.FURS_LEATHER,
+    SkillChain.REINFORCED_LEATHER,
+    SkillChain.CHAIN,
+    SkillChain.BANDED,
+    SkillChain.PLATE,
+)
 """The armour chains (Furs/Leather is one skill for buying: R21)."""
 
-ARMOUR_SKILLS = {"Fur": "Furs/Leather", "Leather": "Furs/Leather", "Scale": "Banded"}
+ARMOUR_SKILLS = {
+    "Fur": SkillChain.FURS_LEATHER,
+    "Leather": SkillChain.FURS_LEATHER,
+    "Scale": SkillChain.BANDED,
+}
 """The armour table's Skill column entries bought on another chain: Fur and Leather are
 one skill (R21); Scale counts as Banded (R165)."""
 

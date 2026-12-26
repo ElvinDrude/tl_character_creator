@@ -22,7 +22,9 @@ import re
 from collections.abc import Callable
 
 from ..engine import CastingPurchase, CostEngine, Purchase
+from ..rules.castings import LIFE_PER_DEATH_THRESHOLD, UNDEAD_SERVANT
 from ..rules.names import chain_name
+from ..rules.stats import Stat
 from .events import (
     Buy,
     ChangeReason,
@@ -44,10 +46,6 @@ from .state import (
     warning,
 )
 
-LIFE_PER_DEATH_THRESHOLD = 250
-"""Summon Undead Servant: "each Death Threshold being equivalent to 250 Life Points"."""
-
-_SERVANT = "summon undead servant"
 _TRAILING_NUMBER = re.compile(r"(\d+)$")
 
 REBIRTH_SHARE = 10
@@ -58,7 +56,7 @@ def death_threshold(state: CharacterState, engine: CostEngine) -> int:
     """The race's Death Threshold plus lasting changes."""
     race = engine.dataset.race(state.race).death_threshold
     return race + sum(
-        c.amount for c in state.stat_changes if c.stat == LastingStat.DEATH_THRESHOLD
+        c.amount for c in state.stat_changes if c.stat is Stat.DEATH_THRESHOLD
     )
 
 
@@ -71,7 +69,7 @@ def _record(
 ) -> None:
     """Record a lasting change."""
     state.stat_changes.append(
-        StatChange(index=index, stat=stat.value, amount=amount, reason=reason.value)
+        StatChange(index=index, stat=stat, amount=amount, reason=reason)
     )
 
 
@@ -119,7 +117,7 @@ def servant_sacrifice(
     if not isinstance(purchase, CastingPurchase):
         return []
 
-    if chain_name(purchase.entry) != _SERVANT:
+    if chain_name(purchase.entry) != UNDEAD_SERVANT:
         return []
 
     number = _TRAILING_NUMBER.search(purchase.entry)
@@ -128,7 +126,7 @@ def servant_sacrifice(
         thresholds = math.ceil(life / LIFE_PER_DEATH_THRESHOLD)
         _record(
             index,
-            LastingStat.DEATH_THRESHOLD,
+            Stat.DEATH_THRESHOLD,
             -thresholds,
             ChangeReason.UNDEAD_SERVANT,
             state,
@@ -141,7 +139,7 @@ def servant_sacrifice(
             *_threshold_findings(state, engine),
         ]
 
-    _record(index, LastingStat.LIFE, -life, ChangeReason.UNDEAD_SERVANT, state)
+    _record(index, Stat.LIFE, -life, ChangeReason.UNDEAD_SERVANT, state)
     return [
         note(CharacterCheck.STAT_CHANGE, f"{life} Life sacrificed for {purchase.entry}")
     ]
@@ -167,7 +165,7 @@ def remove_purchases(
             continue
 
         owned.lost = True
-        owned.removed = event.reason.value
+        owned.removed = event.reason
         removed.append(purchase_name(owned.purchase))
         if event.refund:
             refunded += owned.cost

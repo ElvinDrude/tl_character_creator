@@ -23,12 +23,23 @@ from ..engine import (
     Purchase,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
 from ..rules.castings import CastingKind
+from ..rules.favour import (
+    ARCANE_CLASSES,
+    FAVOUR_EVERY,
+    GIFT_GROATS,
+    THRESHOLD_INCREASE,
+    TUITION_CATEGORIES,
+    TUITION_CLASSES,
+    TUITION_POINTS,
+    TUITION_STATS,
+    TuitionKind,
+)
 from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
 from ..rules.skill_names import ADEPT_ROWS
+from ..rules.stats import Stat
 from .events import (
     AdeptSkill,
     Boon,
@@ -38,43 +49,8 @@ from .events import (
     SpecialTuition,
     ThresholdIncrease,
     Tuition,
-    TuitionKind,
 )
 from .state import CharacterState, FavourSpent
-
-FAVOUR_EVERY = 20
-"""Kingdom Favour due: Rank / 20 ("a character gains Kingdom Favour points equal to
-their Rank/20")."""
-
-THRESHOLD_INCREASE = {
-    ThresholdStat.LIFE: 9,
-    ThresholdStat.MANA: 20,
-    ThresholdStat.STANDING: 20,
-}
-"""Threshold Increase: "Life Threshold by 9, or their Mana/Standing Threshold by 20"."""
-
-GIFT_MINIMUM_RANK = {1: 20, 2: 60, 3: 100}
-"""Gift of Wealth equipment: the minimum Rank for the Favour spent (the page's table;
-taken as value instead, there's no Rank limit: R135)."""
-
-GIFT_GROATS = 21
-"""Gift of Wealth as value: up to 21 groats per Favour ("a magic/miraculous item of a
-value up to 21 groats")."""
-
-TUITION_POINTS = {TuitionKind.ARCANE: 10, TuitionKind.BATTLE: 6}
-"""Threshold points one tuition may buy: Arcane 10 Mana / Standing, Battle 6 Life."""
-
-_TUITION_CATEGORIES = {
-    TuitionKind.BATTLE: ("Weapons and Shields", "Armour"),
-    TuitionKind.SCOUTING: ("Knowledge", "Subterfuge"),
-}
-"""Race-table categories a tuition covers ("a weapon, armour or shield skill"; "a
-knowledge or subterfuge skill")."""
-
-_TUITION_STATS = {
-    TuitionKind.ARCANE: (ThresholdStat.MANA, ThresholdStat.STANDING),
-    TuitionKind.BATTLE: (ThresholdStat.LIFE,),
-}
 
 
 def favour_due(state: CharacterState) -> int:
@@ -134,20 +110,16 @@ def describe_boon(boon: Boon) -> str:
 def tuition_class(boon: Tuition, purchase: Purchase, engine: CostEngine) -> str:
     """The class whose base cost a tuition purchase uses: Mage for a spell or Mana,
     Priest for a miracle or Standing (R129), Warrior (Battle), Scout (Scouting)."""
-    if boon.tuition is TuitionKind.BATTLE:
-        return "Warrior"
+    if boon.tuition in TUITION_CLASSES:
+        return TUITION_CLASSES[boon.tuition]
 
-    if boon.tuition is TuitionKind.SCOUTING:
-        return "Scout"
-
+    kind = CastingKind.SPELL  # a spell or Mana
     if isinstance(purchase, CastingPurchase):
         kind = engine.dataset.casting_list(purchase.casting_list).casting_kind
-        return "Mage" if kind is CastingKind.SPELL else "Priest"
+    elif isinstance(purchase, StatPurchase) and purchase.stat is Stat.STANDING:
+        kind = CastingKind.MIRACLE
 
-    if isinstance(purchase, StatPurchase) and purchase.stat is ThresholdStat.STANDING:
-        return "Priest"
-
-    return "Mage"
+    return ARCANE_CLASSES[kind]
 
 
 def tuition_problems(boon: Tuition, race_name: str, engine: CostEngine) -> list[str]:
@@ -155,7 +127,7 @@ def tuition_problems(boon: Tuition, race_name: str, engine: CostEngine) -> list[
     the allowed points of one of its stats."""
     stats = [p for p in boon.purchases if isinstance(p, StatPurchase)]
     if stats:
-        allowed = _TUITION_STATS.get(boon.tuition, ())
+        allowed = TUITION_STATS.get(boon.tuition, ())
         most = TUITION_POINTS.get(boon.tuition, 0)
         if len(stats) != len(boon.purchases) or len({s.stat for s in stats}) > 1:
             return ["a tuition buys points of one stat, or one other purchase"]
@@ -185,8 +157,8 @@ def tuition_problems(boon: Tuition, race_name: str, engine: CostEngine) -> list[
 
     race = engine.dataset.race(race_name)
     category = race.skill(purchase.skill).category
-    if category not in _TUITION_CATEGORIES[boon.tuition]:
-        kinds = " or ".join(_TUITION_CATEGORIES[boon.tuition])
+    if category not in TUITION_CATEGORIES[boon.tuition]:
+        kinds = " or ".join(TUITION_CATEGORIES[boon.tuition])
         return [f"{boon.tuition.value.title()} Tuition is for {kinds} skills"]
 
     return []

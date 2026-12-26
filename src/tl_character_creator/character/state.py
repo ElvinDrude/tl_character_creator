@@ -20,12 +20,14 @@ from ..engine import (
     StatPurchase,
 )
 from ..engine.details import describe, identity
+from ..rules.companions import CompanionAbility
 from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
 from ..rules.paths import (
     casting_order,
 )
-from .events import FreeSource
+from ..rules.stats import ThresholdStat
+from .events import ChangeReason, FreeSource, LastingStat, RemovalReason
 from .findings import CharacterCheck
 from .inventory import Item
 
@@ -102,6 +104,17 @@ def note(check: CharacterCheck, message: str) -> EventFinding:
     return EventFinding(check=check, severity=Severity.NOTE, message=message)
 
 
+class HeroSource(StrEnum):
+    """Where a Hero Ability came from."""
+
+    KINGDOM_FAVOUR = "Kingdom Favour"
+    """Bought with Kingdom Favour: buying it again adds to it."""
+    GRANTED = "granted"
+    """Given by a GM (`GainHeroAbility`)."""
+    INFLUENCE = "influence"
+    """With a Spiritual Influence: lost when it's removed."""
+
+
 class FreeOrigin(StrEnum):
     """Where an owned free purchase came from: a `GrantFree` event's source, or one
     the replay grants itself."""
@@ -135,7 +148,7 @@ class Owned:
     lost: bool = False
     """Lost through a Path change, or removed: kept in the record, but no longer
     owned."""
-    removed: str | None = None
+    removed: RemovalReason | None = None
     """Why it was removed (`RemovePurchases`), if it was."""
 
 
@@ -238,10 +251,19 @@ class HeroAbilityHeld:
     parameters: dict[str, str]
     """Its parameters: the known ability's, changed by the character's."""
     text: str | None
-    source: str
-    """"Kingdom Favour", "granted", or "influence: <name>"."""
+    source: HeroSource
     index: int
     """The event it came from."""
+    influence: str | None = None
+    """The Spiritual Influence it comes with (`HeroSource.INFLUENCE`)."""
+
+    def source_label(self) -> str:
+        """Where it came from, as shown: "Kingdom Favour", "granted", "influence:
+        <name>"."""
+        if self.source is HeroSource.INFLUENCE:
+            return f"{self.source}: {self.influence}"
+
+        return self.source
 
 
 @dataclass(frozen=True)
@@ -249,9 +271,9 @@ class StatChange:
     """A lasting change to Death Threshold or maximum Life."""
 
     index: int
-    stat: str
+    stat: LastingStat
     amount: int
-    reason: str
+    reason: ChangeReason
 
 
 @dataclass
@@ -259,7 +281,7 @@ class CompanionImprovement:
     """CP transferred to the character's Fetch / Spirit Guide (`ImproveCompanion`)."""
 
     index: int
-    ability: str
+    ability: CompanionAbility
     level: int
     """Points bought, the new level, or the new spell slot's level."""
     cost: int
@@ -329,7 +351,9 @@ class CharacterState:
     favour_adjustment: int = 0
     """Kingdom Favour given or withheld beyond the default (`AdjustFavour`)."""
     favour_spent: list[FavourSpent] = field(default_factory=list["FavourSpent"])
-    threshold_bonus: dict[str, int] = field(default_factory=dict[str, int])
+    threshold_bonus: dict[ThresholdStat, int] = field(
+        default_factory=dict[ThresholdStat, int]
+    )
     """Threshold stat -> extra threshold from Kingdom Favour (`PricingContext`)."""
     tuition: list[ChoiceValue] = field(default_factory=list[ChoiceValue])
     """What Kingdom Favour's Special Tuition has opened (`PricingContext`)."""
@@ -438,14 +462,14 @@ class CharacterState:
         bought three times matches three times)."""
         return [o for o in self.held() if matches(wanted, o.purchase)]
 
-    def stat_points(self, stat: str, *, bought_only: bool = True) -> int:
+    def stat_points(self, stat: ThresholdStat, *, bought_only: bool = True) -> int:
         """Points of a threshold stat owned (only those bought with CP, by default:
         they're what counts towards the threshold)."""
         return sum(
             1
             for o in self.held()
             if isinstance(o.purchase, StatPurchase)
-            and o.purchase.stat == stat
+            and o.purchase.stat is stat
             and not (bought_only and o.free)
         )
 

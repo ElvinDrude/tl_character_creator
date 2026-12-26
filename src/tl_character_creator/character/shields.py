@@ -78,7 +78,7 @@ def shield_breakage(
     if quality:
         lines.append(ValueLine(source=f"{shield.quality} quality", amount=quality))
 
-    chain = f"{size} Shield"
+    chain = size.chain
     step = best_step(state, chain)
     problems: list[str] = []
     if step is None:

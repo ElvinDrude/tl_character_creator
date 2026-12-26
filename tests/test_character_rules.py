@@ -31,11 +31,11 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
 from tl_character_creator.engine.details import BackgroundDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, WeaponType, load_curation
 from tl_character_creator.rules.backgrounds import free_background_allowance
+from tl_character_creator.rules.stats import Stat
 
 
 @pytest.fixture(scope="module")
@@ -303,7 +303,7 @@ def test_promotions_give_bonus_cp(replayer: Replayer) -> None:
 
 
 def test_stats_from_purchases(replayer: Replayer, engine: CostEngine) -> None:
-    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE))
+    life = Buy(purchase=StatPurchase(stat=Stat.LIFE))
     replay = play(
         replayer,
         Created(race="Human", classes=["Warrior"], cp=300),
@@ -322,7 +322,7 @@ def test_stats_from_purchases(replayer: Replayer, engine: CostEngine) -> None:
 
 def test_class_section_changes_life(replayer: Replayer, engine: CostEngine) -> None:
     """Barbarian Berserkers: Base Life 33 and Life Threshold 45 (Human's are 30, 30)."""
-    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE))
+    life = Buy(purchase=StatPurchase(stat=Stat.LIFE))
     replay = play(
         replayer, Created(race="Barbarian", classes=["Berserker"], cp=200), *[life] * 31
     )

@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from ..rules.frozen import FrozenModel
-from ..rules.skill_names import SkillName
+from ..rules.stats import ThresholdStat
 from .details import Detail
 
 
@@ -85,8 +85,10 @@ class PricingContext(FrozenModel):
     """Times the character has changed Path: each adds 1 CP to every class-based price
     (Religion page; on the final price, user ruling). Every race-table row is
     class-based."""
-    threshold_bonus: dict[str, int] = Field(default_factory=dict[str, int])
-    """Threshold stat (`ThresholdStat` value) -> extra threshold, from Kingdom Favour's
+    threshold_bonus: dict[ThresholdStat, int] = Field(
+        default_factory=dict[ThresholdStat, int]
+    )
+    """Threshold stat -> extra threshold, from Kingdom Favour's
     Threshold Increase (Life +9, Mana / Standing +20 each; R128)."""
     tuition: list[ChoiceValue] = Field(default_factory=list[ChoiceValue])
     """What Kingdom Favour's Special Tuition opens: counts as Advanced Training."""
@@ -147,22 +149,6 @@ class CastingPurchase(FrozenModel):
     instance: int = Field(default=1, ge=1)
     """Which instance of a casting that may be learnt more than once (each Undead
     Servant is its own Summon Undead Servant chain)."""
-
-
-class ThresholdStat(StrEnum):
-    """The stats whose cost rises with the race's threshold."""
-
-    LIFE = "life"
-    MANA = "mana"
-    STANDING = "standing"
-
-
-THRESHOLD_SKILLS = {
-    ThresholdStat.LIFE: SkillName.ENHANCE_LIFE,
-    ThresholdStat.MANA: SkillName.ENHANCE_MANA,
-    ThresholdStat.STANDING: SkillName.IMPROVE_STANDING,
-}
-"""The race-table skill that buys each threshold stat."""
 
 
 class StatPurchase(FrozenModel):

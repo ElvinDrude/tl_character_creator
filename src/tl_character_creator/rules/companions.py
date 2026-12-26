@@ -17,6 +17,7 @@ from pydantic import Field
 
 from .formulas import Formula
 from .frozen import FrozenModel
+from .skill_names import SkillName
 
 COMPANION_RANK = 5
 """The Rank a companion is called at."""
@@ -26,6 +27,13 @@ MAX_SPELL_SLOT = 10
 
 CHARACTER_CP_FIRST = 50
 """"your first 50 CPs spent must be on your character, not your Fetch"."""
+
+ONE_SCHOOL_CLASS = "Witch Doctor"
+"""The class whose rituals come from one school (Barbarians page; R137), and who loses
+the Fetch's CP on changing school (R138)."""
+
+ONE_SCHOOL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.ENCHANT_ITEM)
+"""The skills limited to the Witch Doctor's school (R137)."""
 
 
 class CompanionKind(StrEnum):

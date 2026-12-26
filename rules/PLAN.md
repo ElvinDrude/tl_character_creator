@@ -679,9 +679,34 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     through `SnapshotPages.page` (split out of `soup`). Same 43 missing / 5
     mismatch / 1 ok; the report's second column is the list, not the table
     section. `/update-rules` runs it after regenerating the data set.
-  - Then: strings where an enum exists (moving `ThresholdStat` and the Kingdom Favour constants into rules/
-    with them);
-    splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /
+  - Done (not yet committed): strings where an enum exists, and rules facts into
+    rules/.
+    - Rules types: `SkillSelector.steps` / `up_to` are `MasteryStep`s (checked on
+      loading; the hand checks went); an Adept need is a `SkillNeed | GroupNeed`
+      (`step` a `MasteryStep`); `ExcludedTypes.types` are `WeaponType`s;
+      `Equipment.quality` is a `Quality` (the Defenders' "Master" is "Masterwork");
+      Hero Ability effects have a `HeroEffectType`.
+    - Names: the weapon, armour and shield chains are `SkillChain` members
+      (`WEAPON_CHAINS`, `ARMOUR_CHAINS`, `ARMOUR_SKILLS`, `ShieldSize.chain`), so
+      `test_skill_names` checks them; selectors and the Skills page extractor use
+      `chain_step`, `ADEPT_ROWS` and `SkillName`.
+    - One `Stat` enum (`rules/stats.py`): `ThresholdStat` and events' `LastingStat`
+      are `Literal` subsets of it (saved files unchanged). `THRESHOLD_SKILLS` is the
+      one table of threshold stats (in order, with the skill buying each; a test
+      checks it covers `ThresholdStat`); `RaceStatChange.stat` is a `ThresholdStat`;
+      `Race.stat_block`; the threshold bonus is keyed by stat.
+    - Kingdom Favour's numbers, `TuitionKind` and the tuition classes and categories
+      are in `rules/favour.py`; the Witch Doctor's one school in `rules/companions.py`;
+      Summon Undead Servant's chain and Life per Death Threshold in `rules/castings.py`.
+      A test checks the named classes, categories and chain exist.
+    - State records hold enums, not `.value` strings: `StatChange`,
+      `CompanionImprovement`, `Owned.removed`; a Hero Ability's source is a
+      `HeroSource` (and the influence's name). The guild's curated parts are a
+      `GuildPart` (`GuildCuration.part`).
+    - Left as strings: `StrengthClass` (the Strength table's rows, a different table
+      from the chains), and the class and category names, which have no enum (the
+      data names them).
+  - Then: splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /
     Sniping, Spellsword skill spells, ability boosts in the armour what-if, guild
     "never wear" rules against the inventory).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.

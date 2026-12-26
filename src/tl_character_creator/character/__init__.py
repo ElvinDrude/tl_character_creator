@@ -55,7 +55,6 @@ from .events import (
     SpendMP,
     ThresholdIncrease,
     Tuition,
-    TuitionKind,
     UseInfluence,
 )
 from .favour import FavourLedger, favour_ledger
@@ -126,7 +125,6 @@ __all__ = [
     "SpendMP",
     "ThresholdIncrease",
     "Tuition",
-    "TuitionKind",
     "UseInfluence",
     "character_sheet",
     "character_stats",

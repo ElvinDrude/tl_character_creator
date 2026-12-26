@@ -10,7 +10,6 @@ from tl_character_creator.character import (
     CharacterCheck,
     Created,
     Event,
-    LastingStat,
     RemovalReason,
     RemovePurchases,
     Replay,
@@ -25,10 +24,10 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
 from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.skill_names import SkillName
+from tl_character_creator.rules.stats import Stat
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +56,7 @@ def checks(replay: Replay, index: int) -> list[tuple[str, Severity]]:
 def raised(times: int = 1) -> list[Event]:
     """Brought back from the dead: Death Threshold -1 each time."""
     change = ChangeStat(
-        stat=LastingStat.DEATH_THRESHOLD, amount=-1, reason=ChangeReason.RESURRECTION
+        stat=Stat.DEATH_THRESHOLD, amount=-1, reason=ChangeReason.RESURRECTION
     )
     return [change] * times
 
@@ -84,7 +83,7 @@ def test_death_threshold_lost_for_good(
     assert character_stats(replay.state, engine).death_threshold == 0
     assert checks(replay, start) == [(CharacterCheck.STAT_CHANGE, Severity.NOTE)]
     steal = ChangeStat(
-        stat=LastingStat.DEATH_THRESHOLD, amount=2, reason=ChangeReason.SOUL_STEAL
+        stat=Stat.DEATH_THRESHOLD, amount=2, reason=ChangeReason.SOUL_STEAL
     )
     over = play(replayer, HUMAN, *raised(), steal)
     assert checks(over, 2) == [(CharacterCheck.STAT_CHANGE, Severity.WARNING)]
@@ -167,7 +166,7 @@ def test_stat_points_can_be_removed(replayer: Replayer, engine: CostEngine) -> N
     """A stat point is removed like any purchase, the latest first: past a threshold
     it cost more, and that's what's refunded."""
     ogre = Created(race="Half-Ogre", classes=["Warrior"], cp=500)  # Mana threshold 20
-    mana = StatPurchase(stat=ThresholdStat.MANA)
+    mana = StatPurchase(stat=Stat.MANA)
     bought = play(replayer, ogre, *[Buy(purchase=mana)] * 21)
     last = bought.results[21].cost or 0
     assert last > (bought.results[1].cost or 0)  # past the threshold
@@ -178,7 +177,7 @@ def test_stat_points_can_be_removed(replayer: Replayer, engine: CostEngine) -> N
         RemovePurchases(purchases=[mana], reason=RemovalReason.OTHER),
     )
     assert checks(replay, 22) == []
-    assert replay.state.stat_points(ThresholdStat.MANA) == 20
+    assert replay.state.stat_points(Stat.MANA) == 20
     assert replay.state.cp_spent == bought.state.cp_spent - last
     before = character_stats(bought.state, engine).mana
     assert character_stats(replay.state, engine).mana == before - 1

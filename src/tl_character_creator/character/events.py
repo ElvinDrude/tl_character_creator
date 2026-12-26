@@ -21,12 +21,13 @@ from ..engine import (
     FavouredDetail,
     Purchase,
     SkillPurchase,
-    ThresholdStat,
 )
 from ..rules.characters import STARTING_CP
 from ..rules.companions import CompanionAbility
 from ..rules.equipment import BodyLocation
+from ..rules.favour import TuitionKind
 from ..rules.frozen import FrozenModel
+from ..rules.stats import Stat, ThresholdStat
 from .findings import CharacterCheck
 from .inventory import ArmourItem, Item, WeaponItem
 
@@ -308,17 +309,6 @@ class SpecialTuition(_Boon):
     restricted: bool = False
 
 
-class TuitionKind(StrEnum):
-    """Which tuition: the class whose base cost it uses."""
-
-    ARCANE = "arcane"
-    """A spell at Mage cost, a miracle at Priest cost (R129); or 10 Mana / Standing."""
-    BATTLE = "battle"
-    """A weapon, armour or shield skill at Warrior cost; or 6 Life."""
-    SCOUTING = "scouting"
-    """A knowledge or subterfuge skill at Scout cost."""
-
-
 class Tuition(_Boon):
     """Arcane / Battle / Scouting Tuition: one purchase (R129), or the stat points
     the page allows, at that class's base cost for the race, with no guild
@@ -432,12 +422,9 @@ class RemoveInfluence(_Event):
     name: str
 
 
-class LastingStat(StrEnum):
-    """A statistic that can change for good (draft section 5)."""
-
-    DEATH_THRESHOLD = "death_threshold"
-    LIFE = "life"
-    """Maximum Life (e.g. sacrificed to the Powers of Death)."""
+LastingStat = Literal[Stat.DEATH_THRESHOLD, Stat.LIFE]
+"""A statistic that can change for good (draft section 5): Death Threshold, or
+maximum Life (e.g. sacrificed to the Powers of Death)."""
 
 
 class ChangeReason(StrEnum):

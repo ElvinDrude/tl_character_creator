@@ -31,11 +31,11 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
 from tl_character_creator.engine.details import FavouredDetail, TrapDetail
 from tl_character_creator.rules import DataSet, WeaponType, load_curation
 from tl_character_creator.rules.characters import mp_rate
+from tl_character_creator.rules.stats import Stat
 
 
 @pytest.fixture(scope="module")
@@ -423,13 +423,13 @@ def test_rank_to_learn_uses_cp_spent_before_the_purchase(
 
 def test_threshold_points_count_on_replay(replayer: Replayer) -> None:
     """Elf Life Threshold 27: the 28th point bought costs one more."""
-    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE))
+    life = Buy(purchase=StatPurchase(stat=Stat.LIFE))
     replay = play(
         replayer, Created(race="Elf", classes=["Warrior"], cp=200), *[life] * 28
     )
     costs = [r.cost or 0 for r in replay.results[1:]]
     assert costs[26] + 1 == costs[27]
-    assert replay.state.stat_points("life") == 28
+    assert replay.state.stat_points(Stat.LIFE) == 28
 
 
 def test_free_skills_cost_nothing(replayer: Replayer) -> None:
@@ -530,7 +530,7 @@ def test_timelines_round_trip_through_plain_data() -> None:
         events=[
             Created(race="Elf", classes=["Mage"]),
             spell("General", "Detect Magic"),
-            Buy(purchase=StatPurchase(stat=ThresholdStat.MANA)),
+            Buy(purchase=StatPurchase(stat=Stat.MANA)),
             GrantFree(
                 purchase=SkillPurchase(skill="Combination"), source=FreeSource.OTHER
             ),

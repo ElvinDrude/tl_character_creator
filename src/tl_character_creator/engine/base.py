@@ -18,7 +18,7 @@ from ..rules.castings import (
     CastingList,
     CastingListKind,
 )
-from ..rules.curation import CuratedItem, Curation, GuildCuration
+from ..rules.curation import CuratedItem, Curation, GuildCuration, GuildPart
 from ..rules.dataset import DataSet
 from ..rules.effects import (
     CastingSelector,
@@ -35,8 +35,8 @@ from ..rules.names import chain_name, skill_base_name
 from ..rules.paths import principles
 from ..rules.selectors import resolve_skills
 from ..rules.skill_names import ORDER_SKILLS, PRINCIPLE_SKILLS, SkillName
+from ..rules.stats import THRESHOLD_SKILLS
 from .context import (
-    THRESHOLD_SKILLS,
     CastingPurchase,
     ChoiceValue,
     GuildMembership,
@@ -214,11 +214,12 @@ class RulesView:
         return self._class_sections[key]
 
     def effects(
-        self, context: PricingContext, sections: tuple[str, ...] = ("bonuses",)
+        self,
+        context: PricingContext,
+        sections: tuple[GuildPart, ...] = (GuildPart.BONUSES,),
     ) -> list[ActiveEffect]:
-        """The effects in force from these parts of the guild ("bonuses",
-        "advanced_training", "requirements", "restrictions"); a subtype's bonuses count
-        as bonuses. Worked out once per context: every price and check asks."""
+        """The effects in force from these parts of the guild; a subtype's bonuses
+        count as bonuses. Worked out once per context: every price and check asks."""
         # What the effects depend on: not CP spent, schools and the like, which
         # change with every purchase.
         guild = context.guild.model_dump_json() if context.guild else ""
@@ -237,15 +238,18 @@ class RulesView:
         return list(cached)
 
     def _section_effects(
-        self, section: Section, context: PricingContext, sections: tuple[str, ...]
+        self,
+        section: Section,
+        context: PricingContext,
+        sections: tuple[GuildPart, ...],
     ) -> Iterator[ActiveEffect]:
         """The effects in force from one guild's chosen parts."""
         curation, membership = section.curation, section.membership
         items: list[CuratedItem] = []
-        for name in sections:
-            items += getattr(curation, name)
+        for part in sections:
+            items += curation.part(part)
 
-        if "bonuses" in sections and membership.subtype is not None:
+        if GuildPart.BONUSES in sections and membership.subtype is not None:
             subtype = curation.subtypes[membership.subtype]
             items += subtype.bonuses
             for option_items in subtype.options.values():
@@ -260,7 +264,7 @@ class RulesView:
         self,
         membership: GuildMembership,
         context: PricingContext,
-        sections: tuple[str, ...],
+        sections: tuple[GuildPart, ...],
     ) -> list[ActiveEffect]:
         """Another guild's effects as if the character belonged to it like this: e.g.
         the Advanced Training an Archer takes from another Branch, or the bonuses kept

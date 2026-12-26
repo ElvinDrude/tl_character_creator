@@ -165,7 +165,7 @@ ranks:
     - text: "The character gains a Master weapon, Master shield or a suit of Master armour."
       effects:
         - type: equipment
-          quality: Master
+          quality: Masterwork
           choose: [weapon, shield, suit of armour]
     - text: "Inspire – Willpower 1 – 2/day; Toughness 1 – 1/day."
       effects:
@@ -195,7 +195,7 @@ ranks:
     - text: "The character gains a Master weapon, Master shield, or a suit of Master armour."
       effects:
         - type: equipment
-          quality: Master
+          quality: Masterwork
           choose: [weapon, shield, suit of armour]
     - text: "Inspire – Willpower 1 – 3/day; Toughness 1 – 2/day; Dexterity 1 – 1/day."
       effects:
@@ -229,7 +229,7 @@ ranks:
     - text: "The character gains a Master weapon, Master shield, or a suit of Master armour."
       effects:
         - type: equipment
-          quality: Master
+          quality: Masterwork
           choose: [weapon, shield, suit of armour]
     - text: "Inspire – Willpower 2 – 3/day; Toughness 1 – 3/day; Dexterity 1 – 2/day."
       effects:

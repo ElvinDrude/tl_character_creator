@@ -96,7 +96,7 @@ def test_category_and_exclude(human: Race, curation: Curation) -> None:
         ({"chain": "Lance"}, "unknown skill chain 'Lance'"),
         ({"group": "polearms"}, "unknown skill group 'polearms'"),
         ({"category": "Cooking"}, "unknown skill category 'Cooking'"),
-        ({"chain": "Dagger", "up_to": "Grand Mastery"}, "unknown step"),
+        ({"chain": "Dagger", "up_to": "Grand Mastery"}, "up_to"),  # on loading
     ],
 )
 def test_unknown_names_are_errors(

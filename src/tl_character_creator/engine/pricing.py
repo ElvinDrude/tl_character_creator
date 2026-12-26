@@ -44,9 +44,9 @@ from ..rules.effects import (
 from ..rules.formulas import AsSkill, CostFormula, Free, NotAvailable, Variable
 from ..rules.frozen import FrozenModel
 from ..rules.models import Race
+from ..rules.stats import THRESHOLD_SKILLS
 from .base import ActiveEffect, RulesView, Target, lists_of, value_covers
 from .context import (
-    THRESHOLD_SKILLS,
     CombinedPurchase,
     PricingContext,
     Purchase,
@@ -75,9 +75,6 @@ class Price(FrozenModel):
 class NotPurchasableError(ValueError):
     """The character can't buy this at any price (e.g. the class's cost is "-")."""
 
-
-_THRESHOLD_SKILL_BY_STAT = {s.value: k for s, k in THRESHOLD_SKILLS.items()}
-"""Stat name -> the skill that buys it, for the threshold stats."""
 
 COST_EFFECTS = (
     CostMultiplier,
@@ -149,7 +146,7 @@ class Pricer(RulesView):
         """Whether a cost-changing effect covers this target."""
         effect = active.effect
         if isinstance(effect, RaceStatChange):
-            skill = _THRESHOLD_SKILL_BY_STAT.get(effect.stat.value)
+            skill = THRESHOLD_SKILLS[effect.stat]
             return effect.threshold is not None and skill == target.row.skill
 
         if isinstance(effect, OrderSurcharge):
@@ -201,7 +198,7 @@ class Pricer(RulesView):
         cost = self._apply_multiplier(cost, target, race, level, relevant, notes)
 
         if isinstance(purchase, StatPurchase):
-            threshold = getattr(race, purchase.stat.value).threshold
+            threshold = race.stat_block(purchase.stat).threshold
             for active in relevant:  # e.g. a Barbarian Berserker's Life Threshold 45
                 if (
                     isinstance(active.effect, RaceStatChange)
@@ -209,7 +206,7 @@ class Pricer(RulesView):
                 ):
                     threshold = active.effect.threshold
 
-            bonus = context.threshold_bonus.get(purchase.stat.value, 0)
+            bonus = context.threshold_bonus.get(purchase.stat, 0)
             if bonus:
                 threshold += bonus
                 notes.append(f"threshold +{bonus} (Kingdom Favour): {threshold}")

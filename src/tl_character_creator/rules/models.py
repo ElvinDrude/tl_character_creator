@@ -16,6 +16,7 @@ from .formulas import (
 )
 from .frozen import FrozenModel
 from .names import skill_base_name
+from .stats import Stat, ThresholdStat
 
 
 class RestrictionKind(StrEnum):
@@ -77,6 +78,15 @@ class Race(FrozenModel):
     skills: list[SkillCost]
     _rows: dict[str, SkillCost] = PrivateAttr(default_factory=dict[str, SkillCost])
     """The rows by base name (rows are looked up for every purchase)."""
+
+    def stat_block(self, stat: ThresholdStat) -> StatBlock:
+        """The race's start and threshold for a threshold stat."""
+        blocks = {
+            Stat.LIFE: self.life,
+            Stat.MANA: self.mana,
+            Stat.STANDING: self.standing,
+        }
+        return blocks[stat]
 
     def model_post_init(self, context: object, /) -> None:
         """Index the rows by base name: the first row of a name, as a scan would

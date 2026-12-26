@@ -19,6 +19,7 @@ from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
 from ..engine.details import BackgroundDetail, WeaponDetail, weapon_chain
 from ..rules.backgrounds import free_background_allowance
 from ..rules.castings import CastingKind, CastingListKind
+from ..rules.curation import GuildPart
 from ..rules.effects import (
     BalanceMeasure,
     BalanceRule,
@@ -208,7 +209,7 @@ def membership_findings(
 ) -> list[EventFinding]:
     """Blocks if the character doesn't meet the guild's race or Path requirement."""
     findings: list[EventFinding] = []
-    for active in engine.effects(state.context(), ("requirements",)):
+    for active in engine.effects(state.context(), (GuildPart.REQUIREMENTS,)):
         effect = active.effect
         if isinstance(effect, RequireRace) and state.race not in effect.races:
             findings.append(
@@ -241,7 +242,7 @@ def school_balance_findings(
 ) -> list[EventFinding]:
     """Warnings if the spread of spell / ritual levels breaks the guild's rule."""
     findings: list[EventFinding] = []
-    for active in engine.effects(state.context(), ("restrictions",)):
+    for active in engine.effects(state.context(), (GuildPart.RESTRICTIONS,)):
         effect = active.effect
         if not isinstance(effect, SchoolBalance) or not state.schools:
             continue

@@ -23,6 +23,7 @@ example's and can be set on the character's Hero Ability, for variants.
 
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -39,11 +40,19 @@ class HeroAbilityExample(FrozenModel):
     """The page's cost text, e.g. "1-2KF", "1 KF+"."""
 
 
+class HeroEffectType(StrEnum):
+    """The kinds of Hero Ability effect."""
+
+    PRICE_DIFFERENCE = "price_difference"
+    EXTRA_ADEPT = "extra_adept"
+    NARRATIVE = "narrative"
+
+
 class PriceDifference(FrozenModel):
     """Skills of the `to` weapon type at the difference between their price and the
     `from` type's, when the `from` skill of the same step is owned."""
 
-    type: Literal["price_difference"] = "price_difference"
+    type: Literal[HeroEffectType.PRICE_DIFFERENCE] = HeroEffectType.PRICE_DIFFERENCE
     favoured: bool = False
     """Also Favoured / Chosen Weapon (not just the chain's steps and Subdue)."""
     refund: bool = True
@@ -53,7 +62,7 @@ class PriceDifference(FrozenModel):
 class ExtraAdept(FrozenModel):
     """An Adept ability for the parameters' chain, at a level, after uses of others."""
 
-    type: Literal["extra_adept"] = "extra_adept"
+    type: Literal[HeroEffectType.EXTRA_ADEPT] = HeroEffectType.EXTRA_ADEPT
     adept: str
     ability: str
     level: int
@@ -63,7 +72,7 @@ class ExtraAdept(FrozenModel):
 class HeroNarrative(FrozenModel):
     """No effect on prices; the text is shown."""
 
-    type: Literal["narrative"] = "narrative"
+    type: Literal[HeroEffectType.NARRATIVE] = HeroEffectType.NARRATIVE
     text: str
 
 

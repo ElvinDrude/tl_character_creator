@@ -22,6 +22,8 @@ from ..rules.companions import (
     CHARACTER_CP_FIRST,
     COMPANION_RANK,
     MAX_SPELL_SLOT,
+    ONE_SCHOOL_CLASS,
+    ONE_SCHOOL_SKILLS,
     POINT_ABILITIES,
     Companion,
     CompanionAbility,
@@ -41,12 +43,6 @@ from .state import (
     overspent,
     purchase_name,
 )
-
-ONE_SCHOOL_CLASS = "Witch Doctor"
-"""The class whose rituals come from one school."""
-
-ONE_SCHOOL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.ENCHANT_ITEM)
-"""The skills limited to the Witch Doctor's school (R137)."""
 
 
 class CompanionEntry(FrozenModel):
@@ -96,7 +92,7 @@ def improve_companion(
     cost = row.price(event.level)  # R136: no Path change surcharge
     state.companion.append(
         CompanionImprovement(
-            index=index, ability=event.ability.value, level=event.level, cost=cost
+            index=index, ability=event.ability, level=event.level, cost=cost
         )
     )
     state.cp_spent += cost
@@ -264,7 +260,7 @@ def lose_old_school(state: CharacterState, engine: CostEngine) -> list[str]:
             and purchase.casting_list == primary
         ):
             owned.lost = True
-            owned.removed = RemovalReason.SCHOOL_CHANGE.value
+            owned.removed = RemovalReason.SCHOOL_CHANGE
             lost.append(purchase_name(purchase))
 
     fetch_cp = 0

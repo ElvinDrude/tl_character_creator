@@ -20,17 +20,28 @@ from pydantic import Field
 
 from .dataset import DataSet
 from .frozen import FrozenModel
+from .names import skill_base_name
 from .selectors import SkillGroups
+from .skill_names import MasteryStep
+from .weapons import WeaponType
 
 
-class Need(FrozenModel):
-    """A skill that meets a prerequisite: a row (`skill`, at `level` for level
-    skills), or any chain of a skill group (`group`) at a `step`."""
+class SkillNeed(FrozenModel):
+    """A race-table row that meets a prerequisite (at `level`, for a level skill)."""
 
-    skill: str | None = None
+    skill: str
     level: int = 0
-    group: str | None = None
-    step: str | None = None
+
+
+class GroupNeed(FrozenModel):
+    """Any chain of a skill group, at a step, that meets a prerequisite."""
+
+    group: str
+    step: MasteryStep
+
+
+Need = SkillNeed | GroupNeed
+"""A skill that meets a prerequisite."""
 
 
 class AbilityRules(FrozenModel):
@@ -46,7 +57,7 @@ class ExcludedTypes(FrozenModel):
     """Weapon types an ability can't be bought for, with the text saying so."""
 
     text: str
-    types: list[str]
+    types: list[WeaponType]
 
 
 class MissileSkips(FrozenModel):
@@ -76,7 +87,7 @@ def check_adepts(
         (a.adept, name): rules for a in adepts for name, rules in a.abilities.items()
     }
     extracted = {(a.adept, a.name): a for a in dataset.adept_abilities}
-    rows = {s.skill for r in dataset.races for s in r.skills}
+    rows = {skill_base_name(s.skill) for r in dataset.races for s in r.skills}
     for key, ability in extracted.items():
         rules = curated.get(key)
         if ability.prerequisites is not None and rules is None:
@@ -95,12 +106,10 @@ def check_adepts(
             if (adept, other) not in extracted
         ]
         for need in rules.needs_any:
-            if need.skill is not None and not any(
-                r == need.skill or r == f"{need.skill} (per level)" for r in rows
-            ):
-                invalid.append(f"{adept} {name}: unknown skill {need.skill!r}")
-
-            if need.group is not None and need.group not in groups.groups:
+            if isinstance(need, SkillNeed):
+                if skill_base_name(need.skill) not in rows:
+                    invalid.append(f"{adept} {name}: unknown skill {need.skill!r}")
+            elif need.group not in groups.groups:
                 invalid.append(f"{adept} {name}: unknown group {need.group!r}")
 
     for adept in adepts:

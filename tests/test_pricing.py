@@ -12,10 +12,10 @@ from tl_character_creator.engine import (
     PricingContext,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
 )
 from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, WeaponType, load_curation
+from tl_character_creator.rules.stats import Stat
 
 SHARP = WeaponDetail(type=WeaponType("1H Sharp"))
 
@@ -80,7 +80,7 @@ def test_threshold_bands(engine: CostEngine) -> None:
     """Characters page: Axe, a Half-Ogre Warrior, Life Threshold 57, base cost 1."""
     axe = PricingContext(race="Half-Ogre", classes=["Warrior"])
     costs = [
-        cost(engine, StatPurchase(stat=ThresholdStat.LIFE, bought_before=n), axe)
+        cost(engine, StatPurchase(stat=Stat.LIFE, bought_before=n), axe)
         for n in (0, 56, 57, 113, 114)
     ]
     assert costs == [1, 1, 2, 2, 3]
@@ -297,8 +297,8 @@ def test_guild_reduction_before_threshold_increment(engine: CostEngine) -> None:
         race="Elf", classes=["Mage"], guild=guild("Bladesingers")
     )
     warrior = PricingContext(race="Elf", classes=["Warrior"])
-    life = StatPurchase(stat=ThresholdStat.LIFE, bought_before=27)
-    first = StatPurchase(stat=ThresholdStat.LIFE)
+    life = StatPurchase(stat=Stat.LIFE, bought_before=27)
+    first = StatPurchase(stat=Stat.LIFE)
     reduced = cost(engine, first, bladesinger)
     assert reduced >= cost(engine, first, warrior)
     assert cost(engine, life, bladesinger) == reduced + 1

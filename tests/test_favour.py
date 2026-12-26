@@ -21,7 +21,6 @@ from tl_character_creator.character import (
     SpendFavour,
     ThresholdIncrease,
     Tuition,
-    TuitionKind,
     favour_ledger,
 )
 from tl_character_creator.character.events import FreeSource
@@ -35,10 +34,11 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
     StatPurchase,
-    ThresholdStat,
     WeaponDetail,
 )
 from tl_character_creator.rules import DataSet, WeaponType, load_curation
+from tl_character_creator.rules.favour import TuitionKind
+from tl_character_creator.rules.stats import Stat
 
 
 @pytest.fixture(scope="module")
@@ -132,12 +132,12 @@ def test_threshold_increase_cheapens_later_points(
     def mana(points: int) -> list[Event]:
         """Buy points of Mana, one event each."""
         return [
-            Buy(purchase=StatPurchase(stat=ThresholdStat.MANA, bought_before=0))
+            Buy(purchase=StatPurchase(stat=Stat.MANA, bought_before=0))
             for _ in range(points)
         ]
 
     plain = play(replayer, mage, *mana(threshold + 1))
-    increase = SpendFavour(boon=ThresholdIncrease(stat=ThresholdStat.MANA))
+    increase = SpendFavour(boon=ThresholdIncrease(stat=Stat.MANA))
     raised = play(replayer, mage, *mana(threshold), increase, increase, *mana(1))
     over = plain.results[threshold + 1].cost or 0
     assert raised.results[threshold + 3].cost == over - 1  # back in the first band
@@ -227,7 +227,7 @@ def test_battle_tuition_caled(replayer: Replayer) -> None:
 def test_tuitions_cover_one_purchase_of_their_kind(replayer: Replayer) -> None:
     """R129: one purchase per tuition, of its kind; 6 Life or 10 Mana / Standing."""
     warrior = Created(race="Human", classes=["Warrior"], cp=800)
-    life = StatPurchase(stat=ThresholdStat.LIFE, bought_before=0)
+    life = StatPurchase(stat=Stat.LIFE, bought_before=0)
     evaluate = SkillPurchase(skill="Evaluate")
     dagger = SkillPurchase(skill="Dagger Proficiency")
     cases = {
@@ -277,5 +277,5 @@ def test_a_saved_grant_cant_claim_kingdom_favour() -> None:
 
 def test_points_already_bought_arent_saved() -> None:
     """A stat point's `bought_before` is worked out on replay, so it isn't saved."""
-    life = Buy(purchase=StatPurchase(stat=ThresholdStat.LIFE, bought_before=12))
+    life = Buy(purchase=StatPurchase(stat=Stat.LIFE, bought_before=12))
     assert "bought_before" not in life.model_dump()["purchase"]

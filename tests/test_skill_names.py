@@ -1,14 +1,28 @@
-"""The skills the code refers to by name exist in the rules, so a rules change that
-renames one is noticed here rather than as a silently missed check."""
+"""The skills, classes, categories and chains the code refers to by name exist in the
+rules, so a rules change that renames one is noticed here rather than as a silently
+missed check."""
+
+from typing import get_args
 
 from tl_character_creator.rules import DataSet
-from tl_character_creator.rules.names import skill_base_name
+from tl_character_creator.rules.castings import UNDEAD_SERVANT
+from tl_character_creator.rules.companions import ONE_SCHOOL_CLASS
+from tl_character_creator.rules.favour import (
+    ARCANE_CLASSES,
+    TUITION_CATEGORIES,
+    TUITION_CLASSES,
+)
+from tl_character_creator.rules.names import (
+    chain_name,
+    skill_base_name,
+)
 from tl_character_creator.rules.skill_names import (
     MasteryStep,
     SkillChain,
     SkillName,
     chain_step,
 )
+from tl_character_creator.rules.stats import THRESHOLD_SKILLS, ThresholdStat
 
 
 def test_every_named_skill_is_in_every_race_table(data: DataSet) -> None:
@@ -24,3 +38,28 @@ def test_every_named_skill_is_in_every_race_table(data: DataSet) -> None:
             if chain_step(chain, step) not in rows
         ]
         assert missing == [], race.name
+
+
+def test_every_named_class_and_category_is_in_the_race_tables(data: DataSet) -> None:
+    """The tuition classes and categories (Kingdom Favour) and the one-school class
+    (a Witch Doctor, who calls a Fetch) are in the race tables."""
+    classes = {name for race in data.races for name in race.classes}
+    categories = {row.category for race in data.races for row in race.skills}
+    named = [*TUITION_CLASSES.values(), *ARCANE_CLASSES.values(), ONE_SCHOOL_CLASS]
+    assert [name for name in named if name not in classes] == []
+    wanted = [c for kinds in TUITION_CATEGORIES.values() for c in kinds]
+    assert [c for c in wanted if c not in categories] == []
+    assert data.companion(ONE_SCHOOL_CLASS) is not None
+
+
+def test_the_undead_servant_chain_is_a_death_miracle(data: DataSet) -> None:
+    """Summon Undead Servant (learnt again for each servant) is a Death chain."""
+    death = data.casting_list("Death")
+    chains = {chain_name(e.name) for line in death.lines for e in line.entries}
+    assert UNDEAD_SERVANT in chains
+
+
+def test_every_threshold_stat_has_its_skill() -> None:
+    """`THRESHOLD_SKILLS` lists every `ThresholdStat` (its skills are `SkillName`s, so
+    the race-table check above covers them)."""
+    assert tuple(THRESHOLD_SKILLS) == get_args(ThresholdStat)

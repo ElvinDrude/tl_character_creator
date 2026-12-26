@@ -10,7 +10,8 @@ from .castings import CastingList
 from .effects import CastingSelector, SkillSelector, StepSet
 from .frozen import FrozenModel
 from .models import Race
-from .names import MASTERY_STEPS, chain_name, skill_base_name
+from .names import chain_name, skill_base_name
+from .skill_names import MasteryStep, chain_step
 
 
 class SkillGroups(FrozenModel):
@@ -28,22 +29,12 @@ class SkillGroups(FrozenModel):
     """The Weapon Adept skill, added by `steps: all`."""
 
 
-def _chain_steps(selector: SkillSelector) -> list[str]:
+def _chain_steps(selector: SkillSelector) -> list[MasteryStep]:
     """The chain steps a selector's `steps` / `up_to` allow."""
-    steps: list[str] = list(MASTERY_STEPS)
-    if isinstance(selector.steps, list):
-        unknown = set(selector.steps) - set(MASTERY_STEPS)
-        if unknown:
-            raise ValueError(f"unknown chain steps {sorted(unknown)}")
-
-        steps = list(selector.steps)
-
-    if selector.up_to is not None:
-        if selector.up_to not in MASTERY_STEPS:
-            raise ValueError(f"unknown step {selector.up_to!r} in up_to")
-
-        highest = MASTERY_STEPS.index(selector.up_to)
-        steps = [s for s in steps if MASTERY_STEPS.index(s) <= highest]
+    steps = selector.steps if isinstance(selector.steps, list) else list(MasteryStep)
+    up_to = selector.up_to
+    if up_to is not None:
+        steps = [s for s in steps if s.position <= up_to.position]
 
     return steps
 
@@ -83,10 +74,10 @@ def resolve_skills(
 
     steps = _chain_steps(selector)
     for chain in chains:
-        if f"{chain} Proficiency" not in by_base:
+        if chain_step(chain, MasteryStep.PROFICIENCY) not in by_base:
             raise ValueError(f"unknown skill chain {chain!r}")
 
-        chosen |= {table_name(f"{chain} {step}") for step in steps}
+        chosen |= {table_name(chain_step(chain, step)) for step in steps}
 
     if chains and selector.steps in (StepSet.BASIC, StepSet.ALL):
         chosen |= {table_name(n) for n in groups.basic_weapon_extras}
