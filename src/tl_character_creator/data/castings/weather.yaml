@@ -341,6 +341,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all miraculous items, active miracles and followers of the
     Path of Nature within 10’.
@@ -348,6 +350,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -365,6 +369,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -378,6 +384,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -407,6 +415,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Dexterity
   power: Lightning
@@ -433,6 +444,8 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Toughness
   effect: 'Any target with Toughness less than <n> is blinded (see The System for a description of this
@@ -445,6 +458,8 @@ descriptions:
   range: Self
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: 10’ radius around caster
   resisted_by: Toughness
   effect: 'The caster claps his hand at the end of the vocals and calls “Thunder Clap <n>”. Any character
@@ -456,6 +471,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive
+  types:
+  - Defensive
   target: Person
   effect: The character is surrounded by whirling winds and lightning which protect them from harm. They
     gain <n> Normal and Power Armour.
@@ -469,6 +486,9 @@ descriptions:
   range: Self
   duration: 1 minute
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Area
   resisted_by: Strength
   effect: 'Gale lasts for one minute, or until the caster decides to stop it. The caster must stand upright
@@ -503,6 +523,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Weather
   effect: 'The character partially turns themself into a hazy cloud, reducing their physical interactions
@@ -534,6 +556,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Metal object
   resisted_by: Protective castings
   effect: Rust destroys any metal object touched or up to a range of 20’.
@@ -541,6 +565,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -564,6 +590,8 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Toughness
   prerequisite: Flash <n>
@@ -573,6 +601,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Protective castings
   prerequisite: Rust (R)

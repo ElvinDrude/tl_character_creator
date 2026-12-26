@@ -761,6 +761,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items, active miracles and followers of the
     Paths of Death, Might, Anarchy or Balance within 10’.
@@ -775,6 +777,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -792,6 +796,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person, Object
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -805,6 +811,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -812,6 +820,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person, object
   effect: Removes any one Death miracle of level <n> or less. Dispel Death will also dispel miracles from
     the adjacent paths – Might, Anarchy and Balance.
@@ -819,6 +829,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area
   prerequisite: Dispel Death <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -827,6 +839,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Area
   effect: 'For Detect Undead 1:
 
@@ -888,12 +902,16 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Mental
+  types:
+  - Mental
   target: Person
   effect: Removes ALL Fears from the target character. This miracle cannot be used on the caster.
 - title: Courage <n>
   range: Touch
   duration: 15 minutes
   type: Mental
+  types:
+  - Mental
   target: Person
   effect: 'Courage increases the target’s effective Willpower by <n> when subjected to Fear inducing effects.
     This miracle will not remove any existing Fear effects on the target.
@@ -923,6 +941,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: DR <n>[Power, Bleeding], Optional
+  types:
+  - DR
+  - Optional
   target: Person
   effect: 'Life Shield harnesses and accelerates the ability of a living thing to adapt to it’s environment.
     Life Shield provides <n> points of damage reduction against a single type of damage as listed below
@@ -1018,6 +1039,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Undead
   resisted_by: Power armour
   power: Holy
@@ -1032,6 +1055,9 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Triple Strength
   effect: All Undead are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected).
@@ -1040,6 +1066,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'The caster and their possessions gains immunity from the next <n> Death (including Death miracles
     cast by Dark Druids), Anarchy, Balance and Might miracles cast at them, whether or not they are beneficial.
@@ -1052,6 +1080,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -1103,6 +1133,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Mystic
@@ -1121,6 +1153,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: see Effect
+  types:
+  - Defensive
+  - Protective
   target: Person, Weapon
   power: Holy
   effect: 'Bless can be cast on a person or weapon.
@@ -1141,6 +1176,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Undead
   resisted_by: Willpower, Turn Resistance
   effect: 'A target Undead that fails to resist must flee the caster immediately until they are out of
@@ -1188,6 +1225,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Willpower, Turn Resistance
   prerequisite: Turn Undead <n>
@@ -1201,6 +1240,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Willpower
   effect: 'The caster marks a line of the floor (preferably with some visible phys-rep like a piece of
@@ -1251,6 +1292,9 @@ descriptions:
   range: 20’
   duration: 15 Minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Creature
   resisted_by: Willpower
   effect: 'The target’s physical damage is reduced by <n> for the duration of the miracle. Direct physical
@@ -1265,6 +1309,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Strike Resistance negates the additional damage caused by the next <n> Swift, Undodgeable,
     Piercing or Through Special Strikes which hit the target. It also negates Lethal Strike. The special
@@ -1299,6 +1345,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Mental
+  types:
+  - Mental
   target: Person
   effect: 'Rouse removes the following effects: Sleep, Coma. Rouse will also remove stunning due to having
     a blocked Withdraw point, Blink endpoint or Recall failure.
@@ -1410,6 +1458,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Mental
+  types:
+  - Mental
   target: Area
   prerequisite: Remove Fear (R)
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -1418,6 +1468,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Mental
+  types:
+  - Mental
   target: Area
   prerequisite: Courage <n>
   effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -1430,6 +1482,9 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: –
   effect: All Undead are thrown back from the caster to a distance of 10’ (those beyond 10’ are not effected).
@@ -1526,6 +1581,9 @@ descriptions:
   range: 20’
   duration: 15 Minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Creature
   resisted_by: Willpower
   prerequisite: Pacify <n>
@@ -1535,6 +1593,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Mental
+  types:
+  - Mental
   target: Area
   prerequisite: Rouse (R)
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)

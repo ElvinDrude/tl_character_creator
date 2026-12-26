@@ -848,6 +848,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all miraculous items, active miracles and followers of the
     Paths of Life, Justice, Freedom or Balance within 10’.
@@ -855,6 +857,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
     This is a passive miracle. In order to see power, you must Concentrate and call “Power Sight”.
@@ -870,6 +874,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person, Object
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -883,6 +889,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -890,6 +898,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person, Object
   effect: 'Removes any one Life miracle of level <n> or less.
 
@@ -899,6 +909,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area
   prerequisite: Dispel Life <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -907,6 +919,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Area
   effect: 'For Detect Undead 1:
 
@@ -960,6 +974,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Unholy
@@ -971,6 +987,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: –
   effect: 'For the duration of this miracle the effected character has all Life healing, no matter its
@@ -992,6 +1010,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: '-'
   prerequisite: Death Curse <n>
@@ -1001,6 +1021,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: –
   effect: 'The target of a Demoralise miracle is demoralised. They becomes less willing to defend themself
@@ -1016,6 +1039,9 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Strength
   effect: All living creatures are thrown back from the caster to a distance of 10’ (those beyond 10’
@@ -1024,6 +1050,8 @@ descriptions:
   range: Touch
   duration: 24 hours
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: –
   effect: 'Cause Disease infects the target with a disease, which will last for 24 hours. The caster can
@@ -1143,6 +1171,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Protective
+  types:
+  - Protective
   target: Weapon
   power: Unholy
   effect: 'Unholy Strike can be cast on any weapon, imbuing it with Death. The weapon causes additional
@@ -1155,6 +1185,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Unholy
@@ -1169,6 +1201,8 @@ descriptions:
   range: Touch
   duration: 1 minute
   type: Informational
+  types:
+  - Informational
   target: Dead person
   effect: 'The caster can ask three questions of any intelligent creature killed within the following
     period of time:
@@ -1197,6 +1231,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'A target character who fails to resist must flee the caster immediately (even if they haven’t
@@ -1226,6 +1263,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   prerequisite: Fear <n>
@@ -1251,6 +1291,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'The caster and their possessions gains immunity from the next <n> Life, Justice, Balance and
     Freedom miracles cast at them, whether or not they are beneficial. The Life Resistance takes effect
@@ -1263,6 +1305,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -1314,6 +1358,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Mystic
@@ -1332,6 +1378,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Willpower
   effect: 'The caster marks a line of the floor (preferably with some visible phys-rep like a piece of
@@ -1372,6 +1420,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Undead
   resisted_by: Willpower
   effect: 'The targeted Undead creature must obey the commands of the caster if it fails to resist. Control
@@ -1499,6 +1549,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Power armour
   power: Unholy
@@ -1509,6 +1561,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   prerequisite: Drain Life 39/Drain Life 46; Drain Life 39; Drain Life 46
@@ -1544,6 +1598,8 @@ descriptions:
   range: Touch
   duration: Permanent
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   prerequisite: Drain Life 68
@@ -1564,6 +1620,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius)
   resisted_by: '-'
   prerequisite: Demoralise <n>
@@ -1573,6 +1632,9 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: '-'
   effect: All living creatures are thrown back from the caster to a distance of 10’ (those beyond 10’
@@ -1581,6 +1643,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area
   resisted_by: Willpower
   prerequisite: Fear <n>
@@ -1594,6 +1659,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Willpower
   prerequisite: Control Undead <n>

@@ -233,6 +233,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Sight
+  types:
+  - Offensive
+  - Sight
   target: Person
   resisted_by: Willpower
   effect: A target character who fails to resist is struck blind.
@@ -338,6 +341,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Power Armour, Dexterity
   power: Dark
@@ -364,6 +370,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Protective (Weapon)
+  types:
+  - Protective
   target: Weapon
   power: Dark
   effect: 'Shadow Blade can be cast on any weapon, its effects vary depending on the amount of daylight:
@@ -390,6 +398,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength
   effect: Drains the target of Strength/Double Strength/Triple Strength/Quadruple Strength/Quintuple Strength.
@@ -399,6 +409,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength, Radiate, Light
   effect: 'Shadow Web forms grasping hands from the darkness around the target, webbing all locations
@@ -424,6 +436,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'A target character who fails to resist must flee the caster immediately (even if they haven’t
@@ -438,6 +453,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Defensive
+  types:
+  - Defensive
   target: Person
   effect: 'This spell makes the target invisible to creatures which use sight as their primary sense as
     long as the target remains in darkness or shadows.
@@ -512,6 +529,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-Stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Dark
   effect: 'This spell begins transforming the target’s body into darkness. The caster may select <n> options
@@ -540,6 +559,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Blindness <n>
@@ -555,6 +576,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Strength, Radiate, Light
   prerequisite: <Strength> Shadow Web
@@ -564,6 +587,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   prerequisite: Fear <n>

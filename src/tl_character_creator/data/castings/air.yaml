@@ -439,6 +439,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Normal armour, Toughness, Dexterity
   effect: 'Air Blast does <n> points of Normal damage to every location of the target creature and <n>
@@ -455,6 +458,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Area (10’ Radius)
   resisted_by: Normal armour, Toughness, Dexterity (halved) if not target
   prerequisite: Air Blast <n + 8>
@@ -470,6 +476,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive
+  types:
+  - Defensive
   target: Area
   effect: 'This spell allows the caster to create an immovable, solid wall of air up to 10’ long, protecting
     all those behind the wall from melee & missile attacks (so not Air Blast).
@@ -521,12 +529,16 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive
+  types:
+  - Defensive
   target: Person
   effect: Storm Skin <n> gives the character touched <n> points of Power protection.
 - title: Shocking Grasp <n>
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Lightning
@@ -576,6 +588,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Toughness
   effect: 'A band of air tightens around the target’s throat. The target falls unconscious for 15 minutes.
@@ -715,6 +729,8 @@ descriptions:
   range: Self/Touch/20’
   duration: 15 minutes
   type: Obvious
+  types:
+  - Obvious
   target: Person
   effect: 'For the duration of the spell, the effected character is floating 1" above the ground.
 
@@ -732,6 +748,9 @@ descriptions:
   range: Self
   duration: 1 minute
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Area
   resisted_by: Strength
   effect: 'Gale lasts for one minute, or until the caster decides to stop it. The caster must stand upright
@@ -771,6 +790,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Air
   effect: 'This spell begins transforming the target’s body into air. The caster may select <n> options
@@ -800,6 +821,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Toughness
   prerequisite: Sleep <n>
@@ -809,6 +832,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Obvious
+  types:
+  - Obvious
   target: Area (10’ Radius)
   prerequisite: Float (R)
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)

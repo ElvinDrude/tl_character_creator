@@ -325,6 +325,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all miraculous items, active miracles and followers of the
     Path of Nature within 10’.
@@ -332,6 +334,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -349,6 +353,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -362,6 +368,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -391,6 +399,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'The character chooses a school (e.g. Fire, Light, General etc.) and then the character and
     their possessions gain immunity from the next <n> spells cast at them from that school, whether or
@@ -404,6 +414,9 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Area (5’ Cone)
   resisted_by: Power armour, Dexterity (halved)
   power: Sap/Fire/Lightning/Ice
@@ -423,6 +436,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Person
   effect: 'Seasonal Enhancement increases an ability of the character dependent on the season as follows:
 
@@ -454,6 +469,10 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring, Optional
+  types:
+  - Defensive
+  - Armouring
+  - Optional
   target: Person
   effect: 'Elemental Protection <n> gives <n> Normal Armour or Power Armour against a single element/principle
     chosen at the time of casting. For example you can choose from the following list of element/principles:
@@ -483,6 +502,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   effect: Wither decreases the target’s Toughness by <n> for the duration of the spell. This spell cannot
     take a character’s Toughness below 0.
@@ -530,6 +551,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -553,6 +576,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Area (10’ Radius)
   primary_only: Seasonal
   effect: 'The character partially turns themself into a primordial manifestation of the ever changing
@@ -589,6 +614,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   prerequisite: Wither <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)

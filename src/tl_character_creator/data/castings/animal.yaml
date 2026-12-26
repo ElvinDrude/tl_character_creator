@@ -301,6 +301,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all miraculous items, active miracles and followers of the
     Path of Nature within 10’.
@@ -308,6 +310,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -325,6 +329,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -338,6 +344,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -382,6 +390,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring
+  types:
+  - Defensive
+  - Armouring
   target: Person
   effect: Fur Skin makes the character’s skin tougher, protecting them from normal damage. The character
     gains <n> points of Normal armour.
@@ -401,6 +412,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'Increases the character’s Recognise Smell skill by one level (up to a maximum of Legendary
     Mastery).
@@ -416,6 +429,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   prerequisite: Recognise Smell
   effect: 'Enhanced Smell enables the character to target invisible characters and negates the effect
@@ -466,6 +481,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Animal
   resisted_by: Willpower
   effect: The caster is able to befriend a normal animal that fails to resist. For the duration of the
@@ -476,6 +493,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Animal
   resisted_by: Willpower
   prerequisite: Befriend Animal <n>
@@ -488,6 +507,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Animal
   effect: The character becomes aware of the emotional state of one animal (i.e. hungry, tame, curiosity,
     indifference, pain, etc.).
@@ -495,6 +516,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Animal
   effect: This allows the character to hold a conversation with an animal, chosen at the time of casting.
     Note that the conversation will still be limited by the animals intelligence and that some animals
@@ -503,6 +526,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -526,6 +551,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Animal
   effect: 'The character partially turns themself into savage and primordial animal. The caster may select
@@ -557,6 +584,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: DR <n>[Normal]
+  types:
+  - DR
   target: Person
   effect: 'Camouflage causes the target to gain a camouflaging pattern and use the environment for defensive
     ways. The target gains a DR <n> [Normal] defensive bonus.

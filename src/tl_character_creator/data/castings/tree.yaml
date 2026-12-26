@@ -473,6 +473,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all miraculous items, active miracles and followers of the
     Path of Nature within 10’.
@@ -480,6 +482,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -497,6 +501,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -510,6 +516,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -545,6 +553,8 @@ descriptions:
   range: Self/Touch
   duration: 1 minute
   type: Non-Stackable
+  types:
+  - Not Stackable
   target: Person
   prerequisite: Tree Heal (T) <n> requires Tree Heal (S) <n>
   effect: This miracle allows the target to heal both his Life and Body points by touching a tree. At
@@ -556,6 +566,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Dexterity
   effect: 'Causes any plants around the targeted character to tangle together, which trip them if they’re
@@ -572,6 +584,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength
   effect: Entangle causes any plants near the target to entangle their limbs. Thus a character on grass
@@ -582,6 +596,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Dexterity
   prerequisite: Trip
@@ -695,6 +711,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Non-metal object
   resisted_by: Protective castings
   effect: Warp destroys any one non-metal (e.g. wood, bone, stone etc.) object either touched or up to
@@ -703,6 +721,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Protective
+  types:
+  - Protective
   target: Non-metal weapon
   power: Sap
   effect: 'Shillelagh can be cast on any non-metal (e.g. wood, bone, stone etc.) weapon and can have one
@@ -734,6 +754,10 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring, Optional
+  types:
+  - Defensive
+  - Armouring
+  - Optional
   target: Person
   effect: Bark Skin makes the character’s skin tougher, protecting them from Normal damage. The target
     gains <n> points of Normal armour.
@@ -741,6 +765,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Plant
   effect: This allows the character to hold a conversation with a single plant, chosen at the time of
     casting. Note that information will be limited by the plants’s senses, so for example a particular
@@ -751,6 +777,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -774,6 +802,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Tree
   effect: 'The character partially turns themself into a primordial shape of their chosen tree. The caster
@@ -808,6 +838,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Strength
   prerequisite: Entangle (R)
@@ -817,6 +849,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Person
   effect: 'The touched character gains immunity to <n> named traps, specified when the Trap Immunity is
     cast. The immunity affects all levels of the trap.
@@ -831,6 +865,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Non-metal object
   resisted_by: Protective castings
   prerequisite: Warp (R)
@@ -862,6 +898,8 @@ descriptions:
   range: Self/Touch
   duration: 15 Minutes
   type: DR10 [Wood]
+  types:
+  - DR
   target: Person
   prerequisite: Barkskin 14/Barkskin 20
   effect: 'Wood Immunity provides DR10 [Wood] i.e. against Normal damage inflicted by a wooden weapon

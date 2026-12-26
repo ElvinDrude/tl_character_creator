@@ -159,6 +159,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not Stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'The caster can cause any attack against him to also affect his attacker, up to a maximum of
     <n> attacks.
@@ -254,6 +256,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not Stackable
+  types:
+  - Not Stackable
   target: Person
   prerequisite: Retribution <n+2>
   effect: Reflection works in the same way as Retribution, except that the caster takes no damage from
@@ -262,6 +266,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not Stackable
+  types:
+  - Not Stackable
   target: Person
   prerequisite: Reflection <n+2>
   effect: Deflection works in the same way as Reflection, except that the caster can choose any other

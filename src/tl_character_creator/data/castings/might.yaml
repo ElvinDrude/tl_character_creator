@@ -56,6 +56,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'After casting Mighty Blow <n>, the caster can perform <n> attacks doing +4 Normal damage for
     the duration of the miracle. The caster must add the call “Mighty” to the damage call before the attack

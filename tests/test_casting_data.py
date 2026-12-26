@@ -15,6 +15,7 @@ from tl_character_creator.rules import (
     RestrictionKind,
     load_dataset,
 )
+from tl_character_creator.rules.castings import CastingType
 from tl_character_creator.rules.names import chain_name
 
 REQUEST = Restriction(kind=RestrictionKind.REQUEST)
@@ -211,3 +212,28 @@ def test_demon_hunter_lists_are_split_by_kind(data: DataSet) -> None:
     assert {
         e.name.rsplit(" ", 1)[0] for line in detect.lines for e in line.entries
     } == {"Detect Demon"}
+
+
+def test_types_read_from_the_type_field(data: DataSet) -> None:
+    """Bark Skin's Type, "Defensive, Armouring, Optional", as types (Castings page,
+    "Types")."""
+    bark = data.casting_list("Tree").description("Bark Skin <n>")
+    assert bark.types == [
+        CastingType.DEFENSIVE,
+        CastingType.ARMOURING,
+        CastingType.OPTIONAL,
+    ]
+
+
+def test_a_dr_type_keeps_its_brackets_together(data: DataSet) -> None:
+    """Life Shield's "DR <n>[Power, Bleeding], Optional": the comma inside the
+    brackets doesn't split it."""
+    shield = data.casting_list("Life").description("Life Shield <n>")
+    assert shield.types == [CastingType.DR, CastingType.OPTIONAL]
+
+
+def test_see_effect_takes_the_bracketed_types(data: DataSet) -> None:
+    """Bless's Type is "see Effect": "[Defensive]" on a person, "[Protective]" on a
+    weapon."""
+    bless = data.casting_list("Life").description("Bless <n>")
+    assert bless.types == [CastingType.DEFENSIVE, CastingType.PROTECTIVE]

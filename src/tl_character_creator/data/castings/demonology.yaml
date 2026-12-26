@@ -237,6 +237,8 @@ descriptions:
   range: 20’
   duration: Variable
   type: Offensive
+  types:
+  - Offensive
   target: Demon
   resisted_by: '-'
   effect: 'Bind Demon is used to extend the duration that a Demon can remain on the home Plane after being
@@ -250,6 +252,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Demon
   resisted_by: Willpower
   effect: The targeted Demon is immediately returned to its home Plane if it fails to resist.
@@ -257,6 +261,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Demon
   resisted_by: Willpower
   effect: The targeted Demon must obey the commands of the caster if it fails to resist. If the Demonologist
@@ -267,6 +273,8 @@ descriptions:
   range: 20’
   duration: Instantaneous plus 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person, Demon
   resisted_by: Power Armour
   power: Chaos
@@ -284,6 +292,8 @@ descriptions:
   range: Touch
   duration: 24 Hours
   type: Non-Stackable
+  types:
+  - Not Stackable
   target: Demon
   effect: 'The targeted Demon loses knowledge of one spell for each level up to <n>, as long as it knows
     a spell of that level. The Demonologist gains knowledge of these spells for the duration of the spell
@@ -319,6 +329,8 @@ descriptions:
   range: Touch
   duration: 24 Hours
   type: Non-Stackable
+  types:
+  - Not Stackable
   target: Demon
   resisted_by: Willpower
   effect: 'The targeted Demon loses up to <n> selections from the following list from its base abilities.
@@ -349,6 +361,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Dismiss Demon <n>
@@ -358,6 +372,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Willpower
   prerequisite: Control Demon <n>

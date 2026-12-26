@@ -49,6 +49,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Demon
   resisted_by: Willpower
   effect: The targeted Demon is immediately returned to its home Plane if it fails to resist.
@@ -56,6 +58,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Dismiss Demon <n>

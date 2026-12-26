@@ -270,6 +270,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'For Detect Undead 1:
 
@@ -323,6 +325,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   effect: 'Steals <n> Body Points from the location of a character the caster is touching, giving them
     to the most injured location of the caster. This cannot take the caster above their maximum Body and
@@ -342,6 +346,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   effect: 'Steals <n> Life Points from a character the caster is touching, giving them to the caster.
     This cannot take the caster above their maximum Life and cannot take the touched character below their
@@ -360,6 +366,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'A target character who fails to resist must flee the caster immediately (even if they haven’t
@@ -374,6 +383,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   prerequisite: Fear <n>
@@ -389,6 +401,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Toughness
   effect: 'A target character touched by the caster and with Toughness less than <n> is Paralysed for
@@ -505,6 +519,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Undead
   resisted_by: Willpower
   effect: 'The targeted Undead creature must obey the commands of the caster if it fails to resist. Control
@@ -537,6 +553,8 @@ descriptions:
   range: Touch
   duration: 1 minute
   type: Informational
+  types:
+  - Informational
   target: Dead person
   effect: 'The caster can ask three questions of any intelligent creature killed within the following
     period of time:
@@ -565,6 +583,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: This allows the character to converse with Undead, even those without the intelligence or ability
     to speak. Unintelligent Undead won’t have much to say and are limited to giving reports of what they’ve
@@ -574,6 +594,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   prerequisite: Steal Wounds <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -583,6 +605,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   prerequisite: Steal Life <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -591,6 +615,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Fear <n>
@@ -600,6 +627,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Toughness
   prerequisite: Paralysis <n>
@@ -609,6 +638,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Control Undead <n>
@@ -626,6 +657,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: DR10[Normal]
+  types:
+  - DR
   target: Person
   effect: 'Immunity to Normal Damage provides DR10 [Normal] i.e. against Normal damage inflicted by any
     weapon/fist/claw and spell/miracle.

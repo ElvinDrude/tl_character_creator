@@ -32,6 +32,8 @@ descriptions:
   range: Self
   duration: 15 Minutes
   type: Informational
+  types:
+  - Informational
   target: Area
   prerequisite: Discern Wounds
   effect: 'Triage is a miracle designed to ascertain who need medical attention most, so that Healers

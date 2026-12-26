@@ -328,6 +328,8 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Toughness
   effect: 'Any target with Toughness less than <n> is blinded (see The System for a description of this
@@ -340,6 +342,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: '-'
   effect: Partially dazzles the targeted character, making it difficult for them to see. The target’s
@@ -349,6 +353,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive, DR <n>[Normal]
+  types:
+  - Defensive
+  - DR
   target: Person
   effect: Displacement uses the power of light to cause the target to shift between being a solid and
     only an image. The target gains DR <n> [Normal].
@@ -356,6 +363,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Defensive
+  types:
+  - Defensive
   target: Person
   prerequisite: Displacement 5
   effect: 'This spell makes the target invisible to creatures which use sight as their primary sense.
@@ -432,6 +441,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-Stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Light
   effect: 'This spell begins transforming the target’s body into light. The caster may select <n> options
@@ -527,6 +538,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   prerequisite: Invisibility
   effect: 'Mirror Image hides the caster and creates <n> additional images in a slightly different position,
@@ -553,6 +566,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Person
   effect: 'Disguise allows the target to form an illusion around himself to alter their race. The level
     of the Disguise needs to be sufficient for the race of the creature you wish to disguise yourself
@@ -671,6 +686,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Power armour, Dexterity
   power: Light
@@ -681,6 +699,8 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Toughness
   prerequisite: Flash <n>
@@ -690,6 +710,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Area (10’ Radius)
   prerequisite: Disguise <n>
   effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)

@@ -52,6 +52,8 @@ descriptions:
   range: Touch
   duration: Special
   type: Non-Stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Regrow can be cast for one of two effects: Healing, or Regrowth of a location.
 
@@ -139,6 +141,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another follower of the 9 paths,
     or <n>/2 points to a follower of the Path of Nature with the following restrictions:

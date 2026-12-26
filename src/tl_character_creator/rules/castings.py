@@ -60,6 +60,35 @@ class Availability(StrEnum):
     """Proscribed / GM-only; kept for monsters."""
 
 
+class CastingType(StrEnum):
+    """A casting's Type (Castings page, "Types"), as its description's Type field gives
+    it."""
+
+    OFFENSIVE = "Offensive"
+    DEFENSIVE = "Defensive"
+    """"This spell/miracle protects the target from direct harm": defensive castings
+    stack only from one School / Principle ("Stacking Defensive Spells/Miracles")."""
+    DODGE = "Dodge"
+    ARMOURING = "Armouring"
+    """"This defensive spell/miracle counts as wearing armour for the purposes of
+    calculating a character's Dexterity": a Dexterity Penalty."""
+    DR = "DR"
+    """"Provides Damage Reduction defensive bonus" (DR <n>[Normal]): defensive for
+    stacking (R196)."""
+    MENTAL = "Mental"
+    INFORMATIONAL = "Informational"
+    PROTECTIVE = "Protective"
+    """Protects an item; "Protective (Weapon)" too."""
+    OPTIONAL = "Optional"
+    NOT_STACKABLE = "Not Stackable"
+    """Also written "Non-stackable"."""
+    ELEMENTAL = "Elemental"
+    RITUAL_ONLY = "Ritual Only"
+    OBVIOUS = "Obvious"
+    SIGHT = "Sight"
+    """Not defined on the Castings page (Blindness)."""
+
+
 class CastingDescription(_Model):
     """A casting's description: its header fields and Effect text."""
 
@@ -68,6 +97,10 @@ class CastingDescription(_Model):
     range: str | None = None
     duration: str | None = None
     type: str | None = None
+    """The Type field as written."""
+    types: list[CastingType] = Field(default_factory=list[CastingType])
+    """The Type field read as types; for "see Effect", the types the Effect gives in
+    brackets (Bless: "[Defensive]" on a person, "[Protective]" on a weapon)."""
     target: str | None = None
     resisted_by: str | None = None
     power: str | None = None

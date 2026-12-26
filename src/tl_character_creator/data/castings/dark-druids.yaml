@@ -140,6 +140,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Animal
   resisted_by: Willpower
   effect: 'The targeted Animal must obey the commands of the caster if it fails to resist. Control is
@@ -161,6 +164,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Plant
   resisted_by: Willpower
   effect: 'The targeted Plant must obey the commands of the caster if it fails to resist. Control is immediately
@@ -187,6 +192,8 @@ descriptions:
   range: Self
   duration: 15 Minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Death
   effect: 'The character partially turns into a primordial manifestation of the death that occurs in nature,
@@ -237,6 +244,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   effect: 'The touched location begins rotting, losing 1 wound per second until it is severed, after which
     the effect ends. Any life healing, or wounds healing to the affected location, ends the effect prematurely.

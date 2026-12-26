@@ -704,6 +704,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all miraculous items, active miracles and followers of the
     Paths of Order, Might, Justice or Balance within 10’.
@@ -711,6 +713,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -728,6 +732,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person, Object
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -741,6 +747,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -748,6 +756,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Chaos
@@ -757,6 +767,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Chaos
@@ -768,6 +780,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Object
   resisted_by: Protective castings
   effect: Destroys any one non-living object touched or up to a range of 20’.
@@ -775,6 +789,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Object
   resisted_by: Protective castings
   effect: 'Destroys any one non-living object touched or up to a range of 20’.
@@ -785,6 +801,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Optional
+  types:
+  - Offensive
+  - Optional
   target: Person
   resisted_by: –
   effect: 'A character casting Curse can make a target more vulnerable to damage. Curse may be cast as
@@ -815,6 +834,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Optional
+  types:
+  - Offensive
+  - Optional
   target: Area (10’ Radius)
   resisted_by: –
   prerequisite: Curse <n>
@@ -825,6 +847,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength
   effect: 'Drains the target of Strength/Double Strength/Triple Strength/Quadruple Strength/Quintuple
@@ -852,6 +876,8 @@ descriptions:
   range: Touch
   duration: 24 hours
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: –
   effect: 'Poison Touch creates a slow acting poison in the target, which will last for 24 hours. The
@@ -998,6 +1024,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person, Object
   resisted_by: '-'
   effect: 'Removes any miracle of level <n> or less. This spell can also dispel spells of 2 levels lower.
@@ -1022,6 +1050,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: '-'
   prerequisite: Dispel Miracle <n>
@@ -1067,6 +1097,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: The caster and their possessions gains immunity from the next <n> Order, Might, Balance and
     Justice miracles cast at them, whether or not they are beneficial. The Order Resistance takes effect
@@ -1076,6 +1108,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -1127,6 +1161,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Mystic
@@ -1187,6 +1223,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Power armour
   power: Chaos
@@ -1198,6 +1236,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   prerequisite: Drain Wounds 39/Drain Wounds 46; Drain Wounds 39; Drain Wounds 46
@@ -1228,6 +1268,8 @@ descriptions:
   range: Touch
   duration: Permanent
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   prerequisite: Drain Wounds 68
@@ -1240,6 +1282,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Object
   resisted_by: Protective casting
   effect: 'Destroys any one non-living object touched or up to a range of 20’.
@@ -1250,6 +1294,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Protective casting
   prerequisite: Destroy (R)
@@ -1281,6 +1327,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Protective casting
   prerequisite: Disintegrate (R)
@@ -1289,6 +1337,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: –
   prerequisite: Shrivel(R), Shatter(R).; Shrivel(R) and Shatter(R)

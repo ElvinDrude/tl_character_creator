@@ -28,6 +28,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Area
   effect: 'For Detect Demon 1:
 

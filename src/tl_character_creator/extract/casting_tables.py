@@ -33,6 +33,7 @@ from tl_character_creator.rules.castings import (
     CastingLine,
     CastingList,
     CastingListKind,
+    CastingType,
     Downcasting,
     RankToLearn,
 )
@@ -229,6 +230,47 @@ _DESCRIPTION_FIELDS = {
     "prerequisite": "prerequisite",
 }
 """Normalised `<cite>` label -> `CastingDescription` field."""
+
+
+_NO_TYPE = {"", "—", "–", "-"}
+"""Type fields that give no type."""
+_TYPE_SPELLINGS = {
+    "Non-stackable": CastingType.NOT_STACKABLE,
+    "Not stackable": CastingType.NOT_STACKABLE,
+    "Non-Stackable": CastingType.NOT_STACKABLE,
+    "Protective (Weapon)": CastingType.PROTECTIVE,
+}
+"""Type words written other than as the Types section names them."""
+_DR_TYPE = re.compile(r"^DR ?(\d+|<n>) ?\[")
+_BRACKETED = re.compile(r"\[([A-Z][a-z]+)\]")
+
+
+def _types(written: str | None, effect: str | None) -> list[CastingType]:
+    """A description's Type field as types: comma-separated (not inside a DR's
+    brackets: "DR <n>[Power, Bleeding], Optional"); "see Effect" takes the types the
+    Effect names in brackets."""
+    if written is None:
+        return []
+
+    if written.lower() == "see effect":
+        names = _BRACKETED.findall(effect or "")
+        known = {t.value: t for t in CastingType}
+        return list(dict.fromkeys(known[n] for n in names if n in known))
+
+    found: list[CastingType] = []
+    for word in re.split(r",\s*(?![^\[]*\])", written):
+        word = word.strip()
+        if word in _NO_TYPE:
+            continue
+
+        if _DR_TYPE.match(word):
+            found.append(CastingType.DR)
+        elif word in _TYPE_SPELLINGS:
+            found.append(_TYPE_SPELLINGS[word])
+        else:
+            found.append(CastingType(word))
+
+    return found
 
 
 def _variants(entry: str) -> list[str]:
@@ -492,7 +534,11 @@ def _descriptions(soup: BeautifulSoup) -> _Descriptions:
         if effect:
             fields["effect"] = effect
 
-        description = CastingDescription(title=html.text(dt), **fields)
+        description = CastingDescription(
+            title=html.text(dt),
+            types=_types(fields.get("type"), fields.get("effect")),
+            **fields,
+        )
         anchor = dt.find(id=True)
         if isinstance(anchor, Tag):
             found.by_anchor.setdefault(str(anchor["id"]), description)

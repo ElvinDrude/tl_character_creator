@@ -25,6 +25,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'Tree Charm <n> causes a character with Willpower less than <n> to be charmed by a tree of the

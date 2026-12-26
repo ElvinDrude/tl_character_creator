@@ -630,6 +630,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items, active miracles and followers of the
     Paths of Chaos, Freedom, Anarchy or Balance within 10’.
@@ -640,6 +642,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
 
@@ -657,6 +661,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person, Object
   effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
     item). The caster learns how many miracles and of what level and from which Path are active on a specified
@@ -670,6 +676,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified miraculous item the caster is holding/wearing.
     This saves them having to claim the item for the usual 24 hours.
@@ -677,6 +685,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person, Object
   resisted_by: '-'
   effect: 'Removes any one Chaos miracle of level <n> or less.
@@ -687,6 +697,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area
   prerequisite: Dispel Chaos <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -744,6 +756,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Protective
+  types:
+  - Protective
   target: Object
   effect: 'Can be cast on any weapon, shield or armour, strengthening the internal order of the object.
 
@@ -812,6 +826,10 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring, Optional
+  types:
+  - Defensive
+  - Armouring
+  - Optional
   target: Person
   effect: Harden may be cast in one of two ways. It may be cast to give <n> points of Normal and Power
     protection, or cast to only give <n> Power protection, chosen at the time of casting. If the Harden
@@ -885,6 +903,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Triple Strength
   effect: All Demons are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected).
@@ -977,6 +997,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: The caster and their possessions gain immunity from the next <n> Chaos, Freedom, Balance and
     Anarchy miracles cast at them, whether or not they are beneficial. The Chaos Resistance takes effect
@@ -986,6 +1008,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
     restrictions:
@@ -1051,6 +1075,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Mystic
@@ -1076,6 +1102,8 @@ descriptions:
   range: 20’
   duration: 10 seconds or until damaged
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Willpower
   effect: 'Halt causes any target that fails to resist to stop moving for 10 seconds, or until the target
@@ -1134,6 +1162,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: –
   effect: All Demons are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected).
@@ -1142,6 +1172,8 @@ descriptions:
   range: 20’
   duration: 10 seconds or until damaged
   type: Offensive
+  types:
+  - Offensive
   target: Area
   resisted_by: Willpower
   prerequisite: Halt <n>

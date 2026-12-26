@@ -464,12 +464,18 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Defensive, Optional
+  types:
+  - Defensive
+  - Optional
   target: Person
   effect: Mystic Armour gives the target <n> points of Normal armour and <n> Power armour.
 - title: Mystic Blade <n>
   range: Touch
   duration: 15 minutes
   type: Protective, Optional
+  types:
+  - Protective
+  - Optional
   target: Weapon
   power: Mystic
   effect: 'Mystic Blade can be cast on any weapon and adds <n> Power damage for 15 minutes. Mystic Blade

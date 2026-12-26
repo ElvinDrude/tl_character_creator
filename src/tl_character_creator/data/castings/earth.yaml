@@ -381,6 +381,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Endurance <n> provides an ablative buffer of <n> points, reducing any damage taken until the
     points have all been used up. Endurance also absorbs casting damage.
@@ -499,6 +501,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'After casting Shattering Blow <n>, the caster can perform <n> attacks doing +5 Normal damage
     for the duration of the spell for the purposes of breaking a shield (or other object if allowed by
@@ -519,6 +523,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength
   effect: 'Grip causes the ground to hold the target character for 15 minutes. Any part of the target’s
@@ -534,6 +540,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Object (Non-Metal)
   resisted_by: Protective casting
   effect: Warp destroys any one non-metal (e.g. wood, bone, stone etc.) object either touched or up to
@@ -615,6 +623,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Defensive, Armouring
+  types:
+  - Defensive
+  - Armouring
   target: Person
   effect: 'Iron Skin makes the target’s skin tougher, protecting them from normal damage. The target gains
     <n> points of Normal Armour.
@@ -625,6 +636,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Earth
   effect: 'This spell begins transforming the target’s body into earth. The caster may select <n> options
@@ -656,6 +669,9 @@ descriptions:
   range: Self
   duration: 1 Minute
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Area (10’ Cone)
   resisted_by: Dexterity
   effect: 'Tremor lasts one minute or until the caster decides to stop it. The caster must stand upright
@@ -688,6 +704,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Strength
   prerequisite: <Strength> Grip (R)
@@ -697,6 +715,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Protective casting
   prerequisite: Warp (R)
@@ -737,6 +757,8 @@ descriptions:
   range: Self/Touch
   duration: 15 minutes
   type: DR10 [Metal]
+  types:
+  - DR
   target: Person
   prerequisite: Iron Skin 14/Iron Skin 20
   effect: 'Metal Immunity provides DR10 [Metal] i.e. against Normal damage inflicted by a metal weapon
@@ -748,6 +770,8 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Dexterity 10
   effect: 'Earthquake causes the ground in a small area to heave and undulate. The caster picks the centre

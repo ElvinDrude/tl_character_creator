@@ -57,6 +57,9 @@ descriptions:
   range: Self
   duration: 15 Minutes, or until used
   type: Informational, Mental
+  types:
+  - Informational
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'This miracle allows the caster to discern whether the previous one minute’s worth of statements
@@ -77,6 +80,9 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius of Caster)
   resisted_by: Willpower
   effect: 'All characters within 10’ of the Caster must tell the truth whenever they communicate if they

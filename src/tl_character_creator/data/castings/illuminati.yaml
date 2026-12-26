@@ -100,6 +100,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Power Armour, Dexterity
   power: Sun
@@ -127,6 +130,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Protective (Weapon)
+  types:
+  - Protective
   target: Weapon
   power: Sun
   effect: 'Sun Blade can be cast on any weapon, its effects vary depending on the amount of daylight:

@@ -467,6 +467,9 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive, Elemental
+  types:
+  - Offensive
+  - Elemental
   target: Person
   resisted_by: Power armour, Dexterity
   power: Ice
@@ -477,6 +480,8 @@ descriptions:
   range: Touch/20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength
   effect: 'Causes the target character, to freeze for 10 seconds or until attacked.
@@ -491,6 +496,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Double Strength
   effect: 'Causes the target character to be Slowed (a Slowed character can only move at half speed, any
@@ -508,6 +515,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'Directly affects the mind, causing signals from the brain to be stopped. The target falls unconscious
@@ -528,6 +538,9 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   effect: 'The caster gives a one word command which must be obeyed if the target fails to resist. Commands
@@ -543,6 +556,9 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   prerequisite: Command <n + 1>
@@ -559,6 +575,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Mental
+  types:
+  - Mental
   target: Person
   effect: 'Clear Mind removes ONE offensive Mental effect active on the target (the caster specifies which
     one). Note that this cannot be used on the caster as they will not be aware that anything is wrong.
@@ -585,6 +603,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   effect: Weaken Will decreases the target’s Willpower by <n> for the duration of the spell. This spell
     cannot take a character’s Willpower below 0. Weaken Will is effective against all targets.
@@ -592,6 +612,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Dexterity
   effect: 'Causes any plants around the targeted character to tangle together, which trip them if they’re
@@ -608,6 +630,8 @@ descriptions:
   range: Touch/20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Strength
   effect: Entangle causes any plants near the target to entangle their limbs. Thus a character on grass
@@ -618,6 +642,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Dexterity
   prerequisite: Trip
@@ -637,6 +663,8 @@ descriptions:
   range: Touch/20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Object (metal)
   resisted_by: Protective casting
   effect: Rust destroys any metal object touched or up to a range of 20’.
@@ -644,6 +672,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Protective
+  types:
+  - Protective
   target: Weapon
   power: Ice
   effect: 'Ice Blade can be cast on any weapon and adds <n> cold Power damage for 15 minutes. If cast
@@ -661,6 +691,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Non-stackable
+  types:
+  - Not Stackable
   target: Person
   primary_only: Water
   effect: 'This spell begins transforming the target’s body into water. The caster may select <n> options
@@ -691,6 +723,8 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Strength
   prerequisite: Freeze (R)
@@ -700,6 +734,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Double Strength
   prerequisite: Slow (R)
@@ -709,6 +745,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Coma <n>
@@ -718,6 +757,9 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Command <n>
@@ -727,6 +769,9 @@ descriptions:
   range: 20’
   duration: 10 seconds
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Suggestion <n>
@@ -736,6 +781,9 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Person
   resisted_by: Willpower
   prerequisite: Suggestion <n + 1>
@@ -750,6 +798,9 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive, Mental
+  types:
+  - Offensive
+  - Mental
   target: Area (10’ Radius)
   resisted_by: Willpower
   prerequisite: Charm <n>
@@ -759,6 +810,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Mental
+  types:
+  - Mental
   target: Area (10’ Radius)
   prerequisite: Clear Mind (R)
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -767,6 +820,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   prerequisite: Weaken Will <n>
   effect: The caster nominates a point (which may be a person, object or anything else equally obvious)
@@ -775,6 +830,8 @@ descriptions:
   range: 20’
   duration: 15 minutes
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Strength
   prerequisite: <Strength> Entangle (R)
@@ -784,6 +841,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Person
   effect: 'The touched character gains immunity to <n> named traps, specified when the Trap Immunity is
     cast. The immunity affects all levels of the trap.
@@ -798,6 +857,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: Protective casting
   effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)

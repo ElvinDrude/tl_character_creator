@@ -539,6 +539,8 @@ descriptions:
   range: Self
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster will be made aware of all magic items or active spells within 10’, even those that
     cannot be seen.
@@ -546,6 +548,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: 'The caster will be made aware of all magic items or active spells which he can see. This is
     a passive spell. In order to see magic, you must Concentrate and call “Magic Sight”.
@@ -557,6 +561,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Person
   effect: The caster learns how many spells and of what level and from which School are active on a specified
     target with 20’. The target can be a person or an object.
@@ -564,6 +570,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Informational
+  types:
+  - Informational
   target: Item
   effect: The caster immediately attunes to a specified magic item the caster is holding/wearing. This
     saves them having to claim the item for the usual 24 hours.
@@ -571,6 +579,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person, Object
   resisted_by: '-'
   effect: 'Removes any spell of level <n> or less. This spell can also dispel miracles of 2 levels lower.
@@ -594,6 +604,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Area (10’ Radius)
   resisted_by: '-'
   prerequisite: Dispel Magic <n>
@@ -659,6 +671,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Person
   effect: 'Spell Prime <n> allows the caster to pre-cast another spell of level <n> or less so that it
     is cast when a specified condition is met. The spell to be primed must be cast immediately after the
@@ -699,6 +713,8 @@ descriptions:
   range: Self
   duration: 15 minutes
   type: Not stackable
+  types:
+  - Not Stackable
   target: Person
   effect: 'Allows the caster to give <n> points of Mana per minute to another person with the following
     restrictions:
@@ -755,6 +771,8 @@ descriptions:
   range: 20’
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   resisted_by: Power armour
   power: Mystic
@@ -763,6 +781,8 @@ descriptions:
   range: Touch
   duration: Instantaneous
   type: Offensive
+  types:
+  - Offensive
   target: Person
   prerequisite: Mana Lace <n>
   effect: 'The target is drained of <n> points of Mana, the caster gains the drained Mana up to his normal
@@ -911,6 +931,8 @@ descriptions:
   range: Touch
   duration: 15 minutes
   type: Optional
+  types:
+  - Optional
   target: Person, Object
 - title: Transcend Armour <n>
   range: Touch
