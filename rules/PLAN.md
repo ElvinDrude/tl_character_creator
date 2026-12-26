@@ -630,7 +630,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - A removal takes the latest match (R224, superseding R209).
     - `Created.joins: GuildJoining` replaces `guild` / `guild_subtype` /
       `guild_choices`.
-  - Done (awaiting review): logic written twice, first slice.
+  - Done (committed `4350715`): logic written twice, first slice.
     - Rules facts moved into `rules/`: the skill groups (`ORDER_SKILLS`,
       `PRINCIPLE_SKILLS`, `RITUAL_SKILLS`, `ADEPT_ROWS`, `FAVOURED_ROWS`,
       `LORE_CHAINS`) to `skill_names.py`; `chain_and_step` (now giving a
