@@ -789,7 +789,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       then Double / Triple / Quadruple for the highest Noble line tier held) is a
       `minimum`: in the weapon what-if it counts like a cast Strength, only if higher
       than the character's (R231).
-    - Done (not yet committed), part 2: Gladiator Points (`character/gladiator_points.py`).
+    - Done (committed `6730a03`), part 2: Gladiator Points (`character/gladiator_points.py`).
       Daily Power Armour is a Gladiator guild pick (user: not a field on `Character`
       or `CharacterState`, as few characters are Gladiators): an `any_time` choice
       (the latest pick replaces the earlier) with a `level` value, whose
