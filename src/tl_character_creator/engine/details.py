@@ -18,31 +18,12 @@ from enum import StrEnum
 from functools import cache
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from ..rules.names import MASTERY_STEPS, skill_base_name
-from ..rules.skill_names import SkillName
+from ..rules.frozen import FrozenModel
+from ..rules.names import chain_and_step, skill_base_name
+from ..rules.skill_names import ADEPT_ROWS, FAVOURED_ROWS, SkillName
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, WeaponType, weapon_types
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-ADEPT_ROWS = (
-    SkillName.WEAPON_ADEPT,
-    SkillName.ARMOUR_ADEPT,
-    SkillName.MAGIC_ADEPT,
-    SkillName.MIRACLE_ADEPT,
-)
-"""The Adept skills: each purchase is one use of an ability."""
-
-FAVOURED_ROWS = (SkillName.FAVOURED_WEAPON, SkillName.CHOSEN_WEAPON)
-
-BACKGROUND_ROW = SkillName.BACKGROUND_SKILLS
-
-TRAP_ROW = SkillName.CREATE_TRAP
-"""Traps are bought with Create Trap at the trap's level."""
 
 ARMOUR_LAYERS = 2
 """An armour skill may be bought twice, for two layers of the same armour (R22)."""
@@ -60,14 +41,14 @@ class DetailKind(StrEnum):
     TRAP = "trap"
 
 
-class WeaponDetail(_Model):
+class WeaponDetail(FrozenModel):
     """The weapon type of a weapon chain step or Subdue Proficiency."""
 
     kind: Literal[DetailKind.WEAPON] = DetailKind.WEAPON
     type: WeaponType
 
 
-class ArmourDetail(_Model):
+class ArmourDetail(FrozenModel):
     """Which layer (copy) of an armour skill: layers aren't tied to body locations,
     so the label is only the player's note (R119)."""
 
@@ -77,7 +58,7 @@ class ArmourDetail(_Model):
     """A note shown on the sheet; not part of the identity."""
 
 
-class ArmourPairDetail(_Model):
+class ArmourPairDetail(FrozenModel):
     """The two armours Enhanced Combination is learnt for; the same armour twice
     means both its layers (R120)."""
 
@@ -85,7 +66,7 @@ class ArmourPairDetail(_Model):
     armours: tuple[str, str]
 
 
-class AdeptDetail(_Model):
+class AdeptDetail(FrozenModel):
     """One use of an Adept ability, for a weapon type (Weapon Adept) or a spell /
     miracle chain (Magic / Miracle Adept); Armour Adepts need neither."""
 
@@ -97,7 +78,7 @@ class AdeptDetail(_Model):
     """The chain's name as in its first entry, e.g. "Fire Dart"."""
 
 
-class FavouredDetail(_Model):
+class FavouredDetail(FrozenModel):
     """A Favoured / Chosen Weapon: a particular weapon and the style it's used in
     ("Uklor's Revenge", 1H Blunt). The style prices it; the name may be left out
     (a warning, R123)."""
@@ -107,7 +88,7 @@ class FavouredDetail(_Model):
     weapon: str | None = None
 
 
-class BackgroundDetail(_Model):
+class BackgroundDetail(FrozenModel):
     """A background skill's name (free text until the background tables are data:
     R124)."""
 
@@ -115,7 +96,7 @@ class BackgroundDetail(_Model):
     name: str
 
 
-class TrapDetail(_Model):
+class TrapDetail(FrozenModel):
     """Which trap a Create Trap purchase is for (an entry of the trap table, bought at
     its level): "Spike Trap 15"."""
 
@@ -137,18 +118,6 @@ Detail = Annotated[
 
 
 @cache  # a pure function of a skill name (details are frozen)
-def chain_and_step(skill: str) -> tuple[str, str] | None:
-    """A chain step's chain and step: "1H Weapon Mastery" -> ("1H Weapon", "Mastery");
-    None if the skill isn't a step. Longest step names first, so "Advanced Mastery"
-    isn't read as an "Advanced" chain's Mastery."""
-    base = skill_base_name(skill)
-    for step in sorted(MASTERY_STEPS, key=len, reverse=True):
-        if base.endswith(f" {step}"):
-            return base.removesuffix(f" {step}"), step
-
-    return None
-
-
 def detail_kind(skill: str) -> DetailKind | None:
     """The detail a race-table row takes (None: none)."""
     base = skill_base_name(skill)
@@ -168,10 +137,10 @@ def detail_kind(skill: str) -> DetailKind | None:
     if base in FAVOURED_ROWS:
         return DetailKind.FAVOURED
 
-    if base == BACKGROUND_ROW:
+    if base == SkillName.BACKGROUND_SKILLS:
         return DetailKind.BACKGROUND
 
-    if base == TRAP_ROW:
+    if base == SkillName.CREATE_TRAP:
         return DetailKind.TRAP
 
     return None

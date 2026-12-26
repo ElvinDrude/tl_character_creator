@@ -24,7 +24,6 @@ from tl_character_creator.character import (
     SpendCP,
     character_sheet,
     character_stats,
-    free_background_allowance,
 )
 from tl_character_creator.engine import (
     CastingPurchase,
@@ -36,6 +35,7 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.engine.details import BackgroundDetail, WeaponDetail
 from tl_character_creator.rules import DataSet, WeaponType, load_curation
+from tl_character_creator.rules.backgrounds import free_background_allowance
 
 
 @pytest.fixture(scope="module")

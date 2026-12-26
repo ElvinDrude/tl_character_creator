@@ -7,8 +7,6 @@ from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import (
     CastingPurchase,
     ChoiceValue,
@@ -22,6 +20,7 @@ from ..engine import (
     StatPurchase,
 )
 from ..engine.details import describe, identity
+from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
 from ..rules.paths import NATURE, principles
 from .events import FreeSource
@@ -29,10 +28,8 @@ from .findings import CharacterCheck
 from .inventory import Item
 
 
-class EventFinding(BaseModel):
+class EventFinding(FrozenModel):
     """A block, warning or note on one event."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     check: str
     """An `engine.Check` or `CharacterCheck` value."""

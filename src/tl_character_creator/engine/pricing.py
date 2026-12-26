@@ -32,7 +32,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from ..rules.effects import (
     CostAsClass,
@@ -42,8 +42,9 @@ from ..rules.effects import (
     RaceStatChange,
 )
 from ..rules.formulas import AsSkill, CostFormula, Free, NotAvailable, Variable
+from ..rules.frozen import FrozenModel
 from ..rules.models import Race
-from .base import ActiveEffect, RulesView, Target, find_row, lists_of, value_covers
+from .base import ActiveEffect, RulesView, Target, lists_of, value_covers
 from .context import (
     THRESHOLD_SKILLS,
     CombinedPurchase,
@@ -53,11 +54,7 @@ from .context import (
 )
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class ConditionalPrice(_Model):
+class ConditionalPrice(FrozenModel):
     """A cheaper price that applies only if the player confirms a condition."""
 
     cost: int
@@ -66,7 +63,7 @@ class ConditionalPrice(_Model):
     """The site text of the bonus offering it."""
 
 
-class Price(_Model):
+class Price(FrozenModel):
     """The price of one purchase."""
 
     cost: int
@@ -277,7 +274,7 @@ class Pricer(RulesView):
                 raise ValueError(f"{target.row.skill} needs the weapon type it is for")
 
             step = formula.skill.replace("Weapon ", "")
-            reference = find_row(race, f"{target.weapon_chain} {step}")
+            reference = race.skill(f"{target.weapon_chain} {step}")
             formula = reference.costs[klass]
             name = f"{target.row.skill} (as {reference.skill})"
 
@@ -334,7 +331,7 @@ class Pricer(RulesView):
         self, purchase: CombinedPurchase, race: Race, context: PricingContext
     ) -> Price:
         """Multicast / Combined Prayer / Multitrap: the total of the parts' prices."""
-        row = find_row(race, purchase.skill)
+        row = race.skill(purchase.skill)
         for klass in context.classes:
             formula = row.costs[klass]
             if isinstance(formula, NotAvailable):

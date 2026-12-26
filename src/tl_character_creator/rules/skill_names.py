@@ -68,6 +68,39 @@ class MasteryStep(StrEnum):
     LEGENDARY_MASTERY = "Legendary Mastery"
 
 
+ORDER_SKILLS = (
+    SkillName.MAGIC_RITUAL,
+    SkillName.ENCHANT_ITEM,
+    SkillName.RELIGIOUS_CEREMONY,
+    SkillName.CONSECRATE_ITEM,
+)
+"""School / Sect dependent skills with a level, priced with the order surcharge. Read /
+Write Runes is school-dependent too but has no level, so no surcharge (R30)."""
+
+PRINCIPLE_SKILLS = (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM)
+"""Skills priced `p x (n + l)`, p being the number of Principles of the Path they're
+for (Religion page; a Sect counts as one). Learnt for the character's own Path or
+Sect only (Skills (New))."""
+
+RITUAL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.RELIGIOUS_CEREMONY)
+"""Skills that use the ritual column of Rank to learn (R33: not Enchant Item or
+Consecrate Item)."""
+
+ADEPT_ROWS = (
+    SkillName.WEAPON_ADEPT,
+    SkillName.ARMOUR_ADEPT,
+    SkillName.MAGIC_ADEPT,
+    SkillName.MIRACLE_ADEPT,
+)
+"""The Adept skills: each purchase is one use of an ability."""
+
+FAVOURED_ROWS = (SkillName.FAVOURED_WEAPON, SkillName.CHOSEN_WEAPON)
+"""Favoured and Chosen Weapon: each for a weapon, priced "As Weapon ..."."""
+
+LORE_CHAINS = (SkillChain.CREATURE_LORE, SkillChain.FORAGER_LORE)
+"""Chains whose higher steps have a Rank to learn (`castings.LORE_RANK_TO_LEARN`)."""
+
+
 def chain_step(chain: str, step: str) -> str:
     """A chain's step (a `MasteryStep`) as a race-table skill name: "Dagger
     Proficiency"."""

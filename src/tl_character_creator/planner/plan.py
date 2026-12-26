@@ -37,7 +37,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from itertools import combinations as pairs
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from ..character import (
     Buy,
@@ -68,6 +68,7 @@ from ..rules.dataset import DataSet
 from ..rules.effects import (
     amount_value,
 )
+from ..rules.frozen import FrozenModel
 from ..rules.guilds import GuildKind
 from ..rules.names import skill_base_name
 from .choices import JOINING, Picks, candidate_picks, tried_choices
@@ -83,11 +84,9 @@ _MOST_ADDED = 50
 adds one step of every chain still short)."""
 
 
-class Combination(BaseModel):
+class Combination(FrozenModel):
     """A race, its class or classes, and a guild (with its subtype). The wish list's
     first miracle sets the Path."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     race: str
     classes: list[str]
@@ -103,10 +102,8 @@ class Combination(BaseModel):
         return f"{self.race} {'/'.join(self.classes)}, {guild}"
 
 
-class PlanResult(BaseModel):
+class PlanResult(FrozenModel):
     """What the wish list costs one combination, and what the replay found."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     combination: Combination
     total_cp: int

@@ -39,10 +39,8 @@ from __future__ import annotations
 import difflib
 import re
 from pathlib import Path
-from typing import Any
 
-import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field, field_validator
 
 from ..engine import (
     CastingPurchase,
@@ -65,24 +63,21 @@ from ..engine.details import (
     FavouredDetail,
     TrapDetail,
     WeaponDetail,
-    chain_and_step,
     detail_kind,
 )
 from ..rules.companions import CompanionAbility
 from ..rules.dataset import DataSet
 from ..rules.formulas import Variable
+from ..rules.frozen import FrozenModel
+from ..rules.loading import read_yaml
 from ..rules.models import Race
-from ..rules.names import MASTERY_STEPS, chain_name, skill_base_name
+from ..rules.names import MASTERY_STEPS, chain_and_step, chain_name, skill_base_name
 from ..rules.paths import principles
 from ..rules.skill_names import SkillName, chain_step
 from ..rules.weapons import WeaponType, weapon_types
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class Line(_Model):
+class Line(FrozenModel):
     """One purchase line as written: its text and recorded cost."""
 
     text: str
@@ -122,7 +117,7 @@ def _lines(value: object) -> list[Line]:
     return lines
 
 
-class Sheet(_Model):
+class Sheet(FrozenModel):
     """A character sheet file."""
 
     name: str
@@ -224,10 +219,7 @@ class Sheet(_Model):
 
 def load_sheet(path: Path) -> Sheet:
     """Read one character sheet file."""
-    with path.open(encoding="utf-8") as f:
-        data: Any = yaml.safe_load(f)
-
-    return Sheet.model_validate(data)
+    return Sheet.model_validate(read_yaml(path))
 
 
 # Reading purchase lines ------------------------------------------------------------

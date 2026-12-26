@@ -10,30 +10,25 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
 from ...engine import CostEngine
 from ...rules.casting_effects import BreakageBonus
+from ...rules.frozen import FrozenModel
 from ..inventory import ShieldItem
 from ..shields import ShieldBreakage, shield_breakage
 from ..state import CharacterState
 from .castings import WHAT_IF_DROPS, cast_at, duration_of, effects_of, known_castings
 
 
-class ShieldCase(BaseModel):
+class ShieldCase(FrozenModel):
     """A shield's Breakage Value with castings on for one duration."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     duration: str
     castings: list[str]
     shield: ShieldBreakage
 
 
-class ShieldWhatIf(BaseModel):
+class ShieldWhatIf(FrozenModel):
     """A shield with the character's castings at each duration."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: str
     cases: list[ShieldCase]

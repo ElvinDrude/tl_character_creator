@@ -34,7 +34,7 @@ from ..rules.models import Race, SkillCost
 from ..rules.names import chain_name, skill_base_name
 from ..rules.paths import principles
 from ..rules.selectors import resolve_skills
-from ..rules.skill_names import SkillName
+from ..rules.skill_names import ORDER_SKILLS, PRINCIPLE_SKILLS, SkillName
 from .context import (
     THRESHOLD_SKILLS,
     CastingPurchase,
@@ -46,20 +46,6 @@ from .context import (
     StatPurchase,
 )
 from .details import AdeptDetail, BackgroundDetail, Detail, weapon_chain
-
-ORDER_SKILLS = (
-    SkillName.MAGIC_RITUAL,
-    SkillName.ENCHANT_ITEM,
-    SkillName.RELIGIOUS_CEREMONY,
-    SkillName.CONSECRATE_ITEM,
-)
-"""School / Sect dependent skills with a level, priced with the order surcharge. Read /
-Write Runes is school-dependent too but has no level, so no surcharge (user ruling)."""
-
-PRINCIPLE_SKILLS = (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM)
-"""Skills priced `p x (n + l)`, p being the number of Principles of the Path they're
-for (Religion page; a Sect counts as one). Learnt for the character's own Path or
-Sect only (Skills (New))."""
 
 
 @dataclass(frozen=True)
@@ -203,12 +189,12 @@ class RulesView:
     def declared_choice(self, guild: str, choice: str) -> Choice | None:
         """A choice a guild offers, by id (None: none)."""
         curation = self._guilds.get(guild)
-        return _declared_choices(curation).get(choice) if curation else None
+        return curation.choices_by_id().get(choice) if curation else None
 
     def declared_choices(self, guild: str) -> list[Choice]:
         """Every choice a guild offers."""
         curation = self._guilds.get(guild)
-        return list(_declared_choices(curation).values()) if curation else []
+        return list(curation.choices_by_id().values()) if curation else []
 
     def class_section(self, context: PricingContext) -> str | None:
         """An OutKingdom character's class section (e.g. "Barbarian Shamans")."""
@@ -325,7 +311,7 @@ class RulesView:
         """The race-table row and level a purchase is for."""
         race = self.race(context)
         if isinstance(purchase, SkillPurchase):
-            row = find_row(race, purchase.skill)
+            row = race.skill(purchase.skill)
             order_list = None
             if skill_base_name(row.skill) in ORDER_SKILLS:
                 if purchase.casting_list is None:
@@ -355,20 +341,18 @@ class RulesView:
                 if casting_list.casting_kind is CastingKind.SPELL
                 else SkillName.LEARN_MIRACLE
             )
-            order_list = purchase.order_list or (
-                casting_list.extends[0] if casting_list.extends else casting_list.name
-            )
+            order_list = purchase.order_list or casting_list.base_list
             return Target(
-                row=find_row(race, skill),
+                row=race.skill(skill),
                 level=entry.level,
                 order_list=order_list,
                 casting=(casting_list, entry.name),
             )
 
         if isinstance(purchase, StatPurchase):
-            return Target(row=find_row(race, THRESHOLD_SKILLS[purchase.stat]), level=0)
+            return Target(row=race.skill(THRESHOLD_SKILLS[purchase.stat]), level=0)
 
-        return Target(row=find_row(race, purchase.skill), level=0)  # combined
+        return Target(row=race.skill(purchase.skill), level=0)  # combined
 
     def covers(
         self, effect: Effect, target: Target, race: Race, context: PricingContext
@@ -430,35 +414,6 @@ class RulesView:
 
 
 # Helpers -------------------------------------------------------------------------
-
-
-def find_row(race: Race, skill: str) -> SkillCost:
-    """A race-table row by name, with or without "(per level)"."""
-    row = _rows(race).get(skill_base_name(skill))
-    if row is None:
-        raise KeyError(f"{race.name} has no skill {skill!r}")
-
-    return row
-
-
-_ROWS: dict[int, tuple[Race, dict[str, SkillCost]]] = {}
-"""Each race table's rows by base name, by race id (with the race itself, kept alive
-so its id can't be reused by another object)."""
-
-
-def _rows(race: Race) -> dict[str, SkillCost]:
-    """A race table's rows by base name (built once per race: rows are looked up for
-    every purchase)."""
-    cached = _ROWS.get(id(race))
-    if cached is not None and cached[0] is race:
-        return cached[1]
-
-    rows: dict[str, SkillCost] = {}
-    for row in race.skills:  # the first row of a name, as a scan would find
-        rows.setdefault(skill_base_name(row.skill), row)
-
-    _ROWS[id(race)] = (race, rows)
-    return rows
 
 
 def detail_name(detail: Detail | None) -> str | None:
@@ -593,32 +548,6 @@ def _applies_now(
     )
 
 
-def _declared_choices(curation: GuildCuration) -> dict[str, Choice]:
-    """Every choice a guild offers (declared once, or inside any item), by id."""
-
-    def walk(effects: list[Effect]) -> Iterator[Choice]:
-        """Every choice among the effects, and inside their options."""
-        for effect in effects:
-            if isinstance(effect, Choice):
-                yield effect
-                for option in effect.options:
-                    yield from walk(option.effects)
-
-    items = [
-        *curation.bonuses,
-        *curation.advanced_training,
-        *curation.requirements,
-        *curation.restrictions,
-    ]
-    for subtype in curation.subtypes.values():
-        items += subtype.bonuses
-        for option_items in subtype.options.values():
-            items += option_items
-
-    choices = [*curation.choices, *(c for i in items for c in walk(i.effects))]
-    return {c.id: c for c in choices}
-
-
 def _check_choices(
     curation: GuildCuration,
     membership: GuildMembership,
@@ -628,7 +557,7 @@ def _check_choices(
     """Refuse picks the guild doesn't allow (unknown options, options for other
     classes, more picks than the choice's count), so a slip can't silently change a
     price."""
-    declared = _declared_choices(curation)
+    declared = curation.choices_by_id()
     for choice_id in {*membership.choices, *membership.values}:
         choice = declared.get(choice_id)
         if choice is None:

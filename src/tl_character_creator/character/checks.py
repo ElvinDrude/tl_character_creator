@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
 from ..engine.details import BackgroundDetail, WeaponDetail, weapon_chain
+from ..rules.backgrounds import free_background_allowance
 from ..rules.castings import CastingKind, CastingListKind
 from ..rules.effects import (
     BalanceMeasure,
@@ -41,9 +42,6 @@ from .state import (
     purchase_name,
     warning,
 )
-
-FREE_BACKGROUND_SKILLS = 4
-"""Free background skill levels up to Rank 10 (Backgrounds page)."""
 
 
 def primary_only_findings(
@@ -202,12 +200,6 @@ def first_joining_choices(
     return kept, findings
 
 
-def free_background_allowance(rank: int) -> int:
-    """Free background skill levels allowed at a Rank: 4, plus one every 10 Ranks
-    from Rank 10."""
-    return FREE_BACKGROUND_SKILLS + rank // 10
-
-
 # Membership --------------------------------------------------------------------------
 
 
@@ -299,9 +291,7 @@ def _school_totals(
             if casting_list.casting_kind is not CastingKind.SPELL:
                 continue
 
-            school = (
-                casting_list.extends[0] if casting_list.extends else casting_list.name
-            )
+            school = casting_list.base_list
             level = casting_list.entry(purchase.entry).level
             totals[school] = totals.get(school, 0) + level + 1
         elif (
@@ -352,9 +342,7 @@ def _principle_of(purchase: CastingPurchase, engine: CostEngine) -> str | None:
     if casting_list.casting_kind is not CastingKind.MIRACLE:
         return None
 
-    name = purchase.order_list or (
-        casting_list.extends[0] if casting_list.extends else casting_list.name
-    )
+    name = purchase.order_list or casting_list.base_list
     return name if name in PRINCIPLES else None
 
 

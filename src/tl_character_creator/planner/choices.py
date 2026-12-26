@@ -29,9 +29,9 @@ from ..engine import (
     Purchase,
     SkillPurchase,
 )
-from ..engine.base import ORDER_SKILLS
 from ..rules.effects import Choice, ChoiceOption, ChoiceTiming, ValueKind
 from ..rules.names import chain_title, skill_base_name
+from ..rules.skill_names import ORDER_SKILLS
 
 JOINING = (ChoiceTiming.ON_JOINING, ChoiceTiming.ON_FIRST_JOINING)
 """Choices made when joining: given on the character's creation."""

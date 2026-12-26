@@ -13,6 +13,13 @@ from tl_character_creator.engine import (
     SkillPurchase,
 )
 from tl_character_creator.rules import DataSet, load_curation
+from tl_character_creator.rules.castings import RankNeeded, rank_to_learn
+from tl_character_creator.rules.skill_names import (
+    MasteryStep,
+    SkillChain,
+    SkillName,
+    chain_step,
+)
 
 
 @pytest.fixture(scope="module")
@@ -273,3 +280,18 @@ def test_outkingdom_characters_cannot_join_guilds(engine: CostEngine) -> None:
         update={"guild": GuildMembership(guild="Barbarian Berserker")}
     )
     engine.check(SkillPurchase(skill="Recognise Magic"), own)  # its own section is fine
+
+
+def test_rank_to_learn_by_kind(data: DataSet) -> None:
+    """One table of Rank to learn: castings by the instant-cast column (levels 0-4 by
+    Rank, 5+ by CP already spent), rituals by the ritual column, traps 3-5 and Lore's
+    higher steps at 20 / 40 / 70 with CP already spent; other skills need none."""
+    table = data.casting_rank_to_learn
+    assert rank_to_learn(None, 2, table) == RankNeeded(2, spent=False)
+    assert rank_to_learn(None, 5, table) == RankNeeded(15, spent=True)
+    assert rank_to_learn(SkillName.MAGIC_RITUAL, 5, table) == RankNeeded(15, True)
+    assert rank_to_learn(SkillName.CREATE_TRAP, 4, table) == RankNeeded(40, True)
+    assert rank_to_learn(SkillName.CREATE_TRAP, 2, table) is None
+    lore = chain_step(SkillChain.CREATURE_LORE, MasteryStep.ADVANCED_MASTERY)
+    assert rank_to_learn(lore, 0, table) == RankNeeded(40, spent=True)
+    assert rank_to_learn(SkillName.ENCHANT_ITEM, 7, table) is None

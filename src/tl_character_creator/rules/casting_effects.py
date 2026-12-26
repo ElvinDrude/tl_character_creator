@@ -41,16 +41,13 @@ import re
 from enum import StrEnum
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 
 from .equipment import DamageType
+from .frozen import FrozenModel
 
 if TYPE_CHECKING:  # guild effects use these models, and the dataset loads guilds
     from .dataset import DataSet
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class CastingEffectType(StrEnum):
@@ -70,7 +67,7 @@ class CastingEffectType(StrEnum):
     SHIELD_BREAKAGE = "shield_breakage"
 
 
-class _Scaled(_Model):
+class _Scaled(FrozenModel):
     """An amount scaling with the casting's number: `times` x n + `plus`."""
 
     times: int = 1
@@ -109,7 +106,7 @@ class PowerDamage(_Scaled):
     planar creatures; shown as a note: R170)."""
 
 
-class StrengthLevels(_Model):
+class StrengthLevels(FrozenModel):
     """Levels of Strength (the casting's name: Double Strength is 2), not added to the
     skill's ("not cumulative"): the higher counts."""
 
@@ -222,7 +219,7 @@ CastingEffect = Annotated[
 """Any casting effect, told apart by `type`."""
 
 
-class CastingOption(_Model):
+class CastingOption(FrozenModel):
     """One of a casting's options, chosen when it's cast (Shillelagh: Normal or
     Power damage)."""
 
@@ -230,7 +227,7 @@ class CastingOption(_Model):
     effects: list[CastingEffect]
 
 
-class CastingEffects(_Model):
+class CastingEffects(FrozenModel):
     """A casting description's effects, curated: quoting its words, for the lists
     that describe it this way."""
 

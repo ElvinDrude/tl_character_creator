@@ -5,17 +5,14 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from ..rules.frozen import FrozenModel
 from ..rules.skill_names import SkillName
 from .details import Detail
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class ChoiceValue(_Model):
+class ChoiceValue(FrozenModel):
     """What a pick names besides its option, for choices whose options can't list it
     (`rules.effects.ValueKind`): free text, a spell chain, or a skill / casting level.
 
@@ -35,7 +32,7 @@ class ChoiceValue(_Model):
     level: int | None = None
 
 
-class GuildMembership(_Model):
+class GuildMembership(FrozenModel):
     """The guild a character currently belongs to, and the choices made in it.
 
     OutKingdom characters can't join guilds; their class section works as their guild
@@ -57,7 +54,7 @@ class GuildMembership(_Model):
     order as its options in `choices`, when it has options too)."""
 
 
-class CreatedCasting(_Model):
+class CreatedCasting(FrozenModel):
     """A player-created spell or miracle the character can cast as a ritual (Castings
     page: "The player must describe the spell/miracle he wants to the Character Ref,
     and he will decide whether it's suitable, what level it is"). It is learnt as an
@@ -72,7 +69,7 @@ class CreatedCasting(_Model):
     9"), which must be learnt first."""
 
 
-class PricingContext(_Model):
+class PricingContext(FrozenModel):
     """Everything about the character that a price or an access check depends on."""
 
     race: str
@@ -118,7 +115,7 @@ class PurchaseKind(StrEnum):
     COMBINED = "combined"
 
 
-class SkillPurchase(_Model):
+class SkillPurchase(FrozenModel):
     """One step of a race-table skill, e.g. "Dagger Mastery" or "Toughness" level 3."""
 
     kind: Literal[PurchaseKind.SKILL] = PurchaseKind.SKILL
@@ -138,7 +135,7 @@ class SkillPurchase(_Model):
     order surcharge (not for Runes, which have no level) and the character's order."""
 
 
-class CastingPurchase(_Model):
+class CastingPurchase(FrozenModel):
     """One spell or miracle, bought with Learn Spell / Learn Miracle."""
 
     kind: Literal[PurchaseKind.CASTING] = PurchaseKind.CASTING
@@ -168,7 +165,7 @@ THRESHOLD_SKILLS = {
 """The race-table skill that buys each threshold stat."""
 
 
-class StatPurchase(_Model):
+class StatPurchase(FrozenModel):
     """One point of Enhance Life, Enhance Mana or Improve Standing."""
 
     kind: Literal[PurchaseKind.STAT] = PurchaseKind.STAT
@@ -178,7 +175,7 @@ class StatPurchase(_Model):
     out when a character is replayed, so it isn't saved."""
 
 
-class CombinedPurchase(_Model):
+class CombinedPurchase(FrozenModel):
     """Multicast, Combined Prayer or Multitrap: costs the total of its parts' prices
     ("the total CPs for the relevant Learn Spell skills")."""
 

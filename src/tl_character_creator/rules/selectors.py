@@ -6,22 +6,19 @@ engine to decide whether an effect applies to a purchase.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
 from .castings import CastingList
 from .effects import CastingSelector, SkillSelector, StepSet
+from .frozen import FrozenModel
 from .models import Race
 from .names import MASTERY_STEPS, chain_name, skill_base_name
 
 
-class SkillGroups(BaseModel):
+class SkillGroups(FrozenModel):
     """Hand-curated groups of skill chains (`data/curated/skill_groups.yaml`).
 
     The site uses phrases like "Melee Weapon skills" without defining them; the
     groups record the user's rulings.
     """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     groups: dict[str, list[str]]
     """Group name -> chain names (e.g. melee_weapons -> [1H Weapon, Dagger, ...])."""

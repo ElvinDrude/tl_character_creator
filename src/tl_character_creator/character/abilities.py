@@ -11,8 +11,6 @@ from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import ChoiceValue, CostEngine, CreatedCasting
 from ..rules.effects import (
     Ability,
@@ -27,6 +25,7 @@ from ..rules.effects import (
     TreatedAsHaving,
     amount_value,
 )
+from ..rules.frozen import FrozenModel
 from .armour import ArmourSheet, armour_sheet
 from .combat import WeaponDamage, weapon_damage
 from .companions import CompanionEntry, companion_entry
@@ -59,10 +58,8 @@ _LISTED = (
 """Effect types the sheet lists (stats are in `stats`, costs and access elsewhere)."""
 
 
-class SheetEntry(BaseModel):
+class SheetEntry(FrozenModel):
     """One line of the character sheet's abilities."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     kind: str
     """The effect type ("ability", "innate_casting", "immunity", ...)."""
@@ -80,10 +77,8 @@ class SheetEntry(BaseModel):
     """What the guild pick behind it named (a chain, an immunity, a vow, ...)."""
 
 
-class HeroAbilityEntry(BaseModel):
+class HeroAbilityEntry(FrozenModel):
     """A Hero Ability on the character sheet."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str
     tier: int
@@ -98,10 +93,8 @@ class HeroAbilityEntry(BaseModel):
     """A known Hero Ability (with its effects), or text only."""
 
 
-class InfluenceEntry(BaseModel):
+class InfluenceEntry(FrozenModel):
     """A Spiritual Influence on the character sheet."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str
     casting_list: str
@@ -114,11 +107,9 @@ class InfluenceEntry(BaseModel):
     """Past its end date, or its uses used up."""
 
 
-class CharacterSheet(BaseModel):
+class CharacterSheet(FrozenModel):
     """The character's title, listed abilities, Hero Abilities, Spiritual Influences,
     Barbarian companion and player-created castings."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     title: str | None
     entries: list[SheetEntry]

@@ -10,8 +10,7 @@ or chosen one at a time.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
+from .frozen import FrozenModel
 from .skill_names import MasteryStep
 
 BACKGROUND_LEVELS = (
@@ -22,10 +21,19 @@ BACKGROUND_LEVELS = (
 """A background skill's levels; a purchase's `level` is the index (0 Proficiency)."""
 
 
-class Background(BaseModel):
-    """A background and the background skills it has access to."""
+FREE_BACKGROUND_SKILLS = 4
+"""Free background skill levels up to Rank 10 (Backgrounds page)."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+
+def free_background_allowance(rank: int) -> int:
+    """Free background skill levels allowed at a Rank: 4, plus one every 10 Ranks
+    from Rank 10 ("an additional free background skill every 10 Ranks, starting at
+    Rank 10, 20, 30")."""
+    return FREE_BACKGROUND_SKILLS + rank // 10
+
+
+class Background(FrozenModel):
+    """A background and the background skills it has access to."""
 
     name: str
     skills: list[str]

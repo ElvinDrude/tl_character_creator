@@ -41,8 +41,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from itertools import product
 
-from pydantic import BaseModel, ConfigDict
-
 from ...engine import CostEngine
 from ...rules.casting_effects import (
     CastingEffect,
@@ -59,6 +57,7 @@ from ...rules.effects import (
     amount_value,
 )
 from ...rules.equipment import DamageMode
+from ...rules.frozen import FrozenModel
 from ..combat import (
     Boost,
     PowerCall,
@@ -88,10 +87,8 @@ CLAWS = "Claws"
 """The Normal Damage table's claws."""
 
 
-class WeaponCase(BaseModel):
+class WeaponCase(FrozenModel):
     """A weapon's damage with castings on for one duration, and abilities in use."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     duration: str | None
     """How long the castings last (None: no castings, only abilities)."""
@@ -108,11 +105,9 @@ class WeaponCase(BaseModel):
     enemies are in sight)", "Chosen Weapon bonus as Mystic"."""
 
 
-class WeaponWhatIf(BaseModel):
+class WeaponWhatIf(FrozenModel):
     """A weapon used one way, with the character's castings at each duration and
     abilities in use."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: str
     cases: list[WeaponCase]

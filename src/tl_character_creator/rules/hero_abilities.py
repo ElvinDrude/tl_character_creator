@@ -25,16 +25,13 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from .frozen import FrozenModel
 from .weapons import WeaponType
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class HeroAbilityExample(_Model):
+class HeroAbilityExample(FrozenModel):
     """A Hero Ability on the example page, as extracted."""
 
     name: str
@@ -42,7 +39,7 @@ class HeroAbilityExample(_Model):
     """The page's cost text, e.g. "1-2KF", "1 KF+"."""
 
 
-class PriceDifference(_Model):
+class PriceDifference(FrozenModel):
     """Skills of the `to` weapon type at the difference between their price and the
     `from` type's, when the `from` skill of the same step is owned."""
 
@@ -53,7 +50,7 @@ class PriceDifference(_Model):
     """On gaining it, give back what was paid above the difference for those owned."""
 
 
-class ExtraAdept(_Model):
+class ExtraAdept(FrozenModel):
     """An Adept ability for the parameters' chain, at a level, after uses of others."""
 
     type: Literal["extra_adept"] = "extra_adept"
@@ -63,7 +60,7 @@ class ExtraAdept(_Model):
     uses_of: list[str] = Field(default_factory=list[str])
 
 
-class HeroNarrative(_Model):
+class HeroNarrative(FrozenModel):
     """No effect on prices; the text is shown."""
 
     type: Literal["narrative"] = "narrative"
@@ -76,7 +73,7 @@ HeroEffect = Annotated[
 """Any Hero Ability effect, told apart by `type`."""
 
 
-class HeroAbilityCuration(_Model):
+class HeroAbilityCuration(FrozenModel):
     """A known Hero Ability."""
 
     name: str

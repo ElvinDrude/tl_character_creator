@@ -17,8 +17,6 @@ rulings R128-R134).
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import (
     CastingPurchase,
     CostEngine,
@@ -27,9 +25,10 @@ from ..engine import (
     StatPurchase,
     ThresholdStat,
 )
-from ..engine.details import ADEPT_ROWS
 from ..rules.castings import CastingKind
+from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
+from ..rules.skill_names import ADEPT_ROWS
 from .events import (
     AdeptSkill,
     Boon,
@@ -198,10 +197,8 @@ def is_adept(purchase: SkillPurchase) -> bool:
     return skill_base_name(purchase.skill) in ADEPT_ROWS
 
 
-class FavourLedger(BaseModel):
+class FavourLedger(FrozenModel):
     """The character's Kingdom Favour: received, spent (on what), left."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     due: int
     """Rank / 20."""

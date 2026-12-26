@@ -630,9 +630,29 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     - A removal takes the latest match (R224, superseding R209).
     - `Created.joins: GuildJoining` replaces `guild` / `guild_subtype` /
       `guild_choices`.
-  - Then: moving
-    rules facts out of engine/ and character/ into rules/ and removing logic written
-    twice (Rank to learn, the curated-effects walk, the combat what-if helpers);
+  - Done (awaiting review): logic written twice, first slice.
+    - Rules facts moved into `rules/`: the skill groups (`ORDER_SKILLS`,
+      `PRINCIPLE_SKILLS`, `RITUAL_SKILLS`, `ADEPT_ROWS`, `FAVOURED_ROWS`,
+      `LORE_CHAINS`) to `skill_names.py`; `chain_and_step` (now giving a
+      `MasteryStep`) to `names.py`; the free background allowance, the highest Fetch
+      spell slot and the highest refinable level to `backgrounds.py`,
+      `companions.py`, `castings.py`; the `BACKGROUND_ROW` / `TRAP_ROW` aliases gone.
+    - Rank to learn is one function (`castings.rank_to_learn`, with an explicit
+      `LORE_RANK_TO_LEARN`), used by the access check and the buying order.
+    - One walk of a guild's curated items (`GuildCuration.items()`,
+      `choices_by_id()`, `curation.all_effects`), used by the checker and the engine.
+    - One row lookup: `Race.skill()` takes names with or without "(per level)",
+      indexed on the race (`find_row` and its module cache gone).
+    - One YAML reader (`loading.read_yaml`), with libyaml's loader: the data set loads
+      in about 0.3 s (was about 2 s); the test suite takes about 25 s.
+    - `CastingList.base_list`; one walk of a casting's or trap's row and stated
+      prerequisites (`identity.listed_missing`).
+    - One model base, `rules.frozen.FrozenModel`, for the 55 models that repeated
+      the frozen / forbid-extra config.
+  - Then: the combat what-if helpers (best step, best cast, the capped line, the
+    side-by-side rows, amount-and-source pairs); the sheets' copy of the casting
+    order; the extractors' copied helpers; strings where an enum exists (moving
+    `ThresholdStat` and the Kingdom Favour constants into rules/ with them);
     splitting `replay.py`; the rules gaps found (magic items' castings, Backstab /
     Sniping, Spellsword skill spells, ability boosts in the armour what-if, guild
     "never wear" rules against the inventory).

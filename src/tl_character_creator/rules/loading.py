@@ -31,10 +31,15 @@ _SECTIONS = {
 """Data set field → the `dataset.yaml` key listing its files (in order)."""
 
 
-def _read_yaml(path: Path) -> Any:
-    """Parse one YAML file."""
+_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+"""libyaml's safe loader when PyYAML has it (several times faster), else PyYAML's
+own."""
+
+
+def read_yaml(path: Path) -> Any:
+    """Parse one YAML file (safely: plain data only)."""
     with path.open(encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=_LOADER)  # a safe loader: plain data only
 
 
 def _write_yaml(path: Path, data: Any) -> None:
@@ -55,10 +60,10 @@ def _slug(name: str) -> str:
 
 def load_dataset(directory: Path = BUNDLED_DATA_DIR) -> DataSet:
     """Load and validate a data set directory."""
-    data: dict[str, Any] = _read_yaml(directory / "dataset.yaml")
+    data: dict[str, Any] = read_yaml(directory / "dataset.yaml")
     for section, files_key in _SECTIONS.items():
         stems: list[str] = data.pop(files_key)
-        data[section] = [_read_yaml(directory / section / f"{s}.yaml") for s in stems]
+        data[section] = [read_yaml(directory / section / f"{s}.yaml") for s in stems]
 
     return DataSet.model_validate(data)
 

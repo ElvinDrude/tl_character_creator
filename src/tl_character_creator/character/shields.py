@@ -29,11 +29,10 @@ from __future__ import annotations
 
 from math import ceil
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import CostEngine, SkillPurchase
-from ..engine.details import chain_and_step
 from ..rules.equipment import ShieldSize
+from ..rules.frozen import FrozenModel
+from ..rules.names import chain_and_step
 from ..rules.skill_names import MasteryStep, chain_step
 from .combat import DamageLine
 from .inventory import ShieldItem
@@ -41,10 +40,8 @@ from .state import CharacterState
 from .stats import character_stats
 
 
-class ShieldBreakage(BaseModel):
+class ShieldBreakage(FrozenModel):
     """A shield's Breakage Value, with how it's made up, and whether it can be used."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: str
     size: ShieldSize

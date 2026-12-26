@@ -6,10 +6,11 @@ from collections.abc import Callable
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from ..engine import CostEngine, NotPurchasableError, PricingContext, Purchase
 from ..rules.dataset import DataSet
+from ..rules.frozen import FrozenModel
 from .sheet import (
     Line,
     Sheet,
@@ -19,10 +20,6 @@ from .sheet import (
     load_sheet,
     skill_purchases,
 )
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class Status(StrEnum):
@@ -40,7 +37,7 @@ class Status(StrEnum):
     """The line couldn't be read or priced."""
 
 
-class LineResult(_Model):
+class LineResult(FrozenModel):
     """One line's comparison."""
 
     section: str
@@ -52,7 +49,7 @@ class LineResult(_Model):
     message: str | None = None
 
 
-class LinePrice(_Model):
+class LinePrice(FrozenModel):
     """A line's price in full, and with every conditional offer taken (the cheapest
     per purchase): a recorded cost matching the latter is taken as confirmed (R153)."""
 
@@ -90,7 +87,7 @@ def line_price(
     return LinePrice(full=full, conditional=conditional, conditions=conditions)
 
 
-class SheetReport(_Model):
+class SheetReport(FrozenModel):
     """A whole sheet's comparison."""
 
     name: str

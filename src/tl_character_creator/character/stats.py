@@ -18,11 +18,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from ..engine import CostEngine, SkillPurchase
 from ..engine.base import ActiveEffect
 from ..rules.effects import Armour, RaceStatChange, Stat, StatBonus, amount_value
+from ..rules.frozen import FrozenModel
 from ..rules.guilds import BonusTag
 from ..rules.names import skill_base_name
 from ..rules.skill_names import SkillName
@@ -43,10 +44,8 @@ _STRENGTH_STEPS = (
 _KEPT_TAGS = {BonusTag.KEEP, BonusTag.KEEP_GAINED, BonusTag.KEEP_RESTRICTED}
 
 
-class ConditionalBonus(BaseModel):
+class ConditionalBonus(FrozenModel):
     """A bonus that applies only in some circumstance (shown, not added)."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     stat: str
     amount: int
@@ -54,10 +53,8 @@ class ConditionalBonus(BaseModel):
     source: str
 
 
-class CharacterStats(BaseModel):
+class CharacterStats(FrozenModel):
     """The numbers on the character sheet."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     life: int
     mana: int

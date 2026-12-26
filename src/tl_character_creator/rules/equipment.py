@@ -13,13 +13,10 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from .frozen import FrozenModel
 from .weapons import WeaponType
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class Quality(StrEnum):
@@ -65,7 +62,7 @@ class StrengthClass(StrEnum):
     FIST = "Fist"
 
 
-class DamageMode(_Model):
+class DamageMode(FrozenModel):
     """One way a weapon does damage: its base and type (a 2H Spear does 7 Sharp with
     the head, 6 Blunt with the haft)."""
 
@@ -73,7 +70,7 @@ class DamageMode(_Model):
     damage_type: DamageType
 
 
-class WeaponKind(_Model):
+class WeaponKind(FrozenModel):
     """A row of the Normal Damage table."""
 
     name: str
@@ -123,7 +120,7 @@ class ArmourGroup(StrEnum):
     HEAVY = "Heavy"
 
 
-class CoverageDR(_Model):
+class CoverageDR(FrozenModel):
     """Damage reduction for covering enough body locations with one material: "If 4/6
     of your body locations are covered by Troll Skin then you gain the benefit of 1
     point of DR 1 [Power]"."""
@@ -135,7 +132,7 @@ class CoverageDR(_Model):
     """The damage type it reduces ("Power")."""
 
 
-class ArmourKind(_Model):
+class ArmourKind(FrozenModel):
     """A row of the armour table: Chain, 4 Normal protection, the Chain skill."""
 
     name: str
@@ -153,7 +150,7 @@ class ArmourKind(_Model):
         return self.group is ArmourGroup.HEAVY
 
 
-class QualityBonuses(_Model):
+class QualityBonuses(FrozenModel):
     """What each quality adds (The System page's quality tables): Normal damage to a
     weapon, Normal protection to armour, breakage to a shield."""
 

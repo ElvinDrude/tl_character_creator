@@ -27,7 +27,6 @@ from ..engine import (
     SkillPurchase,
     WeaponDetail,
 )
-from ..engine.details import FAVOURED_ROWS, chain_and_step
 from ..rules.hero_abilities import (
     ExtraAdept,
     HeroAbilityCuration,
@@ -35,8 +34,8 @@ from ..rules.hero_abilities import (
     PriceDifference,
     effects_at,
 )
-from ..rules.names import skill_base_name
-from ..rules.skill_names import SkillName, chain_step
+from ..rules.names import chain_and_step, skill_base_name
+from ..rules.skill_names import FAVOURED_ROWS, SkillName, chain_step
 from ..rules.weapons import WEAPON_CHAINS, WeaponType
 from .events import GainInfluence, HeroAbility, UseInfluence
 from .state import (

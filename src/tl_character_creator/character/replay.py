@@ -49,7 +49,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from ..engine import (
     CastingPurchase,
@@ -62,14 +62,14 @@ from ..engine import (
     SkillPurchase,
     StatPurchase,
 )
-from ..engine.base import ORDER_SKILLS, PRINCIPLE_SKILLS, find_row
-from ..engine.details import BACKGROUND_ROW, BackgroundDetail
+from ..engine.details import BackgroundDetail
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import CastingKind, CastingList, CastingListKind
 from ..rules.changelog import ChangeKind
 from ..rules.dataset import DataSet
 from ..rules.effects import Choice, OrderSurchargeReduction, TrainingAccess
 from ..rules.formulas import FormulaKind, Free
+from ..rules.frozen import FrozenModel
 from ..rules.names import MASTERY_STEPS, skill_base_name
 from ..rules.paths import (
     NATURE,
@@ -80,8 +80,14 @@ from ..rules.paths import (
     opposite_school,
     principles,
 )
-from ..rules.prerequisites import CastingRequirement, stated_prerequisites
-from ..rules.skill_names import MasteryStep, SkillChain, SkillName, chain_step
+from ..rules.skill_names import (
+    ORDER_SKILLS,
+    PRINCIPLE_SKILLS,
+    MasteryStep,
+    SkillChain,
+    SkillName,
+    chain_step,
+)
 from .changes import change_stat, remove_purchases, servant_sacrifice
 from .checks import (
     alternation_findings,
@@ -162,7 +168,13 @@ from .heroes import (
     remove_influence,
     use_influence,
 )
-from .identity import identity_findings, identity_prerequisites, normalise, refocus
+from .identity import (
+    identity_findings,
+    identity_prerequisites,
+    listed_missing,
+    normalise,
+    refocus,
+)
 from .outdated import find_outdated, renamed_purchase
 from .ranks import change_style, demote, promote
 from .state import (
@@ -182,11 +194,7 @@ from .state import (
 from .titles import name_title
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class EventResult(_Model):
+class EventResult(FrozenModel):
     """What replaying one event gave."""
 
     index: int
@@ -261,6 +269,11 @@ def conditional_cost(
 def mp_rate(cp_total: int) -> int:
     """MP per CP at this many total CP (Rank 2.1-10: 1, 10.1-20: 2, ...)."""
     return max(1, -(-cp_total // 100))
+
+
+def _casting_purchase(casting_list: str, entry: str, instance: int) -> Purchase:
+    """A casting's purchase (for `listed_missing`)."""
+    return CastingPurchase(casting_list=casting_list, entry=entry, instance=instance)
 
 
 def _unknown_path(path: str) -> list[EventFinding]:
@@ -942,7 +955,7 @@ class Replayer:
             detail = BackgroundDetail(name=boon.skill)
             for level in range(len(BACKGROUND_LEVELS)):  # every level to Mastery
                 purchase = SkillPurchase(
-                    skill=BACKGROUND_ROW, level=level, detail=detail
+                    skill=SkillName.BACKGROUND_SKILLS, level=level, detail=detail
                 )
                 if not state.owns(purchase):
                     self._purchase(
@@ -983,9 +996,7 @@ class Replayer:
         name: str | None = None
         if isinstance(purchase, CastingPurchase):
             casting_list = self._dataset.casting_list(purchase.casting_list)
-            name = purchase.order_list or (
-                casting_list.extends[0] if casting_list.extends else casting_list.name
-            )
+            name = purchase.order_list or casting_list.base_list
         elif isinstance(purchase, SkillPurchase):
             base = skill_base_name(purchase.skill)
             if base in _RUNES and purchase.casting_list is None:
@@ -1152,33 +1163,14 @@ class Replayer:
             casting_list = self._engine.casting_list(
                 purchase.casting_list, state.context()
             )
-            for entry in casting_list.line_of(purchase.entry).entries:
-                if entry.name == purchase.entry:
-                    break
-
-                earlier = CastingPurchase(
-                    casting_list=purchase.casting_list,
-                    entry=entry.name,
-                    instance=purchase.instance,
-                )
-                if not state.owns(earlier):
-                    missing.append(Missing(entry.name, earlier))
-
-            for need in stated_prerequisites(
-                self._dataset, casting_list, purchase.entry
-            ):
-                if isinstance(need, CastingRequirement):
-                    wanted = CastingPurchase(
-                        casting_list=need.casting_list, entry=need.entry
-                    )
-                    if not state.owns(wanted):
-                        missing.append(Missing(need.entry, wanted))
-                elif not any(
-                    isinstance(o.purchase, SkillPurchase)
-                    and skill_base_name(o.purchase.skill).startswith(need.skill)
-                    for o in state.held()
-                ):
-                    missing.append(Missing(need.skill))
+            missing = listed_missing(
+                casting_list,
+                purchase.entry,
+                _casting_purchase,
+                state,
+                self._dataset,
+                purchase.instance,
+            )
         elif isinstance(purchase, CombinedPurchase):
             missing = [
                 Missing(purchase_name(p), p)
@@ -1218,7 +1210,7 @@ class Replayer:
             tracks = chain_step(SkillChain.RECOGNISE_TRACKS, step)
             return unowned(state, SkillPurchase(skill=tracks))
 
-        kinds = {f.kind for f in find_row(race, purchase.skill).costs.values()}
+        kinds = {f.kind for f in race.skill(purchase.skill).costs.values()}
         levelled = kinds & {
             FormulaKind.PER_LEVEL,
             FormulaKind.PLUS_LEVEL,

@@ -8,15 +8,16 @@ name (Fire Dart 8 → Fire Dart 10).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from enum import StrEnum
+from typing import NamedTuple
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from .frozen import FrozenModel
 from .models import Restriction
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+from .names import chain_and_step
+from .skill_names import LORE_CHAINS, RITUAL_SKILLS, MasteryStep, SkillName
 
 
 class CastingKind(StrEnum):
@@ -45,8 +46,59 @@ class CastingListKind(StrEnum):
 
 TRAP_RANK_TO_LEARN = {3: 20, 4: 40, 5: 70}
 """Minimum character Rank for trap levels (Scouting Lore's trap table); lower levels:
-none. That Rank's CP must already be spent before the purchase (user ruling). The
-extractor checks the page still says so."""
+none. That Rank's CP must already be spent before the purchase (R43). The extractor
+checks the page still says so."""
+
+LORE_RANK_TO_LEARN = {
+    MasteryStep.MASTERY: 20,
+    MasteryStep.ADVANCED_MASTERY: 40,
+    MasteryStep.LEGENDARY_MASTERY: 70,
+}
+"""Minimum character Rank for Creature and Forager Lore's higher steps (Scouting Lore
+(New)), with that Rank's CP already spent, as for traps (R44)."""
+
+MOST_REFINED = 10
+"""A created casting can be refined into an instant cast up to this level ("You
+cannot refine a spell/miracle that is greater than level 10", Castings (New))."""
+
+HIGH_LEVEL = 5
+"""Castings and rituals from this level need that Rank's CP already spent ("You have
+to have already spent your CPs to take you up to these ranks", Castings (New))."""
+
+
+class RankNeeded(NamedTuple):
+    """The Rank a purchase needs before it can be learnt."""
+
+    rank: int | None
+    """None: it can't be learnt at this level (none in the table, or a casting with no
+    instant cast at it)."""
+    spent: bool
+    """Whether the CP already spent must reach the Rank x 10, rather than the
+    character's Rank reaching it."""
+
+
+def rank_to_learn(
+    skill: str | None, level: int, table: Sequence[RankToLearn]
+) -> RankNeeded | None:
+    """The Rank needed to learn a casting (`skill` None) or a skill at a level (None:
+    no Rank). Castings use the Castings page's instant-cast column, Magic Ritual and
+    Religious Ceremony its ritual column (R33); traps and Lore steps their own tables.
+    From level 5, and for traps and Lore, the Rank's CP must already be spent."""
+    if skill == SkillName.CREATE_TRAP:
+        rank = TRAP_RANK_TO_LEARN.get(level)
+        return None if rank is None else RankNeeded(rank, spent=True)
+
+    step = chain_and_step(skill) if skill is not None else None
+    if step is not None and step[0] in LORE_CHAINS:
+        rank = LORE_RANK_TO_LEARN.get(step[1])
+        return None if rank is None else RankNeeded(rank, spent=True)
+
+    if skill is not None and skill not in RITUAL_SKILLS:
+        return None
+
+    row = next((r for r in table if r.level == level), None)
+    rank = None if row is None else row.instant_cast if skill is None else row.ritual
+    return RankNeeded(rank, spent=level >= HIGH_LEVEL)
 
 
 class Availability(StrEnum):
@@ -89,7 +141,7 @@ class CastingType(StrEnum):
     """Not defined on the Castings page (Blindness)."""
 
 
-class CastingDescription(_Model):
+class CastingDescription(FrozenModel):
     """A casting's description: its header fields and Effect text."""
 
     title: str
@@ -115,7 +167,7 @@ class CastingDescription(_Model):
     out); None if the description has no "Effect:" field."""
 
 
-class CastingEntry(_Model):
+class CastingEntry(FrozenModel):
     """One learnable casting at one level, e.g. "Fire Dart 4" (level 1)."""
 
     name: str
@@ -125,13 +177,13 @@ class CastingEntry(_Model):
     """Title of this entry's `CastingDescription` in the same list, if any."""
 
 
-class CastingLine(_Model):
+class CastingLine(FrozenModel):
     """A prerequisite chain: each entry needs every earlier entry in the line."""
 
     entries: list[CastingEntry]
 
 
-class Downcasting(_Model):
+class Downcasting(FrozenModel):
     """The Castings page's down-casting table: "Spells and miracles with a 15 minute
     duration can be extended by dropping the level of effect as follows"."""
 
@@ -141,7 +193,7 @@ class Downcasting(_Model):
     """Levels dropped -> the duration it then lasts (1: "1 hour", 2: "4 hours", ...)."""
 
 
-class RankToLearn(_Model):
+class RankToLearn(FrozenModel):
     """Minimum character Rank to learn spells/miracles of one level (Castings page).
 
     The character must already have *spent* enough CP to reach that Rank.
@@ -155,7 +207,7 @@ class RankToLearn(_Model):
     """Minimum Rank for a ritual of this level."""
 
 
-class CastingList(_Model):
+class CastingList(FrozenModel):
     """A school, Path, Sect or guild list of castings."""
 
     name: str
@@ -176,6 +228,12 @@ class CastingList(_Model):
     descriptions: list[CastingDescription] = Field(
         default_factory=list[CastingDescription]
     )
+
+    @property
+    def base_list(self) -> str:
+        """The School, Path or Sect the list's castings belong to: a guild list's
+        first extended list, else the list itself."""
+        return self.extends[0] if self.extends else self.name
 
     def entry(self, name: str) -> CastingEntry:
         """Look up an entry by name."""

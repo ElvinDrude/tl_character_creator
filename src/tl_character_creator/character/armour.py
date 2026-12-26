@@ -60,12 +60,15 @@ from itertools import permutations
 from math import ceil
 from typing import NamedTuple
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import CostEngine, SkillPurchase
-from ..engine.details import ArmourDetail, ArmourPairDetail, chain_and_step
+from ..engine.details import (
+    ArmourDetail,
+    ArmourPairDetail,
+)
 from ..rules.effects import Armour, amount_value
 from ..rules.equipment import BodyLocation
+from ..rules.frozen import FrozenModel
+from ..rules.names import chain_and_step
 from ..rules.skill_names import MasteryStep, SkillName
 from .combat import DamageLine
 from .inventory import ArmourItem
@@ -73,10 +76,8 @@ from .state import CharacterState
 from .stats import bonuses_in_force, character_stats, highest_level
 
 
-class ArmourLayer(BaseModel):
+class ArmourLayer(FrozenModel):
     """One piece of armour's protection at a location, with how it's made up."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: str
     """The piece's label."""
@@ -92,10 +93,8 @@ class ArmourLayer(BaseModel):
     """Armour points for the Casting Penalty (0 for armour that isn't metal)."""
 
 
-class LocationArmour(BaseModel):
+class LocationArmour(FrozenModel):
     """The Normal and Power protection at one body location."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     location: BodyLocation
     layers: list[ArmourLayer]
@@ -106,11 +105,9 @@ class LocationArmour(BaseModel):
     power: int
 
 
-class Penalty(BaseModel):
+class Penalty(FrozenModel):
     """The Dexterity or Casting Penalty: the armour points over all six locations,
     their average rounded up, and what a skill takes off."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     armour_points: int
     from_armour: int
@@ -121,21 +118,17 @@ class Penalty(BaseModel):
     penalty: int
 
 
-class DamageReduction(BaseModel):
+class DamageReduction(FrozenModel):
     """Damage reduction against a type of damage ("DR 1 [Power]"), and its source."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     amount: int
     against: str
     source: str
 
 
-class ArmourSheet(BaseModel):
+class ArmourSheet(FrozenModel):
     """The protection at every body location, the penalties armour gives, damage
     reduction, and any problems with the armour."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     locations: list[LocationArmour]
     dexterity_penalty: Penalty

@@ -13,11 +13,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ..engine import CastingPurchase, Purchase, SkillPurchase
-from ..engine.access import LORE_CHAINS
-from ..engine.details import chain_and_step
-from ..rules.castings import TRAP_RANK_TO_LEARN
+from ..rules.castings import rank_to_learn
 from ..rules.dataset import DataSet
-from ..rules.names import MASTERY_STEPS, skill_base_name
+from ..rules.names import chain_and_step, skill_base_name
 from ..rules.skill_names import SkillName
 
 HIGH_LEVEL = 5
@@ -78,27 +76,19 @@ def _chain(name: str | None) -> str | None:
 
 def _needs(purchase: Purchase, dataset: DataSet) -> tuple[int, int]:
     """Sort key: (CP that must already be spent, Chosen Weapon after the rest)."""
-    table = {r.level: r for r in dataset.casting_rank_to_learn}
-    spent = 0
+    needed = None
     if isinstance(purchase, CastingPurchase):
         level = dataset.casting_list(purchase.casting_list).entry(purchase.entry).level
-        rank = table[level].instant_cast if level in table else None
-        if level >= HIGH_LEVEL and rank is not None:
-            spent = rank * 10
+        needed = rank_to_learn(None, level, dataset.casting_rank_to_learn)
     elif isinstance(purchase, SkillPurchase):
         base = skill_base_name(purchase.skill)
-        if (
-            base in (SkillName.MAGIC_RITUAL, SkillName.RELIGIOUS_CEREMONY)
-            and purchase.level >= HIGH_LEVEL
-        ):
-            spent = table[purchase.level].ritual * 10 if purchase.level in table else 0
-        elif base == SkillName.CREATE_TRAP:
-            spent = TRAP_RANK_TO_LEARN.get(purchase.level, 0) * 10
-        elif base.startswith(tuple(f"{c} " for c in LORE_CHAINS)):
-            step = MASTERY_STEPS.index(base.split(" ", 2)[2])
-            spent = TRAP_RANK_TO_LEARN.get(step, 0) * 10
+        needed = rank_to_learn(base, purchase.level, dataset.casting_rank_to_learn)
 
-        if base == SkillName.CHOSEN_WEAPON:
-            return spent, 1
+    spent = 0
+    if needed is not None and needed.spent and needed.rank is not None:
+        spent = needed.rank * 10
 
-    return spent, 0
+    chosen = isinstance(purchase, SkillPurchase) and (
+        skill_base_name(purchase.skill) == SkillName.CHOSEN_WEAPON
+    )
+    return spent, 1 if chosen else 0

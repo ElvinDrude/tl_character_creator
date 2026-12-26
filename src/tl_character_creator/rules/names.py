@@ -28,6 +28,18 @@ _MASTERY = re.compile(
 )
 
 
+def chain_and_step(skill: str) -> tuple[str, MasteryStep] | None:
+    """A chain step's chain and step: "1H Weapon Mastery" -> ("1H Weapon", Mastery);
+    None if the skill isn't a step. Longest step names first, so "Advanced Mastery"
+    isn't read as an "Advanced" chain's Mastery."""
+    base = skill_base_name(skill)
+    for step in sorted(MasteryStep, key=len, reverse=True):
+        if base.endswith(f" {step}"):
+            return base.removesuffix(f" {step}"), step
+
+    return None
+
+
 @cache  # a pure function of a string, asked for every purchase
 def chain_name(entry: str) -> str:
     """The name shared by every step of a chain, lower-cased, for matching (see

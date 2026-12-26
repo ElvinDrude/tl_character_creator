@@ -10,13 +10,10 @@ from __future__ import annotations
 import re
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from .castings import Availability
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+from .frozen import FrozenModel
 
 
 class BonusTag(StrEnum):
@@ -43,14 +40,14 @@ class GuildKind(StrEnum):
     OUTKINGDOM_CLASS = "outkingdom_class"
 
 
-class TextItem(_Model):
+class TextItem(FrozenModel):
     """A bullet point, with any nested bullet points (e.g. "a choice of: ...")."""
 
     text: str
     items: list[TextItem] = Field(default_factory=list["TextItem"])
 
 
-class GuildBonus(_Model):
+class GuildBonus(FrozenModel):
     """One bonus of a guild, subtype or rank."""
 
     tag: BonusTag
@@ -65,14 +62,14 @@ class GuildBonus(_Model):
     """Explanatory paragraphs that follow the bonus (examples are not kept)."""
 
 
-class GuildOption(_Model):
+class GuildOption(FrozenModel):
     """A named option within a subtype, e.g. the Bear choice for Animal Druids."""
 
     name: str
     bonuses: list[str]
 
 
-class GuildSubtype(_Model):
+class GuildSubtype(FrozenModel):
     """A part of a guild with its own bonuses, e.g. Tree Druids."""
 
     name: str
@@ -81,7 +78,7 @@ class GuildSubtype(_Model):
     options: list[GuildOption] = Field(default_factory=list[GuildOption])
 
 
-class GuildRank(_Model):
+class GuildRank(FrozenModel):
     """A title within a guild group, gained at a guild rank, with its bonuses."""
 
     title: str
@@ -92,7 +89,7 @@ class GuildRank(_Model):
     bonuses: list[GuildBonus] = Field(default_factory=list[GuildBonus])
 
 
-class GuildGroup(_Model):
+class GuildGroup(FrozenModel):
     """Guilds that share a page and, for the Defenders, a chain of command."""
 
     name: str
@@ -113,7 +110,7 @@ class JoiningKind(StrEnum):
     magical/miraculous item" (R143)."""
 
 
-class JoiningRule(_Model):
+class JoiningRule(FrozenModel):
     """A guild's Joining field, read."""
 
     kind: JoiningKind
@@ -136,7 +133,7 @@ _NO_LEAVING = re.compile(
 )
 
 
-class Guild(_Model):
+class Guild(FrozenModel):
     """A guild (or OutKingdom class section) and everything its page says about it."""
 
     name: str

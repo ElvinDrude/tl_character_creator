@@ -13,12 +13,16 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from .formulas import Formula
+from .frozen import FrozenModel
 
 COMPANION_RANK = 5
 """The Rank a companion is called at."""
+
+MAX_SPELL_SLOT = 10
+""""You cannot buy a spell slot greater than level 10 for your Fetch" (Barbarians)."""
 
 CHARACTER_CP_FIRST = 50
 """"your first 50 CPs spent must be on your character, not your Fetch"."""
@@ -52,11 +56,9 @@ POINT_ABILITIES = (
 level at a time (Spells: a slot of a level)."""
 
 
-class CompanionRow(BaseModel):
+class CompanionRow(FrozenModel):
     """One ability: its base value and the CPs to improve it, a cost formula as in
     the race tables ("2", "8 x level", "2 x (l + 1)")."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     ability: CompanionAbility
     base: int = Field(ge=0)
@@ -72,10 +74,8 @@ class CompanionRow(BaseModel):
         return self.cost.step_cost(level)
 
 
-class Companion(BaseModel):
+class Companion(FrozenModel):
     """A companion's table."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: CompanionKind
     class_name: str

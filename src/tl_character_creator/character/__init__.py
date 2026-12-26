@@ -7,7 +7,6 @@ from .abilities import (
     SheetEntry,
     character_sheet,
 )
-from .checks import free_background_allowance
 from .companions import CompanionEntry
 from .events import (
     AdeptSkill,
@@ -132,6 +131,5 @@ __all__ = [
     "character_sheet",
     "character_stats",
     "favour_ledger",
-    "free_background_allowance",
     "mp_rate",
 ]

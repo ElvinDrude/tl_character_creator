@@ -32,10 +32,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import CostEngine, SkillPurchase
-from ..engine.details import FavouredDetail, WeaponDetail, chain_and_step
+from ..engine.details import (
+    FavouredDetail,
+    WeaponDetail,
+)
 from ..rules.casting_effects import NormalDamage, PowerDamage
 from ..rules.effects import Ability, DedicatedWeapon, amount_value
 from ..rules.equipment import (
@@ -45,6 +46,8 @@ from ..rules.equipment import (
     StrengthClass,
     WeaponKind,
 )
+from ..rules.frozen import FrozenModel
+from ..rules.names import chain_and_step
 from ..rules.skill_names import MasteryStep, SkillName
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import WEAPON_CHAINS
@@ -53,19 +56,15 @@ from .state import CharacterState
 from .stats import bonuses_in_force, character_stats
 
 
-class DamageLine(BaseModel):
+class DamageLine(FrozenModel):
     """One part of a weapon's damage, for display."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     source: str
     amount: int
 
 
-class PowerCall(BaseModel):
+class PowerCall(FrozenModel):
     """A Power damage call on a hit ("Ice 2"), with the targets it works against."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     call: str
     amount: int
@@ -78,10 +77,8 @@ class PowerCall(BaseModel):
         return f"{self.call} {self.amount}{against}"
 
 
-class WeaponDamage(BaseModel):
+class WeaponDamage(FrozenModel):
     """A weapon's Normal damage, used one way, with how it's made up."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: str
     """The item's label ("Superior 1H Sword")."""

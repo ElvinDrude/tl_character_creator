@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import model_validator
 
 from .backgrounds import Background
 from .castings import (
@@ -17,6 +17,7 @@ from .castings import (
 )
 from .companions import Companion
 from .equipment import ArmourKind, QualityBonuses, WeaponKind
+from .frozen import FrozenModel
 from .guilds import Guild, GuildGroup
 from .hero_abilities import HeroAbilityExample
 from .models import Race
@@ -35,10 +36,8 @@ distributed apart from the app. Until the first release the only data set is the
 regenerated with the code, so it stays 1 (user, 2026-12-25)."""
 
 
-class DataSet(BaseModel):
+class DataSet(FrozenModel):
     """A complete, versioned set of rules data."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     schema_version: int = DATA_SCHEMA_VERSION
     rules_snapshot: date

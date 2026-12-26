@@ -7,9 +7,10 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from ..rules.equipment import BodyLocation, Quality, RareMaterial
+from ..rules.frozen import FrozenModel
 
 
 class ItemKind(StrEnum):
@@ -30,11 +31,9 @@ class WeaponFocus(StrEnum):
     """A Chosen Weapon, which is Favoured too."""
 
 
-class WeaponItem(BaseModel):
+class WeaponItem(FrozenModel):
     """A weapon the character owns: a kind of the Normal Damage table ("1H Sword"),
     maybe named ("Uklor's Revenge")."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     kind: Literal[ItemKind.WEAPON] = ItemKind.WEAPON
     weapon: str
@@ -59,14 +58,12 @@ class WeaponItem(BaseModel):
         return f"{self.name} ({kind})" if self.name else kind
 
 
-class ArmourItem(BaseModel):
+class ArmourItem(FrozenModel):
     """A piece of armour the character owns: a kind of the armour table ("Chain"),
     covering some body locations (a Chain shirt: Chest and both arms). Its quality's
     bonus is split between "Improved Normal protection", "Reduced Dexterity Penalty"
     and "Reduced Casting Penalty" (The System page, "Armour Quality"): what isn't
     spent lowering a penalty raises its protection."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     kind: Literal[ItemKind.ARMOUR] = ItemKind.ARMOUR
     armour: str
@@ -88,11 +85,9 @@ class ArmourItem(BaseModel):
         return f"{self.name} ({kind}: {where})" if self.name else f"{kind} ({where})"
 
 
-class ShieldItem(BaseModel):
+class ShieldItem(FrozenModel):
     """A shield the character owns, by its surface area (its size, Small or Large,
     follows from it: R205)."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     kind: Literal[ItemKind.SHIELD] = ItemKind.SHIELD
     area: float = Field(gt=0)

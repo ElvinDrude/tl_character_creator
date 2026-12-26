@@ -28,7 +28,6 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
 
-import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from .adepts import AdeptCuration, check_adepts
@@ -51,19 +50,16 @@ from .effects import (
     Title,
     TrainingFromGuild,
 )
+from .frozen import FrozenModel
 from .guilds import Guild
 from .hero_abilities import HeroAbilityCuration, check_hero_abilities
-from .loading import BUNDLED_DATA_DIR
+from .loading import BUNDLED_DATA_DIR, read_yaml
 from .selectors import SkillGroups, resolve_castings, resolve_skills
 
 BUNDLED_CURATION_DIR = BUNDLED_DATA_DIR / "curated"
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class CuratedItem(_Model):
+class CuratedItem(FrozenModel):
     """The effects of one piece of site text (a bonus, training item, ...)."""
 
     text: str
@@ -73,7 +69,7 @@ class CuratedItem(_Model):
     """Why it's curated this way (an interpretation, or "nothing to model")."""
 
 
-class SubtypeCuration(_Model):
+class SubtypeCuration(FrozenModel):
     """Curated effects for a guild subtype and its named options."""
 
     bonuses: list[CuratedItem] = Field(default_factory=list[CuratedItem])
@@ -82,7 +78,7 @@ class SubtypeCuration(_Model):
     )
 
 
-class GuildCuration(_Model):
+class GuildCuration(FrozenModel):
     """Curated effects for one guild."""
 
     guild: str
@@ -96,8 +92,32 @@ class GuildCuration(_Model):
     choices: list[Choice] = Field(default_factory=list[Choice])
     """Choices made once and referred to by several effects (`requires_choice`)."""
 
+    def items(self) -> Iterator[tuple[str, CuratedItem]]:
+        """Every curated item, with where it is ("Druids / Tree / Oak")."""
+        for field in ("bonuses", "advanced_training", "requirements", "restrictions"):
+            for item in getattr(self, field):
+                yield f"{self.guild} / {field}", item
 
-class TrackRules(_Model):
+        for subtype_name, sub in self.subtypes.items():
+            for item in sub.bonuses:
+                yield f"{self.guild} / {subtype_name}", item
+
+            for option_name, items in sub.options.items():
+                for item in items:
+                    yield f"{self.guild} / {subtype_name} / {option_name}", item
+
+    def choices_by_id(self) -> dict[str, Choice]:
+        """Every choice the guild offers (declared once, or inside any item), by id."""
+        inline = [
+            effect
+            for _, item in self.items()
+            for effect in all_effects(item.effects)
+            if isinstance(effect, Choice)
+        ]
+        return {c.id: c for c in [*self.choices, *inline]}
+
+
+class TrackRules(FrozenModel):
     """How promotion works on one track of a guild group's ranks (Defenders page)."""
 
     request: bool = False
@@ -110,7 +130,7 @@ class TrackRules(_Model):
     (a Defender officer's Inspire / Self Preservation)."""
 
 
-class GroupCuration(_Model):
+class GroupCuration(FrozenModel):
     """Curated effects for a guild group's ranks (rank title -> items)."""
 
     group: str
@@ -122,7 +142,7 @@ class GroupCuration(_Model):
     e.g. a Defender officer's Inspire or Self Preservation."""
 
 
-class Curation(_Model):
+class Curation(FrozenModel):
     """The whole overlay."""
 
     skill_groups: SkillGroups
@@ -147,17 +167,11 @@ class CurationReport(BaseModel):
     invalid: list[str] = Field(default_factory=list[str])
 
 
-def _read_yaml(path: Path) -> Any:
-    """Parse one YAML file."""
-    with path.open(encoding="utf-8") as f:
-        return yaml.safe_load(f)
-
-
 def _read_guild_files(directory: Path) -> list[Any]:
     """The guild curations in a folder: one per file, or a list in one file."""
     guilds: list[Any] = []
     for path in sorted(directory.glob("*.yaml")):
-        content = _read_yaml(path)
+        content = read_yaml(path)
         if isinstance(content, list):
             guilds += cast(list[Any], content)
         else:
@@ -170,16 +184,16 @@ def load_curation(directory: Path = BUNDLED_CURATION_DIR) -> Curation:
     """Load and validate the overlay directory."""
     return Curation.model_validate(
         {
-            "skill_groups": _read_yaml(directory / "skill_groups.yaml"),
+            "skill_groups": read_yaml(directory / "skill_groups.yaml"),
             "guilds": _read_guild_files(directory / "guilds"),
             "groups": [
-                _read_yaml(p)
+                read_yaml(p)
                 for p in sorted((directory / "guild_groups").glob("*.yaml"))
             ],
-            "adepts": _read_yaml(directory / "adepts.yaml"),
-            "hero_abilities": _read_yaml(directory / "hero_abilities.yaml"),
-            "rules_changes": _read_yaml(directory / "rules_changes.yaml"),
-            "casting_effects": _read_yaml(directory / "casting_effects.yaml"),
+            "adepts": read_yaml(directory / "adepts.yaml"),
+            "hero_abilities": read_yaml(directory / "hero_abilities.yaml"),
+            "rules_changes": read_yaml(directory / "rules_changes.yaml"),
+            "casting_effects": read_yaml(directory / "casting_effects.yaml"),
         }
     )
 
@@ -234,15 +248,15 @@ def _compare_guild(
             report.uncurated.append(f"{name}: subtype {subtype.name!r}")
 
 
-def _all_effects(effects: list[Effect]) -> Iterator[Effect]:
+def all_effects(effects: list[Effect]) -> Iterator[Effect]:
     """Every effect, including those inside choices (each option's, and the choice's
     own, which come with any pick)."""
     for effect in effects:
         yield effect
         if isinstance(effect, Choice):
-            yield from _all_effects(effect.effects)
+            yield from all_effects(effect.effects)
             for option in effect.options:
-                yield from _all_effects(option.effects)
+                yield from all_effects(option.effects)
 
 
 def _check_effect(
@@ -311,21 +325,6 @@ def _check_effect(
             )
 
     return problems
-
-
-def _guild_items(curation: GuildCuration) -> Iterator[tuple[str, CuratedItem]]:
-    """Every curated item of a guild, with where it is."""
-    for field in ("bonuses", "advanced_training", "requirements", "restrictions"):
-        for item in getattr(curation, field):
-            yield f"{curation.guild} / {field}", item
-
-    for subtype_name, sub in curation.subtypes.items():
-        for item in sub.bonuses:
-            yield f"{curation.guild} / {subtype_name}", item
-
-        for option_name, items in sub.options.items():
-            for item in items:
-                yield f"{curation.guild} / {subtype_name} / {option_name}", item
 
 
 def _group_items(curation: GroupCuration) -> Iterator[tuple[str, CuratedItem]]:
@@ -400,10 +399,10 @@ def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str
     """
     choices: list[Choice] = [c for g in curation.guilds for c in g.choices]
     choices += [c for g in curation.groups for c in g.choices]
-    items = [i for g in curation.guilds for _, i in _guild_items(g)]
+    items = [i for g in curation.guilds for _, i in g.items()]
     items += [i for g in curation.groups for _, i in _group_items(g)]
     choices += [
-        e for item in items for e in _all_effects(item.effects) if isinstance(e, Choice)
+        e for item in items for e in all_effects(item.effects) if isinstance(e, Choice)
     ]
     by_id: dict[str, list[Choice]] = {}
     for choice in choices:
@@ -481,11 +480,11 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     located: list[tuple[str, CuratedItem, Guild | None]] = [
         (where, item, guilds.get(g.guild))
         for g in curation.guilds
-        for where, item in _guild_items(g)
+        for where, item in g.items()
     ]
     located += [(w, i, None) for g in curation.groups for w, i in _group_items(g)]
     for where, item, guild in located:
-        for effect in _all_effects(item.effects):
+        for effect in all_effects(item.effects):
             problems = _check_effect(effect, dataset, curation.skill_groups, guild)
             problems += [
                 problem
@@ -501,7 +500,7 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
     declarations = [c for g in curation.guilds for c in g.choices]
     declarations += [c for g in curation.groups for c in g.choices]
     class_names = {c for r in dataset.races for c in r.classes}
-    inline = [e for _, i, _ in located for e in _all_effects(i.effects)]
+    inline = [e for _, i, _ in located for e in all_effects(i.effects)]
     for choice in [*declarations, *(e for e in inline if isinstance(e, Choice))]:
         for option in choice.options:
             report.invalid += [
@@ -511,7 +510,7 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
             ]
 
     for choice in declarations:
-        for effect in _all_effects([choice]):
+        for effect in all_effects([choice]):
             problems = _check_effect(effect, dataset, curation.skill_groups, None)
             report.invalid += [f"choice {choice.id!r}: {p}" for p in problems]
 

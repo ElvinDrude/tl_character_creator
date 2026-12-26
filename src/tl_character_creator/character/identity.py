@@ -27,6 +27,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from ..engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -35,9 +37,6 @@ from ..engine import (
     SkillPurchase,
 )
 from ..engine.details import (
-    ADEPT_ROWS,
-    FAVOURED_ROWS,
-    TRAP_ROW,
     AdeptDetail,
     ArmourDetail,
     ArmourPairDetail,
@@ -47,7 +46,6 @@ from ..engine.details import (
     FavouredDetail,
     TrapDetail,
     WeaponDetail,
-    chain_and_step,
     describe,
     detail_kind,
     identity,
@@ -55,11 +53,22 @@ from ..engine.details import (
 )
 from ..rules.adepts import AdeptCuration, Need
 from ..rules.backgrounds import BACKGROUND_LEVELS
-from ..rules.castings import CastingKind
+from ..rules.castings import (
+    CastingKind,
+    CastingList,
+)
+from ..rules.dataset import DataSet
 from ..rules.hero_abilities import ExtraAdept
-from ..rules.names import chain_name, skill_base_name
+from ..rules.names import chain_and_step, chain_name, skill_base_name
 from ..rules.prerequisites import CastingRequirement, stated_prerequisites
-from ..rules.skill_names import MasteryStep, SkillChain, SkillName, chain_step
+from ..rules.skill_names import (
+    ADEPT_ROWS,
+    FAVOURED_ROWS,
+    MasteryStep,
+    SkillChain,
+    SkillName,
+    chain_step,
+)
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, weapon_types
 from .events import Refocus
 from .heroes import extra_adepts
@@ -469,7 +478,9 @@ def identity_prerequisites(
 def _trap_purchase(name: str, engine: CostEngine) -> SkillPurchase:
     """The Create Trap purchase of a trap."""
     level = engine.dataset.traps.entry(name).level
-    return SkillPurchase(skill=TRAP_ROW, level=level, detail=TrapDetail(trap=name))
+    return SkillPurchase(
+        skill=SkillName.CREATE_TRAP, level=level, detail=TrapDetail(trap=name)
+    )
 
 
 def _trap_missing(
@@ -478,27 +489,45 @@ def _trap_missing(
     """The traps (and anything else) a trap needs first: the earlier traps in its
     row, and its description's prerequisites."""
     traps = engine.dataset.traps
-    try:
-        line = traps.line_of(detail.trap)
-    except KeyError:
+    if not any(e.name == detail.trap for line in traps.lines for e in line.entries):
         return []  # an unknown trap is blocked already
 
+    def purchase_for(casting_list: str, entry: str, instance: int) -> Purchase:
+        """A trap's Create Trap purchase, or a casting's."""
+        if casting_list == traps.name:
+            return _trap_purchase(entry, engine)
+
+        return CastingPurchase(
+            casting_list=casting_list, entry=entry, instance=instance
+        )
+
+    return listed_missing(traps, detail.trap, purchase_for, state, engine.dataset)
+
+
+def listed_missing(
+    listing: CastingList,
+    entry: str,
+    purchase_for: Callable[[str, str, int], Purchase],
+    state: CharacterState,
+    dataset: DataSet,
+    instance: int = 1,
+) -> list[Missing]:
+    """What an entry of a casting or trap list needs first: the earlier entries in
+    its row (this instance of them), then its description's stated prerequisites
+    (R38): a casting or trap, or a skill. Each comes with the purchase that would
+    provide it (`purchase_for(list, entry, instance)`)."""
     missing: list[Missing] = []
-    for entry in line.entries:
-        if entry.name == detail.trap:
+    for earlier in listing.line_of(entry).entries:
+        if earlier.name == entry:
             break
 
-        earlier = _trap_purchase(entry.name, engine)
-        if not state.owns(earlier):
-            missing.append(Missing(entry.name, earlier))
+        wanted = purchase_for(listing.name, earlier.name, instance)
+        if not state.owns(wanted):
+            missing.append(Missing(earlier.name, wanted))
 
-    for need in stated_prerequisites(engine.dataset, traps, detail.trap):
-        if isinstance(need, CastingRequirement) and need.casting_list == traps.name:
-            trap = _trap_purchase(need.entry, engine)
-            if not state.owns(trap):
-                missing.append(Missing(need.entry, trap))
-        elif isinstance(need, CastingRequirement):
-            wanted = CastingPurchase(casting_list=need.casting_list, entry=need.entry)
+    for need in stated_prerequisites(dataset, listing, entry):
+        if isinstance(need, CastingRequirement):
+            wanted = purchase_for(need.casting_list, need.entry, 1)
             if not state.owns(wanted):
                 missing.append(Missing(need.entry, wanted))
         elif not any(

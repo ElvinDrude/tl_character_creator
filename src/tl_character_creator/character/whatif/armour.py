@@ -37,8 +37,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from itertools import product
 
-from pydantic import BaseModel, ConfigDict
-
 from ...engine import CostEngine
 from ...rules.casting_effects import (
     CastDamageReduction,
@@ -51,6 +49,7 @@ from ...rules.casting_effects import (
     TranscendLevels,
 )
 from ...rules.castings import CastingType
+from ...rules.frozen import FrozenModel
 from ..armour import ArmourBoost, ArmourSheet, DamageReduction, armour_sheet
 from ..state import CharacterState
 from .castings import (
@@ -73,10 +72,8 @@ _DEFENSIVE_TYPES = {CastingType.DEFENSIVE, CastingType.DR}
 """Types that put a casting in the one-School / one-Principle groups (R196)."""
 
 
-class ArmourCase(BaseModel):
+class ArmourCase(FrozenModel):
     """The armour with castings on for one duration."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     duration: str
     best_for: BestFor

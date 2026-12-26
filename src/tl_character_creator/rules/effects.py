@@ -21,8 +21,6 @@ from fractions import Fraction
 from typing import Annotated, Literal
 
 from pydantic import (
-    BaseModel,
-    ConfigDict,
     Field,
     PlainSerializer,
     PlainValidator,
@@ -32,10 +30,7 @@ from pydantic import (
 from .casting_effects import CastingOption
 from .castings import CastingKind, CastingListKind
 from .equipment import Quality
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+from .frozen import FrozenModel
 
 
 def _parse_factor(value: object) -> Fraction:
@@ -76,7 +71,7 @@ class Rounding(StrEnum):
     UP = "up"
 
 
-class Scale(_Model):
+class Scale(FrozenModel):
     """A value that grows with rank.
 
     Value = 0 below `start`; otherwise `initial` plus one per `every` ranks above
@@ -135,7 +130,7 @@ class StepSet(StrEnum):
     """`basic` plus Weapon Adepts."""
 
 
-class SkillSelector(_Model):
+class SkillSelector(FrozenModel):
     """Which skills an effect applies to. Every given field adds skills, except
     `up_to` / `steps` (which limit chain steps) and `exclude`.
 
@@ -199,7 +194,7 @@ class SkillSelector(_Model):
         return self
 
 
-class CastingSelector(_Model):
+class CastingSelector(FrozenModel):
     """Which spells/miracles an effect applies to.
 
     - `lists`: every casting in these lists ("Order")
@@ -278,14 +273,14 @@ class EffectType(StrEnum):
     CHOICE = "choice"
 
 
-class ChoiceRequirement(_Model):
+class ChoiceRequirement(FrozenModel):
     """An effect that applies only when a declared `Choice` took one option."""
 
     id: str
     option: str
 
 
-class _EffectBase(_Model):
+class _EffectBase(FrozenModel):
     """Timing and conditions that any effect may have."""
 
     from_guild_rank: int | None = None
@@ -374,7 +369,7 @@ class CostAsClass(_EffectBase):
     as_class: str
 
 
-class ChooseSkills(_Model):
+class ChooseSkills(FrozenModel):
     """Choose `count` skills from those selected."""
 
     count: int = Field(ge=1)
@@ -629,7 +624,7 @@ class Ability(_EffectBase):
     text: str | None = None
 
 
-class QualityStep(_Model):
+class QualityStep(FrozenModel):
     """An item's quality from a level of an ability (a Paladin's dedicated weapon is
     Superior, then Master at level 5)."""
 
@@ -736,7 +731,7 @@ MAGE_NAME = "{mage}"
 {mage}": "High Pyromancer"; Towers)."""
 
 
-class TitleStep(_Model):
+class TitleStep(FrozenModel):
     """A title, held from a guild rank (it may hold `MAGE_NAME`)."""
 
     title: str
@@ -782,7 +777,7 @@ class ChoiceTiming(StrEnum):
     AT_GUILD_RANK = "at_guild_rank"
 
 
-class ChoiceOption(_Model):
+class ChoiceOption(FrozenModel):
     """One option of a `Choice`."""
 
     label: str
@@ -806,7 +801,7 @@ class ValueKind(StrEnum):
     chain, or a level of a list's spells (Temple of Freedom's half-cost picks)."""
 
 
-class SkillLevels(_Model):
+class SkillLevels(FrozenModel):
     """A count that grows with levels bought: one per `every` levels of these skills,
     summed over all their lists (Artificers: "for every 5 levels that he gains in
     Enchant Item and Consecrate Item")."""

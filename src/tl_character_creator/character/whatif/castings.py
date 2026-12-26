@@ -98,7 +98,7 @@ class Known:
     def group(self) -> tuple[CastingKind, str]:
         """What it stacks with: its School (spells) or Principle / Sect (miracles)."""
         listed = self.casting_list
-        return listed.casting_kind, listed.extends[0] if listed.extends else listed.name
+        return listed.casting_kind, listed.base_list
 
 
 @dataclass(frozen=True)

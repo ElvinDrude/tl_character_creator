@@ -7,13 +7,11 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, PrivateAttr, model_validator
 
 from .formulas import Formula
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+from .frozen import FrozenModel
+from .names import skill_base_name
 
 
 class RestrictionKind(StrEnum):
@@ -26,7 +24,7 @@ class RestrictionKind(StrEnum):
     the guild teaches it."""
 
 
-class Restriction(_Model):
+class Restriction(FrozenModel):
     """A restriction on learning a skill, from the coloured markers on the site.
 
     `from_level`: if set, only levels at or above this are restricted ("Level 5+");
@@ -37,7 +35,7 @@ class Restriction(_Model):
     from_level: int | None = None
 
 
-class StatBlock(_Model):
+class StatBlock(FrozenModel):
     """A race's starting value for Life, Mana or Standing, and its threshold.
 
     Each full threshold block bought raises the CP cost per point by 1.
@@ -47,7 +45,7 @@ class StatBlock(_Model):
     threshold: int
 
 
-class SkillCost(_Model):
+class SkillCost(FrozenModel):
     """One row of a race's skill-cost table: the cost formula for each class."""
 
     skill: str
@@ -61,7 +59,7 @@ class SkillCost(_Model):
     """Explanatory text from the table, e.g. "l = spell level"."""
 
 
-class Race(_Model):
+class Race(FrozenModel):
     """A playable race: starting stats, available classes and skill costs."""
 
     name: str
@@ -73,6 +71,14 @@ class Race(_Model):
     """Base classes available, in table column order."""
     can_multiclass: bool = True
     skills: list[SkillCost]
+    _rows: dict[str, SkillCost] = PrivateAttr(default_factory=dict[str, SkillCost])
+    """The rows by base name (rows are looked up for every purchase)."""
+
+    def model_post_init(self, context: object, /) -> None:
+        """Index the rows by base name: the first row of a name, as a scan would
+        find."""
+        for row in self.skills:
+            self._rows.setdefault(skill_base_name(row.skill), row)
 
     @model_validator(mode="after")
     def _every_skill_costs_every_class(self) -> Race:
@@ -89,9 +95,9 @@ class Race(_Model):
         return self
 
     def skill(self, name: str) -> SkillCost:
-        """Look up a skill row by name."""
-        for row in self.skills:
-            if row.skill == name:
-                return row
+        """A skill row by name, with or without the table's "(per level)"."""
+        row = self._rows.get(skill_base_name(name))
+        if row is None:
+            raise KeyError(f"{self.name} has no skill {name!r}")
 
-        raise KeyError(f"{self.name} has no skill {name!r}")
+        return row

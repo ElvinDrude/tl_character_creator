@@ -12,7 +12,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 
 from ..engine import (
     Check,
@@ -25,6 +25,7 @@ from ..engine import (
 )
 from ..rules.companions import CompanionAbility
 from ..rules.equipment import BodyLocation
+from ..rules.frozen import FrozenModel
 from .findings import CharacterCheck
 from .inventory import ArmourItem, Item, WeaponItem
 
@@ -66,14 +67,12 @@ class EventType(StrEnum):
     GAIN_CREATED_CASTING = "gain_created_casting"
 
 
-class _Boon(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+class _Boon(FrozenModel):
+    """What a Kingdom Favour boon is spent on (`SpendFavour`)."""
 
 
-class _Event(BaseModel):
+class _Event(FrozenModel):
     """What every timeline event has: a note, and the warnings approved for it."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     note: str | None = None
     """Why it happened, or anything else worth keeping."""
@@ -84,11 +83,9 @@ class _Event(BaseModel):
     check name: "request", "not_taught", "not_enough_cp", "free_skill", ..."""
 
 
-class GuildJoining(BaseModel):
+class GuildJoining(FrozenModel):
     """A guild joined at creation: the guild, its subtype (a Druid's Sect) and the
     choices made on joining, as a `JoinGuild` names them."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     guild: str
     subtype: str | None = None
@@ -596,10 +593,8 @@ Event = Annotated[
 """Any timeline event, told apart by `type`."""
 
 
-class Character(BaseModel):
+class Character(FrozenModel):
     """A character: a name and its timeline."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str
     notes: str | None = None

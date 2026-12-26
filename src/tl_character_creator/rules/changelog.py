@@ -16,8 +16,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import model_validator
 
+from .frozen import FrozenModel
 from .weapons import WeaponType
 
 
@@ -40,10 +41,8 @@ class ChangedItem(StrEnum):
     """A trap of the trap table, by name ("Mass Fear Trap 3")."""
 
 
-class RulesChange(BaseModel):
+class RulesChange(FrozenModel):
     """One renamed, removed or rescaled thing."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     item: ChangedItem
     old: str

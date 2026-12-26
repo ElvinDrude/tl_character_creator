@@ -17,24 +17,19 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
 from .equipment import StrengthClass
+from .frozen import FrozenModel
 from .skill_names import MasteryStep
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class SkillPrerequisite(_Model):
+class SkillPrerequisite(FrozenModel):
     """A race-table skill that needs another one first."""
 
     skill: str
     needs: str
 
 
-class StrengthDamage(_Model):
+class StrengthDamage(FrozenModel):
     """A row of the Skills page's Strength table: the damage each level of Strength
     adds with a kind of weapon, and whether it's "limited to the base weapon damage"
     (1H and 2H weapons; not claws or fists)."""
@@ -44,7 +39,7 @@ class StrengthDamage(_Model):
     limited_to_base: bool
 
 
-class WeaponSkillRules(_Model):
+class WeaponSkillRules(FrozenModel):
     """The Skills page's damage numbers: each weapon skill step's extra damage (the same
     for melee, throwing and missile weapons), Strength's table, and Favoured / Chosen
     Weapon's change to the base."""
@@ -67,7 +62,7 @@ class WeaponSkillRules(_Model):
         return next(s for s in self.strength if s.strength_class is strength_class)
 
 
-class ArmourSkillRules(_Model):
+class ArmourSkillRules(FrozenModel):
     """The Skills page's armour numbers: each armour skill step's extra protection, its
     cap, and Combination / Enhanced Combination's bonus for two layers."""
 
@@ -94,7 +89,7 @@ class ArmourSkillRules(_Model):
     casting spells by 1 per level"."""
 
 
-class ShieldSkillRules(_Model):
+class ShieldSkillRules(FrozenModel):
     """The Skills page's shield numbers: each shield skill step's extra breakage, and
     the sizes by area."""
 
@@ -111,7 +106,7 @@ class ShieldSkillRules(_Model):
     character to have a level of strength" (2)."""
 
 
-class PathRestriction(_Model):
+class PathRestriction(FrozenModel):
     """A skill that followers of these Paths can't take, and whose holders can't
     follow them."""
 
@@ -119,7 +114,7 @@ class PathRestriction(_Model):
     paths: list[str]
 
 
-class AdeptAbility(_Model):
+class AdeptAbility(FrozenModel):
     """One ability an Adept skill can be bought as."""
 
     adept: str

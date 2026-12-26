@@ -16,17 +16,14 @@ curation check reports text that changes:
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from .dataset import DataSet
+from .frozen import FrozenModel
 from .selectors import SkillGroups
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class Need(_Model):
+class Need(FrozenModel):
     """A skill that meets a prerequisite: a row (`skill`, at `level` for level
     skills), or any chain of a skill group (`group`) at a `step`."""
 
@@ -36,7 +33,7 @@ class Need(_Model):
     step: str | None = None
 
 
-class AbilityRules(_Model):
+class AbilityRules(FrozenModel):
     """What an ability's prerequisite text means."""
 
     text: str
@@ -45,21 +42,21 @@ class AbilityRules(_Model):
     needs_any: list[Need] = Field(default_factory=list[Need])
 
 
-class ExcludedTypes(_Model):
+class ExcludedTypes(FrozenModel):
     """Weapon types an ability can't be bought for, with the text saying so."""
 
     text: str
     types: list[str]
 
 
-class MissileSkips(_Model):
+class MissileSkips(FrozenModel):
     """Abilities that missile weapons needn't have bought first."""
 
     text: str
     abilities: list[str]
 
 
-class AdeptCuration(_Model):
+class AdeptCuration(FrozenModel):
     """The curated rules for one Adept skill."""
 
     adept: str

@@ -16,18 +16,18 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
 from ..engine import CostEngine, Purchase, SkillPurchase
 from ..rules.castings import CastingListKind
 from ..rules.companions import (
     CHARACTER_CP_FIRST,
     COMPANION_RANK,
+    MAX_SPELL_SLOT,
     POINT_ABILITIES,
     Companion,
     CompanionAbility,
     CompanionRow,
 )
+from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
 from ..rules.skill_names import SkillName
 from .created import ritual_level as owned_ritual_level
@@ -48,14 +48,9 @@ ONE_SCHOOL_CLASS = "Witch Doctor"
 ONE_SCHOOL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.ENCHANT_ITEM)
 """The skills limited to the Witch Doctor's school (R137)."""
 
-MAX_SPELL_SLOT = 10
-""""You cannot buy a spell slot greater than level 10 for your Fetch"."""
 
-
-class CompanionEntry(BaseModel):
+class CompanionEntry(FrozenModel):
     """The character's Fetch / Spirit Guide on the sheet."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: str
     abilities: dict[str, int]

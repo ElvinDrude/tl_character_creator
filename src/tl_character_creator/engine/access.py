@@ -29,9 +29,13 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from ..rules.castings import TRAP_RANK_TO_LEARN, Availability, CastingList
+from ..rules.castings import (
+    Availability,
+    CastingList,
+    rank_to_learn,
+)
 from ..rules.effects import (
     CastingListAccess,
     ForbidSkills,
@@ -39,15 +43,12 @@ from ..rules.effects import (
     TrainingAccess,
     TrainingFromGuild,
 )
+from ..rules.frozen import FrozenModel
 from ..rules.models import Race, RestrictionKind
-from ..rules.names import MASTERY_STEPS, skill_base_name
-from ..rules.skill_names import SkillChain, SkillName
+from ..rules.names import skill_base_name
+from ..rules.skill_names import RITUAL_SKILLS
 from .base import ActiveEffect, RulesView, Section, Target, value_covers
 from .context import GuildMembership, PricingContext, Purchase
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class Severity(StrEnum):
@@ -72,7 +73,7 @@ class Check(StrEnum):
     CLOSED_LIST = "closed_list"
 
 
-class Finding(_Model):
+class Finding(FrozenModel):
     """One reason a purchase is blocked, needs approval, or deserves a note."""
 
     check: Check
@@ -82,7 +83,7 @@ class Finding(_Model):
     """The site text behind it (a guild bonus, requirement or restriction), if any."""
 
 
-class AccessResult(_Model):
+class AccessResult(FrozenModel):
     """Everything the access checks found for one purchase."""
 
     findings: list[Finding] = Field(default_factory=list[Finding])
@@ -95,19 +96,6 @@ class AccessResult(_Model):
     def of(self, check: Check) -> list[Finding]:
         """The findings from one check."""
         return [f for f in self.findings if f.check is check]
-
-
-LORE_CHAINS = (SkillChain.CREATURE_LORE, SkillChain.FORAGER_LORE)
-"""Chains whose Mastery / Advanced / Legendary Mastery need Rank 20 / 40 / 70, like
-trap levels 3 / 4 / 5 (Scouting Lore (New)), with that Rank's CP already spent (user
-ruling)."""
-
-_RITUAL_SKILLS = (SkillName.MAGIC_RITUAL, SkillName.RELIGIOUS_CEREMONY)
-"""Skills that use the ritual column of Rank to learn (user ruling: "rituals /
-ceremonies" on the Castings page; not Enchant Item or Consecrate Item)."""
-
-_HIGH_LEVEL = 5
-"""Castings and rituals from this level need CP already spent (and a Ref request)."""
 
 
 class AccessChecker(RulesView):
@@ -144,44 +132,23 @@ class AccessChecker(RulesView):
 
     def _rank_to_learn(self, target: Target, context: PricingContext) -> list[Finding]:
         """A block if the character's Rank (or CP spent) is too low."""
-        base = skill_base_name(target.row.skill)
-        level = target.level
-        if base == SkillName.CREATE_TRAP:
-            required = TRAP_RANK_TO_LEARN.get(level)
-            if required is None:
-                return []
-
-            return self._spent_check(target, required, context)
-
-        lore = next((c for c in LORE_CHAINS if base.startswith(f"{c} ")), None)
-        if lore is not None:
-            step = MASTERY_STEPS.index(base.removeprefix(f"{lore} "))
-            required = TRAP_RANK_TO_LEARN.get(step)
-            return (
-                [] if required is None else self._spent_check(target, required, context)
-            )
-
-        if target.casting is None and base not in _RITUAL_SKILLS:
+        skill = None if target.casting else skill_base_name(target.row.skill)
+        needed = rank_to_learn(skill, target.level, self._dataset.casting_rank_to_learn)
+        if needed is None:
             return []
 
-        table = {r.level: r for r in self._dataset.casting_rank_to_learn}
-        if level not in table:
-            return [self._rank_block(target, f"a level {level} that doesn't exist")]
+        if needed.rank is None:
+            what = "an instant cast" if skill is None else "a ritual"
+            needs = f"{what} at level {target.level}, which there isn't"
+            return [self._rank_block(target, needs)]
 
-        row = table[level]
-        required = row.instant_cast if target.casting is not None else row.ritual
-        if required is None:
-            return [
-                self._rank_block(target, "a ritual (no instant cast at this level)")
-            ]
+        if needed.spent:
+            return self._spent_check(target, needed.rank, context)
 
-        if level < _HIGH_LEVEL:
-            if context.rank >= required:
-                return []
+        if context.rank >= needed.rank:
+            return []
 
-            return [self._rank_block(target, f"Rank {required}")]
-
-        return self._spent_check(target, required, context)
+        return [self._rank_block(target, f"Rank {needed.rank}")]
 
     def _spent_check(
         self, target: Target, required: int, context: PricingContext
@@ -228,7 +195,7 @@ class AccessChecker(RulesView):
         ]
         casting_like = (
             target.casting is not None
-            or skill_base_name(target.row.skill) in _RITUAL_SKILLS
+            or skill_base_name(target.row.skill) in RITUAL_SKILLS
         )
         needs_training = (
             RestrictionKind.RESTRICTED in kinds

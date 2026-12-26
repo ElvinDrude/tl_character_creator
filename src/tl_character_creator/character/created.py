@@ -24,14 +24,11 @@ from ..engine import (
     Purchase,
     SkillPurchase,
 )
-from ..rules.castings import CastingKind, CastingListKind
+from ..rules.castings import MOST_REFINED, CastingKind, CastingListKind
 from ..rules.names import skill_base_name
 from ..rules.skill_names import SkillName
 from .events import GainCreatedCasting
 from .state import CharacterCheck, CharacterState, EventFinding, block, warning
-
-MOST_REFINED = 10
-""""You cannot refine a spell/miracle that is greater than level 10"."""
 
 RITUAL_SKILLS = {
     CastingKind.SPELL: SkillName.MAGIC_RITUAL,
