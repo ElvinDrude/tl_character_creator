@@ -574,6 +574,18 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
+- M5b, slice 3b (committed `HASH`): shield castings in the what-if, and Reinforce.
+  - The Player-created Castings page's examples as data (`DataSet.created_examples`);
+    a curated entry marked `created` (Reinforce) gives its effects to a created casting
+    of its chain on its list (R204).
+  - A breakage effect (`BreakageBonus`): Strengthen "+<n>" (R202), Reinforce "<n> x 2";
+    `shield_candidates` reviewed. `CharacterSheet.shields_with_castings`
+    (`character/whatif/shields.py`): each shield at each duration with the best of
+    each casting, each at most the base with quality (R206).
+  - Reinforce on armour too (each piece / the suit, as Strengthen); a Strengthen and a
+    Reinforce on one piece each add at most its base (taken from R206; to confirm).
+  - Chains in the what-if are keyed by their first entry (a created chain's lines are
+    rebuilt per lookup).
 - M5b, slice 3a (committed `d785edc`): shield breakage on the sheet.
   - The base Breakage Value from The System page (`DataSet.shield_breakage`), the
     shield skill steps and sizes by area from the Skills page (`DataSet.shield_skills`).
@@ -978,7 +990,7 @@ changes what a character saves). To design with the user; the rules found so far
       quality, the shield skill steps (Skills page); shields in the inventory by area
       (size from it: R205), with a warning when a large shield needs more Strength
       (R203); no Proficiency, no use.
-    - 3b: shield castings in the what-if: Strengthen's own +<n> (R202), Reinforce
+    - 3b (done, `HASH`): shield castings in the what-if: Strengthen's own +<n> (R202), Reinforce
       curated from the Player Created Castings page for a created casting of that chain
       (R204; armour too), each capped at the base (R206).
   - Later, for the planner: choosing which armour to wear (a helmet left off) to

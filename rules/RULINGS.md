@@ -1104,7 +1104,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   the base); the Castings page's Protective type ("increases the damage required to break
   the item by 3 per level") is out of date and not applied.
   - Pages: Order (790, "Strengthen"), Castings (797, "Types"). Date: 2026-12-26. Applied
-    in: M5b slice 3 (to build).
+    in: `src/tl_character_creator/data/curated/casting_effects.yaml`.
 - **R203** — A shield's area is recorded, and the sheet warns when the character lacks
   the Strength a large shield needs ("Each additional 2 square feet, or part thereof,
   above 6 square feet requires the character to have a level of strength").
@@ -1113,16 +1113,17 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
 - **R204** — Reinforce, an example on the Player Created Castings page, is curated: a
   created casting of that chain on the Earth list gets its effects (shield Breakage
   +<n> x 2; armour +<n>, or <n/2> on a suit).
-  - Pages: Player Created Castings (791). Date: 2026-12-26. Applied in: M5b slice 3 (to
-    build).
+  - Pages: Player Created Castings (791). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/casting_effects.yaml` (`created`),
+    `src/tl_character_creator/character/whatif/castings.py`.
 - **R205** — A shield's size comes from its area: under 4 square feet Small, 4 or more
   Large.
   - Pages: Skills (799, "<Shield> Proficiency"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/shields.py`.
 - **R206** — Strengthen and Reinforce on one shield each add at most the base (with
   quality), so it can reach triple its base Breakage Value.
-  - Pages: Order (790), Player Created Castings (791). Date: 2026-12-26. Applied in: M5b
-    slice 3 (to build).
+  - Pages: Order (790), Player Created Castings (791). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/character/shields.py`.
 
 ## Unclear: check with the user
 

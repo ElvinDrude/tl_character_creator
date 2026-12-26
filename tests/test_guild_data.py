@@ -223,6 +223,7 @@ def test_unknown_group_is_rejected(data: DataSet) -> None:
             shield_breakage=data.shield_breakage,
             shield_skills=data.shield_skills,
             downcasting=data.downcasting,
+            created_examples=data.created_examples,
         )
 
 

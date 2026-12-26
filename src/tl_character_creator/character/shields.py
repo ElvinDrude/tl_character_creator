@@ -16,13 +16,17 @@ R205). "Each additional 2 square feet, or part thereof, above 6 square feet requ
 the character to have a level of strength": the sheet warns if the character's
 Strength is too low (R203).
 
+Castings (the what-if, `character.whatif.shields`) add their breakage, each at most
+the shield's base with its quality (Strengthen "cannot exceed double the base Breakage
+Value ... a superior shield, base 15, can have up to Strengthen 15"; R206).
+
 The numbers come from The System page (`DataSet.shield_breakage`, `DataSet.quality`)
-and the Skills page (`DataSet.shield_skills`). Castings come in the what-if (M5b slice
-3b).
+and the Skills page (`DataSet.shield_skills`).
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from math import ceil
 
 from pydantic import BaseModel, ConfigDict
@@ -61,10 +65,14 @@ def shield_size(shield: ShieldItem, engine: CostEngine) -> ShieldSize:
 
 
 def shield_breakage(
-    shield: ShieldItem, state: CharacterState, engine: CostEngine
+    shield: ShieldItem,
+    state: CharacterState,
+    engine: CostEngine,
+    castings: Sequence[tuple[int, str]] = (),
 ) -> ShieldBreakage:
-    """A shield's Breakage Value from its base, quality and the character's shield
-    skill, and any problems using it."""
+    """A shield's Breakage Value from its base, quality, the character's shield skill
+    and any castings' breakage (each at most the base: R206), and any problems using
+    it."""
     size = shield_size(shield, engine)
     rules = engine.dataset.shield_skills
     lines = [DamageLine(source="shield base", amount=engine.dataset.shield_breakage)]
@@ -82,6 +90,12 @@ def shield_breakage(
         lines.append(
             DamageLine(source=chain_step(chain, step), amount=rules.step_breakage[step])
         )
+
+    base = engine.dataset.shield_breakage + quality
+    for wanted, source in castings:  # each at most the base (R206)
+        amount = min(wanted, base)
+        limited = f" (limited to the base, {base})" if amount < wanted else ""
+        lines.append(DamageLine(source=f"{source}{limited}", amount=amount))
 
     needed = _strength_needed(shield, size, engine)
     have = character_stats(state, engine).strength

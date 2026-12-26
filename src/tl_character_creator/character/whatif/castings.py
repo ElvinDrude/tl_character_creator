@@ -8,6 +8,8 @@ sets that can stack.
   steps down the chain (which needn't be known): the Castings page's down-casting.
 - Weapon and defensive castings stack only from one School (spells) and one Principle /
   Sect (miracles) (Castings page, "Stacking Spells/Miracles").
+- A created casting (no description of its own) gets a Player-created Castings
+  example's effects if it's of that example's chain, on its list (Reinforce: R204).
 - Guild casting modifiers count: a level bonus ("<n+1>": the clawed Animal Druid's
   Claw Hand, R178; the Towers' specialised chain), the highest that covers a casting
   (R184); another way to cast it (the Bladesinger's Mystic Blade as Normal damage); a
@@ -25,6 +27,7 @@ from ...engine.base import value_covers
 from ...rules.casting_effects import CastingEffect, CastingEffects, CastingOption
 from ...rules.castings import CastingKind, CastingLine, CastingList, CastingType
 from ...rules.effects import CastingModifier, amount_value
+from ...rules.names import chain_name
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
 
@@ -166,7 +169,13 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
         (list_name, e.casting): e
         for e in engine.curation.casting_effects
         for list_name in e.lists
-        if e.effects or e.options
+        if (e.effects or e.options) and not e.created
+    }
+    created = {
+        (list_name, chain_name(e.casting)): e
+        for e in engine.curation.casting_effects
+        for list_name in e.lists
+        if e.created
     }
     context = state.context()
     modifiers = [
@@ -179,7 +188,7 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
             or b.active.effect.penalty_at_most_dexterity
         )
     ]
-    highest: dict[tuple[str, int], Known] = {}
+    highest: dict[tuple[str, str], Known] = {}
     for owned in state.owned:
         purchase = owned.purchase
         if owned.lost or not isinstance(purchase, CastingPurchase):
@@ -189,12 +198,20 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
         line = casting_list.line_of(purchase.entry)
         index = [e.name for e in line.entries].index(purchase.entry)
         title = line.entries[index].description
-        effects = curated.get((casting_list.name, title or ""))
+        if title is None:  # a created casting: an example of its chain, if any
+            effects = created.get((casting_list.name, chain_name(purchase.entry)))
+        else:
+            effects = curated.get((casting_list.name, title))
+
         if effects is None:
             continue
 
-        description = casting_list.description(effects.casting)
-        key = (casting_list.name, id(line))
+        description = (
+            engine.dataset.created_example(effects.casting)
+            if effects.created
+            else casting_list.description(effects.casting)
+        )
+        key = (casting_list.name, line.entries[0].name)
         if key not in highest or index > highest[key].index:
             extendable = (
                 description.duration == engine.dataset.downcasting.from_duration

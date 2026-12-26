@@ -37,7 +37,14 @@ from .shields import ShieldBreakage, shield_breakage
 from .state import CharacterState
 from .stats import bonuses_in_force
 from .titles import guild_title
-from .whatif import ArmourCase, WeaponWhatIf, armour_what_if, weapon_what_if
+from .whatif import (
+    ArmourCase,
+    ShieldWhatIf,
+    WeaponWhatIf,
+    armour_what_if,
+    shield_what_if,
+    weapon_what_if,
+)
 
 _LISTED = (
     Ability,
@@ -133,6 +140,9 @@ class CharacterSheet(BaseModel):
     down-cast."""
     shields: list[ShieldBreakage]
     """Each shield's Breakage Value."""
+    shields_with_castings: list[ShieldWhatIf]
+    """The same with the character's own castings on, at full strength and
+    down-cast."""
 
 
 def character_sheet(
@@ -214,6 +224,7 @@ def character_sheet(
             for item in state.inventory
             if isinstance(item, ShieldItem)
         ],
+        shields_with_castings=shield_what_if(state, engine),
     )
 
 

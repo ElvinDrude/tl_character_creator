@@ -10,6 +10,7 @@ from .backgrounds_page import extract_backgrounds
 from .casting_tables import (
     NATURE_SECTS,
     extract_castings,
+    extract_created_examples,
     extract_downcasting,
     extract_rank_to_learn,
     extract_traps,
@@ -57,5 +58,6 @@ def extract_dataset(rules_dir: Path) -> DataSet:
         shield_breakage=extract_shield_breakage(pages),
         shield_skills=skill_rules.shields,
         downcasting=extract_downcasting(pages),
+        created_examples=extract_created_examples(pages),
         quality=extract_quality(pages),
     )

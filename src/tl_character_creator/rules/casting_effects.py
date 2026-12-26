@@ -29,6 +29,9 @@ The armour effects (slice 2b):
   options: every selection on them, R192), against the damage types it names.
 - **Toughness / Dexterity / Transcend Armour** levels, added to the skill's (the best
   casting of each).
+
+The shield effect (slice 3b): **breakage** (Strengthen, Reinforce), each at most the
+shield's base (R202, R206).
 """
 
 from __future__ import annotations
@@ -63,6 +66,7 @@ class CastingEffectType(StrEnum):
     TOUGHNESS = "toughness"
     DEXTERITY = "dexterity"
     TRANSCEND_ARMOUR = "transcend_armour"
+    SHIELD_BREAKAGE = "shield_breakage"
 
 
 class _Scaled(_Model):
@@ -191,6 +195,14 @@ class TranscendLevels(_Scaled):
     )
 
 
+class BreakageBonus(_Scaled):
+    """+n to a shield's Breakage Value (Strengthen: "increases its Breakage Value by
+    <n>"; Reinforce: "by <n> x 2"), at most the shield's base (with quality); each
+    casting capped on its own (R206)."""
+
+    type: Literal[CastingEffectType.SHIELD_BREAKAGE] = CastingEffectType.SHIELD_BREAKAGE
+
+
 CastingEffect = Annotated[
     NormalDamage
     | PowerDamage
@@ -202,7 +214,8 @@ CastingEffect = Annotated[
     | CastDamageReduction
     | ToughnessLevels
     | DexterityLevels
-    | TranscendLevels,
+    | TranscendLevels
+    | BreakageBonus,
     Field(discriminator="type"),
 ]
 """Any casting effect, told apart by `type`."""
@@ -229,6 +242,9 @@ class CastingEffects(_Model):
     effects: list[CastingEffect] = Field(default_factory=list["CastingEffect"])
     options: list[CastingOption] = Field(default_factory=list[CastingOption])
     """Alternatives chosen when cast; empty if it has one effect set."""
+    created: bool = False
+    """An example on the Player-created Castings page (Reinforce): a character's
+    created casting of its chain, on one of `lists`, gets these effects (R204)."""
 
     @model_validator(mode="after")
     def _effects_or_options(self) -> CastingEffects:
@@ -254,6 +270,20 @@ _PROTECTIVE = re.compile(
     r"|increases the target’s (Toughness|Dexterity)|Transcend Armour skill",
     re.IGNORECASE,
 )
+
+
+_BREAKAGE = re.compile(r"Breakage Value", re.IGNORECASE)
+
+
+def shield_candidates(dataset: DataSet) -> list[tuple[str, str]]:
+    """The (list, description title) pairs that may change a shield's breakage: the
+    Effect mentions a Breakage Value. Each must be curated."""
+    return [
+        (casting_list.name, description.title)
+        for casting_list in dataset.castings
+        for description in casting_list.descriptions
+        if _BREAKAGE.search(description.effect or "")
+    ]
 
 
 def armour_candidates(dataset: DataSet) -> list[tuple[str, str]]:

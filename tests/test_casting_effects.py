@@ -14,6 +14,7 @@ from tl_character_creator.rules.casting_effects import (
     PowerDamage,
     StrengthLevels,
     armour_candidates,
+    shield_candidates,
     weapon_candidates,
 )
 from tl_character_creator.rules.equipment import DamageType
@@ -39,7 +40,11 @@ def test_every_quote_is_still_on_its_page(data: DataSet, curation: Curation) -> 
     in its Effect text, so a reworded page is noticed."""
     for effects in curation.casting_effects:
         for list_name in effects.lists:
-            description = data.casting_list(list_name).description(effects.casting)
+            description = (
+                data.created_example(effects.casting)
+                if effects.created
+                else data.casting_list(list_name).description(effects.casting)
+            )
             assert effects.text in (description.effect or ""), (
                 f"{effects.casting} ({list_name}): {effects.text!r}"
             )
@@ -58,6 +63,13 @@ def test_every_armour_candidate_is_reviewed(data: DataSet, curation: Curation) -
     doesn't)."""
     curated = {(lst, e.casting) for e in curation.casting_effects for lst in e.lists}
     missing = [c for c in armour_candidates(data) if c not in curated]
+    assert missing == []
+
+
+def test_every_shield_candidate_is_reviewed(data: DataSet, curation: Curation) -> None:
+    """Every casting that mentions a Breakage Value has an entry."""
+    curated = {(lst, e.casting) for e in curation.casting_effects for lst in e.lists}
+    missing = [c for c in shield_candidates(data) if c not in curated]
     assert missing == []
 
 

@@ -672,6 +672,16 @@ def extract_rank_to_learn(pages: SnapshotPages) -> list[RankToLearn]:
     raise ValueError(f"{CASTINGS_PAGE}: no minimum-Rank table found")
 
 
+_CREATED_PAGE = "Player-created Castings"
+"""The page with examples of player-created castings (Reinforce, Wall of Earth ...)."""
+
+
+def extract_created_examples(pages: SnapshotPages) -> list[CastingDescription]:
+    """The Player-created Castings page's example descriptions."""
+    found = _descriptions(pages.soup(_CREATED_PAGE))
+    return list({id(d): d for d in found.by_chain.values()}.values())
+
+
 _EXTENDABLE = re.compile(r"with a (\d+) minute duration can be extended")
 
 

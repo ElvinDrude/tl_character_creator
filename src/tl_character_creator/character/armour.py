@@ -146,9 +146,9 @@ class ArmourSheet(BaseModel):
 class ArmourBoost:
     """What castings add to the armour (the what-if, `character.whatif.armour`)."""
 
-    piece: int = 0
-    """A Strengthen's Normal protection on each piece (at most its base: R191)."""
-    piece_source: str = ""
+    pieces: tuple[tuple[int, str], ...] = ()
+    """Castings' Normal protection on each piece, and their sources (Strengthen,
+    Reinforce): each at most the piece's base (R191, R206)."""
     normal: int = 0
     """The best cast Normal armour on the person."""
     normal_source: str = ""
@@ -376,10 +376,13 @@ def _layer(
                 DamageLine(source=f"{kind.skill} {step}{limited}", amount=added)
             )
 
-    piece = min(boost.piece, base)  # at most the base, apart from the skill (R191)
-    if piece:
-        limited = f" (limited to the base, {base})" if piece < boost.piece else ""
-        lines.append(DamageLine(source=f"{boost.piece_source}{limited}", amount=piece))
+    piece = 0
+    for wanted, source in boost.pieces:  # each at most the base (R191, R206)
+        amount = min(wanted, base)
+        if amount:
+            limited = f" (limited to the base, {base})" if amount < wanted else ""
+            lines.append(DamageLine(source=f"{source}{limited}", amount=amount))
+            piece += amount
 
     protection = base + added + piece
     if step is None:

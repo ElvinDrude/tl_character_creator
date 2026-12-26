@@ -3,9 +3,10 @@
 # `text` quotes the description's Effect; a test checks it's still there, and that every
 # candidate casting (rules.casting_effects.weapon_candidates) has an entry.
 #
-# Weapons (M5b slice 1b) and armour (slice 2b: R191-R195; every candidate,
-# rules.casting_effects.armour_candidates, has an entry too). Shield effects come with
-# their slice.
+# Weapons (M5b slice 1b), armour (slice 2b: R191-R195; every candidate,
+# rules.casting_effects.armour_candidates, has an entry too) and shields (slice 3b:
+# R202, R204, R206; rules.casting_effects.shield_candidates). `created: true` marks an
+# example from the Player-created Castings page (R204).
 
 # Normal damage -----------------------------------------------------------------------
 
@@ -28,10 +29,12 @@
     "The total damage provided from the weapon and this miracle cannot exceed double the
     base Normal Damage": at most the base, as for Blade Sharp. On armour: "Strengthen
     increases its Normal Protection by <n>", at most the base (R191), or "only <n/2>"
-    cast on a whole suit (R195). Its shield effect comes with that slice.
+    cast on a whole suit (R195). On a shield: "increases its Breakage Value by <n>", at
+    most the base (R202; not the Protective type's +3 per level).
   effects:
     - {type: normal_damage}
     - {type: piece_protection, suit_divisor: 2}
+    - {type: shield_breakage}
 
 - casting: Shillelagh <n>
   lists: [Tree]
@@ -199,6 +202,18 @@
       effects:
         - type: power_armour
           against: one element / principle chosen when cast (Fire, Ice, Lightning, Sun, Dark, Chaos, Holy, Unholy, Sap or Mystic)
+
+- casting: Reinforce <n>
+  lists: [Earth]
+  created: true
+  text: "When cast on a shield, Reinforce increases its Breakage Value by <n> x 2."
+  note: >-
+    A Player-created Castings example (R204), for a created casting of the Reinforce
+    chain. On armour: "Reinforce increases its Normal Protection by <n>", at most the
+    base, or "only <n/2>" on a suit.
+  effects:
+    - {type: piece_protection, suit_divisor: 2}
+    - {type: shield_breakage, times: 2}
 
 # Damage reduction --------------------------------------------------------------------
 

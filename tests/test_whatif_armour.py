@@ -40,8 +40,8 @@ def replayer(data: DataSet, engine: CostEngine) -> Replayer:
 CHEST = BodyLocation.CHEST
 SHIRT = [BodyLocation.CHEST, BodyLocation.LEFT_ARM, BodyLocation.RIGHT_ARM]
 LEGS = [BodyLocation.LEFT_LEG, BodyLocation.RIGHT_LEG]
-ORDER = Created(race="Human", classes=["Priest"], cp=2000, path="Order")
-EARTH = Created(race="Human", classes=["Mage"], cp=2000)
+ORDER_PRIEST = Created(race="Human", classes=["Priest"], cp=2000, path="Order")
+EARTH_MAGE = Created(race="Human", classes=["Mage"], cp=2000)
 
 
 def proficiency(chain: str) -> Buy:
@@ -103,7 +103,7 @@ def test_strengthen_on_each_piece(replayer: Replayer, engine: CostEngine) -> Non
     running on those locations. If she had the skill Chain Proficiency this would
     provide 7 Normal protection ... (and a Dexterity/Casting Penalty of 5 ... The
     Strengthen does not affect)"."""
-    events = [ORDER, proficiency("Chain"), *STRENGTHEN_2]
+    events = [ORDER_PRIEST, proficiency("Chain"), *STRENGTHEN_2]
     case = row(
         what_if(replayer, engine, events, GRUNHILDA), ["Strengthen 2 on each piece"]
     )
@@ -115,7 +115,7 @@ def test_strengthen_without_skill_is_halved_too(
 ) -> None:
     """787: "as she does not it only provides 3 (and a Dexterity/Casting Penalty of
     9"."""
-    events = [ORDER, *STRENGTHEN_2]
+    events = [ORDER_PRIEST, *STRENGTHEN_2]
     case = row(
         what_if(replayer, engine, events, GRUNHILDA), ["Strengthen 2 on each piece"]
     )
@@ -124,7 +124,7 @@ def test_strengthen_without_skill_is_halved_too(
 
 STUDDED = ArmourItem(armour="Reinforced Leather", locations=SHIRT)
 CASTLEMAINE = [
-    ORDER,
+    ORDER_PRIEST,
     proficiency("Reinforced Leather"),
     *chain("Order", "Strengthen", 0, 1, 2, 3, 4),
 ]
@@ -171,7 +171,7 @@ def test_iron_skin_instead_of_weaker_armour(
     """Castings page, "Stacking Defensive Spells/Miracles": "the Normal Armour gained is
     the best of the three protective values": Iron Skin 4 over Leather (2), and on the
     bare head."""
-    events = [EARTH, proficiency("Furs/Leather"), *IRON_SKIN_4]
+    events = [EARTH_MAGE, proficiency("Furs/Leather"), *IRON_SKIN_4]
     case = what_if(replayer, engine, events, LEATHER)[0]
     assert (at(case).normal, at(case, BodyLocation.HEAD).normal) == (4, 4)
 
@@ -180,7 +180,7 @@ def test_iron_skin_s_dexterity_penalty(replayer: Replayer, engine: CostEngine) -
     """787, "Dexterity Penalty": "Dingly-del, an Earth Mage, casts Iron Skin 2 on
     himself ... a Dexterity Penalty of 2 (the same as the Iron Skin's protective
     value)"."""
-    events = [EARTH, *castings("Earth", "Mend (T)", "Iron Skin 2")]
+    events = [EARTH_MAGE, *castings("Earth", "Mend (T)", "Iron Skin 2")]
     case = what_if(replayer, engine, events)[0]
     assert case.armour.dexterity_penalty.penalty == 2
 
@@ -189,7 +189,7 @@ def test_the_worse_penalty_counts(replayer: Replayer, engine: CostEngine) -> Non
     """787: "Grazer has a Harden 4 cast on him ... The Dexterity Penalty from the Harden
     is 4, which is worse than the 3 given by his armour"."""
     events = [
-        ORDER,
+        ORDER_PRIEST,
         proficiency("Chain"),
         proficiency("Furs/Leather"),
         *chain("Order", "Harden", 1, 2, 3, 4),
@@ -205,7 +205,11 @@ def test_physical_normal_and_cast_power(replayer: Replayer, engine: CostEngine) 
     """Castings page: "Aramis is wearing Troll Studded Leather, giving him 3 Normal
     Armour points ... when he casts Harden 2 ... giving him 3 Normal and 2 Power
     armour"."""
-    events = [ORDER, proficiency("Reinforced Leather"), *chain("Order", "Harden", 1, 2)]
+    events = [
+        ORDER_PRIEST,
+        proficiency("Reinforced Leather"),
+        *chain("Order", "Harden", 1, 2),
+    ]
     troll = ArmourItem(armour="Reinforced Troll Skin", locations=[CHEST])
     case = what_if(replayer, engine, events, troll)[0]
     assert (at(case).normal, at(case).power) == (3, 2)
@@ -214,7 +218,7 @@ def test_physical_normal_and_cast_power(replayer: Replayer, engine: CostEngine) 
 def test_two_schools_side_by_side(replayer: Replayer, engine: CostEngine) -> None:
     """ "All spells must be from the same School": Iron Skin 4 (Earth) for Normal
     armour, or Fire Skin 3 (Fire) for Power armour."""
-    events = [EARTH, *IRON_SKIN_4, *chain("Fire", "Fire Skin", 1, 2, 3)]
+    events = [EARTH_MAGE, *IRON_SKIN_4, *chain("Fire", "Fire Skin", 1, 2, 3)]
     normal, power = what_if(replayer, engine, events)[:2]
     assert (normal.best_for, normal.castings, power.castings) == (
         BestFor.NORMAL,
@@ -242,7 +246,11 @@ def test_toughness_casting_adds_to_the_skill(
 ) -> None:
     """Castings page: Toughness castings "do stack with the character's skill":
     Toughness 1 and a Toughness 3 miracle give 4."""
-    events = [ORDER, skill("Toughness", 1), *chain("Order", "Toughness", 1, 2, 3)]
+    events = [
+        ORDER_PRIEST,
+        skill("Toughness", 1),
+        *chain("Order", "Toughness", 1, 2, 3),
+    ]
     case = what_if(replayer, engine, events)[0]
     assert at(case).normal == 4
 
@@ -253,7 +261,7 @@ def test_earth_form_stacks_with_metal_immunity(
     """Earth Form: "2 Power Armour and DR2 [Metal]. Note if the target also has Metal
     Immunity up, this stacks, effectively giving DR 12 [Metal]"."""
     events = [
-        EARTH,
+        EARTH_MAGE,
         *castings("Earth", "Mend (T)", "Earth Form 1", "Metal Immunity (S)"),
     ]
     case = what_if(replayer, engine, events)[0]
@@ -326,7 +334,7 @@ def test_a_form_goes_with_another_school(
     """Fire Form is "Non-stackable", not Defensive, so it goes with an Earth Iron Skin
     (R197): Normal armour 4 and DR 2 [Normal, Fire]."""
     events = [
-        EARTH,
+        EARTH_MAGE,
         *castings("Fire", "Flame Blade 0", "Fire Form 1"),
         *IRON_SKIN_4,
     ]

@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from .backgrounds import Background
 from .castings import (
+    CastingDescription,
     CastingKind,
     CastingList,
     CastingListKind,
@@ -72,6 +73,9 @@ class DataSet(BaseModel):
     """What each quality adds to a weapon, armour or a shield (The System page)."""
     downcasting: Downcasting
     """How dropping a casting's level extends it (the Castings page)."""
+    created_examples: list[CastingDescription]
+    """The Player-created Castings page's examples (Reinforce ...), described as
+    castings are."""
     weapon_skills: WeaponSkillRules
     """The Skills page's damage numbers: weapon skill steps, Strength, Favoured /
     Chosen Weapon."""
@@ -108,6 +112,14 @@ class DataSet(BaseModel):
                 return armour
 
         raise KeyError(f"no armour kind {name!r}")
+
+    def created_example(self, title: str) -> CastingDescription:
+        """Look up a Player-created Castings example by its title."""
+        for example in self.created_examples:
+            if example.title == title:
+                return example
+
+        raise KeyError(f"no player-created casting example {title!r}")
 
     def companion(self, class_name: str) -> Companion | None:
         """The companion a class calls, if any."""

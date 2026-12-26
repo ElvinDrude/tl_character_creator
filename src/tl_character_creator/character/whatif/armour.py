@@ -15,7 +15,8 @@ what-if; M5b slice 2b-ii), at full strength and down-cast (1 hour, 4 hours, 16 h
   most the character's Dexterity for the Animal Druid's Fur Skin).
 - Strengthen on armour is shown both ways (R195): one casting on each piece (<n> each),
   and one on the whole suit (<n/2>); it's on the armour, so it doesn't need to share a
-  Principle with the defensive miracles.
+  Principle with the defensive miracles (R199). A created Reinforce (R204) works the
+  same way, and adds to a Strengthen, each capped at the base (as on shields: R206).
 - Toughness, Dexterity and Transcend Armour castings add to the skills, the best cast
   of each, whatever the groups ("they do stack with the character's skill").
 - Damage reduction: the best of each type, adding where a casting says it stacks
@@ -183,31 +184,37 @@ def _cases(
 
 def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[str]]:
     """What's cast on the person and the armour, whatever the groups: the best
-    Toughness, Dexterity and Transcend Armour castings, and Strengthen on the armour
-    (this way)."""
-    best: dict[type, tuple[int, str]] = {}
+    Toughness, Dexterity and Transcend Armour castings, and the best of each casting
+    on the armour (Strengthen, Reinforce: each capped on its own), this way."""
+    best: dict[tuple[type, str], tuple[int, str]] = {}
     for kind in (ToughnessLevels, DexterityLevels, TranscendLevels, PieceProtection):
         for cast in casts:
             for effect in effects_of(cast.known, kind):
                 assert isinstance(effect, kind)
                 amount = effect.amount(cast.n)
                 label = cast.label
-                if isinstance(effect, PieceProtection) and way is not None:
+                key = (kind, "")
+                if isinstance(effect, PieceProtection):
+                    if way is None:
+                        continue
+
                     if way.on_suit:
                         amount //= effect.suit_divisor
 
                     label = f"{cast.label} {way.label()}"
+                    key = (kind, cast.known.effects.casting)
 
-                if amount > best.get(kind, (0, ""))[0]:
-                    best[kind] = (amount, label)
+                if amount > best.get(key, (0, ""))[0]:
+                    best[key] = (amount, label)
 
-    toughness = best.get(ToughnessLevels, (0, ""))
-    dexterity = best.get(DexterityLevels, (0, ""))
-    transcend = best.get(TranscendLevels, (0, ""))
-    piece = best.get(PieceProtection, (0, "")) if way is not None else (0, "")
+    toughness = best.get((ToughnessLevels, ""), (0, ""))
+    dexterity = best.get((DexterityLevels, ""), (0, ""))
+    transcend = best.get((TranscendLevels, ""), (0, ""))
+    pieces = tuple(
+        found for (kind, _), found in best.items() if kind is PieceProtection
+    )
     boost = ArmourBoost(
-        piece=piece[0],
-        piece_source=piece[1],
+        pieces=pieces,
         toughness=toughness[0],
         toughness_source=toughness[1],
         dexterity=dexterity[0],
@@ -215,7 +222,7 @@ def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[st
         transcend=transcend[0],
         transcend_source=transcend[1],
     )
-    labels = [found[1] for found in (piece, toughness, dexterity, transcend)]
+    labels = [found[1] for found in (*pieces, toughness, dexterity, transcend)]
     return boost, labels
 
 
@@ -275,8 +282,7 @@ def _boost(person: ArmourBoost, group: _Group) -> tuple[ArmourBoost, list[str]]:
     used += [r.source for r in reductions]
     used += [casting for _, casting in group.notes]
     boost = ArmourBoost(
-        piece=person.piece,
-        piece_source=person.piece_source,
+        pieces=person.pieces,
         normal=group.normal[0],
         normal_source=group.normal[1],
         power=group.power[0],
