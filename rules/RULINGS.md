@@ -1023,6 +1023,23 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   and 2H weapons).
   - Pages: Gladiators (517), Barbarians (538). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/whatif.py`.
+- **R187** — Metal armour (for the Casting Penalty) is Heavy armour: Chain, Scale, Banded,
+  Plate and their Magnetic Beast Alloy versions.
+  - Pages: Magic (44, "Casting Penalty"), The System (New) (787, "Armour"). Date:
+    2026-12-26. Applied in: M5b slice 2a (to build).
+- **R188** — Armour worn without skill: only that piece's protection is halved (rounded
+  down), at each location it covers; a skilled layer and Toughness aren't.
+  - Pages: The System (New) (787, "Armour"). Date: 2026-12-26. Applied in: M5b slice 2a
+    (to build).
+- **R189** — Guild armour that doesn't stack (a Paladin's: "physical armour which provide
+  armour DO NOT have their effects added") counts as the higher of it and the worn
+  armour at each location; Toughness adds to either; guild armour that stacks adds.
+  - Pages: Paladins (86). Date: 2026-12-26. Applied in: M5b slice 2a (to build).
+- **R190** — The Casting Penalty counts the same armour points as the Dexterity Penalty
+  (base + quality's protection bonus, less quality spent lowering that penalty, doubled
+  without skill; no armour skills), metal armour only.
+  - Pages: Magic (44), The System (New) (787, "Dexterity Penalty"). Date: 2026-12-26.
+    Applied in: M5b slice 2a (to build).
 
 ## Unclear: check with the user
 

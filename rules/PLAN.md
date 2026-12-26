@@ -880,10 +880,16 @@ changes what a character saves). To design with the user; the rules found so far
     Already covered: the Bear Druid's Strength (a stat bonus), Artisan-made and Defender
     CO equipment (quality in the inventory). Left out: Creature Lore and the Humacti's
     undead lore (bonuses against particular creatures).
-  - 2a: armour: pieces per body location and layer, base, quality (protection or a
-    lower Dexterity / Casting Penalty), skills capped at double the base, Combination /
-    Enhanced Combination, no skill halved, the Dexterity and Casting Penalties, Troll
-    Skin / Magnetic Beast Alloy DR.
+  - 2a: armour, in two parts:
+    - 2a-i (in progress): the armour table (The System page), armour pieces in the
+      inventory (body locations, quality split between protection and lower Dexterity /
+      Casting Penalty), protection per location: base and quality, skills by layer
+      (the better assignment when one armour skill covers both layers) capped at double
+      the base, Combination / Enhanced Combination, an unskilled piece halved (R188),
+      at most 2 layers; Toughness, and guild armour (R189).
+    - 2a-ii: the Dexterity and Casting Penalties (metal: R187; the same armour points:
+      R190; Manoeuvre in Armour, Transcend Armour), effective Dexterity, Troll Skin /
+      Magnetic Beast Alloy DR.
   - 2b: armour castings (Strengthen, Iron / Bark / Fur Skin, Fire Skin and other Power
     armour, Bless against Undead, damage reduction and its stacking) in the what-if.
   - 3: shields: breakage 12 + skill steps + quality, Strengthen / Reinforce.
