@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 2b-ii (committed `HASH`): the armour what-if.
+- M5b, slice 2b-ii (committed `bd06954`): the armour what-if.
   - `CharacterSheet.armour_with_castings` (`character/whatif/armour.py`): for each way
     of casting Strengthen on the armour (each piece / the suit: R195) and each duration,
     the best castings for Normal and for Power protection, side by side.
@@ -960,7 +960,7 @@ changes what a character saves). To design with the user; the rules found so far
       Camouflage, the Immunities; the Forms' options: R192; Toughness and Dexterity
       castings; Transcend Armour; conditional ones as notes: R193), and the review of
       every candidate.
-    - 2b-ii (done, `HASH`): the armour what-if with the character's own castings at full strength and
+    - 2b-ii (done, `bd06954`): the armour what-if with the character's own castings at full strength and
       down-cast: one School / Principle each, each group's best value (R194), the best
       of physical, spells and miracles; armouring castings' Dexterity Penalty (the
       worse taken); Toughness / Dexterity castings with the skill (the best cast);
