@@ -800,7 +800,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       Power Armour (adding to the daily) or all on Toughness (`point_boost` kinds
       `power_armour`, `toughness`). A Gladiator's only Power armour is Gladiator
       Points' (`own_power_armour_only`: castings and other armour give none, R233).
-    - Done (not yet committed), part 3: Tree Druid Bark Skin (R234). The innate Bark
+    - Done (committed `baba677`), part 3: Tree Druid Bark Skin (R234). The innate Bark
       Skin is also an `armour` effect (`castings: {chains: [Bark Skin]}`, a selector,
       checked by the curation report like any other; `trade`): on the plain sheet,
       guild armour that doesn't stack, with its Dexterity Penalty. In the what-if
