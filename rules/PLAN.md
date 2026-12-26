@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- M5b, slice 2a-i (committed `HASH`): armour protection per body location.
+- M5b, slice 2a-i (committed `614f5ad`): armour protection per body location.
   - The armour table from The System page (`DataSet.armours`: base, Light / Heavy,
     the skill chain as bought, Troll Skin / Magnetic Beast Alloy coverage DR; a row of
     alternatives is a kind each) and the Skills page's armour numbers
@@ -895,7 +895,7 @@ changes what a character saves). To design with the user; the rules found so far
     CO equipment (quality in the inventory). Left out: Creature Lore and the Humacti's
     undead lore (bonuses against particular creatures).
   - 2a: armour, in two parts:
-    - 2a-i (done, `HASH`): the armour table (The System page), armour pieces in the
+    - 2a-i (done, `614f5ad`): the armour table (The System page), armour pieces in the
       inventory (body locations, quality split between protection and lower Dexterity /
       Casting Penalty), protection per location: base and quality, skills by layer
       (the better assignment when one armour skill covers both layers) capped at double
