@@ -2,17 +2,12 @@
 
 import pytest
 
-from tl_character_creator.rules import DataSet, load_dataset
+from tl_character_creator.rules import DataSet
 from tl_character_creator.rules.prerequisites import (
     CastingRequirement,
     SkillRequirement,
     stated_prerequisites,
 )
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 def needs(data: DataSet, casting_list: str, entry: str) -> list[object]:

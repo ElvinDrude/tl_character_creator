@@ -16,14 +16,9 @@ from tl_character_creator.character import (
 from tl_character_creator.character.inventory import ShieldItem
 from tl_character_creator.character.shields import ShieldBreakage
 from tl_character_creator.engine import CostEngine, SkillPurchase
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.equipment import Quality, ShieldSize
 from tl_character_creator.rules.skill_names import MasteryStep
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

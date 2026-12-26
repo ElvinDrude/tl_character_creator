@@ -22,7 +22,7 @@ from tl_character_creator.engine.details import (
     TrapDetail,
     WeaponDetail,
 )
-from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, WeaponType, load_curation
 from tl_character_creator.sheets import (
     Sheet,
     SheetError,
@@ -34,11 +34,6 @@ from tl_character_creator.sheets.sheet import casting_purchase, skill_purchases
 from tl_character_creator.sheets.timeline import sheet_to_character
 
 SHEETS = Path(__file__).parent / "characters"
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

@@ -20,14 +20,9 @@ from tl_character_creator.character.armour import ArmourSheet, LocationArmour
 from tl_character_creator.character.inventory import ArmourItem, Item
 from tl_character_creator.engine import CostEngine, SkillPurchase
 from tl_character_creator.engine.details import ArmourDetail, ArmourPairDetail
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.equipment import BodyLocation, Quality
 from tl_character_creator.rules.skill_names import MasteryStep
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

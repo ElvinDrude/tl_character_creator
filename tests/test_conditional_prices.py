@@ -23,14 +23,9 @@ from tl_character_creator.engine import (
     Purchase,
     SkillPurchase,
 )
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.weapons import WeaponType
 from tl_character_creator.sheets.report import LinePrice
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

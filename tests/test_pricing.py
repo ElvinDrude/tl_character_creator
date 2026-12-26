@@ -15,14 +15,14 @@ from tl_character_creator.engine import (
     ThresholdStat,
 )
 from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
-from tl_character_creator.rules import WeaponType, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, WeaponType, load_curation
 
 SHARP = WeaponDetail(type=WeaponType("1H Sharp"))
 
 
 @pytest.fixture(scope="module")
-def engine() -> CostEngine:
-    return CostEngine(load_dataset(), load_curation())
+def engine(data: DataSet) -> CostEngine:
+    return CostEngine(data, load_curation())
 
 
 def cost(engine: CostEngine, purchase: object, context: PricingContext) -> int:

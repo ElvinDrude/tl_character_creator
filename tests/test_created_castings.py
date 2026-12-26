@@ -21,12 +21,7 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
 )
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
+from tl_character_creator.rules import DataSet, load_curation
 
 
 @pytest.fixture(scope="module")

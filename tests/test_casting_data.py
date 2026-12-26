@@ -13,18 +13,12 @@ from tl_character_creator.rules import (
     RankToLearn,
     Restriction,
     RestrictionKind,
-    load_dataset,
 )
 from tl_character_creator.rules.castings import CastingType
 from tl_character_creator.rules.names import chain_name
 
 REQUEST = Restriction(kind=RestrictionKind.REQUEST)
 RESTRICTED = Restriction(kind=RestrictionKind.RESTRICTED)
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 def names(data: DataSet, list_name: str, entry: str) -> list[str]:

@@ -28,14 +28,9 @@ from tl_character_creator.engine import (
     SkillPurchase,
 )
 from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.equipment import Quality
 from tl_character_creator.rules.weapons import WeaponType
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

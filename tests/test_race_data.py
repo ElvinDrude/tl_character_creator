@@ -2,23 +2,15 @@
 
 from pathlib import Path
 
-import pytest
-
 from tl_character_creator.rules import (
     DataSet,
     Restriction,
     RestrictionKind,
     StatBlock,
-    load_dataset,
 )
 from tl_character_creator.rules.formulas import AsSkill, Flat, TimesLevelPlus
 
 RULES_DIR = Path(__file__).parent.parent / "rules"
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 def test_all_races_present(data: DataSet) -> None:

@@ -3,7 +3,7 @@ every casting that may change weapon damage reviewed (M5b slice 1b, R169-R173)."
 
 import pytest
 
-from tl_character_creator.rules import Curation, DataSet, load_curation, load_dataset
+from tl_character_creator.rules import Curation, DataSet, load_curation
 from tl_character_creator.rules.casting_effects import (
     CastDamageReduction,
     CastingEffects,
@@ -18,11 +18,6 @@ from tl_character_creator.rules.casting_effects import (
     weapon_candidates,
 )
 from tl_character_creator.rules.equipment import DamageType
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

@@ -18,13 +18,8 @@ from tl_character_creator.character.inventory import ArmourItem
 from tl_character_creator.character.whatif import ArmourCase, BestFor
 from tl_character_creator.engine import CastingPurchase, CostEngine, SkillPurchase
 from tl_character_creator.engine.details import ArmourDetail
-from tl_character_creator.rules import DataSet, load_curation, load_dataset
+from tl_character_creator.rules import DataSet, load_curation
 from tl_character_creator.rules.equipment import BodyLocation, Quality
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

@@ -32,17 +32,11 @@ from tl_character_creator.rules import (
     WeaponType,
     check_curation,
     load_curation,
-    load_dataset,
 )
 from tl_character_creator.rules.prerequisites import (
     CastingRequirement,
     stated_prerequisites,
 )
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

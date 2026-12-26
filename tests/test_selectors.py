@@ -9,15 +9,9 @@ from tl_character_creator.rules import (
     Race,
     SkillSelector,
     load_curation,
-    load_dataset,
     resolve_castings,
     resolve_skills,
 )
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
 
 
 @pytest.fixture(scope="module")

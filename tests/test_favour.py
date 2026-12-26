@@ -36,12 +36,7 @@ from tl_character_creator.engine import (
     ThresholdStat,
     WeaponDetail,
 )
-from tl_character_creator.rules import DataSet, WeaponType, load_curation, load_dataset
-
-
-@pytest.fixture(scope="module")
-def data() -> DataSet:
-    return load_dataset()
+from tl_character_creator.rules import DataSet, WeaponType, load_curation
 
 
 @pytest.fixture(scope="module")
