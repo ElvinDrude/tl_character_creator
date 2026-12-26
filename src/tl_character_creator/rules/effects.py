@@ -270,7 +270,7 @@ class EffectType(StrEnum):
     ABILITY = "ability"
     DEDICATED_WEAPON = "dedicated_weapon"
     POINT_BOOST = "point_boost"
-    STRENGTH_WHILE = "strength_while"
+    STAT_WHILE = "stat_while"
     TREATED_AS_HAVING = "treated_as_having"
     EQUIPMENT = "equipment"
     TITLE = "title"
@@ -725,15 +725,28 @@ class PointBoost(_EffectBase):
         return units
 
 
-class StrengthWhile(_EffectBase):
-    """Strength levels added to the Strength skill while an ability is in use
-    (Berserk Rage: "A Strength increase of 1 category"; a cast Strength still doesn't
-    add: R177)."""
+BoostedStat = Literal[Stat.STRENGTH, Stat.TOUGHNESS, Stat.DEXTERITY]
+"""The stats an ability in use adds levels to, as the what-if shows them."""
 
-    type: Literal[EffectType.STRENGTH_WHILE] = EffectType.STRENGTH_WHILE
+
+class StatWhile(_EffectBase):
+    """Levels added to a stat while an ability is in use (e.g. Berserk Rage: "A
+    Strength increase of 1 category"; Greater Berserk Rage: "An effective Toughness
+    increase of 2 (this stacks with spell/miracle bonus Toughness)"). Toughness and
+    Dexterity add to the skill and castings; Strength to the skill only, as a cast
+    Strength still doesn't add (R177). A `minimum` sets the stat instead."""
+
+    type: Literal[EffectType.STAT_WHILE] = EffectType.STAT_WHILE
     ability: str
+    stat: BoostedStat
     levels: int = Field(ge=1)
     duration: str
+    supersedes: list[str] = Field(default_factory=list[str])
+    """Abilities this one improves on, not offered while it's in force (e.g. "the
+    Noble Sacrifice ability improves to Heroic Sacrifice")."""
+    minimum: bool = False
+    """The stat is `levels` while in use, not raised by them: it counts only if it's
+    higher than the character's own (e.g. Noble Sacrifice's "Double Strength": R231)."""
 
 
 class TreatedAsHaving(_EffectBase):
@@ -905,7 +918,7 @@ Effect = Annotated[
     | Ability
     | DedicatedWeapon
     | PointBoost
-    | StrengthWhile
+    | StatWhile
     | TreatedAsHaving
     | Equipment
     | Title

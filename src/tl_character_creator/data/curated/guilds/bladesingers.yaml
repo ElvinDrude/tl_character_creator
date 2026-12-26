@@ -81,17 +81,55 @@ bonuses:
         text: Each minute of Concentration, give a touched Elf up to Guild Rank Life and Body Points of their own.
 
   - text: "They gain the Sacrifice and Noble Sacrifice abilities, which are usually used as a last resort to defend the Elves in his care."
+    note: >-
+      Sacrifice: "Strength" for 15 minutes or until the Bladesinger dies. Noble
+      Sacrifice: "Double Strength", "2 extra points of Dexterity ... 1 extra point of
+      Toughness" for 15 minutes, then the Bladesinger dies (Sacrifice section). Their
+      Strength counts only if higher than the Bladesinger's own (R231); the what-ifs
+      show the highest Noble / Heroic / Supreme tier held only (R230).
     effects:
       - {type: ability, name: Sacrifice}
       - {type: ability, name: Noble Sacrifice}
+      - type: stat_while
+        ability: Sacrifice
+        stat: strength
+        levels: 1
+        minimum: true
+        duration: 15 minutes or until the Bladesinger dies
+      - &sacrifice_dexterity
+        type: stat_while
+        ability: Noble Sacrifice
+        stat: dexterity
+        levels: 2
+        duration: 15 minutes, then the Bladesinger dies
+      - {<<: *sacrifice_dexterity, stat: toughness, levels: 1}
+      - {<<: *sacrifice_dexterity, stat: strength, levels: 2, minimum: true}
 
   - text: "At Guild Rank 20, the Noble Sacrifice ability improves to Heroic Sacrifice."
+    note: 'Heroic Sacrifice: "Triple Strength", "4 extra points of Dexterity ... 2 extra points of Toughness".'
     effects:
       - {type: ability, name: Heroic Sacrifice, from_guild_rank: 20}
+      - &heroic_dexterity
+        <<: *sacrifice_dexterity
+        ability: Heroic Sacrifice
+        levels: 4
+        from_guild_rank: 20
+        supersedes: [Noble Sacrifice]
+      - {<<: *heroic_dexterity, stat: toughness, levels: 2}
+      - {<<: *heroic_dexterity, stat: strength, levels: 3, minimum: true}
 
   - text: "At Guild Rank 50, the Heroic Sacrifice ability improves to Supreme Sacrifice."
+    note: 'Supreme Sacrifice: "Quadruple Strength", "8 extra points of Dexterity ... 4 extra points of Toughness".'
     effects:
       - {type: ability, name: Supreme Sacrifice, from_guild_rank: 50}
+      - &supreme_dexterity
+        <<: *sacrifice_dexterity
+        ability: Supreme Sacrifice
+        levels: 8
+        from_guild_rank: 50
+        supersedes: [Noble Sacrifice, Heroic Sacrifice]
+      - {<<: *supreme_dexterity, stat: toughness, levels: 4}
+      - {<<: *supreme_dexterity, stat: strength, levels: 4, minimum: true}
 
 advanced_training:
   - text: "Weapon skills to Legendary Mastery."

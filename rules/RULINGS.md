@@ -1207,6 +1207,27 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     2026-12-26. Applied in: `src/tl_character_creator/character/combat.py`,
     `src/tl_character_creator/character/whatif/weapons.py`,
     `tests/test_skill_spells.py`.
+- **R229** — All of a Defender officer's Self Preservation boosts are used together in
+  the armour what-if (e.g. a Lieutenant-Major's Dexterity 2 and Toughness 1 in one
+  row).
+  - Pages: Defenders (518, "Self Preservation"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
+    `src/tl_character_creator/character/whatif/abilities.py`,
+    `tests/test_ability_armour.py`.
+- **R230** — Only the highest Sacrifice a Bladesinger has (Noble, Heroic from Guild
+  Rank 20, Supreme from 50) is shown in the armour what-if, at its 15 minutes; the
+  longer lesser forms aren't.
+  - Pages: Bladesingers (87, "Sacrifice"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/data/curated/guilds/bladesingers.yaml`
+    (`supersedes`), `src/tl_character_creator/character/whatif/abilities.py`,
+    `tests/test_ability_armour.py`.
+- **R231** — Sacrifice's Strength ("Strength"; Noble "Double Strength", Heroic
+  "Triple", Supreme "Quadruple") applies only if it's higher than the Strength the
+  Bladesinger has otherwise (skill or a cast Strength), as a cast Strength does.
+  - Pages: Bladesingers (87, "Sacrifice"). Date: 2026-12-26. Applied in:
+    `src/tl_character_creator/rules/effects.py` (`StatWhile.minimum`),
+    `src/tl_character_creator/character/whatif/weapons.py`,
+    `tests/test_ability_armour.py`.
 
 ## Unclear: check with the user
 

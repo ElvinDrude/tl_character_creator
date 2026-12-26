@@ -150,7 +150,8 @@ class ArmourSheet(FrozenModel):
 
 @dataclass(frozen=True)
 class ArmourBoost:
-    """What castings add to the armour (the what-if, `character.whatif.armour`)."""
+    """What castings and abilities in use add to the armour (the what-if,
+    `character.whatif.armour`)."""
 
     piece: ValueLine = NO_LINE
     """A casting's Normal protection on each piece (Strengthen or Reinforce: only one
@@ -168,6 +169,11 @@ class ArmourBoost:
     dexterity: ValueLine = NO_LINE
     transcend: ValueLine = NO_LINE
     damage_reduction: tuple[DamageReduction, ...] = ()
+    toughness_bonus: ValueLine = NO_LINE
+    """Toughness levels from an ability in use (e.g. Greater Berserk Rage), on top of
+    the skill and the castings."""
+    dexterity_bonus: ValueLine = NO_LINE
+    """Dexterity levels from an ability in use (e.g. Noble Sacrifice)."""
 
 
 def armour_sheet(
@@ -213,7 +219,7 @@ def armour_sheet(
             normal += guild.stacking
 
         toughness = ValueLine(source=SkillName.TOUGHNESS, amount=stats.toughness)
-        for line in (toughness, boost.toughness):
+        for line in (toughness, boost.toughness, boost.toughness_bonus):
             if line.amount:
                 lines.append(line)
                 normal += line.amount
@@ -229,7 +235,7 @@ def armour_sheet(
         )
 
     rules = engine.dataset.armour_skills
-    dexterity = stats.dexterity + boost.dexterity.amount
+    dexterity = stats.dexterity + boost.dexterity.amount + boost.dexterity_bonus.amount
     cast_armouring = boost.armouring
     if boost.armouring_at_most_dexterity:
         cast_armouring = min(cast_armouring, dexterity)

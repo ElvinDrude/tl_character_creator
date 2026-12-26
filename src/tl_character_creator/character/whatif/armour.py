@@ -20,22 +20,30 @@ what-if; M5b slice 2b-ii), at full strength and down-cast (1 hour, 4 hours, 16 h
   same way, but only one of them counts, the better: "there can only be one source of
   improvement to normal armour at a time" (R207).
 - Toughness, Dexterity and Transcend Armour castings add to the skills, the best cast
-  of each, whatever the groups ("they do stack with the character's skill").
+  of each, whatever the groups ("they do stack with the character's skill"); a
+  casting with options on the person is tried each way (Seasonal Enhancement: Spring's
+  Dexterity, Winter's Toughness).
+- Abilities in use (`whatif.abilities`), each in rows of its own, with and without
+  castings: Toughness and Dexterity on top of the skill and castings (e.g. Greater
+  Berserk Rage; the highest Sacrifice held, R230; all of Self Preservation's, R229).
 - Damage reduction: the best of each type, adding where a casting says it stacks
   (Light Form with Displacement; Earth Form with Metal Immunity).
 - Protection only against some attacks (Bless on a person, Elemental Protection, Life
   Shield) is listed as notes, not in the totals (R193); an Armouring one still gives
   its Dexterity Penalty (Elemental Protection as Normal armour: R213).
 
-For each Strengthen way (or none), each duration: the best castings for Normal
-protection (summed over the locations) and for Power protection, side by side when they
-differ (as weapons: R174); damage reduction breaks ties.
+For each ability in use (or none), each Strengthen way (or none), each duration: the
+best castings for Normal protection (summed over the locations) and for Power
+protection, side by side when they differ (as weapons: R174); damage reduction breaks
+ties. Rows with an ability and no castings are shown once, with no duration.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from itertools import product
+
+from pydantic import Field
 
 from ...engine import CostEngine
 from ...rules.casting_effects import (
@@ -49,16 +57,18 @@ from ...rules.casting_effects import (
     TranscendLevels,
 )
 from ...rules.castings import CastingType
+from ...rules.effects import BoostedStat
 from ...rules.frozen import FrozenModel
+from ...rules.stats import Stat
 from ..armour import ArmourBoost, ArmourSheet, DamageReduction, armour_sheet
 from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
+from .abilities import ARMOUR_STATS, AbilityInUse, abilities_in_use
 from .castings import (
     WHAT_IF_DROPS,
     BestFor,
     Cast,
     Known,
-    best_cast,
     casts_at,
     duration_of,
     effects_of,
@@ -71,17 +81,24 @@ from .castings import (
 _PROTECTION = (NormalArmour, PowerArmour, CastDamageReduction)
 """Effects that protect the person."""
 
+_PERSONAL = (ToughnessLevels, DexterityLevels, TranscendLevels)
+"""Effects on the person's skills, whatever the groups."""
+
 _DEFENSIVE_TYPES = {CastingType.DEFENSIVE, CastingType.DR}
 """Types that put a casting in the one-School / one-Principle groups (R196)."""
 
 
 class ArmourCase(FrozenModel):
-    """The armour with castings on for one duration."""
+    """The armour with castings on for one duration, and maybe an ability in use."""
 
-    duration: str
+    duration: str | None
+    """How long the castings last (None: no castings, an ability alone)."""
     best_for: BestFor
     castings: list[str]
     """The castings cast, as cast ("Iron Skin 4", "Strengthen 4 on the suit")."""
+    abilities: list[str] = Field(default_factory=list[str])
+    """The ability in use, e.g. "Greater Berserk Rage (until no standing enemies are
+    in sight): +2 Toughness"."""
     armour: ArmourSheet
     notes: list[str]
     """Protection only against some attacks: "Bless 3: 6 Normal armour against Undead
@@ -120,15 +137,21 @@ class _Group:
 def armour_what_if(state: CharacterState, engine: CostEngine) -> list[ArmourCase]:
     """The armour with the character's castings at full strength and down-cast: for
     each way of casting Strengthen on it (if known), the best for Normal and for
-    Power protection."""
+    Power protection; then with each ability in use, with and without castings."""
     known = known_castings(state, engine)
     strengthen = any(effects_of(k, PieceProtection) for k in known)
     ways = [_Piece(on_suit=False), _Piece(on_suit=True)] if strengthen else [None]
+    abilities = [
+        a
+        for a in abilities_in_use(state, engine)
+        if any(a.level(stat) for stat in ARMOUR_STATS)
+    ]
     return [
         case
+        for ability in [None, *abilities]
         for way in ways
         for dropped in WHAT_IF_DROPS
-        for case in _cases(dropped, known, way, state, engine)
+        for case in _cases(dropped, known, way, ability, state, engine)
     ]
 
 
@@ -136,41 +159,40 @@ def _cases(
     dropped: int,
     known: list[Known],
     way: _Piece | None,
+    ability: AbilityInUse | None,
     state: CharacterState,
     engine: CostEngine,
 ) -> list[ArmourCase]:
-    """The best castings at one duration, for Normal and for Power protection (none
-    if no casting applies)."""
+    """The best castings at one duration, with the ability in use if any, for Normal
+    and for Power protection (none if no casting or ability applies; an ability's
+    row without castings only once, with no duration)."""
     casts = casts_at(known, dropped)
-    person = _person(casts, way)
     protecting = [c for c in casts if effects_of(c.known, _PROTECTION)]
     defensive = [c for c in protecting if _DEFENSIVE_TYPES & set(c.known.types)]
     others = [c for c in protecting if c not in defensive]
+    using = [ability.label(ARMOUR_STATS)] if ability else []
     scored: list[tuple[tuple[int, ...], tuple[int, ...], ArmourCase]] = []
-    for grouped in stackable(defensive):
-        chosen = [*grouped, *others]
-        options = [options_of(c.known) for c in chosen]
-        for picks in product(*options):
-            group = _group(chosen, picks)
-            boost, used = _boost(person[0], group)
-            castings = list(dict.fromkeys([*used, *person[1]]))
-            if not castings:
-                continue
+    for person, person_used in _people(casts, way, ability):
+        for grouped in stackable(defensive):
+            chosen = [*grouped, *others]
+            options = [options_of(c.known) for c in chosen]
+            for picks in product(*options):
+                group = _group(chosen, picks)
+                boost, used = _boost(person, group)
+                castings = list(dict.fromkeys([*used, *person_used]))
+                if not (castings or using) or (dropped and not castings):
+                    continue
 
-            sheet = armour_sheet(state, engine, boost)
-            case = ArmourCase(
-                duration=duration_of(dropped, engine),
-                best_for=BestFor.BOTH,
-                castings=castings,
-                armour=sheet,
-                notes=[note for note, _ in group.notes],
-            )
-            normal = sum(location.normal for location in sheet.locations)
-            power = sum(location.power for location in sheet.locations)
-            reduction = sum(dr.amount for dr in sheet.damage_reduction)
-            scored.append(
-                ((normal, power, reduction), (power, normal, reduction), case)
-            )
+                sheet = armour_sheet(state, engine, boost)
+                case = ArmourCase(
+                    duration=duration_of(dropped, engine) if castings else None,
+                    best_for=BestFor.BOTH,
+                    castings=castings,
+                    abilities=using,
+                    armour=sheet,
+                    notes=[note for note, _ in group.notes],
+                )
+                scored.append((*_scores(sheet), case))
 
     if not scored:
         return []
@@ -181,13 +203,56 @@ def _cases(
     ]
 
 
-def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[str]]:
-    """What's cast on the person and the armour, whatever the groups: the best
-    Toughness, Dexterity and Transcend Armour castings, and the best casting on the
-    armour (Strengthen or Reinforce, not both: R207), this way."""
-    toughness = best_cast(casts, ToughnessLevels) or NO_LINE
-    dexterity = best_cast(casts, DexterityLevels) or NO_LINE
-    transcend = best_cast(casts, TranscendLevels) or NO_LINE
+def _people(
+    casts: list[Cast], way: _Piece | None, ability: AbilityInUse | None
+) -> list[tuple[ArmourBoost, list[str]]]:
+    """What's on the person and the armour, whatever the groups, once for each way of
+    casting the castings on the person that have options (e.g. Seasonal Enhancement:
+    Spring's Dexterity or Winter's Toughness): the best Toughness, Dexterity and
+    Transcend Armour castings, the best casting on the armour (Strengthen or Reinforce,
+    not both: R207) this way, and the ability in use; and the castings that count."""
+    personal = [c for c in casts if effects_of(c.known, _PERSONAL)]
+    piece = _piece(casts, way)
+    found: list[tuple[ArmourBoost, list[str]]] = []
+    for picks in product(*(options_of(c.known) for c in personal)):
+        chosen = list(zip(personal, picks, strict=True))
+        toughness = _best(chosen, ToughnessLevels)
+        dexterity = _best(chosen, DexterityLevels)
+        transcend = _best(chosen, TranscendLevels)
+        boost = ArmourBoost(
+            piece=piece,
+            toughness=toughness,
+            dexterity=dexterity,
+            transcend=transcend,
+            toughness_bonus=_ability_line(ability, Stat.TOUGHNESS),
+            dexterity_bonus=_ability_line(ability, Stat.DEXTERITY),
+        )
+        lines = (piece, toughness, dexterity, transcend)
+        found.append((boost, [line.source for line in lines if line.source]))
+
+    return found
+
+
+def _best(
+    chosen: list[tuple[Cast, list[CastingEffect]]],
+    kind: type[ToughnessLevels | DexterityLevels | TranscendLevels],
+) -> ValueLine:
+    """The best of one kind of effect among castings cast with these options."""
+    return max(
+        (
+            ValueLine(source=cast.label, amount=effect.amount(cast.n))
+            for cast, effects in chosen
+            for effect in effects
+            if isinstance(effect, kind)
+        ),
+        key=lambda line: line.amount,
+        default=NO_LINE,
+    )
+
+
+def _piece(casts: list[Cast], way: _Piece | None) -> ValueLine:
+    """The best casting on each piece of armour, or on the suit (none without a
+    way)."""
     piece = NO_LINE
     for cast in casts:
         for effect in effects_of(cast.known, PieceProtection):
@@ -202,11 +267,24 @@ def _person(casts: list[Cast], way: _Piece | None) -> tuple[ArmourBoost, list[st
             if amount > piece.amount:
                 piece = ValueLine(source=f"{cast.label} {way.label()}", amount=amount)
 
-    boost = ArmourBoost(
-        piece=piece, toughness=toughness, dexterity=dexterity, transcend=transcend
-    )
-    found = (piece, toughness, dexterity, transcend)
-    return boost, [line.source for line in found if line.source]
+    return piece
+
+
+def _ability_line(ability: AbilityInUse | None, stat: BoostedStat) -> ValueLine:
+    """What an ability in use adds to a stat, as a line (NO_LINE: nothing)."""
+    if ability is None or not ability.level(stat):
+        return NO_LINE
+
+    return ValueLine(source=ability.ability, amount=ability.level(stat))
+
+
+def _scores(sheet: ArmourSheet) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """A sheet's scores for the most Normal and the most Power protection (summed
+    over the locations), damage reduction breaking ties."""
+    normal = sum(location.normal for location in sheet.locations)
+    power = sum(location.power for location in sheet.locations)
+    reduction = sum(dr.amount for dr in sheet.damage_reduction)
+    return (normal, power, reduction), (power, normal, reduction)
 
 
 def _group(chosen: list[Cast], picks: tuple[list[CastingEffect], ...]) -> _Group:

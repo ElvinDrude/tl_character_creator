@@ -78,8 +78,13 @@ def sheet(
 
 
 def items(found: CharacterSheet) -> list[str]:
-    """The weapons with what-if rows, without the way each is used ("2H Staff")."""
-    return [w.item.split(" (")[0] for w in found.weapons_with_castings]
+    """The weapons with what-if rows with castings (not the Bladesinger's Sacrifice
+    alone), without the way each is used ("2H Staff")."""
+    return [
+        w.item.split(" (")[0]
+        for w in found.weapons_with_castings
+        if any(case.castings for case in w.cases)
+    ]
 
 
 def test_the_skill_spells_are_curated(data: DataSet, curation: Curation) -> None:
@@ -129,7 +134,7 @@ def test_the_spell_doesnt_lower_the_characters_own_step(
     replayer: Replayer, engine: CostEngine
 ) -> None:
     """A character with 1H Weapon Expertise gains nothing from a cast Specialisation:
-    no what-if row."""
+    no what-if row with castings."""
     detail = WeaponDetail(type=WeaponType.ONE_HANDED_SHARP)
     own = [
         Buy(purchase=SkillPurchase(skill=f"1H Weapon {step}", detail=detail))
@@ -137,7 +142,7 @@ def test_the_spell_doesnt_lower_the_characters_own_step(
     ]
     sword = WeaponItem(weapon="1H Sword")
     found = sheet(replayer, engine, [*own, *spells("1H Weapon", 2)], sword)
-    assert found.weapons_with_castings == []
+    assert items(found) == []
 
 
 def test_each_spell_covers_its_weapon_types(

@@ -5,6 +5,9 @@ group: Defenders
 # Officers choose Inspire or Self Preservation at their first officer rank; each rank's
 # Inspire / Self Preservation abilities apply only to the chosen option. An officer may
 # change it later, restarting at the Lieutenant ability (the track's style_choice).
+# Self Preservation's Dexterity and Toughness are also `stat_while` effects, used
+# together in the armour what-if (R229); Inspire's don't benefit the officer ("The CO
+# and other COs of at least the same title do not gain the benefits").
 choices:
   - id: defender_officer_style
     made: on_gaining
@@ -139,6 +142,12 @@ ranks:
           name: "Self Preservation: Dexterity 1"
           uses_per_day: 1
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 1
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
   Captain:
     - text: "The character gains a Superior weapon, Superior shield or a suit of Superior armour."
       effects:
@@ -157,9 +166,21 @@ ranks:
           name: "Self Preservation: Dexterity 1"
           uses_per_day: 1
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 1
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Toughness 1"
           uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: toughness
+          levels: 1
+          duration: 15 minutes
           requires_choice: {id: defender_officer_style, option: Self Preservation}
   Overcaptain:
     - text: "The character gains a Master weapon, Master shield or a suit of Master armour."
@@ -183,9 +204,21 @@ ranks:
           name: "Self Preservation: Dexterity 1"
           uses_per_day: 1
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 1
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Toughness 1"
           uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: toughness
+          levels: 1
+          duration: 15 minutes
           requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Willpower 1"
@@ -217,9 +250,21 @@ ranks:
           name: "Self Preservation: Dexterity 2"
           uses_per_day: 2
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 2
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Toughness 1"
           uses_per_day: 1
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: toughness
+          levels: 1
+          duration: 15 minutes
           requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Willpower 1"
@@ -251,9 +296,21 @@ ranks:
           name: "Self Preservation: Dexterity 2"
           uses_per_day: 2
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 2
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Toughness 2"
           uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: toughness
+          levels: 2
+          duration: 15 minutes
           requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Willpower 1"
@@ -285,9 +342,21 @@ ranks:
           name: "Self Preservation: Dexterity 2"
           uses_per_day: 2
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 2
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Toughness 2"
           uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: toughness
+          levels: 2
+          duration: 15 minutes
           requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Willpower 2"
@@ -319,9 +388,21 @@ ranks:
           name: "Self Preservation: Dexterity 3"
           uses_per_day: 3
           requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: dexterity
+          levels: 3
+          duration: 15 minutes
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Toughness 2"
           uses_per_day: 2
+          requires_choice: {id: defender_officer_style, option: Self Preservation}
+        - type: stat_while
+          ability: Self Preservation
+          stat: toughness
+          levels: 2
+          duration: 15 minutes
           requires_choice: {id: defender_officer_style, option: Self Preservation}
         - type: ability
           name: "Self Preservation: Willpower 2"

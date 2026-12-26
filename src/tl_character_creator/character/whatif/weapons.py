@@ -58,7 +58,6 @@ from ...rules.effects import (
     Ability,
     PointBoost,
     PointBoostKind,
-    StrengthWhile,
     amount_value,
 )
 from ...rules.equipment import (
@@ -68,6 +67,7 @@ from ...rules.equipment import (
 )
 from ...rules.frozen import FrozenModel
 from ...rules.skill_names import step_number
+from ...rules.stats import Stat
 from ..combat import (
     Boost,
     PowerCall,
@@ -82,6 +82,7 @@ from ..inventory import WeaponItem
 from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
+from .abilities import abilities_in_use
 from .castings import (
     WHAT_IF_DROPS,
     BestFor,
@@ -132,7 +133,8 @@ class _Variant:
     """One way to use an ability: what it adds to the damage, and how it's shown."""
 
     boost: Boost
-    """Only the ability fields (`base_bonus`, `strength_bonus`, `power`) are set."""
+    """Only the ability fields (`base_bonus`, `strength_bonus`, `power`, and a
+    `strength` the ability gives) are set."""
     label: str
 
 
@@ -156,7 +158,7 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
         for mode in engine.dataset.weapon(item.weapon).modes:
             situations = [
                 _NO_ABILITY,
-                *_rages(bonuses),
+                *_strength_abilities(state, engine),
                 *_point_boosts(item, mode, bonuses, state, engine),
             ]
             cases = [
@@ -175,17 +177,23 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
     return found
 
 
-def _rages(bonuses: list[BonusInForce]) -> list[tuple[_Variant, ...]]:
-    """Each ability that adds Strength levels while in use (Berserk Rage, Greater
-    Berserk Rage: R177)."""
+def _strength_abilities(
+    state: CharacterState, engine: CostEngine
+) -> list[tuple[_Variant, ...]]:
+    """Each ability that changes Strength while in use: Strength levels on the skill
+    (e.g. Berserk Rage, Greater Berserk Rage: R177), or a Strength that counts like a
+    cast one, if higher than the character's (e.g. Noble Sacrifice's Double Strength:
+    R231)."""
     found: list[tuple[_Variant, ...]] = []
-    for bonus in bonuses:
-        effect = bonus.active.effect
-        if isinstance(effect, StrengthWhile):
-            boost = Boost(
-                strength_bonus=ValueLine(source=effect.ability, amount=effect.levels)
-            )
-            found.append((_Variant(boost, f"{effect.ability} ({effect.duration})"),))
+    for ability in abilities_in_use(state, engine):
+        added = ValueLine(source=ability.ability, amount=ability.level(Stat.STRENGTH))
+        at_least = ValueLine(
+            source=ability.ability, amount=ability.minimum(Stat.STRENGTH)
+        )
+        if added.amount or at_least.amount:
+            boost = Boost(strength_bonus=added, strength=at_least)
+            label = f"{ability.ability} ({ability.duration})"
+            found.append((_Variant(boost, label),))
 
     return found
 
@@ -335,6 +343,9 @@ def _cases(
                 normal=normal.normal,
                 raises_strength_limit=normal.raises_strength_limit,
                 base_bonus=ability.base_bonus,
+                strength=max(
+                    person.strength, ability.strength, key=lambda line: line.amount
+                ),
                 strength_bonus=ability.strength_bonus,
                 power=ability.power,
                 focus_to_power=convert,

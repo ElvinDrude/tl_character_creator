@@ -772,6 +772,24 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     shield at all. A `skill_candidates` test makes every casting that may give a skill be
     curated: Ambidexterity (off-hand damage only, not shown: R166) and Animal's
     Recognise Smell are reviewed with no effects.
+  - Ability boosts in the armour what-if, in three parts (user, 2026-12-26: Gladiator
+    Daily Power Armour a saved daily setting on the sheet, the rest of the points on
+    Temporary Power Armour or Toughness in the what-if; only the highest Sacrifice;
+    innate Bark Skin always on; Self Preservation's boosts together).
+    - Done (not yet committed), part 1: `strength_while` became `stat_while`
+      (Strength, Toughness, Dexterity; `supersedes`), gathered by
+      `whatif.abilities.abilities_in_use` from the guild's bonuses and the officer's
+      rank abilities. Greater Berserk Rage's +2 Toughness, the Sacrifices' Dexterity
+      and Toughness (the highest held: R230), Self Preservation's (together: R229;
+      Inspire doesn't help the officer). The armour what-if has a row per ability, with
+      and without castings (`ArmourCase.abilities`; no duration without castings);
+      `ArmourBoost.toughness_bonus` / `dexterity_bonus`. Seasonal Enhancement is
+      curated (Spring: Dexterity, Winter: Toughness), and a casting on the person with
+      options is tried each way, not both at once. Sacrifice's Strength (Strength,
+      then Double / Triple / Quadruple for the highest Noble line tier held) is a
+      `minimum`: in the weapon what-if it counts like a cast Strength, only if higher
+      than the character's (R231).
+    - Part 2: Gladiator Points. Part 3: Tree Druid Bark Skin.
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting
@@ -859,7 +877,8 @@ uncommitted for the user to review. Ask the user before settling any rule interp
 - M5b, slice 1c-ii (committed `e37313d`): ability rows in the weapon what-if.
   - Each ability in rows of its own, with and without castings (a row without
     castings has no duration; `CastingCase` is now `WhatIfCase` (since renamed `WeaponCase`), with `abilities`):
-    - Berserk / Greater Rage (`strength_while`): Strength levels on the skill (R177);
+    - Berserk / Greater Rage (`strength_while`, now `stat_while`): Strength levels on
+      the skill (R177);
     - Gladiator Points (`point_boost`, with overuse): the best split of the pool
       between Normal damage (not capped, raising the Strength limit) and Strength
       levels (no cap: R186), and all on Mystic damage, side by side (R175, R176).

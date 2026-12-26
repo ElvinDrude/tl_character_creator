@@ -362,6 +362,21 @@
   effects:
     - {type: dexterity}
 
+- casting: Seasonal Enhancement <n>
+  lists: [Seasonal]
+  text: "Seasonal Enhancement increases an ability of the character dependent on the season as follows:"
+  note: >-
+    Spring: "the effects of the spell/miracle Dexterity <n>"; Winter: "Toughness <n>".
+    Summer (Willpower) and Autumn (Endurance) don't change armour. The season isn't
+    chosen, but both are shown.
+  options:
+    - label: Spring
+      effects:
+        - {type: dexterity}
+    - label: Winter
+      effects:
+        - {type: toughness}
+
 - casting: Transcend Armour <n>
   lists: [General]
   text: "This spell increases the character’s Transcend Armour skill by <n>."
