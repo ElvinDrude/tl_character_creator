@@ -51,8 +51,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from itertools import product
 
-from pydantic import Field
-
 from ...engine import CostEngine
 from ...engine.base import casting_matches
 from ...rules.casting_effects import (
@@ -70,7 +68,6 @@ from ...rules.effects import (
     PointBoostKind,
     Protection,
 )
-from ...rules.frozen import FrozenModel
 from ...rules.stats import Stat
 from ..armour import (
     ArmourBoost,
@@ -91,15 +88,17 @@ from ..state import CharacterState
 from .abilities import ARMOUR_STATS, abilities_in_use
 from .castings import (
     WHAT_IF_DROPS,
-    BestFor,
     Cast,
     Known,
+    Variant,
+    WhatIfCase,
+    best_line,
     casts_at,
-    duration_of,
     effects_of,
     options_of,
     permanent_castings,
-    side_by_side,
+    ranked,
+    row_duration,
     stackable,
     what_if_castings,
 )
@@ -114,31 +113,20 @@ _DEFENSIVE_TYPES = {CastingType.DEFENSIVE, CastingType.DR}
 """Types that put a casting in the one-School / one-Principle groups (R196)."""
 
 
-class ArmourCase(FrozenModel):
-    """The armour with castings on for one duration, and maybe an ability in use."""
+class ArmourCase(WhatIfCase):
+    """The armour with castings on for one duration (e.g. "Iron Skin 4", "Strengthen
+    4 on the suit"), and maybe an ability in use (e.g. "Greater Berserk Rage (until
+    no standing enemies are in sight): +2 Toughness")."""
 
-    duration: str | None
-    """How long the castings last (None: no castings, an ability alone)."""
-    best_for: BestFor
-    castings: list[str]
-    """The castings cast, as cast ("Iron Skin 4", "Strengthen 4 on the suit")."""
-    abilities: list[str] = Field(default_factory=list[str])
-    """The ability in use, e.g. "Greater Berserk Rage (until no standing enemies are
-    in sight): +2 Toughness"."""
     armour: ArmourSheet
     notes: list[str]
     """Protection only against some attacks: "Bless 3: 6 Normal armour against Undead
     attacks"."""
 
 
-@dataclass(frozen=True)
-class _Variant:
-    """One way to use an ability: what it adds to the armour, and how it's shown."""
-
-    boost: ArmourBoost
-    """Only the ability fields (`toughness_bonus`, `dexterity_bonus`, `power_bonus`)
-    are set."""
-    label: str
+_Variant = Variant[ArmourBoost]
+"""An ability's way to add to the armour: only the ability fields
+(`toughness_bonus`, `dexterity_bonus`, `power_bonus`) are set."""
 
 
 @dataclass(frozen=True)
@@ -179,7 +167,7 @@ def armour_what_if(state: CharacterState, engine: CostEngine) -> list[ArmourCase
     Items' Permanent castings are in every row; a row they alone make is the plain
     sheet's. Items' castings to activate are offered at full strength only (R236)."""
     known = what_if_castings(state, engine)
-    strengthen = any(effects_of(k, PieceProtection) for k in known if _cast_on_all(k))
+    strengthen = any(effects_of(k, PieceProtection) for k in known if k.on_person)
     ways = [_Piece(on_suit=False), _Piece(on_suit=True)] if strengthen else [None]
     variants = [
         _NO_ABILITY,
@@ -304,11 +292,9 @@ def _cases(
                 group = _group(chosen, picks, cast_power, carried, trade)
                 boost, used = _boost(person, group)
                 castings = list(dict.fromkeys([*used, *person_used]))
-                cast = [c for c in castings if c not in permanent]
                 sheet = armour_sheet(state, engine, boost)
                 case = ArmourCase(
-                    duration=duration_of(dropped, engine) if cast else None,
-                    best_for=BestFor.BOTH,
+                    duration=row_duration(castings, permanent, dropped, engine),
                     castings=castings,
                     abilities=using,
                     armour=sheet,
@@ -316,23 +302,7 @@ def _cases(
                 )
                 scored.append((*_scores(case), case))
 
-    if not scored:
-        return []
-
-    return [
-        case.model_copy(update={"best_for": best_for})
-        for case, best_for in side_by_side(scored)
-        if plain or _shown(case, permanent, dropped)
-    ]
-
-
-def _shown(case: ArmourCase, permanent: set[str], dropped: int) -> bool:
-    """Whether a row adds anything to the sheet's plain armour (which has the
-    Permanent castings): other castings, or (at full strength) an ability. Casting
-    nothing competes with every row, so a casting that's worse than none (one
-    bouncing or displacing a Permanent casting) isn't shown."""
-    cast = [c for c in case.castings if c not in permanent]
-    return bool(cast) or (bool(case.abilities) and not dropped)
+    return ranked(scored, permanent, dropped, plain)
 
 
 def _people(
@@ -345,14 +315,14 @@ def _people(
     not both: R207) this way, and on single pieces (an item's casting on itself), and
     the ability in use (`variant`); and the castings that count."""
     personal = [c for c in casts if effects_of(c.known, _PERSONAL)]
-    piece = _piece([c for c in casts if _cast_on_all(c.known)], way)
+    piece = _piece([c for c in casts if c.known.on_person], way)
     single = _single_pieces(on_pieces)
     found: list[tuple[ArmourBoost, list[str]]] = []
     for picks in product(*(options_of(c.known) for c in personal)):
         chosen = list(zip(personal, picks, strict=True))
-        toughness = _best(chosen, ToughnessLevels)
-        dexterity = _best(chosen, DexterityLevels)
-        transcend = _best(chosen, TranscendLevels)
+        toughness = best_line(chosen, ToughnessLevels) or NO_LINE
+        dexterity = best_line(chosen, DexterityLevels) or NO_LINE
+        transcend = best_line(chosen, TranscendLevels) or NO_LINE
         boost = replace(
             variant.boost,
             piece=piece,
@@ -365,23 +335,6 @@ def _people(
         found.append((boost, [line.source for line in lines if line.source]))
 
     return found
-
-
-def _best(
-    chosen: list[tuple[Cast, list[CastingEffect]]],
-    kind: type[ToughnessLevels | DexterityLevels | TranscendLevels],
-) -> ValueLine:
-    """The best of one kind of effect among castings cast with these options."""
-    return max(
-        (
-            ValueLine(source=cast.label, amount=effect.amount(cast.n))
-            for cast, effects in chosen
-            for effect in effects
-            if isinstance(effect, kind)
-        ),
-        key=lambda line: line.amount,
-        default=NO_LINE,
-    )
 
 
 def _piece(casts: list[Cast], way: _Piece | None) -> ValueLine:
@@ -402,13 +355,6 @@ def _piece(casts: list[Cast], way: _Piece | None) -> ValueLine:
                 piece = ValueLine(source=f"{cast.label} {way.label()}", amount=amount)
 
     return piece
-
-
-def _cast_on_all(known: Known) -> bool:
-    """Whether a casting on armour can go on any piece or the suit: the character's
-    own, or an item's to activate (not one fixed on an item, or a Permanent one on its
-    user)."""
-    return known.item is None and not known.permanent
 
 
 def _single_pieces(on_pieces: list[Cast]) -> tuple[tuple[ArmourItem, ValueLine], ...]:

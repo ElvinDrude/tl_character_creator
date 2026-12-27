@@ -42,7 +42,7 @@ Effects come from `data/curated/casting_effects.yaml` (`rules.casting_effects`).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from itertools import product
 
 from ...engine import CostEngine
@@ -61,10 +61,8 @@ from ...rules.effects import (
 from ...rules.equipment import (
     DamageMode,
     Material,
-    WeaponKind,
 )
 from ...rules.frozen import FrozenModel
-from ...rules.skill_names import step_number
 from ...rules.stats import Stat
 from ..combat import (
     Boost,
@@ -83,16 +81,18 @@ from ..state import CharacterState
 from .abilities import abilities_in_use
 from .castings import (
     WHAT_IF_DROPS,
-    BestFor,
     Cast,
     Known,
+    Variant,
+    WhatIfCase,
     best_cast,
+    cast_step,
     casts_at,
-    duration_of,
     effects_of,
     options_of,
     permanent_castings,
-    side_by_side,
+    ranked,
+    row_duration,
     stackable,
     what_if_castings,
 )
@@ -101,22 +101,14 @@ CLAWS = "Claws"
 """The Normal Damage table's claws."""
 
 
-class WeaponCase(FrozenModel):
-    """A weapon's damage with castings on for one duration, and abilities in use."""
+class WeaponCase(WhatIfCase):
+    """A weapon's damage with castings on for one duration, and abilities in use (e.g.
+    "Chosen Weapon bonus as Mystic")."""
 
-    duration: str | None
-    """How long the castings last (None: no castings, only abilities)."""
-    best_for: BestFor
     damage: WeaponDamage
     power: list[PowerCall]
-    """The Power damage calls: the weapon's own (a dedicated Bless), the abilities',
-    then the castings'."""
-    castings: list[str]
-    """The castings cast, as cast: "Blade Sharp 3", or down-cast "Blade Sharp 4 as
-    Blade Sharp 3"; with a level bonus, "Claw Hand 6 (+1)"."""
-    abilities: list[str]
-    """Abilities in use, with how long they last: "Berserk Rage (until no standing
-    enemies are in sight)", "Chosen Weapon bonus as Mystic"."""
+    """The Power damage calls: the weapon's own (e.g. a dedicated Bless), the
+    abilities', then the castings'."""
 
 
 class WeaponWhatIf(FrozenModel):
@@ -127,15 +119,9 @@ class WeaponWhatIf(FrozenModel):
     cases: list[WeaponCase]
 
 
-@dataclass(frozen=True)
-class _Variant:
-    """One way to use an ability: what it adds to the damage, and how it's shown."""
-
-    boost: Boost
-    """Only the ability fields (`base_bonus`, `strength_bonus`, `power`, and a
-    `strength` the ability gives) are set."""
-    label: str
-
+_Variant = Variant[Boost]
+"""An ability's way to add to the damage: only the ability fields (`base_bonus`,
+`strength_bonus`, `power`, and a `strength` the ability gives) are set."""
 
 _NO_ABILITY = (_Variant(Boost(), ""),)
 """Rows with castings alone."""
@@ -316,18 +302,18 @@ def _cases(
     if claws and base is None:
         return []
 
-    strength = max(
-        (
-            ValueLine(source=c.label, amount=c.n)
-            for c in casts
-            if effects_of(c.known, StrengthLevels)
+    # What's on the character (Strength, a skill step) and the claws' base, whatever
+    # the weapon castings.
+    strength = best_cast(casts, StrengthLevels) or NO_LINE
+    skill = cast_step(
+        casts,
+        WeaponSkill,
+        lambda e: (
+            isinstance(e, WeaponSkill)
+            and bool(set(e.weapon_types) & set(kind.weapon_types))
         ),
-        key=lambda line: (line.amount, line.source),
-        default=NO_LINE,
+        weapon_step(kind, state),
     )
-    # What's on the character (Strength) and the claws' base, whatever the weapon
-    # castings.
-    skill = _skill_cast(casts, kind, state)
     person = Boost(strength=strength, base=base or NO_LINE, skill=skill)
     person_labels = [
         line.source for line in (strength, person.base, skill) if line.source
@@ -366,10 +352,8 @@ def _cases(
             if convert and focus is not None:
                 abilities.append(f"{focus.source} bonus as {rules.focus_call}")
 
-            cast = [c for c in castings if c not in permanent]
             case = WeaponCase(
-                duration=duration_of(dropped, engine) if cast else None,
-                best_for=BestFor.BOTH,
+                duration=row_duration(castings, permanent, dropped, engine),
                 damage=damage,
                 power=calls,
                 castings=castings,
@@ -380,23 +364,7 @@ def _cases(
                 ((damage.damage, best_power), (best_power, damage.damage), case)
             )
 
-    if not scored:
-        return []
-
-    return [
-        case.model_copy(update={"best_for": best_for})
-        for case, best_for in side_by_side(scored)
-        if plain or _shown(case, permanent, dropped)
-    ]
-
-
-def _shown(case: WeaponCase, permanent: set[str], dropped: int) -> bool:
-    """Whether a row adds anything to the sheet's plain damage (which has the
-    Permanent castings): other castings, or (at full strength) abilities. Casting
-    nothing competes with every row, so a casting that's worse than none (one
-    displacing a stronger Permanent casting) isn't shown."""
-    cast = [c for c in case.castings if c not in permanent]
-    return bool(cast) or (bool(case.abilities) and not dropped)
+    return ranked(scored, permanent, dropped, plain)
 
 
 def _combine(
@@ -449,26 +417,6 @@ def _call(effect: PowerDamage, cast: Cast, damage: WeaponDamage) -> PowerCall:
         amount = min(amount, damage.base)
 
     return power_call(effect, amount)
-
-
-def _skill_cast(
-    casts: list[Cast], kind: WeaponKind, state: CharacterState
-) -> ValueLine:
-    """The best cast weapon skill step for one of the kind's weapon types (e.g. "1H
-    Weapon Specialisation" for a sword), by number, if it's higher than the
-    character's own step (NO_LINE otherwise)."""
-    best = max(
-        (
-            ValueLine(source=cast.label, amount=cast.n)
-            for cast in casts
-            for effect in effects_of(cast.known, WeaponSkill)
-            if isinstance(effect, WeaponSkill)
-            and set(effect.weapon_types) & set(kind.weapon_types)
-        ),
-        key=lambda line: line.amount,
-        default=NO_LINE,
-    )
-    return best if best.amount > step_number(weapon_step(kind, state)) else NO_LINE
 
 
 def _on_weapon(known: Known, skilled: bool) -> bool:

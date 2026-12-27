@@ -19,10 +19,13 @@ sets that can stack.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import product
-from typing import TypeVar
+from typing import Generic, TypeVar
+
+from pydantic import Field
 
 from ...engine import CastingPurchase, CostEngine
 from ...engine.base import value_covers
@@ -39,9 +42,11 @@ from ...rules.effects import (
     amount_value,
 )
 from ...rules.equipment import ItemUse
+from ...rules.frozen import FrozenModel
 from ...rules.names import chain_name
+from ...rules.skill_names import MasteryStep, step_number
 from ..inventory import Acts, Item, where_it_acts
-from ..lines import ValueLine
+from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
 
@@ -103,9 +108,15 @@ class Known:
         """Whether it's an item's Permanent casting: "always active"."""
         return self.use is ItemUse.PERMANENT
 
+    @property
+    def on_person(self) -> bool:
+        """Whether it's on the character (cast by them, or an item's acting on its
+        user) rather than on one item."""
+        return self.item is None
+
     def applies_to(self, item: Item) -> bool:
         """Whether it can be on this item: anything the character casts it on, or the
-        item holding it."""
+        item holding it (`where_it_acts`)."""
         return self.item is None or self.item is item
 
     def cast(self, dropped: int) -> tuple[str, int] | None:
@@ -238,8 +249,34 @@ def cast_at(known: Known, dropped: int) -> Cast | None:
     return Cast(known, entry, n, label)
 
 
-T = TypeVar("T")
-"""A what-if case (weapon or armour)."""
+class WhatIfCase(FrozenModel):
+    """A what-if row: castings on for one duration, maybe abilities in use."""
+
+    duration: str | None
+    """How long the castings last (None: no castings, abilities alone)."""
+    best_for: BestFor = BestFor.BOTH
+    castings: list[str]
+    """The castings cast, as cast: "Blade Sharp 3", or down-cast "Blade Sharp 4 as
+    Blade Sharp 3"; with a level bonus, "Claw Hand 6 (+1)"."""
+    abilities: list[str] = Field(default_factory=list[str])
+    """Abilities in use, with how long they last, e.g. "Berserk Rage (until no
+    standing enemies are in sight)"."""
+
+
+B = TypeVar("B")
+"""What an ability adds (a weapon's `Boost` or the armour's `ArmourBoost`)."""
+
+
+@dataclass(frozen=True)
+class Variant(Generic[B]):
+    """One way to use an ability: what it adds, and how it's shown ("" for none)."""
+
+    boost: B
+    label: str
+
+
+C = TypeVar("C", bound=WhatIfCase)
+"""A what-if row (weapon, armour or shield)."""
 
 
 def casts_at(known: list[Known], dropped: int) -> list[Cast]:
@@ -247,21 +284,52 @@ def casts_at(known: list[Known], dropped: int) -> list[Cast]:
     return [cast for k in known if (cast := cast_at(k, dropped)) is not None]
 
 
-def best_cast(casts: list[Cast], kind: type[Scaled]) -> ValueLine | None:
-    """The cast giving the most of one kind of effect, as a line (its label and the
-    amount); None if none gives any."""
+def best_line(
+    chosen: Iterable[tuple[Cast, Sequence[CastingEffect]]],
+    kind: type,
+    fits: Callable[[CastingEffect], bool] | None = None,
+) -> ValueLine | None:
+    """The cast giving the most of one kind of effect (that `fits`, if given) among
+    castings with these effects (e.g. the options picked), as a line: its label and
+    the amount (a skill step or Strength: its number); None if none gives any."""
     found = [
-        ValueLine(source=cast.label, amount=effect.amount(cast.n))
-        for cast in casts
-        for effect in effects_of(cast.known, kind)
-        if isinstance(effect, kind)
+        ValueLine(
+            source=cast.label,
+            amount=effect.amount(cast.n) if isinstance(effect, Scaled) else cast.n,
+        )
+        for cast, effects in chosen
+        for effect in effects
+        if isinstance(effect, kind) and (fits is None or fits(effect))
     ]
     return max(found, key=lambda line: line.amount, default=None)
 
 
+def best_cast(
+    casts: list[Cast],
+    kind: type,
+    fits: Callable[[CastingEffect], bool] | None = None,
+) -> ValueLine | None:
+    """The cast giving the most of one kind of effect (any of its options'), as a
+    line; None if none gives any."""
+    return best_line(((c, effects_of(c.known, kind)) for c in casts), kind, fits)
+
+
+def cast_step(
+    casts: list[Cast],
+    kind: type,
+    fits: Callable[[CastingEffect], bool],
+    own: MasteryStep | None,
+) -> ValueLine:
+    """The best cast skill step (e.g. a Spellsword's "1H Weapon Specialisation") by
+    number, if it's higher than the character's own step; NO_LINE otherwise ("the
+    higher of the cast and the character's own step counts")."""
+    best = best_cast(casts, kind, fits) or NO_LINE
+    return best if best.amount > step_number(own) else NO_LINE
+
+
 def side_by_side(
-    scored: list[tuple[tuple[int, ...], tuple[int, ...], T]],
-) -> list[tuple[T, BestFor]]:
+    scored: list[tuple[tuple[int, ...], tuple[int, ...], C]],
+) -> list[tuple[C, BestFor]]:
     """The best case for Normal and the best for Power (each by its own score), side
     by side when they differ (R174), else one case best for both."""
     normal = max(scored, key=lambda s: s[0])[2]
@@ -270,6 +338,44 @@ def side_by_side(
         return [(normal, BestFor.BOTH)]
 
     return [(normal, BestFor.NORMAL), (power, BestFor.POWER)]
+
+
+def ranked(
+    scored: list[tuple[tuple[int, ...], tuple[int, ...], C]],
+    permanent: set[str],
+    dropped: int,
+    plain: bool = False,
+) -> list[C]:
+    """The rows to show at one duration: the best for Normal and the best for Power
+    (side by side when they differ), each only if it adds anything to the plain
+    sheet, which has the Permanent castings (unless `plain`): other castings, or (at
+    full strength) abilities. Casting nothing competes with every row, so a casting
+    that's worse than none (e.g. one displacing a stronger Permanent casting) isn't
+    shown."""
+    if not scored:
+        return []
+
+    return [
+        case.model_copy(update={"best_for": best_for})
+        for case, best_for in side_by_side(scored)
+        if plain or _adds(case, permanent, dropped)
+    ]
+
+
+def _adds(case: WhatIfCase, permanent: set[str], dropped: int) -> bool:
+    """Whether a row adds anything to the plain sheet: castings beyond the Permanent
+    ones, or (at full strength) abilities."""
+    cast = [c for c in case.castings if c not in permanent]
+    return bool(cast) or (bool(case.abilities) and not dropped)
+
+
+def row_duration(
+    castings: list[str], permanent: set[str], dropped: int, engine: CostEngine
+) -> str | None:
+    """A row's duration: its castings' (with `dropped` levels dropped), or None if
+    it has none beyond the Permanent ones."""
+    cast = [c for c in castings if c not in permanent]
+    return duration_of(dropped, engine) if cast else None
 
 
 def duration_of(dropped: int, engine: CostEngine) -> str:

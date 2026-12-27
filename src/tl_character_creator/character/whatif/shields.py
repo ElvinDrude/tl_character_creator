@@ -19,7 +19,6 @@ from ...rules.casting_effects import (
     ShieldSkill,
 )
 from ...rules.frozen import FrozenModel
-from ...rules.skill_names import step_number
 from ..inventory import ShieldItem
 from ..lines import NO_LINE, ValueLine
 from ..shields import (
@@ -32,20 +31,19 @@ from ..stats import best_step
 from .castings import (
     WHAT_IF_DROPS,
     Cast,
+    WhatIfCase,
     best_cast,
+    cast_step,
     casts_at,
     duration_of,
-    effects_of,
     permanent_castings,
     what_if_castings,
 )
 
 
-class ShieldCase(FrozenModel):
+class ShieldCase(WhatIfCase):
     """A shield's Breakage Value with castings on for one duration."""
 
-    duration: str
-    castings: list[str]
     shield: ShieldBreakage
 
 
@@ -99,34 +97,17 @@ def _shield_casts(
     casts: list[Cast], shield: ShieldItem, state: CharacterState, engine: CostEngine
 ) -> tuple[ValueLine, ValueLine]:
     """The best breakage casting on this shield (the character's own, one to
-    activate, or the shield's own; not a Permanent one on another item's user), and
-    the best shield skill step on the character."""
-    on_shield = [
-        c
-        for c in casts
-        if c.known.item is shield or (c.known.item is None and not c.known.permanent)
-    ]
-    on_person = [c for c in casts if c.known.item is None]
+    activate, or the shield's own), and the best shield skill step on the character
+    (e.g. "Shield Specialisation" cast for a small shield) if it's higher than their
+    own."""
+    on_shield = [c for c in casts if c.known.applies_to(shield)]
+    on_person = [c for c in casts if c.known.on_person]
     best = best_cast(on_shield, BreakageBonus) or NO_LINE
-    return best, _skill_cast(on_person, shield, state, engine)
-
-
-def _skill_cast(
-    casts: list[Cast], shield: ShieldItem, state: CharacterState, engine: CostEngine
-) -> ValueLine:
-    """The best cast shield skill step for the shield's size (e.g. "Shield
-    Specialisation" cast for a small shield), by number, if it's higher than the
-    character's own step (NO_LINE otherwise)."""
     size = shield_size(shield, engine)
-    best = max(
-        (
-            ValueLine(source=cast.label, amount=cast.n)
-            for cast in casts
-            for effect in effects_of(cast.known, ShieldSkill)
-            if isinstance(effect, ShieldSkill) and effect.size is size
-        ),
-        key=lambda line: line.amount,
-        default=NO_LINE,
+    skill = cast_step(
+        on_person,
+        ShieldSkill,
+        lambda e: isinstance(e, ShieldSkill) and e.size is size,
+        best_step(state, size.chain),
     )
-    own = step_number(best_step(state, size.chain))
-    return best if best.amount > own else NO_LINE
+    return best, skill

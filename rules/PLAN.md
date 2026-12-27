@@ -1362,7 +1362,19 @@ changes what a character saves). To design with the user; the rules found so far
    change of Path to Nature, a pending rank title dropped, the data writer
    (`rules/loading.py`, a round trip), the extract tools, and the error branches a
    saved file can reach.
-4. *The what-if skeleton*: one routine for the weapon, armour and shield what-ifs
+4. *The what-if skeleton* (done, awaiting review; 2026-12-27). In `whatif/castings.py`:
+   `WhatIfCase` (duration, best for, castings, abilities), the base of `WeaponCase`,
+   `ArmourCase` and `ShieldCase`; a generic `Variant` for an ability's ways; `ranked`
+   (side by side, then only the rows that add to the plain sheet) and `row_duration`;
+   `best_line` / `best_cast` (one "best cast", a skill step or Strength by its number)
+   and `cast_step` (a cast skill step, if higher than the character's own: weapons
+   and shields). Where an item's casting acts is `Known.applies_to` / `on_person`
+   everywhere (step 1's `where_it_acts` made the special cases unneeded). Not done:
+   the Paladin's dedicated weapon stays its own line in `combat` (not a Permanent
+   item casting): as one, the one-Principle rule would make another Principle's
+   miracles bounce off it, which R179 and the page's example don't have, and its
+   casting's number (the ability's level plus a bonus) needn't be a list entry.
+   The original plan for this step: one routine for the weapon, armour and shield what-ifs
    (variants, ranking rows, the plain sheet), one "where does an item's casting act"
    check, one "best cast" (written five times); the Paladin's dedicated weapon as a
    Permanent item casting.
