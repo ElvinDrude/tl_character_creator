@@ -258,6 +258,20 @@ None at present.
 - **R40** — The Death Sect of the Path of Nature uses the Death Path list.
   - Applied in: `rules/PLAN.md`.
 
+### Rituals and ceremonies
+
+- **R240** — Magic Ritual (School) / Religious Ceremony (Path) at level L gives access,
+  as rituals, to every casting of level L or lower on that School's or Path's lists, known
+  as an instant or not. Player-created castings are not included (only their creator and
+  those they teach have them, R148, R151). It gives no instant casts.
+  - Pages: Rituals (73) "Modifying Rituals" ("a character with access to an instant
+    spell/miracle also has access to the equivalent ritual"). Date: 2026-12-27. Applied
+    in: `rules/PLAN.md` (M7, the sheet's Ritual view).
+- **R241** — The casting penalty's extra ritual levels (Magic and Mages, the Hurl / Chuck /
+  Lob example: "increases the time taken, casting damage etc.") raise the Mana cost too.
+  The app leaves the casting penalty out of rituals: ritualists take their armour off.
+  - Pages: Magic (44). Date: 2026-12-27. Applied in: `rules/PLAN.md` (M7).
+
 ### Player-created castings
 
 From the questions on player-created spells and miracles (M4b step 5).

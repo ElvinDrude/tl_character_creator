@@ -1518,6 +1518,44 @@ examples.
 **M7: GUI (PySide6):** character editor (skill browser by category, live totals, warnings panel,
 character sheet), then the planner view. Qt models wrap the engine; no rules logic in widgets.
 
+GUI design so far (user, 2026-12-27), from the user's paper sketch (not committed) and a
+clickable HTML mockup, `design/mockup.html` (open it in a browser; a made-up example
+character, with the spell lists embedded from the rules data):
+- **Window:** File menu; a summary strip (Name · Race · Class · Guild on the left; Rank, CP
+  spent / earned and unspent on the right; under them Life, Mana, Standing, Death
+  Threshold, Willpower, Toughness, Dexterity). The summary is read-only and edited in a
+  *Basics* tab (name, race, class / second class, guild and Guild Rank, background, CP
+  earned). Left: tabs. Right: a tabbed character sheet. A splitter between them can be
+  dragged (with a "widen sheet" button). Proposed, not yet agreed: a *History* tab
+  (the timeline) and a status bar naming the rules data set.
+- **Left tabs:** Basics, then one per skill-page category (Weapons & Shields, Armour,
+  Physical & Mental, Medical, Magic, Miracles, Knowledge, Subterfuge, Manufacture).
+  *Magic* holds the school order, each school's Magic Ritual ladder and its spells, then
+  the Magic skills; *Miracles* the Path, its Religious Ceremony ladder and its miracles,
+  then the Religious skills. Chains show as ladders of levels: click a later level to buy
+  every level up to it, click an owned level to remove it and those above. Restricted,
+  Ref-request and Rank-locked levels are marked.
+- **Armour tab:** a grid of worn pieces and castings by body location (which layer gives
+  what where), plus the armour skills.
+- **Sheet tabs:**
+  - *Defence*: the body diagram as drawn (Left Arm on the screen's left), each location
+    expandable to its layers; Life, Death Threshold, Willpower, Toughness, Dexterity; the
+    casting penalty only when the character has castings or ritual levels; the Dexterity
+    Penalty only with Dexterity or Manoeuvre in Armour; switches for protective castings.
+  - *Weapons*: a card per weapon skill with damage and switches for known weapon castings.
+  - *Spells* / *Miracles*: an *Instant* view (one row per known line at its highest
+    level, grouped by school / Principle, type or level; type filters using the rules'
+    own type definitions; search; compact mode; flows into columns when wide) and a
+    *Ritual* / *Ceremony* view: per school or Path with a ritual level, every line as a
+    row of levels coloured by casting damage at that ritual level (none, 20 Life, more
+    Life and Death Threshold, beyond twice the level: can't be scripted), R240. No casting
+    penalty in rituals (R241). Researched (player-created) castings show in both views.
+- **Findings:** a bar at the bottom of the sheet with counts and the most serious finding;
+  it opens into the list, and opens by itself when a block-level finding appears.
+- **Left out:** unskilled rituals and ceremonies (user, 2026-12-27). **Later, maybe:**
+  recording ritual scripts above level 10.
+- Open: where the Planner lives.
+
 **M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
 bundled data plus an override location for newer data files.
 

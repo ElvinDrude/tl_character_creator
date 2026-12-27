@@ -1,0 +1,1163 @@
+<title>Character Creator Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a desktop window drawn on the page, as in the sketch: menu, summary strip,
+   category tabs on the left, a tabbed character sheet on the right (Defence, Weapons,
+   Spells, Miracles) with a draggable splitter, findings collapsed to a bar at the bottom. */
+:root {
+  --bg: #e7eae4;
+  --win: #fbfcfa;
+  --chrome: #eef1ec;
+  --panel: #f4f6f2;
+  --line: #d6dbd1;
+  --line-strong: #aab3a4;
+  --ink: #1c211b;
+  --muted: #5f685b;
+  --accent: #2e6a4e;
+  --accent-soft: #dcebe2;
+  --on-accent: #ffffff;
+  --block: #b42a20;
+  --block-soft: #f7e1de;
+  --warn: #9a5c00;
+  --warn-soft: #f7ead2;
+  --note: #33597f;
+  --note-soft: #dfe8f2;
+  --flash: #fff2a8;
+  --k-off: #a33a2a; --k-def: #2f6390; --k-wpn: #8a5a12; --k-heal: #2e7a4a; --k-oth: #6b6478;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141714; --win: #1c201c; --chrome: #232823; --panel: #262b26;
+    --line: #363d35; --line-strong: #56604f; --ink: #e3e8df; --muted: #9aa494;
+    --accent: #6fbf94; --accent-soft: #23392c; --on-accent: #0e1a13;
+    --block: #ff8a7e; --block-soft: #3d2220; --warn: #e6b45c; --warn-soft: #3a2f1a;
+    --note: #8fb6e0; --note-soft: #1f2c3a; --flash: #4a4320;
+    --k-off: #f08f7f; --k-def: #8fb6e0; --k-wpn: #e0b264; --k-heal: #7fcf9a; --k-oth: #b4aac4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141714; --win: #1c201c; --chrome: #232823; --panel: #262b26;
+  --line: #363d35; --line-strong: #56604f; --ink: #e3e8df; --muted: #9aa494;
+  --accent: #6fbf94; --accent-soft: #23392c; --on-accent: #0e1a13;
+  --block: #ff8a7e; --block-soft: #3d2220; --warn: #e6b45c; --warn-soft: #3a2f1a;
+  --note: #8fb6e0; --note-soft: #1f2c3a; --flash: #4a4320;
+  --k-off: #f08f7f; --k-def: #8fb6e0; --k-wpn: #e0b264; --k-heal: #7fcf9a; --k-oth: #b4aac4;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.page { max-width: 1440px; margin: 0 auto; display: grid; gap: 16px; }
+.page-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; }
+.page-head h1 { font-size: 20px; margin: 0; text-wrap: balance; }
+.page-head p { margin: 4px 0 0; color: var(--muted); max-width: 78ch; }
+.toggle { border: 1px solid var(--line-strong); background: var(--win); border-radius: 6px; padding: 6px 12px; }
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+/* ---------- window ---------- */
+.window {
+  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--win);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .12); display: flex; flex-direction: column;
+  height: clamp(680px, calc(100vh - 140px), 940px); overflow: hidden;
+}
+.titlebar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px; background: var(--chrome); border-bottom: 1px solid var(--line); position: relative; }
+.menu-btn { background: none; border: 0; padding: 4px 10px; border-radius: 4px; }
+.menu-btn:hover, .menu-btn[aria-expanded="true"] { background: var(--line); }
+.wtitle { flex: 1; text-align: center; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wctl { display: flex; gap: 16px; padding-right: 8px; color: var(--muted); font-size: 13px; }
+.menu { position: absolute; top: 32px; left: 6px; z-index: 20; background: var(--win); border: 1px solid var(--line-strong); border-radius: 6px; box-shadow: 0 8px 20px rgb(0 0 0 / .18); padding: 4px; min-width: 220px; display: grid; }
+.menu button { text-align: left; background: none; border: 0; padding: 6px 10px; border-radius: 4px; display: flex; justify-content: space-between; gap: 16px; }
+.menu button:hover { background: var(--accent-soft); }
+.menu kbd { font-family: var(--font-num); font-size: 11px; color: var(--muted); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; padding: 10px 16px 12px; border-bottom: 1px solid var(--line); align-items: center; }
+.ident { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.ident .name { font-size: 20px; font-weight: 700; }
+.ident .dot { color: var(--line-strong); }
+.ident .meta { font-weight: 500; }
+.totals { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.totals .big { font-size: 20px; font-weight: 700; }
+.totals .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 4px; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.chip.ok { background: var(--accent-soft); color: var(--accent); }
+.chip.bad { background: var(--block-soft); color: var(--block); }
+.stats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.stat { display: flex; align-items: baseline; gap: 6px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 3px 10px; }
+.stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.stat .v { font-weight: 600; font-family: var(--font-num); }
+.stat.changed { background: var(--flash); transition: background .6s; }
+
+.body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) 8px minmax(320px, 1fr); }
+.main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.splitter { background: var(--chrome); border-inline: 1px solid var(--line); cursor: col-resize; position: relative; touch-action: none; }
+.splitter::after { content: ""; position: absolute; top: 50%; left: 2px; width: 2px; height: 40px; margin-top: -20px; border-inline: 1px dotted var(--line-strong); }
+.splitter:hover, .splitter.drag { background: var(--accent-soft); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; padding: 6px 8px 0; background: var(--chrome); border-bottom: 1px solid var(--line); scrollbar-width: thin; align-items: end; }
+.tab { border: 1px solid transparent; border-bottom: 0; background: none; border-radius: 7px 7px 0 0; padding: 7px 12px; white-space: nowrap; color: var(--muted); }
+.tab:hover { color: var(--ink); background: var(--panel); }
+.tab[aria-selected="true"] { background: var(--win); border-color: var(--line); color: var(--ink); font-weight: 600; margin-bottom: -1px; }
+.tab .cnt { font-family: var(--font-num); font-size: 11px; color: var(--muted); margin-left: 4px; }
+.tab.extra { font-style: italic; }
+.tabs .spacer { flex: 1; }
+.widen { border: 1px solid var(--line); background: var(--win); border-radius: 6px; padding: 2px 8px; margin: 0 0 5px; font-size: 12px; white-space: nowrap; color: var(--muted); }
+.widen:hover { color: var(--ink); border-color: var(--line-strong); }
+.panel { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px 28px; }
+.panel h2 { font-size: 16px; margin: 0 0 4px; }
+.panel .lede { color: var(--muted); margin: 0 0 14px; max-width: 75ch; }
+.panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 22px 0 6px; }
+
+.side { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sheet-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 6px 6px 4px; align-self: center; white-space: nowrap; }
+.spanel { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 18px; }
+.statusbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 4px 12px; font-size: 12px; color: var(--muted); background: var(--chrome); border-top: 1px solid var(--line); }
+
+/* ---------- findings (collapsible) ---------- */
+.findings { border-top: 1px solid var(--line); background: var(--chrome); }
+.fbar { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 14px; background: none; border: 0; text-align: left; }
+.fbar b { font-size: 13px; }
+.fbar .top { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; }
+.fbar .caret { color: var(--muted); }
+.flist { display: grid; gap: 6px; padding: 0 14px 12px; max-height: 34vh; overflow: auto; }
+.fcount { display: inline-flex; gap: 4px; flex: none; }
+.fcount span { font-size: 11px; padding: 0 6px; border-radius: 99px; font-weight: 600; }
+.fcount .b { background: var(--block-soft); color: var(--block); }
+.fcount .w { background: var(--warn-soft); color: var(--warn); }
+.fcount .n { background: var(--note-soft); color: var(--note); }
+.finding { display: grid; grid-template-columns: 4px minmax(0, 1fr); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--win); text-align: left; padding: 0; width: 100%; }
+.finding .stripe { background: var(--note); }
+.finding .fb { padding: 6px 10px; display: grid; gap: 2px; }
+.finding .sev { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--note); }
+.finding .msg { font-size: 13px; }
+.finding .go { font-size: 11px; color: var(--muted); }
+.finding.block .stripe { background: var(--block); } .finding.block .sev { color: var(--block); }
+.finding.warn .stripe { background: var(--warn); } .finding.warn .sev { color: var(--warn); }
+.finding:hover { border-color: var(--line-strong); }
+
+/* ---------- skill rows ---------- */
+.row { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.row .rname { font-weight: 500; }
+.row .rname a { color: var(--muted); text-decoration: none; font-size: 12px; margin-left: 4px; }
+.row .rname a:hover { color: var(--accent); }
+.row .rnote { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+.ladder { display: flex; flex-wrap: wrap; gap: 4px; }
+.pill { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 58px; padding: 3px 8px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); text-align: left; line-height: 1.2; position: relative; }
+.pill .lbl { font-size: 12px; font-weight: 600; }
+.pill .cost { font-family: var(--font-num); font-size: 11px; color: var(--muted); }
+.pill:hover { border-color: var(--accent); }
+.pill.owned { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pill.owned .cost { color: inherit; opacity: .85; }
+.pill.next { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pill.next .cost::before { content: "+ "; }
+.pill.locked { cursor: not-allowed; opacity: .55; background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px); }
+.pill.locked:hover { border-color: var(--line); }
+.pill .tag { position: absolute; top: -7px; right: -4px; font-size: 9px; font-weight: 700; letter-spacing: .04em; padding: 0 4px; border-radius: 3px; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+.pill.locked .tag { background: var(--panel); color: var(--muted); border-color: var(--line-strong); }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.stepper button { border: 0; background: none; width: 30px; height: 30px; font-size: 16px; }
+.stepper button:hover { background: var(--accent-soft); }
+.stepper .val { min-width: 40px; text-align: center; font-family: var(--font-num); font-weight: 600; }
+.stepper-note { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; align-items: center; }
+.legend .pill { min-width: 0; cursor: default; padding: 1px 6px; }
+.schools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.school { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel); }
+.school[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.school .ord { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.addsel { border: 1px dashed var(--line-strong); border-radius: 8px; padding: 6px 8px; background: var(--win); }
+.empty { border: 1px dashed var(--line-strong); border-radius: 8px; padding: 14px; color: var(--muted); max-width: 70ch; }
+.empty button { margin-top: 8px; }
+
+/* ---------- sheet: shared ---------- */
+.shead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 10px; }
+.shead h2 { font-size: 16px; margin: 0; }
+.shead .sub { color: var(--muted); font-size: 12px; }
+.sect { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.kv div { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: var(--panel); }
+.kv .k { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.kv .v { font-family: var(--font-num); font-weight: 700; font-size: 16px; }
+.kv .h { display: block; font-size: 11px; color: var(--muted); }
+.kind { display: inline-block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 0 5px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; color: var(--k-oth); }
+.kind.Offensive { color: var(--k-off); } .kind.Defensive { color: var(--k-def); } .kind.Weapon { color: var(--k-wpn); } .kind.Healing { color: var(--k-heal); }
+.checks { display: grid; gap: 4px; }
+.checks label { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.checks .why { color: var(--muted); font-size: 12px; }
+
+/* ---------- defence ---------- */
+.def-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; align-items: start; }
+.figure { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: ". head head ." "larm chest chest rarm" ". lleg rleg ."; gap: 4px; max-width: 320px; }
+.loc { border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--panel); padding: 4px 3px 3px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 70px; min-width: 0; }
+.loc .nm { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.loc .n { font-size: 22px; font-weight: 700; font-family: var(--font-num); line-height: 1.1; }
+.loc .p { font-size: 10px; color: var(--note); font-family: var(--font-num); min-height: 12px; }
+.loc .det { border: 0; background: none; font-size: 10px; color: var(--accent); padding: 0 2px; }
+.loc.open { border-color: var(--accent); background: var(--accent-soft); }
+.loc.warn { border-color: var(--warn); }
+.details { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-top: 10px; }
+.detail { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; background: var(--win); }
+.detail h4 { margin: 0 0 4px; font-size: 12px; display: flex; justify-content: space-between; }
+.detail ul { margin: 0; padding: 0; list-style: none; font-size: 12px; display: grid; gap: 2px; }
+.detail li { display: flex; justify-content: space-between; gap: 8px; }
+.detail li .why { color: var(--muted); }
+.detail li.off { text-decoration: line-through; color: var(--muted); }
+
+/* ---------- weapons ---------- */
+.wcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.wcard { border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; background: var(--panel); display: grid; gap: 6px; }
+.wcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wcard .top b { font-size: 15px; }
+.wcard .dmg { font-family: var(--font-num); font-size: 24px; font-weight: 700; line-height: 1; }
+.wcard .dmg small { font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--font-ui); }
+.wcard .pwr { color: var(--note); }
+.wcard .meta { font-size: 12px; color: var(--muted); }
+
+/* ---------- spells / miracles list ---------- */
+.tools { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; }
+.tools input[type=search] { border: 1px solid var(--line-strong); background: var(--win); border-radius: 6px; padding: 4px 8px; width: 170px; max-width: 100%; }
+.tools select { border: 1px solid var(--line-strong); background: var(--win); border-radius: 6px; padding: 3px 6px; font-size: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--win); padding: 3px 9px; font-size: 12px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--win); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { border: 1px solid var(--line); background: var(--win); border-radius: 99px; padding: 1px 9px; font-size: 11px; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--win); border-color: var(--ink); }
+.chips button .c { font-family: var(--font-num); opacity: .7; margin-left: 3px; }
+.splist { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); column-gap: 18px; }
+.ghead { grid-column: 1 / -1; position: sticky; top: -12px; z-index: 1; background: var(--win); display: flex; align-items: baseline; gap: 10px; padding: 10px 0 4px; border-bottom: 2px solid var(--line-strong); margin-bottom: 2px; }
+.ghead b { font-size: 14px; }
+.ghead .ord { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ghead .cnt { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--font-num); }
+.sp { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; width: 100%; }
+.sp:hover { background: var(--panel); }
+.sp .lv { font-family: var(--font-num); font-size: 11px; color: var(--muted); text-align: right; }
+.sp .nm { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp .rg { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.sp .ref { font-size: 9px; font-weight: 700; color: var(--warn); border: 1px solid var(--warn); border-radius: 3px; padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
+.sp .fx, .sp .also { grid-column: 2 / -1; font-size: 12px; color: var(--muted); }
+.sp .also { font-size: 11px; }
+.splist.compact .fx, .splist.compact .also { display: none; }
+
+/* ---------- rituals ---------- */
+.rrow { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr); gap: 2px 10px; padding: 5px 2px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.rrow .nm { font-weight: 600; font-size: 13px; }
+.rrow .nm .sub { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+.rchips { display: flex; flex-wrap: wrap; gap: 3px; }
+.rc { font-size: 11px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--line-strong); font-family: var(--font-num); line-height: 18px; color: var(--muted); background: var(--win); }
+.rc.safe { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.rc.edge { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.rc.hurt { background: var(--block-soft); color: var(--block); border-color: var(--block); }
+.rc.out, .rc.unsk { border-style: dashed; opacity: .6; }
+.rc.known { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.rrow .best { grid-column: 2; font-size: 11px; color: var(--muted); }
+.bands { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; color: var(--muted); align-items: center; }
+.ghead .bands { flex-basis: 100%; margin-top: 2px; }
+.ghead { flex-wrap: wrap; }
+.ritual-ref { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--muted); margin-bottom: 8px; display: grid; gap: 4px; }
+.ritual-ref b { color: var(--ink); }
+.ritchip { font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 0 5px; border-radius: 3px; background: var(--note-soft); color: var(--note); border: 1px solid var(--note); white-space: nowrap; }
+.sp.ritonly { opacity: .8; }
+.sp .ro { font-size: 9px; font-weight: 700; color: var(--note); border: 1px solid var(--note); border-radius: 3px; padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
+.pill.ranklock .tag { background: var(--panel); color: var(--muted); border-color: var(--line-strong); }
+
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { background-color: var(--flash); } 100% { background-color: transparent; } }
+
+/* ---------- armour tab / basics / history ---------- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table.layers { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13px; }
+.layers th, .layers td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+.layers th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--chrome); }
+.layers th:first-child, .layers td:first-child { text-align: left; }
+.layers td .sub { display: block; font-size: 11px; color: var(--muted); }
+.cell { border: 1px dashed var(--line-strong); background: none; border-radius: 4px; width: 100%; min-width: 44px; padding: 3px 0; font-family: var(--font-num); color: var(--muted); }
+.cell.on { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.cell.halved { border-color: var(--warn); background: var(--warn-soft); }
+.layers tr.total td { font-weight: 700; background: var(--panel); font-family: var(--font-num); }
+.layers tr.total td:first-child { font-family: var(--font-ui); }
+.layers tr.off td:not(:first-child) { opacity: .45; }
+.armour-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; font-size: 13px; color: var(--muted); align-items: center; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; max-width: 760px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.field input, .field select { border: 1px solid var(--line-strong); background: var(--win); border-radius: 6px; padding: 6px 8px; }
+.field .hint { font-size: 12px; color: var(--muted); }
+table.hist { border-collapse: collapse; width: 100%; font-size: 13px; }
+.hist th, .hist td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.hist th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.hist td.r, .hist th.r { text-align: right; font-family: var(--font-num); }
+.hist tr.rank-start td { border-top: 2px solid var(--line-strong); }
+.hist tr.new td { background: var(--accent-soft); }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--win); padding: 8px 14px; border-radius: 8px; font-size: 13px; max-width: min(90vw, 520px); z-index: 50; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+
+/* ---------- design notes ---------- */
+.nb { display: none; width: 18px; height: 18px; border-radius: 50%; background: var(--note); color: var(--win); font-size: 11px; font-weight: 700; align-items: center; justify-content: center; flex: none; vertical-align: middle; margin-left: 4px; font-family: var(--font-num); font-style: normal; }
+body.notes-on .nb { display: inline-flex; }
+.notes { background: var(--win); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+.notes h2 { font-size: 15px; margin: 0 0 8px; }
+.notes ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 95ch; }
+.notes li::marker { font-weight: 700; color: var(--note); }
+.notes .q { color: var(--warn); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .window { height: auto; }
+  .body { grid-template-columns: minmax(0, 1fr) !important; }
+  .splitter, .widen { display: none; }
+  .main { border-bottom: 1px solid var(--line); }
+  .panel, .spanel { overflow: visible; }
+  .summary { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ghead { top: 0; }
+}
+@media (max-width: 480px) { .wctl { display: none; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } .stat.changed { transition: none; } }
+</style>
+
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Character creator: clickable mockup</h1>
+      <p>Version 3: ritual and ceremony levels. Each school and Path has its own Magic Ritual or Religious Ceremony ladder in the Magic and Miracles tabs, and the Spells and Miracles sheets switch between <b>Instant</b> (what is known) and <b>Ritual</b> (what can be cast as a ritual, and what it costs in Life). Wren Halloway is a made-up Circle mage. Spell lists, levels and effects come from the rules data; costs are the Human Mage column, including the school-order surcharge. Damage and armour bonuses are placeholders.</p>
+    </div>
+    <button class="toggle" id="notesToggle" aria-pressed="false">Show design notes</button>
+  </header>
+
+  <div class="window" id="win">
+    <div class="titlebar">
+      <button class="menu-btn" id="fileBtn" aria-expanded="false" aria-haspopup="true">File</button>
+      <div class="wtitle" id="wtitle">TonyLARP Character Creator</div>
+      <div class="wctl" aria-hidden="true"><span>—</span><span>❐</span><span>✕</span></div>
+      <div class="menu" id="fileMenu" hidden>
+        <button data-toast="New character: starts the Basics tab empty.">New character <kbd>Ctrl+N</kbd></button>
+        <button data-toast="Open: loads a save file and replays it.">Open… <kbd>Ctrl+O</kbd></button>
+        <button data-toast="Saved (mockup only).">Save <kbd>Ctrl+S</kbd></button>
+        <button data-toast="Save as… (mockup only).">Save as…</button>
+        <hr>
+        <button data-toast="Export: the condensed stats format, from your templates (later).">Export sheet…</button>
+        <button data-toast="Planner: where it lives is still open (a window, a tab, or a menu item like this).">Planner…</button>
+        <hr>
+        <button data-toast="Rules data: bundled set, snapshot 2026-12-23. A newer set can be loaded here.">Rules data…</button>
+      </div>
+    </div>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="body" id="body">
+      <div class="main">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="panel" id="panel" role="tabpanel"></div>
+      </div>
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize the character sheet" tabindex="0" title="Drag to resize; double-click to reset"></div>
+      <aside class="side">
+        <div class="tabs" role="tablist" id="stabs"></div>
+        <div class="spanel" id="spanel" role="tabpanel"></div>
+        <section class="findings" id="findings"></section>
+      </aside>
+    </div>
+    <div class="statusbar"><span>Rules data: bundled, snapshot 2026-12-23</span><span>All changes saved</span></div>
+  </div>
+
+  <section class="notes" aria-labelledby="notesTitle">
+    <h2 id="notesTitle">Design notes (what changed in version 3)</h2>
+    <ol>
+      <li><b>Ritual levels are bought per school or Path</b>, as a ladder above that school's spells in the Magic tab (Magic Ritual (Fire) 0, 1, 2 …) and above the Path's miracles in the Miracles tab (Religious Ceremony (Justice) …). Levels 5+ need Character Ref approval. Each level is locked until the Rank in the ritual column of the rank table. The school chips show each school's ritual level.</li>
+      <li><b>The Spells sheet has two views.</b> <i>Instant</i> lists what is known, as before, and each school's heading shows its ritual level. <i>Ritual</i> shows, for each school, every spell line as a row of levels coloured by what casting it as a ritual would cost: green no damage, amber 20 Life, red more Life and Death Threshold, dashed beyond what can be scripted (twice the ritual level). Instants already known are underlined. Hover a level for its time, Mana and damage.</li>
+      <li><b>A ritual level gives every casting of that level or lower on the list</b> as a ritual, known as an instant or not, but no instant casts and no player-created castings (ruling R240). So the Ritual view shows the whole list by default; <i>Lines known as instants</i> narrows it.</li>
+      <li><b>No casting penalty in rituals</b> (ruling R241: ritualists take their armour off), and <b>no unskilled rituals</b>: a school or Path with no ritual level is left out of the Ritual view.</li>
+      <li><b>Researched rituals</b> (the engine's created castings) appear in both views. Wren's <i>Warming Glow 2</i> is a made-up example: ritual-only until it is refined.</li>
+      <li><b>Ceremonies</b> work the same way on the Miracles sheet. Wren has no Path, so the sheet offers a one-click example (Path of Justice, with its Life and Order miracles learnt a level higher, and Religious Ceremony (Justice) 2), which adds the CP it costs.</li>
+      <li><b>Defence fields appear only when they matter:</b> the casting penalty when the character has spells or ritual levels, and the Dexterity Penalty (armour points ÷ 6, less Manoeuvre in Armour) when they have Dexterity or Manoeuvre in Armour. Buy Dexterity 1 to see it appear.</li>
+      <li><b>Findings open on their own</b> when a block-level finding appears, e.g. by overspending.</li>
+    </ol>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script type="application/json" id="castdata">{"Fire":{"kind":"spell","lines":[{"e":[["Fire Dart 2",1,0,0],["Fire Dart 4",2,0,0],["Fire Dart 6",3,0,0],["Fire Dart 8",4,0,0],["Fire Dart 10",5,1,0],["Fire Dart 12",6,1,0],["Fire Dart 14",7,1,0],["Fire Dart 16",8,1,0],["Fire Dart 18",9,1,0],["Fire Dart 20",10,1,0]],"d":[["20’","Offensive, Elemental","Fire Dart <n> causes <n> points of Power damage to every location of the target creature and <n> Life Point damage."]]},{"e":[["Ignite",0,0,0],["Combust 2",1,0,1],["Combust 4",2,0,1],["Combust 6",3,0,1],["Combust 8",4,0,1],["Combust 10",5,1,1],["Combust 12",6,1,1],["Combust 14",7,1,1],["Combust 16",8,1,1],["Combust 18",9,1,1],["Combust 20",10,1,1]],"d":[["Self/20’","Offensive","This can be used: To provide a flame on the caster’s thumb (which does not harm the caster)."],["20’","Offensive, Elemental","Combust <n> causes <n> points of Power damage to every location of the target creature and <n> Life Point damage."]]},{"e":[["Flaming Hands 2",2,0,0],["Flaming Hands 4",3,0,0],["Flaming Hands 6",4,0,0],["Flaming Hands 8",5,1,0],["Flaming Hands 10",6,1,0],["Flaming Hands 12",7,1,0],["Flaming Hands 14",8,1,0],["Flaming Hands 16",9,1,0],["Flaming Hands 18",10,1,0]],"d":[["Self","Offensive, Elemental","This spell causes a burst of flame to shoot from the caster, targeting all characters in a 90 degree cone 5’ long (so effectively 7’ wide at the end)."]]},{"e":[["Radiate (S)",1,0,0],["Radiate (T)",3,0,0]],"d":[["Self/Touch","Obvious","For the duration of the spell, the target radiates heat which is sufficient to burn any plants that they touch."]]},{"e":[["Fire Skin 1",0,0,0],["Fire Skin 2",1,0,0],["Fire Skin 3",2,0,0],["Fire Skin 4",3,0,0],["Fire Skin 5",4,0,0],["Fire Skin 6",5,1,0],["Fire Skin 7",6,1,0],["Fire Skin 8",7,1,0],["Fire Skin 9",8,1,0],["Fire Skin 10",9,1,0],["Fire Skin 11",10,1,0]],"d":[["Touch","Defensive","Fire Skin <n> gives the character touched <n> points of Power protection."]]},{"e":[["Glowing Mark 1",1,0,0],["Glowing Mark 2",3,0,0],["Glowing Mark 3",5,1,0],["Glowing Mark 4",7,1,0],["Glowing Mark 5",9,1,0]],"d":[["20’","Offensive, Obvious","Glowing Mark lines the targets body with a glowing red flame, which doesn’t actually cause any damage, but does make the target easier to see, even in bright da"]]},{"e":[["Destroy (T)",0,0,0],["Destroy (R)",1,0,0],["Disintegrate (T)",3,0,1],["Disintegrate (R)",4,0,1]],"d":[["Touch/20’","Offensive","Destroys any one non-living object touched or up to a range of 20’."],["Touch/20’","Offensive","Destroys any one non-living object touched or up to a range of 20’."]]},{"e":[["Heat Metal (T)",2,0,0],["Heat Metal (R)",3,0,0]],"d":[["Touch/20’","Offensive","Heat Metal can be used on any unprotected metal item."]]},{"e":[["Flash 1",1,0,0],["Flash 2",3,0,0],["Flash 3",5,1,0],["Flash 4",7,1,0],["Flash 5",9,1,0]],"d":[["20’","Offensive","Any target with Toughness less than <n> is blinded (see The System for a description of this effect)."]]},{"e":[["Flame Blade 0",0,0,0],["Flame Blade 1",1,0,0],["Flame Blade 2",2,0,0],["Flame Blade 3",3,0,0],["Flame Blade 4",4,0,0],["Flame Blade 5",5,1,0],["Flame Blade 6",6,1,0],["Flame Blade 7",7,1,0],["Flame Blade 8",8,1,0],["Flame Blade 9",9,1,0],["Flame Blade 10",10,1,0]],"d":[["Touch","Protective (Weapon)","Flame Blade can be cast on any weapon and adds <n> fire Power damage for 15 minutes."]]},{"e":[["Fire Form 1",4,0,0],["Fire Form 2",6,1,0],["Fire Form 3",8,1,0],["Fire Form 4",10,1,0]],"d":[["Self","Non-stackable","This spell begins transforming the target’s body into fire."]]},{"e":[["Fire Ball 2",5,1,0],["Fire Ball 4",6,1,0],["Fire Ball 6",7,1,0],["Fire Ball 8",8,1,0],["Fire Ball 10",9,1,0],["Fire Ball 12",10,1,0]],"d":[["20’","Offensive, Elemental","Fire Ball <n> has the same effect as Fire Dart <n> to all targets within its area of effect."]]},{"e":[["Scorch 2",5,1,0],["Scorch 4",6,1,0],["Scorch 6",7,1,0],["Scorch 8",8,1,0],["Scorch 10",9,1,0],["Scorch 12",10,1,0]],"d":[["20’","Offensive, Elemental","Scorch <n> has the same effect as Combust <n> to all targets within its area of effect."]]},{"e":[["Flaming Breath 2",5,1,0],["Flaming Breath 4",6,1,0],["Flaming Breath 6",7,1,0],["Flaming Breath 8",8,1,0],["Flaming Breath 10",9,1,0],["Flaming Breath 12",10,1,0]],"d":[["Self","Offensive, Elemental","This spell causes a burst of intense flame to shoot from the caster, targeting all characters in a 90 degree cone 20’ long (so effectively 28’ wide at the end)."]]},{"e":[["Immolate (S)",6,1,0],["Immolate (T)",8,1,0]],"d":[["Self/Touch","Obvious","Immolate is an advanced form of Radiate that, as well as all the benefits of that spell, also gives the following: Anything touching (or being touched by) the t"]]},{"e":[["Mass Glowing Mark 1",5,1,0],["Mass Glowing Mark 2",7,1,0],["Mass Glowing Mark 3",9,1,0]],"d":[["20’","Offensive, Obvious","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ suffers the effects of a Glowing Mark <n>."]]},{"e":[["Shatter (T)",6,1,0],["Shatter (R)",7,1,0]],"d":[["Touch/20’","Offensive","Destroys any one non-living object touched or up to a range of 20’."]]},{"e":[["Mass Destroy",5,1,0],["Mass Disintegrate",8,1,1]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour)."],["20’","Offensive","As Mass Destroy, except that the items are targeted by a Disintegrate instead of a Destroy."]]},{"e":[["Mass Flash 1",5,1,0],["Mass Flash 2",7,1,0],["Mass Flash 3",9,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Flash <n>."]]}]},"Water":{"kind":"spell","lines":[{"e":[["Condense",0,0,0]],"d":[["20’","—","Discovered by Arch Hydromancer Barel Salaphael, Condense condenses one pint of water from the air (enough to quench a small campfire)."]]},{"e":[["Ice Dart 2",1,0,0],["Ice Dart 4",2,0,0],["Ice Dart 6",3,0,0],["Ice Dart 8",4,0,0],["Ice Dart 10",5,1,0],["Ice Dart 12",6,1,0],["Ice Dart 14",7,1,0],["Ice Dart 16",8,1,0],["Ice Dart 18",9,1,0],["Ice Dart 20",10,1,0]],"d":[["20’","Offensive, Elemental","Ice Dart <n> causes <n> points of Power damage to every location of the target creature and <n> Life Point damage."]]},{"e":[["Freeze (T)",1,0,0],["Freeze (R)",2,0,0],["Slow (T)",4,0,1],["Slow (R)",5,1,1]],"d":[["Touch/20’","Offensive","Causes the target character, to freeze for 10 seconds or until attacked."],["Touch/20’","Offensive","Causes the target character to be Slowed (a Slowed character can only move at half speed, any defence from Dexterity is halved, the Player should roleplay being"]]},{"e":[["Coma 1",1,0,0],["Coma 2",3,0,0],["Coma 3",5,1,0],["Coma 4",7,1,0],["Coma 5",9,1,0]],"d":[["Touch","Offensive, Mental","Directly affects the mind, causing signals from the brain to be stopped."]]},{"e":[["Command 1",1,0,0],["Command 2",3,0,0],["Command 3",5,1,0],["Command 4",7,1,0],["Command 5",9,1,0]],"d":[["20’","Offensive, Mental","The caster gives a one word command which must be obeyed if the target fails to resist."]]},{"e":[["Suggestion 1",3,0,0],["Suggestion 2",5,1,0],["Suggestion 3",7,1,0],["Suggestion 4",9,1,0]],"d":[["20’","Offensive, Mental","The caster gives a one sentence command which must be obeyed if the target fails to resist."]]},{"e":[["Clear Mind (T)",1,0,0],["Clear Mind (R)",2,0,0]],"d":[["Touch/20’","Mental","Clear Mind removes ONE offensive Mental effect active on the target (the caster specifies which one)."]]},{"e":[["Willpower 1",1,0,0],["Willpower 2",3,0,0],["Willpower 3",5,1,0],["Willpower 4",7,1,0],["Willpower 5",9,1,0]],"d":[["Touch","-","Willpower increases the target’s Willpower by <n>."]]},{"e":[["Weaken Will 1",1,0,0],["Weaken Will 2",3,0,0],["Weaken Will 3",5,1,0],["Weaken Will 4",7,1,0],["Weaken Will 5",9,1,0]],"d":[["20’","Offensive","Weaken Will decreases the target’s Willpower by <n> for the duration of the spell."]]},{"e":[["Trip",0,0,0],["Entangle (T)",1,0,1],["Entangle (R)",2,0,1],["Double Entangle (T)",3,0,1],["Double Entangle (R)",4,0,1],["Triple Entangle (T)",5,1,1],["Triple Entangle (R)",6,1,1],["Quadruple Entangle (T)",7,1,1],["Quadruple Entangle (R)",8,1,1],["Quintuple Entangle (T)",9,1,1],["Quintuple Entangle (R)",10,1,1]],"d":[["20’","Offensive","Causes any plants around the targeted character to tangle together, which trip them if they’re moving or has been moving in the previous 3 seconds before castin"],["Touch/20’","Offensive","Entangle causes any plants near the target to entangle their limbs."]]},{"e":[["Mass Trip",4,0,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Trip."]]},{"e":[["Plant Strength",1,0,0],["Double Plant Strength",4,0,0],["Triple Plant Strength",7,1,0],["Quadruple Plant Strength",10,1,0]],"d":[["20’","—","Plant Strength effects plants and plant based creatures, protecting them from destruction and giving them <Strength> if relevant."]]},{"e":[["Rust (T)",0,0,0],["Rust (R)",1,0,0]],"d":[["Touch/20’","Offensive","Rust destroys any metal object touched or up to a range of 20’."]]},{"e":[["Ice Blade 0",0,0,0],["Ice Blade 1",1,0,0],["Ice Blade 2",2,0,0],["Ice Blade 3",3,0,0],["Ice Blade 4",4,0,0],["Ice Blade 5",5,1,0],["Ice Blade 6",6,1,0],["Ice Blade 7",7,1,0],["Ice Blade 8",8,1,0],["Ice Blade 9",9,1,0],["Ice Blade 10",10,1,0]],"d":[["Touch","Protective","Ice Blade can be cast on any weapon and adds <n> cold Power damage for 15 minutes."]]},{"e":[["Water Form 1",4,0,0],["Water Form 2",6,1,0],["Water Form 3",8,1,0],["Water Form 4",10,1,0]],"d":[["Self","Non-stackable","This spell begins transforming the target’s body into water."]]},{"e":[["Mass Freeze",6,1,0],["Mass Slow",9,1,1]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Freeze."],["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Slow."]]},{"e":[["Mass Coma 1",6,1,0],["Mass Coma 2",8,1,0],["Mass Coma 3",10,1,0]],"d":[["20’","Offensive, Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Coma <n>."]]},{"e":[["Mass Command 1",5,1,0],["Mass Command 2",7,1,0],["Mass Command 3",9,1,0]],"d":[["20’","Offensive, Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Command <n>."]]},{"e":[["Mass Suggestion 1",7,1,0],["Mass Suggestion 2",9,1,0]],"d":[["20’","Offensive, Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Suggestion <n>."]]},{"e":[["Charm 1",5,1,0],["Charm 2",7,1,0],["Charm 3",9,1,0]],"d":[["Touch","Offensive, Mental","Causes a target who fails to resist to consider the caster to be a close friend for the duration of the spell."]]},{"e":[["Mass Charm 1",9,1,0]],"d":[["20’","Offensive, Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Charm <n>."]]},{"e":[["Mass Clear Mind",6,1,0]],"d":[["20’","Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Clear Mind."]]},{"e":[["Mass Weaken Will 1",5,1,0],["Mass Weaken Will 2",7,1,0],["Mass Weaken Will 3",9,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Weaken Will <n>."]]},{"e":[["Mass Entangle",6,1,0],["Mass Double Entangle",8,1,0],["Mass Triple Entangle",10,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a <Strength> Entangle."]]},{"e":[["Trap Immunity 1",5,1,0],["Trap Immunity 2",7,1,0],["Trap Immunity 3",9,1,0]],"d":[["Touch","Optional","The touched character gains immunity to <n> named traps, specified when the Trap Immunity is cast."]]},{"e":[["Mass Rust",5,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour)."]]}]},"Air":{"kind":"spell","lines":[{"e":[["Air Blast 2",0,0,0],["Air Blast 4",1,0,0],["Air Blast 6",2,0,0],["Air Blast 8",3,0,0],["Air Blast 10",4,0,0],["Air Blast 12",5,1,0],["Air Blast 14",6,1,0],["Air Blast 16",7,1,0],["Air Blast 18",8,1,0],["Air Blast 20",9,1,0],["Air Blast 22",10,1,0]],"d":[["20’","Offensive, Elemental","Air Blast does <n> points of Normal damage to every location of the target creature and <n> points of Life damage."]]},{"e":[["Air Bomb 2",4,0,0],["Air Bomb 4",5,1,0],["Air Bomb 6",6,1,0],["Air Bomb 8",7,1,0],["Air Bomb 10",8,1,0],["Air Bomb 12",9,1,0],["Air Bomb 14",10,1,0]],"d":[["20’","Offensive, Elemental","Air Bomb <n> has the same effect as Air Blast <n> to all targets within its area of effect."]]},{"e":[["Wall of Air 2",0,0,0],["Wall of Air 4",1,0,0],["Wall of Air 6",2,0,0],["Wall of Air 8",3,0,0],["Wall of Air 10",4,0,0],["Wall of Air 12",5,1,0],["Wall of Air 14",6,1,0],["Wall of Air 16",7,1,0],["Wall of Air 18",8,1,0],["Wall of Air 20",9,1,0],["Wall of Air 22",10,1,0]],"d":[["Touch","Defensive","This spell allows the caster to create an immovable, solid wall of air up to 10’ long, protecting all those behind the wall from melee & missile attacks (so not"]]},{"e":[["Storm Skin 1",0,0,0],["Storm Skin 2",1,0,0],["Storm Skin 3",2,0,0],["Storm Skin 4",3,0,0],["Storm Skin 5",4,0,0],["Storm Skin 6",5,1,0],["Storm Skin 7",6,1,0],["Storm Skin 8",7,1,0],["Storm Skin 9",8,1,0],["Storm Skin 10",9,1,0],["Storm Skin 11",10,1,0]],"d":[["Touch","Defensive","Storm Skin <n> gives the character touched <n> points of Power protection."]]},{"e":[["Shocking Grasp 4",0,0,0],["Shocking Grasp 9",1,0,0],["Shocking Grasp 14",2,0,0],["Shocking Grasp 20",3,0,0],["Shocking Grasp 26",4,0,0],["Shocking Grasp 32",5,1,0],["Shocking Grasp 39",6,1,0],["Shocking Grasp 46",7,1,0],["Shocking Grasp 53",8,1,0],["Shocking Grasp 60",9,1,0],["Shocking Grasp 68",10,1,0]],"d":[["Touch","Offensive","Causes <n> Power Body Damage to the location touched."]]},{"e":[["Storm Hand 1",1,0,0],["Storm Hand 2",2,0,0],["Storm Hand 3",3,0,0],["Storm Hand 4",4,0,0],["Storm Hand 5",5,1,0],["Storm Hand 6",6,1,0],["Storm Hand 7",7,1,0],["Storm Hand 8",8,1,0],["Storm Hand 9",9,1,0],["Storm Hand 10",10,1,0]],"d":[["Self","—","For 15 minutes the caster can cause <n> points of Power damage with their hands."]]},{"e":[["Sleep 1",1,0,0],["Sleep 2",3,0,0],["Sleep 3",5,1,0],["Sleep 4",7,1,0],["Sleep 5",9,1,0]],"d":[["20’","Offensive","A band of air tightens around the target’s throat."]]},{"e":[["Blink 0",0,0,0],["Blink 1",2,0,0],["Blink 2",4,0,0],["Blink 3",6,1,0],["Blink 4",8,1,0],["Blink 5",10,1,0]],"d":[["Self","—","Blink 0 moves the caster instantaneously from one spot to another."]]},{"e":[["Recall 0",0,0,0],["Recall 1",1,0,0],["Recall 2",2,0,0],["Recall 3",3,0,0],["Recall 4",4,0,0],["Recall 5",5,1,0],["Recall 6",6,1,0],["Recall 7",7,1,0],["Recall 8",8,1,0],["Recall 9",9,1,0],["Recall 10",10,1,0]],"d":[["Touch (target point), Self (teleport)","—","Recall 0 allows the caster to travel to a previously prepared point up to 20’ away."]]},{"e":[["Float (S)",1,0,0],["Float (T)",3,0,0],["Float (R)",4,0,0]],"d":[["Self/Touch/20’","Obvious","For the duration of the spell, the effected character is floating 1\" above the ground."]]},{"e":[["Extinguish",0,0,0],["Gale",2,0,1],["Double Gale",4,0,1],["Triple Gale",6,1,1],["Quadruple Gale",8,1,1],["Quintuple Gale",10,1,1]],"d":[["20’","—","This will extinguish a natural fire up to the size of a torch or the Ignite spell."],["Self","Offensive, Elemental","Gale lasts for one minute, or until the caster decides to stop it."]]},{"e":[["Air Form 1",4,0,0],["Air Form 2",6,1,0],["Air Form 3",8,1,0],["Air Form 4",10,1,0]],"d":[["Self","Non-stackable","This spell begins transforming the target’s body into air."]]},{"e":[["Mass Sleep 1",5,1,0],["Mass Sleep 2",7,1,0],["Mass Sleep 3",9,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Sleep <n>."]]},{"e":[["Mass Float",8,1,0]],"d":[["20’","Obvious","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Float."]]}]},"Earth":{"kind":"spell","lines":[{"e":[["Endurance 3",0,0,0],["Endurance 6",1,0,0],["Endurance 9",2,0,0],["Endurance 12",3,0,0],["Endurance 15",4,0,0],["Endurance 18",5,1,0],["Endurance 21",6,1,0],["Endurance 24",7,1,0],["Endurance 27",8,1,0],["Endurance 30",9,1,0],["Endurance 33",10,1,0]],"d":[["Touch","Not stackable","Endurance <n> provides an ablative buffer of <n> points, reducing any damage taken until the points have all been used up."]]},{"e":[["Strength",2,0,0],["Double Strength",4,0,0],["Triple Strength",6,1,0],["Quadruple Strength",8,1,0],["Quintuple Strength",10,1,0]],"d":[["Touch","—","Gives the target additional levels of Strength for 15 minutes, as the Strength skill."]]},{"e":[["Bludgeon 1",1,0,0],["Bludgeon 2",2,0,0],["Bludgeon 3",3,0,0],["Bludgeon 4",4,0,0],["Bludgeon 5",5,1,0],["Bludgeon 6",6,1,0],["Bludgeon 7",7,1,0],["Bludgeon 8",8,1,0],["Bludgeon 9",9,1,0],["Bludgeon 10",10,1,0]],"d":[["Touch","–","Increases the Normal damage of a bludgeoning weapon by <n> points up to a maximum of the weapon’s base damage (i.e. a 1H Mace, base 4, can have up to Bludgeon 4"]]},{"e":[["Blade Sharp 1",1,0,0],["Blade Sharp 2",2,0,0],["Blade Sharp 3",3,0,0],["Blade Sharp 4",4,0,0],["Blade Sharp 5",5,1,0],["Blade Sharp 6",6,1,0],["Blade Sharp 7",7,1,0],["Blade Sharp 8",8,1,0],["Blade Sharp 9",9,1,0],["Blade Sharp 10",10,1,0]],"d":[["Touch","–","Increases the Normal damage of a bladed weapon by <n> points up to a maximum of the weapon’s base damage (i.e. a 1H Sword, base 4, can have up to Blade Sharp 4 "]]},{"e":[["Shattering Blow 1",1,0,0],["Shattering Blow 2",3,0,0],["Shattering Blow 3",5,1,0],["Shattering Blow 4",7,1,0],["Shattering Blow 5",9,1,0]],"d":[["Self","Non-stackable","After casting Shattering Blow <n>, the caster can perform <n> attacks doing +5 Normal damage for the duration of the spell for the purposes of breaking a shield"]]},{"e":[["Grip (T)",1,0,0],["Grip (R)",2,0,0],["Double Grip (T)",3,0,0],["Double Grip (R)",4,0,0],["Triple Grip (T)",5,1,0],["Triple Grip (R)",6,1,0],["Quadruple Grip (T)",7,1,0],["Quadruple Grip (R)",8,1,0],["Quintuple Grip (T)",9,1,0],["Quintuple Grip (R)",10,1,0]],"d":[["Touch/20’","Offensive","Grip causes the ground to hold the target character for 15 minutes."]]},{"e":[["Warp (T)",0,0,0],["Warp (R)",1,0,0]],"d":[["Touch/20’","Offensive","Warp destroys any one non-metal (e.g. wood, bone, stone etc.) object either touched or up to 20’ away."]]},{"e":[["Mend (T)",0,0,0],["Mend (R)",1,0,0],["Gather and Mend",3,0,1]],"d":[["Touch/20’","–","Mends any one object, up to a volume of 1 cubic foot."],["Touch","–","Gather and Mend collects all the pieces of a broken object before mending it."]]},{"e":[["Earth Withdraw (S)",1,0,0],["Earth Withdraw (T)",3,0,0]],"d":[["Self/Touch","—","The target affected by Earth Withdraw sinks into the Plane of Earth."]]},{"e":[["Iron Skin 2",1,0,0],["Iron Skin 4",2,0,0],["Iron Skin 6",3,0,0],["Iron Skin 8",4,0,0],["Iron Skin 10",5,1,0],["Iron Skin 12",6,1,0],["Iron Skin 14",7,1,0],["Iron Skin 16",8,1,0],["Iron Skin 18",9,1,0],["Iron Skin 20",10,1,0]],"d":[["Touch","Defensive, Armouring","Iron Skin makes the target’s skin tougher, protecting them from normal damage."]]},{"e":[["Earth Form 1",4,0,0],["Earth Form 2",6,1,0],["Earth Form 3",8,1,0],["Earth Form 4",10,1,0]],"d":[["Self","Non-stackable","This spell begins transforming the target’s body into earth."]]},{"e":[["Tremor 1",1,0,0],["Tremor 2",3,0,0],["Tremor 3",5,1,0],["Tremor 4",7,1,0],["Tremor 5",9,1,0]],"d":[["Self","Offensive, Elemental","Tremor lasts one minute or until the caster decides to stop it."]]},{"e":[["Mass Grip",6,1,0],["Mass Double Grip",8,1,0],["Mass Triple Grip",10,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a <Strength> Grip."]]},{"e":[["Mass Warp",5,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour)."]]},{"e":[["Mass Mend",5,1,0]],"d":[["20’","–","The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour), and everything of tha"]]},{"e":[["Metal Immunity (S)",8,1,0],["Metal Immunity (T)",10,1,0]],"d":[["Self/Touch","DR10 [Metal]","Metal Immunity provides DR10 [Metal] i.e. against Normal damage inflicted by a metal weapon (or metal part of a weapon)."]]},{"e":[["Earthquake",7,1,0]],"d":[["20’","Offensive","Earthquake causes the ground in a small area to heave and undulate."]]}]},"Light":{"kind":"spell","lines":[{"e":[["Light (S)",0,0,0],["Light (T)",2,0,0]],"d":[["Self/Touch","—","The caster can create a 20’ beam of light from their hand."]]},{"e":[["Lantern (S)",2,0,0],["Lantern (T)",4,0,0]],"d":[["Self/Touch","—","The caster can create a 20’ radius of light from his hand."]]},{"e":[["Flash 1",1,0,0],["Flash 2",3,0,0],["Flash 3",5,1,0],["Flash 4",7,1,0],["Flash 5",9,1,0]],"d":[["20’","Offensive","Any target with Toughness less than <n> is blinded (see The System for a description of this effect)."]]},{"e":[["Dazzle 1",0,0,0],["Dazzle 2",1,0,0],["Dazzle 3",2,0,0],["Dazzle 4",3,0,0],["Dazzle 5",4,0,0],["Dazzle 6",5,1,0],["Dazzle 7",6,1,0],["Dazzle 8",7,1,0],["Dazzle 9",8,1,0],["Dazzle 10",9,1,0],["Dazzle 11",10,1,0]],"d":[["20’","Offensive","Partially dazzles the targeted character, making it difficult for them to see."]]},{"e":[["Displacement 1",0,0,0],["Displacement 2",1,0,0],["Displacement 3",2,0,0],["Displacement 4",3,0,0],["Displacement 5",4,0,0],["Displacement 6",5,1,0],["Displacement 7",6,1,0],["Displacement 8",7,1,0],["Displacement 9",8,1,0],["Displacement 10",9,1,0],["Displacement 11",10,1,0]],"d":[["Touch","Defensive, DR <n>[Normal]","Displacement uses the power of light to cause the target to shift between being a solid and only an image."]]},{"e":[["Invisibility",4,0,0]],"d":[["Self","Defensive","This spell makes the target invisible to creatures which use sight as their primary sense."]]},{"e":[["Light Form 1",4,0,0],["Light Form 2",6,1,0],["Light Form 3",8,1,0],["Light Form 4",10,1,0]],"d":[["Self","Non-Stackable","This spell begins transforming the target’s body into light."]]},{"e":[["Mirror Image 1",4,0,0],["Mirror Image 2",6,1,0],["Mirror Image 3",8,1,0],["Mirror Image 4",10,1,0]],"d":[["Self","Non-stackable","Mirror Image hides the caster and creates <n> additional images in a slightly different position, causing the next <n> attacks to miss."]]},{"e":[["Disguise Proficiency",0,0,0],["Disguise Specialisation",2,0,0],["Disguise Expertise",4,0,0],["Disguise Mastery",6,1,0],["Disguise Advanced Mastery",8,1,0],["Disguise Legendary Mastery",10,1,0]],"d":[["Self","Optional","Disguise allows the target to form an illusion around himself to alter their race."]]},{"e":[["Clear Sight (T)",1,0,0],["Clear Sight (R)",2,0,0]],"d":[["Touch/20’","","Clear Sight removes the effect of Blindness from the target character."]]},{"e":[["Reduce Weakness",1,0,0],["Reduce Double Weakness",3,0,0],["Reduce Triple Weakness",5,1,0],["Reduce Quadruple Weakness",7,1,0],["Reduce Quintuple Weakness",9,1,0]],"d":[["Touch","—","Reduces the effects of all Weakness effects on a target by <Strength>."]]},{"e":[["Light Beam 3",2,0,0],["Light Beam 6",3,0,0],["Light Beam 9",4,0,0],["Light Beam 12",5,1,0],["Light Beam 15",6,1,0],["Light Beam 18",7,1,0],["Light Beam 21",8,1,0],["Light Beam 24",9,1,0],["Light Beam 27",10,1,0]],"d":[["20’","Offensive, Elemental","Light Beam <n> causes <n> points of Sun power damage to a single location on the target chosen by the caster."]]},{"e":[["Mass Flash 1",5,1,0],["Mass Flash 2",7,1,0],["Mass Flash 3",9,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Flash <n>."]]},{"e":[["Mass Disguise Proficiency",7,1,0],["Mass Disguise Specialisation",9,1,0]],"d":[["20’","Optional","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Disguise <n>."]]},{"e":[["Mass Clear Sight",6,1,0]],"d":[["20’","","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Clear Sight."]]}]},"Life":{"kind":"miracle","lines":[{"e":[["Discern Death",0,0,0],["Power Sight",1,0,1],["Discern Path",2,0,2],["Divine Attunement",3,0,3]],"d":[["Self","Informational","The caster will be made aware of all miraculous items, active miracles and followers of the Paths of Death, Might, Anarchy or Balance within 10’."],["Self","Informational","The caster will be made aware of all miraculous items or active miracles which they can see."],["20’","Informational","The caster will be able to determine the Path of the target (which may be a person or a miraculous item)."],["Touch","Informational","The caster immediately attunes to a specified miraculous item the caster is holding/wearing."]]},{"e":[["Dispel Death 0",0,0,0],["Dispel Death 1",1,0,0],["Dispel Death 2",2,0,0],["Dispel Death 3",3,0,0],["Dispel Death 4",4,0,0],["Dispel Death 5",5,1,0],["Dispel Death 6",6,1,0],["Dispel Death 7",7,1,0],["Dispel Death 8",8,1,0],["Dispel Death 9",9,1,0],["Dispel Death 10",10,1,0]],"d":[["20’","Offensive","Removes any one Death miracle of level <n> or less."]]},{"e":[["Mass Dispel Death 0",4,0,0],["Mass Dispel Death 1",5,1,0],["Mass Dispel Death 2",6,1,0],["Mass Dispel Death 3",7,1,0],["Mass Dispel Death 4",8,1,0],["Mass Dispel Death 5",9,1,0],["Mass Dispel Death 6",10,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Dispel Death <n>."]]},{"e":[["Detect Undead 1",0,0,0],["Detect Undead 2",2,0,0],["Detect Undead 3",4,0,0]],"d":[["Self","Informational","For Detect Undead 1: The caster will be made aware of all Undead within 10’, even those that cannot be seen by normal eyesight."]]},{"e":[["Heal Life 4",0,0,0],["Heal Life 9",1,0,0],["Heal Life 14",2,0,0],["Heal Life 20",3,0,0],["Heal Life 26",4,0,0],["Heal Life 32",5,1,0],["Heal Life 39",6,1,0],["Heal Life 46",7,1,0],["Heal Life 53",8,1,0],["Heal Life 60",9,1,0],["Heal Life 68",10,1,0]],"d":[["Touch","—","Heals <n> Life Points (NOT Body Points) on a character the caster is touching."]]},{"e":[["Remove Fear (T)",1,0,0],["Remove Fear (R)",2,0,0]],"d":[["Touch/20’","Mental","Removes ALL Fears from the target character."]]},{"e":[["Courage 1",0,0,0],["Courage 2",2,0,0],["Courage 3",4,0,0],["Courage 4",6,1,0],["Courage 5",8,1,0],["Courage 6",10,1,0]],"d":[["Touch","Mental","Courage increases the target’s effective Willpower by <n> when subjected to Fear inducing effects."]]},{"e":[["Life Shield 1",0,0,0],["Life Shield 2",1,0,0],["Life Shield 3",2,0,0],["Life Shield 4",3,0,0],["Life Shield 5",4,0,0],["Life Shield 6",5,1,0],["Life Shield 7",6,1,0],["Life Shield 8",7,1,0],["Life Shield 9",8,1,0],["Life Shield 10",9,1,0],["Life Shield 11",10,1,0]],"d":[["Touch","DR <n>[Power, Bleeding], Optional","Life Shield harnesses and accelerates the ability of a living thing to adapt to it’s environment."]]},{"e":[["Cure Disease 0",1,0,0],["Cure Disease 1",2,0,0],["Cure Disease 2",3,0,0],["Cure Disease 3",4,0,0],["Cure Disease 4",5,1,0],["Cure Disease 5",6,1,0],["Cure Disease 6",7,1,0],["Cure Disease 7",8,1,0],["Cure Disease 8",9,1,0],["Cure Disease 9",10,1,0]],"d":[["Touch","—","Cure Disease <n> cures one disease of level <n> or less, which is increased by 1 for each level of natural Toughness the target has (Spell or miracle toughness "]]},{"e":[["Holy Word 2",0,0,0],["Holy Word 4",1,0,0],["Holy Word 6",2,0,0],["Holy Word 8",3,0,0],["Holy Word 10",4,0,0],["Holy Word 12",5,1,0],["Holy Word 14",6,1,0],["Holy Word 16",7,1,0],["Holy Word 18",8,1,0],["Holy Word 20",9,1,0],["Holy Word 22",10,1,0]],"d":[["20’","Offensive","Causes <n> points of Power Life Point damage, which is effective against: Undead creatures."]]},{"e":[["Repel Undead",2,0,0]],"d":[["Self","Offensive, Elemental","All Undead are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected)."]]},{"e":[["Death Resistance 1",1,0,0],["Death Resistance 2",3,0,0],["Death Resistance 3",5,1,0],["Death Resistance 4",7,1,0],["Death Resistance 5",9,1,0]],"d":[["Self","Non-stackable","The caster and their possessions gains immunity from the next <n> Death (including Death miracles cast by Dark Druids), Anarchy, Balance and Might miracles cast"]]},{"e":[["Life Gift 1",0,0,0],["Life Gift 2",2,0,0],["Life Gift 4",4,0,0],["Life Gift 8",6,1,0],["Life Gift 16",8,1,0],["Life Gift 32",10,1,0]],"d":[["Self","Not stackable","Allows the caster to give <n> points of Standing per minute to another person with the following restrictions: 1."]]},{"e":[["Miracle Gift 0",0,0,0],["Miracle Gift 1",1,0,0],["Miracle Gift 2",2,0,0],["Miracle Gift 3",3,0,0],["Miracle Gift 4",4,0,0],["Miracle Gift 5",5,1,0],["Miracle Gift 6",6,1,0],["Miracle Gift 7",7,1,0],["Miracle Gift 8",8,1,0],["Miracle Gift 9",9,1,0],["Miracle Gift 10",10,1,0]],"d":[["Touch","—","Miracle Gift <n> allows the caster to pass knowledge of a Life (not Justice, Balance or Freedom) miracle of level <n> or lower to another."]]},{"e":[["Life Lace 4",0,0,0],["Life Lace 8",1,0,0],["Life Lace 12",2,0,0],["Life Lace 16",3,0,0],["Life Lace 20",4,0,0],["Life Lace 24",5,1,0],["Life Lace 28",6,1,0],["Life Lace 32",7,1,0],["Life Lace 36",8,1,0],["Life Lace 40",9,1,0],["Life Lace 44",10,1,0]],"d":[["20’","Offensive","Forces Life into a target."]]},{"e":[["Bless 1",0,0,0],["Bless 2",1,0,0],["Bless 3",2,0,0],["Bless 4",3,0,0],["Bless 5",4,0,0],["Bless 6",5,1,0],["Bless 7",6,1,0],["Bless 8",7,1,0],["Bless 9",8,1,0],["Bless 10",9,1,0],["Bless 11",10,1,0]],"d":[["Touch","see Effect","Bless can be cast on a person or weapon."]]},{"e":[["Turn Undead 1",0,0,0],["Turn Undead 2",2,0,0],["Turn Undead 3",4,0,0],["Turn Undead 4",6,1,0],["Turn Undead 5",8,1,0],["Turn Undead 6",10,1,0]],"d":[["20’","Offensive","A target Undead that fails to resist must flee the caster immediately until they are out of sight."]]},{"e":[["Mass Turn Undead 1",4,0,0],["Mass Turn Undead 2",6,1,0],["Mass Turn Undead 3",8,1,0],["Mass Turn Undead 4",10,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ suffers the effects of a Turn Undead <n>."]]},{"e":[["Death Ward 1",1,0,0],["Death Ward 2",3,0,0],["Death Ward 3",5,1,0],["Death Ward 4",7,1,0],["Death Ward 5",9,1,0]],"d":[["Touch","Offensive","The caster marks a line of the floor (preferably with some visible phys-rep like a piece of red cord) which can be a maximum of 5 feet in length."]]},{"e":[["Consecrate",0,0,0]],"d":[["Touch","—","Consecrate will stop a dead body (including Undead) from being affected by an Animate Dead, Summon Undead Servant or Regenerating."]]},{"e":[["Pacify 1",1,0,0],["Pacify 2",3,0,0],["Pacify 3",5,1,0],["Pacify 4",7,1,0],["Pacify 5",9,1,0]],"d":[["20’","Offensive, Mental","The target’s physical damage is reduced by <n> for the duration of the miracle."]]},{"e":[["Strike Resistance 1",1,0,0],["Strike Resistance 2",3,0,0],["Strike Resistance 3",5,1,0],["Strike Resistance 4",7,1,0],["Strike Resistance 5",9,1,0]],"d":[["Self","Non-stackable","Strike Resistance negates the additional damage caused by the next <n> Swift, Undodgeable, Piercing or Through Special Strikes which hit the target."]]},{"e":[["Dexterity 1",1,0,0],["Dexterity 2",3,0,0],["Dexterity 3",5,1,0],["Dexterity 4",7,1,0],["Dexterity 5",9,1,0]],"d":[["Touch","—","Dexterity <n> increases the target’s Dexterity by <n>."]]},{"e":[["Rouse (T)",1,0,0],["Rouse (R)",2,0,0]],"d":[["Touch/20’","Mental","Rouse removes the following effects: Sleep, Coma."]]},{"e":[["Life Withdraw (S)",1,0,0],["Life Withdraw (T)",3,0,0]],"d":[["Self/Touch","—","The target affected by Life Withdraw withdraws to the Plane of Life."]]},{"e":[["Mass Heal Life 4",5,1,0],["Mass Heal Life 9",6,1,0],["Mass Heal Life 14",7,1,0],["Mass Heal Life 20",8,1,0],["Mass Heal Life 26",9,1,0],["Mass Heal Life 32",10,1,0]],"d":[["20’","—","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ recovers <n> Life Points."]]},{"e":[["Mass Remove Fear",6,1,0]],"d":[["20’","Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is effected by a Remove Fear miracle."]]},{"e":[["Mass Courage 1",5,1,0],["Mass Courage 2",7,1,0],["Mass Courage 3",9,1,0]],"d":[["20’","Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is effected by a Courage <n> miracle."]]},{"e":[["Repulse Undead",7,1,0]],"d":[["Self","Offensive, Elemental","All Undead are thrown back from the caster to a distance of 10’ (those beyond 10’ are not effected)."]]},{"e":[["Raise Dead",6,1,0],["True Raise Dead",9,1,1]],"d":[["Touch","—","Once a Raise Dead has been cast on the target, then a single ‘guide’ is required who is responsible for bringing the target back to life."],["Touch","—","True Raise Dead acts like Raise Dead, except that the character is returned to life on their full Life Points, though their Body Points will be unchanged."]]},{"e":[["Permanent Consecrate",6,1,0]],"d":[["Touch","—","Once a Permanent Consecrate has been cast on the target, then a single ‘guide’ is required who is responsible for consecrating the body."]]},{"e":[["Mass Pacify 1",5,1,0],["Mass Pacify 2",7,1,0],["Mass Pacify 3",9,1,0]],"d":[["20’","Offensive, Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Pacify <n>."]]},{"e":[["Mass Rouse",6,1,0]],"d":[["20’","Mental","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is effected by a Rouse miracle."]]}]},"Order":{"kind":"miracle","lines":[{"e":[["Discern Chaos",0,0,0],["Power Sight",1,0,1],["Discern Path",2,0,2],["Divine Attunement",3,0,3]],"d":[["Self","Informational","The caster will be made aware of all miraculous items, active miracles and followers of the Paths of Chaos, Freedom, Anarchy or Balance within 10’."],["Self","Informational","The caster will be made aware of all miraculous items or active miracles which they can see."],["20’","Informational","The caster will be able to determine the Path of the target (which may be a person or a miraculous item)."],["Touch","Informational","The caster immediately attunes to a specified miraculous item the caster is holding/wearing."]]},{"e":[["Dispel Chaos 0",0,0,0],["Dispel Chaos 1",1,0,0],["Dispel Chaos 2",2,0,0],["Dispel Chaos 3",3,0,0],["Dispel Chaos 4",4,0,0],["Dispel Chaos 5",5,1,0],["Dispel Chaos 6",6,1,0],["Dispel Chaos 7",7,1,0],["Dispel Chaos 8",8,1,0],["Dispel Chaos 9",9,1,0],["Dispel Chaos 10",10,1,0]],"d":[["20’","Offensive","Removes any one Chaos miracle of level <n> or less."]]},{"e":[["Mass Dispel Chaos 0",4,0,0],["Mass Dispel Chaos 1",5,1,0],["Mass Dispel Chaos 2",6,1,0],["Mass Dispel Chaos 3",7,1,0],["Mass Dispel Chaos 4",8,1,0],["Mass Dispel Chaos 5",9,1,0],["Mass Dispel Chaos 6",10,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Dispel Chaos <n>."]]},{"e":[["Heal Wounds 4",0,0,0],["Heal Wounds 9",1,0,0],["Heal Wounds 14",2,0,0],["Heal Wounds 20",3,0,0],["Heal Wounds 26",4,0,0],["Heal Wounds 32",5,1,0],["Heal Wounds 39",6,1,0],["Heal Wounds 46",7,1,0],["Heal Wounds 53",8,1,0],["Heal Wounds 60",9,1,0],["Heal Wounds 68",10,1,0]],"d":[["Touch","—","Heals <n> Body Points (not Life Points) on a character the caster is touching."]]},{"e":[["Protection",0,0,0]],"d":[["20’","–","Can be cast on any weapon, shield, armour or other object (other object being up to 1 cubic foot in volume)."]]},{"e":[["Mend (T)",0,0,0],["Mend (R)",1,0,0],["Gather and Mend",3,0,1]],"d":[["Touch/20’","–","Mends any one object, up to a volume of 1 cubic foot."],["Touch","–","Gather and Mend collects all the pieces of a broken object before mending it."]]},{"e":[["Strengthen 0",0,0,0],["Strengthen 1",1,0,0],["Strengthen 2",2,0,0],["Strengthen 3",3,0,0],["Strengthen 4",4,0,0],["Strengthen 5",5,1,0],["Strengthen 6",6,1,0],["Strengthen 7",7,1,0],["Strengthen 8",8,1,0],["Strengthen 9",9,1,0],["Strengthen 10",10,1,0]],"d":[["Touch","Protective","Can be cast on any weapon, shield or armour, strengthening the internal order of the object."]]},{"e":[["Toughness 1",1,0,0],["Toughness 2",3,0,0],["Toughness 3",5,1,0],["Toughness 4",7,1,0],["Toughness 5",9,1,0]],"d":[["Touch","—","This miracle increases the targets Toughness by <n>."]]},{"e":[["Harden 1",1,0,0],["Harden 2",2,0,0],["Harden 3",3,0,0],["Harden 4",4,0,0],["Harden 5",5,1,0],["Harden 6",6,1,0],["Harden 7",7,1,0],["Harden 8",8,1,0],["Harden 9",9,1,0],["Harden 10",10,1,0]],"d":[["Touch","Defensive, Armouring, Optional","Harden may be cast in one of two ways."]]},{"e":[["Strength",2,0,0],["Double Strength",4,0,0],["Triple Strength",6,1,0],["Quadruple Strength",8,1,0],["Quintuple Strength",10,1,0]],"d":[["Touch","—","Gives the target additional levels of Strength for 15 minutes, as the Strength skill."]]},{"e":[["Order Withdraw (S)",1,0,0],["Order Withdraw (T)",3,0,0]],"d":[["Self/Touch","—","The target affected by Order Withdraw withdraws to the Plane of Order."]]},{"e":[["Repel Demon",2,0,0]],"d":[["Self","Offensive","All Demons are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected)."]]},{"e":[["Neutralise Poison 0",1,0,0],["Neutralise Poison 1",2,0,0],["Neutralise Poison 2",3,0,0],["Neutralise Poison 3",4,0,0],["Neutralise Poison 4",5,1,0],["Neutralise Poison 5",6,1,0],["Neutralise Poison 6",7,1,0],["Neutralise Poison 7",8,1,0],["Neutralise Poison 8",9,1,0],["Neutralise Poison 9",10,1,0]],"d":[["Touch","—","Neutralise Poison <n> cures one poison of level <n> or less, which is increased by 1 for each level of natural Toughness the target has (Spell or miracle toughn"]]},{"e":[["Extend 0",0,0,0],["Extend 1",1,0,0],["Extend 2",2,0,0],["Extend 3",3,0,0],["Extend 4",4,0,0],["Extend 5",5,1,0],["Extend 6",6,1,0],["Extend 7",7,1,0],["Extend 8",8,1,0],["Extend 9",9,1,0],["Extend 10",10,1,0]],"d":[["Touch","—","Extend <n> increases the duration of a spell/miracle with a base duration of 15 minutes, provided it is cast immediately after the spell/miracle to be effected."]]},{"e":[["Chaos Resistance 1",1,0,0],["Chaos Resistance 2",3,0,0],["Chaos Resistance 3",5,1,0],["Chaos Resistance 4",7,1,0],["Chaos Resistance 5",9,1,0]],"d":[["Self","Non-stackable","The caster and their possessions gain immunity from the next <n> Chaos, Freedom, Balance and Anarchy miracles cast at them, whether or not they are beneficial."]]},{"e":[["Order Gift 1",0,0,0],["Order Gift 2",2,0,0],["Order Gift 4",4,0,0],["Order Gift 8",6,1,0],["Order Gift 16",8,1,0],["Order Gift 32",10,1,0]],"d":[["Self","Not stackable","Allows the caster to give <n> points of Standing per minute to another person with the following restrictions: The caster cannot have any other Gift active."]]},{"e":[["Miracle Gift 0",0,0,0],["Miracle Gift 1",1,0,0],["Miracle Gift 2",2,0,0],["Miracle Gift 3",3,0,0],["Miracle Gift 4",4,0,0],["Miracle Gift 5",5,1,0],["Miracle Gift 6",6,1,0],["Miracle Gift 7",7,1,0],["Miracle Gift 8",8,1,0],["Miracle Gift 9",9,1,0],["Miracle Gift 10",10,1,0]],"d":[["Touch","—","Miracle Gift <n> allows the caster to pass knowledge of an Order (not Justice, Balance or Might) miracle of level <n> or lower to another."]]},{"e":[["Order Lace 4",0,0,0],["Order Lace 8",1,0,0],["Order Lace 12",2,0,0],["Order Lace 16",3,0,0],["Order Lace 20",4,0,0],["Order Lace 24",5,1,0],["Order Lace 28",6,1,0],["Order Lace 32",7,1,0],["Order Lace 36",8,1,0],["Order Lace 40",9,1,0],["Order Lace 44",10,1,0]],"d":[["20’","Offensive","Forces Order into a target."]]},{"e":[["Halt 1",1,0,0],["Halt 2",3,0,0],["Halt 3",5,1,0],["Halt 4",7,1,0],["Halt 5",9,1,0]],"d":[["20’","Offensive","Halt causes any target that fails to resist to stop moving for 10 seconds, or until the target takes damage."]]},{"e":[["Mass Heal Wounds 4",5,1,0],["Mass Heal Wounds 9",6,1,0],["Mass Heal Wounds 14",7,1,0],["Mass Heal Wounds 20",8,1,0],["Mass Heal Wounds 26",9,1,0],["Mass Heal Wounds 32",10,1,0]],"d":[["20’","—","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Heal Wounds <n>."]]},{"e":[["Reattach 1",5,1,0],["Reattach 2",7,1,0],["Reattach 3",9,1,0]],"d":[["Touch","—","Allows you to reattach a severed location or repair a crushed location within 15 minutes of the injury being obtained."]]},{"e":[["Mass Mend",5,1,0]],"d":[["20’","–","The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour), and everything of tha"]]},{"e":[["Repulse Demon",7,1,0]],"d":[["Self","Offensive","All Demons are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected)."]]},{"e":[["Mass Halt 1",5,1,0],["Mass Halt 2",7,1,0],["Mass Halt 3",9,1,0]],"d":[["20’","Offensive","The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Halt <n> miracle."]]}]},"Justice":{"kind":"miracle","lines":[{"e":[["Detect Lie 1",1,0,0],["Detect Lie 2",3,0,0],["Detect Lie 3",5,1,0],["Detect Lie 4",7,1,0],["Detect Lie 5",9,1,0]],"d":[["Self","Informational, Mental","This miracle allows the caster to discern whether the previous one minute’s worth of statements by a speaker within 10’ contained either a lie or a deliberately"]]},{"e":[["Truthful Aura 1",5,1,0],["Truthful Aura 2",7,1,0],["Truthful Aura 3",9,1,0]],"d":[["Self","Offensive, Mental","All characters within 10’ of the Caster must tell the truth whenever they communicate if they fail to resist."]]},{"e":[["Resurrection",7,1,0],["True Resurrection",10,1,1]],"d":[["Touch","—","Once a Resurrection has been cast on the target, then a single ‘guide’ is required who is responsible for bringing the target back to life."],["Touch","—","True Resurrection acts like Resurrection, except that the character is returned to life on his full Life Points and Body Points (including mending broken bones)"]]}]}}</script>
+
+<script>
+(() => {
+  "use strict";
+  const RULES = "https://www.bathlarp.co.uk/pages/";
+  const LOCS = ["Head", "Left Arm", "Chest", "Right Arm", "Left Leg", "Right Leg"];
+  const AREA = { "Head": "head", "Left Arm": "larm", "Chest": "chest", "Right Arm": "rarm", "Left Leg": "lleg", "Right Leg": "rleg" };
+  const LV = ["Proficiency", "Specialisation", "Expertise", "Mastery", "Advanced Mastery", "Legendary Mastery"];
+  const LVS = ["Prof", "Spec", "Exp", "Mastery", "Adv", "Legend"];
+  const ORD = ["Primary", "Secondary", "Tertiary", "Fourth", "Fifth"];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const domId = s => "x-" + s.replace(/[^a-zA-Z0-9]+/g, "-");
+  const CAST = JSON.parse(document.getElementById("castdata").textContent);
+
+  /* ---------- catalogue builders (Human, Mage column) ---------- */
+  const rows = {};
+  function reg(r) { rows[r.id] = r; return r; }
+  function chain(id, name, costs, o = {}) {
+    const locks = o.locks || costs.map((_, i) => i === 4 ? "restricted" : i === 5 ? "request" : null);
+    const labels = o.labels || LVS;
+    return reg({ id, name, kind: "chain", link: o.link, note: o.note, weapon: o.weapon, shield: o.shield,
+      levels: costs.map((c, i) => ({ id: `${id}:${i}`, label: labels[i], full: o.full ? o.full[i] : `${name} ${LV[i]}`, cost: c, lock: locks[i] })) });
+  }
+  function perLevel(id, name, k, o = {}) {
+    const n = o.n || 5;
+    return reg({ id, name, kind: "chain", link: o.link, note: o.note || `${k} × level`,
+      levels: Array.from({ length: n }, (_, i) => ({ id: `${id}:${i}`, label: `${i + 1}`, full: `${name} ${i + 1}`, cost: k * (i + 1), lock: o.lock || null })) });
+  }
+  function single(id, name, cost, o = {}) {
+    return reg({ id, name, kind: "chain", single: true, link: o.link, note: o.note, requires: o.requires,
+      levels: [{ id: `${id}:0`, label: "", full: name, cost, lock: o.lock || null }] });
+  }
+  function stepper(id, name, each, o = {}) { return reg({ id, name, kind: "stepper", each, unit: o.unit, link: o.link }); }
+  const L = a => RULES + "529#" + a;
+
+  const W = [
+    chain("w1h", "1H Weapon", [9, 18, 36, 72, 144, 288], { link: L("weapons"), weapon: { base: 4, type: "Sharp", as: "1H Sword" } }),
+    chain("w2h", "2H Weapon", [18, 36, 72, 144, 288, 576], { link: L("weapons"), weapon: { base: 7, type: "Sharp", as: "2H Sword" } }),
+    chain("dagger", "Dagger", [6, 12, 24, 48, 96, 192], { link: L("weapons"), weapon: { base: 2, type: "Sharp", as: "1H Dagger", metal: true } }),
+    chain("staff", "Staff", [9, 18, 36, 72, 144, 288], { link: L("weapons"), weapon: { base: 6, type: "Blunt", as: "2H Staff" } }),
+    chain("throwing", "Throwing", [9, 18, 36, 72, 144, 288], { link: L("weapons"), weapon: { base: 2, type: "Sharp", as: "Throwing Dagger" } }),
+    chain("longbow", "Longbow", [18, 36, 72, 144, 288, 576], { link: L("weapons"), weapon: { base: 7, type: "Sharp", as: "Longbow" } }),
+    chain("xbow1", "1H Crossbow", [12, 24, 48, 96, 192, 384], { link: L("weapons"), weapon: { base: 4, type: "Sharp", as: "1H Crossbow" } }),
+  ];
+  const SH = [
+    chain("sshield", "Small Shield", [4, 9, 18, 36, 72, 144], { link: L("weapons"), shield: true }),
+    chain("lshield", "Large Shield", [13, 27, 54, 108, 216, 432], { link: L("weapons"), shield: true }),
+  ];
+  const A = [
+    chain("leather", "Furs/Leather", [6, 12, 24, 48, 96, 192], { link: L("armour") }),
+    chain("rleather", "Reinforced Leather", [9, 18, 36, 72, 144, 288], { link: L("armour") }),
+    chain("chain", "Chain", [12, 24, 48, 96, 192, 384], { link: L("armour") }),
+    chain("banded", "Banded", [15, 30, 60, 120, 240, 480], { link: L("armour") }),
+    chain("plate", "Plate", [18, 36, 72, 144, 288, 576], { link: L("armour") }),
+    single("combo", "Combination", 15, { link: L("armour") }),
+    single("ecombo", "Enhanced Combination", 60, { link: L("armour"), requires: "combo:0" }),
+    perLevel("aadept", "Armour Adept", 30, { link: L("armour"), lock: "restricted", n: 3 }),
+  ];
+  const P = [
+    single("ambi", "Ambidexterity", 20, { link: L("physical") }),
+    chain("str", "Strength", [40, 60, 90, 180, 360], { link: L("physical"), labels: ["Strength", "Double", "Triple", "Quadruple", "Quintuple"], full: ["Strength", "Double Strength", "Triple Strength", "Quadruple Strength", "Quintuple Strength"], locks: [null, null, null, null, null] }),
+    perLevel("dex", "Dexterity", 12, { link: L("physical") }),
+    perLevel("mia", "Manoeuvre in Armour", 12, { link: L("physical") }),
+    perLevel("tough", "Toughness", 20, { link: L("physical") }),
+    perLevel("will", "Willpower", 6, { link: L("physical") }),
+  ];
+  const MED = [
+    single("sbb", "Set Broken Bone", 6, { link: L("medical") }), single("dw", "Discern Wounds", 6, { link: L("medical") }),
+    single("dd", "Discern Disease", 6, { link: L("medical") }), single("dsi", "Discern Spiritual Influence", 3, { link: L("medical") }),
+    single("dss", "Discern Spiritual Strength", 3, { link: L("medical") }), single("dpo", "Discern Poisoning", 6, { link: L("medical") }),
+    single("dpa", "Discern Paralysis", 6, { link: L("medical") }),
+  ];
+  const MAG = [
+    single("srunes", "Read/Write School Runes", 2, { link: L("magic") }),
+    stepper("emana", "Enhance Mana", 1, { link: L("magic"), unit: "1 CP per point (up to the threshold of 60)" }),
+    single("meditate", "Meditate", 6, { link: L("magic") }),
+    single("cabal", "Work with Cabal", 12, { link: L("magic") }),
+    perLevel("madept", "Magic Adept", 10, { link: L("magic"), lock: "restricted", n: 3 }),
+  ];
+  const REL = [
+    single("prunes", "Read/Write Path Runes", 3, { link: L("religious") }),
+    stepper("istand", "Improve Standing", 2, { link: L("religious"), unit: "2 CP per point" }),
+    single("prayer", "Prayer", 12, { link: L("religious") }),
+    single("conclave", "Work with Conclave", 24, { link: L("religious") }),
+    perLevel("radept", "Miracle Adept", 30, { link: L("religious"), lock: "restricted", n: 3 }),
+  ];
+  const K = [
+    chain("rcre", "Recognise Creature", [3, 6, 12, 24, 48, 96], { link: L("knowledge") }),
+    chain("clore", "Creature Lore", [15, 22, 33, 49, 74, 110], { link: L("knowledge") }),
+    chain("rsmell", "Recognise Smell", [3, 6, 12, 24, 48, 96], { link: L("knowledge") }),
+    chain("flore", "Forager Lore", [4, 9, 18, 36, 72, 144], { link: L("knowledge") }),
+    chain("rtrack", "Recognise Tracks", [3, 6, 12, 24, 48, 96], { link: L("knowledge") }),
+    single("evaluate", "Evaluate", 6, { link: L("knowledge") }),
+    stepper("bg", "Background Skills", 5, { link: L("knowledge"), unit: "5 CP each" }),
+  ];
+  const SUB = [
+    chain("backstab", "Backstab", [30, 60, 120, 240, 480, 960], { link: L("subterfuge"), locks: [null, "restricted", "restricted", "restricted", "restricted", "request"] }),
+    chain("sniping", "Sniping", [60, 120, 240, 480, 960, 1920], { link: L("subterfuge"), locks: [null, "restricted", "restricted", "restricted", "restricted", "request"] }),
+  ];
+  const MAN = [
+    single("msha", "Make Superior Heavy Armour", 240, { link: L("manufacture") }),
+    single("msmw", "Make Superior Melee Weapon", 240, { link: L("manufacture") }),
+    single("msmi", "Make Superior Missile Weapon", 240, { link: L("manufacture") }),
+  ];
+
+  /* ---------- castings from the rules data ---------- */
+  const baseOf = n => n.replace(/\s+(\d+|\([TRS]\))$/, "");
+  const RANK_FOR = [2, 2, 2, 2, 2, 15, 20, 30, 40, 55, 70, 85, 100, 120, 140, 160];
+  function classify(t, x) {
+    if (/weapon/i.test(x) && /damage/i.test(x) && !/Offensive/.test(t)) return "Weapon";
+    if (/^Heals/.test(x)) return "Healing";
+    if (/Offensive/.test(t)) return "Offensive";
+    if (/Defensive|Protective/.test(t) || /protection|ablative/i.test(x)) return "Defensive";
+    return "Other";
+  }
+  // per × (level + 1 + order + shift): the school order surcharge, and Paths' "one level higher".
+  function buildList(listName, per, casting, ord, o = {}) {
+    const d = CAST[listName], prefix = o.prefix || listName, shift = o.shift || 0;
+    return d.lines.map((ln, i) => {
+      const bases = [...new Set(ln.e.map(e => baseOf(e[0])))];
+      const name = bases.length === 1 ? bases[0] : bases.slice(0, 2).join(" / ") + (bases.length > 2 ? " …" : "");
+      const [r0, t0, x0] = ln.d[0];
+      return reg({ id: `${prefix}-${i}`, name, kind: "chain", casting, list: listName, path: o.path, shift, range: r0, type: t0, fx: x0,
+        akind: classify(t0, x0),
+        levels: ln.e.map(([nm, l, req, di]) => ({ id: `${prefix}-${i}:${nm}`, label: bases.length === 1 && nm !== bases[0] ? nm.slice(bases[0].length + 1) : nm, full: nm, cost: per * (l + 1 + ord + shift), lvl: l, minRank: RANK_FOR[Math.min(15, l + shift)], lock: req ? "request" : null, d: ln.d[di] })) });
+    });
+  }
+  function ritualRow(id, name, costFn, note) {
+    return reg({ id, name, kind: "chain", ritual: true, note,
+      levels: Array.from({ length: 16 }, (_, l) => ({ id: `${id}:${l}`, label: `${l}`, full: `${name} ${l}`, cost: costFn(l), lvl: l, minRank: RANK_FOR[l], lock: l >= 5 ? "request" : null })) });
+  }
+  const SCHOOL_ORDER = ["Fire", "Water", "Air", "Earth", "Light"];
+  const SCHOOLS = { Fire: { page: 522 }, Water: { page: 521 }, Air: { page: 520 }, Earth: { page: 523 }, Light: { page: 519 } };
+  SCHOOL_ORDER.forEach((k, i) => {
+    SCHOOLS[k].rows = buildList(k, 3, "spell", i);
+    SCHOOLS[k].ritual = ritualRow(`rit-${k}`, `Magic Ritual (${k})`, l => 12 + l + i, `12 + level${i ? ` + ${i} (${["", "secondary", "tertiary", "fourth", "fifth"][i]} school)` : ""}`);
+  });
+  const PATHS = {
+    Life: { p: 1, lists: [["Life", 0]], page: 493 },
+    Order: { p: 1, lists: [["Order", 0]], page: 239 },
+    Justice: { p: 2, lists: [["Justice", 0], ["Life", 1], ["Order", 1]], page: 240 },
+    Freedom: { p: 2, lists: [] }, Balance: { p: 4, lists: [] }, Might: { p: 2, lists: [] }, Chaos: { p: 1, lists: [] }, Death: { p: 1, lists: [] },
+  };
+  for (const [k, P] of Object.entries(PATHS)) {
+    P.rows = P.lists.flatMap(([ln, sh]) => buildList(ln, 6, "miracle", 0, { prefix: `${k}/${ln}`, shift: sh, path: k }));
+    P.ceremony = ritualRow(`cer-${k}`, `Religious Ceremony (${k})`, l => P.p * (24 + l), `principles × (24 + level), ${P.p} principle${P.p > 1 ? "s" : ""}`);
+  }
+
+  const TABS = [
+    { id: "basics", label: "Basics" },
+    { id: "weapons", label: "Weapons & Shields", groups: [["Weapons", W], ["Shields", SH]] },
+    { id: "armour", label: "Armour" },
+    { id: "physical", label: "Physical & Mental", groups: [["", P]] },
+    { id: "medical", label: "Medical", groups: [["", MED]] },
+    { id: "magic", label: "Magic" },
+    { id: "miracles", label: "Miracles" },
+    { id: "knowledge", label: "Knowledge", groups: [["", K]] },
+    { id: "subterfuge", label: "Subterfuge", groups: [["", SUB]], lede: "Create Trap is priced per trap, like spells; it would get a trap picker here." },
+    { id: "manufacture", label: "Manufacture", groups: [["", MAN]] },
+    { id: "history", label: "History", extra: true },
+  ];
+  const TAB_OF = {};
+  for (const t of TABS) for (const [, rs] of (t.groups || [])) for (const r of rs) TAB_OF[r.id] = t.id;
+  for (const r of A) TAB_OF[r.id] = "armour";
+  for (const r of MAG) TAB_OF[r.id] = "magic";
+  for (const r of REL) TAB_OF[r.id] = "miracles";
+  for (const s of Object.values(SCHOOLS)) for (const r of [...s.rows, s.ritual]) TAB_OF[r.id] = "magic";
+  for (const p of Object.values(PATHS)) for (const r of [...p.rows, p.ceremony]) TAB_OF[r.id] = "miracles";
+
+  /* ---------- state ---------- */
+  const S = {
+    name: "Wren Halloway", race: "Human", cls: "Mage", cls2: "", guild: "Circle", guildRank: 3, background: "Apprentice scribe",
+    earned: 0, tab: "magic", stab: "spells", school: "Fire", schools: ["Fire", "Water", "Air", "Earth"], path: "", split: 0.43,
+    group: "school", kindF: "All", q: "", compact: false, fopen: false, mode: "instant", scope: "all", hadBlock: false,
+    created: [{ name: "Warming Glow 2", list: "Fire", lvl: 1, range: "Self", akind: "Other", fx: "Made-up example: keeps everyone in a 10′ circle warm for an hour." }],
+    owned: new Set(), counts: { emana: 0, bg: 0, istand: 0 }, open: new Set(["Chest", "Left Arm"]),
+    active: new Set(), wcast: new Set(), history: [], flash: null,
+    items: [
+      { id: "jerkin", name: "Leather jerkin", type: "leather", label: "Leather", base: 2, locs: new Set(["Chest"]), worn: true },
+      { id: "bracers", name: "Reinforced leather bracers", type: "rleather", label: "Reinforced Leather", base: 3, locs: new Set(["Left Arm", "Right Arm"]), worn: true },
+      { id: "cap", name: "Leather cap", type: "leather", label: "Leather", base: 2, locs: new Set(["Head"]), worn: false },
+    ],
+  };
+  const level = id => rows[id.split(":")[0]].levels.find(l => l.id === id);
+  const lineByFirst = (list, first) => rows[Object.keys(rows).find(k => k.startsWith(list + "-") && rows[k].levels[0].full === first)];
+
+  // Wren's career, in order: [row id or "list|first entry", levels owned] or ["step", id, n] or ["event", text].
+  const SEED = [
+    ["event", "Created: Human Mage, background Apprentice scribe"],
+    ["staff", 1], ["dagger", 1], ["srunes", 1], ["Fire|Fire Dart 2", 1], ["Fire|Ignite", 1], ["leather", 1],
+    ["event", "Joined the Circle (Guild Rank 1)"],
+    ["will", 1], ["step", "emana", 6], ["rit-Fire", 1], ["Fire|Fire Dart 2", 2], ["Fire|Fire Skin 1", 1], ["Water|Condense", 1], ["Water|Ice Dart 2", 1],
+    ["staff", 2], ["meditate", 1], ["Fire|Flame Blade 0", 2], ["Fire|Glowing Mark 1", 1], ["Fire|Fire Dart 2", 3],
+    ["Water|Freeze (T)", 2], ["Water|Trip", 2], ["Water|Clear Mind (T)", 1], ["step", "emana", 6],
+    ["event", "Circle Guild Rank 2"], ["rit-Fire", 3], ["rit-Water", 1],
+    ["Air|Air Blast 2", 2], ["Air|Storm Skin 1", 2], ["will", 2], ["dw", 1], ["Fire|Radiate (S)", 1], ["Fire|Destroy (T)", 2],
+    ["Water|Ice Dart 2", 3], ["Water|Coma 1", 1], ["Water|Command 1", 1], ["Water|Willpower 1", 1], ["Fire|Flash 1", 1],
+    ["step", "emana", 8], ["Fire|Fire Skin 1", 3], ["Fire|Ignite", 3], ["Fire|Flame Blade 0", 3], ["Air|Air Blast 2", 3],
+    ["event", "Circle Guild Rank 3"], ["rit-Fire", 5], ["rit-Water", 3], ["rit-Air", 2],
+    ["event", "Researched a Fire ritual: Warming Glow 2 (level 1)"],
+    ["Water|Weaken Will 1", 1], ["Water|Plant Strength", 1], ["Water|Rust (T)", 1], ["Fire|Heat Metal (T)", 1], ["Fire|Fire Dart 2", 4],
+    ["Air|Sleep 1", 1], ["Air|Wall of Air 2", 1], ["Water|Ice Blade 0", 2], ["evaluate", 1], ["step", "bg", 1], ["step", "emana", 6],
+    ["Fire|Flaming Hands 2", 2], ["Air|Shocking Grasp 4", 2], ["Air|Storm Hand 1", 2], ["Air|Blink 0", 2], ["Air|Recall 0", 1],
+    ["event", "Started Earth as a fourth school"],
+    ["Earth|Endurance 3", 2], ["Earth|Bludgeon 1", 2], ["Earth|Blade Sharp 1", 2], ["Earth|Strength", 1], ["Earth|Grip (T)", 1],
+    ["Water|Suggestion 1", 1], ["Water|Mass Trip", 1], ["Air|Float (S)", 1], ["Air|Extinguish", 1], ["step", "emana", 10],
+    ["Fire|Fire Form 1", 1], ["Water|Water Form 1", 1], ["Air|Air Bomb 2", 1], ["Air|Air Form 1", 1], ["Fire|Fire Ball 2", 1],
+  ];
+  {
+    let cum = 0;
+    const pending = [];
+    for (const s of SEED) {
+      if (s[0] === "event") { pending.push({ text: s[1], cost: 0, at: cum }); continue; }
+      if (s[0] === "step") { const r = rows[s[1]]; S.counts[s[1]] += s[2]; cum += s[2] * r.each; pending.push({ text: `${r.name} +${s[2]}`, ref: s[1], cost: s[2] * r.each, at: cum, n: s[2] }); continue; }
+      const r = s[0].includes("|") ? lineByFirst(...s[0].split("|")) : rows[s[0]];
+      for (const l of r.levels.slice(0, s[1])) {
+        if (S.owned.has(l.id)) continue;
+        S.owned.add(l.id); cum += l.cost; pending.push({ text: `Bought ${l.full}`, ref: l.id, cost: l.cost, at: cum });
+      }
+    }
+    S.earned = cum + 7;
+    const fin = Math.floor(S.earned / 10);
+    for (const p of pending) S.history.push({ ...p, rank: Math.min(fin, Math.floor(p.at / 10)) });
+  }
+
+  /* ---------- derived values ---------- */
+  const rank = () => Math.floor(S.earned / 10);
+  const ownedCount = rid => rows[rid].levels.filter(l => S.owned.has(l.id)).length;
+  const highestOwned = rid => { const o = rows[rid].levels.filter(l => S.owned.has(l.id)); return o[o.length - 1]; };
+  const nOf = full => parseInt((full.match(/(\d+)$/) || [])[1] || "0", 10);
+  function spent() {
+    let t = 0;
+    for (const id of S.owned) t += level(id).cost;
+    for (const [k, n] of Object.entries(S.counts)) t += n * rows[k].each;
+    return t;
+  }
+  function stats() {
+    return [["Life", 30], ["Mana", 2 + S.counts.emana], ["Standing", 5 + S.counts.istand], ["Death Threshold", 10],
+      ["Willpower", ownedCount("will")], ["Toughness", ownedCount("tough")], ["Dexterity", ownedCount("dex")]];
+  }
+  const castRows = () => [...Object.values(SCHOOLS).flatMap(s => s.rows), ...Object.values(PATHS).flatMap(p => p.rows)];
+  const ritLevel = rid => ownedCount(rid) - 1;
+  const hasCastings = () => castRows().some(r => ownedCount(r.id)) || SCHOOL_ORDER.some(s => ownedCount(`rit-${s}`)) || Object.keys(PATHS).some(p => ownedCount(`cer-${p}`));
+  const myPath = () => Object.keys(PATHS).find(p => PATHS[p].rows.some(r => ownedCount(r.id)) || ownedCount(`cer-${p}`)) || "";
+  // Casting a ritual of level L with ritual skill R (Rituals page, Casting Damage table).
+  function band(L, R, pen) {
+    const Le = L + pen;
+    if (R < 0) return { cls: "unsk", Le, dmg: null, dt: 0, text: "no ritual skill: unskilled (needs a script; success not guaranteed without one)" };
+    const diff = R - Le, dmg = diff >= 1 ? 0 : 20 + 20 * -diff, dt = diff >= 0 ? 0 : -diff;
+    const cls = L > 2 * R ? "out" : diff >= 1 ? "safe" : diff === 0 ? "edge" : "hurt";
+    return { cls, Le, dmg, dt, text: `${dmg} Life damage${dt ? `, ${dt} Death Threshold lost` : ""}${cls === "out" ? " · beyond twice the ritual level: can't script it" : ""}` };
+  }
+  function known(casting) {
+    return castRows().filter(r => r.casting === casting && ownedCount(r.id)).map(r => {
+      const own = r.levels.filter(l => S.owned.has(l.id));
+      const top = own[own.length - 1];
+      const [range, type, fx] = top.d;
+      return { r, top, lower: own.slice(0, -1).map(l => l.label), range, akind: classify(type, fx, top.full), fx: fx.replace(/<n>/g, nOf(top.full) || "n") };
+    });
+  }
+  const protections = () => known("spell").concat(known("miracle")).filter(k => /points of Power protection/.test(k.fx));
+  const weaponCasts = () => known("spell").concat(known("miracle")).filter(k => k.akind === "Weapon" && /damage/.test(k.fx));
+  function armourAt(loc) {
+    const layers = [];
+    for (const it of S.items) {
+      if (!it.worn || !it.locs.has(loc)) continue;
+      const k = ownedCount(it.type);
+      const pts = k === 0 ? Math.floor(it.base / 2) : it.base + (k - 1);
+      layers.push({ src: it.name, pts, kind: "Normal", why: k === 0 ? `no ${it.label} skill: ${it.base} halved` : `${it.label} ${LV[k - 1]}`, halved: k === 0 });
+    }
+    layers.sort((a, b) => b.pts - a.pts);
+    layers.forEach((l, i) => { if (i > 0) { l.off = true; l.why = "only the best piece counts without Combination"; } });
+    if (S.active.has("strengthen") && layers.length) layers.push({ src: "Strengthen 2 (cast on you)", pts: 2, kind: "Normal", why: "casting" });
+    const pw = protections().filter(p => S.active.has(p.r.id)).map(p => ({ src: p.top.full, pts: nOf(p.top.full), kind: "Power", why: "casting" })).sort((a, b) => b.pts - a.pts);
+    pw.forEach((l, i) => { if (i > 0) { l.off = true; l.why = "assumed not to stack"; } });
+    layers.push(...pw);
+    const normal = layers.filter(l => l.kind === "Normal" && !l.off).reduce((a, l) => a + l.pts, 0);
+    const power = layers.filter(l => l.kind === "Power" && !l.off).reduce((a, l) => a + l.pts, 0);
+    return { layers, normal, power, halved: layers.some(l => l.halved && !l.off) };
+  }
+  function castingPenalty() {
+    let pts = 0;
+    for (const it of S.items) if (it.worn) pts += it.locs.size * it.base * (ownedCount(it.type) ? 1 : 2);
+    return { pts, pen: Math.ceil(pts / 6) };
+  }
+  function findings() {
+    const f = [];
+    const left = S.earned - spent();
+    if (left < 0) f.push({ sev: "block", msg: `Over budget: ${-left} CP more spent than earned.`, from: "Totals", tab: "history" });
+    for (const id of S.owned) {
+      const lv = level(id), rid = id.split(":")[0];
+      if (lv.lock === "request") f.push({ sev: "warn", msg: `${lv.full} needs Character Ref approval before it counts.`, from: tabLabel(TAB_OF[rid]), tab: TAB_OF[rid], el: domId(id), row: rid });
+    }
+    for (const it of S.items) if (it.worn && it.locs.size && !ownedCount(it.type)) f.push({ sev: "warn", msg: `${it.name}: no ${it.label} skill, so its protection is halved and its casting penalty doubled.`, from: "Armour", tab: "armour", el: domId("item-" + it.id) });
+    const cp = castingPenalty();
+    if (cp.pen) f.push({ sev: "note", msg: `Casting penalty ${cp.pen} from armour (${cp.pts} armour points ÷ 6, rounded up).`, from: "Armour", tab: "armour", el: "x-penalty" });
+    if (left > 0) f.push({ sev: "note", msg: `${left} CP unspent.`, from: "Totals", tab: "history" });
+    const next = (rank() + 1) * 10;
+    f.push({ sev: "note", msg: `Rank ${rank() + 1} at ${next} CP earned (${next - S.earned} more).`, from: "Basics", tab: "basics", el: "x-earned" });
+    const order = { block: 0, warn: 1, note: 2 };
+    return f.sort((a, b) => order[a.sev] - order[b.sev]);
+  }
+  const tabLabel = id => (TABS.find(t => t.id === id) || {}).label || id;
+
+  /* ---------- actions ---------- */
+  function clickLevel(id) {
+    const r = rows[id.split(":")[0]];
+    const idx = r.levels.findIndex(l => l.id === id);
+    if (S.owned.has(id)) {
+      const gone = r.levels.slice(idx).filter(l => S.owned.has(l.id));
+      gone.forEach(l => S.owned.delete(l.id));
+      if (r.id === "combo") S.owned.delete("ecombo:0");
+      S.history = S.history.filter(h => !gone.some(l => l.id === h.ref) && !(r.id === "combo" && h.ref === "ecombo:0"));
+      toast(`Removed ${gone.map(l => l.full).join(", ")}: ${gone.reduce((a, l) => a + l.cost, 0)} CP back.`);
+    } else {
+      const want = r.levels.slice(0, idx + 1).filter(l => !S.owned.has(l.id));
+      const blocked = want.find(l => l.lock === "restricted");
+      if (blocked) return toast(`${blocked.full} is restricted: the Circle doesn't teach it in this example.`);
+      const early = want.find(l => l.minRank > rank());
+      if (early) return toast(`${early.full} needs Rank ${early.minRank}.`);
+      if (r.casting === "miracle" && myPath() && r.path !== myPath()) return toast(`Wren follows ${myPath()}: miracles from another Path can't be learnt.`);
+      if (r.requires && !S.owned.has(r.requires)) return toast(`${r.name} needs ${level(r.requires).full} first.`);
+      for (const l of want) { S.owned.add(l.id); S.history.push({ rank: rank(), text: `Bought ${l.full}`, ref: l.id, cost: l.cost, isNew: true }); }
+      toast(`Bought ${want.map(l => l.full).join(", ")}: ${want.reduce((a, l) => a + l.cost, 0)} CP.`);
+    }
+    S.flash = domId(id);
+    render();
+  }
+  function step(rid, d) {
+    const r = rows[rid];
+    if (S.counts[rid] + d < 0) return;
+    S.counts[rid] += d;
+    let h = S.history.find(x => x.ref === rid && x.isNew);
+    if (!h) { h = { rank: rank(), ref: rid, n: 0, isNew: true }; S.history.push(h); }
+    h.n += d; h.cost = h.n * r.each; h.text = `${r.name} ${h.n >= 0 ? "+" : "−"}${Math.abs(h.n)}`;
+    if (h.n === 0) S.history = S.history.filter(x => x !== h);
+    render();
+  }
+  function openRow(rid) {
+    const r = rows[rid];
+    S.tab = TAB_OF[rid];
+    if (r.casting === "spell") { S.school = r.list; if (!S.schools.includes(r.list)) S.schools.push(r.list); }
+    if (r.casting === "miracle") S.path = r.list;
+    S.flash = domId("row-" + rid);
+    render();
+  }
+
+  /* ---------- rendering: summary, main tabs ---------- */
+  let lastStats = null;
+  function renderSummary() {
+    const sp = spent(), left = S.earned - sp, st = stats();
+    const cls = S.cls2 ? `${S.cls} / ${S.cls2}` : S.cls;
+    document.getElementById("summary").innerHTML = `
+      <div class="ident"><span class="name">${esc(S.name)}</span><span class="dot">·</span><span class="meta">${esc(S.race)}</span><span class="dot">·</span><span class="meta">${esc(cls)}</span><span class="dot">·</span><span class="meta">${esc(S.guild || "No guild")}${S.guild ? ` <span style="color:var(--muted);font-weight:400">(Guild Rank ${S.guildRank})</span>` : ""}</span></div>
+      <div class="totals">
+        <span><span class="lbl">Rank</span><span class="big num">${rank()}</span></span>
+        <span><span class="lbl">CP</span><span class="big num">${sp}</span><span class="num" style="color:var(--muted)"> / ${S.earned}</span></span>
+        <span class="chip ${left < 0 ? "bad" : "ok"} num">${left < 0 ? `${-left} over` : `${left} unspent`}</span>
+      </div>
+      <div class="stats">${st.map(([k, v], i) => `<span class="stat${lastStats && lastStats[i][1] !== v ? " changed" : ""}"><span class="k">${k}</span><span class="v">${v}</span></span>`).join("")}<span class="nb">7</span></div>`;
+    lastStats = st;
+    document.getElementById("wtitle").textContent = `${S.name}.yaml · TonyLARP Character Creator`;
+  }
+  function renderTabs() {
+    const ownedIn = id => [...S.owned].filter(x => TAB_OF[x.split(":")[0]] === id).length;
+    document.getElementById("tabs").innerHTML = TABS.map(t => {
+      const c = t.id === "basics" || t.extra ? 0 : ownedIn(t.id);
+      return `<button class="tab${t.extra ? " extra" : ""}" role="tab" aria-selected="${S.tab === t.id}" data-tab="${t.id}">${t.label}${c ? `<span class="cnt">${c}</span>` : ""}</button>`;
+    }).join("");
+  }
+  function pillHtml(r, l, i) {
+    const owned = S.owned.has(l.id);
+    const firstUn = r.levels.findIndex(x => !S.owned.has(x.id));
+    const reqMissing = r.requires && !S.owned.has(r.requires);
+    const rankLock = !owned && l.minRank > rank();
+    const locked = !owned && (l.lock === "restricted" || reqMissing || rankLock);
+    const cum = r.levels.slice(0, i + 1).filter(x => !S.owned.has(x.id));
+    let title;
+    if (owned) title = `Owned. Click to remove ${l.full}${S.owned.has(r.levels[i + 1]?.id) ? " and the levels above it" : ""}.`;
+    else if (l.lock === "restricted") title = `Restricted: needs a guild that teaches ${l.full}. The Circle doesn't, in this example.`;
+    else if (reqMissing) title = `Needs ${level(r.requires).full} first.`;
+    else if (rankLock) title = `Needs Rank ${l.minRank} (rank table, ${r.ritual ? "ritual" : "instant-cast"} column).`;
+    else if (cum.length > 1) title = `Buy ${cum.map(x => x.label || x.full).join(" + ")} = ${cum.reduce((a, x) => a + x.cost, 0)} CP`;
+    else title = `Buy ${l.full}: ${l.cost} CP`;
+    if (!owned && l.lock === "request") title += " · Needs Character Ref approval.";
+    if (l.lvl !== undefined) title = `Level ${l.lvl}. ` + title;
+    const lbl = r.single ? (owned ? "Owned" : "Buy") : l.label;
+    const tag = l.lock === "restricted" ? '<span class="tag">LOCK</span>' : rankLock ? `<span class="tag">R${l.minRank}</span>` : l.lock === "request" ? '<span class="tag">REF</span>' : "";
+    const cls = ["pill", owned && "owned", !owned && i === firstUn && !locked && "next", locked && "locked", rankLock && "ranklock"].filter(Boolean).join(" ");
+    return `<button class="${cls}" id="${domId(l.id)}" data-level="${esc(l.id)}" title="${esc(title)}" aria-pressed="${owned}" ${locked ? 'aria-disabled="true"' : ""}><span class="lbl">${esc(lbl)}</span><span class="cost">${l.cost} CP</span>${tag}</button>`;
+  }
+  function rowHtml(r) {
+    const note = r.casting ? `${r.range || ""}${r.type && r.type !== "—" && r.type !== "–" ? " · " + r.type : ""}` : r.note;
+    const name = `<div class="rname">${esc(r.name)}${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" title="Rules page">↗</a>` : ""}${note ? `<span class="rnote">${esc(note)}</span>` : ""}</div>`;
+    if (r.kind === "stepper") return `<div class="row" id="${domId("row-" + r.id)}">${name}<div><span class="stepper"><button data-step="${r.id}" data-d="-1" aria-label="One less">−</button><span class="val">${S.counts[r.id]}</span><button data-step="${r.id}" data-d="1" aria-label="One more">+</button></span><span class="stepper-note">${esc(r.unit)} · ${S.counts[r.id] * r.each} CP</span></div></div>`;
+    return `<div class="row" id="${domId("row-" + r.id)}">${name}<div class="ladder">${r.levels.map((l, i) => pillHtml(r, l, i)).join("")}</div></div>`;
+  }
+  const legend = `<div class="legend"><span class="pill owned"><span class="lbl">Owned</span></span><span class="pill next"><span class="lbl">Next</span></span><span class="pill locked"><span class="lbl">Locked</span></span><span>REF = needs Character Ref approval · click a later level to buy up to it</span></div>`;
+  const groupsHtml = groups => groups.map(([title, rs]) => `${title ? `<h3>${title}</h3>` : ""}${rs.map(rowHtml).join("")}`).join("");
+
+  function renderPanel() {
+    const p = document.getElementById("panel");
+    const t = TABS.find(x => x.id === S.tab);
+    if (t.groups) p.innerHTML = `<h2>${t.label}</h2><p class="lede">${t.lede ? esc(t.lede) + " " : ""}Costs shown are for ${esc(S.race)} ${esc(S.cls)} in the ${esc(S.guild)}, now.</p>${legend}${groupsHtml(t.groups)}`;
+    else p.innerHTML = { armour: armourPanel, magic: magicPanel, miracles: miraclesPanel, basics: basicsPanel, history: historyPanel }[S.tab]();
+  }
+  function castToggleRows(per) {
+    const rowsHtml = [];
+    rowsHtml.push(`<tr class="${S.active.has("strengthen") ? "" : "off"}"><td><label><input type="checkbox" data-act="strengthen" ${S.active.has("strengthen") ? "checked" : ""}> Strengthen 2</label><span class="sub">Cast on you by someone else · +2 Normal on armoured locations</span></td>${LOCS.map(l => `<td>${S.active.has("strengthen") && per[l].layers.some(x => x.kind === "Normal" && x.why !== "casting" && !x.off) ? "+2" : "–"}</td>`).join("")}</tr>`);
+    for (const p of protections()) {
+      const on = S.active.has(p.r.id);
+      rowsHtml.push(`<tr class="${on ? "" : "off"}"><td><label><input type="checkbox" data-act="${p.r.id}" ${on ? "checked" : ""}> ${esc(p.top.full)}</label><span class="sub">Your spell · Power protection</span></td>${LOCS.map(() => `<td>${on ? nOf(p.top.full) + "P" : "–"}</td>`).join("")}</tr>`);
+    }
+    return rowsHtml.join("");
+  }
+  function armourPanel() {
+    const per = Object.fromEntries(LOCS.map(l => [l, armourAt(l)]));
+    const cp = castingPenalty();
+    const itemRows = S.items.map(it => {
+      const k = ownedCount(it.type);
+      return `<tr id="${domId("item-" + it.id)}" class="${it.worn ? "" : "off"}"><td><label><input type="checkbox" data-wear="${it.id}" ${it.worn ? "checked" : ""}> ${esc(it.name)}</label><span class="sub">${esc(it.label)}, ${it.base} Normal · ${k ? `skill: ${LV[k - 1]}` : "no skill"}</span></td>${LOCS.map(l => {
+        const on = it.locs.has(l);
+        return `<td><button class="cell${on ? " on" : ""}${on && !k ? " halved" : ""}" data-cover="${it.id}|${l}" title="${on ? "Covers" : "Doesn't cover"} ${l}. Click to change.">${on ? (k ? it.base + k - 1 : Math.floor(it.base / 2)) : "–"}</button></td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    return `<h2>Armour</h2>
+      <p class="lede">What is worn where, and what each layer gives each location. Click a cell to change what a piece covers. The Defence tab of the sheet shows the totals.</p>
+      <h3>Worn armour and castings</h3>
+      <div class="tablewrap"><table class="layers">
+        <thead><tr><th>Layer</th>${LOCS.map(l => `<th>${l}</th>`).join("")}</tr></thead>
+        <tbody>${itemRows}${castToggleRows(per)}
+          <tr class="total"><td>Total (Normal / Power)</td>${LOCS.map(l => `<td>${per[l].normal}${per[l].power ? ` / ${per[l].power}P` : ""}</td>`).join("")}</tr>
+        </tbody></table></div>
+      <div class="armour-foot"><span id="x-penalty">Armour points ${cp.pts} → casting / Dexterity penalty <b class="num">${cp.pen}</b></span><button class="toggle" data-toast="Add armour: pick a type, then the locations it covers.">+ Add armour piece</button></div>
+      <h3>Armour skills</h3>${legend}${A.map(rowHtml).join("")}`;
+  }
+  function magicPanel() {
+    const others = Object.keys(SCHOOLS).filter(s => !S.schools.includes(s));
+    const sch = SCHOOLS[S.school];
+    const R = ritLevel(sch.ritual.id);
+    return `<h2>Magic</h2>
+      <p class="lede">Schools in the order they were learnt (the order adds to every school-dependent cost), then the chosen school's ritual level and spells. Learn Spell costs 3 × (level + 1 + school order) for a Mage. Hover a pill for its level.</p>
+      <h3>Schools</h3>
+      <div class="schools">${S.schools.map((s, i) => { const r = ritLevel(SCHOOLS[s].ritual.id); return `<button class="school" aria-pressed="${S.school === s}" data-school="${s}"><span class="ord">${ORD[i]}</span><b>${s}</b><span class="num" style="color:var(--muted);font-size:12px">${SCHOOLS[s].rows.filter(r => ownedCount(r.id)).length} spells</span>${r >= 0 ? `<span class="ritchip">RITUAL ${r}</span>` : ""}</button>`; }).join("")}
+        ${others.length ? `<select class="addsel" id="addSchool" aria-label="Add a school"><option value="">+ Add school…</option>${others.map(o => `<option>${o}</option>`).join("")}</select>` : ""}</div>
+      <h3>${esc(S.school)} ritual level</h3>
+      <p class="lede" style="margin:0 0 6px">${R >= 0 ? `With Magic Ritual (${esc(S.school)}) ${R}, Wren has every ${esc(S.school)} spell of level ${R} or lower as a ritual (not as an instant), can modify existing rituals up to level ${2 * R}, and casts rituals below level ${R} without damage.` : `No Magic Ritual (${esc(S.school)}) yet.`} See the Spells sheet's Ritual view.</p>
+      ${legend}${rowHtml(sch.ritual)}
+      <h3>${esc(S.school)} spells <a href="${RULES}${sch.page}" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;color:var(--muted)">rules ↗</a></h3>
+      ${sch.rows.map(rowHtml).join("")}
+      <h3>Magic skills</h3>${MAG.map(rowHtml).join("")}`;
+  }
+  function miraclesPanel() {
+    const fixed = myPath();
+    if (fixed) S.path = fixed;
+    const p = S.path ? PATHS[S.path] : null;
+    let list;
+    if (!p) list = `<div class="empty">No Path yet. Choose one above to see its miracles and ceremony level. A Mage pays 6 × (level + 1) per miracle.</div>`;
+    else if (!p.rows.length) list = `<div class="empty">The ${esc(S.path)} miracle lists would load here from the rules data (filled in for the mockup: Life, Order and Justice).</div>`;
+    else {
+      const R = ritLevel(p.ceremony.id);
+      list = `<h3>Ceremony level</h3><p class="lede" style="margin:0 0 6px">${R >= 0 ? `Religious Ceremony (${esc(S.path)}) ${R}: ceremonies up to level ${R} created, up to ${2 * R} modified, below ${R} cast without damage.` : `No Religious Ceremony (${esc(S.path)}) yet.`} It covers every Principle of the Path.</p>${legend}${rowHtml(p.ceremony)}`
+        + p.lists.map(([ln, sh]) => `<h3>${esc(ln)} miracles${sh ? " · learnt one level higher" : ln === S.path && p.lists.length > 1 ? " · the Path's own" : ""}</h3>${p.rows.filter(r => r.list === ln).map(rowHtml).join("")}`).join("");
+    }
+    return `<h2>Miracles</h2>
+      <p class="lede">The Path, then its ceremony level and the miracles it gives access to. The Path is fixed once the first miracle or ceremony level is bought.</p>
+      <h3>Path</h3>
+      <div class="schools"><select class="addsel" id="pathSel" aria-label="Path" ${fixed ? "disabled" : ""}><option value="">Choose a Path…</option>${Object.keys(PATHS).map(k => `<option ${S.path === k ? "selected" : ""}>${k}</option>`).join("")}</select>${fixed ? `<span class="lede" style="margin:0">Fixed: Wren has bought from ${esc(fixed)}.</span>` : ""}</div>
+      ${list}
+      <h3>Religious skills</h3>${REL.map(rowHtml).join("")}`;
+  }
+  function basicsPanel() {
+    const opt = (list, v) => list.map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("");
+    const races = ["Human", "Elf", "Half-Elf", "Half-Orc", "Half-Ogre", "Amazon", "Barbarian"];
+    const classes = ["Warrior", "Priest", "Scout", "Mage"];
+    const guilds = ["", "Archers", "Artificers", "Artisans", "Bladesingers", "Bounty Hunters", "Circle", "Demon Hunters", "Druids", "Foresters", "Gladiators", "Guards", "Healers", "Humacti", "Paladins", "Pathfinders", "Temple of Life", "Temple of Order", "Towers", "Wardens"];
+    return `<h2>Basics</h2>
+      <p class="lede">Who the character is. These fill the summary strip at the top. Changing race, class or guild after creation adds an event at the current Rank, and everything bought after it is priced again.</p>
+      <div class="form">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" value="${esc(S.name)}"></div>
+        <div class="field"><label for="f-race">Race</label><select id="f-race">${opt(races, S.race)}</select><span class="hint">At creation only.</span></div>
+        <div class="field"><label for="f-cls">Class</label><select id="f-cls">${opt(classes, S.cls)}</select></div>
+        <div class="field"><label for="f-cls2">Second class (multi-class)</label><select id="f-cls2"><option value="">None</option>${opt(classes.filter(c => c !== S.cls), S.cls2)}</select><span class="hint">Costs are averaged across the classes.</span></div>
+        <div class="field"><label for="f-guild">Guild</label><select id="f-guild">${guilds.map(g => `<option value="${g}" ${g === S.guild ? "selected" : ""}>${g || "No guild"}</option>`).join("")}</select><span class="hint">Joining or leaving is an event at a Rank.</span></div>
+        <div class="field"><label for="f-grank">Guild Rank</label><input id="f-grank" type="number" min="1" max="10" value="${S.guildRank}"></div>
+        <div class="field"><label for="f-bg">Background</label><input id="f-bg" value="${esc(S.background)}"></div>
+        <div class="field" id="x-earned"><label for="f-earned">CP earned</label><input id="f-earned" type="number" min="0" step="1" value="${S.earned}"><span class="hint">Rank = CP earned ÷ 10, rounded down.</span></div>
+      </div>`;
+  }
+  function historyPanel() {
+    const h = [...S.history].sort((a, b) => a.rank - b.rank);
+    let prev = -1;
+    return `<h2>History</h2>
+      <p class="lede">The character as a timeline: each event at the Rank it happened. Save files are made of this, and every purchase is priced by the race, class and guild of its time. New rows from this session are highlighted.</p>
+      <div class="tablewrap"><table class="hist"><thead><tr><th class="r">Rank</th><th>Event</th><th class="r">CP</th></tr></thead><tbody>
+      ${h.map(e => { const start = e.rank !== prev; prev = e.rank; return `<tr class="${start ? "rank-start" : ""} ${e.isNew ? "new" : ""}"><td class="r">${start ? e.rank : ""}</td><td>${esc(e.text)}</td><td class="r">${e.cost ? e.cost : ""}</td></tr>`; }).join("")}
+      <tr class="rank-start"><td class="r"></td><td><b>Total spent</b></td><td class="r"><b>${spent()}</b></td></tr>
+      </tbody></table></div>`;
+  }
+
+  /* ---------- rendering: the sheet ---------- */
+  const STABS = [["defence", "Defence"], ["weapons", "Weapons"], ["spells", "Spells"], ["miracles", "Miracles"]];
+  function renderSheetTabs() {
+    const c = { defence: "", weapons: W.filter(r => ownedCount(r.id)).length, spells: known("spell").length, miracles: known("miracle").length };
+    document.getElementById("stabs").innerHTML = `<span class="sheet-title">Sheet</span>${STABS.map(([id, label]) => `<button class="tab" role="tab" aria-selected="${S.stab === id}" data-stab="${id}">${label}${c[id] ? `<span class="cnt">${c[id]}</span>` : ""}${id === "defence" ? '<span class="nb">1</span>' : ""}</button>`).join("")}<span class="spacer"></span><button class="widen" data-widen title="Swap the halves' proportions">${S.split > 0.5 ? "⇥ Narrow sheet" : "⇤ Widen sheet"}</button><span class="nb">3</span>`;
+  }
+  function defencePanel() {
+    const per = Object.fromEntries(LOCS.map(l => [l, armourAt(l)]));
+    const cp = castingPenalty();
+    const fig = LOCS.map(l => {
+      const a = per[l];
+      return `<div class="loc${S.open.has(l) ? " open" : ""}${a.halved ? " warn" : ""}" style="grid-area:${AREA[l]}"><span class="nm">${l}</span><span class="n">${a.normal}</span><span class="p">${a.power ? `+${a.power} Power` : ""}</span><button class="det" data-open="${l}" aria-expanded="${S.open.has(l)}">${S.open.has(l) ? "▾" : "▸"} Details</button></div>`;
+    }).join("");
+    const det = LOCS.filter(l => S.open.has(l)).map(l => {
+      const a = per[l];
+      const items = a.layers.length ? a.layers.map(x => `<li class="${x.off ? "off" : ""}"><span>${esc(x.src)} <span class="why">· ${esc(x.why)}</span></span><b class="num">${x.kind === "Power" ? x.pts + "P" : x.pts}</b></li>`).join("") : `<li><span class="why">Nothing worn here</span><b class="num">0</b></li>`;
+      return `<div class="detail"><h4><span>${l}</span><span class="num">${a.normal}${a.power ? ` + ${a.power}P` : ""}</span></h4><ul>${items}</ul></div>`;
+    }).join("");
+    const pr = protections();
+    const st = Object.fromEntries(stats());
+    return `<div class="shead"><h2>Defence</h2><span class="sub">armour by location, castings switched on below<span class="nb">5</span></span></div>
+      <div class="def-grid">
+        <div><div class="figure" aria-label="Armour by body location">${fig}</div></div>
+        <div class="kv">
+          <div><span class="k">Life</span><span class="v">${st.Life}</span></div>
+          <div><span class="k">Death Threshold</span><span class="v">${st["Death Threshold"]}</span></div>
+          <div><span class="k">Willpower</span><span class="v">${st.Willpower}</span></div>
+          <div><span class="k">Toughness</span><span class="v">${st.Toughness}</span></div>
+          <div><span class="k">Dexterity</span><span class="v">${st.Dexterity}</span></div>
+          ${hasCastings() ? `<div><span class="k">Casting penalty</span><span class="v">${cp.pen}</span><span class="h">${cp.pts} armour points ÷ 6</span></div>` : ""}
+          ${ownedCount("dex") || ownedCount("mia") ? (() => { const mia = ownedCount("mia"), pen = Math.max(0, cp.pen - mia); return `<div><span class="k">Dexterity Penalty</span><span class="v">${pen}</span><span class="h">${cp.pen} from armour${mia ? `, −${mia} Manoeuvre in Armour` : ""}; Dexterity in use ${Math.max(0, st.Dexterity - pen)}</span></div>`; })() : ""}
+        </div>
+      </div>
+      <div class="details">${det}</div>
+      <div class="sect">Protective castings</div>
+      <div class="checks">
+        <label><input type="checkbox" data-act="strengthen" ${S.active.has("strengthen") ? "checked" : ""}> Strengthen 2 <span class="why">cast on you by someone else · +2 Normal</span></label>
+        ${pr.map(p => `<label><input type="checkbox" data-act="${p.r.id}" ${S.active.has(p.r.id) ? "checked" : ""}> ${esc(p.top.full)} <span class="why">your spell · ${esc(p.fx)}</span></label>`).join("") || `<span class="why">No protective spells known.</span>`}
+      </div>`;
+  }
+  function weaponsPanel() {
+    const wc = weaponCasts();
+    const cards = W.filter(r => ownedCount(r.id)).map(r => {
+      const k = ownedCount(r.id), w = r.weapon;
+      let normal = w.base + k - 1, power = 0;
+      const extra = [];
+      const toggles = wc.filter(c => {
+        const nm = c.r.name;
+        if (/Blade Sharp/.test(nm)) return w.type === "Sharp";
+        if (/Bludgeon/.test(nm)) return w.type === "Blunt";
+        return true;
+      }).map(c => {
+        const key = `${r.id}|${c.r.id}`, on = S.wcast.has(key), n = nOf(c.top.full);
+        if (on) {
+          if (/Power damage/.test(c.fx)) { power += n; extra.push(`${c.top.full} +${n} Power`); }
+          else { const add = Math.min(n, w.base); normal += add; extra.push(`${c.top.full} +${add} Normal`); }
+        }
+        return `<label><input type="checkbox" data-wcast="${key}" ${on ? "checked" : ""}> ${esc(c.top.full)} <span class="why">${esc(c.fx)}</span></label>`;
+      }).join("");
+      return `<div class="wcard"><div class="top"><b>${esc(w.as)}</b><span class="kind">${w.type}</span></div>
+        <div class="dmg">${normal} <small>Normal</small>${power ? ` <span class="pwr">+ ${power} <small>Power</small></span>` : ""}</div>
+        <div class="meta">Base ${w.base} · ${r.name} ${LV[k - 1]}${extra.length ? " · " + extra.join(", ") : ""}</div>
+        ${toggles ? `<div class="sect" style="margin:4px 0 0">Weapon castings you know</div><div class="checks">${toggles}</div>` : ""}</div>`;
+    }).join("");
+    const shields = SH.filter(r => ownedCount(r.id)).map(r => `<div class="wcard"><div class="top"><b>${r.name}</b></div><div class="meta">${LV[ownedCount(r.id) - 1]}</div></div>`).join("");
+    return `<div class="shead"><h2>Weapons</h2><span class="sub">damage per hit; switch weapon castings on to see their effect<span class="nb">6</span></span></div>
+      <div class="wcards">${cards || `<div class="empty">No weapon skills yet.</div>`}</div>
+      <div class="sect">Shields</div>${shields ? `<div class="wcards">${shields}</div>` : `<div class="empty">No shield skills. Shield breakage would show here.</div>`}`;
+  }
+  function ritualView(casting) {
+    const pen = 0; // R241: no casting penalty in rituals
+    const q = S.q.trim().toLowerCase();
+    let groups;
+    if (casting === "spell") {
+      groups = S.schools.map((s, i) => ({ name: s, ord: ORD[i], R: ritLevel(`rit-${s}`), skill: `Magic Ritual`, rows: SCHOOLS[s].rows, created: S.created.filter(c => c.list === s) }));
+    } else {
+      const p = myPath();
+      if (!p) return "";
+      groups = PATHS[p].lists.map(([ln]) => ({ name: ln, ord: ln === p ? "the Path's own" : "Principle", R: ritLevel(`cer-${p}`), skill: `Religious Ceremony (${p})`, rows: PATHS[p].rows.filter(r => r.list === ln), created: [] }));
+    }
+    const power = casting === "spell" ? "Mana" : "Standing";
+    const body = groups.map(g => {
+      if (g.R < 0) return "";
+      const lines = g.rows.filter(r => (S.scope === "all" || ownedCount(r.id)) && (!q || r.name.toLowerCase().includes(q)));
+      const created = g.created.filter(c => !q || c.name.toLowerCase().includes(q));
+      if (!lines.length && !created.length) return "";
+      const R = g.R;
+      const bands = R < 0 ? `<span class="bands"><span class="rc unsk">unskilled</span> no ${esc(g.skill)}${casting === "spell" ? ` (${esc(g.name)})` : ""}: rituals only from a script, with damage <button class="toggle" style="padding:0 6px;font-size:11px" data-tab="${casting === "spell" ? "magic" : "miracles"}" ${casting === "spell" ? `data-goschool="${g.name}"` : ""}>buy level 0</button></span>`
+        : `<span class="bands">${R - pen >= 1 ? `<span class="rc safe">≤ ${R - 1 - pen}</span> no damage` : ""} <span class="rc edge">${R - pen}</span> 20 Life <span class="rc hurt">${R - pen + 1}–${2 * R}</span> 40+ Life, Death Threshold <span class="rc out">&gt; ${2 * R}</span> can't script${pen ? ` · armour +${pen} levels` : ""}</span>`;
+      const rowsHtml = lines.map(r => {
+        const chips = r.levels.map(l => {
+          const b = band(l.lvl, R, pen), known = S.owned.has(l.id);
+          const tip = `${l.full} · level ${l.lvl}${pen ? ` (+${pen} armour = ${b.Le})` : ""} · ${b.Le + 1} min · ${b.Le + 1} ${power} · ${b.text}${known ? " · known as an instant" : ""}`;
+          return `<span class="rc ${b.cls}${known ? " known" : ""}" title="${esc(tip)}">${esc(l.label)}</span>`;
+        }).join("");
+        const safe = R >= 0 ? r.levels.filter(l => band(l.lvl, R, pen).cls === "safe").pop() : null;
+        return `<div class="rrow"><span class="nm">${esc(r.name)}<span class="sub">${esc(r.range)}</span></span><span class="rchips">${chips}</span><span class="best">${safe ? `no damage up to ${esc(safe.full)}` : "every level does damage"}</span></div>`;
+      }).join("") + created.map(c => { const b = band(c.lvl, R, pen); return `<div class="rrow"><span class="nm">${esc(c.name)}<span class="sub">researched · ritual only</span></span><span class="rchips"><span class="rc ${b.cls} known" title="${esc(`${c.name} · level ${c.lvl} · ${b.Le + 1} min · ${b.Le + 1} ${power} · ${b.text}`)}">L${c.lvl}</span></span><span class="best">${esc(c.fx)}</span></div>`; }).join("");
+      return `<div class="ghead"><b>${esc(g.name)}</b><span class="ord">${esc(g.ord)}</span>${R >= 0 ? `<span class="ritchip">${casting === "spell" ? "RITUAL" : "CEREMONY"} ${R}</span>` : ""}<span class="cnt">${lines.length + created.length}</span>${bands}</div>${rowsHtml}`;
+    }).join("");
+    const cp = castingPenalty().pen;
+    return `<div class="ritual-ref"><span><b>Casting a ritual of level L</b> takes L + 1 minutes and L + 1 ${power}. Casting damage by (ritual skill − L): 1 or more none · 0: 20 Life · −1: 40 Life and 1 Death Threshold · each further level +20 Life, +1 Death Threshold. Components, focuses, circles and ${casting === "spell" ? "talismans" : "holy symbols"} reduce it.</span>
+      ${casting === "spell" && groups.some(g => g.R < 0) ? `<span>No ritual level yet in ${groups.filter(g => g.R < 0).map(g => esc(g.name)).join(", ")}: buy one in the Magic tab.</span>` : ""}</div>
+      <div class="splist">${body || `<div class="empty" style="grid-column:1/-1">Nothing to show.</div>`}</div>`;
+  }
+  function castListPanel(casting) {
+    const all = known(casting);
+    const title = casting === "spell" ? "Spells" : "Miracles";
+    const hasRit = casting === "spell" ? S.schools.some(s => ritLevel(`rit-${s}`) >= 0) : !!myPath();
+    if (!all.length && !hasRit) {
+      return `<div class="shead"><h2>${title}</h2></div><div class="empty">No ${title.toLowerCase()} yet.${casting === "miracle" ? " Choose a Path in the Miracles tab and buy one, or load the example: Wren follows Justice, with a few Life, Order and Justice miracles and Religious Ceremony (Justice) 2. The CP it costs are added to CP earned." : ""}<br>${casting === "miracle" ? `<button class="toggle" data-seedjustice>Load the Justice example</button> ` : ""}<button class="toggle" data-tab="${casting === "spell" ? "magic" : "miracles"}">Open the ${casting === "spell" ? "Magic" : "Miracles"} tab</button></div>`;
+    }
+    const modeBar = `<span class="seg"><button data-mode="instant" aria-pressed="${S.mode === "instant"}">Instant</button><button data-mode="ritual" aria-pressed="${S.mode === "ritual"}">${casting === "spell" ? "Ritual" : "Ceremony"}</button></span>`;
+    const q = S.q.trim().toLowerCase();
+    const levels = all.reduce((a, x) => a + x.r.levels.filter(l => S.owned.has(l.id)).length, 0);
+    const head = `<div class="shead"><h2>${title}</h2><span class="sub num">${all.length} lines · ${levels} levels known${casting === "spell" ? ` · Mana ${2 + S.counts.emana}` : ` · Standing ${5 + S.counts.istand}`}</span><span class="nb">2</span></div>`;
+    if (S.mode === "ritual") {
+      return `${head}<div class="tools">${modeBar}
+        <input type="search" id="spq" placeholder="Search line names" value="${esc(S.q)}" aria-label="Search">
+        <span class="seg"><button data-scope="all" aria-pressed="${S.scope === "all"}">Whole list</button><button data-scope="known" aria-pressed="${S.scope === "known"}">Lines known as instants</button></span><span class="nb">3</span></div>
+        ${ritualView(casting)}`;
+    }
+    const kinds = ["All", "Offensive", "Defensive", "Weapon", "Healing", "Other"].filter(k => k === "All" || all.some(x => x.akind === k));
+    const created = casting === "spell" ? S.created.filter(c => (S.kindF === "All" || c.akind === S.kindF) && (!q || c.name.toLowerCase().includes(q))) : [];
+    const shown = all.filter(x => (S.kindF === "All" || x.akind === S.kindF) && (!q || x.top.full.toLowerCase().includes(q) || x.fx.toLowerCase().includes(q)));
+    let groups;
+    if (S.group === "school") {
+      const order = casting === "spell" ? S.schools.map((s, i) => [s, ORD[i], ritLevel(`rit-${s}`)]) : (myPath() ? PATHS[myPath()].lists.map(([ln]) => [ln, ln === myPath() ? "the Path's own" : "Principle", ritLevel(`cer-${myPath()}`)]) : []);
+      groups = order.map(([s, ord, R]) => [s, ord, shown.filter(x => x.r.list === s), R, created.filter(c => c.list === s)]);
+    } else if (S.group === "type") groups = kinds.filter(k => k !== "All").map(k => [k, "", shown.filter(x => x.akind === k), -1, created.filter(c => c.akind === k)]);
+    else groups = [...new Set(shown.map(x => x.top.lvl).concat(created.map(c => c.lvl)))].sort((a, b) => b - a).map(l => [`Level ${l}`, "", shown.filter(x => x.top.lvl === l), -1, created.filter(c => c.lvl === l)]);
+    groups = groups.filter(g => g[2].length || g[4].length);
+    const body = groups.map(([g, ord, xs, R, cr]) => `<div class="ghead"><b>${esc(g)}</b>${ord ? `<span class="ord">${esc(ord)}</span>` : ""}${R >= 0 ? `<span class="ritchip">${casting === "spell" ? "RITUAL" : "CEREMONY"} ${R}</span>` : ""}<span class="cnt">${xs.length + cr.length}</span></div>` + xs.sort((a, b) => b.top.lvl - a.top.lvl || a.top.full.localeCompare(b.top.full)).map(x => `
+      <button class="sp" data-row="${x.r.id}" title="Open in the ${casting === "spell" ? "Magic" : "Miracles"} tab"><span class="lv">L${x.top.lvl}</span><span class="nm">${esc(x.top.full)}${x.top.lock === "request" ? '<span class="ref">REF</span>' : ""}</span><span class="rg"><span class="kind ${x.akind}">${x.akind}</span> ${esc(x.range)}</span>
+        <span class="fx">${esc(x.fx)}</span>${x.lower.length ? `<span class="also">also ${esc(x.lower.join(", "))}</span>` : ""}</button>`).join("")
+      + cr.map(c => `<div class="sp ritonly"><span class="lv">L${c.lvl}</span><span class="nm">${esc(c.name)}<span class="ro">RITUAL ONLY</span></span><span class="rg"><span class="kind ${c.akind}">${c.akind}</span> ${esc(c.range)}</span><span class="fx">${esc(c.fx)} Researched; refine it to cast it instantly.</span></div>`).join("")).join("");
+    return `${head}
+      <div class="tools">${modeBar}
+        <input type="search" id="spq" placeholder="Search name or effect" value="${esc(S.q)}" aria-label="Search ${title.toLowerCase()}">
+        <label style="font-size:12px;color:var(--muted)">Group <select id="spgroup"><option value="school" ${S.group === "school" ? "selected" : ""}>${casting === "spell" ? "by school" : "by Principle"}</option><option value="type" ${S.group === "type" ? "selected" : ""}>by type</option><option value="level" ${S.group === "level" ? "selected" : ""}>by level</option></select></label>
+        <span class="seg"><button data-compact="0" aria-pressed="${!S.compact}">Detailed</button><button data-compact="1" aria-pressed="${S.compact}">Compact</button></span>
+      </div>
+      <div class="tools"><div class="chips">${kinds.map(k => `<button data-kind="${k}" aria-pressed="${S.kindF === k}">${k}<span class="c">${k === "All" ? all.length : all.filter(x => x.akind === k).length}</span></button>`).join("")}</div></div>
+      <div class="splist${S.compact ? " compact" : ""}">${body || `<div class="empty" style="grid-column:1/-1">${all.length ? "Nothing matches." : "None known as instants yet; switch to the " + (casting === "spell" ? "Ritual" : "Ceremony") + " view."}</div>`}</div>`;
+  }
+  function renderSheet() {
+    renderSheetTabs();
+    const el = document.getElementById("spanel");
+    el.innerHTML = { defence: defencePanel, weapons: weaponsPanel, spells: () => castListPanel("spell"), miracles: () => castListPanel("miracle") }[S.stab]();
+  }
+  function renderFindings() {
+    const f = findings();
+    const c = s => f.filter(x => x.sev === s).length;
+    const label = { block: "Block", warn: "Warning", note: "Note" };
+    if (c("block") && !S.hadBlock) S.fopen = true;
+    S.hadBlock = c("block") > 0;
+    document.getElementById("findings").innerHTML = `
+      <button class="fbar" data-fbar aria-expanded="${S.fopen}"><b>Findings</b><span class="fcount">${c("block") ? `<span class="b">${c("block")}</span>` : ""}${c("warn") ? `<span class="w">${c("warn")}</span>` : ""}<span class="n">${c("note")}</span></span><span class="top">${S.fopen ? "" : esc(f[0] ? f[0].msg : "")}</span><span class="nb">4</span><span class="caret">${S.fopen ? "▾" : "▴"}</span></button>
+      ${S.fopen ? `<div class="flist">${f.map((x, i) => `<button class="finding ${x.sev}" data-finding="${i}"><span class="stripe"></span><span class="fb"><span class="sev">${label[x.sev]}</span><span class="msg">${esc(x.msg)}</span><span class="go">${esc(x.from)} →</span></span></button>`).join("")}</div>` : ""}`;
+    renderFindings.cur = f;
+  }
+  function applySplit() { document.getElementById("body").style.gridTemplateColumns = `minmax(0, ${1 - S.split}fr) 8px minmax(320px, ${S.split}fr)`; }
+  function render() {
+    renderSummary(); renderTabs(); renderPanel(); renderSheet(); renderFindings(); applySplit();
+    if (S.flash) {
+      const el = document.getElementById(S.flash);
+      if (el) { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); el.classList.add("flash"); }
+      S.flash = null;
+    }
+  }
+
+  /* ---------- events ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+  }
+  const fileBtn = document.getElementById("fileBtn"), fileMenu = document.getElementById("fileMenu");
+  document.addEventListener("click", e => {
+    if (e.target.closest("#fileBtn")) { const open = fileMenu.hidden; fileMenu.hidden = !open; fileBtn.setAttribute("aria-expanded", open); return; }
+    if (!e.target.closest("#fileMenu")) { fileMenu.hidden = true; fileBtn.setAttribute("aria-expanded", "false"); }
+    const b = e.target.closest("button, input[type=checkbox]");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.toast) { fileMenu.hidden = true; return toast(d.toast); }
+    if (d.goschool) { S.school = d.goschool; }
+    if (d.tab) { S.tab = d.tab; return render(); }
+    if (d.mode) { S.mode = d.mode; return renderSheet(); }
+    if (d.scope) { S.scope = d.scope; return renderSheet(); }
+    if (d.usepen !== undefined) { S.usePen = b.checked; return renderSheet(); }
+    if (d.seedjustice !== undefined) return seedJustice();
+    if (d.stab) { S.stab = d.stab; return renderSheet(); }
+    if (d.level) return clickLevel(d.level);
+    if (d.step) return step(d.step, +d.d);
+    if (d.row) return openRow(d.row);
+    if (d.open) { S.open.has(d.open) ? S.open.delete(d.open) : S.open.add(d.open); return renderSheet(); }
+    if (d.kind) { S.kindF = d.kind; return renderSheet(); }
+    if (d.compact !== undefined) { S.compact = d.compact === "1"; return renderSheet(); }
+    if (d.widen !== undefined) { S.split = S.split > 0.5 ? 0.43 : 0.62; applySplit(); return renderSheetTabs(); }
+    if (d.fbar !== undefined) { S.fopen = !S.fopen; return renderFindings(); }
+    if (d.school) { S.school = d.school; return renderPanel(); }
+    if (d.wear) { S.items.find(x => x.id === d.wear).worn = b.checked; return render(); }
+    if (d.cover) { const [iid, loc] = d.cover.split("|"); const it = S.items.find(x => x.id === iid); it.locs.has(loc) ? it.locs.delete(loc) : it.locs.add(loc); return render(); }
+    if (d.act) { b.checked ? S.active.add(d.act) : S.active.delete(d.act); return render(); }
+    if (d.wcast) { b.checked ? S.wcast.add(d.wcast) : S.wcast.delete(d.wcast); return renderSheet(); }
+    if (d.finding !== undefined) {
+      const f = renderFindings.cur[+d.finding];
+      if (f.row) return openRowFlash(f.row, f.el);
+      S.tab = f.tab; S.flash = f.el || null;
+      return render();
+    }
+  });
+  function seedJustice() {
+    const want = [["Justice/Justice-0", 1], ["Justice/Life-4", 2], ["Justice/Order-3", 2], ["Justice/Order-6", 2], ["Justice/Life-6", 1], ["cer-Justice", 3]];
+    let cost = 0;
+    S.history.push({ rank: rank(), text: "Became a follower of Justice", cost: 0, isNew: true });
+    for (const [rid, n] of want) for (const l of rows[rid].levels.slice(0, n)) {
+      S.owned.add(l.id); cost += l.cost;
+      S.history.push({ rank: rank(), text: `Bought ${l.full}`, ref: l.id, cost: l.cost, isNew: true });
+    }
+    S.earned += cost; S.path = "Justice"; S.tab = "miracles";
+    toast(`Example loaded: ${cost} CP of miracles and ceremony levels, added to CP earned.`);
+    render();
+  }
+  function openRowFlash(rid, el) { openRow(rid); const x = document.getElementById(el); if (x) { x.scrollIntoView({ block: "nearest" }); x.classList.add("flash"); } }
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.id === "addSchool" && t.value) { S.schools.push(t.value); S.school = t.value; return render(); }
+    if (t.id === "pathSel") { S.path = t.value; return renderPanel(); }
+    if (t.id === "spgroup") { S.group = t.value; return renderSheet(); }
+    if (t.id === "f-race") { S.race = t.value; toast("In the app, a race change re-prices everything. The mockup keeps Human Mage costs."); return renderSummary(); }
+    if (t.id === "f-cls") { S.cls = t.value; toast("In the app, a class change is an event at the current Rank; later purchases are re-priced. The mockup keeps Mage costs."); return render(); }
+    if (t.id === "f-cls2") { S.cls2 = t.value; return renderSummary(); }
+    if (t.id === "f-guild") { S.guild = t.value; toast("Joining or leaving a guild is an event at the current Rank."); return render(); }
+    if (t.id === "f-earned") { const v = parseInt(t.value, 10); if (v >= 0) { S.earned = v; render(); } }
+  });
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.id === "f-name") { S.name = t.value || "Unnamed"; renderSummary(); }
+    if (t.id === "f-grank") { const v = parseInt(t.value, 10); if (v > 0) { S.guildRank = v; renderSummary(); } }
+    if (t.id === "f-bg") S.background = t.value;
+    if (t.id === "spq") {
+      S.q = t.value; const pos = t.selectionStart; renderSheet();
+      const n = document.getElementById("spq"); n.focus(); n.setSelectionRange(pos, pos);
+    }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { fileMenu.hidden = true; fileBtn.setAttribute("aria-expanded", "false"); } });
+
+  // Splitter: drag to resize, double-click to reset, arrow keys when focused.
+  const sp = document.getElementById("splitter"), bodyEl = document.getElementById("body");
+  sp.addEventListener("pointerdown", e => {
+    sp.setPointerCapture(e.pointerId); sp.classList.add("drag");
+    const move = ev => { const r = bodyEl.getBoundingClientRect(); S.split = Math.min(0.72, Math.max(0.26, 1 - (ev.clientX - r.left) / r.width)); applySplit(); };
+    const up = () => { sp.classList.remove("drag"); sp.removeEventListener("pointermove", move); sp.removeEventListener("pointerup", up); renderSheetTabs(); };
+    sp.addEventListener("pointermove", move); sp.addEventListener("pointerup", up);
+  });
+  sp.addEventListener("dblclick", () => { S.split = 0.43; applySplit(); renderSheetTabs(); });
+  sp.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { S.split = Math.min(0.72, Math.max(0.26, S.split + (e.key === "ArrowLeft" ? 0.03 : -0.03))); applySplit(); renderSheetTabs(); e.preventDefault(); }
+  });
+
+  const nt = document.getElementById("notesToggle");
+  nt.addEventListener("click", () => {
+    const on = !document.body.classList.contains("notes-on");
+    document.body.classList.toggle("notes-on", on);
+    nt.setAttribute("aria-pressed", on); nt.textContent = on ? "Hide design notes" : "Show design notes";
+  });
+
+  render();
+})();
+</script>
