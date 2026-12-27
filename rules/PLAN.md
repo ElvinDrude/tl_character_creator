@@ -574,7 +574,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     Rank-checked like a listed one. `target` now takes the context.
   - Buying the instant cast: a warning to approve once refined (R149); above level 10,
     blocked.
-- Code review (2026-12-26, in progress): a full review before M6 (rules pages covered,
+- Code review (2026-12-26 to 2026-12-27, done): a full review before M6 (rules pages covered,
   rulings the pages already settle or contradict, simplicity and organisation).
   - Done (committed `67eab0f`, `163802a`): the rules data set is loaded once per test run (a session
     fixture in `tests/conftest.py`; the suite takes ~35 s, was ~100 s). The snapshot
