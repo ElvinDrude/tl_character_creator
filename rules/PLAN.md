@@ -1559,6 +1559,18 @@ character, with the spell lists embedded from the rules data):
 **M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
 bundled data plus an override location for newer data files.
 
+Qt licensing (2026-12-27): PySide6 is LGPL v3, so the app can stay Apache-2.0 (PyQt6's
+GPL v3 would make the distributed program GPL, or need a paid licence). Shipping it means:
+- an About / licences notice saying the app uses Qt and PySide6 under the LGPL v3, with
+  the LGPL text bundled (and the licences of the other bundled dependencies);
+- a way to get the Qt / PySide6 source (a link to Qt's source is the usual offer);
+- users must be able to replace the Qt libraries with their own build. A PyInstaller
+  `--onedir` build (Qt as separate files beside the executable) clearly allows that; a
+  `--onefile` build only unpacks them at run time, a grey area, so prefer `--onedir`
+  (e.g. zipped, or behind an installer) unless that is checked.
+- no static linking of Qt and no changes to Qt itself (a changed Qt would have to be
+  published).
+
 **Later:** monsters, GM/Ref override mode, printable/exported character sheet, licensing check.
 
 **Possible future development: an optimising planner** (user, 2026-12-25). M5 answers "I want
@@ -1866,7 +1878,8 @@ Decided questions are struck through; their answers are under **Decisions**.
 - Rules data files and save files use **YAML**. Rules and character models use **Pydantic**
   (validation on load, JSON schema, versioned formats).
 - Desktop GUI with **PySide6**, packaged with **PyInstaller** as a single executable per OS
-  (Windows first; Linux and macOS if easy).
+  (Windows first; Linux and macOS if easy). PySide6, not PyQt6, for its LGPL licence (see
+  M8's Qt licensing notes); this may mean a folder build rather than one file.
 - Rules data creation: parse the snapshot automatically where possible (race tables, casting
   tables); hand-curated YAML for irregular rules (guild bonuses, special cases).
 
