@@ -63,18 +63,24 @@ from ..engine.details import (
     WeaponDetail,
     detail_kind,
 )
-from ..rules.characters import STARTING_CP
+from ..rules.characters import STARTING_CP, rank_of
 from ..rules.companions import CompanionAbility
 from ..rules.dataset import DataSet
 from ..rules.formulas import Variable
 from ..rules.frozen import FrozenModel
 from ..rules.loading import read_yaml
 from ..rules.models import Race
-from ..rules.names import MASTERY_STEPS, chain_and_step, chain_name, skill_base_name
+from ..rules.names import (
+    LONGEST_STEPS_FIRST,
+    MASTERY_STEPS,
+    chain_and_step,
+    chain_name,
+    skill_base_name,
+)
 from ..rules.paths import (
     casting_order,
 )
-from ..rules.skill_names import SkillName, chain_step
+from ..rules.skill_names import ORDER_SKILLS, RUNE_SKILLS, SkillName, chain_step
 from ..rules.stats import THRESHOLD_SKILLS
 from ..rules.weapons import WeaponType, weapon_types
 
@@ -199,7 +205,7 @@ class Sheet(FrozenModel):
         return PricingContext(
             race=self.race,
             classes=self.classes,
-            rank=cp // 10,
+            rank=rank_of(cp),
             cp_spent=cp,
             guild=guild,
             casting_order=self.casting_order(),
@@ -224,7 +230,7 @@ def load_sheet(path: Path) -> Sheet:
 
 _DETAIL = re.compile(r"\s*\(([^()]*)\)")
 _LEVELS = re.compile(r"(?P<name>.+?)\s+(?P<first>\d+)(?:\s+to\s+(?P<last>\d+))?")
-_STEP_NAMES = sorted(MASTERY_STEPS, key=len, reverse=True)
+_STEP_NAMES = LONGEST_STEPS_FIRST
 
 
 class SheetError(ValueError):
@@ -313,7 +319,7 @@ def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
     if any(isinstance(f, Variable) for f in row.costs.values()):
         return [_combined(name, detail, sheet, text)]
 
-    runes = skill_base_name(name).startswith("Read/Write")
+    runes = skill_base_name(name) in RUNE_SKILLS
     return [
         SkillPurchase(
             skill=name,
@@ -333,12 +339,7 @@ def _level_purchase(
 
     base = skill_base_name(name)
     casting_list = None
-    if base in (
-        SkillName.MAGIC_RITUAL,
-        SkillName.ENCHANT_ITEM,
-        SkillName.RELIGIOUS_CEREMONY,
-        SkillName.CONSECRATE_ITEM,
-    ):
+    if base in ORDER_SKILLS:
         if detail is None:
             raise SheetError(
                 f"{name} {level}: say which list, e.g. '{base} (Fire) {level}'"
@@ -379,7 +380,7 @@ def _combined(name: str, detail: str | None, sheet: Sheet, text: str) -> Purchas
 def casting_purchase(list_name: str, text: str, dataset: DataSet) -> CastingPurchase:
     """A spell / miracle line (case-insensitive entry name)."""
     casting_list = dataset.casting_list(list_name)
-    names = [e.name for line in casting_list.lines for e in line.entries]
+    names = [e.name for e in casting_list.entries]
     for name in names:
         if name.lower() == text.strip().lower():
             return CastingPurchase(casting_list=list_name, entry=name)

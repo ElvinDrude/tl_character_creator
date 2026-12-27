@@ -36,6 +36,7 @@ from ..rules.castings import (
     CastingList,
     rank_to_learn,
 )
+from ..rules.characters import CP_PER_RANK
 from ..rules.curation import GuildPart
 from ..rules.effects import (
     CastingListAccess,
@@ -152,14 +153,15 @@ class AccessChecker(RulesView):
     def _spent_check(
         self, target: Target, required: int, context: PricingContext
     ) -> list[Finding]:
-        """A block unless the CP already spent reach the required Rank x 10."""
-        if context.cp_spent >= required * 10:
+        """A block unless the CP already spent reach the required Rank's CP."""
+        cp = required * CP_PER_RANK
+        if context.cp_spent >= cp:
             return []
 
         return [
             self._rank_block(
                 target,
-                f"Rank {required}, with {required * 10} CP already spent "
+                f"Rank {required}, with {cp} CP already spent "
                 f"({context.cp_spent} spent so far)",
             )
         ]

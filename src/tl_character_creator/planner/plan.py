@@ -62,7 +62,7 @@ from ..engine import (
     SkillPurchase,
 )
 from ..rules.castings import Availability
-from ..rules.characters import STARTING_CP
+from ..rules.characters import CP_PER_RANK, STARTING_CP
 from ..rules.curation import Curation
 from ..rules.dataset import DataSet
 from ..rules.effects import (
@@ -320,7 +320,7 @@ class _Run:
         """The list priced with these guild choices: prerequisites added, and just
         enough CP (replayed until it settles) or the target Rank's."""
         rank = self.rank
-        cp = self.start_cp if rank is None else max(STARTING_CP, rank * 10)
+        cp = self.start_cp if rank is None else max(STARTING_CP, rank * CP_PER_RANK)
         purchases, replay = self.with_prerequisites(self.ordered, cp, picks)
         for _ in range(_SETTLE if rank is None else 0):
             needed = max(STARTING_CP, _spent(replay))

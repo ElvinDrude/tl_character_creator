@@ -59,12 +59,14 @@ from ..rules.castings import (
     CastingList,
 )
 from ..rules.dataset import DataSet
+from ..rules.equipment import ARMOUR_LAYERS
 from ..rules.hero_abilities import ExtraAdept
 from ..rules.names import chain_and_step, chain_name, skill_base_name
 from ..rules.prerequisites import CastingRequirement, stated_prerequisites
 from ..rules.skill_names import (
     ADEPT_ROWS,
     FAVOURED_ROWS,
+    MOST_FAVOURED,
     MasteryStep,
     SkillChain,
     SkillName,
@@ -89,9 +91,8 @@ REPEATABLE_ROWS = (*ADEPT_ROWS, SkillName.LETHAL_STRIKE)
 """Rows bought any number of times: each Adept or Lethal Strike purchase is one use
 per hour (Skills page)."""
 
-MOST_OWNED: dict[str, int] = {SkillName.FAVOURED_WEAPON: 2, SkillName.CHOSEN_WEAPON: 2}
-"""Rows with a limit on purchases ("A character can only have up to two Favoured
-Weapons"; Chosen Weapon "may be purchased twice")."""
+MOST_OWNED: dict[str, int] = dict.fromkeys(FAVOURED_ROWS, MOST_FAVOURED)
+"""Rows with a limit on purchases (`MOST_FAVOURED`)."""
 
 _COMBINED_CASTINGS: dict[str, CastingKind] = {
     SkillName.MULTICAST: CastingKind.SPELL,
@@ -280,8 +281,7 @@ def _chain_problems(
         has = listed.casting_kind.value
         return [f"{base} is for {kind.value}s, and {casting_list} has {has}s"]
 
-    names = {chain_name(e.name) for line in listed.lines for e in line.entries}
-    if chain_name(chain) not in names:
+    if not listed.has_chain(chain):
         return [f"{casting_list} has no chain {chain!r}"]
 
     return []
@@ -486,7 +486,7 @@ def _trap_missing(
     """The traps (and anything else) a trap needs first: the earlier traps in its
     row, and its description's prerequisites."""
     traps = engine.dataset.traps
-    if not any(e.name == detail.trap for line in traps.lines for e in line.entries):
+    if not traps.has(detail.trap):
         return []  # an unknown trap is blocked already
 
     def purchase_for(casting_list: str, entry: str, instance: int) -> Purchase:
@@ -566,7 +566,7 @@ def _pair_missing(detail: ArmourPairDetail, state: CharacterState) -> list[Missi
                     detail=ArmourDetail(layer=layer),
                 ),
             )
-            for layer in (1, 2)
+            for layer in range(1, ARMOUR_LAYERS + 1)
             if (first, layer) not in owned
         ]
 
@@ -582,7 +582,7 @@ def _pair_missing(detail: ArmourPairDetail, state: CharacterState) -> list[Missi
 
 def _curation(base: str, engine: CostEngine) -> AdeptCuration | None:
     """The curated rules for an Adept skill."""
-    return next((a for a in engine.curation.adepts if a.adept == base), None)
+    return engine.curation.adept(base)
 
 
 def _uses(state: CharacterState, base: str, detail: AdeptDetail, ability: str) -> int:

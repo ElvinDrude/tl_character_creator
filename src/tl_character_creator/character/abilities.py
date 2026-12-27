@@ -31,6 +31,7 @@ from .combat import WeaponDamage
 from .companions import CompanionEntry, companion_entry
 from .equipment_rules import EquipmentCheck, equipment_check
 from .events import HeroAbility, Influence
+from .favour import FavourLedger, favour_ledger
 from .heroes import known
 from .inventory import ShieldItem, WeaponItem
 from .ranks import rank_items
@@ -101,11 +102,14 @@ class InfluenceEntry(Influence):
 
 
 class CharacterSheet(FrozenModel):
-    """The character's title, listed abilities, Hero Abilities, Spiritual Influences,
-    Barbarian companion and player-created castings."""
+    """The character's title, listed abilities, Kingdom Favour, Hero Abilities,
+    Spiritual Influences, Barbarian companion, player-created castings and combat
+    values."""
 
     title: str | None
     entries: list[SheetEntry]
+    favour: FavourLedger
+    """Kingdom Favour received, spent (on what) and left."""
     hero_abilities: list[HeroAbilityEntry]
     influences: list[InfluenceEntry]
     companion: CompanionEntry | None
@@ -182,6 +186,7 @@ def character_sheet(
     return CharacterSheet(
         title=guild_title(state, engine),
         entries=entries,
+        favour=favour_ledger(state),
         hero_abilities=heroes,
         influences=influences,
         companion=companion_entry(state, engine),

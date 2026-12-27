@@ -50,7 +50,6 @@ from pydantic import Field, model_validator
 
 from .equipment import DamageType, Material, ShieldSize
 from .frozen import FrozenModel
-from .skill_names import MasteryStep
 from .weapons import WeaponType
 
 if TYPE_CHECKING:  # guild effects use these models, and the dataset loads guilds
@@ -219,12 +218,8 @@ class BreakageBonus(Scaled):
 
 
 class _SkillStep(FrozenModel):
-    """A skill step for the casting's duration: the step numbered n (a cast "1H Weapon
-    Specialisation" is Specialisation)."""
-
-    def step(self, n: int) -> MasteryStep:
-        """The step a casting numbered n gives."""
-        return MasteryStep.numbered(n)
+    """A skill step for the casting's duration: the step numbered n (`MasteryStep.
+    numbered`: e.g. a cast "1H Weapon Specialisation" is Specialisation)."""
 
 
 class WeaponSkill(_SkillStep):
@@ -372,3 +367,43 @@ def weapon_candidates(dataset: DataSet) -> list[tuple[str, str]]:
                 found.append((casting_list.name, description.title))
 
     return found
+
+
+def check_casting_effects(
+    dataset: DataSet, curated: list[CastingEffects]
+) -> tuple[list[str], list[str], list[str]]:
+    """Stale, uncurated and invalid entries of the casting effects curation: an entry
+    whose casting isn't described on one of its lists or whose quoted words are no
+    longer in its Effect text (stale, e.g. a reworded page), and a casting that may
+    change weapon damage, protection, a shield's breakage or a skill with no entry
+    (uncurated: a new or reworded casting). None are invalid: the models check their
+    own fields."""
+    stale: list[str] = []
+    for effects in curated:
+        for list_name in effects.lists:
+            try:
+                description = (
+                    dataset.created_example(effects.casting)
+                    if effects.created
+                    else dataset.casting_list(list_name).description(effects.casting)
+                )
+            except KeyError as error:
+                stale.append(f"{effects.casting} ({list_name}): {error.args[0]}")
+                continue
+
+            if effects.text not in (description.effect or ""):
+                stale.append(f"{effects.casting} ({list_name}): {effects.text!r}")
+
+    entries = {(name, e.casting) for e in curated for name in e.lists}
+    candidates = [
+        *weapon_candidates(dataset),
+        *armour_candidates(dataset),
+        *shield_candidates(dataset),
+        *skill_candidates(dataset),
+    ]
+    uncurated = [
+        f"{title} ({list_name}): may change combat values"
+        for list_name, title in dict.fromkeys(candidates)
+        if (list_name, title) not in entries
+    ]
+    return stale, uncurated, []

@@ -15,6 +15,10 @@ from .skill_names import MasteryStep
 MASTERY_STEPS: tuple[str, ...] = tuple(MasteryStep)
 """The steps of a weapon, armour or knowledge skill chain, lowest first."""
 
+LONGEST_STEPS_FIRST = tuple(sorted(MasteryStep, key=len, reverse=True))
+"""The steps, longest name first: for reading a name's step, so "Advanced Mastery"
+isn't read as an "Advanced" chain's Mastery."""
+
 PER_LEVEL_SUFFIX = " (per level)"
 """Suffix the race tables add to skills bought by level ("Toughness (per level)")."""
 
@@ -26,9 +30,7 @@ MULTIPLIERS = ("Single", "Double", "Triple", "Quadruple", "Quintuple")
 Strength's second level, Double Trip and Entangle a stronger Trip and Entangle."""
 
 _MULTIPLIER = re.compile(rf"\b(?:{'|'.join(MULTIPLIERS)})\s+", re.I)
-_MASTERY = re.compile(
-    rf"\s+(?:{'|'.join(sorted(MasteryStep, key=len, reverse=True))})$", re.I
-)
+_MASTERY = re.compile(rf"\s+(?:{'|'.join(LONGEST_STEPS_FIRST)})$", re.I)
 
 
 def chain_and_step(skill: str) -> tuple[str, MasteryStep] | None:
@@ -36,7 +38,7 @@ def chain_and_step(skill: str) -> tuple[str, MasteryStep] | None:
     None if the skill isn't a step. Longest step names first, so "Advanced Mastery"
     isn't read as an "Advanced" chain's Mastery."""
     base = skill_base_name(skill)
-    for step in sorted(MasteryStep, key=len, reverse=True):
+    for step in LONGEST_STEPS_FIRST:
         if base.endswith(f" {step}"):
             return base.removesuffix(f" {step}"), step
 

@@ -19,6 +19,11 @@ from .frozen import FrozenModel
 from .skill_names import SkillChain
 from .weapons import WeaponType
 
+ARMOUR_LAYERS = 2
+"""At most two layers of armour on a body location ("You cannot wear more than 2
+layers!", The System); an armour skill may be bought twice, for two layers of the
+same armour (R22)."""
+
 
 class Quality(StrEnum):
     """How well an item is made ("Master" on The System page is "Masterwork"

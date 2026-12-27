@@ -11,9 +11,7 @@ from tl_character_creator.rules.casting_effects import (
     PowerArmour,
     PowerDamage,
     StrengthLevels,
-    armour_candidates,
-    shield_candidates,
-    weapon_candidates,
+    check_casting_effects,
 )
 from tl_character_creator.rules.equipment import DamageType
 
@@ -23,42 +21,26 @@ def entry(curation: Curation, casting: str) -> CastingEffects:
     return next(e for e in curation.casting_effects if e.casting == casting)
 
 
-def test_every_quote_is_still_on_its_page(data: DataSet, curation: Curation) -> None:
-    """Each entry's casting is described on each of its lists, with the quoted words
-    in its Effect text, so a reworded page is noticed."""
-    for effects in curation.casting_effects:
-        for list_name in effects.lists:
-            description = (
-                data.created_example(effects.casting)
-                if effects.created
-                else data.casting_list(list_name).description(effects.casting)
-            )
-            assert effects.text in (description.effect or ""), (
-                f"{effects.casting} ({list_name}): {effects.text!r}"
-            )
-
-
-def test_every_candidate_is_reviewed(data: DataSet, curation: Curation) -> None:
-    """Every casting that may change a weapon's damage has an entry (with no effects
+def test_the_curation_is_up_to_date(data: DataSet, curation: Curation) -> None:
+    """Each entry's quoted words are still in its casting's Effect text on each of its
+    lists (a reworded page is noticed), and every casting that may change weapon
+    damage, protection, a shield's breakage or a skill has an entry (with no effects
     if it doesn't), so a new or reworded casting isn't missed."""
-    curated = {(lst, e.casting) for e in curation.casting_effects for lst in e.lists}
-    missing = [c for c in weapon_candidates(data) if c not in curated]
-    assert missing == []
+    assert check_casting_effects(data, curation.casting_effects) == ([], [], [])
 
 
-def test_every_armour_candidate_is_reviewed(data: DataSet, curation: Curation) -> None:
-    """Every casting that may change protection has an entry (with no effects if it
-    doesn't)."""
-    curated = {(lst, e.casting) for e in curation.casting_effects for lst in e.lists}
-    missing = [c for c in armour_candidates(data) if c not in curated]
-    assert missing == []
-
-
-def test_every_shield_candidate_is_reviewed(data: DataSet, curation: Curation) -> None:
-    """Every casting that mentions a Breakage Value has an entry."""
-    curated = {(lst, e.casting) for e in curation.casting_effects for lst in e.lists}
-    missing = [c for c in shield_candidates(data) if c not in curated]
-    assert missing == []
+def test_a_reworded_or_new_casting_is_reported(
+    data: DataSet, curation: Curation
+) -> None:
+    """A changed quote is stale, and a candidate with no entry is uncurated (e.g.
+    Flame Blade's entry dropped)."""
+    flame = entry(curation, "Flame Blade <n>")
+    reworded = flame.model_copy(update={"text": "words no longer on the page"})
+    others = [e for e in curation.casting_effects if e is not flame]
+    stale, _, _ = check_casting_effects(data, [*others, reworded])
+    assert [s.split(":")[0] for s in stale] == ["Flame Blade <n> (Fire)"]
+    _, uncurated, _ = check_casting_effects(data, others)
+    assert uncurated == ["Flame Blade <n> (Fire): may change combat values"]
 
 
 def test_mystic_armour(curation: Curation) -> None:

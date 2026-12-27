@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from datetime import date
+from typing import TypeVar
 
 from pydantic import model_validator
 
@@ -34,6 +36,19 @@ DATA_SCHEMA_VERSION = 1
 """Bump when the shape of the data files changes incompatibly, once data sets are
 distributed apart from the app. Until the first release the only data set is the one
 regenerated with the code, so it stays 1 (user, 2026-12-25)."""
+
+
+T = TypeVar("T")
+"""Something looked up by name."""
+
+
+def _named(items: Iterable[T], name: str, what: str, key: Callable[[T], str]) -> T:
+    """The item with this name (`key`), or a KeyError: "no <what> <name>"."""
+    found = next((item for item in items if key(item) == name), None)
+    if found is None:
+        raise KeyError(f"no {what} {name!r}")
+
+    return found
 
 
 class DataSet(FrozenModel):
@@ -90,35 +105,24 @@ class DataSet(FrozenModel):
 
     def background(self, name: str) -> Background:
         """Look up a background by name."""
-        for background in self.backgrounds:
-            if background.name == name:
-                return background
-
-        raise KeyError(f"no background {name!r}")
+        return _named(self.backgrounds, name, "background", lambda x: x.name)
 
     def weapon(self, name: str) -> WeaponKind:
         """Look up a weapon kind by name ("1H Sword")."""
-        for weapon in self.weapons:
-            if weapon.name == name:
-                return weapon
-
-        raise KeyError(f"no weapon kind {name!r}")
+        return _named(self.weapons, name, "weapon kind", lambda x: x.name)
 
     def armour(self, name: str) -> ArmourKind:
         """Look up an armour kind by name ("Chain")."""
-        for armour in self.armours:
-            if armour.name == name:
-                return armour
-
-        raise KeyError(f"no armour kind {name!r}")
+        return _named(self.armours, name, "armour kind", lambda x: x.name)
 
     def created_example(self, title: str) -> CastingDescription:
         """Look up a Player-created Castings example by its title."""
-        for example in self.created_examples:
-            if example.title == title:
-                return example
-
-        raise KeyError(f"no player-created casting example {title!r}")
+        return _named(
+            self.created_examples,
+            title,
+            "player-created casting example",
+            lambda x: x.title,
+        )
 
     def companion(self, class_name: str) -> Companion | None:
         """The companion a class calls, if any."""
@@ -184,35 +188,19 @@ class DataSet(FrozenModel):
 
     def race(self, name: str) -> Race:
         """Look up a race by name."""
-        for race in self.races:
-            if race.name == name:
-                return race
-
-        raise KeyError(f"no race {name!r}")
+        return _named(self.races, name, "race", lambda x: x.name)
 
     def casting_list(self, name: str) -> CastingList:
         """Look up a casting list by name."""
-        for casting_list in self.castings:
-            if casting_list.name == name:
-                return casting_list
-
-        raise KeyError(f"no casting list {name!r}")
+        return _named(self.castings, name, "casting list", lambda x: x.name)
 
     def guild(self, name: str) -> Guild:
         """Look up a guild by name."""
-        for guild in self.guilds:
-            if guild.name == name:
-                return guild
-
-        raise KeyError(f"no guild {name!r}")
+        return _named(self.guilds, name, "guild", lambda x: x.name)
 
     def guild_group(self, name: str) -> GuildGroup:
         """Look up a guild group by name."""
-        for group in self.guild_groups:
-            if group.name == name:
-                return group
-
-        raise KeyError(f"no guild group {name!r}")
+        return _named(self.guild_groups, name, "guild group", lambda x: x.name)
 
     def miracle_lists(self) -> list[CastingList]:
         """Every non-guild list of miracles (Paths and Sects)."""

@@ -166,14 +166,6 @@ def power_call(effect: PowerDamage, amount: int) -> PowerCall:
     return PowerCall(call=effect.call, amount=amount, against=effect.against)
 
 
-def weapon_damage(
-    item: WeaponItem, state: CharacterState, engine: CostEngine
-) -> list[WeaponDamage]:
-    """The Normal damage a weapon does, for each way it's used."""
-    kind = engine.dataset.weapon(item.weapon)
-    return [mode_damage(item, mode, state, engine) for mode in kind.modes]
-
-
 def mode_damage(
     item: WeaponItem,
     mode: DamageMode,
@@ -332,12 +324,8 @@ def _dedication(
         n = level + effect.plus
         reached = [s.quality for s in effect.qualities if s.from_level <= level]
         quality = max([item.quality, *reached], key=grades.index)
-        curated = next(
-            e
-            for e in engine.curation.casting_effects
-            if e.casting == effect.casting and effect.casting_list in e.lists
-        )
-        effects = curated.effects
+        curated = engine.curation.effects_of(effect.casting_list, effect.casting)
+        effects = curated.effects if curated else []
         normal = sum(e.amount(n) for e in effects if isinstance(e, NormalDamage))
         calls = [
             power_call(e, e.amount(n)) for e in effects if isinstance(e, PowerDamage)

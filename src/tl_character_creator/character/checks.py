@@ -109,12 +109,7 @@ def barred_path_findings(
     barring = {
         r.skill for r in engine.dataset.path_restrictions if state.path in r.paths
     }
-    held = [
-        skill_base_name(o.purchase.skill)
-        for o in state.held()
-        if isinstance(o.purchase, SkillPurchase)
-        and skill_base_name(o.purchase.skill) in barring
-    ]
+    held = [skill_base_name(p.skill) for p in state.skills(barring)]
     return [
         block(
             CharacterCheck.PATH_RESTRICTION,
@@ -345,7 +340,7 @@ def _principle_of(purchase: CastingPurchase, engine: CostEngine) -> str | None:
     if casting_list.casting_kind is not CastingKind.MIRACLE:
         return None
 
-    name = purchase.order_list or casting_list.base_list
+    name = purchase.order(casting_list)
     return name if name in PRINCIPLES else None
 
 

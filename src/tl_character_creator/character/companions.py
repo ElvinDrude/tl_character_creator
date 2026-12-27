@@ -32,7 +32,6 @@ from ..rules.companions import (
 from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
 from ..rules.skill_names import SkillName
-from .created import ritual_level as owned_ritual_level
 from .events import ImproveCompanion, RemovalReason
 from .state import (
     CharacterCheck,
@@ -195,7 +194,7 @@ def ritual_level(state: CharacterState, engine: CostEngine) -> int | None:
     if primary is None:
         return None
 
-    return owned_ritual_level(state, primary, SkillName.MAGIC_RITUAL)
+    return state.highest_level(SkillName.MAGIC_RITUAL, primary)
 
 
 def one_school_findings(

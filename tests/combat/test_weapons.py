@@ -170,7 +170,7 @@ def test_two_focus_weapons_at_most() -> None:
         for w in ("1H Sword", "1H Mace", "1H Axe")
     ]
     created = Created(race="Human", classes=["Warrior"])
-    with pytest.raises(ValidationError, match="at most two Favoured"):
+    with pytest.raises(ValidationError, match="at most 2 Favoured"):
         Character(name="Test", events=[created], inventory=list[Item](marked))
 
 

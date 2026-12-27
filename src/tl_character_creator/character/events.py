@@ -24,9 +24,10 @@ from ..engine import (
 )
 from ..rules.characters import STARTING_CP
 from ..rules.companions import CompanionAbility
-from ..rules.equipment import BodyLocation
+from ..rules.equipment import ARMOUR_LAYERS, BodyLocation
 from ..rules.favour import BoonKind, TuitionKind
 from ..rules.frozen import FrozenModel
+from ..rules.skill_names import MOST_FAVOURED
 from ..rules.stats import Stat, ThresholdStat
 from .findings import CharacterCheck
 from .inventory import ArmourItem, Item, WeaponItem
@@ -622,8 +623,10 @@ class Character(FrozenModel):
             for item in self.inventory
             if isinstance(item, WeaponItem) and item.focus is not None
         ]
-        if len(marked) > 2:
-            raise ValueError(f"at most two Favoured / Chosen Weapons: {marked}")
+        if len(marked) > MOST_FAVOURED:
+            raise ValueError(
+                f"at most {MOST_FAVOURED} Favoured / Chosen Weapons: {marked}"
+            )
 
         return self
 
@@ -634,7 +637,9 @@ class Character(FrozenModel):
         worn = [item for item in self.inventory if isinstance(item, ArmourItem)]
         for location in BodyLocation:
             pieces = [item.label() for item in worn if location in item.locations]
-            if len(pieces) > 2:
-                raise ValueError(f"more than 2 layers on the {location}: {pieces}")
+            if len(pieces) > ARMOUR_LAYERS:
+                raise ValueError(
+                    f"more than {ARMOUR_LAYERS} layers on the {location}: {pieces}"
+                )
 
         return self

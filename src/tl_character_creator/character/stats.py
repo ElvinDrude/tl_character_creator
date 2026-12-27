@@ -253,25 +253,13 @@ def best_step(
 
 
 def highest_level(state: CharacterState, skill: str) -> int:
-    """The highest level owned of a per-level skill."""
-    return max(
-        (
-            o.purchase.level
-            for o in state.held()
-            if isinstance(o.purchase, SkillPurchase)
-            and skill_base_name(o.purchase.skill) == skill
-        ),
-        default=0,
-    )
+    """The highest level owned of a per-level skill (0: none)."""
+    return state.highest_level(skill) or 0
 
 
 def _strength(state: CharacterState) -> int:
     """The highest Strength step owned."""
-    owned = {
-        skill_base_name(o.purchase.skill)
-        for o in state.held()
-        if isinstance(o.purchase, SkillPurchase)
-    }
+    owned = {skill_base_name(p.skill) for p in state.skills()}
     return max(
         (n for n, step in enumerate(_STRENGTH_STEPS, start=1) if step in owned),
         default=0,

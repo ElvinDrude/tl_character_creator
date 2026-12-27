@@ -361,7 +361,7 @@ class RulesView:
             row = race.skill(purchase.skill)
             if row.skill == SkillName.CREATE_TRAP:
                 traps = self._dataset.traps
-                levels = {e.level for line in traps.lines for e in line.entries}
+                levels = {e.level for e in traps.entries}
                 if purchase.level not in levels:
                     raise ValueError(f"no trap of level {purchase.level}")
 
@@ -394,7 +394,7 @@ class RulesView:
                 if casting_list.casting_kind is CastingKind.SPELL
                 else SkillName.LEARN_MIRACLE
             )
-            order_list = purchase.order_list or casting_list.base_list
+            order_list = purchase.order(casting_list)
             return Target(
                 row=race.skill(skill),
                 level=entry.level,
@@ -709,10 +709,7 @@ def _value_problem(choice: Choice, value: ChoiceValue, dataset: DataSet) -> str 
         except KeyError:
             return f"no casting list {value.casting_list!r}"
 
-        names = {
-            chain_name(e.name) for line in casting_list.lines for e in line.entries
-        }
-        if value.chain is not None and chain_name(value.chain) not in names:
+        if value.chain is not None and not casting_list.has_chain(value.chain):
             return f"{value.casting_list} has no chain {value.chain!r}"
 
     if choice.value is ValueKind.CHAIN:

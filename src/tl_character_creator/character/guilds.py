@@ -166,7 +166,7 @@ def _group_choice(
         return None
 
     group = engine.dataset.guild(state.guild.guild).group
-    curation = next((g for g in engine.curation.groups if g.group == group), None)
+    curation = engine.curation.group(group)
     return (
         next((c for c in curation.choices if c.id == choice), None)
         if curation

@@ -104,7 +104,7 @@ def _current_group(state: CharacterState, engine: CostEngine) -> _Group | None:
         return None
 
     group = engine.dataset.guild_group(name)
-    curation = next((g for g in engine.curation.groups if g.group == name), None)
+    curation = engine.curation.group(name)
     return _Group(group=group, curation=curation)
 
 

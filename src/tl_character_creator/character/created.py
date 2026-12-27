@@ -22,34 +22,12 @@ from ..engine import (
     CostEngine,
     CreatedCasting,
     Purchase,
-    SkillPurchase,
 )
-from ..rules.castings import MOST_REFINED, CastingKind, CastingListKind
-from ..rules.names import skill_base_name
-from ..rules.skill_names import SkillName
+from ..rules.castings import MOST_REFINED, RITUAL_SKILL, CastingListKind
 from .events import GainCreatedCasting
 from .state import CharacterCheck, CharacterState, EventFinding, block, warning
 
-RITUAL_SKILLS = {
-    CastingKind.SPELL: SkillName.MAGIC_RITUAL,
-    CastingKind.MIRACLE: SkillName.RELIGIOUS_CEREMONY,
-}
-"""The ritual skill that casts (and creates) a kind of casting."""
-
 _OWN_LISTS = (CastingListKind.SCHOOL, CastingListKind.PATH, CastingListKind.SECT)
-
-
-def ritual_level(state: CharacterState, casting_list: str, skill: str) -> int | None:
-    """The highest level of a ritual skill (Magic Ritual / Religious Ceremony) owned
-    for a list, if any."""
-    levels = [
-        o.purchase.level
-        for o in state.held()
-        if isinstance(o.purchase, SkillPurchase)
-        and skill_base_name(o.purchase.skill) == skill
-        and o.purchase.casting_list == casting_list
-    ]
-    return max(levels, default=None)
 
 
 def gain_created_casting(
@@ -114,8 +92,7 @@ def _list_findings(
         message = f"{listed.name} isn't a School, Path or Sect"
         return [block(CharacterCheck.CREATED_CASTING, message)]
 
-    known = {e.name for line in listed.lines for e in line.entries}
-    if casting.name in known:
+    if listed.has(casting.name):
         message = f"{listed.name} already has a casting {casting.name!r}"
         return [block(CharacterCheck.CREATED_CASTING, message)]
 
@@ -133,8 +110,8 @@ def _research_findings(
     """A block if the character's ritual skill for the list is below the casting's
     level."""
     kind = engine.dataset.casting_list(casting.casting_list).casting_kind
-    skill = RITUAL_SKILLS[kind]
-    level = ritual_level(state, casting.casting_list, skill)
+    skill = RITUAL_SKILL[kind]
+    level = state.highest_level(skill, casting.casting_list)
     if level is not None and level >= casting.level:
         return []
 

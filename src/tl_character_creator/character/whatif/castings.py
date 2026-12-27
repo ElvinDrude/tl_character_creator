@@ -384,15 +384,20 @@ def duration_of(dropped: int, engine: CostEngine) -> str:
     return downcasting.durations[dropped] if dropped else downcasting.from_duration
 
 
-def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
-    """The character's castings with curated effects: the highest entry known in each
-    chain (line), with the guild casting modifiers that cover it."""
-    curated = {
+def _curated(engine: CostEngine) -> dict[tuple[str, str], CastingEffects]:
+    """The listed castings with curated effects, by (list, description title)."""
+    return {
         (list_name, e.casting): e
         for e in engine.curation.casting_effects
         for list_name in e.lists
         if (e.effects or e.options) and not e.created
     }
+
+
+def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
+    """The character's castings with curated effects: the highest entry known in each
+    chain (line), with the guild casting modifiers that cover it."""
+    curated = _curated(engine)
     created = {
         (list_name, chain_name(e.casting)): e
         for e in engine.curation.casting_effects
@@ -418,8 +423,7 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
             continue
 
         casting_list = engine.casting_list(purchase.casting_list, context)
-        line = casting_list.line_of(purchase.entry)
-        index = [e.name for e in line.entries].index(purchase.entry)
+        line, index = casting_list.locate(purchase.entry)
         title = line.entries[index].description
         if title is None:  # a created casting: an example of its chain, if any
             effects = created.get((casting_list.name, chain_name(purchase.entry)))
@@ -464,12 +468,7 @@ def item_castings(
     item can't hold is left out. No guild casting modifier covers them (e.g. "The
     modification cannot be done on permanent items", Bladesingers), and only the lead
     embedder could down-cast one (R236)."""
-    curated = {
-        (list_name, e.casting): e
-        for e in engine.curation.casting_effects
-        for list_name in e.lists
-        if (e.effects or e.options) and not e.created
-    }
+    curated = _curated(engine)
     found: list[Known] = []
     for item in state.inventory:
         for held in item.castings:
@@ -481,11 +480,10 @@ def item_castings(
 
             try:
                 casting_list = engine.dataset.casting_list(held.casting_list)
-                line = casting_list.line_of(held.entry)
+                line, index = casting_list.locate(held.entry)
             except KeyError:
                 continue  # a problem on the sheet (`equipment_rules`)
 
-            index = [e.name for e in line.entries].index(held.entry)
             title = line.entries[index].description
             effects = curated.get((casting_list.name, title or ""))
             if effects is None:

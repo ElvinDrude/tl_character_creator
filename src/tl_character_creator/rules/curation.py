@@ -32,7 +32,7 @@ from typing import Any, cast
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from .adepts import AdeptCuration, check_adepts
-from .casting_effects import CastingEffects
+from .casting_effects import CastingEffects, check_casting_effects
 from .castings import CastingListKind
 from .changelog import ChangedItem, RulesChange
 from .dataset import DataSet
@@ -201,6 +201,30 @@ class Curation(FrozenModel):
     def changes_named(self, item: ChangedItem, old: str) -> list[RulesChange]:
         """The rules changes of something by its old name, in the map's order."""
         return self._changes_by_name.get((item, old), [])
+
+    def group(self, name: str | None) -> GroupCuration | None:
+        """A guild group's curation (e.g. the Defenders' ranks), if curated."""
+        return next((g for g in self.groups if g.group == name), None)
+
+    def adept(self, name: str) -> AdeptCuration | None:
+        """An Adept skill's curated rules (e.g. Weapon Adept's abilities), if any."""
+        return next((a for a in self.adepts if a.adept == name), None)
+
+    def hero_ability(self, name: str) -> HeroAbilityCuration | None:
+        """A known Hero Ability, by name (None: text only)."""
+        return next((h for h in self.hero_abilities if h.name == name), None)
+
+    def effects_of(self, casting_list: str, casting: str) -> CastingEffects | None:
+        """A listed casting's curated effects, by its description's title on a list
+        (not a player-created casting's), if any."""
+        return next(
+            (
+                e
+                for e in self.casting_effects
+                if e.casting == casting and casting_list in e.lists and not e.created
+            ),
+            None,
+        )
 
 
 class CurationReport(BaseModel):
@@ -466,9 +490,8 @@ def _declared_choices(curation: Curation) -> tuple[dict[str, set[str]], list[str
 def _dedication_problem(effect: Effect, curation: Curation) -> str | None:
     """A dedicated weapon's casting with no curated effects, if it is one: the weapon
     damage needs them."""
-    if not isinstance(effect, DedicatedWeapon) or any(
-        c.casting == effect.casting and effect.casting_list in c.lists
-        for c in curation.casting_effects
+    if not isinstance(effect, DedicatedWeapon) or curation.effects_of(
+        effect.casting_list, effect.casting
     ):
         return None
 
@@ -520,6 +543,10 @@ def check_curation(dataset: DataSet, curation: Curation) -> CurationReport:
         curation.hero_abilities,
         {a.adept for a in dataset.adept_abilities},
     )
+    report.stale += stale
+    report.uncurated += uncurated
+    report.invalid += invalid
+    stale, uncurated, invalid = check_casting_effects(dataset, curation.casting_effects)
     report.stale += stale
     report.uncurated += uncurated
     report.invalid += invalid

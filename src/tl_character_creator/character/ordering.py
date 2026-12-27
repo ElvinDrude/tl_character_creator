@@ -14,12 +14,10 @@ from collections.abc import Sequence
 
 from ..engine import CastingPurchase, Purchase, SkillPurchase
 from ..rules.castings import rank_to_learn
+from ..rules.characters import CP_PER_RANK
 from ..rules.dataset import DataSet
 from ..rules.names import chain_and_step, skill_base_name
 from ..rules.skill_names import SkillName
-
-HIGH_LEVEL = 5
-"""Castings and rituals from this level need CP already spent (Castings page)."""
 
 
 def buying_order(purchases: Sequence[Purchase], dataset: DataSet) -> list[int]:
@@ -86,7 +84,7 @@ def _needs(purchase: Purchase, dataset: DataSet) -> tuple[int, int]:
 
     spent = 0
     if needed is not None and needed.spent and needed.rank is not None:
-        spent = needed.rank * 10
+        spent = needed.rank * CP_PER_RANK
 
     chosen = isinstance(purchase, SkillPurchase) and (
         skill_base_name(purchase.skill) == SkillName.CHOSEN_WEAPON

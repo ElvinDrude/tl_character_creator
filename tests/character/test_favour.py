@@ -20,6 +20,7 @@ from tl_character_creator.character import (
     SpendFavour,
     ThresholdIncrease,
     Tuition,
+    character_sheet,
     favour_ledger,
 )
 from tl_character_creator.character.events import FreeSource
@@ -28,6 +29,7 @@ from tl_character_creator.engine import (
     BackgroundDetail,
     CastingPurchase,
     ChoiceValue,
+    CostEngine,
     Purchase,
     Severity,
     SkillPurchase,
@@ -51,9 +53,9 @@ BLOCK = Severity.BLOCK
 # The ledger -------------------------------------------------------------------------
 
 
-def test_favour_due_adjusted_and_spent(replayer: Replayer) -> None:
+def test_favour_due_adjusted_and_spent(replayer: Replayer, engine: CostEngine) -> None:
     """650: Rank / 20 by default; the rate "can vary depending upon the behaviour of
-    the character" (R133)."""
+    the character" (R133). The ledger is on the character sheet."""
     hero = Created(race="Human", classes=["Warrior"], cp=400)  # Rank 40: 2 due
     item = SpendFavour(boon=GiftOfWealth(item="Superior sword"))
     replay = play(
@@ -70,6 +72,7 @@ def test_favour_due_adjusted_and_spent(replayer: Replayer) -> None:
     ledger = favour_ledger(replay.state)
     assert (ledger.due, ledger.adjustment, ledger.balance) == (2, 1, -1)
     assert ledger.spent[0] == ("Gift of Wealth: Superior sword (up to 21 groats)", 1)
+    assert character_sheet(replay.state, engine).favour == ledger
 
 
 def test_gift_of_wealth_equipment_needs_its_rank(replayer: Replayer) -> None:

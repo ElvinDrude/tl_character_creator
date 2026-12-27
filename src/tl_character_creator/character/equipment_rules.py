@@ -174,13 +174,7 @@ def _entry(
     except KeyError:
         return None
 
-    found = next(
-        (
-            entry
-            for line in casting_list.lines
-            for entry in line.entries
-            if entry.name == casting.entry
-        ),
-        None,
-    )
-    return None if found is None else (casting_list, found)
+    if not casting_list.has(casting.entry):
+        return None
+
+    return casting_list, casting_list.entry(casting.entry)

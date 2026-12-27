@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -20,6 +20,7 @@ from ..engine import (
     StatPurchase,
 )
 from ..engine.details import describe, identity
+from ..rules.characters import rank_of
 from ..rules.companions import CompanionAbility
 from ..rules.frozen import FrozenModel
 from ..rules.names import skill_base_name
@@ -392,7 +393,7 @@ class CharacterState:
     @property
     def rank(self) -> int:
         """Character Rank: total CP / 10, rounded down."""
-        return self.cp_total // 10
+        return rank_of(self.cp_total)
 
     @property
     def cp_available(self) -> int:
@@ -453,6 +454,28 @@ class CharacterState:
         """The purchases the character still has: every one owned, less those lost
         through a Path change or removed."""
         return [o for o in self.owned if not o.lost]
+
+    def skills(
+        self, names: Collection[str] | None = None, casting_list: str | None = None
+    ) -> list[SkillPurchase]:
+        """The skill purchases the character still has, of these rows (by base name;
+        every skill if None), and for this list if given (e.g. Magic Ritual for
+        Fire)."""
+        return [
+            o.purchase
+            for o in self.held()
+            if isinstance(o.purchase, SkillPurchase)
+            and (names is None or skill_base_name(o.purchase.skill) in names)
+            and (casting_list is None or o.purchase.casting_list == casting_list)
+        ]
+
+    def highest_level(self, skill: str, casting_list: str | None = None) -> int | None:
+        """The highest level held of a skill bought by level (for this list if given,
+        e.g. Magic Ritual for Fire), if any."""
+        return max(
+            (p.level for p in self.skills([skill], casting_list)),
+            default=None,
+        )
 
     def owns(self, wanted: Purchase) -> bool:
         """Whether the character has this purchase (or, for a skill, that step / level

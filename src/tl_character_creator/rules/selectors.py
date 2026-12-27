@@ -112,9 +112,7 @@ def resolve_castings(
         pool = [c for c in pool if c.casting_kind is selector.casting_kind]
 
     if not selector.chains:
-        found = [
-            (c.name, e.name) for c in pool for line in c.lines for e in line.entries
-        ]
+        found = [(c.name, e.name) for c in pool for e in c.entries]
         return list(dict.fromkeys(found)) if selector.lists else []
 
     entries: list[tuple[str, str]] = []
@@ -123,8 +121,7 @@ def resolve_castings(
         matches = [
             (c.name, e.name)
             for c in pool
-            for line in c.lines
-            for e in line.entries
+            for e in c.entries
             if chain_name(e.name) == wanted
         ]
         if not matches:

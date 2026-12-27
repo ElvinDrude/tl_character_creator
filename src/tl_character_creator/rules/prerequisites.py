@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from .castings import CastingList
 from .dataset import DataSet
 from .names import (
-    MASTERY_STEPS,
+    LONGEST_STEPS_FIRST,
     MULTIPLIERS,
     skill_base_name,
 )
@@ -67,7 +67,7 @@ class PrerequisiteError(ValueError):
 _STRENGTH = rf"(?P<strength>(?:(?:{'|'.join(MULTIPLIERS)}) )?)"
 _VARIANTS = re.compile(r"((?:\([A-Z]\)/)+\([A-Z]\))")
 _N = re.compile(r"<\s*n\s*(?:\+\s*(\d+))?\s*>")
-_STEPS = "|".join(sorted(MASTERY_STEPS, key=len, reverse=True))
+_STEPS = "|".join(LONGEST_STEPS_FIRST)
 _TRAILING_NUMBER = re.compile(r".*\s(?P<n>\d+)")
 
 
@@ -177,10 +177,9 @@ def _find_casting(
     wanted = _squash(name)
     lists = [casting_list, *(c for c in dataset.castings if c is not casting_list)]
     for candidate in lists:
-        for line in candidate.lines:
-            for entry in line.entries:
-                if _squash(entry.name) == wanted:
-                    return CastingRequirement(candidate.name, entry.name)
+        for entry in candidate.entries:
+            if _squash(entry.name) == wanted:
+                return CastingRequirement(candidate.name, entry.name)
 
     return None
 

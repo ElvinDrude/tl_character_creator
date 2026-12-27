@@ -1378,7 +1378,29 @@ changes what a character saves). To design with the user; the rules found so far
    (variants, ranking rows, the plain sheet), one "where does an item's casting act"
    check, one "best cast" (written five times); the Paladin's dedicated weapon as a
    Permanent item casting.
-5. *The other merges*: indexed lookups on `DataSet` (nine copies of one loop) and
+5. *The other merges* (done, awaiting review; 2026-12-27):
+   - Lookups: `DataSet`'s nine name lookups share one helper (`_named`); `Curation`
+     has `group`, `adept`, `hero_ability` and `effects_of` (the hand-written searches
+     use them). Not indexes: tests copy the data set and curation with `model_copy`,
+     which wouldn't rebuild one.
+   - `CastingList.entries`, `has`, `has_chain` and `locate` (twelve hand-written walks
+     of lines and entries); `CharacterState.skills` and `highest_level` (the held
+     skills filter, and the two `highest_level` / `ritual_level`); a casting
+     purchase's `order` (three copies of `order_list or base_list`).
+   - Rules facts named once: `CP_PER_RANK` / `rank_of` (`rules/characters.py`),
+     `ARMOUR_LAYERS` (`rules/equipment.py`), `MOST_FAVOURED`, `LONGEST_STEPS_FIRST`,
+     `RITUAL_SKILL` (`rules/castings.py`); the Healers' healing chains each written
+     once (YAML anchors); a test that `skill_groups.yaml`'s whole-family groups agree
+     with the enums.
+   - Leftovers and dead code gone: `ordering.HIGH_LEVEL`, `created.RITUAL_SKILLS`, the
+     sheet reader's copy of `ORDER_SKILLS` and raw "Read/Write", `combat.
+     weapon_damage`, `_SkillStep.step`. The Kingdom Favour ledger is on the
+     character sheet (`CharacterSheet.favour`), as it was meant to be. Kept:
+     `with_surprise` (a total the GUI will show), `miracle_lists`.
+   - `check_casting_effects` (stale quotes, uncurated candidates) is part of
+     `check_curation`, so `python -m tl_character_creator.rules` and `/update-rules`
+     report it; the tests use it.
+   The original plan for this step: indexed lookups on `DataSet` (nine copies of one loop) and
    `Curation` (none today: about ten hand-written searches); `CastingList` entry / chain
    helpers (12 sites); one "held skills named X" filter and one `highest_level`; one
    order-list function (three today); rules facts written more than once (10 CP per

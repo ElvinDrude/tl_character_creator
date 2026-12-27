@@ -49,7 +49,7 @@ def order_list(purchase: Purchase, engine: CostEngine) -> CastingList | None:
     name: str | None = None
     if isinstance(purchase, CastingPurchase):
         casting_list = engine.dataset.casting_list(purchase.casting_list)
-        name = purchase.order_list or casting_list.base_list
+        name = purchase.order(casting_list)
     elif isinstance(purchase, SkillPurchase):
         base = skill_base_name(purchase.skill)
         if base in RUNE_SKILLS and purchase.casting_list is None:

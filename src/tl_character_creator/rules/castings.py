@@ -16,7 +16,7 @@ from pydantic import Field
 
 from .frozen import FrozenModel
 from .models import Restriction
-from .names import chain_and_step
+from .names import chain_and_step, chain_name
 from .skill_names import LORE_CHAINS, RITUAL_SKILLS, MasteryStep, SkillName
 
 UNDEAD_SERVANT = "summon undead servant"
@@ -70,6 +70,12 @@ LORE_RANK_TO_LEARN = {
 MOST_REFINED = 10
 """A created casting can be refined into an instant cast up to this level ("You
 cannot refine a spell/miracle that is greater than level 10", Castings (New))."""
+
+RITUAL_SKILL = {
+    CastingKind.SPELL: SkillName.MAGIC_RITUAL,
+    CastingKind.MIRACLE: SkillName.RELIGIOUS_CEREMONY,
+}
+"""The ritual skill that casts (and creates) a kind of casting."""
 
 HIGH_LEVEL = 5
 """Castings and rituals from this level need that Rank's CP already spent ("You have
@@ -245,22 +251,39 @@ class CastingList(FrozenModel):
         first extended list, else the list itself."""
         return self.extends[0] if self.extends else self.name
 
-    def entry(self, name: str) -> CastingEntry:
-        """Look up an entry by name."""
+    @property
+    def entries(self) -> list[CastingEntry]:
+        """Every entry, line by line."""
+        return [entry for line in self.lines for entry in line.entries]
+
+    def has(self, name: str) -> bool:
+        """Whether the list has an entry of this name."""
+        return any(entry.name == name for entry in self.entries)
+
+    def has_chain(self, chain: str) -> bool:
+        """Whether the list has a chain of this name (e.g. "Fire Dart" for "Fire Dart
+        2")."""
+        wanted = chain_name(chain)
+        return any(chain_name(entry.name) == wanted for entry in self.entries)
+
+    def locate(self, name: str) -> tuple[CastingLine, int]:
+        """The line (prerequisite chain) holding the named entry, and its place in
+        it."""
         for line in self.lines:
-            for entry in line.entries:
+            for index, entry in enumerate(line.entries):
                 if entry.name == name:
-                    return entry
+                    return line, index
 
         raise KeyError(f"{self.name} has no casting {name!r}")
+
+    def entry(self, name: str) -> CastingEntry:
+        """Look up an entry by name."""
+        line, index = self.locate(name)
+        return line.entries[index]
 
     def line_of(self, name: str) -> CastingLine:
         """The line (prerequisite chain) containing the named entry."""
-        for line in self.lines:
-            if any(entry.name == name for entry in line.entries):
-                return line
-
-        raise KeyError(f"{self.name} has no casting {name!r}")
+        return self.locate(name)[0]
 
     def description(self, title: str) -> CastingDescription:
         """Look up a description by its title."""

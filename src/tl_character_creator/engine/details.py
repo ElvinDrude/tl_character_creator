@@ -20,13 +20,11 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from ..rules.equipment import ARMOUR_LAYERS
 from ..rules.frozen import FrozenModel
 from ..rules.names import chain_and_step, skill_base_name
 from ..rules.skill_names import ADEPT_ROWS, FAVOURED_ROWS, SkillName
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, WeaponType, weapon_types
-
-ARMOUR_LAYERS = 2
-"""An armour skill may be bought twice, for two layers of the same armour (R22)."""
 
 
 class DetailKind(StrEnum):

@@ -139,6 +139,10 @@ ADEPT_ROWS = (
 FAVOURED_ROWS = (SkillName.FAVOURED_WEAPON, SkillName.CHOSEN_WEAPON)
 """Favoured and Chosen Weapon: each for a weapon, priced "As Weapon ..."."""
 
+MOST_FAVOURED = 2
+"""At most two Favoured Weapons ("A character can only have up to two Favoured
+Weapons"), a Chosen Weapon among them (Chosen Weapon "may be purchased twice")."""
+
 LORE_CHAINS = (SkillChain.CREATURE_LORE, SkillChain.FORAGER_LORE)
 """Chains whose higher steps have a Rank to learn (`castings.LORE_RANK_TO_LEARN`)."""
 

@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from ..rules.castings import CastingList
 from ..rules.frozen import FrozenModel
 from ..rules.stats import ThresholdStat
 from .details import Detail
@@ -149,6 +150,11 @@ class CastingPurchase(FrozenModel):
     instance: int = Field(default=1, ge=1)
     """Which instance of a casting that may be learnt more than once (each Undead
     Servant is its own Summon Undead Servant chain)."""
+
+    def order(self, casting_list: CastingList) -> str:
+        """The School / Path / Sect whose order it counts in: `order_list` if given,
+        else its list's (a guild list's, the list it extends)."""
+        return self.order_list or casting_list.base_list
 
 
 class StatPurchase(FrozenModel):

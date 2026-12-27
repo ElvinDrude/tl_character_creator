@@ -71,7 +71,6 @@ def test_the_skill_spells_are_curated(data: DataSet, curation: Curation) -> None
     [effect] = one_handed.effects
     assert isinstance(effect, WeaponSkill)
     assert WeaponType.FIST not in effect.weapon_types  # "This DOES NOT include Fist"
-    assert effect.step(2) is MasteryStep.SPECIALISATION
 
 
 def test_step_numbers() -> None:

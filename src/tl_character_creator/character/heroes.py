@@ -52,7 +52,7 @@ from .state import (
 
 def known(name: str, engine: CostEngine) -> HeroAbilityCuration | None:
     """The curated Hero Ability of this name, if it's a known one."""
-    return next((h for h in engine.curation.hero_abilities if h.name == name), None)
+    return engine.curation.hero_ability(name)
 
 
 def hero_effects(
@@ -217,12 +217,9 @@ def _counterpart(
             return None
 
         found = [
-            o.purchase
-            for o in state.held()
-            if isinstance(o.purchase, SkillPurchase)
-            and skill_base_name(o.purchase.skill) == base
-            and isinstance(o.purchase.detail, FavouredDetail)
-            and o.purchase.detail.type is from_type
+            p
+            for p in state.skills([base])
+            if isinstance(p.detail, FavouredDetail) and p.detail.type is from_type
         ]
         return found[0] if found else None
 

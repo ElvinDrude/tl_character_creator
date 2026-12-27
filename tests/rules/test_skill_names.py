@@ -4,9 +4,10 @@ missed check."""
 
 from typing import get_args
 
-from tl_character_creator.rules import DataSet
+from tl_character_creator.rules import Curation, DataSet
 from tl_character_creator.rules.castings import UNDEAD_SERVANT
 from tl_character_creator.rules.companions import ONE_SCHOOL_CLASS
+from tl_character_creator.rules.equipment import ShieldSize
 from tl_character_creator.rules.favour import (
     ARCANE_CLASSES,
     TUITION_CATEGORIES,
@@ -17,12 +18,14 @@ from tl_character_creator.rules.names import (
     skill_base_name,
 )
 from tl_character_creator.rules.skill_names import (
+    FAVOURED_ROWS,
     MasteryStep,
     SkillChain,
     SkillName,
     chain_step,
 )
 from tl_character_creator.rules.stats import THRESHOLD_SKILLS, ThresholdStat
+from tl_character_creator.rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS
 
 
 def test_every_named_skill_is_in_every_race_table(data: DataSet) -> None:
@@ -63,3 +66,17 @@ def test_every_threshold_stat_has_its_skill() -> None:
     """`THRESHOLD_SKILLS` lists every `ThresholdStat` (its skills are `SkillName`s, so
     the race-table check above covers them)."""
     assert tuple(THRESHOLD_SKILLS) == get_args(ThresholdStat)
+
+
+def test_skill_groups_agree_with_the_code(curation: Curation) -> None:
+    """The curated skill groups that name a whole family (every weapon, armour or
+    shield chain, the basic weapon extras, Weapon Adept) list what the code's enums
+    do, so a rename on either side is noticed."""
+    groups = curation.skill_groups
+    weapons = {c for c in WEAPON_CHAINS.values() if c is not None}
+    assert set(groups.groups["weapons"]) == weapons
+    assert groups.groups["armour"] == list(ARMOUR_CHAINS)
+    assert groups.groups["shields"] == [size.chain for size in ShieldSize]
+    extras = [SkillName.SUBDUE_PROFICIENCY, *FAVOURED_ROWS]
+    assert groups.basic_weapon_extras == extras
+    assert groups.weapon_adept == SkillName.WEAPON_ADEPT

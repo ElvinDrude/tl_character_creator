@@ -12,9 +12,9 @@ without the character's purchases (`Choice` in `rules.effects`):
 
 from __future__ import annotations
 
-from ..engine import CastingPurchase, ChoiceValue, CostEngine, SkillPurchase
+from ..engine import CastingPurchase, ChoiceValue, CostEngine
 from ..rules.effects import Choice, amount_value
-from ..rules.names import chain_name, skill_base_name
+from ..rules.names import chain_name
 from .state import CharacterCheck, CharacterState, EventFinding, block
 
 
@@ -28,12 +28,7 @@ def pick_findings(
         return findings
 
     if choice.count_from is not None:
-        levels = sum(
-            1
-            for owned in state.held()
-            if isinstance(owned.purchase, SkillPurchase)
-            and skill_base_name(owned.purchase.skill) in choice.count_from.skills
-        )
+        levels = len(state.skills(choice.count_from.skills))
         allowed = levels // choice.count_from.every
         made = len(state.guild.values.get(choice.id, [])) or len(
             state.guild.choices.get(choice.id, [])
@@ -94,8 +89,7 @@ def _unknown_entries(
     wanted = chain_name(value.chain)
     return [
         entry.name
-        for line in casting_list.lines
-        for entry in line.entries
+        for entry in casting_list.entries
         if chain_name(entry.name) == wanted
         and entry.level <= level
         and not state.owns(
