@@ -3,25 +3,7 @@
 > Living document, updated as decisions are made. Open questions are near the end;
 > **Decisions** are at the bottom.
 >
-> Working rules:
-> - Ask the user often, because the rules have many gotchas.
-> - Code, tests and test data are left **uncommitted** for the user to review; only docs
->   (like this file) are committed directly.
-> - **Before committing any piece of work, check this plan is up to date** (progress labels,
->   "awaiting review" / "in progress" markers, milestone order, open questions). It has
->   drifted from reality more than once.
-> - **Every user ruling goes into `rules/RULINGS.md`** (with an ID), as well as wherever it's
->   applied. It's the register for reviewing all rulings at the end, with the user and later
->   the Character Refs.
-> - Code style (from review): enums rather than string literals (skill names the code refers
->   to are `rules/skill_names.py`'s `SkillName` / `SkillChain` / `MasteryStep`, steps built with
->   `chain_step`; user, 2026-12-25), docstrings on every
->   non-trivial function (nested helpers and tests too; user, 2026-12-25), reuse of existing
->   models rather than near-copies (e.g. cost formulas), `__all__` only in package `__init__.py` files, no "defensively" optional fields. Not too
->   dense: a blank line after every `if` / `for` / `while` / `with` / `try` / `match` block
->   that's followed by more code (no standard formatter does this, so the pre-commit hook
->   `tools/blank_after_blocks.py` adds them). Docs and examples don't assume the user's
->   own sheet conventions (e.g. armour "upper / lower body").
+> Working rules and code style: see `CLAUDE.md` at the repo root.
 
 ## Goal
 

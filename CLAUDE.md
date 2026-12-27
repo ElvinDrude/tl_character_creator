@@ -1,0 +1,36 @@
+# TonyLARP Character Creator
+
+A character creator for the TonyLARP rules (BathLARP). The plan, progress and decisions
+are in `rules/PLAN.md`; the user's rulings in `rules/RULINGS.md`; the rules pages in
+`rules/md/<id>-<name>.md` (site: `https://www.bathlarp.co.uk/pages/<id>`).
+
+## Working rules
+
+- Ask before settling any rules interpretation: the rules have many gotchas. Leave out
+  rules that never come up in play (e.g. Knights, noble titles, the Council).
+- Every ruling goes into `rules/RULINGS.md` (next free ID), only if the pages don't
+  already settle it.
+- When an example or rule looks wrong, cite the page link and section.
+- Code, tests and test data stay uncommitted until the user has reviewed them; docs may
+  be committed directly.
+- Before any commit, bring `rules/PLAN.md` and `rules/RULINGS.md` up to date.
+- A bug fix comes with a test that fails without it.
+
+## Code style
+
+- Python 3.11, Pydantic models (`rules.frozen.FrozenModel`), strict pyright, ruff.
+- A docstring on every non-trivial function, nested helpers and tests included.
+- Mark a specific case in a docstring or comment with "e.g." (parenthesised ones too).
+- A blank line after every `if` / `for` / `while` / `with` / `try` / `match` block
+  followed by more code (the pre-commit hook `tools/blank_after_blocks.py` adds them).
+- Enums, not strings: skill names come from `rules/skill_names.py` (`SkillName`,
+  `SkillChain`, `MasteryStep`, `chain_step`).
+- Reuse existing models before adding near-copies; `__all__` only in package
+  `__init__.py` files; no "defensively" optional fields.
+- Don't build the user's own sheet conventions (e.g. armour "upper / lower body") into
+  docs or examples.
+
+## Checks
+
+`pytest`, `pyright src tests` and `pre-commit run --all-files` must pass before code is
+handed over.
