@@ -1,7 +1,7 @@
 """Add a blank line after every compound block (if / for / while / with / try /
 match) that is followed by another statement in the same body.
 
-The project's code style asks for these (rules/PLAN.md), and no standard formatter
+The project's code style asks for these (CLAUDE.md), and no standard formatter
 adds them: `ruff format` only keeps blank lines that are already there. Only blank
 lines are added; nothing else changes. Run by pre-commit before `ruff format`:
 
