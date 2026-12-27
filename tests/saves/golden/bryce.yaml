@@ -1,0 +1,312 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 436
+  cp_spent: 411
+  rank: 43.6
+  unapproved_warnings: 3
+character:
+  name: Bryce
+  notes: |
+    The earliest of three sheets for this character, at Rank 43.6. "Bryce Summer 2025"
+    (bryce-summer-2025.yaml) is the same character later, at Rank 60, and "BryceR100"
+    (bryce-r100.yaml) is a plan for Rank 100. The sheet shows 3 CP unspent.
+    Stats summary: Life 30, Dexterity 4, Mana 10 (4 + Enhance Mana 6), Standing 4,
+    Death Thresholds 6, no armour.
+    Water is assumed to be the primary school: Clear Mind (T) is the only spell and
+    Read/Write Water Runes is bought. Air and Earth follow together by the Elemental Group
+    rule (no spells from them yet).
+    Recognise Creature Proficiency isn't listed (free for Half-Elves).
+    Traps use an older trap list: the costs are not the current 3 x (level + 1). Each trap is
+    mapped to the current trap of the same chain at its lowest level, with the sheet's name in
+    the note. "Trip" (no current Trip trap) is mapped to Entangle, the current level-0
+    trap that Trip and Entangle needs; Trigger Trap (now a use of Disable Trap) is under
+    other.
+    Wish lists on the sheet (not purchases): spells ranked General, Earth, Air - Great:
+    Magic Sight, Spell Immunity, Destroy (R)/Disintegrate, Strength, Mend, Earth Withdraw,
+    Clear Mind (R), Blink, Recall, Float; Good: Mana Gift, Heat Metal (R), Grip (R),
+    Warp (R), Tremor, Entangle (R), Rust (R), Trip, Gale, Disguise. Miracles ranked Tree,
+    Animal, Seasonal, Order, Death, Life (Power Sight, Mend, Strength, Order Withdraw,
+    Heal Wounds, Detect Undead, Speak With Dead, Tree Heal, Talk with Plant/Animal,
+    Animal Leap, Animal Empathy, Magic Resistance, Wither and others).
+  events:
+  - type: created
+    race: Half-Elf
+    classes:
+    - Scout
+    cp: 436
+    joins:
+      guild: Foresters
+  - type: spend_cp
+    note: Trigger Trap
+    cp: 5
+  - type: spend_cp
+    note: Forager Lore Advanced Mastery
+    cp: 36
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Legendary Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Legendary Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Legendary Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 1
+      detail:
+        kind: trap
+        trap: Trip and Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 2
+      detail:
+        kind: trap
+        trap: Double Trip and Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Thunder Clap 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Flash 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Spike Trap 5
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Glowing Mark Trap 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 1
+      detail:
+        kind: trap
+        trap: Knockback Trap
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 1
+      detail:
+        kind: trap
+        trap: Dazzle 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Mass Scare Trap 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Magic
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Miracle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Poisoning
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Disease
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Wounds
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Spiritual Influence
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Bind Wounds
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Set Broken Bone
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Evaluate
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Water
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Clear Mind (T)
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Mastery

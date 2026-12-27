@@ -1,0 +1,380 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 551
+  cp_bonus: 5
+  cp_spent: 577
+  rank: 55.1
+  unapproved_warnings: 2
+character:
+  name: Kelvor
+  notes: |
+    The sheet's guild is "Defenders" (branch not stated; Guards assumed). It has the Corporal
+    rank bonus (5 CP). Armour (per location): arms 15, legs 15, chest 13, head 8;
+    Manoeuvre penalty 6.
+  events:
+  - type: created
+    race: Elf
+    classes:
+    - Warrior
+    cp: 551
+    joins:
+      guild: Guards
+  - type: adjustment
+    note: bonus CP on the sheet
+    cp: 5
+  - type: spend_cp
+    note: Make Normal Leather Armour
+    cp: 15
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 5
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 6
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Strength
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Double Strength
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dagger Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Fist Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Proficiency
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Specialisation
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Expertise
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Mastery
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Proficiency
+      detail:
+        kind: armour
+        layer: 2
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Specialisation
+      detail:
+        kind: armour
+        layer: 2
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Expertise
+      detail:
+        kind: armour
+        layer: 2
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Furs/Leather Mastery
+      detail:
+        kind: armour
+        layer: 2
+        label: lower body
+  - type: grant_free
+    purchase:
+      kind: skill
+      skill: Chain Proficiency
+      detail:
+        kind: armour
+        label: lower body
+    source: other
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Ambidexterity
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Evaluate
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Combination
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Make Superior Light Armour
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Light
+      entry: Displacement 1

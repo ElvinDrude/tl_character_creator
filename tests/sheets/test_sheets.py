@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.helpers import sheet_files
 from tl_character_creator.character import Replayer
 from tl_character_creator.engine import (
     CastingPurchase,
@@ -32,8 +33,6 @@ from tl_character_creator.sheets import (
 )
 from tl_character_creator.sheets.sheet import casting_purchase, skill_purchases
 from tl_character_creator.sheets.timeline import sheet_to_character
-
-SHEETS = Path(__file__).parents[1] / "characters"
 
 
 def sheet(text: str) -> Sheet:
@@ -248,7 +247,7 @@ spells:
 # The sheets in tests/characters ------------------------------------------------------
 
 
-@pytest.mark.parametrize("path", sorted(SHEETS.glob("*.yaml")), ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", sheet_files(), ids=lambda p: p.stem)
 def test_every_sheet_reads_without_errors(
     path: Path, engine: CostEngine, data: DataSet
 ) -> None:
@@ -265,7 +264,7 @@ def test_every_sheet_reads_without_errors(
     assert unexplained == []
 
 
-@pytest.mark.parametrize("path", sorted(SHEETS.glob("*.yaml")), ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", sheet_files(), ids=lambda p: p.stem)
 def test_every_sheet_replays_as_a_character(
     path: Path, engine: CostEngine, data: DataSet
 ) -> None:

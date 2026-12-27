@@ -35,6 +35,10 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    regenerated data set) to regenerate `rules/PREREQUISITE_GAPS.md`
    and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
    fixed on the site and which new ones appeared.
+   Then run `uv run python -m tests.saves.golden`: it re-saves the golden characters
+   (`tests/saves/golden/`) whose totals changed and lists each change (e.g. "bryce: CP
+   spent: 411 when saved, now 415"). Each is a real character's cost changing under the
+   new rules: tell the user which, and why, from the pages' diff.
    Then run `uv run python -m tl_character_creator.rules` for the curation report. Any
    **stale** entry means a guild text the user's curated effects depend on has changed on the
    site: show the old and new wording and ask how the curation should change (don't guess).

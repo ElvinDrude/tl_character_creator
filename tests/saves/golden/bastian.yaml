@@ -1,0 +1,293 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 332
+  cp_spent: 295
+  rank: 33.2
+character:
+  name: Bastian
+  notes: |
+    Guild rank not stated. The sheet's Path is Justice; its two miracles (Heal Life 4 from
+    Life, Heal Wounds 4 from Order) both have Mod 1, as Justice's adjacent Principles.
+    The sheet also lists Water/Air/Earth as schools but has no spells (the template's
+    defaults), so no schools are set. Death thresholds 10, Life 60, Mana 2, Standing 15.
+    The sheet records 295 CP spent, 37 remaining.
+  events:
+  - type: created
+    race: Human
+    classes:
+    - Warrior
+    cp: 332
+    path: Justice
+    joins:
+      guild: Paladins
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Strength
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Double Strength
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 1H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Chain Proficiency
+      detail:
+        kind: armour
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Chain Specialisation
+      detail:
+        kind: armour
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Chain Expertise
+      detail:
+        kind: armour
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Plate Proficiency
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Plate Specialisation
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Plate Expertise
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Prayer
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Miracle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Combination
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Life
+      entry: Heal Life 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Order
+      entry: Heal Wounds 4

@@ -1,6 +1,7 @@
 """Builders the tests share: timelines replayed, purchases bought, findings read."""
 
 from collections.abc import Sequence
+from pathlib import Path
 
 from tl_character_creator.character import (
     Buy,
@@ -39,6 +40,16 @@ from tl_character_creator.rules.equipment import BodyLocation
 from tl_character_creator.rules.names import MULTIPLIERS
 from tl_character_creator.rules.skill_names import MasteryStep, SkillName
 from tl_character_creator.rules.weapons import WeaponType
+
+SHEETS = Path(__file__).parent / "characters"
+"""The transcribed characters' sheets (the monsters, in a folder of their own, aren't
+among them)."""
+
+
+def sheet_files() -> list[Path]:
+    """Every transcribed character's sheet, by name."""
+    return sorted(SHEETS.glob("*.yaml"))
+
 
 STRENGTH = [
     SkillName.STRENGTH.value,

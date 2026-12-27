@@ -1,0 +1,299 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 157
+  cp_spent: 149
+  rank: 15.7
+  unapproved_warnings: 8
+character:
+  name: Percy
+  notes: |
+    Guild rank not stated. School order from the spells' Mod column: Water spells Mod 0, Air
+    and Earth spells Mod 1, so Air and Earth were learnt together as secondary schools.
+    Mana 60 (6 + 39 Enhance Mana + 15 Circle bonus at Rank 15). Circle balance column:
+    Water 14 spell levels (max 34), Air 11 (max 40), Earth 6 (max 50).
+    The sheet records 149 CP spent, 8 remaining.
+  events:
+  - type: created
+    race: Elf
+    classes:
+    - Mage
+    cp: 157
+    joins:
+      guild: Circle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Meditate
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Magic
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Water
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Air
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Earth
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Trip
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Rust (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Rust (R)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Freeze (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Freeze (R)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Slow (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Blink 0
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Sleep 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Sleep 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Extinguish
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Gale
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Mend (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Grip (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Grip (R)

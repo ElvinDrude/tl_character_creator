@@ -1,0 +1,927 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 588
+  cp_spent: 574
+  rank: 58.8
+  unapproved_warnings: 5
+character:
+  name: Bryntag
+  notes: |
+    The sheet's header says Race "Human", Class "Priest", Guild "Barbarians". Barbarians
+    are Humans and OutKingdom, so this is written as a Barbarian Shaman (the Spirit Guide is
+    the Shaman's class ability) with no guild; the sheet's costs (Longbow 12, Willpower 12 x
+    level, Dexterity 10 x level, Manoeuvre in Armour 8 x level, Enhance Life 1) are the
+    Barbarian Shaman's.
+    Path not stated; Order assumed from the casting plans (Harden, Toughness, Strengthen,
+    Strength), Instant Cast Heal Wounds 4 / Mend and Read/Write Order Runes. The
+    "Ceremony 0-9" lines are taken as Religious Ceremony (Order).
+    Rank 58.8, Total CP 588 (Rank x 10); the sheet shows 8 CP unspent (580 spent).
+    Stats summary: Life 60, Willpower 1, Toughness 1, Dexterity 0, Mana 2,
+    Standing 147 (5 + 142).
+    No miracles are bought on the sheet. Its scratch columns hold casting plans (4-hour plan:
+    Harden 7, Toughness 3, Strengthen 7, Strength 3 with Extend 6-8, 62 Standing; 16-hour plan:
+    Harden 7, Toughness 4, Strengthen 7, Strength 3 with Extend 8-9, 70 Standing plus 36 for
+    the Spirit Guide), a Strengthen / Extend downcast table, an armour penalty / "cost for 6
+    effective dex" calculation (74), and the note "Need Harden 10 for downcast Harden 6 for
+    64 hrs" and "TODO: Spirit Guide casts".
+    Spirit Guide borrowings: 2 per day; Life 18 (3 per borrowing), Standing 3 (3 per
+    borrowing), Dex 2, Willpower 2, Toughness 3 ("counts as power armour").
+  events:
+  - type: created
+    race: Barbarian
+    classes:
+    - Shaman
+    cp: 588
+    path: Order
+  - type: spend_cp
+    note: Instant Cast Heal Wounds 4
+    cp: 6
+  - type: spend_cp
+    note: Instant Cast Mend
+    cp: 6
+  - type: spend_cp
+    note: Ablative Armour x1
+    cp: 10
+  - type: grant_free
+    purchase:
+      kind: skill
+      skill: Background Skills
+      detail:
+        kind: background
+        name: Climbing
+    source: other
+  - type: grant_free
+    purchase:
+      kind: skill
+      skill: Background Skills
+      detail:
+        kind: background
+        name: Cooking
+    source: other
+  - type: grant_free
+    purchase:
+      kind: skill
+      skill: Background Skills
+      detail:
+        kind: background
+        name: Tanning
+    source: other
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Longbow Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 2H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 2H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Prayer
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Banded Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Reinforced Leather Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Reinforced Leather Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 1
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 2
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 3
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 4
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Miracle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write Path Runes
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Set Broken Bone
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Wounds
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Poisoning
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Manoeuvre in Armour (per level)
+      level: 2
+  - type: improve_companion
+    ability: Toughness
+    level: 3
+  - type: improve_companion
+    ability: Willpower
+    level: 1
+  - type: improve_companion
+    ability: Willpower
+    level: 2
+  - type: improve_companion
+    ability: Dexterity
+    level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 5
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 6
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 7
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 8
+      casting_list: Order
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Religious Ceremony
+      level: 9
+      casting_list: Order

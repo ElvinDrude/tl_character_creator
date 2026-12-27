@@ -1,0 +1,34 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 51
+  cp_spent: 8
+  rank: 5.1
+character:
+  name: Terciel
+  notes: |
+    The sheet's name cell says "Percy"; the tab is "Terciel". Nothing else is bought: the
+    sheet records only two miracles (CP spent 4 of 51). It also lists schools (Water
+    primary; Air, Earth secondary) but no spells, so they are left out. Base miracle cost 2.
+    Stats on the sheet: death thresholds 10, mana 2, standing 5.
+  events:
+  - type: created
+    race: Human
+    classes:
+    - Priest
+    cp: 51
+    path: Balance
+    joins:
+      guild: Humacti
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Life
+      entry: Heal Life 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Order
+      entry: Heal Wounds 4

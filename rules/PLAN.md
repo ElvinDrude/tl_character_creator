@@ -1477,6 +1477,15 @@ In this order:
    tool, from `sheets/timeline.py`) to `tests/saves/golden/`; a test loads each and
    checks its totals still match. `/update-rules` regenerates them after a new snapshot
    and reports the changed totals.
+   Done (2026-12-27, committed): `tests/saves/golden.py` (`python -m
+   tests.saves.golden` rewrites only the saves whose totals or character changed,
+   says how, and removes those with no sheet; so a file's `rules_snapshot` is the one
+   its totals last changed under); `tests/saves/test_golden.py` (a save per sheet, its
+   totals, its timeline the sheet's, the tool's report). Timelines are compared by
+   their saved form, since `StatPurchase.bought_before` isn't saved. `SHEETS` /
+   `sheet_files()` moved to `tests/helpers.py`. `/update-rules` and `CLAUDE.md` say to
+   report changed totals to the user before regenerating. When the save format
+   changes, an old golden file is kept as a migration test.
 3. *Fuzzing the loader* (the "fuzz-test free-text fields" item below): a saved file with
    any strings in its free-text fields loads to findings or problems, never a crash.
 

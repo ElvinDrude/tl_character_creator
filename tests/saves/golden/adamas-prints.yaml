@@ -1,0 +1,150 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 70
+  cp_spent: 70
+  rank: 7.0
+  unapproved_warnings: 7
+character:
+  name: Adamas Prints
+  notes: |
+    Rank 6, but the sheet says Total CP 70 (not 60); all 70 are spent. Guild "N/A"
+    (OutKingdom characters can't join guilds).
+    Sect order assumed from the purchases: every miracle bought is on the Death list
+    (Summon Undead Servant, Control Undead), so Death is the primary (and only) Sect.
+    Stats summary: Life 30, Willpower 0, Toughness 0, Dexterity 0, Mana 2,
+    Standing 22 (5 + 17), Death Threshold 10, Armour 0.
+    The sheet's I/J columns are a wish list, not purchases: Staff Prof 8, Reinforced Leather
+    Prof 4, Holy Symbol 1-3 (3, 4, 5), Summon Servant 16 (10). Scratch sums on the sheet:
+    70 (all purchases), 34 (the Summon Servant and Control Undead 1 lines), 41 (16 + 25).
+  events:
+  - type: created
+    race: Amazon
+    classes:
+    - Wildshaper
+    cp: 70
+    path: Nature
+  - type: grant_free
+    purchase:
+      kind: skill
+      skill: Reinforced Leather Proficiency
+    source: other
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: stat
+      stat: standing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Prayer
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Holy Symbol
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Holy Symbol
+      level: 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Summon Undead Servant 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Summon Undead Servant 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Summon Undead Servant 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Summon Undead Servant 8
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Summon Undead Servant 16
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Control Undead 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Death
+      entry: Control Undead 2

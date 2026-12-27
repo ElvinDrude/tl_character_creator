@@ -1,0 +1,711 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 1000
+  cp_spent: 966
+  rank: 100.0
+  unapproved_warnings: 16
+character:
+  name: Mattias
+  notes: |
+    The same character as matthias.yaml and matthias-2023-playtest.yaml, costed here with
+    the 2025 playtest costs (later in his career: 1000 CP). The sheet spells the name
+    "Mattias". The sheet's guild is "Gladiator"; guild rank not stated. Gladiators learn
+    melee weapon skills (including Weapon Adepts, Subdue and Favoured/Chosen Weapon) at
+    half cost, which is what the weapon costs show.
+    The sheet names Freedom as the Path and Water/Air/Earth as schools, but has no spells or
+    miracles (the schools look like the template's defaults), so neither is set here.
+    MP spending: 48 MP at Rank 0-10. Death thresholds 8, Life 90, Mana 4, Standing 5.
+    The sheet records 966 CP spent, 34 remaining.
+    Hero abilities: "2x on Masterwork Sword" (listed under other) and "Saving 1x for
+    Legendary Sword @ rank 100" (a plan, not a purchase).
+  events:
+  - type: created
+    race: Human
+    classes:
+    - Warrior
+    cp: 1000
+    joins:
+      guild: Gladiators
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Strength
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Double Strength
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Triple Strength
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Quadruple Strength
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Expertise
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Mastery
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Advanced Mastery
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Legendary Mastery
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 1H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 1H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 1H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dagger Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dagger Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 2H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Staff Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Staff Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Staff Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Specialisation
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Expertise
+      detail:
+        kind: weapon
+        type: 2H Blunt
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Fist Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Banded Proficiency
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Banded Specialisation
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Banded Expertise
+      detail:
+        kind: armour
+        label: upper body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Banded Proficiency
+      detail:
+        kind: armour
+        layer: 2
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Large Shield Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Large Shield Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Plate Proficiency
+      detail:
+        kind: armour
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Plate Specialisation
+      detail:
+        kind: armour
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Plate Expertise
+      detail:
+        kind: armour
+        label: lower body
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Armour Adept (per level)
+      level: 2
+      detail:
+        kind: adept
+        type: null
+        ability: Heavy Armour
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Armour Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Redirection
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Background Skills
+      detail:
+        kind: background
+        name: Climbing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Background Skills
+      detail:
+        kind: background
+        name: Swimming
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Ambidexterity
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Disarm
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Disarm
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Disarm
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Evaluate
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Piercing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Piercing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Piercing
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 3
+      detail:
+        kind: adept
+        type: null
+        ability: Through
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 3
+      detail:
+        kind: adept
+        type: null
+        ability: Through
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 3
+      detail:
+        kind: adept
+        type: null
+        ability: Through
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Swift
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 1
+      detail:
+        kind: adept
+        type: null
+        ability: Swift
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 2
+      detail:
+        kind: adept
+        type: null
+        ability: Undodgeable
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 2
+      detail:
+        kind: adept
+        type: null
+        ability: Undodgeable
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 3
+      detail:
+        kind: adept
+        type: null
+        ability: True Strike
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Weapon Adept (per level)
+      level: 3
+      detail:
+        kind: adept
+        type: null
+        ability: True Strike
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Combination
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Favoured Weapon
+      detail:
+        kind: favoured
+        type: 1H Sharp
+        weapon: Masterwork Sword 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Favoured Weapon
+      detail:
+        kind: favoured
+        type: 1H Sharp
+        weapon: Masterwork Sword 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Subdue Proficiency
+      detail:
+        kind: weapon
+        type: 1H Sharp
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Chosen Weapon
+      detail:
+        kind: favoured
+        type: 1H Sharp
+        weapon: Masterwork Sword 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Chosen Weapon
+      detail:
+        kind: favoured
+        type: 1H Sharp
+        weapon: Masterwork Sword 2

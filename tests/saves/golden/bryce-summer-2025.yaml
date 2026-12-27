@@ -1,0 +1,414 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 600
+  cp_spent: 593
+  rank: 60.0
+  unapproved_warnings: 4
+character:
+  name: Bryce
+  notes: |
+    The same character as "Bryce" (bryce.yaml, Rank 43.6), later, at Rank 60 (summer 2025).
+    "BryceR100" (bryce-r100.yaml) is a plan for Rank 100 that builds on this sheet. The sheet
+    shows 7 CP unspent.
+    Stats summary: Life 30, Dexterity 4, Mana 20 (4 + Enhance Mana 16), Standing 4,
+    Death Thresholds 7, no armour.
+    School order: Water is primary (Clear Mind (T) and Read/Write Water Runes were bought
+    first, already on the earlier sheet); by the Elemental Group rule, Air and Earth then
+    become secondary together; General (Detect Magic etc.) is tertiary. Assumed from the
+    purchase order and the spell costs (+5 for Air/Earth spells, +10 for General).
+    Mend (T) is taken as the Earth spell, Clear Mind (T) as the Water one.
+    The sheet's "Trap: X + Y" traps are the current single traps "Trip and Entangle",
+    "Double Trip and Entangle" and "Mass Trip and Entangle" (Scouting Lore trap table);
+    their costs fit 3 x (level + 1). Disable Trap is on the trap table too, so its steps are
+    Create Trap purchases.
+    Recognise Creature Proficiency isn't listed (free for Half-Elves).
+    Wish lists on the sheet (not purchases): the same Great/Good spell and miracle lists as
+    on "Bryce", plus a costed OPTIONS list of planned castings: Condense 5, Freeze (T) 10,
+    Freeze (R) 15, Clear Mind (R) 15, Trip 5, Rust (T) 5, Rust (R) 10, Blink 1 20,
+    Recall 1 15, Float (S) 15, Mana Gift 1 15, Mana Lace 4 15, Steal Mana 4 25,
+    Spell Immunity 1 20, Warp (T) 10, Warp (R) 15, Earth Withdraw (S) 15,
+    Earth Withdraw (T) 25, Tremor 1 15, Strength 20, Detect Undead 1 5, Repel Life 15,
+    Speak with Dead 1 10, Discern Life 5, Power Sight 10, Tree Heal (S) 5 10,
+    Tree Withdraw (S) 15, Talk with Plant 20, Animal Leap 0 15, Animal Empathy 15,
+    Talk with Animal 25, Magic Resistance 1 25, Stasis 1 20.
+  events:
+  - type: created
+    race: Half-Elf
+    classes:
+    - Scout
+    cp: 600
+    joins:
+      guild: Foresters
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Creature Legendary Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Smell Legendary Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Tracks Legendary Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 1
+      detail:
+        kind: trap
+        trap: Trip and Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 2
+      detail:
+        kind: trap
+        trap: Double Trip and Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Thunder Clap 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Glowing Mark Trap 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      detail:
+        kind: trap
+        trap: Disable Trap Proficiency
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 1
+      detail:
+        kind: trap
+        trap: Disable Trap Specialisation
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 2
+      detail:
+        kind: trap
+        trap: Disable Trap Expertise
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Dexterity (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Magic
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Miracle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Poisoning
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Disease
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Wounds
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Spiritual Influence
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Spiritual Strength
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Discern Paralysis
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Bind Wounds
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Set Broken Bone
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Evaluate
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Water
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Air
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Meditate
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Clear Mind (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Blink 0
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Air
+      entry: Recall 0
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Detect Magic
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Magic Sight
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Immunity 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Mend (T)
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Creature Lore Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 3
+      detail:
+        kind: trap
+        trap: Mass Trip and Entangle
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 3
+      detail:
+        kind: trap
+        trap: Disable Trap Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Forager Lore Advanced Mastery
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Trap
+      level: 4
+      detail:
+        kind: trap
+        trap: Disable Trap Advanced Mastery

@@ -1,0 +1,1065 @@
+# A TonyLARP character, saved by tl-character-creator.
+format_version: 1
+saved_by: 0.1.dev156+gb08fb495b.d20261226
+rules_snapshot: '2026-12-23'
+saved_totals:
+  cp_earned: 873
+  cp_bonus: 37
+  cp_spent: 903
+  rank: 87.3
+  unapproved_warnings: 38
+character:
+  name: Elvin
+  notes: |
+    The sheet's guild is "Defenders" (branch not stated; Wardens assumed). Evidence: the
+    weapon-enhancing spells Blade Sharp and Bludgeon have Mod -1 (learnt one level lower,
+    level 0 at half cost), which is the Wardens' Mage weapon-enhancing bonus; Flame Blade
+    has Mod 0 although Fire is a secondary school (Fire Skin, same school, has Mod 1); and
+    one armour proficiency (Leather) is costed 0. The defensive spells (Iron Skin, Fire
+    Skin) get no shift, so the weapon-enhancing option was chosen.
+    CP remaining on the sheet is CP - spent + 5 + 10 + 15 + 7: the Corporal, Sergeant and
+    Lead Sergeant rank bonuses (30) plus "7 Destiny"; all 37 are counted in bonus_cp.
+    Guild rank isn't stated (Lead Sergeant is usually gained at Guild Rank 75).
+    School order from the Mod column: Earth 0; Fire and Water 1; General 2; Light 3.
+    A side list next to the spells (Flame Blade 7 16, Triple Strength 14, Iron Skin 18 20,
+    Spell Weave 8 22, total 72) and a stray "Iron Skin 18 ... 20" further right are outside
+    the CP-spent sum, so they are not purchases (they repeat spells already listed below;
+    probably the latest purchases). Sheet's CP spent: 902; MP pool 80.
+  events:
+  - type: created
+    race: Elf
+    classes:
+    - Mage
+    cp: 873
+    joins:
+      guild: Wardens
+      choices:
+        warden_casting_bonus:
+        - Mage weapon enhancing
+        warden_weapon_chain:
+        - 2H Weapon
+  - type: adjustment
+    note: bonus CP on the sheet
+    cp: 37
+  - type: spend_cp
+    note: Self to Touch Spell Weave
+    cp: 20
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Willpower (per level)
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Toughness (per level)
+      level: 1
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: life
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: stat
+      stat: mana
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 1
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 2
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 3
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 4
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 5
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 6
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 7
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Create Talisman
+      level: 8
+  - type: buy
+    purchase:
+      kind: skill
+      skill: 2H Weapon Proficiency
+      detail:
+        kind: weapon
+        type: 2H Polearm
+  - type: grant_free
+    purchase:
+      kind: skill
+      skill: Furs/Leather Proficiency
+    source: other
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Meditate
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Recognise Magic
+  - type: buy
+    purchase:
+      kind: skill
+      skill: Read/Write School Runes
+      casting_list: Earth
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 0
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 3
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Immunity 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Detect Magic
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Magic Sight
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 0
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 3
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Fire Skin 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Fire Skin 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Fire Skin 3
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Fire Skin 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Fire Skin 5
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 3
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Bludgeon 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Endurance 3
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Endurance 6
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Endurance 9
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Endurance 12
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Endurance 15
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Warp (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Warp (R)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Mend (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Strength
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Double Strength
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 2
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 4
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 6
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 8
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Earth Form 1
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Grip (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Grip (R)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Water
+      entry: Clear Mind (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Light
+      entry: Clear Sight (T)
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 5
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 5
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Fire Skin 6
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 5
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 10
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 6
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 6
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 6
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Triple Strength
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 12
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 7
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 7
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 7
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 14
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: General
+      entry: Spell Weave 8
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Flame Blade 8
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Blade Sharp 8
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 16
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Earth
+      entry: Iron Skin 18

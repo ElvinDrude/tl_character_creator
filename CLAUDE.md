@@ -43,6 +43,10 @@ rules pages' worked examples): a test that checks an example is named in its ent
 (status `tested` / `partial`); a renamed, moved or removed test is updated there; then
 run `python -m tl_character_creator.extract.examples` to regenerate `EXAMPLES.md`.
 
+The golden saves (`tests/saves/golden/`, the transcribed characters) must keep their
+totals: if a change alters them, tell the user what changed and why before regenerating
+them (`python -m tests.saves.golden`).
+
 ## Checks
 
 `pytest`, `pyright src tests` and `pre-commit run --all-files` must pass before code is
