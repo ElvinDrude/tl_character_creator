@@ -1,7 +1,7 @@
 """Stats on the sheet: from purchases and class sections, guild bonuses current and
 kept, and abilities that scale with Rank."""
 
-from tests.helpers import play, skill
+from tests.helpers import at, play, skill
 from tl_character_creator.character import (
     Buy,
     Created,
@@ -65,7 +65,8 @@ def test_guild_bonuses_and_kept_ones(replayer: Replayer, engine: CostEngine) -> 
     stats = character_stats(member.state, engine)
     human = engine.dataset.race("Human")
     assert stats.standing == human.standing.start + 25
-    assert (stats.armour_normal, stats.armour_power) == (2, 2)
+    chest = at(character_sheet(member.state, engine).armour)
+    assert (chest.normal, chest.power) == (2, 2)  # on the armour sheet
     left = play(replayer, sage, LeaveGuild(), EarnCP(cp=100))
     after = character_stats(left.state, engine)
     assert after.standing == human.standing.start

@@ -191,13 +191,11 @@ class GrantFree(_Gain):
     source: FreeSource
 
 
-class JoinGuild(_Event):
-    """Joining a guild (after leaving any other). Guild Rank counts from here."""
+class JoinGuild(_Event, GuildJoining):
+    """Joining a guild (after leaving any other): the guild, its subtype and the
+    choices made on joining (`GuildJoining`'s fields). Guild Rank counts from here."""
 
     type: Literal[EventType.JOIN_GUILD] = EventType.JOIN_GUILD
-    guild: str
-    subtype: str | None = None
-    choices: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
 
 
 class LeaveGuild(_Event):
@@ -378,18 +376,24 @@ class GainHeroAbility(_Event):
     ability: HeroAbility
 
 
-class GainInfluence(_Event):
-    """A Spiritual Influence (530: "A name, a path/school and a level"), maybe with a
-    Hero Ability. It may last a fixed time, a fixed number of uses, or both (R134):
-    `started` is when it began (chosen apart from when it's entered)."""
+class Influence(FrozenModel):
+    """A Spiritual Influence (530: "A name, a path/school and a level"). It may last a
+    fixed time, a fixed number of uses, or both (R134): `started` is when it began
+    (chosen apart from when it's entered)."""
 
-    type: Literal[EventType.GAIN_INFLUENCE] = EventType.GAIN_INFLUENCE
     name: str
     casting_list: str
     level: int = Field(ge=0)
     started: date
     ends: date | None = None
     uses: int | None = Field(default=None, ge=1)
+
+
+class GainInfluence(_Event, Influence):
+    """Gaining a Spiritual Influence (`Influence`'s fields), maybe with a Hero
+    Ability."""
+
+    type: Literal[EventType.GAIN_INFLUENCE] = EventType.GAIN_INFLUENCE
     hero_ability: HeroAbility | None = None
 
 

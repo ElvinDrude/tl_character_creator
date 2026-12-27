@@ -37,7 +37,7 @@ from ..rules.hero_abilities import (
 from ..rules.names import chain_and_step, skill_base_name
 from ..rules.skill_names import FAVOURED_ROWS, SkillName, chain_step
 from ..rules.weapons import WEAPON_CHAINS, WeaponType
-from .events import GainInfluence, HeroAbility, UseInfluence
+from .events import GainInfluence, HeroAbility, Influence, UseInfluence
 from .state import (
     CharacterCheck,
     CharacterState,
@@ -60,9 +60,9 @@ def hero_effects(
 ) -> Iterator[tuple[HeroAbilityHeld, HeroEffect]]:
     """The effects in force from the character's Hero Abilities."""
     for held in state.hero_abilities:
-        curation = known(held.name, engine)
+        curation = known(held.ability.name, engine)
         if curation is not None:
-            for effect in effects_at(curation, held.tier):
+            for effect in effects_at(curation, held.ability.tier):
                 yield held, effect
 
 
@@ -91,20 +91,23 @@ def gain_hero_ability(
         (
             h
             for h in state.hero_abilities
-            if h.name == ability.name
+            if h.ability.name == ability.name
             and h.source is source is HeroSource.KINGDOM_FAVOUR
         ),
         None,
     )
     if held is not None:
-        held.tier += ability.tier
-        held.parameters.update(ability.parameters)
+        earlier = held.ability
+        held.ability = earlier.model_copy(
+            update={
+                "tier": earlier.tier + ability.tier,
+                "parameters": earlier.parameters | ability.parameters,
+            }
+        )
     else:
+        parameters = defaults | ability.parameters
         held = HeroAbilityHeld(
-            name=ability.name,
-            tier=ability.tier,
-            parameters=defaults | ability.parameters,
-            text=ability.text,
+            ability=ability.model_copy(update={"parameters": parameters}),
             source=source,
             index=index,
             influence=influence,
@@ -121,12 +124,12 @@ def _refunds(
     """Give back what was paid above the price difference for the skills a
     `price_difference` covers ("Points spent on these skills before buying this
     ability are refunded")."""
-    curation = known(held.name, engine)
+    curation = known(held.ability.name, engine)
     if curation is None:
         return []
 
     findings: list[EventFinding] = []
-    for effect in effects_at(curation, held.tier):
+    for effect in effects_at(curation, held.ability.tier):
         if not (isinstance(effect, PriceDifference) and effect.refund):
             continue
 
@@ -142,7 +145,7 @@ def _refunds(
                 findings.append(
                     note(
                         CharacterCheck.HERO_ABILITY,
-                        f"{held.name}: {refund} CP refunded for "
+                        f"{held.ability.name}: {refund} CP refunded for "
                         f"{skill_base_name(_skill(owned.purchase))}",
                     )
                 )
@@ -164,7 +167,7 @@ def difference_price(
         if isinstance(effect, PriceDifference):
             difference = _difference(purchase, held, effect, state, engine)
             if difference is not None:
-                return difference, f"{held.name}: the price difference"
+                return difference, f"{held.ability.name}: the price difference"
 
     return None
 
@@ -199,8 +202,8 @@ def _counterpart(
         return None
 
     try:
-        to_type = WeaponType(held.parameters["to"])
-        from_type = WeaponType(held.parameters["from"])
+        to_type = WeaponType(held.ability.parameters["to"])
+        from_type = WeaponType(held.ability.parameters["from"])
     except (KeyError, ValueError):
         return None
 
@@ -247,7 +250,7 @@ def extra_adepts(
     """The extra Adept abilities the character's Hero Abilities allow, with their
     parameters (the chain they're for)."""
     return [
-        (effect, held.parameters)
+        (effect, held.ability.parameters)
         for held, effect in hero_effects(state, engine)
         if isinstance(effect, ExtraAdept)
     ]
@@ -260,23 +263,15 @@ def gain_influence(
     event: GainInfluence, index: int, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
     """Add a Spiritual Influence, and its Hero Ability if it has one."""
-    if any(i.name == event.name and not i.removed for i in state.influences):
+    if _held(event.name, state) is not None:
         return [block(CharacterCheck.INFLUENCE, f"{event.name} is held already")]
 
     if event.casting_list not in {c.name for c in engine.dataset.castings}:
         message = f"no casting list {event.casting_list!r}"
         return [block(CharacterCheck.UNKNOWN_NAME, message)]
 
-    state.influences.append(
-        InfluenceHeld(
-            name=event.name,
-            casting_list=event.casting_list,
-            level=event.level,
-            started=event.started,
-            ends=event.ends,
-            uses=event.uses,
-        )
-    )
+    influence = Influence(**event.model_dump(include=set(Influence.model_fields)))
+    state.influences.append(InfluenceHeld(influence))
     if event.hero_ability is None:
         return []
 
@@ -293,15 +288,16 @@ def use_influence(event: UseInfluence, state: CharacterState) -> list[EventFindi
             block(CharacterCheck.INFLUENCE, f"no Spiritual Influence {event.name!r}")
         ]
 
-    if held.uses is None:
+    uses = held.influence.uses
+    if uses is None:
         return [block(CharacterCheck.INFLUENCE, f"{event.name} has no number of uses")]
 
     held.used += event.times
-    if held.used > held.uses:
+    if held.used > uses:
         return [
             block(
                 CharacterCheck.INFLUENCE,
-                f"{event.name} has {held.uses} uses, {held.used} used",
+                f"{event.name} has {uses} uses, {held.used} used",
             )
         ]
 
@@ -321,4 +317,7 @@ def remove_influence(name: str, state: CharacterState) -> list[EventFinding]:
 
 def _held(name: str, state: CharacterState) -> InfluenceHeld | None:
     """A Spiritual Influence held now (not removed), by name."""
-    return next((i for i in state.influences if i.name == name and not i.removed), None)
+    return next(
+        (i for i in state.influences if i.influence.name == name and not i.removed),
+        None,
+    )

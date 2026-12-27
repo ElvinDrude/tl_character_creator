@@ -324,12 +324,7 @@ def create(
         state.path = None if unknown else event.path
 
     if event.joins is not None:
-        state.guild = Membership(
-            guild=event.joins.guild,
-            joined_at_rank=0,
-            subtype=event.joins.subtype,
-            choices={k: list(v) for k, v in event.joins.choices.items()},
-        )
+        state.guild = Membership.joining(event.joins, 0)
 
     race = engine.race(state.context())  # unknown races / classes raise
     for row in race.free_rows(state.classes):  # known from creation

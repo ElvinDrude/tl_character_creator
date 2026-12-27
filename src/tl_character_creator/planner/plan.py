@@ -355,10 +355,7 @@ def _choose(run: _Run, best: _Priced) -> tuple[Picks, _Priced]:
         return picks, best
 
     state = best.replay.state
-    membership = GuildMembership(
-        guild=guild, subtype=combination.subtype, guild_rank=state.guild_rank or 1
-    )
-    context = _context(combination).model_copy(update={"guild": membership})
+    context = _context(combination, state.guild_rank or 1, guild)
     for choice in tried_choices(guild, context, best.purchases, engine):
         if choice.made in JOINING:
             for option in choice.options:
@@ -498,16 +495,20 @@ def combinations(dataset: DataSet, engine: CostEngine) -> list[Combination]:
     return found
 
 
-def _context(combination: Combination, guild_rank: int = 1) -> PricingContext:
-    """A pricing context for a combination (to read its guild's effects)."""
-    guild = None
-    if combination.guild is not None:
-        guild = GuildMembership(
-            guild=combination.guild, subtype=combination.subtype, guild_rank=guild_rank
+def _context(
+    combination: Combination, guild_rank: int = 1, guild: str | None = None
+) -> PricingContext:
+    """A pricing context for a combination (to read its guild's effects), in its
+    guild or the one given (e.g. an OutKingdom class section)."""
+    name = guild or combination.guild
+    membership = None
+    if name is not None:
+        membership = GuildMembership(
+            guild=name, subtype=combination.subtype, guild_rank=guild_rank
         )
 
     return PricingContext(
-        race=combination.race, classes=combination.classes, guild=guild
+        race=combination.race, classes=combination.classes, guild=membership
     )
 
 

@@ -30,6 +30,7 @@ from .armour import ArmourSheet
 from .combat import WeaponDamage
 from .companions import CompanionEntry, companion_entry
 from .equipment_rules import EquipmentCheck, equipment_check
+from .events import HeroAbility, Influence
 from .heroes import known
 from .inventory import ShieldItem, WeaponItem
 from .ranks import rank_items
@@ -81,31 +82,19 @@ class SheetEntry(FrozenModel):
     """What the guild pick behind it named (a chain, an immunity, a vow, ...)."""
 
 
-class HeroAbilityEntry(FrozenModel):
-    """A Hero Ability on the character sheet."""
+class HeroAbilityEntry(HeroAbility):
+    """A Hero Ability on the character sheet (`HeroAbility`'s fields, its Favour all
+    told), with where it came from."""
 
-    name: str
-    tier: int
-    """How much Kingdom Favour has been put into it, which decides how strong it
-    is: Flexible Fighter bought "For 1 KF" is tier 1, "For 2 KF" tier 2 (with the
-    tier 1 effects too). Buying it again ("more potent") adds to it. A Hero Ability
-    from a GM or a Spiritual Influence gives the tier it was granted at."""
     source: str
-    text: str | None
-    parameters: dict[str, str]
     known: bool
     """A known Hero Ability (with its effects), or text only."""
 
 
-class InfluenceEntry(FrozenModel):
-    """A Spiritual Influence on the character sheet."""
+class InfluenceEntry(Influence):
+    """A Spiritual Influence on the character sheet (`Influence`'s fields), with its
+    uses used."""
 
-    name: str
-    casting_list: str
-    level: int
-    started: date
-    ends: date | None
-    uses: int | None
     used: int
     ended: bool
     """Past its end date, or its uses used up."""
@@ -179,26 +168,14 @@ def character_sheet(
     on = today or date.today()
     heroes = [
         HeroAbilityEntry(
-            name=h.name,
-            tier=h.tier,
+            **h.ability.model_dump(),
             source=h.source_label(),
-            text=h.text,
-            parameters=dict(h.parameters),
-            known=known(h.name, engine) is not None,
+            known=known(h.ability.name, engine) is not None,
         )
         for h in state.hero_abilities
     ]
     influences = [
-        InfluenceEntry(
-            name=i.name,
-            casting_list=i.casting_list,
-            level=i.level,
-            started=i.started,
-            ends=i.ends,
-            uses=i.uses,
-            used=i.used,
-            ended=i.ended(on),
-        )
+        InfluenceEntry(**i.influence.model_dump(), used=i.used, ended=i.ended(on))
         for i in state.influences
         if not i.removed
     ]

@@ -99,15 +99,26 @@ class WeaponFocus(StrEnum):
     """A Chosen Weapon, which is Favoured too."""
 
 
-class WeaponItem(FrozenModel):
-    """A weapon the character owns: a kind of the Normal Damage table ("1H Sword"),
-    maybe named ("Uklor's Revenge")."""
+class _Equipment(FrozenModel):
+    """What a weapon, armour piece and shield share: a name if it has one (e.g.
+    "Uklor's Revenge"), its quality, and the spells and miracles it holds."""
+
+    name: str | None = None
+    quality: Quality = Quality.STANDARD
+    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
+    """Spells and miracles it holds."""
+
+    def _quality(self) -> str:
+        """Its quality as a label's prefix: "Superior ", or nothing if Standard."""
+        return "" if self.quality is Quality.STANDARD else f"{self.quality} "
+
+
+class WeaponItem(_Equipment):
+    """A weapon the character owns: a kind of the Normal Damage table ("1H Sword")."""
 
     kind: Literal[ItemKind.WEAPON] = ItemKind.WEAPON
     weapon: str
     """The weapon kind, as the Normal Damage table names it."""
-    name: str | None = None
-    quality: Quality = Quality.STANDARD
     material: Material = Material.DEFAULT
     """What it's made of, if not its kind's default material, e.g. Silver, or bone
     (R226)."""
@@ -118,8 +129,6 @@ class WeaponItem(FrozenModel):
     """The character's dedicated weapon (a Paladin's main weapon), which takes the
     dedication's quality and casting; only one ("The Paladin's main weapon is
     dedicated", Paladins)."""
-    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
-    """Spells and miracles it holds."""
 
     def made_of(self, kind: WeaponKind) -> Material:
         """What it's made of: its own material, or its kind's default."""
@@ -127,14 +136,13 @@ class WeaponItem(FrozenModel):
 
     def label(self) -> str:
         """The item as shown: "Superior 1H Sword", or its name with its kind."""
-        quality = "" if self.quality is Quality.STANDARD else f"{self.quality} "
         default = self.material is Material.DEFAULT
         material = "" if default else f"{self.material} "
-        kind = f"{quality}{material}{self.weapon}"
+        kind = f"{self._quality()}{material}{self.weapon}"
         return f"{self.name} ({kind})" if self.name else kind
 
 
-class ArmourItem(FrozenModel):
+class ArmourItem(_Equipment):
     """A piece of armour the character owns: a kind of the armour table ("Chain"),
     covering some body locations (a Chain shirt: Chest and both arms). Its quality's
     bonus is split between "Improved Normal protection", "Reduced Dexterity Penalty"
@@ -144,41 +152,31 @@ class ArmourItem(FrozenModel):
     kind: Literal[ItemKind.ARMOUR] = ItemKind.ARMOUR
     armour: str
     """The armour kind, as the armour table names it."""
-    name: str | None = None
-    quality: Quality = Quality.STANDARD
     locations: list[BodyLocation] = Field(min_length=1)
     lower_dexterity_penalty: int = Field(default=0, ge=0)
     """Quality bonus spent lowering the Dexterity Penalty (per location)."""
     lower_casting_penalty: int = Field(default=0, ge=0)
     """Quality bonus spent lowering the Casting Penalty (per location)."""
-    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
-    """Spells and miracles it holds."""
 
     def label(self) -> str:
         """The piece as shown: "Superior Chain (Chest, Left Arm, Right Arm)", or its
         name with its kind."""
-        quality = "" if self.quality is Quality.STANDARD else f"{self.quality} "
-        kind = f"{quality}{self.armour}"
+        kind = f"{self._quality()}{self.armour}"
         where = ", ".join(self.locations)
         return f"{self.name} ({kind}: {where})" if self.name else f"{kind} ({where})"
 
 
-class ShieldItem(FrozenModel):
+class ShieldItem(_Equipment):
     """A shield the character owns, by its surface area (its size, Small or Large,
     follows from it: R205)."""
 
     kind: Literal[ItemKind.SHIELD] = ItemKind.SHIELD
     area: float = Field(gt=0)
     """Its surface area in square feet."""
-    name: str | None = None
-    quality: Quality = Quality.STANDARD
-    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
-    """Spells and miracles it holds."""
 
     def label(self) -> str:
         """The shield as shown: "Superior shield (5 sq ft)", or its name."""
-        quality = "" if self.quality is Quality.STANDARD else f"{self.quality} "
-        kind = f"{quality}shield ({self.area:g} sq ft)"
+        kind = f"{self._quality()}shield ({self.area:g} sq ft)"
         return f"{self.name} ({kind})" if self.name else kind[0].upper() + kind[1:]
 
 

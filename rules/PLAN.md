@@ -1317,7 +1317,22 @@ changes what a character saves). To design with the user; the rules found so far
      a removed free skill still uses up its choice, as today).
    - An Archer whose other branch is the Wardens must make the Wardens' on-joining
      choice of magic or miracle access, like a Warden (R239); today they get neither.
-2. *Save-format models* (before M6 fixes them): one guild-membership shape
+2. *Save-format models* (done, awaiting review; 2026-12-27). Saved events keep their
+   fields; what changed is how the code holds them:
+   - `JoinGuild` takes `GuildJoining`'s fields (guild, subtype, choices); a current
+     `Membership` is built by `Membership.joining` (creation, joining, a class
+     section's choice) and gives the engine's view with `priced(guild_rank)`;
+     `FormerGuild` is that `GuildMembership` on leaving plus the Rank. The planner
+     builds its memberships in one place (`_context`).
+   - One `Influence` model: `GainInfluence` and the sheet's `InfluenceEntry` take
+     its fields, `InfluenceHeld` holds it. `HeroAbilityHeld` holds the
+     `HeroAbility` (its tier and parameters all told); `HeroAbilityEntry` takes
+     its fields.
+   - Weapons, armour and shields share `_Equipment` (name, quality, castings, the
+     label's quality).
+   - `CharacterStats.armour_normal` / `armour_power` are gone: guild armour in force
+     is on the armour sheet; conditional guild armour stays a conditional bonus.
+   The original plan for this step: one guild-membership shape
    (`GuildJoining`, `JoinGuild`, `Membership`, `FormerGuild`, `GuildMembership`); one
    model each for an Influence and a Hero Ability (now event, held record and sheet
    entry); a base model for inventory items; `CharacterStats.armour_normal` /

@@ -141,7 +141,9 @@ def joining_findings(
 
     former = state.former_guilds[-1] if state.former_guilds else None
     since = former.rank if former is not None else 0
-    where = f"since leaving {former.guild}" if former is not None else "in all"
+    where = (
+        f"since leaving {former.membership.guild}" if former is not None else "in all"
+    )
     return [
         warning(
             CharacterCheck.JOINING,
@@ -178,12 +180,12 @@ def first_joining_choices(
     character first joins the Wardens and cannot be changed afterwards")."""
     kept = {k: list(v) for k, v in choices.items()}
     findings: list[EventFinding] = []
-    first = next((f for f in state.former_guilds if f.guild == guild), None)
+    first = next((f for f in state.former_guilds if f.membership.guild == guild), None)
     if first is None:
         return kept, findings
 
     for choice in engine.declared_choices(guild):
-        made = first.choices.get(choice.id)
+        made = first.membership.choices.get(choice.id)
         if choice.made is not ChoiceTiming.ON_FIRST_JOINING or made is None:
             continue
 

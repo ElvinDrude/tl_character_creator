@@ -25,7 +25,13 @@ from ..engine import CostEngine, SkillPurchase
 from ..engine.base import ActiveEffect
 from ..engine.details import Detail
 from ..rules.curation import GuildPart
-from ..rules.effects import Armour, RaceStatChange, StatBonus, amount_value
+from ..rules.effects import (
+    Armour,
+    Protection,
+    RaceStatChange,
+    StatBonus,
+    amount_value,
+)
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import BonusTag
 from ..rules.names import (
@@ -76,8 +82,6 @@ class CharacterStats(FrozenModel):
     """Strength steps: 1 Strength, 2 Double Strength, ..."""
     manoeuvre: int
     """Manoeuvre in Armour level."""
-    armour_normal: int
-    armour_power: int
     conditional: list[ConditionalBonus] = Field(default_factory=list[ConditionalBonus])
     breakdown: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     """Where each value comes from, for display."""
@@ -117,7 +121,6 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
     manoeuvre = highest_level(state, SkillName.MANOEUVRE_IN_ARMOUR)
 
     conditional: list[ConditionalBonus] = []
-    armour = {"normal": 0, "power": 0}
     for bonus in bonuses:
         active, guild_rank, rank = bonus.active, bonus.guild_rank, bonus.rank
         effect = active.effect
@@ -134,22 +137,17 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
                         source=active.source,
                     )
                 )
-        elif isinstance(effect, Armour):
-            for kind, value in (("normal", effect.normal), ("power", effect.power)):
-                if value is None:
-                    continue
-
-                amount = amount_value(value, guild_rank, rank)
-                if effect.condition is None:
-                    armour[kind] += amount
-                    breakdown.setdefault(f"armour_{kind}", []).append(
-                        f"{active.source}: {amount:+d}"
-                    )
-                else:
+        elif isinstance(effect, Armour) and effect.condition is not None:
+            # Guild armour in force is on the armour sheet (`armour.armour_sheet`).
+            for kind, value in (
+                (Protection.NORMAL, effect.normal),
+                (Protection.POWER, effect.power),
+            ):
+                if value is not None:
                     conditional.append(
                         ConditionalBonus(
                             stat=f"{kind} armour",
-                            amount=amount,
+                            amount=amount_value(value, guild_rank, rank),
                             condition=effect.condition,
                             source=active.source,
                         )
@@ -165,8 +163,6 @@ def character_stats(state: CharacterState, engine: CostEngine) -> CharacterStats
         dexterity=values.get(Stat.DEXTERITY, 0),
         strength=values.get(Stat.STRENGTH, 0),
         manoeuvre=manoeuvre,
-        armour_normal=armour["normal"],
-        armour_power=armour["power"],
         conditional=conditional,
         breakdown=breakdown,
     )
@@ -196,21 +192,25 @@ def bonuses_in_force(state: CharacterState, engine: CostEngine) -> list[BonusInF
         for active in engine.effects(context)
     ]
     for former in state.former_guilds:
-        tags = _bonus_tags(engine, former.guild)
+        tags = _bonus_tags(engine, former.membership.guild)
         past = context.model_copy(update={"guild": None, "rank": former.rank})
         for active in engine.guild_effects(
-            former.membership(), past, (GuildPart.BONUSES,)
+            former.membership, past, (GuildPart.BONUSES,)
         ):
             tag = tags.get(active.source)
             if tag not in _KEPT_TAGS:
                 continue
 
             if tag is BonusTag.KEEP_RESTRICTED:
-                active = _while_restricted(active, former.guild)
+                active = _while_restricted(active, former.membership.guild)
 
             found.append(
                 BonusInForce(
-                    active, former.guild_rank, former.rank, former.guild, kept=True
+                    active,
+                    former.membership.guild_rank,
+                    former.rank,
+                    former.membership.guild,
+                    kept=True,
                 )
             )
 

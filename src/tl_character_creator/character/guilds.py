@@ -21,6 +21,7 @@ from .checks import (
 )
 from .choices import pick_findings
 from .events import (
+    GuildJoining,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
@@ -61,12 +62,7 @@ def join_guild(
     if event.guild in {g.name for g in engine.dataset.guilds}:
         findings += joining_findings(event.guild, state, engine)
 
-    state.guild = Membership(
-        guild=event.guild,
-        joined_at_rank=state.rank,
-        subtype=event.subtype,
-        choices=choices,
-    )
+    state.guild = Membership.joining(event, state.rank, choices)
     findings += settle_membership(state, engine)
     return findings
 
@@ -114,7 +110,7 @@ def make_choice(
             findings.append(block(CharacterCheck.GUILD, "not in a guild"))
             return findings
 
-        state.guild = Membership(guild=section.curation.guild, joined_at_rank=0)
+        state.guild = Membership.joining(GuildJoining(guild=section.curation.guild), 0)
 
     guild = state.guild
     declared = engine.declared_choice(guild.guild, event.choice)

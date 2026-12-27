@@ -61,7 +61,7 @@ def test_leaving_a_guild_ends_its_reductions(replayer: Replayer) -> None:
         LeaveGuild(),
     )
     assert [replay.results[1].cost, replay.results[3].cost] == [3, 12]
-    assert [g.guild for g in replay.state.former_guilds] == ["Guards"]
+    assert [g.membership.guild for g in replay.state.former_guilds] == ["Guards"]
     assert all_checks(replay, 4) == [(CharacterCheck.GUILD, Severity.BLOCK)]
 
 

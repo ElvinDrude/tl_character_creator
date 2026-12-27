@@ -27,7 +27,15 @@ from ..rules.paths import (
     casting_order,
 )
 from ..rules.stats import ThresholdStat
-from .events import ChangeReason, FreeSource, LastingStat, RemovalReason
+from .events import (
+    ChangeReason,
+    FreeSource,
+    GuildJoining,
+    HeroAbility,
+    Influence,
+    LastingStat,
+    RemovalReason,
+)
 from .findings import CharacterCheck
 from .inventory import Item
 
@@ -172,28 +180,45 @@ class Membership:
     title_name: str | None = None
     """The name taken in the guild title ("Oak" for Oak Druid; `NameTitle`)."""
 
+    @classmethod
+    def joining(
+        cls,
+        joins: GuildJoining,
+        joined_at_rank: int,
+        choices: dict[str, list[str]] | None = None,
+    ) -> Membership:
+        """Membership of a guild just joined (at creation, rank 0), with its choices
+        (those given, unless `choices` says otherwise, e.g. with the choices made on
+        first joining kept)."""
+        picks = joins.choices if choices is None else choices
+        return cls(
+            guild=joins.guild,
+            joined_at_rank=joined_at_rank,
+            subtype=joins.subtype,
+            choices={k: list(v) for k, v in picks.items()},
+        )
+
+    def priced(self, guild_rank: int) -> GuildMembership:
+        """The membership as the cost engine sees it, at a Guild Rank (a copy: later
+        changes to this one don't change it)."""
+        return GuildMembership(
+            guild=self.guild,
+            guild_rank=guild_rank,
+            subtype=self.subtype,
+            choices=self.choices,
+            values=self.values,
+        )
+
 
 @dataclass(frozen=True)
 class FormerGuild:
     """A guild the character left, as it stood then: its kept bonuses stay at their
     value on leaving (user ruling)."""
 
-    guild: str
-    subtype: str | None
-    choices: dict[str, list[str]]
-    values: dict[str, list[ChoiceValue]]
-    guild_rank: int
+    membership: GuildMembership
+    """The membership on leaving (its Guild Rank then)."""
     rank: int
-
-    def membership(self) -> GuildMembership:
-        """The membership as it was on leaving."""
-        return GuildMembership(
-            guild=self.guild,
-            guild_rank=self.guild_rank,
-            subtype=self.subtype,
-            choices=self.choices,
-            values=self.values,
-        )
+    """The character's Rank on leaving."""
 
 
 @dataclass
@@ -245,15 +270,9 @@ class FavourSpent:
 class HeroAbilityHeld:
     """A Hero Ability the character has."""
 
-    name: str
-    tier: int
-    """How much Kingdom Favour has been put into it, which decides how strong it
-    is: Flexible Fighter bought "For 1 KF" is tier 1, "For 2 KF" tier 2 (with the
-    tier 1 effects too). Buying it again ("more potent") adds to it. A Hero Ability
-    from a GM or a Spiritual Influence gives the tier it was granted at."""
-    parameters: dict[str, str]
-    """Its parameters: the known ability's, changed by the character's."""
-    text: str | None
+    ability: HeroAbility
+    """The ability, with the Favour put into it all told (`tier`) and its parameters:
+    the known ability's, changed by the character's."""
     source: HeroSource
     index: int
     """The event it came from."""
@@ -296,12 +315,7 @@ class CompanionImprovement:
 class InfluenceHeld:
     """A Spiritual Influence the character has (or had: `removed`)."""
 
-    name: str
-    casting_list: str
-    level: int
-    started: date
-    ends: date | None
-    uses: int | None
+    influence: Influence
     used: int = 0
     removed: bool = False
 
@@ -310,10 +324,11 @@ class InfluenceHeld:
         if self.removed:
             return True
 
-        if self.ends is not None and today > self.ends:
+        ends, uses = self.influence.ends, self.influence.uses
+        if ends is not None and today > ends:
             return True
 
-        return self.uses is not None and self.used >= self.uses
+        return uses is not None and self.used >= uses
 
 
 @dataclass
@@ -408,13 +423,7 @@ class CharacterState:
         if self.guild is None:
             return None
 
-        return GuildMembership(
-            guild=self.guild.guild,
-            guild_rank=self.guild_rank or 1,
-            subtype=self.guild.subtype,
-            choices=self.guild.choices,
-            values=self.guild.values,
-        )
+        return self.guild.priced(self.guild_rank or 1)
 
     def context(self) -> PricingContext:
         """The engine context for the next purchase."""
@@ -436,16 +445,8 @@ class CharacterState:
         if self.guild is None:
             return
 
-        self.former_guilds.append(
-            FormerGuild(
-                guild=self.guild.guild,
-                subtype=self.guild.subtype,
-                choices={k: list(v) for k, v in self.guild.choices.items()},
-                values={k: list(v) for k, v in self.guild.values.items()},
-                guild_rank=self.guild_rank or 1,
-                rank=self.rank,
-            )
-        )
+        membership = self.guild.priced(self.guild_rank or 1)
+        self.former_guilds.append(FormerGuild(membership, self.rank))
         self.guild = None
 
     def held(self) -> list[Owned]:
