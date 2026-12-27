@@ -402,8 +402,9 @@ From the questions on player-created spells and miracles (M4b step 5).
     `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
     `src/tl_character_creator/character/equipment_rules.py`, `tests/test_equipment_rules.py`.
 - **R239** — The Archers' "Advanced Training from one other Branch" is all of that
-  branch's Advanced Training, choices included: an Archer who picks the Wardens also
-  makes the Wardens' on-joining choice of magic or miracle access. The branch's Bonuses
+  branch's Advanced Training, choices included: an Archer who picks the Wardens must
+  also make the Wardens' on-joining choice of magic or miracle access (user,
+  2026-12-27). The branch's Bonuses
   aren't included (e.g. not the Wardens' healing / defensive castings at one level
   lower).
   - Pages: Defenders (518, "The Archers", "The Wardens"). Date: 2026-12-27 (second code

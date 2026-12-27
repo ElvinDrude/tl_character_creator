@@ -1313,8 +1313,8 @@ changes what a character saves). To design with the user; the rules found so far
    - Armour what-if rows are labelled "best for ... damage" (`BestFor`).
    - Rebirth / True Rebirth removing a free skill is blocked: it cost nothing (R238;
      a removed free skill still uses up its choice, as today).
-   - An Archer whose other branch is the Wardens makes the Wardens' on-joining choice
-     of magic or miracle access (R239); today they get neither.
+   - An Archer whose other branch is the Wardens must make the Wardens' on-joining
+     choice of magic or miracle access, like a Warden (R239); today they get neither.
 2. *Save-format models* (before M6 fixes them): one guild-membership shape
    (`GuildJoining`, `JoinGuild`, `Membership`, `FormerGuild`, `GuildMembership`); one
    model each for an Influence and a Hero Ability (now event, held record and sheet
