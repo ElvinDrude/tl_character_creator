@@ -829,7 +829,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       any on a dedicated weapon ("can never be enchanted/consecrated"). The Vow of
       Poverty's `standard_quality_only` became `mundane_only`: an item holding a
       spell or miracle isn't mundane either (R227).
-    - Done (not yet committed), part 2: Permanent castings. `whatif.castings.
+    - Done (committed `b36ead6`), part 2: Permanent castings. `whatif.castings.
       item_castings` makes a `Known` of each item casting with curated effects (its
       `use`, the `holder` item's label, and the `item` it acts on: a weapon, armour or
       shield whose casting's Target isn't only a person; a worn item's, or a person
