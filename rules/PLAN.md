@@ -1362,7 +1362,7 @@ changes what a character saves). To design with the user; the rules found so far
    change of Path to Nature, a pending rank title dropped, the data writer
    (`rules/loading.py`, a round trip), the extract tools, and the error branches a
    saved file can reach.
-4. *The what-if skeleton* (done, awaiting review; 2026-12-27). In `whatif/castings.py`:
+4. *The what-if skeleton* (done, committed `07f4e3b`). In `whatif/castings.py`:
    `WhatIfCase` (duration, best for, castings, abilities), the base of `WeaponCase`,
    `ArmourCase` and `ShieldCase`; a generic `Variant` for an ability's ways; `ranked`
    (side by side, then only the rows that add to the plain sheet) and `row_duration`;
