@@ -1322,7 +1322,7 @@ changes what a character saves). To design with the user; the rules found so far
    model each for an Influence and a Hero Ability (now event, held record and sheet
    entry); a base model for inventory items; `CharacterStats.armour_normal` /
    `armour_power` dropped (a second guild-armour rule, read only by a test).
-3. *Tests* (done, awaiting review; 2026-12-27; done before step 2, user: faster, better
+3. *Tests* (done, committed `763ccb8`; done before step 2, user: faster, better
    tests help every later step). `tests/` is a package: session fixtures (`data`,
    `curation`, `engine`, `replayer`) in `conftest.py`, the builders in `helpers.py`
    (about 900 lines of copies gone); folders mirror the source packages
