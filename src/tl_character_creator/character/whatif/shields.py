@@ -36,8 +36,8 @@ from .castings import (
     casts_at,
     duration_of,
     effects_of,
-    known_castings,
     permanent_castings,
+    what_if_castings,
 )
 
 
@@ -59,8 +59,9 @@ class ShieldWhatIf(FrozenModel):
 def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhatIf]:
     """Each shield in the inventory with the character's shield castings at full
     strength and down-cast (none if no casting applies). Items' Permanent castings
-    are in every row; a row they alone make is the plain sheet's."""
-    known = [*known_castings(state, engine), *permanent_castings(state, engine)]
+    are in every row; a row they alone make is the plain sheet's. Items' castings to
+    activate are offered at full strength only (R236)."""
+    known = what_if_castings(state, engine)
     found: list[ShieldWhatIf] = []
     for shield in (i for i in state.inventory if isinstance(i, ShieldItem)):
         cases: list[ShieldCase] = []

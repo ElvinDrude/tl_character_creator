@@ -97,11 +97,11 @@ from .castings import (
     casts_at,
     duration_of,
     effects_of,
-    known_castings,
     options_of,
     permanent_castings,
     side_by_side,
     stackable,
+    what_if_castings,
 )
 
 _PROTECTION = (NormalArmour, PowerArmour, CastDamageReduction)
@@ -177,8 +177,8 @@ def armour_what_if(state: CharacterState, engine: CostEngine) -> list[ArmourCase
     each way of casting Strengthen on it (if known), the best for Normal and for
     Power protection; then with each ability in use, with and without castings.
     Items' Permanent castings are in every row; a row they alone make is the plain
-    sheet's."""
-    known = [*known_castings(state, engine), *permanent_castings(state, engine)]
+    sheet's. Items' castings to activate are offered at full strength only (R236)."""
+    known = what_if_castings(state, engine)
     strengthen = any(effects_of(k, PieceProtection) for k in known if _cast_on_all(k))
     ways = [_Piece(on_suit=False), _Piece(on_suit=True)] if strengthen else [None]
     variants = [

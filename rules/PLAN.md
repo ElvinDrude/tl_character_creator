@@ -841,7 +841,13 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       a sword's Flame Blade on that sword, a chain shirt's Strengthen on that piece
       (`ArmourBoost.on_pieces`, the better of it and one on every piece: R207), a
       shield's Strengthen on that shield.
-    - Part 3: Daily, Charged and Single Use castings in the what-if.
+    - Done (not yet committed), part 3: castings to activate. The what-ifs use
+      `what_if_castings`: the character's own, and every item casting (Permanent ones
+      always on; Daily, Charged with a charge left, Single Use like the character's
+      own, but at full strength only, so in the 15-minute rows: R236). A casting to
+      activate on an item acts where its Target allows, as a Permanent one does (a
+      sword's Single Use Flame Blade on that sword; an amulet's Daily Fire Skin on the
+      user).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting

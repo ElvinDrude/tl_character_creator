@@ -155,3 +155,55 @@ def test_permanent_castings_in_every_what_if_row(
     found = character_sheet(replayer.replay(character).state, engine)
     assert found.armour_with_castings
     assert all(case.armour.dexterity == 2 for case in found.armour_with_castings)
+
+
+def activated(use: ItemUse, entry: str, charges: int = 0) -> list[ItemCasting]:
+    """One casting to activate, on the Fire list."""
+    return [ItemCasting(casting_list="Fire", entry=entry, use=use, charges=charges)]
+
+
+def test_a_daily_item_at_full_strength_only(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """549: "Physara can ONLY cast this as a Fire Skin 4 once per day": offered at 15
+    minutes, Power 4, never down-cast; not on the plain sheet."""
+    amulet = WornItem(
+        name="Amulet of Fire Skin", castings=activated(ItemUse.DAILY, "Fire Skin 4")
+    )
+    found = sheet(replayer, engine, [amulet])
+    assert found.armour.locations[0].power == 0
+    [case] = found.armour_with_castings
+    assert (case.duration, case.castings) == (
+        "15 minutes",
+        ["Fire Skin 4 (Daily, Amulet of Fire Skin)"],
+    )
+    assert case.armour.locations[0].power == 4
+
+
+def test_a_charged_item_needs_a_charge(replayer: Replayer, engine: CostEngine) -> None:
+    """549: "When used, the item loses one of its charges": with none left, it isn't
+    offered."""
+    spent = WornItem(
+        name="Spent amulet", castings=activated(ItemUse.CHARGED, "Fire Skin 4")
+    )
+    assert sheet(replayer, engine, [spent]).armour_with_castings == []
+    charged = WornItem(
+        name="Amulet", castings=activated(ItemUse.CHARGED, "Fire Skin 4", charges=3)
+    )
+    assert sheet(replayer, engine, [charged]).armour_with_castings != []
+
+
+def test_a_single_use_flame_blade_on_its_sword(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """A sword holding a Single Use Flame Blade 4: Fire 4 on that sword, in the
+    what-if at 15 minutes only."""
+    sword = WeaponItem(
+        weapon="1H Sword", castings=activated(ItemUse.SINGLE_USE, "Flame Blade 4")
+    )
+    found = sheet(replayer, engine, [sword], SWORD_SKILL)
+    assert [d.power for d in found.weapons] == [[]]
+    [weapon] = found.weapons_with_castings
+    [case] = weapon.cases
+    assert case.duration == "15 minutes"
+    assert [call.label() for call in case.power] == ["Fire 4"]

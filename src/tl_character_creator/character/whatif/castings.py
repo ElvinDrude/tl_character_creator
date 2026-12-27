@@ -329,6 +329,9 @@ def item_castings(
             if held.use not in uses:
                 continue
 
+            if held.use is ItemUse.CHARGED and not held.charges:
+                continue  # no charges left to use
+
             try:
                 casting_list = engine.dataset.casting_list(held.casting_list)
                 line = casting_list.line_of(held.entry)
@@ -365,6 +368,16 @@ def item_castings(
 def permanent_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
     """The inventory's Permanent castings: "always active"."""
     return item_castings(state, engine, (ItemUse.PERMANENT,))
+
+
+def what_if_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
+    """Every casting the what-if may use: the character's own, the inventory's
+    Permanent ones (always on), and those its items can activate (Daily, Charged with
+    a charge left, Single Use: at full strength only, R236)."""
+    return [
+        *known_castings(state, engine),
+        *item_castings(state, engine, tuple(ItemUse)),
+    ]
 
 
 def _on_the_item(target: str | None, item: Item) -> bool:
