@@ -1378,7 +1378,7 @@ changes what a character saves). To design with the user; the rules found so far
    (variants, ranking rows, the plain sheet), one "where does an item's casting act"
    check, one "best cast" (written five times); the Paladin's dedicated weapon as a
    Permanent item casting.
-5. *The other merges* (done, awaiting review; 2026-12-27):
+5. *The other merges* (done, committed `8cd5dc0`):
    - Lookups: `DataSet`'s nine name lookups share one helper (`_named`); `Curation`
      has `group`, `adept`, `hero_ability` and `effects_of` (the hand-written searches
      use them). Not indexes: tests copy the data set and curation with `model_copy`,
