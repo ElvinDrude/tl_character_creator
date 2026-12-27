@@ -1322,7 +1322,22 @@ changes what a character saves). To design with the user; the rules found so far
    model each for an Influence and a Hero Ability (now event, held record and sheet
    entry); a base model for inventory items; `CharacterStats.armour_normal` /
    `armour_power` dropped (a second guild-armour rule, read only by a test).
-3. *Tests*: shared session fixtures in `tests/conftest.py` (`engine`, `replayer`,
+3. *Tests* (done, awaiting review; 2026-12-27; done before step 2, user: faster, better
+   tests help every later step). `tests/` is a package: session fixtures (`data`,
+   `curation`, `engine`, `replayer`) in `conftest.py`, the builders in `helpers.py`
+   (about 900 lines of copies gone); folders mirror the source packages
+   (`rules/`, `extract/`, `engine/`, `character/`, `combat/`, `sheets/`, `planner/`);
+   `test_character.py` / `test_character_rules.py` split by topic (`character/
+   test_replay`, `test_guilds`, `test_ranks`, `test_stats`, `test_prerequisites`,
+   `test_schools_and_paths`); every test function has a docstring (189 added); new
+   tests for the data set round trip (`rules/test_loading.py`: the bundled files are
+   exactly what the writer writes), the snapshot tools (`extract/test_tools.py`: the
+   converter, the change report, `PREREQUISITE_GAPS.md` up to date, the empty
+   effects draft), an agreed cost, an adjustment counting for Rank, a change of Path
+   to Nature and a demotion with a pending title. 669 tests in about 24 s (was 658 in
+   about 30 s); branch coverage 94 % (was 92 %). Left for the fuzz tests (Later): the
+   error branches a saved file can reach. The original plan for this step:
+   shared session fixtures in `tests/conftest.py` (`engine`, `replayer`,
    `curation`; copied into 25-29 files today) and a helpers module for the builders
    (`play`, `buy`, `spell`, `castings`, `checks`, `sheet`, `what_if`); then folders
    that mirror the packages (rules, engine, character, combat, sheets, planner),

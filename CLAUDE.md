@@ -25,10 +25,18 @@ are in `rules/PLAN.md`; the user's rulings in `rules/RULINGS.md`; the rules page
   followed by more code (the pre-commit hook `tools/blank_after_blocks.py` adds them).
 - Enums, not strings: skill names come from `rules/skill_names.py` (`SkillName`,
   `SkillChain`, `MasteryStep`, `chain_step`).
-- Reuse existing models before adding near-copies; `__all__` only in package
-  `__init__.py` files; no "defensively" optional fields.
+- Before writing a new model, class, enum or helper, search for an existing one (in
+  `src/` and `tests/helpers.py`) and reuse or extend it: near-copies have crept in
+  repeatedly and cost whole review rounds to merge.
+- `__all__` only in package `__init__.py` files; no "defensively" optional fields.
 - Don't build the user's own sheet conventions (e.g. armour "upper / lower body") into
   docs or examples.
+
+## Tests
+
+Folders mirror the source packages; shared fixtures are in `tests/conftest.py` and shared
+builders (`play`, `skill`, `casting`, `sheet_of`, ...) in `tests/helpers.py`: use them
+rather than writing local copies.
 
 ## Checks
 

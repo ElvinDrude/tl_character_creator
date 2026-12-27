@@ -163,10 +163,10 @@ None at present.
 - **R18** — Melee weapons are 1H Weapon, 2H Weapon, Fist, Dagger and Staff (plus Claw for
   monsters). Throwing is a missile weapon, with Longbow, 1H Crossbow and 2H Crossbow.
   - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
-    `rules/GUILD_EFFECTS_DRAFT.md`, `tests/test_selectors.py`.
+    `rules/GUILD_EFFECTS_DRAFT.md`, `tests/rules/test_selectors.py`.
 - **R20** — "Armour skills" never include Manoeuvre in Armour.
   - Applied in: `src/tl_character_creator/data/curated/skill_groups.yaml`,
-    `rules/GUILD_EFFECTS_DRAFT.md`, `tests/test_selectors.py`.
+    `rules/GUILD_EFFECTS_DRAFT.md`, `tests/rules/test_selectors.py`.
 - **R21** — Furs and Leather are different armours in play but one skill for buying
   ("Furs/Leather", as in the race tables). A free proficiency "from Fur, Leather or
   Reinforced Leather" is a choice of Furs/Leather or Reinforced Leather.
@@ -231,7 +231,7 @@ None at present.
   again, so a later Path or guild change doesn't alter the cost.
   - Pages: Skills (New) (799). Date: 2026-12-24 (review ruling 4). Applied in:
     `rules/PLAN.md`, `src/tl_character_creator/character/purchases.py`,
-    `tests/test_character.py`.
+    `tests/character/test_replay.py`.
 - **R33** — Rank to learn: castings use the instant-cast column; Magic Ritual and Religious
   Ceremony use the ritual column. Enchant Item and Consecrate Item don't use it.
   - Pages: Castings (New) (797). Applied in: `rules/PLAN.md`,
@@ -300,11 +300,11 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R43** — Traps follow the castings' rule: levels 3 / 4 / 5 need Rank 20 / 40 / 70, with
   that Rank's CP already spent before the purchase.
   - Pages: Scouting Lore (New) (794). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/engine/access.py`, `tests/test_access.py`.
+    `src/tl_character_creator/engine/access.py`, `tests/engine/test_access.py`.
 - **R44** — Creature Lore and Forager Lore Mastery, Advanced and Legendary Mastery need Rank
   20 / 40 / 70, with that Rank's CP already spent, as for traps.
   - Pages: Scouting Lore (New) (794). Date: 2026-12-24 (review ruling 5). Applied in:
-    `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`, `tests/test_access.py`,
+    `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`, `tests/engine/test_access.py`,
     `src/tl_character_creator/sheets/timeline.py`.
 - **R45** — The Create Trap request gate is Level 4+ for the five Kingdom races but Level 5+
   for Amazons and Barbarians. Probably a site mistake (asked of the rules developers);
@@ -386,7 +386,7 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Guilds (77, "Path"), Temples (82), Druids (488), Paladins (86). Date: 2026-12-26 (code review).
     Applied in: `src/tl_character_creator/rules/effects.py` (`RequirePath`),
     `src/tl_character_creator/character/checks.py`, `src/tl_character_creator/planner/plan.py`,
-    the curated guild files, `tests/test_character_rules.py`.
+    the curated guild files, `tests/character/test_guilds.py`.
 
 ### Archers
 
@@ -400,7 +400,7 @@ From the questions on player-created spells and miracles (M4b step 5).
   character sheet (added 2026-12-26).
   - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/archers.yaml`,
     `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
-    `src/tl_character_creator/character/equipment_rules.py`, `tests/test_equipment_rules.py`.
+    `src/tl_character_creator/character/equipment_rules.py`, `tests/combat/test_equipment_rules.py`.
 - **R239** — The Archers' "Advanced Training from one other Branch" is all of that
   branch's Advanced Training, choices included: an Archer who picks the Wardens must
   also make the Wardens' on-joining choice of magic or miracle access (user,
@@ -409,7 +409,7 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Defenders (518, "The Archers", "The Wardens"). Date: 2026-12-27 (second code
     review). Applied in: `src/tl_character_creator/engine/base.py`
     (`borrowed_membership`, `_borrowed_choices`), `src/tl_character_creator/engine/access.py`,
-    `src/tl_character_creator/rules/curation.py` (`training_choices`), `tests/test_access.py`.
+    `src/tl_character_creator/rules/curation.py` (`training_choices`), `tests/engine/test_access.py`.
 
 ### Artificers
 
@@ -419,7 +419,7 @@ From the questions on player-created spells and miracles (M4b step 5).
     `src/tl_character_creator/data/curated/guilds/artificers.yaml`,
     `src/tl_character_creator/rules/effects.py`,
     `src/tl_character_creator/character/paths.py`,
-    `src/tl_character_creator/character/purchases.py`, `tests/test_character.py`,
+    `src/tl_character_creator/character/purchases.py`, `tests/character/test_schools_and_paths.py`,
     `rules/GUILD_EFFECTS_DRAFT.md`.
 
 ### Artisans
@@ -624,7 +624,7 @@ From the questions on titles (M4b step 5).
 - **R219** — A Druid may take the name in their title from Guild Rank 10, for every Sect
   (Weather: "At Guild Rank 10"; Tree, Animal and Seasonal: "Above Guild Rank 10").
   - Pages: Druids (488). Date: 2026-12-26 (code review). Applied in:
-    `src/tl_character_creator/data/curated/guilds/druids.yaml`, `tests/test_titles.py`.
+    `src/tl_character_creator/data/curated/guilds/druids.yaml`, `tests/character/test_titles.py`.
 
 ## Defender ranks
 
@@ -647,7 +647,7 @@ From the questions on titles (M4b step 5).
     `src/tl_character_creator/character/ranks.py`,
     `src/tl_character_creator/character/state.py`,
     `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
-    `tests/test_character_rules.py`.
+    `tests/character/test_ranks.py`.
 - **R96** — A title's bonus CP are given once per title, not again after a demotion and
   re-promotion. A demotion is its own event. The bonus CP come with the title's bonuses
   (so one title late on a lagging track, R95).
@@ -665,7 +665,7 @@ From the questions on titles (M4b step 5).
   - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/ranks.py`,
     `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
-    `tests/test_character_rules.py`.
+    `tests/character/test_ranks.py`.
 - **R220** — An officer's style ability never passes the title whose bonuses are in force:
   after a change of style it catches up with it, but doesn't run ahead of a lagging
   track (R95, R99).
@@ -675,7 +675,7 @@ From the questions on titles (M4b step 5).
   armour) adds to the earlier ones. On demotion the gifts of the titles above are taken
   back ("usually confiscated"), and given back on re-promotion.
   - Pages: Defenders (518). Date: 2026-12-24. Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/ranks.py`, `tests/test_character_rules.py`.
+    `src/tl_character_creator/character/ranks.py`, `tests/character/test_ranks.py`.
 
 ## Character timeline
 
@@ -697,7 +697,7 @@ From the questions on titles (M4b step 5).
   a lapsed one made later ones warn.
   - Pages: Circle (81), Druids (488). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/schools.py`,
-    `tests/test_character_rules.py`.
+    `tests/character/test_schools_and_paths.py`.
 - **R238** — A guild's free skill choice is used once: removing a free skill doesn't give
   the choice back (e.g. a Guard's two free Armour Proficiencies). Rebirth / True Rebirth
   can't re-spend a free skill, as it cost nothing.
@@ -705,7 +705,7 @@ From the questions on titles (M4b step 5).
     (second code review). Applied in: `src/tl_character_creator/character/checks.py`
     (the allowance counts removed free skills),
     `src/tl_character_creator/character/changes.py` (a Rebirth removing a free skill is
-    blocked), `tests/test_changes.py`.
+    blocked), `tests/character/test_changes.py`.
 
 ## Example sheets
 
@@ -883,13 +883,13 @@ From the review of `rules/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   is the one to undo (past a threshold, it cost the most). **Superseded by R224**
   (2026-12-26): the latest, for every kind of purchase.
   - Pages: none (`RemovePurchases`). Date: 2026-12-26 (code review). Applied in:
-    `src/tl_character_creator/character/changes.py`, `tests/test_changes.py`.
+    `src/tl_character_creator/character/changes.py`, `tests/character/test_changes.py`.
 - **R224** — Saved events have no ids: a removal names the purchase by what it is, and
   takes the latest matching one (the last bought is the one to undo, and its price is
   what's refunded), for every kind of purchase.
   - Pages: none (`RemovePurchases`; the save format). Date: 2026-12-26 (code review).
     Applied in: `src/tl_character_creator/character/changes.py`,
-    `tests/test_changes.py`.
+    `tests/character/test_changes.py`.
 
 ## Fetch and Spirit Guide
 
@@ -1171,21 +1171,21 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   counts as the higher of it and the rest, Normal and Power alike (R189, R200).
   - Pages: Temples (82), Demon Hunters (685), Humacti (487), Paladins (86). Date:
     2026-12-26 (code review, bug 4). Applied in:
-    `src/tl_character_creator/character/armour.py`, `tests/test_whatif_armour.py`.
+    `src/tl_character_creator/character/armour.py`, `tests/combat/test_whatif_armour.py`.
 - **R212** — Favoured and Chosen Weapon are for one weapon ("select a particular weapon
   (not weapon type)"; Tyrel's old sword "no longer gains the increase"): the player
   marks the inventory weapon each purchase is for, and only it gets the bonus.
   - Pages: Skills (New) (799, "Favoured Weapon", "Chosen Weapon"). Date: 2026-12-26 (code review). Applied
     in: `src/tl_character_creator/character/inventory.py` (`WeaponFocus`),
     `src/tl_character_creator/character/combat.py`, `src/tl_character_creator/character/events.py`,
-    `tests/test_combat.py`.
+    `tests/combat/test_weapons.py`.
 - **R213** — Armouring castings give their Dexterity Penalty even when their protection
   works only against some attacks and is shown as a note (R193): Elemental Protection
   ("Type: Defensive, Armouring, Optional") cast as Normal armour gives a penalty of its
   value. Castings not typed Armouring (Bless on a person: Defensive) give none (R198).
   - Pages: Seasonal (68, "Elemental Protection"), The System (New) (787, "Dexterity
     Penalty"). Date: 2026-12-26 (code review). Applied in:
-    `src/tl_character_creator/character/whatif/armour.py`, `tests/test_whatif_armour.py`.
+    `src/tl_character_creator/character/whatif/armour.py`, `tests/combat/test_whatif_armour.py`.
 - **R225** — "Metal armour" for Foresters ("this includes studded leather"), Druids and
   Dark Druids alike: heavy armour is metal; the armour table has no studded leather,
   and Reinforced Leather is "included but not limited to studded leather", so a
@@ -1196,7 +1196,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Foresters (548), Druids (488), Dark Druids (250), Changelog (213,
     "reinforced leather"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/character/equipment_rules.py`, the three guilds' curated
-    files, `tests/test_equipment_rules.py`.
+    files, `tests/combat/test_equipment_rules.py`.
 - **R226** — A weapon's material is marked on the item when it isn't the Normal Damage
   table's default (e.g. a sword made entirely of bone; Silver, Cold Iron). Unmarked,
   it's the kind's: the table's Material, where a metal head on a wooden haft makes a
@@ -1210,7 +1210,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/character/inventory.py` (`WeaponItem.made_of`),
     `src/tl_character_creator/character/whatif/weapons.py`,
     `src/tl_character_creator/character/equipment_rules.py`,
-    `tests/test_equipment_rules.py`.
+    `tests/combat/test_equipment_rules.py`.
 - **R227** — The Paladin's two chosen vows (Paladin Weapon, Paladin Protection) are
   each the Vow of Poverty or the Paladin's own words. The Vow of Poverty's "mundane
   quality equipment (except their Paladin Weapon)" is Standard quality and holding no
@@ -1219,7 +1219,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Paladins (86, "Example Vows"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/data/curated/guilds/paladins.yaml`,
     `src/tl_character_creator/character/equipment_rules.py`,
-    `src/tl_character_creator/character/favour.py`, `tests/test_equipment_rules.py`.
+    `src/tl_character_creator/character/favour.py`, `tests/combat/test_equipment_rules.py`.
 - **R228** — A cast skill step ("as if they had a skill level of <skill>": the
   Spellsword's 1H Weapon, 2H Weapon, Throwing and Shield spells) counts as having the
   skill for everything that needs it: e.g. Backstab and Sniping's "at least
@@ -1227,28 +1227,28 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   - Pages: Spellsword (550), Skills (New) (799, "Backstab", "Sniping"). Date:
     2026-12-26. Applied in: `src/tl_character_creator/character/combat.py`,
     `src/tl_character_creator/character/whatif/weapons.py`,
-    `tests/test_skill_spells.py`.
+    `tests/combat/test_skill_spells.py`.
 - **R229** — All of a Defender officer's Self Preservation boosts are used together in
   the armour what-if (e.g. a Lieutenant-Major's Dexterity 2 and Toughness 1 in one
   row).
   - Pages: Defenders (518, "Self Preservation"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
     `src/tl_character_creator/character/whatif/abilities.py`,
-    `tests/test_ability_armour.py`.
+    `tests/combat/test_ability_armour.py`.
 - **R230** — Only the highest Sacrifice a Bladesinger has (Noble, Heroic from Guild
   Rank 20, Supreme from 50) is shown in the armour what-if, at its 15 minutes; the
   longer lesser forms aren't.
   - Pages: Bladesingers (87, "Sacrifice"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/data/curated/guilds/bladesingers.yaml`
     (`supersedes`), `src/tl_character_creator/character/whatif/abilities.py`,
-    `tests/test_ability_armour.py`.
+    `tests/combat/test_ability_armour.py`.
 - **R231** — Sacrifice's Strength ("Strength"; Noble "Double Strength", Heroic
   "Triple", Supreme "Quadruple") applies only if it's higher than the Strength the
   Bladesinger has otherwise (skill or a cast Strength), as a cast Strength does.
   - Pages: Bladesingers (87, "Sacrifice"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/rules/effects.py` (`StatWhile.minimum`),
     `src/tl_character_creator/character/whatif/weapons.py`,
-    `tests/test_ability_armour.py`.
+    `tests/combat/test_ability_armour.py`.
 - **R232** — A Gladiator's Daily Power Armour is a guild pick (a `MakeChoice` naming the
   amount), made again whenever it changes ("The amount may be changed at dawn or
   during trancing"): the latest counts. It's shown on the plain armour sheet, with its
@@ -1262,7 +1262,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/character/armour.py`,
     `src/tl_character_creator/character/whatif/armour.py`,
     `src/tl_character_creator/character/whatif/weapons.py`,
-    `tests/test_gladiator_armour.py`.
+    `tests/combat/test_gladiator_armour.py`.
 - **R233** — A Gladiator's only Power armour is Gladiator Points' (Daily Power Armour,
   with Temporary Power Armour, which stack with each other): it doesn't add to other
   Power armour, and castings or other armour give a Gladiator none.
@@ -1271,7 +1271,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     Applied in: `src/tl_character_creator/rules/effects.py` (`OwnPowerArmourOnly`),
     `src/tl_character_creator/character/armour.py`,
     `src/tl_character_creator/character/whatif/armour.py`,
-    `tests/test_gladiator_armour.py`.
+    `tests/combat/test_gladiator_armour.py`.
 - **R234** — A Tree Druid's innate Bark Skin (Guild Rank / 20) is always on: on the
   plain armour sheet it's Normal armour with Bark Skin's Dexterity Penalty, the best
   of it and other defensive castings counting. A cast Bark Skin adds it ("effectively
@@ -1282,7 +1282,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/data/curated/guilds/druids.yaml`,
     `src/tl_character_creator/character/armour.py` (`InnateUse`),
     `src/tl_character_creator/character/whatif/armour.py`,
-    `tests/test_tree_druid_armour.py`.
+    `tests/combat/test_tree_druid_armour.py`.
 - **R235** — The character is taken to be attuned to every item in their inventory:
   castings on the wearer count without recording attunement ("it must first be attuned
   to by the user", 24 hours).
@@ -1313,7 +1313,7 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/character/armour.py` (`ArmourBoost.on_pieces`),
     `src/tl_character_creator/character/inventory.py` (`where_it_acts`),
     `src/tl_character_creator/character/equipment_rules.py`,
-    `tests/test_magic_items.py`.
+    `tests/combat/test_magic_items.py`.
 
 ## Unclear: check with the user
 
