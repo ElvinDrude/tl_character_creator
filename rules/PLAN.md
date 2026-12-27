@@ -841,7 +841,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       a sword's Flame Blade on that sword, a chain shirt's Strengthen on that piece
       (`ArmourBoost.on_pieces`, the better of it and one on every piece: R207), a
       shield's Strengthen on that shield.
-    - Done (not yet committed), part 3: castings to activate. The what-ifs use
+    - Done (committed `255fd85`), part 3: castings to activate. The what-ifs use
       `what_if_castings`: the character's own, and every item casting (Permanent ones
       always on; Daily, Charged with a charge left, Single Use like the character's
       own, but at full strength only, so in the 15-minute rows: R236). A casting to
