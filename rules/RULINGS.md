@@ -154,7 +154,7 @@ None at present.
   the Foresters' Tanning (the background skill named), the Temple of Might's Knockback
   (the Weapon Adept ability), the Towers' Magic Ritual level 0 for the primary school,
   and the Healers' masteries in the listed healing castings (the adept's chain).
-  - Pages: Foresters (548), Temples (547), Towers (80), Healers (805). Date: 2026-12-25.
+  - Pages: Foresters (548), Temples (82), Towers (80), Healers (805). Date: 2026-12-25.
     Applied in: `src/tl_character_creator/rules/effects.py` (`SkillSelector`),
     `src/tl_character_creator/engine/base.py`, the guilds' curated files.
 
@@ -375,7 +375,7 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R58** — A Temple needs an exact Path match to join: having no Path is not enough. Other
   guilds may accept a character with no Path, as the Guilds page says. **Superseded by
   R210** (2026-12-26).
-  - Pages: Guilds (77), Temples (547). Applied in: `src/tl_character_creator/rules/effects.py`,
+  - Pages: Guilds (77), Temples (82, 547). Applied in: `src/tl_character_creator/rules/effects.py`,
     `rules/GUILD_EFFECTS_DRAFT.md`, `src/tl_character_creator/data/curated/guilds/temple-of-*.yaml`
     (all nine Temples).
 - **R210** — Every guild that requires a Path accepts a character with no Path, as the
@@ -534,13 +534,13 @@ From the questions on player-created spells and miracles (M4b step 5).
 
 - **R86** — The libraries bonus (skills beyond the normal limits at double CP, with Guild
   Master permission and a Character Ref request) is kept as narrative.
-  - Pages: Temples (547). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-freedom.yaml`.
+  - Pages: Temples (82). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-freedom.yaml`.
 
 ### Temple of Order
 
 - **R87** — "Spells which repair or mend" at half cost are the Earth Mend chains (Mend (T),
   Mend (R), Gather and Mend, Mass Mend): spells only, not the Order or Seasonal miracles.
-  - Pages: Temples (547). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-order.yaml`,
+  - Pages: Temples (82). Applied in: `src/tl_character_creator/data/curated/guilds/temple-of-order.yaml`,
     `rules/GUILD_EFFECTS_DRAFT.md`.
 
 ### Towers and Circle

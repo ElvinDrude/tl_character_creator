@@ -9,6 +9,7 @@ The website is the authority; this folder is a snapshot (see `fetched_at` in
 
 | Path | What |
 | --- | --- |
+| `EXAMPLES.md` | Every "Example:" passage on the current pages and the test that checks it (or why none does); drafted in the 2026-12-27 code review |
 | `PREREQUISITE_GAPS.md` | Generated list of those gaps (a likely site inconsistency, reported to the rules team) |
 | `manifest.json` | Every page: id, title, menu path(s), files, and `(New)` precedence links |
 | `html/` | Raw `#content-space` HTML of each page (lossless; keep for re-parsing) |

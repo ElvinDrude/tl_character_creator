@@ -848,6 +848,12 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       activate on an item acts where its Target allows, as a Permanent one does (a
       sword's Single Use Flame Blade on that sword; an amulet's Daily Fire Skin on the
       user).
+- Second code review (2026-12-27, done): duplication, test coverage and organisation,
+  and every rules example against the tests. Its fixes are milestone **M5c** (below),
+  in the order the user agreed. Ruff and strict pyright clean; branch coverage 92 %;
+  the 648 examples on the current pages are in `rules/EXAMPLES.md` (62 tested, 38
+  partly, 30 modelled but untested, 2 the app gets wrong, 31 not built, 485 out of
+  scope).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting
@@ -1281,6 +1287,66 @@ changes what a character saves). To design with the user; the rules found so far
   64 hours; steps count the chain's entries, not levels (Triple Strength -> Double Strength
   for 1 hour, Strength for 4); touch castings only drop to touch ones, ranged to ranged.
 
+**M5c: Fixes from the second code review** (2026-12-27; before M6). In this order:
+1. *Bugs*, each with a test that fails without the fix:
+   - Weapon and armour what-ifs: a Permanent casting stays on in every row, so a
+     casting from another School / Principle bounces (797, "Stacking Weapon
+     Spells/Miracles"); a cast casting of the same chain displaces the item's (797,
+     Cedric's example, which fails today).
+   - An item-target casting (e.g. Flame Blade, Target: Weapon) can't be embedded
+     permanently in an item it can't target (72, "Permanent": "a permanent Ice Blade
+     cannot be embedded in an item that is not a weapon"): a sheet problem, and it
+     acts on nothing; today a ring's acts on every weapon. R237's "a worn item's ...
+     acts on the user" to be reworded to the page's rule.
+   - Crashes: Create Trap level 6 or more (`rules/prerequisites.py`), and a negative
+     `SkillPurchase.level` is priced; Battle / Scouting Tuition naming an unknown skill;
+     an inventory weapon or armour name the rules don't have (the sheet crashes; it
+     should be a problem).
+   - Circle / Druid surcharge reductions are numbered by how many were taken, so a
+     lapsed one (nothing eligible at that Guild Rank) makes later ones warn (488,
+     Sy's example, which fails today).
+   - A promotion to a lower or equal title is accepted; a change to the character's own
+     Path counts as a change.
+   - "Primary school only" training (Towers, the Wardens' magic option) isn't enforced
+     for Magic Ritual: `CostEngine.covers` ignores `own_primary_school` for a skill
+     bought for a list.
+   - Armour what-if rows are labelled "best for ... damage" (`BestFor`).
+   - Waiting on the user: a removed guild free skill and its allowance; an Archer's
+     Wardens Advanced Training and the Wardens' on-joining choice.
+2. *Save-format models* (before M6 fixes them): one guild-membership shape
+   (`GuildJoining`, `JoinGuild`, `Membership`, `FormerGuild`, `GuildMembership`); one
+   model each for an Influence and a Hero Ability (now event, held record and sheet
+   entry); a base model for inventory items; `CharacterStats.armour_normal` /
+   `armour_power` dropped (a second guild-armour rule, read only by a test).
+3. *Tests*: shared session fixtures in `tests/conftest.py` (`engine`, `replayer`,
+   `curation`; copied into 25-29 files today) and a helpers module for the builders
+   (`play`, `buy`, `spell`, `castings`, `checks`, `sheet`, `what_if`); then folders
+   that mirror the packages (rules, engine, character, combat, sheets, planner),
+   splitting the catch-alls (`test_character.py`, `test_character_rules.py`) and
+   gathering combat tests spread by build slice; docstrings on the 174 test functions
+   without one. Coverage gaps: `Buy.cost_override`, `Adjustment.counts_for_rank`, a
+   change of Path to Nature, a pending rank title dropped, the data writer
+   (`rules/loading.py`, a round trip), the extract tools, and the error branches a
+   saved file can reach.
+4. *The what-if skeleton*: one routine for the weapon, armour and shield what-ifs
+   (variants, ranking rows, the plain sheet), one "where does an item's casting act"
+   check, one "best cast" (written five times); the Paladin's dedicated weapon as a
+   Permanent item casting.
+5. *The other merges*: indexed lookups on `DataSet` (nine copies of one loop) and
+   `Curation` (none today: about ten hand-written searches); `CastingList` entry / chain
+   helpers (12 sites); one "held skills named X" filter and one `highest_level`; one
+   order-list function (three today); rules facts written more than once (10 CP per
+   Rank in six places, two armour layers, two Favoured Weapons, the Healers' chains four
+   times in YAML, `skill_groups.yaml` repeating enums); leftovers of the first review
+   (`ordering.HIGH_LEVEL`, `created.RITUAL_SKILLS`, `ORDER_SKILLS` in `sheets/sheet.py`, a
+   raw "Read/Write"); dead or test-only code (`combat.weapon_damage`, `with_surprise`,
+   `_SkillStep.step`, `favour_ledger`, `miracle_lists`); casting-effects curation in
+   `check_curation`, so `/update-rules` reports it.
+6. *The examples register as data*: `rules/EXAMPLES.md` becomes a checked file, with a
+   test that every example on the current pages has an entry (so `/update-rules`
+   flags new or changed ones), as curated casting effects check their quotes; then
+   tests for the untested and partly tested examples.
+
 **M6: Persistence:** YAML save files (Pydantic models) with `schema_version` and `rules_snapshot`,
 re-priced on load, with migrations for older save versions.
 
@@ -1313,11 +1379,18 @@ discharged or destroyed (72). Left to the player for now.
 **Later: review all rulings** (user, 2026-12-24) with the user, and offer the list to the
 Character Refs: `rules/RULINGS.md`.
 
-**Later: tests from every rules example** (user, 2026-12-25). Extract every "Example:"
-passage on every rules page (many are already tests: Winterlight, Kelvor, Marduk, Ylevn,
-Tyrel, ...) into a list of example tests: page, example text, and the test (or "not
-testable" with a reason). `/update-rules` would then report examples that are new or
-changed in a new snapshot, so each becomes a test or is marked untestable.
+**Tests from every rules example** (user, 2026-12-25): the list is drafted
+(`rules/EXAMPLES.md`, second code review); making it checked data that `/update-rules`
+reports on is M5c step 6.
+
+**Not built, from the examples register** (2026-12-27; to discuss before scheduling):
+castings' calls boosted by half the caster's Willpower ("Willpower Spells/Miracles",
+797; any casting with the Willpower type, not a guild ability) and by a Talisman / Holy
+Symbol ("Using Talismans/Holy Symbols with Spells/Miracles", 797; e.g. Turn Undead);
+Spell Weave in the what-if (524); weapon length against the Strength to wield it (799);
+an item's quality against what it holds (72, "Acquire the Base Item"); Gift of Wealth
+trade-ins (650); Aura of Courage's level (86); damage reduction of a general type adding
+to a specific one (787).
 
 ## Rules review: gaps found (2026-12-24)
 
