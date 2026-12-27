@@ -816,6 +816,21 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       shown: the best for Normal and the best for Power are. The Bladesinger's Mystic
       Blade (Power damage to Normal damage) stays an `option`: a weapon effect, capped
       at the weapon's base.
+  - Magic items (549), in three parts (user, 2026-12-27: Permanent, Daily, Charged
+    and Single Use castings recorded; a new worn-item kind for rings, amulets and the
+    like; Permanent castings on the plain sheet and in the what-if, Daily / Charged /
+    Single Use in the what-if at full strength only, as only the lead embedder can
+    down-cast; every item taken as attuned: R235).
+    - Done (not yet committed), part 1: the inventory. `ItemCasting` (list, entry,
+      `ItemUse`: Permanent, Daily, Charged, Single Use; charges left for a Charged
+      one) on weapons, armour and shields, and `WornItem` (a name and its castings).
+      Whether a casting acts on the item or its user will be its description's
+      Target. Sheet problems (`EquipmentCheck`): a casting its list doesn't have, and
+      any on a dedicated weapon ("can never be enchanted/consecrated"). The Vow of
+      Poverty's `standard_quality_only` became `mundane_only`: an item holding a
+      spell or miracle isn't mundane either (R227).
+    - Part 2: Permanent castings on the plain sheet and in the what-ifs. Part 3:
+      Daily, Charged and Single Use castings in the what-if.
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting

@@ -477,9 +477,10 @@ class ForbidEquipment(_EffectBase):
     """Metal weapons, by the item's material or its kind's (R226)."""
     small_shields_only: bool = False
     """"Never use any shield other than a small shield" (R60)."""
-    standard_quality_only: bool = False
-    """Only Standard quality items, the dedicated weapon apart: the Vow of Poverty's
-    "use only mundane quality equipment (except their Paladin Weapon)" (R227)."""
+    mundane_only: bool = False
+    """Only mundane items: Standard quality, holding no spells or miracles, the
+    dedicated weapon apart (the Vow of Poverty's "use only mundane quality equipment
+    (except their Paladin Weapon)": R227)."""
 
 
 class ForbidBoons(_EffectBase):

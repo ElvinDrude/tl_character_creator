@@ -55,6 +55,21 @@ class Material(StrEnum):
         return self in (Material.SILVER, Material.COLD_IRON, Material.METAL)
 
 
+class ItemUse(StrEnum):
+    """How a spell or miracle held in an item is used (Items page, "Activating
+    Items")."""
+
+    PERMANENT = "Permanent"
+    """ "Always active (and cannot be turned off), with the spell/miracle either
+    affecting the item or its user"."""
+    DAILY = "Daily"
+    """Activated, then "it cannot be used again until it recharges at dawn"."""
+    CHARGED = "Charged"
+    """Activated, then "the item loses one of its charges"."""
+    SINGLE_USE = "Single Use"
+    """Activated once."""
+
+
 class DamageType(StrEnum):
     """The Normal damage a weapon causes."""
 

@@ -7,8 +7,9 @@
   Reinforced Leather pieces, which may be studded (R225).
 - **Metal weapons** (Druids, Dark Druids): by the item's material, or its kind's in the
   Normal Damage table (R226).
-- **Standard quality only** (the Paladins' Vow of Poverty), the dedicated weapon apart
-  (R227).
+- **Mundane only** (the Paladins' Vow of Poverty): Standard quality and no spells or
+  miracles, the dedicated weapon apart (R227).
+- **Item castings:** a casting the rules don't have; any on a dedicated weapon.
 
 Every item in the inventory counts as worn or used, as for the armour sheet.
 """
@@ -24,14 +25,15 @@ from ..rules.effects import ForbidEquipment
 from ..rules.equipment import ArmourGroup, Quality, ShieldSize
 from ..rules.frozen import FrozenModel
 from ..rules.skill_names import SkillChain
-from .inventory import ArmourItem, Item, ShieldItem, WeaponItem
+from .inventory import ArmourItem, Item, ItemCasting, ShieldItem, WeaponItem, WornItem
 from .shields import shield_size
 from .state import CharacterState
 
 
 class EquipmentCheck(FrozenModel):
-    """Inventory items a guild requirement or vow bars, and items that break one only
-    in a case the inventory can't tell."""
+    """Inventory items a guild requirement or vow bars, or holding a spell or miracle
+    they can't, and items that break a requirement only in a case the inventory can't
+    tell."""
 
     problems: list[str]
     """E.g. 'Chain (Chest): heavy armour (Pathfinders: "never wear heavy armour.")'."""
@@ -40,7 +42,8 @@ class EquipmentCheck(FrozenModel):
 
 
 def equipment_check(state: CharacterState, engine: CostEngine) -> EquipmentCheck:
-    """Check every inventory item against the guild's equipment rules in force."""
+    """Check every inventory item against the guild's equipment rules in force, and
+    the spells and miracles items hold."""
     problems: list[str] = []
     notes: list[str] = []
     sections = (GuildPart.REQUIREMENTS, GuildPart.BONUSES)
@@ -57,6 +60,7 @@ def equipment_check(state: CharacterState, engine: CostEngine) -> EquipmentCheck
                 f"{item.label()}: barred if it's {case} ({rule})" for case in maybe
             ]
 
+    problems += casting_problems(state, engine)
     return EquipmentCheck(problems=problems, notes=notes)
 
 
@@ -93,12 +97,62 @@ def _breaks(
             if effect.small_shields_only and size is not ShieldSize.SMALL:
                 broken.append(f"a {size.lower()} shield")
 
+        case WornItem():
+            pass
+
         case _:
             assert_never(item)
 
     dedicated = isinstance(item, WeaponItem) and item.dedicated
-    if effect.standard_quality_only and not dedicated:
-        if item.quality is not Quality.STANDARD:
-            broken.append(f"{item.quality} quality")
+    if effect.mundane_only and not dedicated:
+        broken += _not_mundane(item)
 
     return broken, maybe
+
+
+def _not_mundane(item: Item) -> list[str]:
+    """What makes an item more than mundane: its quality, or the spells and miracles it
+    holds (R227)."""
+    reasons: list[str] = []
+    quality = Quality.STANDARD if isinstance(item, WornItem) else item.quality
+    if quality is not Quality.STANDARD:
+        reasons.append(f"{quality} quality")
+
+    if item.castings:
+        reasons.append("magic or miraculous")
+
+    return reasons
+
+
+def casting_problems(state: CharacterState, engine: CostEngine) -> list[str]:
+    """Spells and miracles in the inventory that can't be there: a casting the rules
+    don't have, or any on a dedicated weapon ("can never be enchanted/consecrated to
+    hold a spell/miracle", Paladins)."""
+    problems: list[str] = []
+    for item in state.inventory:
+        if isinstance(item, WeaponItem) and item.dedicated and item.castings:
+            problems.append(
+                f"{item.label()}: a dedicated weapon can never hold a spell or miracle"
+            )
+
+        for casting in item.castings:
+            if not _known_casting(casting, engine):
+                problems.append(
+                    f"{item.label()}: {casting.casting_list} has no {casting.entry!r}"
+                )
+
+    return problems
+
+
+def _known_casting(casting: ItemCasting, engine: CostEngine) -> bool:
+    """Whether the rules have this casting on this list."""
+    try:
+        casting_list = engine.dataset.casting_list(casting.casting_list)
+    except KeyError:
+        return False
+
+    return any(
+        entry.name == casting.entry
+        for line in casting_list.lines
+        for entry in line.entries
+    )

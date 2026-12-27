@@ -66,7 +66,7 @@ bonuses:
             effects:
               - type: forbid_equipment
                 rule: Vow of Poverty
-                standard_quality_only: true
+                mundane_only: true
               - type: forbid_boons
                 rule: Vow of Poverty
                 boons: [gift_of_wealth]

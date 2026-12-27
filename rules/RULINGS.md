@@ -1192,9 +1192,9 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `tests/test_equipment_rules.py`.
 - **R227** — The Paladin's two chosen vows (Paladin Weapon, Paladin Protection) are
   each the Vow of Poverty or the Paladin's own words. The Vow of Poverty's "mundane
-  quality equipment (except their Paladin Weapon)" is Standard quality, the dedicated
-  weapon apart: other items are problems on the sheet. Spending Kingdom Favour on Gift
-  of Wealth gives a warning.
+  quality equipment (except their Paladin Weapon)" is Standard quality and holding no
+  spell or miracle (added 2026-12-27), the dedicated weapon apart: other items are
+  problems on the sheet. Spending Kingdom Favour on Gift of Wealth gives a warning.
   - Pages: Paladins (86, "Example Vows"). Date: 2026-12-26. Applied in:
     `src/tl_character_creator/data/curated/guilds/paladins.yaml`,
     `src/tl_character_creator/character/equipment_rules.py`,
@@ -1262,6 +1262,11 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     `src/tl_character_creator/character/armour.py` (`InnateUse`),
     `src/tl_character_creator/character/whatif/armour.py`,
     `tests/test_tree_druid_armour.py`.
+- **R235** — The character is taken to be attuned to every item in their inventory:
+  castings on the wearer count without recording attunement ("it must first be attuned
+  to by the user", 24 hours).
+  - Pages: Items (549, "Attunement"). Date: 2026-12-27. Applied in:
+    `src/tl_character_creator/character/inventory.py` (`ItemCasting`).
 
 ## Unclear: check with the user
 

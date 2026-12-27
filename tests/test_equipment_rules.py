@@ -5,6 +5,7 @@ armour and large shields (R60), metal armour and studded leather (R225), metal w
 from collections.abc import Sequence
 
 import pytest
+from pydantic import ValidationError
 
 from tl_character_creator.character import (
     Buy,
@@ -23,8 +24,10 @@ from tl_character_creator.character.events import GiftOfWealth
 from tl_character_creator.character.inventory import (
     ArmourItem,
     Item,
+    ItemCasting,
     ShieldItem,
     WeaponItem,
+    WornItem,
 )
 from tl_character_creator.engine import (
     Check,
@@ -34,7 +37,12 @@ from tl_character_creator.engine import (
     SkillPurchase,
 )
 from tl_character_creator.rules import DataSet, load_curation
-from tl_character_creator.rules.equipment import BodyLocation, Material, Quality
+from tl_character_creator.rules.equipment import (
+    BodyLocation,
+    ItemUse,
+    Material,
+    Quality,
+)
 from tl_character_creator.rules.favour import BoonKind
 
 
@@ -176,7 +184,7 @@ def vow(option: str) -> MakeChoice:
     )
 
 
-def test_vow_of_poverty_standard_quality_only(
+def test_vow_of_poverty_standard_quality(
     replayer: Replayer, engine: CostEngine
 ) -> None:
     """86: the Vow of Poverty: "use only mundane quality equipment (except their
@@ -248,3 +256,73 @@ def test_druids_warned_off_making_heavy_armour(replayer: Replayer) -> None:
     make = Buy(purchase=SkillPurchase(skill="Make Superior Heavy Armour"))
     [result] = replay(replayer, druid, [], make).results[1:]
     assert Check.FORBIDDEN in {f.check for f in result.findings}
+
+
+FLAME_BLADE = ItemCasting(
+    casting_list="Fire", entry="Flame Blade 4", use=ItemUse.PERMANENT
+)
+"""549: "a Sword with a Permanent Flame Blade 4"."""
+
+DEXTERITY_RING = WornItem(
+    name="Ring of Dexterity 2",
+    castings=[
+        ItemCasting(casting_list="Life", entry="Dexterity 2", use=ItemUse.PERMANENT)
+    ],
+)
+"""549: "a Ring of Dexterity 2"."""
+
+
+def test_an_item_casting_and_a_worn_item() -> None:
+    """Items hold castings, each with how it's used; only a Charged casting has
+    charges. A worn item is named for what it holds (549: "a Ring of Dexterity 2")."""
+    assert FLAME_BLADE.label() == "Permanent Flame Blade 4"
+    charged = ItemCasting(
+        casting_list="Death", entry="Drain Wounds 9", use=ItemUse.CHARGED, charges=3
+    )
+    assert charged.charges == 3
+    with pytest.raises(ValidationError):
+        ItemCasting(
+            casting_list="Fire", entry="Fire Dart 1", use=ItemUse.DAILY, charges=1
+        )
+
+    ring = DEXTERITY_RING
+    assert ring.label() == "Ring of Dexterity 2"
+    with pytest.raises(ValidationError):
+        WornItem(name="Plain ring", castings=[])
+
+
+def test_item_castings_the_rules_dont_have(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """A casting the list doesn't have is a problem on the sheet; a known one isn't."""
+    typo = FLAME_BLADE.model_copy(update={"entry": "Flame Blade 44"})
+    sword = WeaponItem(weapon="1H Sword", castings=[FLAME_BLADE])
+    other = WeaponItem(weapon="1H Axe", castings=[typo])
+    warrior = Created(race="Human", classes=["Warrior"], cp=50)
+    found = check(replayer, engine, warrior, [sword, other])
+    assert found.problems == ["1H Axe: Fire has no 'Flame Blade 44'"]
+
+
+def test_a_dedicated_weapon_holds_no_castings(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """86: the dedicated weapon "can never be enchanted/consecrated to hold a
+    spell/miracle"."""
+    sword = WeaponItem(weapon="1H Sword", dedicated=True, castings=[FLAME_BLADE])
+    found = check(replayer, engine, member("Paladins"), [sword])
+    assert found.problems == [
+        "1H Sword: a dedicated weapon can never hold a spell or miracle"
+    ]
+
+
+def test_vow_of_poverty_no_magic_items(replayer: Replayer, engine: CostEngine) -> None:
+    """86: "mundane quality equipment": a Standard sword holding a casting, or a worn
+    item, isn't mundane (R227)."""
+    sword = WeaponItem(weapon="1H Sword", castings=[FLAME_BLADE])
+    ring = DEXTERITY_RING
+    paladin = member("Paladins")
+    found = check(replayer, engine, paladin, [sword, ring], vow("Vow of Poverty"))
+    assert found.problems == [
+        "1H Sword: magic or miraculous (Paladins: Vow of Poverty)",
+        "Ring of Dexterity 2: magic or miraculous (Paladins: Vow of Poverty)",
+    ]

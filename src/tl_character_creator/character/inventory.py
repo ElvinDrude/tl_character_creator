@@ -1,15 +1,16 @@
 """What the character owns now: weapons, armour and shields, each with its kind and
-quality. Saved with the character, not as timeline events: the sheet shows
-what the character has today."""
+quality, and items worn for their castings; any of them may hold spells and miracles.
+Saved with the character, not as timeline events: the sheet shows what the character
+has today."""
 
 from __future__ import annotations
 
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from ..rules.equipment import BodyLocation, Material, Quality, WeaponKind
+from ..rules.equipment import BodyLocation, ItemUse, Material, Quality, WeaponKind
 from ..rules.frozen import FrozenModel
 
 
@@ -19,6 +20,35 @@ class ItemKind(StrEnum):
     WEAPON = "weapon"
     ARMOUR = "armour"
     SHIELD = "shield"
+    WORN = "worn"
+    """Worn or carried for its castings (e.g. a ring, an amulet)."""
+
+
+class ItemCasting(FrozenModel):
+    """A spell or miracle held in an item (Items page): the casting, and how it's
+    used. Whether it acts on the item or its user is its description's Target (e.g.
+    "a Sword with a Permanent Flame Blade 4"; "a Ring of Dexterity 2"). The character
+    is taken to be attuned to every item (R235)."""
+
+    casting_list: str
+    entry: str
+    """The casting's entry on its list ("Flame Blade 4")."""
+    use: ItemUse
+    charges: int = Field(default=0, ge=0)
+    """Charges left, for a Charged casting ("When used, the item loses one of its
+    charges")."""
+
+    @model_validator(mode="after")
+    def _charges_if_charged(self) -> ItemCasting:
+        """Only a Charged casting has charges."""
+        if self.charges and self.use is not ItemUse.CHARGED:
+            raise ValueError(f"{self.entry}: only a Charged casting has charges")
+
+        return self
+
+    def label(self) -> str:
+        """The casting as shown: "Permanent Flame Blade 4"."""
+        return f"{self.use} {self.entry}"
 
 
 class WeaponFocus(StrEnum):
@@ -50,6 +80,8 @@ class WeaponItem(FrozenModel):
     """The character's dedicated weapon (a Paladin's main weapon), which takes the
     dedication's quality and casting; only one ("The Paladin's main weapon is
     dedicated", Paladins)."""
+    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
+    """Spells and miracles it holds."""
 
     def made_of(self, kind: WeaponKind) -> Material:
         """What it's made of: its own material, or its kind's default."""
@@ -81,6 +113,8 @@ class ArmourItem(FrozenModel):
     """Quality bonus spent lowering the Dexterity Penalty (per location)."""
     lower_casting_penalty: int = Field(default=0, ge=0)
     """Quality bonus spent lowering the Casting Penalty (per location)."""
+    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
+    """Spells and miracles it holds."""
 
     def label(self) -> str:
         """The piece as shown: "Superior Chain (Chest, Left Arm, Right Arm)", or its
@@ -100,6 +134,8 @@ class ShieldItem(FrozenModel):
     """Its surface area in square feet."""
     name: str | None = None
     quality: Quality = Quality.STANDARD
+    castings: list[ItemCasting] = Field(default_factory=list[ItemCasting])
+    """Spells and miracles it holds."""
 
     def label(self) -> str:
         """The shield as shown: "Superior shield (5 sq ft)", or its name."""
@@ -108,5 +144,20 @@ class ShieldItem(FrozenModel):
         return f"{self.name} ({kind})" if self.name else kind[0].upper() + kind[1:]
 
 
-Item = Annotated[WeaponItem | ArmourItem | ShieldItem, Field(discriminator="kind")]
+class WornItem(FrozenModel):
+    """Something worn or carried for the spells and miracles it holds, by name (e.g.
+    "Ring of Dexterity 2", "Amulet of Drain Wounds 9")."""
+
+    kind: Literal[ItemKind.WORN] = ItemKind.WORN
+    name: str
+    castings: list[ItemCasting] = Field(min_length=1)
+
+    def label(self) -> str:
+        """The item as shown: its name."""
+        return self.name
+
+
+Item = Annotated[
+    WeaponItem | ArmourItem | ShieldItem | WornItem, Field(discriminator="kind")
+]
 """Anything the inventory holds."""
