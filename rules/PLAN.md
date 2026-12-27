@@ -1288,7 +1288,7 @@ changes what a character saves). To design with the user; the rules found so far
   for 1 hour, Strength for 4); touch castings only drop to touch ones, ranged to ranged.
 
 **M5c: Fixes from the second code review** (2026-12-27; before M6). In this order:
-1. *Bugs*, each with a test that fails without the fix (done, awaiting review;
+1. *Bugs*, each with a test that fails without the fix (done, committed `5263f10`;
    2026-12-27). Notes on how each was fixed:
    - The what-ifs score "cast nothing" in every row and show a row only if it adds
      castings (or, at full strength, an ability), so a casting worse than none (one
