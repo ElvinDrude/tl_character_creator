@@ -130,12 +130,10 @@ descriptions:
   type: —
   target: Tree
   prerequisite: Tree Drain <n>
-  effect: 'This miracle allows the Dark Druid to instantly drain the life from a touched tree to heal
-    themself. The Druid is immediately healed of <n> points of Life damage and <n> points of Body damage,
-    spread intelligently (i.e. it goes to the worst location at the Player Ref’s discretion).
+  effect: |-
+    This miracle allows the Dark Druid to instantly drain the life from a touched tree to heal themself. The Druid is immediately healed of <n> points of Life damage and <n> points of Body damage, spread intelligently (i.e. it goes to the worst location at the Player Ref’s discretion).
 
-
-    A tree drained of roughly 100 points will die.'
+    A tree drained of roughly 100 points will die.
 - title: Control Animal <n>
   range: 20’
   duration: 15 minutes
@@ -145,21 +143,16 @@ descriptions:
   - Mental
   target: Animal
   resisted_by: Willpower
-  effect: 'The targeted Animal must obey the commands of the caster if it fails to resist. Control is
-    immediately broken if:
-
+  effect: |-
+    The targeted Animal must obey the commands of the caster if it fails to resist. Control is immediately broken if:
 
     - the caster ever attacks the Animal,
 
-
     - the Animal is killed,
-
 
     - another character casts a Control Animal of the required level or higher.
 
-
-    After the duration, control reverts back to a previously cast Control Animal (if its duration has
-    not expired). Otherwise, the Animal becomes free willed.'
+    After the duration, control reverts back to a previously cast Control Animal (if its duration has not expired). Otherwise, the Animal becomes free willed.
 - title: Control Plant <n>
   range: 20’
   duration: 15 minutes
@@ -168,26 +161,18 @@ descriptions:
   - Offensive
   target: Plant
   resisted_by: Willpower
-  effect: 'The targeted Plant must obey the commands of the caster if it fails to resist. Control is immediately
-    broken if:
-
+  effect: |-
+    The targeted Plant must obey the commands of the caster if it fails to resist. Control is immediately broken if:
 
     - the caster ever attacks the Plant,
 
-
     - the Plant is killed,
-
 
     - another character casts a Control Plant of the required level or higher.
 
+    Unintelligent Plants (Shambling Mounds) are willing to attack even if they face certain destruction. However, if the Caster orders an intelligent Plant (Treants, Dryads etc.) into a situation where it will obviously be destroyed, his control will be broken.
 
-    Unintelligent Plants (Shambling Mounds) are willing to attack even if they face certain destruction.
-    However, if the Caster orders an intelligent Plant (Treants, Dryads etc.) into a situation where it
-    will obviously be destroyed, his control will be broken.
-
-
-    After the duration, control reverts back to a previously cast Control Plant (if its duration has not
-    expired). Otherwise, the Plant becomes free willed.'
+    After the duration, control reverts back to a previously cast Control Plant (if its duration has not expired). Otherwise, the Plant becomes free willed.
 - title: Dire Form <n>
   range: Self
   duration: 15 Minutes
@@ -196,50 +181,26 @@ descriptions:
   - Not Stackable
   target: Person
   primary_only: Death
-  effect: 'The character partially turns into a primordial manifestation of the death that occurs in nature,
-    typically appearing as a corrupted, destructive version of another druidic form. The caster may select
-    <n> options from the following list:
-
+  effect: |-
+    The character partially turns into a primordial manifestation of the death that occurs in nature, typically appearing as a corrupted, destructive version of another druidic form. The caster may select <n> options from the following list:
 
     - DR2 [Normal]. Additional selections increase the DR by 2 each time.
 
+    - All Death miracles the target casts require 1 less standing (minimum 1). This can only be selected once.
 
-    - All Death miracles the target casts require 1 less standing (minimum 1). This can only be selected
-    once.
+    - The target may cast Tree miracles while in Dire Form, and counts as touching every tree within 20’ of them for the purposes of Tree Drain and Instant Tree Drain. Additional selections increase the range of this effect by 20’ each time.
 
+    - The target may cast Animal miracles while in Dire Form, and their Hand and Claw attacks strike for Unholy damage equal to (and instead of) half their normal damage. Any other power damage active on their hands/claws is suppressed until the effect ends. Additional selections increase the Unholy damage inflicted by 2 each time. They gain Vulnerability to Silver Damage in the same fashion as a Werewolf.
 
-    - The target may cast Tree miracles while in Dire Form, and counts as touching every tree within 20’
-    of them for the purposes of Tree Drain and Instant Tree Drain. Additional selections increase the
-    range of this effect by 20’ each time.
+    Example: Dark Thunder Claw has claws that strike for 6 Lightning 1. He casts Dire Form 2 on himself, choosing the above option once. His claws now strike for Unholy 3. If he had chosen it twice, he would instead strike for Unholy 5.
 
+    - The target may cast Weather miracles while in Dire Form, and may cast one Innate Thunder Clap of a level they already know. Additional selections increase the number of times this can be done.
 
-    - The target may cast Animal miracles while in Dire Form, and their Hand and Claw attacks strike for
-    Unholy damage equal to (and instead of) half their normal damage. Any other power damage active on
-    their hands/claws is suppressed until the effect ends. Additional selections increase the Unholy damage
-    inflicted by 2 each time. They gain Vulnerability to Silver Damage in the same fashion as a Werewolf.
+    - The target may cast Seasonal miracles while in Dire Form, and gains a 10’ Aura of Fear 1 centred on themselves. Additional selections increase the potency of the Aura by 1 each time. The caster can choose not to target their allies with this Aura. The Fear effect from this Aura is not boosted by the caster’s Willpower or Unholy Symbol.
 
+    While in Dire Form, the target can only cast miracles from the sect of Death, with the exceptions noted above.
 
-    Example: Dark Thunder Claw has claws that strike for 6 Lightning 1. He casts Dire Form 2 on himself,
-    choosing the above option once. His claws now strike for Unholy 3. If he had chosen it twice, he would
-    instead strike for Unholy 5.
-
-
-    - The target may cast Weather miracles while in Dire Form, and may cast one Innate Thunder Clap of
-    a level they already know. Additional selections increase the number of times this can be done.
-
-
-    - The target may cast Seasonal miracles while in Dire Form, and gains a 10’ Aura of Fear 1 centred
-    on themselves. Additional selections increase the potency of the Aura by 1 each time. The caster can
-    choose not to target their allies with this Aura. The Fear effect from this Aura is not boosted by
-    the caster’s Willpower or Unholy Symbol.
-
-
-    While in Dire Form, the target can only cast miracles from the sect of Death, with the exceptions
-    noted above.
-
-
-    The target of Dire Form must have dedicated themselves to the sect of Death. Dire Form can only be
-    learnt and cast if Death is the primary Sect of the caster and target.'
+    The target of Dire Form must have dedicated themselves to the sect of Death. Dire Form can only be learnt and cast if Death is the primary Sect of the caster and target.
 - title: Rot
   range: Touch
   duration: Instantaneous
@@ -247,10 +208,7 @@ descriptions:
   types:
   - Offensive
   target: Person
-  effect: 'The touched location begins rotting, losing 1 wound per second until it is severed, after which
-    the effect ends. Any life healing, or wounds healing to the affected location, ends the effect prematurely.
-    The target cannot concentrate as long as one or more of its locations are rotting.
+  effect: |-
+    The touched location begins rotting, losing 1 wound per second until it is severed, after which the effect ends. Any life healing, or wounds healing to the affected location, ends the effect prematurely. The target cannot concentrate as long as one or more of its locations are rotting.
 
-
-    A location severed by Rot has rotted away, and must be regrown to be usable. Multiple locations on
-    a single target can be rotting at once, but casting Rot on an already rotting location has no effect.'
+    A location severed by Rot has rotted away, and must be regrown to be usable. Multiple locations on a single target can be rotting at once, but casting Rot on an already rotting location has no effect.

@@ -14,10 +14,9 @@ from __future__ import annotations
 
 import re
 
-import yaml
-
 from tl_character_creator.rules import load_curation, load_dataset
 from tl_character_creator.rules.casting_effects import weapon_candidates
+from tl_character_creator.rules.loading import yaml_text
 
 PATTERNS: list[tuple[re.Pattern[str], dict[str, object]]] = [
     (
@@ -92,10 +91,7 @@ def main() -> None:
 
         drafts.append(entry)
 
-    dumped = yaml.safe_dump(  # pyright: ignore[reportUnknownMemberType]
-        drafts, sort_keys=False, allow_unicode=True, width=88
-    )
-    print(dumped)
+    print(yaml_text(drafts))
 
 
 def _sentence(text: str, at: int) -> str:

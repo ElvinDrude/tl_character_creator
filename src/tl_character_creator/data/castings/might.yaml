@@ -59,73 +59,43 @@ descriptions:
   types:
   - Not Stackable
   target: Person
-  effect: 'After casting Mighty Blow <n>, the caster can perform <n> attacks doing +4 Normal damage for
-    the duration of the miracle. The caster must add the call “Mighty” to the damage call before the attack
-    is made, and if they miss that usage is wasted. At higher levels, Mighty Blows can be combined into
-    a single blow. Thus Mighty Blow 2 can either be used to perform two attacks each with +4 Normal damage
-    or a single attack with +8 damage.
+  effect: |-
+    After casting Mighty Blow <n>, the caster can perform <n> attacks doing +4 Normal damage for the duration of the miracle. The caster must add the call “Mighty” to the damage call before the attack is made, and if they miss that usage is wasted. At higher levels, Mighty Blows can be combined into a single blow. Thus Mighty Blow 2 can either be used to perform two attacks each with +4 Normal damage or a single attack with +8 damage.
 
+    Note, only one Mighty Blow miracle of any level can be cast on a character at any one time and the miracle is still in effect even after it has been used. To cast another Mighty Blow before a previous one expires thus requires the original one to be dispelled or cancelled.
 
-    Note, only one Mighty Blow miracle of any level can be cast on a character at any one time and the
-    miracle is still in effect even after it has been used. To cast another Mighty Blow before a previous
-    one expires thus requires the original one to be dispelled or cancelled.
-
-
-    Mighty Blow stacks with Backstab, Weapon Adepts and Lethal Strike. It does not stack with Subdue or
-    Shattering Blow.
-
+    Mighty Blow stacks with Backstab, Weapon Adepts and Lethal Strike. It does not stack with Subdue or Shattering Blow.
 
     Mighty Blow can be used with throwing weapons.
 
-
-    Mighty Blow cannot be used with missile weapons.'
+    Mighty Blow cannot be used with missile weapons.
 - title: Challenge
   range: 20’
   duration: Special
   type: —
   target: Person
-  effect: 'This miracle is cast while challenging another character to single combat and if the other
-    character accepts, both characters become locked into a duel to the death by the Path of Might. If
-    the other character refuses the challenge no standing is lost (if cast via an item, the item use is
-    not consumed).
+  effect: |-
+    This miracle is cast while challenging another character to single combat and if the other character accepts, both characters become locked into a duel to the death by the Path of Might. If the other character refuses the challenge no standing is lost (if cast via an item, the item use is not consumed).
 
-
-    If a follower of Might refuses a Challenge all miracles are treated as one level higher for the purposes
-    of casting for 1 hour. Refusing a subsequent Challenge does not further increase the level, but does
-    reset the duration.
-
+    If a follower of Might refuses a Challenge all miracles are treated as one level higher for the purposes of casting for 1 hour. Refusing a subsequent Challenge does not further increase the level, but does reset the duration.
 
     This miracle lasts until one or both of the characters are dead. For the duration of the duel:
 
-
     - Both characters must do their utmost to kill his opponent. If a character fails to do so, they die.
-
 
     - The characters cannot affect or be affected by external forces, either harmful or beneficial.
 
+    If a character dies during a challenge, no spell, miracle or ability (such as Bind the Soul, Regeneration, etc.) will save them.
 
-    If a character dies during a challenge, no spell, miracle or ability (such as Bind the Soul, Regeneration,
-    etc.) will save them.
+    The miracle can only be dispelled by a character whose Willpower is greater than the combined Willpowers of the combatants.
 
-
-    The miracle can only be dispelled by a character whose Willpower is greater than the combined Willpowers
-    of the combatants.
-
-
-    After a Challenge, the victor gains their choice of the following benefits (Multiple options may be
-    chosen).
-
+    After a Challenge, the victor gains their choice of the following benefits (Multiple options may be chosen).
 
     - Their wounds (not life) are fully healed.
 
-
     - All Order, Death and Might miracles cost 1 standing less for the next hour (Minimum 1)
 
-
-    - If their opponent was deemed worthy (GM decision, but roughly based on an opponent of similar rank)
-    the victor may choose to gain some of their strength. (+1 to Willpower, Toughness, Dexterity or Strength
-    until the next sunrise). These stack with Natural and Cast abilities, and can be dispelled as a Level
-    4 Might Miracle.'
+    - If their opponent was deemed worthy (GM decision, but roughly based on an opponent of similar rank) the victor may choose to gain some of their strength. (+1 to Willpower, Toughness, Dexterity or Strength until the next sunrise). These stack with Natural and Cast abilities, and can be dispelled as a Level 4 Might Miracle.
 - title: Toughness <n>
   range: Touch
   duration: 15 minutes

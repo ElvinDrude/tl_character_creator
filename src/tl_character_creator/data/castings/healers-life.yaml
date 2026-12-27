@@ -40,26 +40,14 @@ descriptions:
   duration: 15 Minutes
   type: '-'
   target: Area
-  effect: 'The caster marks the floor with a visible phys-rep (which can be a maximum of 10 feet) in a
-    circle or similar shape. Asylum adds it’s level to the number of Life & Body points gained from any
-    Healing casting (Life, Wounds, Tree, Mystic, etc…) provided that the target is within the marked area
-    for the cast Healing’s duration (i.e. The entire duration of Tree Heal). The marked area must form
-    a complete perimeter. The additional healing from Asylum occurs after any conversion between healing
-    from the Healer bonus. If multiple types of healing are provided, the bonus from Asylum is divided
-    equally between them.
+  effect: |-
+    The caster marks the floor with a visible phys-rep (which can be a maximum of 10 feet) in a circle or similar shape. Asylum adds it’s level to the number of Life & Body points gained from any Healing casting (Life, Wounds, Tree, Mystic, etc…) provided that the target is within the marked area for the cast Healing’s duration (i.e. The entire duration of Tree Heal). The marked area must form a complete perimeter. The additional healing from Asylum occurs after any conversion between healing from the Healer bonus. If multiple types of healing are provided, the bonus from Asylum is divided equally between them.
 
+    Example: Dara casts Heal Life 14 as Wounds healing within an Asylum 2. This gives 9 Wounds healing (14/2 + 2)
 
-    Example: Dara casts Heal Life 14 as Wounds healing within an Asylum 2. This gives 9 Wounds healing
-    (14/2 + 2)
+    The area of the asylum can be extended, with each doubling of the length reducing its level by 1 down to a minimum of Asylum 2. Thus a Asylum 6 can be cast to stretch 10 feet as Asylum 4 or 20 feet as Asylum 2.
 
-
-    The area of the asylum can be extended, with each doubling of the length reducing its level by 1 down
-    to a minimum of Asylum 2. Thus a Asylum 6 can be cast to stretch 10 feet as Asylum 4 or 20 feet as
-    Asylum 2.
-
-
-    Asylum does not add its level to Life & Body points gained from Healing abilities that do not use
-    consume Mana and/or Standing (e.g. Lay on Hands).'
+    Asylum does not add its level to Life & Body points gained from Healing abilities that do not use consume Mana and/or Standing (e.g. Lay on Hands).
 - title: Incubate
   range: Touch
   duration: Instant

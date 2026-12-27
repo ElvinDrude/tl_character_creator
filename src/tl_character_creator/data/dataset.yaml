@@ -549,12 +549,10 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
-    effect: 'Any target with Toughness less than <n> is blinded (see The System for a description of this
-      effect). With the following additional penalty:
+    effect: |-
+      Any target with Toughness less than <n> is blinded (see The System for a description of this effect). With the following additional penalty:
 
-
-      - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the
-      10 seconds automatically misses.'
+      - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the 10 seconds automatically misses.
   - title: Spike Trap <n>
     range: null
     duration: Instantaneous
@@ -565,19 +563,12 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
-    effect: 'Causes (N) Piercing Normal Damage to a single leg as the target’s own weight drives them
-      into the hidden spikes. Salves which do not cause damage, such as Weakness Salves, may be applied
-      to Spike Trap, as can Lethal Strike but spells and miracles cannot be. Immolate or Float makes a
-      target immune to Spike Trap.
+    effect: |-
+      Causes (N) Piercing Normal Damage to a single leg as the target’s own weight drives them into the hidden spikes. Salves which do not cause damage, such as Weakness Salves, may be applied to Spike Trap, as can Lethal Strike but spells and miracles cannot be. Immolate or Float makes a target immune to Spike Trap.
 
+      Lethal Strike when applied to a Spike Trap lasts until the trap is triggered. The Lethal Strike use is consumed when the trap is triggered. There are no requirements for the target to be surprised or incapacitated to deliver Lethal Strike via Spike Trap.
 
-      Lethal Strike when applied to a Spike Trap lasts until the trap is triggered. The Lethal Strike
-      use is consumed when the trap is triggered. There are no requirements for the target to be surprised
-      or incapacitated to deliver Lethal Strike via Spike Trap.
-
-
-      Spike Traps may be deployed as Subdue Spike Traps. This option is chosen at the point of trap deployment
-      and cannot be changed afterward.'
+      Spike Traps may be deployed as Subdue Spike Traps. This option is chosen at the point of trap deployment and cannot be changed afterward.
   - title: Single/Double Fracture Trap
     range: null
     duration: Instantaneous
@@ -589,24 +580,14 @@ traps:
     power: null
     prerequisite: Spike Trap 20 (Single)/30 (Double); Spike Trap 20; Spike Trap 30
     primary_only: null
-    effect: 'Fracture Trap fractures one (Single) or both (Double) of the affected character’s legs. The
-      effect of a fractured leg is as follows:
+    effect: |-
+      Fracture Trap fractures one (Single) or both (Double) of the affected character’s legs. The effect of a fractured leg is as follows:
 
+      Location Effect Leg Character cannot move as effectively. Character is reduced to a walking speed. Character’s Dexterity is reduced by 4 for each fractured leg. Character can ignore this penalty for one attack, but this breaks the fractured location(s).
 
-      Location Effect Leg Character cannot move as effectively. Character is reduced to a walking speed.
-      Character’s Dexterity is reduced by 4 for each fractured leg. Character can ignore this penalty
-      for one attack, but this breaks the fractured location(s).
+      A Heal Wounds 14 miracle on the location will repair the Fracture, but not heal any other damage (also any healing over 14 is wasted). If both Bind Wounds and Set Broken Bone skills are used, the effects are removed, though any strenuous activity (fighting, running, casting spells/miracles above level 1, etc) will cause the injury to re-occur. Assuming no strenuous activity, the location will fully recover in 24 hours.
 
-
-      A Heal Wounds 14 miracle on the location will repair the Fracture, but not heal any other damage
-      (also any healing over 14 is wasted). If both Bind Wounds and Set Broken Bone skills are used, the
-      effects are removed, though any strenuous activity (fighting, running, casting spells/miracles above
-      level 1, etc) will cause the injury to re-occur. Assuming no strenuous activity, the location will
-      fully recover in 24 hours.
-
-
-      To learn Fracture Trap, a character must first learn Spike Trap 20. To learn Double Fracture Trap
-      a character must first learn Spike Trap 30.'
+      To learn Fracture Trap, a character must first learn Spike Trap 20. To learn Double Fracture Trap a character must first learn Spike Trap 30.
   - title: Shrivel Trap
     range: null
     duration: 15 minutes
@@ -618,28 +599,16 @@ traps:
     power: null
     prerequisite: Spike Trap 15 (Single)/25 (Double); Spike Trap 15; Spike Trap 25
     primary_only: null
-    effect: 'Shrivel Trap puts one (Single) or two (Double) legs on half the maximum Body Points plus
-      any Power Armour. If the location is already on less than half Body Points, this trap has no effect.
+    effect: |-
+      Shrivel Trap puts one (Single) or two (Double) legs on half the maximum Body Points plus any Power Armour. If the location is already on less than half Body Points, this trap has no effect.
 
+      Example: Aramis has 28 Body Points on his legs and is currently in a Harden 3, when he is struck by a Shrivel Trap to his legs. The Body Points on these locations immediately drop to 17 (half 28 plus the Power protection supplied by the Harden). After fighting for a few more minutes, his legs Body Points have been further reduced to 5 when he is again struck by a Shrivel Trap to his legs. However, as his Body Points on this location are less than half, it has no effect.
 
-      Example: Aramis has 28 Body Points on his legs and is currently in a Harden 3, when he is struck
-      by a Shrivel Trap to his legs. The Body Points on these locations immediately drop to 17 (half 28
-      plus the Power protection supplied by the Harden). After fighting for a few more minutes, his legs
-      Body Points have been further reduced to 5 when he is again struck by a Shrivel Trap to his legs.
-      However, as his Body Points on this location are less than half, it has no effect.
+      The effect of the Shrivel lasts for 15 minutes or until the target receives 32 points of simultaneous wounds healing to the effected location. Any other curing on a Shrivelled location will only take the Body Points to half the character’s maximum Body Points for the location.
 
+      Example: Aramis decides he needs to fix his Chest and casts Heal Wounds 20 on it. However, due to the Shrivel, he can only raise the Body Points on this location to 14.
 
-      The effect of the Shrivel lasts for 15 minutes or until the target receives 32 points of simultaneous
-      wounds healing to the effected location. Any other curing on a Shrivelled location will only take
-      the Body Points to half the character’s maximum Body Points for the location.
-
-
-      Example: Aramis decides he needs to fix his Chest and casts Heal Wounds 20 on it. However, due to
-      the Shrivel, he can only raise the Body Points on this location to 14.
-
-
-      To learn Shrivel Trap, a character must first learn Spike Trap 15. To learn Double Shrivel Trap
-      a character must first learn Spike Trap 25.'
+      To learn Shrivel Trap, a character must first learn Spike Trap 15. To learn Double Shrivel Trap a character must first learn Spike Trap 25.
   - title: Glowing Mark Trap <n>
     range: 20’
     duration: 15 minutes
@@ -651,13 +620,10 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
-    effect: 'Glowing Mark lines the targets body with a glowing red flame, which doesn’t actually cause
-      any damage, but does make the target easier to see, even in bright daylight.
+    effect: |-
+      Glowing Mark lines the targets body with a glowing red flame, which doesn’t actually cause any damage, but does make the target easier to see, even in bright daylight.
 
-
-      For the duration of the spell, the target’s Dexterity bonus is reduced by <n>, to a minimum of 0.
-      In addition, Glowing Mark traps negate the effects of invisibility, causing the target to be seen
-      clearly.'
+      For the duration of the spell, the target’s Dexterity bonus is reduced by <n>, to a minimum of 0. In addition, Glowing Mark traps negate the effects of invisibility, causing the target to be seen clearly.
   - title: Knockback Trap
     range: null
     duration: Instantaneous
@@ -669,11 +635,10 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
-    effect: 'A character who fails to resist is knocked back 10’ as if they had suffered an attack with
-      the Knockback special strike.
+    effect: |-
+      A character who fails to resist is knocked back 10’ as if they had suffered an attack with the Knockback special strike.
 
-
-      The direction of the Knockback is chosen when the trap is set.'
+      The direction of the Knockback is chosen when the trap is set.
   - title: Dazzle Trap <n>
     range: null
     duration: 15 minutes
@@ -700,18 +665,12 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
-    effect: 'All characters within 10’ of the trap who fail to resist must flee the area immediately until
-      they are out of sight. The effect lasts for 1 minute (or until the activated trap is disarmed),
-      during which time the effected character flees whenever they approach the area. This includes the
-      user if in range when activated.
+    effect: |-
+      All characters within 10’ of the trap who fail to resist must flee the area immediately until they are out of sight. The effect lasts for 1 minute (or until the activated trap is disarmed), during which time the effected character flees whenever they approach the area. This includes the user if in range when activated.
 
+      Scare traps are Fear effects for the purposes of Courage effects, Remove Fear abilities and immunity to Fear. They are natural.
 
-      Scare traps are Fear effects for the purposes of Courage effects, Remove Fear abilities and immunity
-      to Fear. They are natural.
-
-
-      A Mass Scare trap remains in place after being triggered, and can be located without requiring Recognise
-      Tracks.'
+      A Mass Scare trap remains in place after being triggered, and can be located without requiring Recognise Tracks.
   - title: Disable Trap <skill>
     range: null
     duration: Instantaneous
@@ -722,42 +681,22 @@ traps:
     power: null
     prerequisite: null
     primary_only: null
-    effect: 'Disable Trap is not a trap, but a method of disabling traps already put in place. By taking
-      the time usually needed to place a trap of the level of the Disable trap, the trap setter removes
-      all existing traps within 5’ up to the level of their Disable Trap.
+    effect: |-
+      Disable Trap is not a trap, but a method of disabling traps already put in place. By taking the time usually needed to place a trap of the level of the Disable trap, the trap setter removes all existing traps within 5’ up to the level of their Disable Trap.
 
+      Example: Gaheris sees a Red trap rope on the path, representing a Spike Trap 20. As this only requires Proficiency to see, he can disable it with his Disable Trap Proficiency. If it was represented with a yellow rope, needing Specialisation, he could not.
 
-      Example: Gaheris sees a Red trap rope on the path, representing a Spike Trap 20. As this only requires
-      Proficiency to see, he can disable it with his Disable Trap Proficiency. If it was represented with
-      a yellow rope, needing Specialisation, he could not.
+      Example: Ramson has laid 5 Spike Trap 15s in close proximity to defeat a megalomaniacal fae Lord Emperor. If the fae used Disable Trap, they would remove all of them at once. No Lord Emperor would ever bother learning Disable Trap however.
 
-
-      Example: Ramson has laid 5 Spike Trap 15s in close proximity to defeat a megalomaniacal fae Lord
-      Emperor. If the fae used Disable Trap, they would remove all of them at once. No Lord Emperor would
-      ever bother learning Disable Trap however.
-
-
-      A character can use Disable Trap at one level lower as Trigger Trap, or two levels lower as Hold
-      Trap. These special uses require the character to be within 10’ of the Trap they are triggering,
-      but can be done instantaneously.
-
+      A character can use Disable Trap at one level lower as Trigger Trap, or two levels lower as Hold Trap. These special uses require the character to be within 10’ of the Trap they are triggering, but can be done instantaneously.
 
       Trigger Trap
 
-
-      The user nominates a trap that they can detect, using Recognise tracks or other means, and trigger
-      all traps they can detect within 5’ of it up to the level of their Trigger Trap immediately. The
-      user takes no effects from the trap unless the trap targets multiple people.
-
+      The user nominates a trap that they can detect, using Recognise tracks or other means, and trigger all traps they can detect within 5’ of it up to the level of their Trigger Trap immediately. The user takes no effects from the trap unless the trap targets multiple people.
 
       Hold Trap
 
-
-      The user nominates a trap that they can detect, using Recognise tracks or other means and prevent
-      all traps within 5’ of it up to the level of their Hold Trap from being activated by any means for
-      the next 15 minutes. To nominate a trap, the character must point at it using their primary hand,
-      or lay their own trap rope over the existing rope in order to mark it as Held. A character with
-      Ambidexterity can nominate traps with both hands, including simultaneously.'
+      The user nominates a trap that they can detect, using Recognise tracks or other means and prevent all traps within 5’ of it up to the level of their Hold Trap from being activated by any means for the next 15 minutes. To nominate a trap, the character must point at it using their primary hand, or lay their own trap rope over the existing rope in order to mark it as Held. A character with Ambidexterity can nominate traps with both hands, including simultaneously.
 hero_ability_examples:
 - name: Flexible Fighter
   cost: 1-2KF
@@ -1260,13 +1199,10 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Seals up bleeding Body, Head or Limb wounds without healing them (i.e. no longer bleeds). Does
-    not work on bleeding from negative Life. On sealing the wound x ‘Fire’ Power Damage is caused to the
-    affected part of the body (where x is the amount of the bleeding in minutes, or seconds for Lethal).
-    Appropriate power armour can help prevent this damage.
+  effect: |-
+    Seals up bleeding Body, Head or Limb wounds without healing them (i.e. no longer bleeds). Does not work on bleeding from negative Life. On sealing the wound x ‘Fire’ Power Damage is caused to the affected part of the body (where x is the amount of the bleeding in minutes, or seconds for Lethal). Appropriate power armour can help prevent this damage.
 
-
-    Guild availability: Tower of Fire'
+    Guild availability: Tower of Fire
 - title: Flare (T)/(R)
   range: Touch/20’
   duration: Instantaneous
@@ -1277,10 +1213,10 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Flare removes the effects of Freeze, Slow or Entangle from the target character.
+  effect: |-
+    Flare removes the effects of Freeze, Slow or Entangle from the target character.
 
-
-    Guild availability: Tower of Fire'
+    Guild availability: Tower of Fire
 - title: Communicate <n>
   range: Various
   duration: 15 minutes (target), Instantaneous (self)
@@ -1293,41 +1229,24 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'First the caster must prepare the recipient by casting a Communicate 0 on them. This creates
-    a connection between the two. This connection will last for 15 minutes, but higher levels of Communicate
-    can be used to extend the duration in the normal way (as can Extension & Extend). The caster can only
-    have one such connection and preparing a new recipient removes the connection to the old one. Also,
-    a person can only be the recipient of one Communicate at a time. The caster is unaware if the recipients
-    connection has been lost (e.g. duration expired or dispelled). Recipients are personal to the caster
-    and cannot be communicated with by others.
+  effect: |-
+    First the caster must prepare the recipient by casting a Communicate 0 on them. This creates a connection between the two. This connection will last for 15 minutes, but higher levels of Communicate can be used to extend the duration in the normal way (as can Extension & Extend). The caster can only have one such connection and preparing a new recipient removes the connection to the old one. Also, a person can only be the recipient of one Communicate at a time. The caster is unaware if the recipients connection has been lost (e.g. duration expired or dispelled). Recipients are personal to the caster and cannot be communicated with by others.
 
-
-    To send a message to the recipient, the caster casts another Communicate 0 on themselves. Communicate
-    0 allows the caster to send a phrase (up to 10 words) to the predesignated recipient up to 20’ away.
-    For every additional level, the caster can choose one of the following:
-
+    To send a message to the recipient, the caster casts another Communicate 0 on themselves. Communicate 0 allows the caster to send a phrase (up to 10 words) to the predesignated recipient up to 20’ away. For every additional level, the caster can choose one of the following:
 
     - Double the range (40’, 80’, 160’, etc.)
 
-
     - Extend the message by an additional phrase.
 
-
-    Casting Communicate when the recipient is out of range or the recipients connection has been lost
-    causes the message to bounce back. The caster is aware that the message is not received.
-
+    Casting Communicate when the recipient is out of range or the recipients connection has been lost causes the message to bounce back. The caster is aware that the message is not received.
 
     Communicate has the following properties:
 
-
     - You CAN communicate with a recipient you cannot see, as long as they are in range.
 
+    - You CAN communicate THROUGH solid objects and Wards; range is determined as a direct line between caster and Recipient..
 
-    - You CAN communicate THROUGH solid objects and Wards; range is determined as a direct line between
-    caster and Recipient..
-
-
-    Guild Availability: Tower of Water to Level 10'
+    Guild Availability: Tower of Water to Level 10
 - title: Purge Mind (T/R)
   range: Touch/Range
   duration: Instantaneous
@@ -1340,13 +1259,12 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'As Clear Mind.
-
+  effect: |-
+    As Clear Mind.
 
     To learn this spell, the character must know Clear Mind (T/R).
 
-
-    Guild Availability: Tower of Water to (R)'
+    Guild Availability: Tower of Water to (R)
 - title: Gravity
   range: 20’
   duration: 15 minutes
@@ -1372,54 +1290,28 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Can be cast on any shield or armour, reinforcing the sturdiness of the object.
+  effect: |-
+    Can be cast on any shield or armour, reinforcing the sturdiness of the object.
 
+    Armour When cast on a piece of armour, Reinforce increases its Normal Protection by <n>. However, the total protection provided from the armour and this spell cannot exceed double the base Normal Armour (e.g. a piece of Plate, base 6, can have up to Reinforce 6 cast on it). Note that higher levels of Reinforce can still be cast on the armour, which makes the effect harder to dispel, but the spell’s effect is limited.
 
-    Armour When cast on a piece of armour, Reinforce increases its Normal Protection by <n>. However,
-    the total protection provided from the armour and this spell cannot exceed double the base Normal
-    Armour (e.g. a piece of Plate, base 6, can have up to Reinforce 6 cast on it). Note that higher levels
-    of Reinforce can still be cast on the armour, which makes the effect harder to dispel, but the spell’s
-    effect is limited.
-
-
-    Reinforce can be cast on a suit of armour instead of a single piece, affecting up to 1 chest piece,
-    1 helmet, 2 greaves and 2 bracers at once. When cast in this manner the spell obeys the following
-    rules:
-
+    Reinforce can be cast on a suit of armour instead of a single piece, affecting up to 1 chest piece, 1 helmet, 2 greaves and 2 bracers at once. When cast in this manner the spell obeys the following rules:
 
     - The increase in Normal Protection is only <n/2>, rounded down.
 
-
     - For the purposes of Extension, the Reinforce is extended at its original level.
 
+    - The pieces of armour must be worn together. If they are separated, the effect is dispelled on all pieces.
 
-    - The pieces of armour must be worn together. If they are separated, the effect is dispelled on all
-    pieces.
-
-
-    - A successful Dispel affects all pieces simultaneously. For the purposes of Dispel, the effect is
-    dispelled at its original level.
-
+    - A successful Dispel affects all pieces simultaneously. For the purposes of Dispel, the effect is dispelled at its original level.
 
     Permanently Reinforced items cannot be created in this manner.
 
+    Example: Caled wears a suit of Studded Thick Leather armour, base 3, which covers his body and both arms. With Reinforce 4 he has the following options: 1. Cast the spell on one location, adding 3 points of Armour (the maximum for Studded Thick Leather). At least a Dispel Magic 4 will be required to remove the spell. 2. Cast the spell on his suit of Studded Thick Leather, adding 2 points of Armour to his body and both arms. At least a Dispel Magic 4 will be required to remove the spell. 3. Cast the spell as a Reinforce 2 for 4 hours on his suit of Studded Thick Leather, adding 1 point of Armour to his body and both arms. At least a Dispel Magic 2 will be required to remove the spell.
 
-    Example: Caled wears a suit of Studded Thick Leather armour, base 3, which covers his body and both
-    arms. With Reinforce 4 he has the following options: 1. Cast the spell on one location, adding 3 points
-    of Armour (the maximum for Studded Thick Leather). At least a Dispel Magic 4 will be required to remove
-    the spell. 2. Cast the spell on his suit of Studded Thick Leather, adding 2 points of Armour to his
-    body and both arms. At least a Dispel Magic 4 will be required to remove the spell. 3. Cast the spell
-    as a Reinforce 2 for 4 hours on his suit of Studded Thick Leather, adding 1 point of Armour to his
-    body and both arms. At least a Dispel Magic 2 will be required to remove the spell.
+    You can have layers of Reinforce stacked (e.g studded leather with a Reinforce on and then plate on top with a Reinforce on).
 
-
-    You can have layers of Reinforce stacked (e.g studded leather with a Reinforce on and then plate on
-    top with a Reinforce on).
-
-
-    Shield When cast on a shield, Reinforce increases its Breakage Value by <n> x 2. However, the total
-    Breakage Value provided from the shield and this spell cannot exceed double the base Breakage Value
-    (e.g. a shield, base 12, can have up to Reinforce 6 cast on it).'
+    Shield When cast on a shield, Reinforce increases its Breakage Value by <n> x 2. However, the total Breakage Value provided from the shield and this spell cannot exceed double the base Breakage Value (e.g. a shield, base 12, can have up to Reinforce 6 cast on it).
 - title: Wall of Earth <n>
   range: Touch
   duration: 15 minutes
@@ -1430,15 +1322,10 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'This spell allows the caster to create an immovable, solid wall of earth up to 10’ long & 6’
-    high. This wall cannot be seen or struck through, although it can be gone round (or animal leapt over).
-    Also, a creature (or equivalent numbers) with at least Strength for Wall of Earth 1, Double Strength
-    for Wall of Earth 2 etc. can demolish it in 10 seconds. A creature (or equivalent numbers) with Quadruple
-    Strength for Wall of Earth 1, Quintuple Strength for Wall of Earth 2 etc. can destroy it instantly.
+  effect: |-
+    This spell allows the caster to create an immovable, solid wall of earth up to 10’ long & 6’ high. This wall cannot be seen or struck through, although it can be gone round (or animal leapt over). Also, a creature (or equivalent numbers) with at least Strength for Wall of Earth 1, Double Strength for Wall of Earth 2 etc. can demolish it in 10 seconds. A creature (or equivalent numbers) with Quadruple Strength for Wall of Earth 1, Quintuple Strength for Wall of Earth 2 etc. can destroy it instantly.
 
-
-    In order to cast this spell, the player needs a 10’ long piece of brightly coloured cord or ribbon
-    as a Phys Rep. When casting the spell, this is used to determine the extent of the wall.'
+    In order to cast this spell, the player needs a 10’ long piece of brightly coloured cord or ribbon as a Phys Rep. When casting the spell, this is used to determine the extent of the wall.
 - title: Aspect of the Forge
   range: Touch
   duration: 15 minutes
@@ -1449,15 +1336,10 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Aspect of the Forge can be cast on a weapon with Bladesharp or Bludgeon active. When cast it
-    reduces the Bladesharp or Bludgeon level by half and converts the weapon damage type to be Blunt if
-    it was sharp and sharp if it was blunt. It does not allow for Bludgeon or Bladesharp to be cast on
-    the weapon if they could not originally.
+  effect: |-
+    Aspect of the Forge can be cast on a weapon with Bladesharp or Bludgeon active. When cast it reduces the Bladesharp or Bludgeon level by half and converts the weapon damage type to be Blunt if it was sharp and sharp if it was blunt. It does not allow for Bludgeon or Bladesharp to be cast on the weapon if they could not originally.
 
-
-    Example: Epifanio has a 1 Handed sword (Base 4) with a Bladesharp 4 active, hitting for Sharp 8. He
-    casts Aspect of the Forge on the sword. His damage call is now Blunt 6. It cannot have Bludgeon cast
-    on it.'
+    Example: Epifanio has a 1 Handed sword (Base 4) with a Bladesharp 4 active, hitting for Sharp 8. He casts Aspect of the Forge on the sword. His damage call is now Blunt 6. It cannot have Bludgeon cast on it.
 - title: Mana Burn <n>
   range: Touch
   duration: 15 mins
@@ -1469,14 +1351,12 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Mana Burn can be cast on any weapon and adds the effect of Mana Lace <n> for 15 minutes.
+  effect: |-
+    Mana Burn can be cast on any weapon and adds the effect of Mana Lace <n> for 15 minutes.
 
+    Mana 0 causes no additional damage, but does protect the weapon from being melted, warped or otherwise destroyed by magical means.
 
-    Mana 0 causes no additional damage, but does protect the weapon from being melted, warped or otherwise
-    destroyed by magical means.
-
-
-    The call upon a successful hit is “Mana Lace <n>”.'
+    The call upon a successful hit is “Mana Lace <n>”.
 - title: Repel Golem
   range: Self
   duration: Instantaneous
@@ -1488,11 +1368,10 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'All construct type creatures are thrown back from the caster to a distance of 10’ (those beyond
-    10’ are not affected).
+  effect: |-
+    All construct type creatures are thrown back from the caster to a distance of 10’ (those beyond 10’ are not affected).
 
-
-    It requires at least Triple Strength to resist the effect of this miracle.'
+    It requires at least Triple Strength to resist the effect of this miracle.
 - title: Destroy Ray <N>
   range: Self
   duration: 1 Minute
@@ -1504,24 +1383,14 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Destroy Ray lasts for one minute, or until the caster decides to stop it. The caster must stand
-    upright and hold his arms in an arc. The caster nominates a type of item when they cast the miracle.
-    One item of the specified type on all characters with less than <n> usable Dexterity within 20 feet
-    of the caster inside the arc is targeted by a Destroy. The Destroy targets items currently being used
-    first, but continues to other items of the specified type until it takes effect. If a type of Armour
-    is specified, each location is treated as a separate item and the Destroy progresses from the strongest
-    to the weakest.
+  effect: |-
+    Destroy Ray lasts for one minute, or until the caster decides to stop it. The caster must stand upright and hold his arms in an arc. The caster nominates a type of item when they cast the miracle. One item of the specified type on all characters with less than <n> usable Dexterity within 20 feet of the caster inside the arc is targeted by a Destroy. The Destroy targets items currently being used first, but continues to other items of the specified type until it takes effect. If a type of Armour is specified, each location is treated as a separate item and the Destroy progresses from the strongest to the weakest.
 
-
-    The Ray is only in effect within the arc of the casters arms. The size of the arc can be chosen by
-    the caster (up to 180 degrees) but cannot be varied once cast. The Ray ends when the duration expires
-    or the caster closes his arms (in which case it cannot be restarted without re-casting the miracle).
-
+    The Ray is only in effect within the arc of the casters arms. The size of the arc can be chosen by the caster (up to 180 degrees) but cannot be varied once cast. The Ray ends when the duration expires or the caster closes his arms (in which case it cannot be restarted without re-casting the miracle).
 
     The caster can move at a slow walk and turn with a Ray in effect.
 
-
-    Guild Availability: None'
+    Guild Availability: None
 - title: Merciful Blow <N>
   range: Touch
   duration: 15 Minutes or <N> attacks
@@ -1533,17 +1402,12 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'After casting Merciful Blow <n>, the caster can perform <n> attacks doing +4 Normal damage
-    for the duration of the miracle, all which is converted into subdue damage. The caster must add the
-    call “Merciful Subdue” to the damage call before the attack is made, and if they miss that usage is
-    wasted.
+  effect: |-
+    After casting Merciful Blow <n>, the caster can perform <n> attacks doing +4 Normal damage for the duration of the miracle, all which is converted into subdue damage. The caster must add the call “Merciful Subdue” to the damage call before the attack is made, and if they miss that usage is wasted.
 
+    At higher levels, multiple Merciful Blows can be combined into a single blow. Thus Merciful Blow 2 can either be used to perform two attacks each with +4 Normal damage or a single attack with +8 damage.
 
-    At higher levels, multiple Merciful Blows can be combined into a single blow. Thus Merciful Blow 2
-    can either be used to perform two attacks each with +4 Normal damage or a single attack with +8 damage.
-
-
-    Guild Availability: Temple of Life, Healers'
+    Guild Availability: Temple of Life, Healers
 - title: Entrap the Soul <N>
   range: Touch
   duration: 15 Minutes
@@ -1554,18 +1418,12 @@ created_examples:
   power: null
   prerequisite: null
   primary_only: null
-  effect: 'Entrap the Soul has two effects. Firstly, it pauses the 1 hour timer within which a dead body
-    can be brought back to life with Resurrection, Raise Dead and Rebirth, as well as the time they have
-    been dead for the purposes of how long these miracles take to cast.
+  effect: |-
+    Entrap the Soul has two effects. Firstly, it pauses the 1 hour timer within which a dead body can be brought back to life with Resurrection, Raise Dead and Rebirth, as well as the time they have been dead for the purposes of how long these miracles take to cast.
 
+    Secondly, if a dead body is targeted by the Animate Dead spell or Summon Undead Servant miracle the original soul is not driven off to the Plane of Tortured Souls as long as the Entrap the Soul miracle is active. This does not prevent them from being raised as undead but they can still be resurrected if the resulting undead is destroyed.
 
-    Secondly, if a dead body is targeted by the Animate Dead spell or Summon Undead Servant miracle the
-    original soul is not driven off to the Plane of Tortured Souls as long as the Entrap the Soul miracle
-    is active. This does not prevent them from being raised as undead but they can still be resurrected
-    if the resulting undead is destroyed.
-
-
-    Guild Availability: Temple of Balance'
+    Guild Availability: Temple of Balance
 weapon_skills:
   step_damage:
     Proficiency: 0

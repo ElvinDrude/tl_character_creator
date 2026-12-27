@@ -551,12 +551,10 @@ descriptions:
   types:
   - Informational
   target: Person
-  effect: 'The caster will be made aware of all magic items or active spells which he can see. This is
-    a passive spell. In order to see magic, you must Concentrate and call “Magic Sight”.
+  effect: |-
+    The caster will be made aware of all magic items or active spells which he can see. This is a passive spell. In order to see magic, you must Concentrate and call “Magic Sight”.
 
-
-    If you have both Magic Sight and Power Sight active at the same time, you can tell the difference
-    between what is magical and what is miraculous.'
+    If you have both Magic Sight and Power Sight active at the same time, you can tell the difference between what is magical and what is miraculous.
 - title: Magic Divination
   range: 20’
   duration: Instantaneous
@@ -583,23 +581,14 @@ descriptions:
   - Offensive
   target: Person, Object
   resisted_by: '-'
-  effect: 'Removes any spell of level <n> or less. This spell can also dispel miracles of 2 levels lower.
-    The caster must decide as the spell is cast whether he is removing a spell or miracle (i.e. Dispel
-    Magic 3 can be cast as Dispel Miracle 1). The caster can nominate a particular spell/miracle, a location
-    or item or just the target character, and in the latter two cases, the highest level spell/miracle
-    targetable by the Dispel will be removed.
+  effect: |-
+    Removes any spell of level <n> or less. This spell can also dispel miracles of 2 levels lower. The caster must decide as the spell is cast whether he is removing a spell or miracle (i.e. Dispel Magic 3 can be cast as Dispel Miracle 1). The caster can nominate a particular spell/miracle, a location or item or just the target character, and in the latter two cases, the highest level spell/miracle targetable by the Dispel will be removed.
 
+    Example: “Dispel Magic on that Fire Blade” Cast on a particular spell running on a weapon. If the Dispel Magic is not of sufficient level, it will have no effect.
 
-    Example: “Dispel Magic on that Fire Blade” Cast on a particular spell running on a weapon. If the
-    Dispel Magic is not of sufficient level, it will have no effect.
+    Example: “Dispel Magic on your body” Cast on a target’s body to remove the highest level magical protection possible by the Dispel Magic.
 
-
-    Example: “Dispel Magic on your body” Cast on a target’s body to remove the highest level magical protection
-    possible by the Dispel Magic.
-
-
-    Example: “Dispel Magic on you” (this is the default if nothing is specified) Cast on a target or any
-    of his carried items to remove the highest level magical protection possible by the Dispel Magic.'
+    Example: “Dispel Magic on you” (this is the default if nothing is specified) Cast on a target or any of his carried items to remove the highest level magical protection possible by the Dispel Magic.
 - title: Mass Dispel Magic <n>
   range: 20’
   duration: Instantaneous
@@ -609,64 +598,41 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: '-'
   prerequisite: Dispel Magic <n>
-  effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)
-    and everyone within 10’ is targeted by a Dispel Magic <n>.
+  effect: |-
+    The caster nominates a point (which may be a person, object or anything else equally obvious) and everyone within 10’ is targeted by a Dispel Magic <n>.
 
+    Example: “Mass Dispel Magic on all Fire Blades” Cast on a particular spell running on all weapons with 10’ of the target point. If the Dispel Magic is not of sufficient level, it will have no effect.
 
-    Example: “Mass Dispel Magic on all Fire Blades” Cast on a particular spell running on all weapons
-    with 10’ of the target point. If the Dispel Magic is not of sufficient level, it will have no effect.
+    Example: “Mass Dispel Magic on all bodies” Cast on all target’s bodies with 10’ of the target point to remove the highest level magical protection possible by the Dispel Magic.
 
-
-    Example: “Mass Dispel Magic on all bodies” Cast on all target’s bodies with 10’ of the target point
-    to remove the highest level magical protection possible by the Dispel Magic.
-
-
-    Example: “Mass Dispel Magic on all people” (this is the default if nothing is specified) Cast on all
-    target’s or any of their carried items with 10’ of the target point to remove the highest level magical
-    protection possible by the Dispel Magic.'
+    Example: “Mass Dispel Magic on all people” (this is the default if nothing is specified) Cast on all target’s or any of their carried items with 10’ of the target point to remove the highest level magical protection possible by the Dispel Magic.
 - title: Extension <n>
   range: Touch
   duration: Variable
   type: —
   target: Spell, Miracle
-  effect: 'Extension <n> increases the duration of a spell/miracle with a base duration of 15 minutes,
-    provided it is cast immediately after the spell/miracle to be effected. Extension <n> increases the
-    duration of a spell/miracle of level <n> to 1 hour. For every level above <n>, the duration is multiplied
-    by 4 (as per the usual rules).
-
+  effect: |-
+    Extension <n> increases the duration of a spell/miracle with a base duration of 15 minutes, provided it is cast immediately after the spell/miracle to be effected. Extension <n> increases the duration of a spell/miracle of level <n> to 1 hour. For every level above <n>, the duration is multiplied by 4 (as per the usual rules).
 
     Extension is modified as follows:
 
-
     - +0 levels – Spell by same caster
-
 
     - +1 level – Spell by different caster
 
-
     - +2 levels – Miracle by same caster
-
 
     - +3 levels – Miracle by different caster
 
+    Note casting a spell/miracle by item, could count as the same or different caster, depending on who activated it (regardless of who created it).
 
-    Note casting a spell/miracle by item, could count as the same or different caster, depending on who
-    activated it (regardless of who created it).
+    Spell Level 0 1 2 3 4 Extension 0 1hr — — — — Extension 1 4hrs 1hr — — — Extension 2 16hrs 4hrs 1hr — — Extension 3 64hrs 16hrs 4hrs 1hr — Extension 4 256hrs 64hrs 16hrs 4hrs 1hr .. ..
 
-
-    Spell Level 0 1 2 3 4 Extension 0 1hr — — — — Extension 1 4hrs 1hr — — — Extension 2 16hrs 4hrs 1hr
-    — — Extension 3 64hrs 16hrs 4hrs 1hr — Extension 4 256hrs 64hrs 16hrs 4hrs 1hr .. ..
-
-
-    If the Extension is cancelled/dispelled, then the original spell/miracle reverts to its original duration
-    from the time it was first cast. Hence it may have already expired or have up to 15mins left to run.
-
+    If the Extension is cancelled/dispelled, then the original spell/miracle reverts to its original duration from the time it was first cast. Hence it may have already expired or have up to 15mins left to run.
 
     If the original spell/miracle is cancelled/dispelled, then the Extension is automatically cancelled.
 
-
-    To extend a Mass spell/miracle you must cast a separate Extension on every character you want extended.
-    You cannot cast one Extension to affect everyone.'
+    To extend a Mass spell/miracle you must cast a separate Extension on every character you want extended. You cannot cast one Extension to affect everyone.
 - title: Spell Prime <n>
   range: Self
   duration: 15 minutes
@@ -674,41 +640,24 @@ descriptions:
   types:
   - Optional
   target: Person
-  effect: 'Spell Prime <n> allows the caster to pre-cast another spell of level <n> or less so that it
-    is cast when a specified condition is met. The spell to be primed must be cast immediately after the
-    Spell Prime.
+  effect: |-
+    Spell Prime <n> allows the caster to pre-cast another spell of level <n> or less so that it is cast when a specified condition is met. The spell to be primed must be cast immediately after the Spell Prime.
 
+    Only one Spell Prime can be active on the target at any one time. The Spell Prime will last until its duration expires or the condition is met.
 
-    Only one Spell Prime can be active on the target at any one time. The Spell Prime will last until
-    its duration expires or the condition is met.
+    Example: Worried about taking on a Chaos Priest with Weakness miracles, Arctus casts Spell Prime 2 followed by Strength with the condition of “when I’m weak”.
 
+    The condition can be fairly general, but cannot specify something that the target isn’t able to sense naturally. A condition should also be third-party visible and reasonably obvious. It also shouldn’t be subjective, e.g. you cannot say “when I’m in touching distance of an enemy”, but you could say “when I touch a person”.
 
-    Example: Worried about taking on a Chaos Priest with Weakness miracles, Arctus casts Spell Prime 2
-    followed by Strength with the condition of “when I’m weak”.
-
-
-    The condition can be fairly general, but cannot specify something that the target isn’t able to sense
-    naturally. A condition should also be third-party visible and reasonably obvious. It also shouldn’t
-    be subjective, e.g. you cannot say “when I’m in touching distance of an enemy”, but you could say
-    “when I touch a person”.
-
-
-    You cannot use in-game mechanics when stating the conditions for Spell Primes e.g. you cannot say
-    “when I’m on 12 life” or “when I’m hit be a Fire Dart 2”, you could though use “when I’m unconscious”
-    or “when I’m burnt”.
-
+    You cannot use in-game mechanics when stating the conditions for Spell Primes e.g. you cannot say “when I’m on 12 life” or “when I’m hit be a Fire Dart 2”, you could though use “when I’m unconscious” or “when I’m burnt”.
 
     When casting a Spell Prime, the spell to be primed must be cast with all associated parameters preset.
 
-
-    Example: Arctus casts Spell Prime 4 followed by Blink 2 (specifying Go through solid objects & Increase
-    distance by 10 paces) with the condition “when I shout ‘Help’”.
-
+    Example: Arctus casts Spell Prime 4 followed by Blink 2 (specifying Go through solid objects & Increase distance by 10 paces) with the condition “when I shout ‘Help’”.
 
     You cannot Spell Prime a multicast spell.
 
-
-    You cannot make Permanent Items of Spell prime.'
+    You cannot make Permanent Items of Spell prime.
 - title: Mana Gift <n>
   range: Self
   duration: 15 minutes
@@ -716,57 +665,33 @@ descriptions:
   types:
   - Not Stackable
   target: Person
-  effect: 'Allows the caster to give <n> points of Mana per minute to another person with the following
-    restrictions:
+  effect: |-
+    Allows the caster to give <n> points of Mana per minute to another person with the following restrictions:
 
+    1. The caster cannot have another Mana Gift active. 2. The caster must touch the person, if contact is broken then the Gift ends. 3. The caster cannot go below 0 mana, when reached the Gift ends. 4. The person must not have the opposite Primary school of the caster. 5. If the person has the same Primary school as the caster, the transfer rate is doubled.
 
-    1. The caster cannot have another Mana Gift active. 2. The caster must touch the person, if contact
-    is broken then the Gift ends. 3. The caster cannot go below 0 mana, when reached the Gift ends. 4.
-    The person must not have the opposite Primary school of the caster. 5. If the person has the same
-    Primary school as the caster, the transfer rate is doubled.
+    Example: Mara, a Fire Mage, can use Mana Gift to transfer 2 points of Mana per minute to another Fire Mage or to transfer 1 point of Mana per minute to an Earth or Air Mage. She cannot transfer Mana to a Water Mage.
 
+    6. The person cannot gain more Mana than his normal maximum minus any mana currently active in spells, when reached the Gift ends.
 
-    Example: Mara, a Fire Mage, can use Mana Gift to transfer 2 points of Mana per minute to another Fire
-    Mage or to transfer 1 point of Mana per minute to an Earth or Air Mage. She cannot transfer Mana to
-    a Water Mage.
+    Example: Akkarin has a maximum of 30 Mana, he has cast 5 instant Trip’s (total 5 Mana) and an Ice Blade 1 for 15 minutes (2 Mana). So he currently has 23 Mana. If he was to be the recipient of a Mana Gift he could currently only go up to 28 Mana.
 
-
-    6. The person cannot gain more Mana than his normal maximum minus any mana currently active in spells,
-    when reached the Gift ends.
-
-
-    Example: Akkarin has a maximum of 30 Mana, he has cast 5 instant Trip’s (total 5 Mana) and an Ice
-    Blade 1 for 15 minutes (2 Mana). So he currently has 23 Mana. If he was to be the recipient of a Mana
-    Gift he could currently only go up to 28 Mana.
-
-
-    Mana Gift can be extended, but you cannot make permanent items of it.'
+    Mana Gift can be extended, but you cannot make permanent items of it.
 - title: Spell Gift <n>
   range: Touch
   duration: 15 minutes
   type: —
   target: Person
-  effect: 'Spell Gift <n> allows the caster to pass knowledge of a spell of level <n> or lower to another.
-    For the duration of the spell, the recipient can cast the spell (using his own Mana) as if he had
-    spent Character Points to learn it. However, for the duration of the spell, the giver loses all knowledge
-    of the spell and also all knowledge of spells which require it to be known.
+  effect: |-
+    Spell Gift <n> allows the caster to pass knowledge of a spell of level <n> or lower to another. For the duration of the spell, the recipient can cast the spell (using his own Mana) as if he had spent Character Points to learn it. However, for the duration of the spell, the giver loses all knowledge of the spell and also all knowledge of spells which require it to be known.
 
+    An Elementalist cannot transfer a spell to another Elementalist if the spell comes from his opposing School.
 
-    An Elementalist cannot transfer a spell to another Elementalist if the spell comes from his opposing
-    School.
+    Example: Mara can use Spell Gift 1 to transfer Fire Dart 2 to any character who is not a Water Mage. For 15 minutes, she loses all knowledge of Fire Dart 4, Fire Dart 6 and above (as they require knowledge of Fire Dart 2). Mara can also use Spell Gift 1 to transfer Earth Merge to any character who is not an Air Mage.
 
+    Spell Gift can be cast by ritual, but you cannot gift spells that you only know as rituals. Only instant-cast spells can be gifted.
 
-    Example: Mara can use Spell Gift 1 to transfer Fire Dart 2 to any character who is not a Water Mage.
-    For 15 minutes, she loses all knowledge of Fire Dart 4, Fire Dart 6 and above (as they require knowledge
-    of Fire Dart 2). Mara can also use Spell Gift 1 to transfer Earth Merge to any character who is not
-    an Air Mage.
-
-
-    Spell Gift can be cast by ritual, but you cannot gift spells that you only know as rituals. Only instant-cast
-    spells can be gifted.
-
-
-    You cannot Spell Gift Spell Gift.'
+    You cannot Spell Gift Spell Gift.
 - title: Mana Lace <n>
   range: 20’
   duration: Instantaneous
@@ -785,148 +710,82 @@ descriptions:
   - Offensive
   target: Person
   prerequisite: Mana Lace <n>
-  effect: 'The target is drained of <n> points of Mana, the caster gains the drained Mana up to his normal
-    maximum minus any Mana currently active in spells.
-
+  effect: |-
+    The target is drained of <n> points of Mana, the caster gains the drained Mana up to his normal maximum minus any Mana currently active in spells.
 
     Stolen Mana can be meditated, rested, slept etc. back as usual.
 
-
-    Normal/Power Armour does not protect against Steal Mana.'
+    Normal/Power Armour does not protect against Steal Mana.
 - title: Spell Weave <n>
   range: Touch (weapon)/Self (protection)
   duration: 15 minutes
   type: —
   target: Spell
-  effect: 'Spell Weave allows two spells (one of level <n> and one of level <n> or less) that are usually
-    incompatible to be combined together. Spell Weave can be used to combine:
-
+  effect: |-
+    Spell Weave allows two spells (one of level <n> and one of level <n> or less) that are usually incompatible to be combined together. Spell Weave can be used to combine:
 
     - Two weapon spells from different Schools.
 
-
     - Two protective spells from different Schools.
 
+    When used to combine blade spells with a power effect, the call changes to specify both types followed by the damage. If the caster drops the weapon for more than 30 seconds, the weave unravels and the effect ends.
 
-    When used to combine blade spells with a power effect, the call changes to specify both types followed
-    by the damage. If the caster drops the weapon for more than 30 seconds, the weave unravels and the
-    effect ends.
+    Example: Magma has proficiency with a 1H sword and no Strength. He casts Spell Weave 3 (lvl 3) to combine Ice Blade 3 (lvl 3) and Blade Sharp 2 (lvl 2). His 1H sword damage call becomes “Sharp 6, Ice 3”. This costs him 11 Mana.
 
+    Example: Magma has no armour. He casts Spell Weave 2 (lvl 2) to combine Fire Skin 3 (lvl 2) and Iron Skin 4 (lvl 2), gaining 4 points of Normal protection and 3 points of Power protection. This costs him 9 Mana.
 
-    Example: Magma has proficiency with a 1H sword and no Strength. He casts Spell Weave 3 (lvl 3) to
-    combine Ice Blade 3 (lvl 3) and Blade Sharp 2 (lvl 2). His 1H sword damage call becomes “Sharp 6,
-    Ice 3”. This costs him 11 Mana.
-
-
-    Example: Magma has no armour. He casts Spell Weave 2 (lvl 2) to combine Fire Skin 3 (lvl 2) and Iron
-    Skin 4 (lvl 2), gaining 4 points of Normal protection and 3 points of Power protection. This costs
-    him 9 Mana.
-
-
-    Two spells to be combined must be cast by the same caster with the same vocals as the Spell Weave
-    itself, with no gaps or interruptions.
-
+    Two spells to be combined must be cast by the same caster with the same vocals as the Spell Weave itself, with no gaps or interruptions.
 
     Spell Weave has the following properties:
 
+    - A single Dispel Magic (or appropriately cast Dispel Miracle) affecting either the Spell Weave or the individual spells composing the weave will dispel everything.
 
-    - A single Dispel Magic (or appropriately cast Dispel Miracle) affecting either the Spell Weave or
-    the individual spells composing the weave will dispel everything.
+    Example: An enemy Mage casts Dispel Magic 2 on Magma’s sword, which removes the Blades Sharp 2 AND the associated Spell Weave 3 and Ice Blade 3.
 
-
-    Example: An enemy Mage casts Dispel Magic 2 on Magma’s sword, which removes the Blades Sharp 2 AND
-    the associated Spell Weave 3 and Ice Blade 3.
-
-
-    - A single Extension (or appropriately cast Extend) on the Spell Weave will extend the Spell Weave
-    AND the individual spells composing the weave.
-
+    - A single Extension (or appropriately cast Extend) on the Spell Weave will extend the Spell Weave AND the individual spells composing the weave.
 
     - You can downcast a Spell Weave, which downcasts the spells composing the weave appropriately.
 
+    Example: Magma downcasts a Spell Weave 3 (lvl 3) on his 1H sword to combine Ice Blade 3 (lvl 3) and Blade Sharp 2 (lvl 2) as a Spell Weave 2 (lvl 2) for 1 hour containing an Ice Blade 2 (lvl 2) and Blade Sharp 1 (lvl 1). His 1H sword damage call becomes “Sharp 5, Ice 2”.
 
-    Example: Magma downcasts a Spell Weave 3 (lvl 3) on his 1H sword to combine Ice Blade 3 (lvl 3) and
-    Blade Sharp 2 (lvl 2) as a Spell Weave 2 (lvl 2) for 1 hour containing an Ice Blade 2 (lvl 2) and
-    Blade Sharp 1 (lvl 1). His 1H sword damage call becomes “Sharp 5, Ice 2”.
+    - The Mana used for a Spell Weave and the individual spells composing the weave cannot be regained while it is in effect.
 
-
-    - The Mana used for a Spell Weave and the individual spells composing the weave cannot be regained
-    while it is in effect.
-
-
-    Example: Magma has 11 Mana tied up in his 1H sword for an hour. During this time this Mana cannot
-    be rested/meditated/slept back.
-
+    Example: Magma has 11 Mana tied up in his 1H sword for an hour. During this time this Mana cannot be rested/meditated/slept back.
 
     - You CANNOT embed a spell weaved spell into an item.
 
-
-    - You CANNOT use Magic Adepts on a Spell Weave.'
+    - You CANNOT use Magic Adepts on a Spell Weave.
 - title: Magic Pool <n>
   range: Touch
   duration: 15 minutes
   type: —
   target: Person
-  effect: 'Magic Pool allows two casters to link together to cast spells, up to level <n>. All casters
-    must have Magic Pool cast on them (by themselves, or another) and the lowest level Magic Pool determines
-    the maximum castable spell that can take advantage of the pooled resources.
-
+  effect: |-
+    Magic Pool allows two casters to link together to cast spells, up to level <n>. All casters must have Magic Pool cast on them (by themselves, or another) and the lowest level Magic Pool determines the maximum castable spell that can take advantage of the pooled resources.
 
     Magic Pool has the following effects:
 
+    - A member of the pool can cast spells up to level <n> known by any other member of the pool as an instant cast (not by ritual, or in Witch Doctor spell slots or similar effects).
 
-    - A member of the pool can cast spells up to level <n> known by any other member of the pool as an
-    instant cast (not by ritual, or in Witch Doctor spell slots or similar effects).
+    - The Mana for spells can be distributed across all members of the pool. The casting damage a character takes is based on the amount of Mana supplied by each character.
 
+    - Overcasting damage (taken when all members of the pool have no Mana left) is also divided evenly amongst all members of the Pool.
 
-    - The Mana for spells can be distributed across all members of the pool. The casting damage a character
-    takes is based on the amount of Mana supplied by each character.
+    The caster of the spell determines how the costs are divided, but members can refuse to pay the cost. In this case the caster must pay the costs himself and the Magic Pools immediately end.
 
+    Example: Albert, a Fire Mage, and Barbarella, a Water Mage, both cast Magic Pool 2 and join hands. Albert can now cast up to level 2 spells known by Barbarella and Barbarella can now cast up to level 2 spells known by Albert. Albert casts the level 2 Water spell Entangle(R) (known by Barbarella) on an annoying Elven Scout, using 2 of his own Mana and 1 from Barbarella. Albert takes 1 point of casting damage and Barbarella takes 1. He then follows this up with the level 4 Fire spell Fire Dart 8. As this is above the level of the Magic Pool he must use his own Mana and take the full casting damage. Meanwhile, Barbarella casts Spell Weave 2/Fire Blade 2/Ice Blade 2 on their own blade. Eventually both Albert and Barbarella exhaust their Mana reserves, though the fight continues. Barbarella casts the level 2 Fire spell Fire Dart 4. As there is no more Mana available, the spell causes 15 points of damage and the loss of 3 Death Thresholds. As Albert is Human, Barbarella decides that he will lose the 3 Death Thresholds and 10 Life Points and she will lose 5 Life Points. As Albert is a nice Human, he agrees to the cost.
 
-    - Overcasting damage (taken when all members of the pool have no Mana left) is also divided evenly
-    amongst all members of the Pool.
+    Magic Pool expires before its standard duration if contact is broken by any member of the Pool, a member refuses to pay the costs for a spell cast by another member or if any member falls unconscious or dies.
 
+    More than two casters can join together in a Pool by dropping the level by 1 for each additional caster. Each caster in the Pool must touch at least one other member of the pool.
 
-    The caster of the spell determines how the costs are divided, but members can refuse to pay the cost.
-    In this case the caster must pay the costs himself and the Magic Pools immediately end.
-
-
-    Example: Albert, a Fire Mage, and Barbarella, a Water Mage, both cast Magic Pool 2 and join hands.
-    Albert can now cast up to level 2 spells known by Barbarella and Barbarella can now cast up to level
-    2 spells known by Albert. Albert casts the level 2 Water spell Entangle(R) (known by Barbarella) on
-    an annoying Elven Scout, using 2 of his own Mana and 1 from Barbarella. Albert takes 1 point of casting
-    damage and Barbarella takes 1. He then follows this up with the level 4 Fire spell Fire Dart 8. As
-    this is above the level of the Magic Pool he must use his own Mana and take the full casting damage.
-    Meanwhile, Barbarella casts Spell Weave 2/Fire Blade 2/Ice Blade 2 on their own blade. Eventually
-    both Albert and Barbarella exhaust their Mana reserves, though the fight continues. Barbarella casts
-    the level 2 Fire spell Fire Dart 4. As there is no more Mana available, the spell causes 15 points
-    of damage and the loss of 3 Death Thresholds. As Albert is Human, Barbarella decides that he will
-    lose the 3 Death Thresholds and 10 Life Points and she will lose 5 Life Points. As Albert is a nice
-    Human, he agrees to the cost.
-
-
-    Magic Pool expires before its standard duration if contact is broken by any member of the Pool, a
-    member refuses to pay the costs for a spell cast by another member or if any member falls unconscious
-    or dies.
-
-
-    More than two casters can join together in a Pool by dropping the level by 1 for each additional caster.
-    Each caster in the Pool must touch at least one other member of the pool.
-
-
-    Example: Albert and Barbarella are joined by Cade, an Air mage. Each one casts Magic Pool 2, cast
-    down to Magic Pool 1, to create a Pool with all three of them.
-
+    Example: Albert and Barbarella are joined by Cade, an Air mage. Each one casts Magic Pool 2, cast down to Magic Pool 1, to create a Pool with all three of them.
 
     Only the actual caster gains the benefits of the Pool cast spell.
 
+    Example: Albert uses Cade’s knowledge of Recall to cast Recall 0 to prepare a Recall point. Cade can never Recall to this point.
 
-    Example: Albert uses Cade’s knowledge of Recall to cast Recall 0 to prepare a Recall point. Cade can
-    never Recall to this point.
-
-
-    You CANNOT use the ‘Touch to Range’ Magic Adept to be within 20’ of the caster(s) rather than touching
-    them.'
+    You CANNOT use the ‘Touch to Range’ Magic Adept to be within 20’ of the caster(s) rather than touching them.
 - title: Spell Immunity <n>
   range: Touch
   duration: 15 minutes
@@ -945,10 +804,7 @@ descriptions:
   duration: 15 minutes
   type: —
   target: Person
-  effect: 'Anti Magic Shell creates a sphere with a radius of 10’ around the caster. Within this radius,
-    all spells of level <n> or less cease to function. Effected spells cast within the area are immediately
-    dispelled, as are instantaneous spells cast into the area. Spells with a duration which enter the
-    shell are temporarily nullified, but start working again once outside the shell.
+  effect: |-
+    Anti Magic Shell creates a sphere with a radius of 10’ around the caster. Within this radius, all spells of level <n> or less cease to function. Effected spells cast within the area are immediately dispelled, as are instantaneous spells cast into the area. Spells with a duration which enter the shell are temporarily nullified, but start working again once outside the shell.
 
-
-    Note that the Anti Magic Shell effects all spells, including those cast by ‘friendly’ characters.'
+    Note that the Anti Magic Shell effects all spells, including those cast by ‘friendly’ characters.

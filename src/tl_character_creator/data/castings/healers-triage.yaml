@@ -36,46 +36,27 @@ descriptions:
   - Informational
   target: Area
   prerequisite: Discern Wounds
-  effect: 'Triage is a miracle designed to ascertain who need medical attention most, so that Healers
-    can make better medical decisions.
-
+  effect: |-
+    Triage is a miracle designed to ascertain who need medical attention most, so that Healers can make better medical decisions.
 
     For Triage 1:
 
+    - The Caster will be made aware of all dying living creatures with 20’, even those that cannot be seen with normal eyesight.
 
-    - The Caster will be made aware of all dying living creatures with 20’, even those that cannot be
-    seen with normal eyesight.
+    - The Caster will be made aware of the reason that the target is dying. i.e: Are their Life points below 0, Head/Chest below 0 Body points, or on -10 Body points in any other location?
 
-
-    - The Caster will be made aware of the reason that the target is dying. i.e: Are their Life points
-    below 0, Head/Chest below 0 Body points, or on -10 Body points in any other location?
-
-
-    - This is a passive miracle, it will not automatically warn you of dying creatures in the area. In
-    order to detect dying creatures, you must Concentrate and call ’Detect Dying’.
-
+    - This is a passive miracle, it will not automatically warn you of dying creatures in the area. In order to detect dying creatures, you must Concentrate and call ’Detect Dying’.
 
     For Triage 2:
 
-
     - All effects of Triage 1.
 
+    - Additionally the caster will be made aware if the creature is below 1/4 Life or if any of the creature’s Locations are below 1/4, by calling “Miraculous Quick Discern Wounds”
 
-    - Additionally the caster will be made aware if the creature is below 1/4 Life or if any of the creature’s
-    Locations are below 1/4, by calling “Miraculous Quick Discern Wounds”
-
-
-    Example: During the combat Dara sees Master Harlock take a Drain Life effect from one of the enemy
-    priests. She calls “Harlock, Miraculous Quick Discern Wounds” to which he responds “Ping, Life and
-    Right Leg”.
-
+    Example: During the combat Dara sees Master Harlock take a Drain Life effect from one of the enemy priests. She calls “Harlock, Miraculous Quick Discern Wounds” to which he responds “Ping, Life and Right Leg”.
 
     For Triage 3:
 
-
     - All effects of Triage 1 & 2.
 
-
-    - Additionally the caster can detect the presence and the level of any of the following conditions
-    affecting the creature: Death Curse, Enervate, Shrivel, Wither. This is done by calling “Miraculous
-    Discern <Condition>”.'
+    - Additionally the caster can detect the presence and the level of any of the following conditions affecting the creature: Death Curse, Enervate, Shrivel, Wither. This is done by calling “Miraculous Discern <Condition>”.

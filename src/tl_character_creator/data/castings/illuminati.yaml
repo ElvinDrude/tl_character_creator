@@ -106,26 +106,18 @@ descriptions:
   target: Person
   resisted_by: Power Armour, Dexterity
   power: Sun
-  effect: 'Sun Dart’s effects vary depending on the amount of daylight:
+  effect: |-
+    Sun Dart’s effects vary depending on the amount of daylight:
 
+    - Day (or in natural Light): causes <n+2> points of Power damage to every location of the target creature and <n+2> Life Point damage
 
-    - Day (or in natural Light): causes <n+2> points of Power damage to every location of the target creature
-    and <n+2> Life Point damage
+    - Dusk/Dawn: causes <n> points of Power damage to every location of the target creature and <n> Life Point damage
 
-
-    - Dusk/Dawn: causes <n> points of Power damage to every location of the target creature and <n> Life
-    Point damage
-
-
-    - Night (or in Dark/Shadows): causes <n-2> points of Power damage to every location of the target
-    creature and <n-2> Life Point damage
-
+    - Night (or in Dark/Shadows): causes <n-2> points of Power damage to every location of the target creature and <n-2> Life Point damage
 
     Sun Dart 0 does nothing. The Light spell will not affect the spell as it is not natural light.
 
-
-    The spell vocal should end with the words “Sun Dart <n(+-2)>” to indicate the damage and the caster
-    should point at the targeted character.'
+    The spell vocal should end with the words “Sun Dart <n(+-2)>” to indicate the damage and the caster should point at the targeted character.
 - title: Sun Blade <n>
   range: Touch
   duration: 15 minutes
@@ -134,24 +126,17 @@ descriptions:
   - Protective
   target: Weapon
   power: Sun
-  effect: 'Sun Blade can be cast on any weapon, its effects vary depending on the amount of daylight:
-
+  effect: |-
+    Sun Blade can be cast on any weapon, its effects vary depending on the amount of daylight:
 
     - Day (or in natural Light): adds <n+1> Power damage
 
-
     - Dusk/Dawn: adds <n> Power damage
-
 
     - Night (or in Dark/Shadows): adds <n-1> Power damage
 
+    Sun Blade -1 still remains in effect, but does nothing. The Light spell will not affect the spell as it is not natural light.
 
-    Sun Blade -1 still remains in effect, but does nothing. The Light spell will not affect the spell
-    as it is not natural light.
+    Sun Blade 0 causes no additional damage, but does protect the weapon from being melted, warped or otherwise destroyed by magical means.
 
-
-    Sun Blade 0 causes no additional damage, but does protect the weapon from being melted, warped or
-    otherwise destroyed by magical means.
-
-
-    The call upon a successful hit is “Sun <n(+-1)>”, if the weapon is doing additional damage.'
+    The call upon a successful hit is “Sun <n(+-1)>”, if the weapon is doing additional damage.

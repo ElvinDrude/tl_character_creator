@@ -16,6 +16,7 @@ from tl_character_creator.character import (
     Replayer,
 )
 from tl_character_creator.engine import (
+    ChoiceValue,
     Severity,
     SkillPurchase,
 )
@@ -94,6 +95,31 @@ def test_choices_made_later(replayer: Replayer) -> None:
     )
     assert [replay.results[1].cost, replay.results[3].cost] == [2, 2]  # 4 halved
     assert all_checks(replay, 4) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+
+
+def test_a_choice_the_guild_lacks_is_blocked_and_forgotten(
+    replayer: Replayer,
+) -> None:
+    """A choice the guild doesn't have (e.g. a misspelt one in a saved file), with an
+    option or a value, is blocked and leaves no trace: later purchases are priced as
+    before."""
+    created = Created(
+        race="Human", classes=["Scout"], joins=GuildJoining(guild="Pathfinders")
+    )
+    replay = play(
+        replayer,
+        created,
+        MakeChoice(choice="pathfinder_weapon_chian", option="Dagger"),
+        MakeChoice(choice="no_such_choice", value=ChoiceValue(text="Dagger")),
+        skill("Dagger Proficiency"),
+    )
+    without = play(replayer, created, skill("Dagger Proficiency"))
+    assert all_checks(replay, 1) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    assert all_checks(replay, 2) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    assert replay.state.guild is not None
+    assert replay.state.guild.choices == {}
+    assert replay.state.guild.values == {}
+    assert replay.results[3].cost == without.results[1].cost
 
 
 def test_outkingdom_choices_go_to_the_class_section(replayer: Replayer) -> None:

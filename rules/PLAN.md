@@ -1437,7 +1437,52 @@ changes what a character saves). To design with the user; the rules found so far
    tests for the untested and partly tested examples.
 
 **M6: Persistence:** YAML save files (Pydantic models) with `schema_version` and `rules_snapshot`,
-re-priced on load, with migrations for older save versions.
+re-priced on load, with migrations for older save versions (started 2026-12-27). A probe
+found the timeline (`Character`) already round-trips through YAML: only
+`StatPurchase.bought_before` changes, and the replay works it out. Decisions (user,
+2026-12-27):
+- The file records the totals at save time (CP earned, bonus CP, CP spent, Rank with its
+  decimal place, e.g. 43.6; rules broken, warnings not yet approved), for information only: never used for pricing. Loading
+  says which rules snapshot the file was saved under and what changed since.
+- Turning a hand-written sheet (`tests/characters/`) into a save file is for the tests
+  only (the golden saves), not a user command yet.
+
+In this order:
+1. *The save file* (`saves` package): a header (format version, the app version that
+   saved it, the rules snapshot, the saved totals) and the character. Compact YAML: fields
+   at their default left out, but every union's tag (`type`, `kind`) kept
+   (`loading._dump` extended to nested models, not a second dumper); multi-line notes as
+   YAML blocks. Loading gives readable errors (bad YAML, a field that doesn't fit, a file
+   from a newer app) rather than exceptions, migrates older formats step by step (none
+   yet: the framework is tested with a stand-in), replays, and reports the changes since
+   saving. Done (2026-12-27, committed):
+   - `saves/files.py`: `SaveFile` (`format_version`, `saved_by`, `rules_snapshot`,
+     `saved_totals: Totals`, `character`); `save_file` / `save_text` /
+     `save_character`, `read_save` / `load_character` / `loaded` (a `Loaded`: the save,
+     its replay and `changes`, e.g. "CP spent: 407 when saved, now 411"). Errors are a
+     `SaveError` listing problems such as `character.events[5] (buy).purchase
+     (skill).skill: Input should be a valid string`; an unknown event type lists the
+     known ones.
+   - `saves/migrations.py`: `SAVE_FORMAT_VERSION = 1`, `MIGRATIONS` (empty), `migrate`.
+   - `rules/loading.py`: one YAML writer (`yaml_text`, `write_yaml`, used by the data
+     set, the examples register and the casting-effects drafts), multi-line text as
+     `|` blocks (the generated data set's descriptions now read as paragraphs: layout
+     only), `parse_yaml`, and `compact` (was `_dump`) working at every depth.
+   - Bug found by the round-trip test: a `MakeChoice` naming a choice the guild
+     doesn't have was blocked but left an empty entry, which crashed every later
+     purchase; it's now forgotten (`guilds._restore`).
+   - The 13 transcribed characters save and load with no changes (a probe; the golden
+     test is step 2).
+2. *Golden saves*: each transcribed character in `tests/characters/` saved (by a test
+   tool, from `sheets/timeline.py`) to `tests/saves/golden/`; a test loads each and
+   checks its totals still match. `/update-rules` regenerates them after a new snapshot
+   and reports the changed totals.
+3. *Fuzzing the loader* (the "fuzz-test free-text fields" item below): a saved file with
+   any strings in its free-text fields loads to findings or problems, never a crash.
+
+**Later: export** (user, 2026-12-27): write a character's stats out in a condensed,
+easily read format, separate from the save file. The user will provide template
+examples.
 
 **M7: GUI (PySide6):** character editor (skill browser by category, live totals, warnings panel,
 character sheet), then the planner view. Qt models wrap the engine; no rules logic in widgets.

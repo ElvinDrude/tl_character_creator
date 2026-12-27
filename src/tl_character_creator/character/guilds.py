@@ -149,13 +149,20 @@ def _restore(
     earlier: tuple[list[str] | None, list[ChoiceValue] | None],
 ) -> None:
     """Put back the picks a refused any-time pick replaced (left as they are
-    otherwise)."""
+    otherwise), and forget a choice left with no picks (e.g. one the guild doesn't
+    have: the engine refuses any choice it doesn't know, picked or not)."""
     options, values = earlier
     if options and not guild.choices.get(choice):
         guild.choices[choice] = options
 
     if values and not guild.values.get(choice):
         guild.values[choice] = values
+
+    if not guild.choices.get(choice):
+        guild.choices.pop(choice, None)
+
+    if not guild.values.get(choice):
+        guild.values.pop(choice, None)
 
 
 def _group_choice(

@@ -353,18 +353,14 @@ descriptions:
   types:
   - Informational
   target: Person
-  effect: 'The caster will be made aware of all miraculous items or active miracles which they can see.
-
+  effect: |-
+    The caster will be made aware of all miraculous items or active miracles which they can see.
 
     This is a passive miracle. In order to see power, you must Concentrate and call “Power Sight”.
 
+    A Paladin’s Dedicated Weapon would be seen, as it is a miraculous item (Strengthen or Bless). A Paladin’s Power/Normal armour bonus would not be seen.
 
-    A Paladin’s Dedicated Weapon would be seen, as it is a miraculous item (Strengthen or Bless). A Paladin’s
-    Power/Normal armour bonus would not be seen.
-
-
-    If you have both Magic Sight and Power Sight active at the same time, you can tell the difference
-    between what is magical and what is miraculous.'
+    If you have both Magic Sight and Power Sight active at the same time, you can tell the difference between what is magical and what is miraculous.
 - title: Discern Path
   range: 20’
   duration: Instantaneous
@@ -372,14 +368,10 @@ descriptions:
   types:
   - Informational
   target: Person
-  effect: 'The caster will be able to determine the Path of the target (which may be a person or a miraculous
-    item). The caster learns how many miracles and of what level and from which Path are active on a specified
-    target with 20’. The target can be a person or an object.
+  effect: |-
+    The caster will be able to determine the Path of the target (which may be a person or a miraculous item). The caster learns how many miracles and of what level and from which Path are active on a specified target with 20’. The target can be a person or an object.
 
-
-    If a person has not learnt any miracles, ceremonies, runesets or consecration skills then they have
-    no Path. A person who has learnt Druidic miracles is a follower of the Path of Nature and additionally
-    gives their primary sect.'
+    If a person has not learnt any miracles, ceremonies, runesets or consecration skills then they have no Path. A person who has learnt Druidic miracles is a follower of the Path of Nature and additionally gives their primary sect.
 - title: Divine Attunement
   range: Touch
   duration: Instantaneous
@@ -394,23 +386,14 @@ descriptions:
   duration: 15 Minutes
   type: —
   target: Person
-  effect: 'Miracle Gift <n> allows the caster to pass knowledge of a Weather miracle of level <n> or lower
-    to another. For the duration of the miracle, the recipient can cast the miracle using their own Standing
-    (they do not need to know, nor do they gain any prerequisites). However, for the duration of the miracle,
-    the giver loses all knowledge of the miracle and also all knowledge of miracles which require it to
-    be known.
+  effect: |-
+    Miracle Gift <n> allows the caster to pass knowledge of a Weather miracle of level <n> or lower to another. For the duration of the miracle, the recipient can cast the miracle using their own Standing (they do not need to know, nor do they gain any prerequisites). However, for the duration of the miracle, the giver loses all knowledge of the miracle and also all knowledge of miracles which require it to be known.
 
+    A Druidic miracle cannot be gifted to a character who has learnt any miracles from a non-Druidic Principle (i.e. Order, Chaos, Life, Death). This restriction applies even if the character only knows the miracle via Miracle Gift.
 
-    A Druidic miracle cannot be gifted to a character who has learnt any miracles from a non-Druidic Principle
-    (i.e. Order, Chaos, Life, Death). This restriction applies even if the character only knows the miracle
-    via Miracle Gift.
+    Miracle Gift can be cast by ritual, but you cannot gift miracles that you only know as rituals. Only instant-cast miracles can be gifted.
 
-
-    Miracle Gift can be cast by ritual, but you cannot gift miracles that you only know as rituals. Only
-    instant-cast miracles can be gifted.
-
-
-    You cannot Miracle Gift Miracle Gift.'
+    You cannot Miracle Gift Miracle Gift.
 - title: Lightning Dart <n>
   range: 20’
   duration: Instantaneous
@@ -430,16 +413,12 @@ descriptions:
   type: —
   target: Person
   power: Lightning
-  effect: 'For 15 minutes the character can cause <n> points of Power damage with their main hand. The
-    call is “Lightning <n>”.
+  effect: |-
+    For 15 minutes the character can cause <n> points of Power damage with their main hand. The call is “Lightning <n>”.
 
+    When cast Storm Hands is active on both hands. If you have Ambidexterity you can attack with either hand, otherwise you can only attack with your primary hand.
 
-    When cast Storm Hands is active on both hands. If you have Ambidexterity you can attack with either
-    hand, otherwise you can only attack with your primary hand.
-
-
-    Once ‘on’, you cannot turn Storm Hands ‘off’ without cancelling the spell. Hence if you were to touch
-    a friend, you would harm them.'
+    Once ‘on’, you cannot turn Storm Hands ‘off’ without cancelling the spell. Hence if you were to touch a friend, you would harm them.
 - title: Flash <n>
   range: 20’
   duration: 10 seconds
@@ -448,12 +427,10 @@ descriptions:
   - Offensive
   target: Person
   resisted_by: Toughness
-  effect: 'Any target with Toughness less than <n> is blinded (see The System for a description of this
-    effect). With the following additional penalty:
+  effect: |-
+    Any target with Toughness less than <n> is blinded (see The System for a description of this effect). With the following additional penalty:
 
-
-    - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the
-    10 seconds automatically misses.'
+    - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the 10 seconds automatically misses.
 - title: Thunder Clap <n>
   range: Self
   duration: 10 seconds
@@ -462,11 +439,10 @@ descriptions:
   - Offensive
   target: 10’ radius around caster
   resisted_by: Toughness
-  effect: 'The caster claps his hand at the end of the vocals and calls “Thunder Clap <n>”. Any character
-    with Toughness less than <n> is Stunned for 10 seconds.
+  effect: |-
+    The caster claps his hand at the end of the vocals and calls “Thunder Clap <n>”. Any character with Toughness less than <n> is Stunned for 10 seconds.
 
-
-    The caster is not effected by their own Thunder Clap, as the sound waves emanate from them.'
+    The caster is not effected by their own Thunder Clap, as the sound waves emanate from them.
 - title: Eye of the Storm <n>
   range: Touch
   duration: 15 minutes
@@ -491,34 +467,20 @@ descriptions:
   - Elemental
   target: Area
   resisted_by: Strength
-  effect: 'Gale lasts for one minute, or until the caster decides to stop it. The caster must stand upright
-    and hold their arms in an arc. All characters without at least Strength equal to the level of the
-    Gale will be blown back 20’ directly away from the caster. Even characters with the required level
-    of Strength are slowed as they approach.
-
+  effect: |-
+    Gale lasts for one minute, or until the caster decides to stop it. The caster must stand upright and hold their arms in an arc. All characters without at least Strength equal to the level of the Gale will be blown back 20’ directly away from the caster. Even characters with the required level of Strength are slowed as they approach.
 
     Characters who are under a Float will always be blown back regardless of their Strength.
 
+    If the Gale is sufficiently strong enough, characters (excluding the caster) who are under a Grip (or similar effect) will be pulled out of the Grip (taking 5 seconds per location as usual) and blown back.
 
-    If the Gale is sufficiently strong enough, characters (excluding the caster) who are under a Grip
-    (or similar effect) will be pulled out of the Grip (taking 5 seconds per location as usual) and blown
-    back.
-
-
-    The Gale is only in effect within the arc of the caster’s arms. The size of the arc can be chosen
-    by the caster (up to 180 degrees) but cannot be varied once cast. The Gale ends when the duration
-    expires or the caster closes their arms (in which case it cannot be restarted without re-casting the
-    spell).
-
+    The Gale is only in effect within the arc of the caster’s arms. The size of the arc can be chosen by the caster (up to 180 degrees) but cannot be varied once cast. The Gale ends when the duration expires or the caster closes their arms (in which case it cannot be restarted without re-casting the spell).
 
     The caster can move at a slow walk and turn with a Gale in effect.
 
-
     Gale also protects the caster from missile weapons, reducing all damage by 8 per level of Strength.
 
-
-    In addition, if any Gale is active in the area where a weapon has been destroyed it takes 15 person-minutes
-    to retrieve all the pieces.'
+    In addition, if any Gale is active in the area where a weapon has been destroyed it takes 15 person-minutes to retrieve all the pieces.
 - title: Cloud Form
   range: Self
   duration: 15 minutes
@@ -527,31 +489,20 @@ descriptions:
   - Not Stackable
   target: Person
   primary_only: Weather
-  effect: 'The character partially turns themself into a hazy cloud, reducing their physical interactions
-    with the world. The caster may select <n> options from the following list:
-
+  effect: |-
+    The character partially turns themself into a hazy cloud, reducing their physical interactions with the world. The caster may select <n> options from the following list:
 
     - DR2 [Normal]. Additional selections increase the DR by 2 each time.
 
+    - +1 to the damage of Lightning Dart Miracles cast by the target. So if chosen once, the caster would cast Lightning Dart 2 as Lightning Dart 3
 
-    - +1 to the damage of Lightning Dart Miracles cast by the target. So if chosen once, the caster would
-    cast Lightning Dart 2 as Lightning Dart 3
+    - All Weather miracles the target casts require 1 less standing (minimum 1). This can only be selected once.
 
-
-    - All Weather miracles the target casts require 1 less standing (minimum 1). This can only be selected
-    once.
-
-
-    - +1 to Thunder Clap miracles cast by the caster, up to double the original effect. So if the caster
-    chose this option twice they would cast Thunder Clap 1 as Thunder Clap 2, Thunder Clap 2 as 4, Thunder
-    Clap 3 as 5 and so on.
-
+    - +1 to Thunder Clap miracles cast by the caster, up to double the original effect. So if the caster chose this option twice they would cast Thunder Clap 1 as Thunder Clap 2, Thunder Clap 2 as 4, Thunder Clap 3 as 5 and so on.
 
     While in Cloud Form, the target can only cast miracles from the sect of Weather.
 
-
-    The target of Cloud Form must have dedicated themselves to the sect of Weather. Cloud Form can only
-    be learnt and cast if Weather is the primary Sect of the caster and target.'
+    The target of Cloud Form must have dedicated themselves to the sect of Weather. Cloud Form can only be learnt and cast if Weather is the primary Sect of the caster and target.
 - title: Rust (T)/(R)
   range: Touch/20’
   duration: Instantaneous
@@ -568,24 +519,14 @@ descriptions:
   types:
   - Not Stackable
   target: Person
-  effect: 'Allows the caster to give <n> points of Standing per minute to another person with the following
-    restrictions:
+  effect: |-
+    Allows the caster to give <n> points of Standing per minute to another person with the following restrictions:
 
+    1. The caster cannot have any other Gift active. 2. The caster must touch the person, if contact is broken then the Gift ends. 3. The caster must have no Path or follow the Path of Nature. 4. The caster cannot go below 0 standing, when reached the Gift ends. 5. The person must follow the Path of Nature. 6. If the person is a follower of the same Primary Sect as the caster, the transfer rate is doubled. N.B. The transfer rate is not doubled if the caster has no Path. 7. The person cannot gain more Standing than their normal maximum – any Standing currently active in miracles, when reached the Gift ends.
 
-    1. The caster cannot have any other Gift active. 2. The caster must touch the person, if contact is
-    broken then the Gift ends. 3. The caster must have no Path or follow the Path of Nature. 4. The caster
-    cannot go below 0 standing, when reached the Gift ends. 5. The person must follow the Path of Nature.
-    6. If the person is a follower of the same Primary Sect as the caster, the transfer rate is doubled.
-    N.B. The transfer rate is not doubled if the caster has no Path. 7. The person cannot gain more Standing
-    than their normal maximum – any Standing currently active in miracles, when reached the Gift ends.
+    Example: Cal has a maximum of 30 Standing, he has cast 5 instant Heal Life 4’s (total 5 Standing) and a Bless 2 for 15 minutes (2 Standing). So he currently has 23 Standing. If he was to be the recipient of a Life Gift he could currently only go up to 28 Standing.
 
-
-    Example: Cal has a maximum of 30 Standing, he has cast 5 instant Heal Life 4’s (total 5 Standing)
-    and a Bless 2 for 15 minutes (2 Standing). So he currently has 23 Standing. If he was to be the recipient
-    of a Life Gift he could currently only go up to 28 Standing.
-
-
-    Nature Gift can be extended, but you cannot make permanent items of it.'
+    Nature Gift can be extended, but you cannot make permanent items of it.
 - title: Mass Flash <n>
   range: 20’
   duration: 10 seconds
@@ -606,27 +547,15 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: Protective castings
   prerequisite: Rust (R)
-  effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)
-    and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within
-    10’ of the point is affected by a Rust. The Rust targets items currently being used first, but continues
-    to other items of the specified type until it takes effect. If a type of Armour is specified, each
-    location is treated as a separate item and the Rust progresses from the strongest to the weakest.
-
+  effect: |-
+    The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within 10’ of the point is affected by a Rust. The Rust targets items currently being used first, but continues to other items of the specified type until it takes effect. If a type of Armour is specified, each location is treated as a separate item and the Rust progresses from the strongest to the weakest.
 
     In addition, all non-owned items of that type within 10’ of the point are affected by a Rust.
 
+    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating them when a Priest of Chaos turns up and casts Mass Rust Weapon. Each character in the area will have the weapon they are currently using affected by a Rust.
 
-    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating
-    them when a Priest of Chaos turns up and casts Mass Rust Weapon. Each character in the area will have
-    the weapon they are currently using affected by a Rust.
-
-
-    In the case where two weapons are being used, the primary weapon is affected first. If the weapon
-    is protected or an unsuitable material, the Rust will move to another weapon owned by the character,
-    targeting a secondary weapon followed by all other weapons starting with the largest (i.e. most damage).
-
+    In the case where two weapons are being used, the primary weapon is affected first. If the weapon is protected or an unsuitable material, the Rust will move to another weapon owned by the character, targeting a secondary weapon followed by all other weapons starting with the largest (i.e. most damage).
 
     The Rust stops affecting each character once it runs out of targets or it destroys a weapon.
 
-
-    The Rust also destroys all the weapons from the fallen as they are currently unowned.'
+    The Rust also destroys all the weapons from the fallen as they are currently unowned.

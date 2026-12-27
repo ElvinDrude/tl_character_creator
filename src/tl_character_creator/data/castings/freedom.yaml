@@ -48,81 +48,50 @@ descriptions:
   duration: 15 minutes
   type: —
   target: Person
-  effect: 'Freedom has the following effects:
+  effect: |-
+    Freedom has the following effects:
 
+    - Protects the character from future Grip/Entangle effects that require Strength to escape and it also releases the character if they are currently being affected.
 
-    - Protects the character from future Grip/Entangle effects that require Strength to escape and it
-    also releases the character if they are currently being affected.
+    - Protects the character from future Web effects and it also releases the character if they are currently being affected.
 
-
-    - Protects the character from future Web effects and it also releases the character if they are currently
-    being affected.
-
-
-    - Protects the character from future Halt/Freeze effects (N.B. it does not release them if they are
-    currently being affected).
-
+    - Protects the character from future Halt/Freeze effects (N.B. it does not release them if they are currently being affected).
 
     Double Freedom has the following effects:
 
+    - Protects the character from future Grip/Entangle effects that require Double Strength to escape and it also releases the character if they are currently being affected.
 
-    - Protects the character from future Grip/Entangle effects that require Double Strength to escape
-    and it also releases the character if they are currently being affected.
+    - Protects the character from future Double Web effects and it also releases the character if they are currently being affected.
 
-
-    - Protects the character from future Double Web effects and it also releases the character if they
-    are currently being affected.
-
-
-    - Protects the character from future Slow effects, including the slowing effect of Petrification (N.B.
-    it does not release them if they are currently being affected).
-
+    - Protects the character from future Slow effects, including the slowing effect of Petrification (N.B. it does not release them if they are currently being affected).
 
     - All the benefits of Freedom.
 
-
     Triple Freedom has the following effects:
 
+    - Protects the character from future Grip/Entangle effects that require Triple Strength to escape and it also releases the character if they are currently being affected.
 
-    - Protects the character from future Grip/Entangle effects that require Triple Strength to escape
-    and it also releases the character if they are currently being affected.
+    - Protects the character from future Triple Web effects and it also releases the character if they are currently being affected.
 
-
-    - Protects the character from future Triple Web effects and it also releases the character if they
-    are currently being affected.
-
-
-    - Protects the character from future Paralysis effects (N.B. it does not release them if they are
-    currently being affected).
-
+    - Protects the character from future Paralysis effects (N.B. it does not release them if they are currently being affected).
 
     - All the benefits of Double Freedom.
 
-
     Quadruple Freedom has the following effects:
 
+    - Protects the character from future Grip/Entangle effects that require Quadruple Strength to escape and it also releases the character if they are currently being affected.
 
-    - Protects the character from future Grip/Entangle effects that require Quadruple Strength to escape
-    and it also releases the character if they are currently being affected.
+    - Protects the character from future Quadruple Web effects and it also releases the character if they are currently being affected.
 
+    - Protects the character from future Petrification effects (N.B. it does not release them if they are currently being affected).
 
-    - Protects the character from future Quadruple Web effects and it also releases the character if they
-    are currently being affected.
-
-
-    - Protects the character from future Petrification effects (N.B. it does not release them if they
-    are currently being affected).
-
-
-    - All the benefits of Triple Freedom.'
+    - All the benefits of Triple Freedom.
 - title: Dexterity <n>
   range: Touch
   duration: 15 minutes
   type: —
   target: Person
-  effect: 'Dexterity <n> increases the target’s Dexterity by <n>. Note that the Dexterity penalties for
-    wearing armour and armouring spells/miracles still apply.
+  effect: |-
+    Dexterity <n> increases the target’s Dexterity by <n>. Note that the Dexterity penalties for wearing armour and armouring spells/miracles still apply.
 
-
-    The Dexterity miracle enhances your natural dexterity, so if you’re not moving it doesn’t work i.e.
-    if you’re paralysed or frozen, it will not help.'
+    The Dexterity miracle enhances your natural dexterity, so if you’re not moving it doesn’t work i.e. if you’re paralysed or frozen, it will not help.

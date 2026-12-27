@@ -62,20 +62,12 @@ descriptions:
   - Mental
   target: Person
   resisted_by: Willpower
-  effect: 'This miracle allows the caster to discern whether the previous one minute’s worth of statements
-    by a speaker within 10’ contained either a lie or a deliberately misleading statement if the speaker
-    fails to resist. The caster is aware of which statement, or statements, were lies or misleading. The
-    caster may choose when to call Detect Lie, as long as the miracle is still active. The speaker must
-    be within 10’ of the caster when Detect Lie is called, and be a valid target for mental effects.
+  effect: |-
+    This miracle allows the caster to discern whether the previous one minute’s worth of statements by a speaker within 10’ contained either a lie or a deliberately misleading statement if the speaker fails to resist. The caster is aware of which statement, or statements, were lies or misleading. The caster may choose when to call Detect Lie, as long as the miracle is still active. The speaker must be within 10’ of the caster when Detect Lie is called, and be a valid target for mental effects.
 
+    The caster does not know if the speaker is affected by this miracle i.e. if the character has sufficient Willpower (whether natural or enhanced through spells/miracles).
 
-    The caster does not know if the speaker is affected by this miracle i.e. if the character has sufficient
-    Willpower (whether natural or enhanced through spells/miracles).
-
-
-    Note that a lie is an intentionally false statement contrary to the knowledge of the target. Thus
-    the information provided can still be wrong but will not be detected as a lie if the target believes
-    the information to be true.'
+    Note that a lie is an intentionally false statement contrary to the knowledge of the target. Thus the information provided can still be wrong but will not be detected as a lie if the target believes the information to be true.
 - title: Truthful Aura <n>
   range: Self
   duration: 15 minutes
@@ -85,67 +77,41 @@ descriptions:
   - Mental
   target: Area (10’ Radius of Caster)
   resisted_by: Willpower
-  effect: 'All characters within 10’ of the Caster must tell the truth whenever they communicate if they
-    fail to resist. Note that this miracle does not force anyone to speak. The call for this is “Truthful
-    Aura <n>”.
+  effect: |-
+    All characters within 10’ of the Caster must tell the truth whenever they communicate if they fail to resist. Note that this miracle does not force anyone to speak. The call for this is “Truthful Aura <n>”.
 
+    The caster does not know if the targeted characters are affected by this miracle i.e. if the characters have sufficient Willpower (whether natural or enhanced through spells/miracles).
 
-    The caster does not know if the targeted characters are affected by this miracle i.e. if the characters
-    have sufficient Willpower (whether natural or enhanced through spells/miracles).
-
-
-    Note that a lie is an intentionally false statement contrary to the knowledge of the caster. Thus
-    the information provided can still be wrong but will not be detected as a lie if the target believes
-    the information to be true.'
+    Note that a lie is an intentionally false statement contrary to the knowledge of the caster. Thus the information provided can still be wrong but will not be detected as a lie if the target believes the information to be true.
 - title: Resurrection
   range: Touch
   duration: Instantaneous
   type: —
   target: Dead body
-  effect: 'Once a Resurrection has been cast on the target, then a single ‘guide’ is required who is responsible
-    for bringing the target back to life. The Resurrection fails (though can be cast again) if any of
-    the following conditions are met:
-
+  effect: |-
+    Once a Resurrection has been cast on the target, then a single ‘guide’ is required who is responsible for bringing the target back to life. The Resurrection fails (though can be cast again) if any of the following conditions are met:
 
     - No guide makes contact with the target within 30 seconds of the Resurrection being cast.
 
-
     - The target refuses the guide (if there is the option of multiple guides, the target chooses one).
-
 
     - The guide is unwilling to act as a guide.
 
-
-    - The guide breaks physical contact/does not Concentrate (and additionally must only communicate with
-    the target) once chosen as the guide. Any communication between the guide and the target is private.
-
+    - The guide breaks physical contact/does not Concentrate (and additionally must only communicate with the target) once chosen as the guide. Any communication between the guide and the target is private.
 
     The time taken to bring the target back to life is:
 
-
     5 minutes + the amount of time the target was dead when the Resurrection was cast
 
+    Resurrection brings a dead character back to life providing his Death Threshold is at least 1 and he has not been dead for more than 1 hour. This miracle will work as long as the character’s Head and Chest is present and connected.
 
-    Resurrection brings a dead character back to life providing his Death Threshold is at least 1 and
-    he has not been dead for more than 1 hour. This miracle will work as long as the character’s Head
-    and Chest is present and connected.
+    Once resurrected, the character loses a Death Threshold is returned to life with at least 0 Life Points. If the character died from a severed Head or Chest and his Life Points are greater than 0, he will have the same Life Points when he is raised.
 
-
-    Once resurrected, the character loses a Death Threshold is returned to life with at least 0 Life Points.
-    If the character died from a severed Head or Chest and his Life Points are greater than 0, he will
-    have the same Life Points when he is raised.
-
-
-    In addition, the character’s body is restored to working order sufficient to sustain life (all locations
-    with less than 0 Body Points are healed to 0, though broken bones are not mended and missing limbs
-    are not restored).
-
+    In addition, the character’s body is restored to working order sufficient to sustain life (all locations with less than 0 Body Points are healed to 0, though broken bones are not mended and missing limbs are not restored).
 
     The character’s Mana and Standing are the same as when the character died.
 
-
-    Note that animating a body drives the original spirit away from it, thus preventing a Resurrection
-    miracle from working. This miracle has no effect on Undead.'
+    Note that animating a body drives the original spirit away from it, thus preventing a Resurrection miracle from working. This miracle has no effect on Undead.
 - title: True Resurrection
   range: Touch
   duration: Instantaneous

@@ -30,16 +30,9 @@ descriptions:
   - Mental
   target: Person
   resisted_by: Willpower
-  effect: 'Tree Charm <n> causes a character with Willpower less than <n> to be charmed by a tree of the
-    caster’s choice. Both the target character and target tree must be within 20’ of the caster. Thus
-    an Oak Druid can choose any oak tree with 20’ of his position.
+  effect: |-
+    Tree Charm <n> causes a character with Willpower less than <n> to be charmed by a tree of the caster’s choice. Both the target character and target tree must be within 20’ of the caster. Thus an Oak Druid can choose any oak tree with 20’ of his position.
 
+    While under the effect of Tree Charm, the character will not move more than 20’ from their tree and will defend the tree from harm to the best of their ability. The effect lasts for 15 minutes. If the character is attacked by the Druid or by other characters perceived to be friends of the Druid, the effect is immediately broken.
 
-    While under the effect of Tree Charm, the character will not move more than 20’ from their tree and
-    will defend the tree from harm to the best of their ability. The effect lasts for 15 minutes. If the
-    character is attacked by the Druid or by other characters perceived to be friends of the Druid, the
-    effect is immediately broken.
-
-
-    Tree Charm does not work on Undead, or mindless creatures. However, it does affect creatures even
-    if they cannot understand the caster’s language, as this spell works directly on the mind.'
+    Tree Charm does not work on Undead, or mindless creatures. However, it does affect creatures even if they cannot understand the caster’s language, as this spell works directly on the mind.

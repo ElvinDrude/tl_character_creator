@@ -16,6 +16,12 @@ def rank_of(cp: int) -> int:
     return cp // CP_PER_RANK
 
 
+def rank_shown(cp: int) -> float:
+    """Rank with its decimal place, as players write it (e.g. 436 CP: Rank 43.6);
+    the rules use the whole Rank (`rank_of`)."""
+    return cp / CP_PER_RANK
+
+
 def mp_rate(cp_total: int) -> int:
     """MP per CP at this many total CP (Rank 2.1-10: 1, 10.1-20: 2, ...)."""
     return max(1, -(-cp_total // 100))

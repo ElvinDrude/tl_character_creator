@@ -273,54 +273,32 @@ descriptions:
   types:
   - Informational
   target: Person
-  effect: 'For Detect Undead 1:
+  effect: |-
+    For Detect Undead 1:
 
+    - The caster will be made aware of all Undead within 10’, even those that cannot be seen by normal eyesight. You can also determine whether an Undead will regenerate after being ‘killed’.
 
-    - The caster will be made aware of all Undead within 10’, even those that cannot be seen by normal
-    eyesight. You can also determine whether an Undead will regenerate after being ‘killed’.
-
-
-    - This is a passive spell, it will not automatically warn you of undead in the area. In order to detect
-    undead, you must Concentrate and call “Detect Undead”.
-
+    - This is a passive spell, it will not automatically warn you of undead in the area. In order to detect undead, you must Concentrate and call “Detect Undead”.
 
     For Detect Undead 2:
 
-
     - All effects from Detect Undead 1.
 
-
-    - Additionally the caster will be made aware of the type of any Undead that they can see (this is
-    analogous to the caster having Recognise Creature Mastery for Undead only) by calling “Recognise Undead
-    Mastery”.
-
+    - Additionally the caster will be made aware of the type of any Undead that they can see (this is analogous to the caster having Recognise Creature Mastery for Undead only) by calling “Recognise Undead Mastery”.
 
     For Detect Undead 3:
 
-
     - All effects from Detect Undead 2.
 
+    - Additionally the caster will be made aware of the type of any Undead that they can see (this is analogous to the caster having Recognise Creature Legendary Mastery for Undead only) by calling “Recognise Undead Legendary Mastery”.
 
-    - Additionally the caster will be made aware of the type of any Undead that they can see (this is
-    analogous to the caster having Recognise Creature Legendary Mastery for Undead only) by calling “Recognise
-    Undead Legendary Mastery”.
+    - OPTIONALLY if specified by the GM additional information about the Undead (this is not stats information, but could be age, how created etc.)
 
+    Example: Lexi casts Detect Undead 2, before encountering 2 Skeletons and a Death Knight. She calls “Recognise Undead Mastery”. The monsters reply Skeleton and Death Knight appropriately.
 
-    - OPTIONALLY if specified by the GM additional information about the Undead (this is not stats information,
-    but could be age, how created etc.)
+    Later once they have been killed, while standing within 10’ of the Death Knight she calls “Detect Undead”. The Death Knight responds “Yes” as he will regenerate.
 
-
-    Example: Lexi casts Detect Undead 2, before encountering 2 Skeletons and a Death Knight. She calls
-    “Recognise Undead Mastery”. The monsters reply Skeleton and Death Knight appropriately.
-
-
-    Later once they have been killed, while standing within 10’ of the Death Knight she calls “Detect
-    Undead”. The Death Knight responds “Yes” as he will regenerate.
-
-
-    Once a character has successfully identified an undead with Detect Undead, they remain visible within
-    line of sight to the caster for the remainder of the duration of the casting regardless of any Incorporeal
-    or Invisibility effects, and can be targeted directly with further castings.'
+    Once a character has successfully identified an undead with Detect Undead, they remain visible within line of sight to the caster for the remainder of the duration of the casting regardless of any Incorporeal or Invisibility effects, and can be targeted directly with further castings.
 - title: Steal Wounds <n>
   range: Touch
   duration: Instantaneous
@@ -328,20 +306,14 @@ descriptions:
   types:
   - Offensive
   target: Person
-  effect: 'Steals <n> Body Points from the location of a character the caster is touching, giving them
-    to the most injured location of the caster. This cannot take the caster above their maximum Body and
-    cannot take the touched characters location below -10, as there’s effectively no location beyond that
-    point.
-
+  effect: |-
+    Steals <n> Body Points from the location of a character the caster is touching, giving them to the most injured location of the caster. This cannot take the caster above their maximum Body and cannot take the touched characters location below -10, as there’s effectively no location beyond that point.
 
     Normal/Power Armour does not protect against Steal Wounds.
 
+    If some/all a Steal Wounds is absorbed by Endurance, the caster still gets the full amount of Body Points.
 
-    If some/all a Steal Wounds is absorbed by Endurance, the caster still gets the full amount of Body
-    Points.
-
-
-    Steal Wounds does not work on Undead creatures.'
+    Steal Wounds does not work on Undead creatures.
 - title: Steal Life <n>
   range: Touch
   duration: Instantaneous
@@ -349,19 +321,14 @@ descriptions:
   types:
   - Offensive
   target: Person
-  effect: 'Steals <n> Life Points from a character the caster is touching, giving them to the caster.
-    This cannot take the caster above their maximum Life and cannot take the touched character below their
-    Death Threshold, as there’s no more life to steal beyond that point. Though if taken below 0 Life,
-    they will still bleed to death as normal.
-
+  effect: |-
+    Steals <n> Life Points from a character the caster is touching, giving them to the caster. This cannot take the caster above their maximum Life and cannot take the touched character below their Death Threshold, as there’s no more life to steal beyond that point. Though if taken below 0 Life, they will still bleed to death as normal.
 
     Normal/Power Armour does not protect against Steal Life.
 
-
     If some/all a Steal Life is absorbed by Endurance, the caster still gets the full amount of Life Points.
 
-
-    Steal Life does not work on Undead creatures.'
+    Steal Life does not work on Undead creatures.
 - title: Fear <n>
   range: 20’
   duration: 15 minutes
@@ -371,14 +338,10 @@ descriptions:
   - Mental
   target: Person
   resisted_by: Willpower
-  effect: 'A target character who fails to resist must flee the caster immediately (even if they haven’t
-    seen the caster) until they are out of sight. The effect lasts for 15 minutes (or until the caster
-    is dead), during which time the effected character flees whenever they see the caster.
+  effect: |-
+    A target character who fails to resist must flee the caster immediately (even if they haven’t seen the caster) until they are out of sight. The effect lasts for 15 minutes (or until the caster is dead), during which time the effected character flees whenever they see the caster.
 
-
-    Note the target character is afraid of the caster, even if the caster has disguised themself or become
-    invisible (in which case they are afraid of the general area of the caster, they are unaware of the
-    exact position of the caster).'
+    Note the target character is afraid of the caster, even if the caster has disguised themself or become invisible (in which case they are afraid of the general area of the caster, they are unaware of the exact position of the caster).
 - title: Freeze with Fear <n>
   range: 20’
   duration: 15 minutes
@@ -389,14 +352,10 @@ descriptions:
   target: Person
   resisted_by: Willpower
   prerequisite: Fear <n>
-  effect: 'A target character who fails to resist is frozen with fear. The effect lasts for 15 minutes
-    (or until the caster is dead). Remove Fear or any other effect that removes Mental effects will release
-    the character. If the character is attacked (by anyone) they become unfrozen, but the Fear effect
-    remains. Similarly, a Remove Slow or similar effect will unfreeze the character, but the Fear effect
-    remains.
+  effect: |-
+    A target character who fails to resist is frozen with fear. The effect lasts for 15 minutes (or until the caster is dead). Remove Fear or any other effect that removes Mental effects will release the character. If the character is attacked (by anyone) they become unfrozen, but the Fear effect remains. Similarly, a Remove Slow or similar effect will unfreeze the character, but the Fear effect remains.
 
-
-    You cannot break the freeze with strength like the water spell.'
+    You cannot break the freeze with strength like the water spell.
 - title: Paralysis <n>
   range: Touch
   duration: 15 minutes
@@ -405,108 +364,60 @@ descriptions:
   - Offensive
   target: Person
   resisted_by: Toughness
-  effect: 'A target character touched by the caster and with Toughness less than <n> is Paralysed for
-    15 minutes.
+  effect: |-
+    A target character touched by the caster and with Toughness less than <n> is Paralysed for 15 minutes.
 
-
-    Example: G’Mord, with 2 Toughness, is attacked by a small Ghoul doing Paralysis 2. As his Toughness
-    equals the Paralysis effect, he ignores it and pounds the Ghoul into the floor.'
+    Example: G’Mord, with 2 Toughness, is attacked by a small Ghoul doing Paralysis 2. As his Toughness equals the Paralysis effect, he ignores it and pounds the Ghoul into the floor.
 - title: Bind the Soul <n>
   range: Self
   duration: Permanent
   type: —
   target: Person
-  effect: 'Necromancers learn how to summon, bind and control the souls of the dead, and this knowledge
-    can be extended to their own soul. In order to cast Bind the Soul, the Necromancer must sacrifice
-    another, intelligent being who is not a follower of Death. The victim is offered up to the Lords of
-    the Planes of Death in place of the Necromancer, which is why it cannot already be a follower as presumably
-    their soul is already bound to them.
+  effect: |-
+    Necromancers learn how to summon, bind and control the souls of the dead, and this knowledge can be extended to their own soul. In order to cast Bind the Soul, the Necromancer must sacrifice another, intelligent being who is not a follower of Death. The victim is offered up to the Lords of the Planes of Death in place of the Necromancer, which is why it cannot already be a follower as presumably their soul is already bound to them.
 
-
-    If the Necromancer dies, their body will be healed with an amount equal to their sacrifice’s maximum
-    Life Points (up to their original maximum Life Points) and their soul recalled and bound back into
-    their body.
-
+    If the Necromancer dies, their body will be healed with an amount equal to their sacrifice’s maximum Life Points (up to their original maximum Life Points) and their soul recalled and bound back into their body.
 
     Severing the Necromancer’s head stops this spell working.
 
+    A Necromancer can only have <n> Bind the Soul spells active. Thus, a Necromancer can only cast Bind the Soul 1 once (and thus return from the dead only once).
 
-    A Necromancer can only have <n> Bind the Soul spells active. Thus, a Necromancer can only cast Bind
-    the Soul 1 once (and thus return from the dead only once).
-
-
-    Example: Scarp the Human Necromancer has 30 Life Points and has sacrificed a peasant (also with 30
-    Life Points) while casting Bind the Soul. Later, he is ambushed and is reduced below -10 Life Points,
-    thus dying. Immediately, his body is healed for 30 Life Points putting him on 20 Life Points, and
-    13 Body Points on the Chest and 6 Body Points on all other locations. If his sacrifice had more than
-    50 Life Points, he would have been fully healed to 30 Life Points and the excess lost.
-
+    Example: Scarp the Human Necromancer has 30 Life Points and has sacrificed a peasant (also with 30 Life Points) while casting Bind the Soul. Later, he is ambushed and is reduced below -10 Life Points, thus dying. Immediately, his body is healed for 30 Life Points putting him on 20 Life Points, and 13 Body Points on the Chest and 6 Body Points on all other locations. If his sacrifice had more than 50 Life Points, he would have been fully healed to 30 Life Points and the excess lost.
 
     Bind the Soul cannot be cast on Undead.
 
+    Bind the Soul 2 and Bind the Soul 3 allow the Necromancer to sacrifice additional victims, so they can return from the dead more than once. The Life Points are regained when the Necromancer is returned from the dead in the same order in which the victims were sacrificed.
 
-    Bind the Soul 2 and Bind the Soul 3 allow the Necromancer to sacrifice additional victims, so they
-    can return from the dead more than once. The Life Points are regained when the Necromancer is returned
-    from the dead in the same order in which the victims were sacrificed.
+    Alternatively, the higher level spells can be cast down and allow the Necromancer to return if their head is severed as a Ghost for a limited amount of time. If cast down one level, the Necromancer is allowed to stay for 7 days and if cast down two levels, they are allowed to stay for 49 days. At the end of this time, if they have not found a body to inhabit, they are dragged back to the Plane of Death.
 
-
-    Alternatively, the higher level spells can be cast down and allow the Necromancer to return if their
-    head is severed as a Ghost for a limited amount of time. If cast down one level, the Necromancer is
-    allowed to stay for 7 days and if cast down two levels, they are allowed to stay for 49 days. At the
-    end of this time, if they have not found a body to inhabit, they are dragged back to the Plane of
-    Death.
-
-
-    As a Ghost, the Necromancer cannot manipulate physical objects in any way. However, they are immune
-    to Normal damage and can cast spells and miracles.
-
+    As a Ghost, the Necromancer cannot manipulate physical objects in any way. However, they are immune to Normal damage and can cast spells and miracles.
 
     In order to inhabit a new body, they must
 
-
     - find a living member of their own race,
-
 
     - personally kill the victim using Steal Life,
 
-
     - within 24 hours of the victim’s death, cast Bind the Soul (of any level) on the body.
 
-
-    When a Necromancer uses Bind the Soul and rises from the ‘dead’ any spells/miracles that were cast
-    on them before they ‘died’ remain in effect.'
+    When a Necromancer uses Bind the Soul and rises from the ‘dead’ any spells/miracles that were cast on them before they ‘died’ remain in effect.
 - title: Animate Dead <n>
   range: 20’
   duration: Instantaneous
   type: —
   target: Person (Dead)
-  effect: 'Animate Dead 1 creates a basic Undead which can be either a Skeleton or a Zombie. In order
-    to create a Skeleton, Flesh Rot must have first been cast on the body. Once animated, the Undead will
-    continue to function until is is destroyed.
+  effect: |-
+    Animate Dead 1 creates a basic Undead which can be either a Skeleton or a Zombie. In order to create a Skeleton, Flesh Rot must have first been cast on the body. Once animated, the Undead will continue to function until is is destroyed.
 
+    Each increase in the level of the spell increases the Undead’s rank, thus giving the initial creature more Character Points to spend on skills from the relevant table or on the Undead powers found in the Creatures section.
 
-    Each increase in the level of the spell increases the Undead’s rank, thus giving the initial creature
-    more Character Points to spend on skills from the relevant table or on the Undead powers found in
-    the Creatures section.
+    The animated Undead is not controlled in any way. If the Necromancer wishes to issue orders, they must cast Control Undead. Alternatively, if the Undead is intelligent, the Necromancer may be able to negotiate with it, as most of them will be grateful for the chance to leave the Plane of Tortured Souls and cause more death. (Note that Animate Dead and Control Undead can be combined using Multicast skill in the normal way.)
 
+    Animate Dead 4 and above can be used to create a Shadow instead of a Skeleton or Zombie. Animate Dead 8 and above can be used to create a Ghoul instead of a Skeleton or Zombie.
 
-    The animated Undead is not controlled in any way. If the Necromancer wishes to issue orders, they
-    must cast Control Undead. Alternatively, if the Undead is intelligent, the Necromancer may be able
-    to negotiate with it, as most of them will be grateful for the chance to leave the Plane of Tortured
-    Souls and cause more death. (Note that Animate Dead and Control Undead can be combined using Multicast
-    skill in the normal way.)
+    Note that Animate Dead cannot be dispelled because it is not a permanent effect (this is analogous to not being able to dispel Heal Wounds to undo any curing).
 
-
-    Animate Dead 4 and above can be used to create a Shadow instead of a Skeleton or Zombie. Animate Dead
-    8 and above can be used to create a Ghoul instead of a Skeleton or Zombie.
-
-
-    Note that Animate Dead cannot be dispelled because it is not a permanent effect (this is analogous
-    to not being able to dispel Heal Wounds to undo any curing).
-
-
-    The level of the spell determines the maximum Rank of undead that can be made with the spell. Lower
-    ranking undead are possible depending on the body and tortured souls available.'
+    The level of the spell determines the maximum Rank of undead that can be made with the spell. Lower ranking undead are possible depending on the body and tortured souls available.
 - title: Mass Animate Dead <n>
   range: 20’
   duration: Instantaneous
@@ -523,26 +434,18 @@ descriptions:
   - Offensive
   target: Undead
   resisted_by: Willpower
-  effect: 'The targeted Undead creature must obey the commands of the caster if it fails to resist. Control
-    is immediately broken if:
-
+  effect: |-
+    The targeted Undead creature must obey the commands of the caster if it fails to resist. Control is immediately broken if:
 
     - the caster ever attacks the Undead,
 
-
     - the Undead is killed (the Control Undead will not still be functioning if the Undead regenerates),
-
 
     - another character casts a Control Undead of the required level or higher.
 
+    Unintelligent Undead are willing to attack even if they face certain destruction. However, if the Caster orders an intelligent Undead into a situation where it will obviously be destroyed, their control will be broken.
 
-    Unintelligent Undead are willing to attack even if they face certain destruction. However, if the
-    Caster orders an intelligent Undead into a situation where it will obviously be destroyed, their control
-    will be broken.
-
-
-    After the duration of the spell, control reverts back to a previously cast Control Undead (if its
-    duration has not expired). Otherwise, the Undead becomes free willed.'
+    After the duration of the spell, control reverts back to a previously cast Control Undead (if its duration has not expired). Otherwise, the Undead becomes free willed.
 - title: Flesh Rot
   range: Touch
   duration: Instant
@@ -556,29 +459,18 @@ descriptions:
   types:
   - Informational
   target: Dead person
-  effect: 'The caster can ask three questions of any intelligent creature killed within the following
-    period of time:
-
+  effect: |-
+    The caster can ask three questions of any intelligent creature killed within the following period of time:
 
     Speak with Dead Period 1 15 mins 2 1 hour 3 Since dawn of that day 4 1 week 5 1 month
 
-
     The creature can reply with up to one sentence long answers.
 
-
-    The dead body must tell the truth, though if the question is unclear it can twist the answer and it
-    doesn’t have to volunteer any additional information not directly addressed by the question. For example,
-    if asked “What killed you?”, the answer could be “A Goblin” but the fact that the Goblin stabbed them
-    while two Trolls held them down does not have to be revealed. The dead will have the same personality
-    and goals as when alive, and this will affect the attitude to the caster.
-
+    The dead body must tell the truth, though if the question is unclear it can twist the answer and it doesn’t have to volunteer any additional information not directly addressed by the question. For example, if asked “What killed you?”, the answer could be “A Goblin” but the fact that the Goblin stabbed them while two Trolls held them down does not have to be revealed. The dead will have the same personality and goals as when alive, and this will affect the attitude to the caster.
 
     Speak with Dead can be cast multiple times on the same creature to ask further questions.
 
-
-    Speak with Dead will not work on a ‘killed’ Undead creature (their spirit no longer exists), on a
-    body that is under the effects of a Bless or Consecrate the Dead or on the body of a character with
-    a Death Threshold of 0. Speak with Dead will work on a body that is in the process of being Raised/Resurrected/Reborn.'
+    Speak with Dead will not work on a ‘killed’ Undead creature (their spirit no longer exists), on a body that is under the effects of a Bless or Consecrate the Dead or on the body of a character with a Death Threshold of 0. Speak with Dead will work on a body that is in the process of being Raised/Resurrected/Reborn.
 - title: Talk with Undead
   range: Self
   duration: 15 minutes
@@ -660,8 +552,7 @@ descriptions:
   types:
   - DR
   target: Person
-  effect: 'Immunity to Normal Damage provides DR10 [Normal] i.e. against Normal damage inflicted by any
-    weapon/fist/claw and spell/miracle.
+  effect: |-
+    Immunity to Normal Damage provides DR10 [Normal] i.e. against Normal damage inflicted by any weapon/fist/claw and spell/miracle.
 
-
-    Power damage still harms the recipient of the spell as usual.'
+    Power damage still harms the recipient of the spell as usual.

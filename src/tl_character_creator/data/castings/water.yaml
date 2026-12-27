@@ -484,14 +484,10 @@ descriptions:
   - Offensive
   target: Person
   resisted_by: Strength
-  effect: 'Causes the target character, to freeze for 10 seconds or until attacked.
+  effect: |-
+    Causes the target character, to freeze for 10 seconds or until attacked.
 
-
-    Freeze temporarily freezes all the water in the affected creatures body, thus opponents with no water,
-    such as Skeletons, are immune to this spell. In addition, strong characters can shrug off the effect
-    of the spell, though at least Strength is required and the character takes 2 Body Points of damage
-    to all locations and 2 Life Point damage as icy shards tear through the character’s body. Defensive
-    spells and miracles do not protect against this damage, though Endurance does.'
+    Freeze temporarily freezes all the water in the affected creatures body, thus opponents with no water, such as Skeletons, are immune to this spell. In addition, strong characters can shrug off the effect of the spell, though at least Strength is required and the character takes 2 Body Points of damage to all locations and 2 Life Point damage as icy shards tear through the character’s body. Defensive spells and miracles do not protect against this damage, though Endurance does.
 - title: Slow (T)/(R)
   range: Touch/20’
   duration: 15 minutes
@@ -500,17 +496,10 @@ descriptions:
   - Offensive
   target: Person
   resisted_by: Double Strength
-  effect: 'Causes the target character to be Slowed (a Slowed character can only move at half speed, any
-    defence from Dexterity is halved, the Player should roleplay being slowed, reacting slowly, walking
-    at a slow pace, talking slowly, etc.). Slowing effects (from any source) are not cumulative.
+  effect: |-
+    Causes the target character to be Slowed (a Slowed character can only move at half speed, any defence from Dexterity is halved, the Player should roleplay being slowed, reacting slowly, walking at a slow pace, talking slowly, etc.). Slowing effects (from any source) are not cumulative.
 
-
-    The spell works by partially freezing any water in the targets body. Opponents with no water, such
-    as Skeletons, are not affected by this spell. In addition, strong opponents can shrug off the effect
-    of the spell, though at least Double Strength is required. Doing so requires 10 seconds and has the
-    side effect of causing 4 Body Points of damage to all locations and 4 Life Point damage as icy shards
-    tear through the character’s body. Defensive spells and miracles do not protect against this damage,
-    only Endurance & Life Shield does.'
+    The spell works by partially freezing any water in the targets body. Opponents with no water, such as Skeletons, are not affected by this spell. In addition, strong opponents can shrug off the effect of the spell, though at least Double Strength is required. Doing so requires 10 seconds and has the side effect of causing 4 Body Points of damage to all locations and 4 Life Point damage as icy shards tear through the character’s body. Defensive spells and miracles do not protect against this damage, only Endurance & Life Shield does.
 - title: Coma <n>
   range: Touch
   duration: 15 minutes
@@ -520,20 +509,16 @@ descriptions:
   - Mental
   target: Person
   resisted_by: Willpower
-  effect: 'Directly affects the mind, causing signals from the brain to be stopped. The target falls unconscious
-    for 15mins.
-
+  effect: |-
+    Directly affects the mind, causing signals from the brain to be stopped. The target falls unconscious for 15mins.
 
     The target can be awoken before this by any of the following methods:
 
-
     - Causing any damage (including subdual and bruising).
-
 
     - Draining/Stealing any Mana/Standing.
 
-
-    Note that this spell does not affect the Undead, plants, or similar creatures.'
+    Note that this spell does not affect the Undead, plants, or similar creatures.
 - title: Command <n>
   range: 20’
   duration: 10 seconds
@@ -543,15 +528,12 @@ descriptions:
   - Mental
   target: Person
   resisted_by: Willpower
-  effect: 'The caster gives a one word command which must be obeyed if the target fails to resist. Commands
-    which cause damage or have a permanent effect are ignored (hence Command “Die!” will have no effect).
+  effect: |-
+    The caster gives a one word command which must be obeyed if the target fails to resist. Commands which cause damage or have a permanent effect are ignored (hence Command “Die!” will have no effect).
 
+    This spell does effect creatures even if they cannot understand the caster’s language, as this spell works directly on the mind.
 
-    This spell does effect creatures even if they cannot understand the caster’s language, as this spell
-    works directly on the mind.
-
-
-    Attacking the target during the effect breaks the spell (as per Freeze, Halt etc.).'
+    Attacking the target during the effect breaks the spell (as per Freeze, Halt etc.).
 - title: Suggestion <n>
   range: 20’
   duration: 10 seconds
@@ -562,15 +544,12 @@ descriptions:
   target: Person
   resisted_by: Willpower
   prerequisite: Command <n + 1>
-  effect: 'The caster gives a one sentence command which must be obeyed if the target fails to resist.
-    Suggestions which cause damage or have a permanent effect are ignored (hence the Suggestion “Run off
-    that cliff!” will have no effect).
-
+  effect: |-
+    The caster gives a one sentence command which must be obeyed if the target fails to resist. Suggestions which cause damage or have a permanent effect are ignored (hence the Suggestion “Run off that cliff!” will have no effect).
 
     A sentence is any phrase without any conjunctions (e.g. and, or, etc.) up to a maximum of 10 words.
 
-
-    Attacking the target during the effect breaks the spell (as per Freeze, Halt etc.).'
+    Attacking the target during the effect breaks the spell (as per Freeze, Halt etc.).
 - title: Clear Mind (T)/(R)
   range: Touch/20’
   duration: Instantaneous
@@ -578,27 +557,23 @@ descriptions:
   types:
   - Mental
   target: Person
-  effect: 'Clear Mind removes ONE offensive Mental effect active on the target (the caster specifies which
-    one). Note that this cannot be used on the caster as they will not be aware that anything is wrong.
+  effect: |-
+    Clear Mind removes ONE offensive Mental effect active on the target (the caster specifies which one). Note that this cannot be used on the caster as they will not be aware that anything is wrong.
 
+    Example: Twinkle has a Fear 2 and a Charm 1 running on her. Bunty casts Clear Mind on Twinkle specifying that the Fear is removed.
 
-    Example: Twinkle has a Fear 2 and a Charm 1 running on her. Bunty casts Clear Mind on Twinkle specifying
-    that the Fear is removed.
-
-
-    Clear Mind CANNOT remove possession.'
+    Clear Mind CANNOT remove possession.
 - title: Willpower <n>
   range: Touch
   duration: 15 minutes
   type: '-'
   target: Person
-  effect: 'Willpower increases the target’s Willpower by <n>.
-
+  effect: |-
+    Willpower increases the target’s Willpower by <n>.
 
     This spell will not remove any existing effects on the target.
 
-
-    This spell is not cumulative with any other Willpower increasing spell/miracle.'
+    This spell is not cumulative with any other Willpower increasing spell/miracle.
 - title: Weaken Will <n>
   range: 20’
   duration: 15 minutes
@@ -616,16 +591,12 @@ descriptions:
   - Offensive
   target: Person
   resisted_by: Dexterity
-  effect: 'Causes any plants around the targeted character to tangle together, which trip them if they’re
-    moving or has been moving in the previous 3 seconds before casting (the player should fall to their
-    knees). If there are no ground level plants in the area, the spell has no effect.
+  effect: |-
+    Causes any plants around the targeted character to tangle together, which trip them if they’re moving or has been moving in the previous 3 seconds before casting (the player should fall to their knees). If there are no ground level plants in the area, the spell has no effect.
 
+    You cannot Trip someone who is in the process of getting out of a Grip or Entangle i.e. has just one leg free.
 
-    You cannot Trip someone who is in the process of getting out of a Grip or Entangle i.e. has just one
-    leg free.
-
-
-    A usable Dexterity of 4 is sufficient to avoid the effects of Trip.'
+    A usable Dexterity of 4 is sufficient to avoid the effects of Trip.
 - title: <Strength> Entangle (T)/(R)
   range: Touch/20’
   duration: 15 minutes
@@ -654,11 +625,10 @@ descriptions:
   duration: 15 minutes
   type: —
   target: Plant
-  effect: 'Plant Strength effects plants and plant based creatures, protecting them from destruction and
-    giving them <Strength> if relevant.
+  effect: |-
+    Plant Strength effects plants and plant based creatures, protecting them from destruction and giving them <Strength> if relevant.
 
-
-    This spell also repairs damaged plants, healing them of 25/50/75/100 points of damage.'
+    This spell also repairs damaged plants, healing them of 25/50/75/100 points of damage.
 - title: Rust (T)/(R)
   range: Touch/20’
   duration: Instantaneous
@@ -676,17 +646,12 @@ descriptions:
   - Protective
   target: Weapon
   power: Ice
-  effect: 'Ice Blade can be cast on any weapon and adds <n> cold Power damage for 15 minutes. If cast
-    on a metal weapon, the weapon is destroyed as soon as the spell expires due to rusting damage. The
-    weapon can be protected against this effect by the use of miracles, for example the Order miracle
-    Strengthen.
+  effect: |-
+    Ice Blade can be cast on any weapon and adds <n> cold Power damage for 15 minutes. If cast on a metal weapon, the weapon is destroyed as soon as the spell expires due to rusting damage. The weapon can be protected against this effect by the use of miracles, for example the Order miracle Strengthen.
 
+    Ice Blade 0 causes no additional damage, but does protect the weapon from being melted, warped or otherwise destroyed.
 
-    Ice Blade 0 causes no additional damage, but does protect the weapon from being melted, warped or
-    otherwise destroyed.
-
-
-    The call upon a successful hit is “Ice <n>”, if the weapon is doing additional damage.'
+    The call upon a successful hit is “Ice <n>”, if the weapon is doing additional damage.
 - title: Water Form <n>
   range: Self
   duration: 15 minutes
@@ -695,30 +660,20 @@ descriptions:
   - Not Stackable
   target: Person
   primary_only: Water
-  effect: 'This spell begins transforming the target’s body into water. The caster may select <n> options
-    from the following list:
-
+  effect: |-
+    This spell begins transforming the target’s body into water. The caster may select <n> options from the following list:
 
     - DR2 [Normal, Ice]. Additional selections increase the DR by 2 each time.
 
-
-    - Mental Resistance 1. The target gains immunity from the next Willpower resisted spell/miracle cast
-    at him. Additional selections increase this by 1 each time.
-
+    - Mental Resistance 1. The target gains immunity from the next Willpower resisted spell/miracle cast at him. Additional selections increase this by 1 each time.
 
     - All Water spells the target casts require 1 less Mana (minimum 1). This can only be selected once.
 
-
-    - The target is immune to one of the following spells: Ice Dart, Freeze, Coma, Command, Suggestion,
-    Charm, Weaken Will, Trip & Rust. This stacks with Spell Immunity. Additional selections can choose
-    an additional spell.
-
+    - The target is immune to one of the following spells: Ice Dart, Freeze, Coma, Command, Suggestion, Charm, Weaken Will, Trip & Rust. This stacks with Spell Immunity. Additional selections can choose an additional spell.
 
     While in Water Form, the target can only cast spells from the school of Water.
 
-
-    The target of Water Form must have dedicated themselves to the element of Water. Water Form can only
-    be learnt and cast if Water is the primary School of the caster and target.'
+    The target of Water Form must have dedicated themselves to the element of Water. Water Form can only be learnt and cast if Water is the primary School of the caster and target.
 - title: Mass Freeze
   range: 20’
   duration: 10 seconds
@@ -787,13 +742,10 @@ descriptions:
   target: Person
   resisted_by: Willpower
   prerequisite: Suggestion <n + 1>
-  effect: 'Causes a target who fails to resist to consider the caster to be a close friend for the duration
-    of the spell. If the caster makes any hostile action, either directly or indirectly, against the target
-    the spell immediately ends.
+  effect: |-
+    Causes a target who fails to resist to consider the caster to be a close friend for the duration of the spell. If the caster makes any hostile action, either directly or indirectly, against the target the spell immediately ends.
 
-
-    The target cannot take any hostile action against the caster, but note that the target does not become
-    a mindless slave of the caster, nor do they abandon their previous allies and friends.'
+    The target cannot take any hostile action against the caster, but note that the target does not become a mindless slave of the caster, nor do they abandon their previous allies and friends.
 - title: Mass Charm <n>
   range: 20’
   duration: 15 minutes
@@ -844,15 +796,12 @@ descriptions:
   types:
   - Optional
   target: Person
-  effect: 'The touched character gains immunity to <n> named traps, specified when the Trap Immunity is
-    cast. The immunity affects all levels of the trap.
+  effect: |-
+    The touched character gains immunity to <n> named traps, specified when the Trap Immunity is cast. The immunity affects all levels of the trap.
 
+    Trap immunity does not give you immunity to traps which have a trap to which you have immunity as a pre-requisite.
 
-    Trap immunity does not give you immunity to traps which have a trap to which you have immunity as
-    a pre-requisite.
-
-
-    Trap immunity will not stop you being affected by traps already active on you.'
+    Trap immunity will not stop you being affected by traps already active on you.
 - title: Mass Rust
   range: 20’
   duration: Instantaneous
@@ -861,27 +810,15 @@ descriptions:
   - Offensive
   target: Area (10’ Radius)
   resisted_by: Protective casting
-  effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)
-    and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within
-    10’ of the point is affected by a Rust. The Rust targets items currently being used first, but continues
-    to other items of the specified type until it takes effect. If a type of Armour is specified, each
-    location is treated as a separate item and the Rust progresses from the strongest to the weakest.
-
+  effect: |-
+    The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within 10’ of the point is affected by a Rust. The Rust targets items currently being used first, but continues to other items of the specified type until it takes effect. If a type of Armour is specified, each location is treated as a separate item and the Rust progresses from the strongest to the weakest.
 
     In addition, all non-owned items of that type within 10’ of the point are affected by a Rust.
 
+    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating them when a Priest of Chaos turns up and casts Mass Rust Weapon. Each character in the area will have the weapon they are currently using affected by a Rust.
 
-    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating
-    them when a Priest of Chaos turns up and casts Mass Rust Weapon. Each character in the area will have
-    the weapon they are currently using affected by a Rust.
-
-
-    In the case where two weapons are being used, the primary weapon is affected first. If the weapon
-    is protected or an unsuitable material, the Rust will move to another weapon owned by the character,
-    targeting a secondary weapon followed by all other weapons starting with the largest (i.e. most damage).
-
+    In the case where two weapons are being used, the primary weapon is affected first. If the weapon is protected or an unsuitable material, the Rust will move to another weapon owned by the character, targeting a secondary weapon followed by all other weapons starting with the largest (i.e. most damage).
 
     The Rust stops affecting each character once it runs out of targets or it destroys a weapon.
 
-
-    The Rust also destroys all the weapons from the fallen as they are currently unowned.'
+    The Rust also destroys all the weapons from the fallen as they are currently unowned.

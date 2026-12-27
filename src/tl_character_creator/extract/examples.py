@@ -17,11 +17,10 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-import yaml
 from pydantic import Field
 
 from ..rules.frozen import FrozenModel
-from ..rules.loading import read_yaml
+from ..rules.loading import read_yaml, write_yaml
 from .pages import RULES_DIR, ManifestPage, read_manifest
 
 REGISTER = RULES_DIR / "examples.yaml"
@@ -223,15 +222,12 @@ def read_register(path: Path = REGISTER) -> list[RegisterEntry]:
 def write_register(entries: list[RegisterEntry], path: Path = REGISTER) -> None:
     """Write the register (fields at their default left out)."""
     data = [e.model_dump(mode="json", exclude_defaults=True) for e in entries]
-    text: str = yaml.safe_dump(  # pyright: ignore[reportUnknownMemberType]
-        data, sort_keys=False, allow_unicode=True, width=88
-    )
     header = (
         "# Every worked example on the current rules pages and the test that checks\n"
         "# it, or why none does (`extract/examples.py`). EXAMPLES.md is generated\n"
         "# from this file.\n"
     )
-    path.write_text(header + text, encoding="utf-8")
+    write_yaml(path, data, header)
 
 
 def compare(

@@ -9,6 +9,7 @@ same layout.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
@@ -36,18 +37,43 @@ _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 own."""
 
 
+def parse_yaml(text: str) -> Any:
+    """Parse YAML text (safely: plain data only)."""
+    return yaml.load(text, Loader=_LOADER)  # a safe loader: plain data only
+
+
 def read_yaml(path: Path) -> Any:
     """Parse one YAML file (safely: plain data only)."""
-    with path.open(encoding="utf-8") as f:
-        return yaml.load(f, Loader=_LOADER)  # a safe loader: plain data only
+    return parse_yaml(path.read_text(encoding="utf-8"))
 
 
-def _write_yaml(path: Path, data: Any) -> None:
-    """Write data as YAML, keeping key order and non-ASCII text readable."""
-    text: str = yaml.safe_dump(  # pyright: ignore[reportUnknownMemberType]
-        data, sort_keys=False, allow_unicode=True, width=100
+class _Dumper(yaml.SafeDumper):
+    """PyYAML's safe dumper, writing multi-line text as a block (`|`), as a person
+    would."""
+
+
+def _text(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
+    """A string, as a block if it has more than one line."""
+    style = "|" if "\n" in value.rstrip("\n") else None
+    return dumper.represent_scalar(  # pyright: ignore[reportUnknownMemberType]
+        "tag:yaml.org,2002:str", value, style=style
     )
-    path.write_text(text, encoding="utf-8")
+
+
+_Dumper.add_representer(str, _text)
+
+
+def yaml_text(data: Any, width: int = 88) -> str:
+    """Data as YAML text, keeping key order and non-ASCII text readable."""
+    text: str = yaml.dump(  # pyright: ignore[reportUnknownMemberType]
+        data, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=width
+    )
+    return text
+
+
+def write_yaml(path: Path, data: Any, header: str = "", width: int = 88) -> None:
+    """Write data as a YAML file, after a header (comment lines)."""
+    path.write_text(header + yaml_text(data, width), encoding="utf-8")
 
 
 def _slug(name: str) -> str:
@@ -83,24 +109,49 @@ def save_dataset(dataset: DataSet, directory: Path) -> None:
         stems = [_slug(item.name) for item in items]
         header[files_key] = stems
         for stem, item in zip(stems, items, strict=True):
-            _write_yaml(folder / f"{stem}.yaml", _dump(item))
+            write_yaml(
+                folder / f"{stem}.yaml", compact(item, _ALWAYS_WRITTEN), width=100
+            )
 
         for stale in set(folder.glob("*.yaml")) - {folder / f"{s}.yaml" for s in stems}:
             stale.unlink()
 
-    _write_yaml(directory / "dataset.yaml", header)
+    write_yaml(directory / "dataset.yaml", header, width=100)
 
 
-def _dump(item: BaseModel) -> dict[str, Any]:
-    """A model as plain data, leaving out fields that are at their default value.
+def compact(
+    item: BaseModel, keep: Collection[str] = (), first: Collection[str] = ()
+) -> dict[str, Any]:
+    """A model as plain data, leaving out fields at their default value, except the
+    fields named in `keep` (at any depth: e.g. the `type` that tells a union's
+    models apart, which a default would otherwise drop). Fields named in `first` come
+    first in their model, as a reader looks for them."""
+    return _kept(
+        item.model_dump(mode="json"),
+        item.model_dump(mode="json", exclude_defaults=True),
+        set(keep),
+        set(first),
+    )
 
-    Fields that are always useful to see (e.g. `can_multiclass`) are kept.
-    """
-    trimmed = item.model_dump(mode="json", exclude_defaults=True)
-    full = item.model_dump(mode="json")
-    return {k: v for k, v in full.items() if k in trimmed or k in _ALWAYS_WRITTEN} | {
-        k: trimmed[k] for k in trimmed
-    }
+
+def _kept(full: Any, trimmed: Any, keep: set[str], first: set[str]) -> Any:
+    """`trimmed` (a dump without defaults), with the `keep` fields of `full` (the
+    same dump with them) put back, in `full`'s order but `first` first."""
+    if isinstance(full, dict) and isinstance(trimmed, dict):
+        fields = sorted(full.items(), key=lambda kv: kv[0] not in first)  # pyright: ignore[reportUnknownVariableType,reportUnknownArgumentType,reportUnknownLambdaType]
+        return {
+            k: _kept(v, trimmed[k], keep, first) if k in trimmed else v
+            for k, v in fields  # pyright: ignore[reportUnknownVariableType]
+            if k in trimmed or k in keep
+        }
+
+    if isinstance(full, list) and isinstance(trimmed, list):
+        return [
+            _kept(f, t, keep, first)
+            for f, t in zip(full, trimmed, strict=True)  # pyright: ignore[reportUnknownVariableType,reportUnknownArgumentType]
+        ]
+
+    return trimmed
 
 
 _ALWAYS_WRITTEN = {"can_multiclass", "availability"}

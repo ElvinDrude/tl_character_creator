@@ -496,19 +496,12 @@ descriptions:
   target: Object
   resisted_by: Power armour
   power: Fire
-  effect: 'This can be used:
+  effect: |-
+    This can be used:
 
+    - To provide a flame on the caster’s thumb (which does not harm the caster). This flame can illuminate a small area (like a candle), enough to read/examine objects in the dark. The player must provide their own candle/led substitute as a Phys. Rep. for the flame. The flame can be put out by the Extinguish air spell.
 
-    - To provide a flame on the caster’s thumb (which does not harm the caster). This flame can illuminate
-    a small area (like a candle), enough to read/examine objects in the dark. The player must provide
-    their own candle/led substitute as a Phys. Rep. for the flame. The flame can be put out by the Extinguish
-    air spell.
-
-
-    - Ignite a single flammable object within 20’ of the caster. If the object is being worn by a creature,
-    it takes 1 point of Power damage per minute for 15 minutes or until the fire is put out (10 seconds
-    of vigorous patting or the Extinguish air spell). A character with any form of Power protection is
-    unaffected by this spell.'
+    - Ignite a single flammable object within 20’ of the caster. If the object is being worn by a creature, it takes 1 point of Power damage per minute for 15 minutes or until the fire is put out (10 seconds of vigorous patting or the Extinguish air spell). A character with any form of Power protection is unaffected by this spell.
 - title: Combust <n>
   range: 20’
   duration: Instantaneous
@@ -519,19 +512,14 @@ descriptions:
   target: Person
   resisted_by: Power armour, Toughness
   power: Fire
-  effect: 'Combust <n> causes <n> points of Power damage to every location of the target creature and
-    <n> Life Point damage. The spell vocal should end with the words “Combust <n>” to indicate the damage
-    and the caster should point at the targeted character.
-
+  effect: |-
+    Combust <n> causes <n> points of Power damage to every location of the target creature and <n> Life Point damage. The spell vocal should end with the words “Combust <n>” to indicate the damage and the caster should point at the targeted character.
 
     Even though this spell causes Power damage, the character’s Toughness reduces the damage.
 
+    Example: Breeze is in a Storm Skin 3 when he is targeted by a Combust 6 spell. The Storm Skin reduces this by 3, so Breeze only takes 3 Life Point damage and 3 Body Point damage to all locations.
 
-    Example: Breeze is in a Storm Skin 3 when he is targeted by a Combust 6 spell. The Storm Skin reduces
-    this by 3, so Breeze only takes 3 Life Point damage and 3 Body Point damage to all locations.
-
-
-    Combust cannot be down-cast as Ignite.'
+    Combust cannot be down-cast as Ignite.
 - title: Flaming Hands <n>
   range: Self
   duration: Instantaneous
@@ -542,15 +530,12 @@ descriptions:
   target: Area (5’ Cone)
   resisted_by: Power armour, Dexterity (halved)
   power: Fire
-  effect: 'This spell causes a burst of flame to shoot from the caster, targeting all characters in a
-    90 degree cone 5’ long (so effectively 7’ wide at the end). The caster should indicate the affected
-    area with their arms. The size of the affected area cannot be modified.
-
+  effect: |-
+    This spell causes a burst of flame to shoot from the caster, targeting all characters in a 90 degree cone 5’ long (so effectively 7’ wide at the end). The caster should indicate the affected area with their arms. The size of the affected area cannot be modified.
 
     Everyone in the cone takes <n> Body Points of Power Damage to every location and <n> Life Point damage.
 
-
-    Dexterity is only half as effective (rounded down).'
+    Dexterity is only half as effective (rounded down).
 - title: Radiate (S)/(T)
   range: Self/Touch
   duration: 15 minutes
@@ -558,22 +543,16 @@ descriptions:
   types:
   - Obvious
   target: Person
-  effect: 'For the duration of the spell, the target radiates heat which is sufficient to burn any plants
-    that they touch. Thus they cannot be affected by Trip or Entangle.
+  effect: |-
+    For the duration of the spell, the target radiates heat which is sufficient to burn any plants that they touch. Thus they cannot be affected by Trip or Entangle.
 
-
-    Note that Grip, Double Grip or similar spells and miracles which fix them to the earth will still
-    be effective.
-
+    Note that Grip, Double Grip or similar spells and miracles which fix them to the earth will still be effective.
 
     The target also gains the following benefits:
 
-
     - Immunity to Freeze and Slow spells as Radiate keeps their body at a fairly high temperature.
 
-
-    The target leaves a blackened trail behind them, which makes the use of this spell very unpopular
-    with Druids.'
+    The target leaves a blackened trail behind them, which makes the use of this spell very unpopular with Druids.
 - title: Fire Skin <n>
   range: Touch
   duration: 15 minutes
@@ -591,13 +570,10 @@ descriptions:
   - Obvious
   target: Person
   resisted_by: –
-  effect: 'Glowing Mark lines the targets body with a glowing red flame, which doesn’t actually cause
-    any damage, but does make the target easier to see, even in bright daylight.
+  effect: |-
+    Glowing Mark lines the targets body with a glowing red flame, which doesn’t actually cause any damage, but does make the target easier to see, even in bright daylight.
 
-
-    For the duration of the spell, the target’s Dexterity bonus is reduced by <n>, to a minimum of 0.
-    In addition, Glowing Mark negates the effects of Invisibility effects (including the ability of some
-    Incorporeal creatures to become Invisible), causing the target to be seen clearly.'
+    For the duration of the spell, the target’s Dexterity bonus is reduced by <n>, to a minimum of 0. In addition, Glowing Mark negates the effects of Invisibility effects (including the ability of some Incorporeal creatures to become Invisible), causing the target to be seen clearly.
 - title: Destroy (T)/(R)
   range: Touch/20’
   duration: Instantaneous
@@ -626,40 +602,22 @@ descriptions:
   target: Object (metal)
   resisted_by: Protective casting
   power: Fire
-  effect: 'Heat Metal can be used on any unprotected metal item. An affected item slowly heats up over
-    several minutes, causing Fire Power damage to anyone in contact with it.
+  effect: |-
+    Heat Metal can be used on any unprotected metal item. An affected item slowly heats up over several minutes, causing Fire Power damage to anyone in contact with it.
 
+    The item initially causes 1 point of Fire Power damage at the end of the first minute. For every subsequent minute, the Power damage caused increases by 1 until the end of the 8th minute. After the 8th minute the Power damage remains at 8 points until 7 minutes before the end of the spell when it decreases by 1 until the duration ends.
 
-    The item initially causes 1 point of Fire Power damage at the end of the first minute. For every subsequent
-    minute, the Power damage caused increases by 1 until the end of the 8th minute. After the 8th minute
-    the Power damage remains at 8 points until 7 minutes before the end of the spell when it decreases
-    by 1 until the duration ends.
+    Example: Mara casts Heat Metal on a metal breastplate. The Fire Power damage at end of each minute is as follows: 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1.
 
+    Example: Mara casts Heat Metal on a metal breastplate and cancels it after 5 minutes. The Fire Power damage at end of each minute is as follows: 1, 2, 3, 4, 5. It then goes to 0 instantly.
 
-    Example: Mara casts Heat Metal on a metal breastplate. The Fire Power damage at end of each minute
-    is as follows: 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1.
+    Example: Mara casts Heat Metal on a metal breastplate and extends it to an hour duration. The Fire Power damage at end of each minute is as follows: 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, …40 mins at 8…, 8, 8, 8, 7, 6, 5, 4, 3, 2, 1.
 
+    Example: Mara creates a permanent item of Heat Metal. As soon as it is created it begins to heat up. The Fire Power damage at end of each minute is as follows: 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, … 8 forever until it is destroyed.
 
-    Example: Mara casts Heat Metal on a metal breastplate and cancels it after 5 minutes. The Fire Power
-    damage at end of each minute is as follows: 1, 2, 3, 4, 5. It then goes to 0 instantly.
+    This Body Point damage is caused every minute to all locations Touched by the metal object. The Life Point damage is equal to the total amount of Body Point damage caused.
 
-
-    Example: Mara casts Heat Metal on a metal breastplate and extends it to an hour duration. The Fire
-    Power damage at end of each minute is as follows: 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, …40 mins at 8…, 8,
-    8, 8, 7, 6, 5, 4, 3, 2, 1.
-
-
-    Example: Mara creates a permanent item of Heat Metal. As soon as it is created it begins to heat up.
-    The Fire Power damage at end of each minute is as follows: 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, … 8 forever
-    until it is destroyed.
-
-
-    This Body Point damage is caused every minute to all locations Touched by the metal object. The Life
-    Point damage is equal to the total amount of Body Point damage caused.
-
-
-    Any spell/miracle that protects against a breaking spell will also protect an item from the effects
-    of Heat Metal.'
+    Any spell/miracle that protects against a breaking spell will also protect an item from the effects of Heat Metal.
 - title: Flash <n>
   range: 20’
   duration: 10 seconds
@@ -668,12 +626,10 @@ descriptions:
   - Offensive
   target: Person
   resisted_by: Toughness
-  effect: 'Any target with Toughness less than <n> is blinded (see The System for a description of this
-    effect). With the following additional penalty:
+  effect: |-
+    Any target with Toughness less than <n> is blinded (see The System for a description of this effect). With the following additional penalty:
 
-
-    - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the
-    10 seconds automatically misses.'
+    - The first attack (melee/missile/thrown/touch/spell/miracle etc.) the character makes within the 10 seconds automatically misses.
 - title: Flame Blade <n>
   range: Touch
   duration: 15 minutes
@@ -682,17 +638,12 @@ descriptions:
   - Protective
   target: Weapon
   power: Fire
-  effect: 'Flame Blade can be cast on any weapon and adds <n> fire Power damage for 15 minutes. If cast
-    on a non-metal weapon, the weapon is destroyed as soon as the spell expires due to burning damage.
-    The weapon can be protected against this effect by the use of miracles, for example the Tree miracle
-    Shillelagh.
+  effect: |-
+    Flame Blade can be cast on any weapon and adds <n> fire Power damage for 15 minutes. If cast on a non-metal weapon, the weapon is destroyed as soon as the spell expires due to burning damage. The weapon can be protected against this effect by the use of miracles, for example the Tree miracle Shillelagh.
 
+    Flame Blade 0 causes no additional damage, but does protect the weapon from being melted, warped or otherwise destroyed by magical means.
 
-    Flame Blade 0 causes no additional damage, but does protect the weapon from being melted, warped or
-    otherwise destroyed by magical means.
-
-
-    The call upon a successful hit is “Fire <n>”, if the weapon is doing additional damage.'
+    The call upon a successful hit is “Fire <n>”, if the weapon is doing additional damage.
 - title: Fire Form <n>
   range: Self
   duration: 15 minutes
@@ -702,30 +653,20 @@ descriptions:
   target: Person
   power: Fire
   primary_only: Fire
-  effect: 'This spell begins transforming the target’s body into fire. The caster may select <n> options
-    from the following list:
-
+  effect: |-
+    This spell begins transforming the target’s body into fire. The caster may select <n> options from the following list:
 
     - DR2 [Normal, Fire]. Additional selections increase the DR by 2 each time.
 
-
-    - A Touch fire attack that does 2 Fire Power Damage (which stacks with Immolate). Additional selections
-    increase the power damage by 2 each time. This can be Dodged.
-
+    - A Touch fire attack that does 2 Fire Power Damage (which stacks with Immolate). Additional selections increase the power damage by 2 each time. This can be Dodged.
 
     - All Fire spells the target casts require 1 less Mana (minimum 1). This can only be selected once.
 
-
-    - The target is immune to one of the following spells: Fire Dart, Combust, Glowing Mark, Destroy,
-    Heat Metal & Flash. This stacks with Spell Immunity. Additional selections can choose an additional
-    spell.
-
+    - The target is immune to one of the following spells: Fire Dart, Combust, Glowing Mark, Destroy, Heat Metal & Flash. This stacks with Spell Immunity. Additional selections can choose an additional spell.
 
     While in Fire Form, the target can only cast spells from the school of Fire.
 
-
-    The target of Fire Form must have dedicated themselves to the element of Fire. Fire Form can only
-    be learnt and cast if Fire is the primary School of the caster and target.'
+    The target of Fire Form must have dedicated themselves to the element of Fire. Fire Form can only be learnt and cast if Fire is the primary School of the caster and target.
 - title: Fire Ball <n>
   range: 20’
   duration: Instantaneous
@@ -737,14 +678,10 @@ descriptions:
   resisted_by: Power armour, Dexterity (halved) if not target
   power: Fire
   prerequisite: Fire Dart <n + 8>
-  effect: 'Fire Ball <n> has the same effect as Fire Dart <n> to all targets within its area of effect.
-    The caster can place the centre point up to 20’ away and all characters within a 10’ radius of the
-    point are affected. Note that the caster can target the spell on themself, but will also be affected
-    by the spell.
+  effect: |-
+    Fire Ball <n> has the same effect as Fire Dart <n> to all targets within its area of effect. The caster can place the centre point up to 20’ away and all characters within a 10’ radius of the point are affected. Note that the caster can target the spell on themself, but will also be affected by the spell.
 
-
-    The targeted character gains no defence from Dexterity and for all others in the area of effect Dexterity
-    is only half as effective.'
+    The targeted character gains no defence from Dexterity and for all others in the area of effect Dexterity is only half as effective.
 - title: Scorch <n>
   range: 20’
   duration: Instantaneous
@@ -756,13 +693,10 @@ descriptions:
   resisted_by: Power armour, Toughness
   power: Fire
   prerequisite: Combust <n + 8>
-  effect: 'Scorch <n> has the same effect as Combust <n> to all targets within its area of effect. The
-    caster can place the centre point up to 20’ away and all characters within a 10’ radius of the point
-    are affected. Note that the caster can target the spell on themself but will also be affected by the
-    spell.
+  effect: |-
+    Scorch <n> has the same effect as Combust <n> to all targets within its area of effect. The caster can place the centre point up to 20’ away and all characters within a 10’ radius of the point are affected. Note that the caster can target the spell on themself but will also be affected by the spell.
 
-
-    All characters in the area of effect use their Toughness to reduce the damage.'
+    All characters in the area of effect use their Toughness to reduce the damage.
 - title: Flaming Breath <n>
   range: Self
   duration: Instantaneous
@@ -774,15 +708,12 @@ descriptions:
   resisted_by: Power armour, Dexterity (halved)
   power: Fire
   prerequisite: Flaming Hands <n + 6>
-  effect: 'This spell causes a burst of intense flame to shoot from the caster, targeting all characters
-    in a 90 degree cone 20’ long (so effectively 28’ wide at the end). The caster should indicate the
-    affected area with their arms. The size of the affected area cannot be modified.
-
+  effect: |-
+    This spell causes a burst of intense flame to shoot from the caster, targeting all characters in a 90 degree cone 20’ long (so effectively 28’ wide at the end). The caster should indicate the affected area with their arms. The size of the affected area cannot be modified.
 
     Everyone in the cone takes <n> Body Points of Power Damage to every location and <n> Life Point damage.
 
-
-    Dexterity is only half as effective (rounded down).'
+    Dexterity is only half as effective (rounded down).
 - title: Immolate (S)/(T)
   range: Self/Touch
   duration: 15 minutes
@@ -791,21 +722,14 @@ descriptions:
   - Obvious
   target: Person
   power: Fire
-  effect: 'Immolate is an advanced form of Radiate that, as well as all the benefits of that spell, also
-    gives the following:
+  effect: |-
+    Immolate is an advanced form of Radiate that, as well as all the benefits of that spell, also gives the following:
 
-
-    - Anything touching (or being touched by) the target suffers the effects of a Destroy spell and is
-    destroyed unless protected. The target and anything they wear/carry is immune to this.
-
+    - Anything touching (or being touched by) the target suffers the effects of a Destroy spell and is destroyed unless protected. The target and anything they wear/carry is immune to this.
 
     - A Touch fire attack that does 4 Fire Power Damage. This can be Dodged.
 
-
-    If Touching an object call “Destroy”. If Touching a person call “Fire 4 Destroy”, this can be dodged/bounced
-    as normal. You can still cast a Touch attack spell/miracle with Immolate running, in which case the
-    call is “<Touch attack> Fire 4 Destroy”, the Touch attack cannot be dodged, but the rest can be dodged/bounced
-    as normal. Ambidexterity is needed to attack with both hands as normal.'
+    If Touching an object call “Destroy”. If Touching a person call “Fire 4 Destroy”, this can be dodged/bounced as normal. You can still cast a Touch attack spell/miracle with Immolate running, in which case the call is “<Touch attack> Fire 4 Destroy”, the Touch attack cannot be dodged, but the rest can be dodged/bounced as normal. Ambidexterity is needed to attack with both hands as normal.
 - title: Mass Glowing Mark <n>
   range: 20’
   duration: Instantaneous
@@ -826,10 +750,10 @@ descriptions:
   - Offensive
   target: Object
   resisted_by: Protective casting
-  effect: 'Destroys any one non-living object touched or up to a range of 20’.
+  effect: |-
+    Destroys any one non-living object touched or up to a range of 20’.
 
-
-    The target of the Shatter cannot be repaired by any means for 15 minutes (unless the Shatter is dispelled/cancelled).'
+    The target of the Shatter cannot be repaired by any means for 15 minutes (unless the Shatter is dispelled/cancelled).
 - title: Mass Destroy
   range: 20’
   duration: Instantaneous
@@ -839,30 +763,18 @@ descriptions:
   target: Area (10’ Radius)
   resisted_by: Protective casting
   prerequisite: Destroy (R)
-  effect: 'The caster nominates a point (which may be a person, object or anything else equally obvious)
-    and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within
-    10’ of the point is affected by a Destroy. The Destroy targets items currently being used first, but
-    continues to other items of the specified type until it takes effect. If a type of Armour is specified,
-    each location is treated as a separate item and the Destroy progresses from the strongest to the weakest.
-
+  effect: |-
+    The caster nominates a point (which may be a person, object or anything else equally obvious) and a type of item (Shield, Weapon, Armour). One item of the specified type on all characters within 10’ of the point is affected by a Destroy. The Destroy targets items currently being used first, but continues to other items of the specified type until it takes effect. If a type of Armour is specified, each location is treated as a separate item and the Destroy progresses from the strongest to the weakest.
 
     In addition, all non-owned items of that type within 10’ of the point are affected by a Destroy.
 
+    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating them when a Priest of Chaos turns up and casts Mass Destroy Weapon. Each character in the area will have the weapon they are currently using affected by a Destroy.
 
-    Example: A party of brave adventurers are fighting a group of Orcs, and have nearly finished defeating
-    them when a Priest of Chaos turns up and casts Mass Destroy Weapon. Each character in the area will
-    have the weapon they are currently using affected by a Destroy.
-
-
-    In the case where two weapons are being used, the primary weapon is affected first. If the weapon
-    is protected, the Destroy will move to another weapon owned by the character, targeting a secondary
-    weapon followed by all other weapons starting with the largest (i.e. most damage).
-
+    In the case where two weapons are being used, the primary weapon is affected first. If the weapon is protected, the Destroy will move to another weapon owned by the character, targeting a secondary weapon followed by all other weapons starting with the largest (i.e. most damage).
 
     The Destroy stops affecting each character once it runs out of targets or it destroys a weapon.
 
-
-    The Destroy also destroys all the weapons from the fallen as they are currently unowned.'
+    The Destroy also destroys all the weapons from the fallen as they are currently unowned.
 - title: Mass Disintegrate
   range: 20’
   duration: Instantaneous
