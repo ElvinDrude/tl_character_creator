@@ -821,7 +821,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     like; Permanent castings on the plain sheet and in the what-if, Daily / Charged /
     Single Use in the what-if at full strength only, as only the lead embedder can
     down-cast; every item taken as attuned: R235).
-    - Done (not yet committed), part 1: the inventory. `ItemCasting` (list, entry,
+    - Done (committed `19aa514`), part 1: the inventory. `ItemCasting` (list, entry,
       `ItemUse`: Permanent, Daily, Charged, Single Use; charges left for a Charged
       one) on weapons, armour and shields, and `WornItem` (a name and its castings).
       Whether a casting acts on the item or its user will be its description's
