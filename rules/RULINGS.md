@@ -401,6 +401,14 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/archers.yaml`,
     `src/tl_character_creator/data/curated/guilds/pathfinders.yaml`,
     `src/tl_character_creator/character/equipment_rules.py`, `tests/test_equipment_rules.py`.
+- **R239** — The Archers' "Advanced Training from one other Branch" is all of that
+  branch's Advanced Training, choices included: an Archer who picks the Wardens also
+  makes the Wardens' on-joining choice of magic or miracle access. The branch's Bonuses
+  aren't included (e.g. not the Wardens' healing / defensive castings at one level
+  lower).
+  - Pages: Defenders (518, "The Archers", "The Wardens"). Date: 2026-12-27 (second code
+    review). Applied in: to come (M5c step 1; `engine/access.py` builds the Wardens'
+    membership with no choices today).
 
 ### Artificers
 
@@ -685,6 +693,12 @@ From the questions on titles (M4b step 5).
   then.
   - Pages: Circle (81), Druids (488). Applied in: `rules/PLAN.md`,
     `src/tl_character_creator/character/schools.py`.
+- **R238** — A guild's free skill choice is used once: removing a free skill doesn't give
+  the choice back (e.g. a Guard's two free Armour Proficiencies). Rebirth / True Rebirth
+  can't re-spend a free skill, as it cost nothing.
+  - Pages: Defenders (518, "The Guards"), Seasonal (68, "Rebirth"). Date: 2026-12-27
+    (second code review). Applied in: `src/tl_character_creator/character/checks.py`
+    (the allowance counts removed free skills); the Rebirth block is M5c step 1.
 
 ## Example sheets
 
