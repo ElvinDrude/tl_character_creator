@@ -242,6 +242,11 @@ def test_tuitions_cover_one_purchase_of_their_kind(replayer: Replayer) -> None:
         found = (FAVOUR, BLOCK) in checks(play(replayer, warrior, event), 1)
         assert found == blocked, name
 
+    for kind in TuitionKind:  # an unknown name blocks, rather than stopping the replay
+        unknown = tuition(kind, SkillPurchase(skill="Nonsense Proficiency"))
+        found = checks(play(replayer, warrior, unknown), 1)
+        assert found == [(CharacterCheck.UNKNOWN_NAME, BLOCK)], kind
+
 
 def test_background_apprenticeship_is_outside_the_limit(replayer: Replayer) -> None:
     """650: a background skill "at no cost. This does not count towards their limit

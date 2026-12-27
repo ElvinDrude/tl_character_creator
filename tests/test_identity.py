@@ -423,6 +423,23 @@ def test_trap_details_must_fit(replayer: Replayer) -> None:
     assert checks(replay, 5) == [(CharacterCheck.DETAIL, Severity.WARNING)]  # R123
 
 
+def test_a_trap_level_with_no_traps_is_blocked(replayer: Replayer) -> None:
+    """Traps are levels 0 to 5 (Scouting Lore); Create Trap 6, with or without a trap
+    named, is blocked rather than stopping the replay, and a negative level doesn't
+    load."""
+    replay = play(
+        replayer,
+        SCOUT,
+        buy("Create Trap", level=6),
+        trap("Spike Trap 5", 6),
+    )
+    unknown = (CharacterCheck.UNKNOWN_NAME, BLOCK)
+    assert checks(replay, 1) == [unknown]
+    assert checks(replay, 2) == [unknown]
+    with pytest.raises(ValueError, match="greater than or equal to 0"):
+        SkillPurchase(skill="Create Trap", level=-1)
+
+
 def test_multitrap_combines_different_known_traps(replayer: Replayer) -> None:
     """Skills page: Multi-Trap's traps must be different types, already known; it
     costs what was paid for them."""

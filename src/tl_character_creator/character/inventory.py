@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
+from ..rules.dataset import DataSet
 from ..rules.equipment import BodyLocation, ItemUse, Material, Quality, WeaponKind
 from ..rules.frozen import FrozenModel
 
@@ -22,6 +23,43 @@ class ItemKind(StrEnum):
     SHIELD = "shield"
     WORN = "worn"
     """Worn or carried for its castings (e.g. a ring, an amulet)."""
+
+
+class Acts(StrEnum):
+    """Where an item's casting acts."""
+
+    ITEM = "item"
+    """On the item holding it (e.g. a sword's Flame Blade, a ring's Strengthen on the
+    ring)."""
+    USER = "user"
+    """On whoever holds or wears it, or (one to activate) cast where they choose."""
+    NOWHERE = "nowhere"
+    """Nowhere: it can't be embedded in that item (e.g. a ring's Permanent Flame
+    Blade)."""
+
+
+def where_it_acts(item: Item, target: str | None, use: ItemUse) -> Acts:
+    """Where a casting in an item acts, by its description's Target. A Permanent one
+    (Creating Items, "Permanent"): "Embedded effects that target a character effect
+    the wearer/holder of the item. Effects that target an item must be embedded in an
+    appropriate item and effect the item, thus a permanent Ice Blade cannot be
+    embedded in an item that is not a weapon." One to activate acts on a weapon,
+    armour or shield holding it if its Target isn't only a person, else wherever the
+    user casts it (R236)."""
+    words = (target or "").lower()
+    if use is not ItemUse.PERMANENT:
+        if isinstance(item, WornItem) or words.strip() in ("", "person"):
+            return Acts.USER
+
+        return Acts.ITEM
+
+    if ("weapon" in words and isinstance(item, WeaponItem)) or "object" in words:
+        return Acts.ITEM
+
+    if "weapon" in words and "person" not in words:
+        return Acts.NOWHERE
+
+    return Acts.USER
 
 
 class ItemCasting(FrozenModel):
@@ -161,3 +199,18 @@ Item = Annotated[
     WeaponItem | ArmourItem | ShieldItem | WornItem, Field(discriminator="kind")
 ]
 """Anything the inventory holds."""
+
+
+def unknown_kind(item: Item, dataset: DataSet) -> str | None:
+    """What an item names that the rules don't have (its weapon or armour kind), if
+    anything: nothing can be worked out for it, so a saved typo is a problem on the
+    sheet rather than stopping it."""
+    try:
+        if isinstance(item, WeaponItem):
+            dataset.weapon(item.weapon)
+        elif isinstance(item, ArmourItem):
+            dataset.armour(item.armour)
+    except KeyError as error:
+        return str(error.args[0])
+
+    return None

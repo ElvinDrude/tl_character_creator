@@ -305,9 +305,6 @@ def _cases(
                 boost, used = _boost(person, group)
                 castings = list(dict.fromkeys([*used, *person_used]))
                 cast = [c for c in castings if c not in permanent]
-                if not (cast or using or plain) or (dropped and not cast):
-                    continue
-
                 sheet = armour_sheet(state, engine, boost)
                 case = ArmourCase(
                     duration=duration_of(dropped, engine) if cast else None,
@@ -317,7 +314,7 @@ def _cases(
                     armour=sheet,
                     notes=[note for note, _ in group.notes],
                 )
-                scored.append((*_scores(sheet), case))
+                scored.append((*_scores(case), case))
 
     if not scored:
         return []
@@ -325,7 +322,17 @@ def _cases(
     return [
         case.model_copy(update={"best_for": best_for})
         for case, best_for in side_by_side(scored)
+        if plain or _shown(case, permanent, dropped)
     ]
+
+
+def _shown(case: ArmourCase, permanent: set[str], dropped: int) -> bool:
+    """Whether a row adds anything to the sheet's plain armour (which has the
+    Permanent castings): other castings, or (at full strength) an ability. Casting
+    nothing competes with every row, so a casting that's worse than none (one
+    bouncing or displacing a Permanent casting) isn't shown."""
+    cast = [c for c in case.castings if c not in permanent]
+    return bool(cast) or (bool(case.abilities) and not dropped)
 
 
 def _people(
@@ -420,13 +427,16 @@ def _single_pieces(on_pieces: list[Cast]) -> tuple[tuple[ArmourItem, ValueLine],
     return tuple(best.values())
 
 
-def _scores(sheet: ArmourSheet) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    """A sheet's scores for the most Normal and the most Power protection (summed
-    over the locations), damage reduction breaking ties."""
+def _scores(case: ArmourCase) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """A row's scores for the most Normal and the most Power protection (summed over
+    the locations), damage reduction and then notes (e.g. a Bless's protection
+    against Undead) breaking ties."""
+    sheet = case.armour
     normal = sum(location.normal for location in sheet.locations)
     power = sum(location.power for location in sheet.locations)
     reduction = sum(dr.amount for dr in sheet.damage_reduction)
-    return (normal, power, reduction), (power, normal, reduction)
+    notes = len(case.notes)
+    return (normal, power, reduction, notes), (power, normal, reduction, notes)
 
 
 def _carried(

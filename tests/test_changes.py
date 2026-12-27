@@ -10,6 +10,9 @@ from tl_character_creator.character import (
     CharacterCheck,
     Created,
     Event,
+    FreeSource,
+    GrantFree,
+    GuildJoining,
     RemovalReason,
     RemovePurchases,
     Replay,
@@ -160,6 +163,40 @@ def test_rebirth_respends_ten_percent_or_one_skill(replayer: Replayer) -> None:
         replayer, HUMAN, *bought, rebirth("Ambidexterity", "Evaluate", "Strength")
     )
     assert (CharacterCheck.REMOVAL, Severity.BLOCK) in checks(many, 4)  # over 20 CP
+
+
+REBIRTH = RemovalReason.REBIRTH
+
+
+def test_free_skills_once_and_not_by_rebirth(replayer: Replayer) -> None:
+    """R238: a Guard's two free Armour Proficiencies are chosen once: one removed
+    doesn't free its choice; and a Rebirth can't re-spend a free skill, as it cost
+    nothing."""
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=200, joins=GuildJoining(guild="Guards")
+    )
+
+    def free(name: str) -> GrantFree:
+        """A guild's free skill."""
+        return GrantFree(purchase=SkillPurchase(skill=name), source=FreeSource.GUILD)
+
+    def remove(name: str, reason: RemovalReason) -> RemovePurchases:
+        """Remove one skill."""
+        return RemovePurchases(purchases=[SkillPurchase(skill=name)], reason=reason)
+
+    plate, chain = free("Plate Proficiency"), free("Chain Proficiency")
+    reborn = play(replayer, guard, plate, chain, remove("Chain Proficiency", REBIRTH))
+    assert (CharacterCheck.REMOVAL, Severity.BLOCK) in checks(reborn, 3)
+    assert reborn.state.owns(SkillPurchase(skill="Chain Proficiency"))
+    removed = play(
+        replayer,
+        guard,
+        plate,
+        chain,
+        remove("Chain Proficiency", RemovalReason.OTHER),
+        free("Banded Proficiency"),
+    )
+    assert checks(removed, 4) == [(CharacterCheck.FREE_SKILL, Severity.WARNING)]
 
 
 def test_stat_points_can_be_removed(replayer: Replayer, engine: CostEngine) -> None:

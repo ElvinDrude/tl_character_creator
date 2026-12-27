@@ -18,7 +18,13 @@ from ..rules.castings import (
     CastingList,
     CastingListKind,
 )
-from ..rules.curation import CuratedItem, Curation, GuildCuration, GuildPart
+from ..rules.curation import (
+    CuratedItem,
+    Curation,
+    GuildCuration,
+    GuildPart,
+    all_effects,
+)
 from ..rules.dataset import DataSet
 from ..rules.effects import (
     CastingSelector,
@@ -26,6 +32,7 @@ from ..rules.effects import (
     ChoiceOption,
     Effect,
     SkillSelector,
+    TrainingFromGuild,
     ValueKind,
     amount_value,
 )
@@ -169,7 +176,8 @@ class RulesView:
 
         key = f"{membership.model_dump_json()}|{context.rank}|{context.classes}"
         if key not in self._checked_choices:  # checked once: they don't change
-            _check_choices(curation, membership, context, self._dataset)
+            borrowed = self._borrowed_choices(curation, membership)
+            _check_choices(curation, membership, context, self._dataset, borrowed)
             self._checked_choices.add(key)
 
         return Section(curation, membership)
@@ -185,6 +193,41 @@ class RulesView:
         found = frozenset(resolve_skills(selector, race, self._curation.skill_groups))
         self._resolved[key] = (selector, found)
         return found
+
+    def _borrowed_choices(
+        self, curation: GuildCuration, membership: GuildMembership
+    ) -> dict[str, Choice]:
+        """The choices of another guild whose Advanced Training a pick gives, by id:
+        an Archer taking the Wardens' must choose its magic or miracle access too
+        (R239)."""
+        declared = curation.choices_by_id()
+        found: dict[str, Choice] = {}
+        for choice_id, picks in membership.choices.items():
+            choice = declared.get(choice_id)
+            options = choice.options if choice else []
+            for option in (o for o in options if o.label in picks):
+                for effect in all_effects(option.effects):
+                    other = (
+                        self._guilds.get(effect.guild)
+                        if isinstance(effect, TrainingFromGuild)
+                        else None
+                    )
+                    if other is not None:
+                        found |= other.training_choices()
+
+        return found
+
+    def borrowed_membership(
+        self, guild: str, context: PricingContext
+    ) -> GuildMembership:
+        """Membership of a guild whose Advanced Training the character's guild gives
+        (`TrainingFromGuild`), with the picks the character made for its choices
+        (R239)."""
+        other = self._guilds.get(guild)
+        ids = other.training_choices() if other else {}
+        own = context.guild.choices if context.guild else {}
+        picks = {k: v for k, v in own.items() if k in ids}
+        return GuildMembership(guild=guild, choices=picks)
 
     def declared_choice(self, guild: str, choice: str) -> Choice | None:
         """A choice a guild offers, by id (None: none)."""
@@ -316,6 +359,12 @@ class RulesView:
         race = self.race(context)
         if isinstance(purchase, SkillPurchase):
             row = race.skill(purchase.skill)
+            if row.skill == SkillName.CREATE_TRAP:
+                traps = self._dataset.traps
+                levels = {e.level for line in traps.lines for e in line.entries}
+                if purchase.level not in levels:
+                    raise ValueError(f"no trap of level {purchase.level}")
+
             order_list = None
             if skill_base_name(row.skill) in ORDER_SKILLS:
                 if purchase.casting_list is None:
@@ -387,9 +436,8 @@ class RulesView:
         ):
             return False
 
-        if castings is not None and castings.lists and target.order_list is not None:
-            parent = self._dataset.casting_list(target.order_list)
-            return bool(lists_of(parent) & set(castings.lists))
+        if castings is not None and target.order_list is not None:
+            return self._list_matches(castings, target.order_list, context)
 
         return True
 
@@ -409,12 +457,23 @@ class RulesView:
         if target.order_list is None or selector.chains:
             return False
 
-        casting_list = self._dataset.casting_list(target.order_list)
-        lists = lists_of(casting_list)
-        if selector.lists:
-            return bool(lists & set(selector.lists))
+        if not selector.lists and not selector.own_primary_school:
+            return False
 
-        return selector.own_primary_school and primary in lists
+        return self._list_matches(selector, target.order_list, context)
+
+    def _list_matches(
+        self, selector: CastingSelector, order_list: str, context: PricingContext
+    ) -> bool:
+        """Whether a skill bought for a list (e.g. a ritual or Runes) is for a list the
+        selector names, and for the character's primary school if it says so (e.g. the
+        Towers' "Magic Ritual ... (his primary school only)"). A selector naming
+        neither covers every list."""
+        lists = lists_of(self._dataset.casting_list(order_list))
+        if selector.lists and not lists & set(selector.lists):
+            return False
+
+        return not selector.own_primary_school or self.primary_school(context) in lists
 
 
 # Helpers -------------------------------------------------------------------------
@@ -557,11 +616,12 @@ def _check_choices(
     membership: GuildMembership,
     context: PricingContext,
     dataset: DataSet,
+    borrowed: dict[str, Choice],
 ) -> None:
     """Refuse picks the guild doesn't allow (unknown options, options for other
     classes, more picks than the choice's count), so a slip can't silently change a
-    price."""
-    declared = curation.choices_by_id()
+    price. `borrowed`: another guild's choices its Advanced Training brings (R239)."""
+    declared = borrowed | curation.choices_by_id()
     for choice_id in {*membership.choices, *membership.values}:
         choice = declared.get(choice_id)
         if choice is None:

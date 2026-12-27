@@ -127,6 +127,17 @@ class GuildCuration(FrozenModel):
                 for item in items:
                     yield f"{self.guild} / {subtype_name} / {option_name}", item
 
+    def training_choices(self) -> dict[str, Choice]:
+        """The choices in the guild's Advanced Training, by id (e.g. the Wardens'
+        on-joining magic or miracle access): a guild given this one's Advanced Training
+        (`TrainingFromGuild`, e.g. an Archer's other Branch) makes them too (R239)."""
+        return {
+            effect.id: effect
+            for item in self.advanced_training
+            for effect in all_effects(item.effects)
+            if isinstance(effect, Choice)
+        }
+
     def choices_by_id(self) -> dict[str, Choice]:
         """Every choice the guild offers (declared once, or inside any item), by id."""
         inline = [

@@ -409,6 +409,18 @@ def test_no_path_to_change(replayer: Replayer) -> None:
     assert checks(replay, 1) == [(CharacterCheck.PATH, Severity.BLOCK)]
 
 
+def test_a_change_to_the_same_path_is_blocked(replayer: Replayer) -> None:
+    """Changing to the Path already followed isn't a change: blocked, and later
+    prices don't go up."""
+    life = Created(race="Human", classes=["Priest"], cp=200, path="Life")
+    dagger = Buy(purchase=SkillPurchase(skill="Dagger Proficiency"))
+    plain = play(replayer, life, dagger)
+    replay = play(replayer, life, ChangePath(path="Life"), dagger)
+    assert checks(replay, 1) == [(CharacterCheck.PATH, Severity.BLOCK)]
+    assert replay.state.path_changes == 0
+    assert replay.results[2].cost == plain.results[1].cost
+
+
 def test_path_change(replayer: Replayer) -> None:
     """Religion page: a Priest of Justice who changes to Freedom loses his Order
     miracles, pays 1 CP more for everything, and must balance Life and Chaos."""
@@ -492,6 +504,9 @@ def test_druid_surcharge_reduction(replayer: Replayer) -> None:
 def test_surcharge_reductions_cannot_be_delayed_or_for_new_lists(
     replayer: Replayer,
 ) -> None:
+    """Druids: "this bonus cannot be delayed": one not taken at Guild Rank 15 is lost,
+    so one taken at Guild Rank 30 is the Guild Rank 30 one; and it's for a Sect
+    already learnt."""
     late = play(
         replayer,
         druid_at(100),
@@ -499,8 +514,11 @@ def test_surcharge_reductions_cannot_be_delayed_or_for_new_lists(
         miracle("Tree", "Trip"),
         EarnCP(cp=200),  # Guild Rank 30: the first was due at 15
         ReduceSurcharge(casting_list="Tree"),
+        ReduceSurcharge(casting_list="Tree"),
     )
-    assert "can't be delayed" in late.results[4].findings[0].message
+    assert checks(late, 4) == []
+    second = late.results[5].findings[0].message
+    assert "next reduction comes at Guild Rank 45" in second
     new_sect = play(
         replayer,
         druid_at(150),
@@ -513,6 +531,27 @@ def test_surcharge_reductions_cannot_be_delayed_or_for_new_lists(
     )
     wrong = play(replayer, druid_at(150), ReduceSurcharge(casting_list="Fire"))
     assert checks(wrong, 1) == [(CharacterCheck.SURCHARGE_REDUCTION, Severity.BLOCK)]
+
+
+def test_sy_takes_no_reduction_at_guild_rank_30(replayer: Replayer) -> None:
+    """Druids, Sy: Tree reduced at Guild Rank 15; at 30 no other Sect learnt, so no
+    reduction; at 45 Weather (Rust learnt since), +2 to +1."""
+    replay = play(
+        replayer,
+        druid_at(100),
+        miracle("Animal", "Claw Hand 3"),
+        miracle("Tree", "Tree Heal (S) 5"),  # Tree: +1
+        EarnCP(cp=50),  # Guild Rank 15
+        ReduceSurcharge(casting_list="Tree"),  # Tree: +0
+        EarnCP(cp=150),  # Guild Rank 30: nothing to reduce
+        miracle("Weather", "Rust (T)"),  # Weather: +2
+        EarnCP(cp=150),  # Guild Rank 45
+        ReduceSurcharge(casting_list="Weather"),  # Weather: +1
+        miracle("Weather", "Rust (R)"),
+    )
+    assert checks(replay, 4) == []
+    assert checks(replay, 8) == []
+    assert replay.results[9].cost == 6  # Rust (R), level 1, as level 2: 2 x (2 + 1)
 
 
 # The character sheet ------------------------------------------------------------------
@@ -640,6 +679,26 @@ def test_bonus_cp_once_per_title(replayer: Replayer) -> None:
     }
     assert checks(replay, 5) == [(CharacterCheck.GUILD, Severity.BLOCK)]  # not lower
     assert checks(replay, 6) == [(CharacterCheck.GUILD, Severity.BLOCK)]  # none held
+
+
+def test_a_promotion_must_be_to_a_higher_title(replayer: Replayer) -> None:
+    """A promotion to the title held, or one below it, is blocked and changes nothing:
+    dropping a title is a demotion."""
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=500, joins=GuildJoining(guild="Guards")
+    )
+    replay = play(
+        replayer,
+        guard,
+        Promoted(title="Sergeant"),
+        Promoted(title="Corporal"),
+        Promoted(title="Sergeant"),
+    )
+    assert checks(replay, 2) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    assert checks(replay, 3) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    held = replay.state.ranks.held
+    assert held == {"Non Commissioned Officer (NCO) Ranks": "Sergeant"}
+    assert replay.state.cp_bonus == 10  # the Sergeant's, once
 
 
 def test_demotion_drops_the_abilities(replayer: Replayer, engine: CostEngine) -> None:

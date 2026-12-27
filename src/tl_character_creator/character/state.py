@@ -166,6 +166,9 @@ class Membership:
     """The values picks named, by choice id (`GuildMembership.values`)."""
     reductions: dict[str, int] = field(default_factory=dict[str, int])
     """Order surcharge reductions taken in this guild (Circle / Druids), by list."""
+    reductions_due: set[int] = field(default_factory=set[int])
+    """The Guild Ranks of the reductions taken (one per `every`; one not taken when
+    due lapses)."""
     title_name: str | None = None
     """The name taken in the guild title ("Oak" for Oak Druid; `NameTitle`)."""
 
@@ -320,7 +323,10 @@ class CharacterState:
     race: str
     classes: list[str]
     inventory: list[Item] = field(default_factory=list[Item])
-    """What the character owns now (from the character, not the timeline)."""
+    """What the character owns now (from the character, not the timeline), leaving
+    out items of a kind the rules don't have."""
+    unknown_items: list[str] = field(default_factory=list[str])
+    """The items left out, as problems: e.g. "Dagger: no weapon kind 'Dagger'"."""
     background: str | None = None
     path: str | None = None
     cp_total: int = 0

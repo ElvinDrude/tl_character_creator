@@ -303,6 +303,22 @@ def test_item_castings_the_rules_dont_have(
     assert found.problems == ["1H Axe: Fire has no 'Flame Blade 44'"]
 
 
+def test_item_kinds_the_rules_dont_have(replayer: Replayer, engine: CostEngine) -> None:
+    """A weapon or armour kind the rules don't have is a problem on the sheet, and the
+    item is left out of its combat values rather than stopping the sheet."""
+    warrior = Created(race="Human", classes=["Warrior"], cp=50)
+    sword = WeaponItem(weapon="1H Sword")
+    items = [WeaponItem(weapon="Dagger"), piece("Plated"), sword]
+    state = replay(replayer, warrior, items).state
+    sheet = character_sheet(state, engine)
+    assert sheet.equipment.problems == [
+        "Dagger: no weapon kind 'Dagger'",
+        "Plated (Chest): no armour kind 'Plated'",
+    ]
+    assert [w.item for w in sheet.weapons] == ["1H Sword"]
+    assert [i.label() for i in state.inventory] == ["1H Sword"]
+
+
 def test_a_dedicated_weapon_holds_no_castings(
     replayer: Replayer, engine: CostEngine
 ) -> None:

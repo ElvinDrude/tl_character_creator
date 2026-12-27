@@ -367,9 +367,6 @@ def _cases(
                 abilities.append(f"{focus.source} bonus as {rules.focus_call}")
 
             cast = [c for c in castings if c not in permanent]
-            if dropped and not cast:
-                continue
-
             case = WeaponCase(
                 duration=duration_of(dropped, engine) if cast else None,
                 best_for=BestFor.BOTH,
@@ -389,14 +386,17 @@ def _cases(
     return [
         case.model_copy(update={"best_for": best_for})
         for case, best_for in side_by_side(scored)
-        if plain or _shown(case, permanent)
+        if plain or _shown(case, permanent, dropped)
     ]
 
 
-def _shown(case: WeaponCase, permanent: set[str]) -> bool:
+def _shown(case: WeaponCase, permanent: set[str], dropped: int) -> bool:
     """Whether a row adds anything to the sheet's plain damage (which has the
-    Permanent castings): other castings, or abilities."""
-    return bool([c for c in case.castings if c not in permanent] or case.abilities)
+    Permanent castings): other castings, or (at full strength) abilities. Casting
+    nothing competes with every row, so a casting that's worse than none (one
+    displacing a stronger Permanent casting) isn't shown."""
+    cast = [c for c in case.castings if c not in permanent]
+    return bool(cast) or (bool(case.abilities) and not dropped)
 
 
 def _combine(

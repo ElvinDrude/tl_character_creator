@@ -195,6 +195,7 @@ def test_the_worse_penalty_counts(replayer: Replayer, engine: CostEngine) -> Non
     cases = what_if(replayer, engine, events, chain_mail, jacket)
     normal = next(c for c in cases if c.best_for is not BestFor.POWER)
     assert normal.armour.dexterity_penalty.penalty == 4
+    assert not [c.best_for for c in cases if "damage" in c.best_for]  # armour rows
 
 
 def test_physical_normal_and_cast_power(replayer: Replayer, engine: CostEngine) -> None:

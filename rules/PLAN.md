@@ -852,7 +852,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   and every rules example against the tests. Its fixes are milestone **M5c** (below),
   in the order the user agreed. Ruff and strict pyright clean; branch coverage 92 %;
   the 648 examples on the current pages are in `rules/EXAMPLES.md` (62 tested, 38
-  partly, 30 modelled but untested, 2 the app gets wrong, 31 not built, 485 out of
+  partly, 30 modelled but untested, 2 the app gets wrong (fixed in M5c step 1), 31 not built, 485 out of
   scope).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
@@ -1288,7 +1288,27 @@ changes what a character saves). To design with the user; the rules found so far
   for 1 hour, Strength for 4); touch castings only drop to touch ones, ranged to ranged.
 
 **M5c: Fixes from the second code review** (2026-12-27; before M6). In this order:
-1. *Bugs*, each with a test that fails without the fix:
+1. *Bugs*, each with a test that fails without the fix (done, awaiting review;
+   2026-12-27). Notes on how each was fixed:
+   - The what-ifs score "cast nothing" in every row and show a row only if it adds
+     castings (or, at full strength, an ability), so a casting worse than none (one
+     displacing a stronger Permanent casting) isn't shown; armour ties go to the row
+     with more notes (a Bless on a person). `stackable` keeps every Permanent casting
+     and tries each casting of the same chain cast and not.
+   - `inventory.where_it_acts` decides where an item's casting acts (R237 reworded);
+     the sheet's equipment check reports a Permanent one an item can't hold.
+   - Unknown inventory kinds are left out of the state (`CharacterState.unknown_items`)
+     and reported by the equipment check. `SkillPurchase.level` is at least 0; a Create
+     Trap level with no traps is an `unknown_name` block (`CostEngine.target`).
+   - Surcharge reductions are the one due at the Guild Rank taken
+     (`Membership.reductions_due`; R102 corrected).
+   - `CostEngine._list_matches` is the one rule for a skill bought for a list (the
+     selectors' lists and `own_primary_school`), used by `covers` and
+     `_for_castings`.
+   - Not done: missing on-joining guild choices aren't flagged for anyone (a Warden
+     without the Wardens' training choice simply gets neither list); the planner
+     doesn't offer an Archer the Wardens' choice.
+   The bugs:
    - Weapon and armour what-ifs: a Permanent casting stays on in every row, so a
      casting from another School / Principle bounces (797, "Stacking Weapon
      Spells/Miracles"); a cast casting of the same chain displaces the item's (797,
@@ -1384,6 +1404,13 @@ Character Refs: `rules/RULINGS.md`.
 **Tests from every rules example** (user, 2026-12-25): the list is drafted
 (`rules/EXAMPLES.md`, second code review); making it checked data that `/update-rules`
 reports on is M5c step 6.
+
+**Later: fuzz-test free-text fields** (user, 2026-12-27). Every field a user can put an
+arbitrary string into (names of skills, lists, entries, guilds, choices, weapons, armour,
+items, titles, free-text picks ...) should be fuzz-tested, e.g. with Hypothesis: a
+replay and a character sheet must give findings or problems, never crash. The second
+code review found four such crashes (Create Trap levels, Tuition names, inventory
+kinds); M6's loading of saved files makes this matter more.
 
 **Not built, from the examples register** (2026-12-27; to discuss before scheduling):
 castings' calls boosted by half the caster's Willpower ("Willpower Spells/Miracles",

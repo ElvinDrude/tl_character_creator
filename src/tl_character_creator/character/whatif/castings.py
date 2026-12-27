@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import StrEnum
+from itertools import product
 from typing import TypeVar
 
 from ...engine import CastingPurchase, CostEngine
@@ -39,7 +40,7 @@ from ...rules.effects import (
 )
 from ...rules.equipment import ItemUse
 from ...rules.names import chain_name
-from ..inventory import Item, WornItem
+from ..inventory import Acts, Item, where_it_acts
 from ..lines import ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
@@ -53,13 +54,14 @@ _NUMBER = re.compile(r"(\d+)$")
 
 
 class BestFor(StrEnum):
-    """What a row is the best for, when castings that can't stack (Blade Sharp or Ice
-    Blade), or an ability's choices (Gladiator Points), force a choice: both options
-    are shown side by side."""
+    """What a row is the best for (Normal or Power damage on a weapon, protection on
+    armour), when castings that can't stack (Blade Sharp or Ice Blade), or an
+    ability's choices (Gladiator Points), force a choice: both options are shown side
+    by side."""
 
-    BOTH = "Normal and Power damage"
-    NORMAL = "Normal damage"
-    POWER = "Power damage"
+    BOTH = "Normal and Power"
+    NORMAL = "Normal"
+    POWER = "Power"
 
 
 @dataclass(frozen=True)
@@ -150,20 +152,59 @@ class Cast:
 
 
 def stackable(casts: list[Cast]) -> list[list[Cast]]:
-    """Every set of weapon castings that can be on a weapon together: the spells of
-    one School and the miracles of one Principle / Sect (or none of either)."""
-    spells = sorted(
-        {c.known.group()[1] for c in casts if c.known.group()[0] is CastingKind.SPELL}
-    )
-    miracles = sorted(
-        {c.known.group()[1] for c in casts if c.known.group()[0] is CastingKind.MIRACLE}
-    )
+    """Every set of weapon (or defensive) castings that can be on a weapon (or a
+    person) together: the spells of one School and the miracles of one Principle /
+    Sect, or none of either ("Any spell from a different School will bounce",
+    Castings). An item's Permanent casting is always on, so a set always has it: a
+    casting of another School / Principle bounces. One of the same chain displaces it
+    while it lasts (e.g. Cedric's Bless 3 and his mace's Permanent Bless 1,
+    Castings), so each such casting is tried cast and not."""
+    permanent = [c for c in casts if c.known.permanent]
+
+    def groups(kind: CastingKind) -> list[str | None]:
+        """The Schools (or Principles / Sects) a set may take: the Permanent
+        castings' if any (none can be left out), else any, or none."""
+        fixed = {c.known.group()[1] for c in permanent if c.known.group()[0] is kind}
+        found = {c.known.group()[1] for c in casts if c.known.group()[0] is kind}
+        return [*sorted(fixed)] if fixed else [None, *sorted(found)]
+
     sets: list[list[Cast]] = []
-    for school in [None, *spells]:
-        for principle in [None, *miracles]:
-            sets.append([c for c in casts if c.known.group()[1] in (school, principle)])
+    for school in groups(CastingKind.SPELL):
+        for principle in groups(CastingKind.MIRACLE):
+            members = [c for c in casts if c.known.group()[1] in (school, principle)]
+            for chosen in _displacements(members):
+                if chosen not in sets:
+                    sets.append(chosen)
 
     return sets
+
+
+def _displacements(casts: list[Cast]) -> list[list[Cast]]:
+    """The ways to cast a set's castings when some are of the same chain as an item's
+    Permanent casting, which a cast one displaces: each such casting cast (the
+    Permanent one off while it lasts) or not."""
+    permanent = [c for c in casts if c.known.permanent]
+    chains = {_chain(c) for c in permanent}
+    displacing = [c for c in casts if not c.known.permanent and _chain(c) in chains]
+    found: list[list[Cast]] = []
+    for cast in product((False, True), repeat=len(displacing)):
+        on = [c for c, chosen in zip(displacing, cast, strict=True) if chosen]
+        gone = {_chain(c) for c in on}
+        found.append(
+            [
+                c
+                for c in casts
+                if (c.known.permanent and _chain(c) not in gone)
+                or (not c.known.permanent and (c in on or c not in displacing))
+            ]
+        )
+
+    return found
+
+
+def _chain(cast: Cast) -> tuple[str, str]:
+    """A casting's list and chain (its line's first entry)."""
+    return cast.known.casting_list.name, cast.known.line.entries[0].name
 
 
 def options_of(known: Known) -> list[list[CastingEffect]]:
@@ -313,10 +354,10 @@ def item_castings(
     state: CharacterState, engine: CostEngine, uses: tuple[ItemUse, ...]
 ) -> list[Known]:
     """The castings the inventory's items hold, used these ways, with curated effects:
-    each on the item holding it (a weapon, armour or shield its Target allows) or on
-    its user. No guild casting modifier covers them (e.g. "The modification cannot be
-    done on permanent items", Bladesingers), and only the lead embedder could
-    down-cast one (R236)."""
+    each on the item holding it or on its user (`where_it_acts`); a Permanent one an
+    item can't hold is left out. No guild casting modifier covers them (e.g. "The
+    modification cannot be done on permanent items", Bladesingers), and only the lead
+    embedder could down-cast one (R236)."""
     curated = {
         (list_name, e.casting): e
         for e in engine.curation.casting_effects
@@ -345,6 +386,10 @@ def item_castings(
                 continue
 
             description = casting_list.description(effects.casting)
+            acts = where_it_acts(item, description.target, held.use)
+            if acts is Acts.NOWHERE:
+                continue  # a problem on the sheet (`equipment_rules`)
+
             found.append(
                 Known(
                     casting_list,
@@ -358,7 +403,7 @@ def item_castings(
                     types=tuple(description.types),
                     use=held.use,
                     holder=item.label(),
-                    item=item if _on_the_item(description.target, item) else None,
+                    item=item if acts is Acts.ITEM else None,
                 )
             )
 
@@ -378,16 +423,6 @@ def what_if_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
         *known_castings(state, engine),
         *item_castings(state, engine, tuple(ItemUse)),
     ]
-
-
-def _on_the_item(target: str | None, item: Item) -> bool:
-    """Whether an item's casting acts on the item rather than its user: a weapon,
-    armour or shield whose casting's Target isn't only a person (e.g. "Weapon",
-    "Object", "Person, Object"); a worn item's acts on its user."""
-    if isinstance(item, WornItem):
-        return False
-
-    return (target or "").strip() not in ("", "Person")
 
 
 def _covers(

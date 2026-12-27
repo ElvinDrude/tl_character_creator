@@ -130,6 +130,15 @@ def promote(
     findings: list[EventFinding] = []
     ranks = state.ranks
     track = rank.track
+    held = ranks.held.get(track)
+    if held is not None and group.order(event.title) <= group.order(held):
+        return [
+            block(
+                CharacterCheck.GUILD,
+                f"{event.title} isn't above the title held ({held})",
+            )
+        ]
+
     rules = group.rules(track)
     usual = _USUAL_GUILD_RANK.search(rank.gained or "")
     guild_rank = state.guild_rank or 1

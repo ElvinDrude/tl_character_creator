@@ -94,6 +94,7 @@ from .identity import (
     normalise,
     refocus,
 )
+from .inventory import unknown_kind
 from .paths import change_path, unknown_path
 from .purchases import add_purchase
 from .ranks import demote, promote
@@ -169,10 +170,17 @@ class Replayer:
     def replay(self, character: Character) -> Replay:
         """Apply every event in order."""
         first = character.created
+        dataset = self._engine.dataset
+        checked = [(item, unknown_kind(item, dataset)) for item in character.inventory]
         state = CharacterState(
             race=first.race,
             classes=list(first.classes),
-            inventory=list(character.inventory),
+            inventory=[item for item, problem in checked if problem is None],
+            unknown_items=[
+                f"{item.label()}: {problem}"
+                for item, problem in checked
+                if problem is not None
+            ],
         )
         results = [
             apply(index, event, state, self._engine)

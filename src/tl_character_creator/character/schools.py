@@ -3,7 +3,7 @@ the next school. The first elemental school makes both its neighbours the next
 schools together and closes its opposite; the first of Light / Dark closes the
 other. School Runes set the order like any school-dependent skill. Also the
 Circle / Druid surcharge reductions (one per `every` Guild Ranks, for a list
-learnt before that Guild Rank, taken before the next step) and a Witch Doctor's
+learnt before that Guild Rank; one not taken when due lapses) and a Witch Doctor's
 change of school (R138)."""
 
 from __future__ import annotations
@@ -164,22 +164,18 @@ def reduce_surcharge(
         )
         return findings
 
+    # The reduction is the one due at this Guild Rank: one not taken when due lapses
+    # ("this bonus cannot be delayed"; Sy's example, Druids).
     guild_rank = state.guild_rank or 1
-    number = sum(state.guild.reductions.values()) + 1
-    due = number * reduction.every
-    if guild_rank < due:
+    taken = state.guild.reductions_due
+    due = guild_rank // reduction.every * reduction.every
+    if due in taken or due == 0:
+        due = max(taken, default=0) + reduction.every
         findings.append(
             warning(
                 CharacterCheck.SURCHARGE_REDUCTION,
-                f"reduction {number} comes at Guild Rank {due} "
+                f"the next reduction comes at Guild Rank {due} "
                 f"(Guild Rank {guild_rank})",
-            )
-        )
-    elif guild_rank >= due + reduction.every:
-        findings.append(
-            warning(
-                CharacterCheck.SURCHARGE_REDUCTION,
-                f"reduction {number} was due at Guild Rank {due}: it can't be delayed",
             )
         )
 
@@ -198,4 +194,5 @@ def reduce_surcharge(
 
     reductions = state.guild.reductions
     reductions[event.casting_list] = reductions.get(event.casting_list, 0) + 1
+    taken.add(due)
     return findings

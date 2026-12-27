@@ -7,10 +7,10 @@ so check each one again when writing its test.
 
 | Status | Meaning | Count |
 | --- | --- | --- |
-| tested | a test asserts the example's numbers or outcome | 62 |
+| tested | a test asserts the example's numbers or outcome | 64 |
 | partly tested | a test covers part of it (the note says which part isn't) | 38 |
 | untested | the app models it, but no test checks the example (the note sketches one) | 30 |
-| **fails** | the app gives a different answer from the example | 2 |
+| **fails** | the app gives a different answer from the example | 0 |
 | not built | character building the app doesn't model (yet) | 31 |
 | out of scope | in-play mechanics, GM, monsters, money, crafting, old rules, flavour | 485 |
 | | total | 648 |
@@ -368,11 +368,11 @@ naming a ruling are already settled; the rest are for the rules team.
 
 ### 488 Druids (6)
 
-<https://www.bathlarp.co.uk/pages/488> — tested 1, partly tested 2, untested 1, fails 1, out of scope 1
+<https://www.bathlarp.co.uk/pages/488> — tested 2, partly tested 2, untested 1, out of scope 1
 
 | Id | Where | Example | Status | Test / note |
 | --- | --- | --- | --- | --- |
-| 488-1 | Bonuses | As a Animal Druid, Sy has the following Sect by default: Animal: +0 She’s also learnt the Tree miracle “Tree Heal”, which makes the Tree Sect her ... | **fails** | `tests/test_character_rules.py::test_druid_surcharge_reduction`: Tree +1 to +0 at Guild Rank 15 is tested. Replaying Sy's Weather reduction at Guild Rank 45 warns ('reduction 2 was due at Guild Rank 30'): reductions are numbered in order, so a lapsed Guild Rank 30 slot can't be given up. |
+| 488-1 | Bonuses | As a Animal Druid, Sy has the following Sect by default: Animal: +0 She’s also learnt the Tree miracle “Tree Heal”, which makes the Tree Sect her ... | tested | `tests/test_character_rules.py::test_druid_surcharge_reduction` (Guild Rank 15), `tests/test_character_rules.py::test_sy_takes_no_reduction_at_guild_rank_30` (fixed in M5c step 1) |
 | 488-2 | Tree | Silvanus, a Guild Rank 50 Oak Druid, has an innate Bark Skin 2. If he casts Bark Skin 4, the effects stack, so he is effectively in Bark Skin 6 (The ... | tested | `tests/test_tree_druid_armour.py::test_innate_adds_to_a_cast_bark_skin`: Asserts Bark Skin 6 Normal and the 0 Normal / 3 Power trade; in-between splits (2/2) aren't shown by design. |
 | 488-3 | Tree Charm <n> | Sapwood casts Bark Skin 10 as 6 Normal protection and 2 power protection. His dexterity penalty is -6. | partly tested | `tests/test_tree_druid_armour.py::test_innate_adds_to_a_cast_bark_skin`: Penalty = Normal left is asserted for a full trade (0); the 6 Normal / 2 Power split with -6 isn't shown (only best-for-Normal and best-for-Power rows, by design). |
 | 488-4 | Animal | Tiddles has a Fur Skin 10 running and has Dexterity 2. If he has Manoeuvre in Armour 0 he can make no use of his Dexterity. If he has Manoeuvre in ... | partly tested | `tests/test_whatif_armour.py::test_an_animal_druid_s_fur_skin_penalty`: Manoeuvre 1 -> Dexterity 1 asserted; Manoeuvre 0 -> 0 and 2 -> 2 not (probe gives 0 and 2). |
@@ -943,7 +943,7 @@ naming a ruling are already settled; the rest are for the rules team.
 
 ### 797 Castings (New) (77)
 
-<https://www.bathlarp.co.uk/pages/797> — tested 4, partly tested 1, untested 6, fails 1, out of scope 65
+<https://www.bathlarp.co.uk/pages/797> — tested 5, partly tested 1, untested 6, out of scope 65
 
 | Id | Where | Example | Status | Test / note |
 | --- | --- | --- | --- | --- |
@@ -984,7 +984,7 @@ naming a ruling are already settled; the rest are for the rules team.
 | 797-35 | Stacking Defensive Spells/Miracles | Aramis is wearing Troll Studded Leather, giving him 3 Normal Armour points and 1 Power Armour points when he casts Harden 2. His Normal Armour points ... | tested | `tests/test_whatif_armour.py::test_physical_normal_and_cast_power`: 3 Normal and 2 Power asserted (Troll Skin on one location, so no DR). |
 | 797-36 | Stacking Defensive Spells/Miracles | Dapple, a Light Mage, is under the effects of the defensive Earth spell Iron Skin 6 when she casts the Light spell Displacement 3 on herself. As ... | untested | Different-School bounce is tested with Fire Skin (test_whatif_armour.py::test_two_schools_side_by_side). Sketch: Earth/Light Mage with Iron Skin 6 and Displacement 3 -> never in one row (DR is defensive, R196). |
 | 797-37 | Stacking Weapon Spells/Miracles | Caffrey is involved in a fight with Skeletons led by an Orc Shaman. He has cast Bless 3 on his Staff and a friendly Mage has also cast Ice Blade 2 on ... | untested | Sketch: Mage/Priest (Water, Life) with Staff Proficiency, Ice Blade 2 and Bless 3, 2H Staff -> one row, Normal 6, calls Ice 2 and Holy 3 (with its targets). |
-| 797-38 | Stacking Weapon Spells/Miracles | Cedric, a Humacti, has a mace with a permanent Bless 1. If he casts Bless 3 on it, for 15 minutes the Bless 1 is displaced. If the Bless 3 is ... | **fails** | The app calls Holy 3 and Holy 1 together in the 15-minute row (checked 2026-12-27); the page says the cast Bless 3 displaces the Permanent Bless 1. |
+| 797-38 | Stacking Weapon Spells/Miracles | Cedric, a Humacti, has a mace with a permanent Bless 1. If he casts Bless 3 on it, for 15 minutes the Bless 1 is displaced. If the Bless 3 is ... | tested | `tests/test_magic_items.py::test_cedrics_bless_displaces_his_maces` (fixed in M5c step 1) |
 | 797-39 | Blade Effects | Tinker has a standard 2H Spear (Head: Metal, Haft: Wood) with a Flame Blade 2 cast on it. This means she can do Fire 2 power damage with both ends of ... | out of scope | What a Blade effect protects and destroys, in play. |
 | 797-40 | Blade Effects | Gerrard has a standard 1H Mace (Head: Metal, Haft: Wood) with an Ice Blade 2 cast on it. When the Ice Blade expires, the head is destroyed, but the ... | out of scope | What a Blade effect protects and destroys, in play. |
 | 797-41 | Blade Effects and Bows | Hawkeye casts Flame Blade 2 on his longbow. Whilst this is in effect he can add “Fire 2” to any arrow he shoots. | untested | Sketch: Fire Mage with Longbow Proficiency and Flame Blade 0-2, a Longbow -> 15-minute row with call Fire 2. |

@@ -404,12 +404,12 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R239** — The Archers' "Advanced Training from one other Branch" is all of that
   branch's Advanced Training, choices included: an Archer who picks the Wardens must
   also make the Wardens' on-joining choice of magic or miracle access (user,
-  2026-12-27). The branch's Bonuses
-  aren't included (e.g. not the Wardens' healing / defensive castings at one level
-  lower).
+  2026-12-27). The branch's Bonuses aren't included (e.g. not the Wardens' healing /
+  defensive castings at one level lower).
   - Pages: Defenders (518, "The Archers", "The Wardens"). Date: 2026-12-27 (second code
-    review). Applied in: to come (M5c step 1; `engine/access.py` builds the Wardens'
-    membership with no choices today).
+    review). Applied in: `src/tl_character_creator/engine/base.py`
+    (`borrowed_membership`, `_borrowed_choices`), `src/tl_character_creator/engine/access.py`,
+    `src/tl_character_creator/rules/curation.py` (`training_choices`), `tests/test_access.py`.
 
 ### Artificers
 
@@ -690,16 +690,22 @@ From the questions on titles (M4b step 5).
   - Applied in: `rules/PLAN.md`, `src/tl_character_creator/engine/access.py`,
     `src/tl_character_creator/character/state.py`.
 - **R102** — Circle and Druid surcharge reductions are timeline events, checked for their
-  Guild Rank (one per 15), for being delayed, and for the list having been learnt before
-  then.
+  Guild Rank (one per 15) and for the list having been learnt before then. A reduction
+  is the one due at the Guild Rank it's taken: one not taken when due lapses ("this
+  bonus cannot be delayed"; Sy takes none at Guild Rank 30, Druids). Corrected
+  2026-12-27 (second code review): reductions were numbered by how many were taken, so
+  a lapsed one made later ones warn.
   - Pages: Circle (81), Druids (488). Applied in: `rules/PLAN.md`,
-    `src/tl_character_creator/character/schools.py`.
+    `src/tl_character_creator/character/schools.py`,
+    `tests/test_character_rules.py`.
 - **R238** — A guild's free skill choice is used once: removing a free skill doesn't give
   the choice back (e.g. a Guard's two free Armour Proficiencies). Rebirth / True Rebirth
   can't re-spend a free skill, as it cost nothing.
   - Pages: Defenders (518, "The Guards"), Seasonal (68, "Rebirth"). Date: 2026-12-27
     (second code review). Applied in: `src/tl_character_creator/character/checks.py`
-    (the allowance counts removed free skills); the Rebirth block is M5c step 1.
+    (the allowance counts removed free skills),
+    `src/tl_character_creator/character/changes.py` (a Rebirth removing a free skill is
+    blocked), `tests/test_changes.py`.
 
 ## Example sheets
 
@@ -1290,16 +1296,23 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
     in: `src/tl_character_creator/character/whatif/castings.py` (`item_castings`).
 - **R237** — An item's Permanent castings are always on: on the plain sheet (the best
   of them, combined as the what-if combines castings: one School / Principle, the best
-  defensive casting), and in every what-if row. A casting on a weapon, armour piece
-  or shield acts on that item when its Target allows (Weapon, Object ...: e.g. a
-  sword's Flame Blade, a chain shirt's Strengthen), and only there; a worn item's, or
-  one whose Target is a person, acts on the user.
+  defensive casting), and in every what-if row, so a casting of another School /
+  Principle bounces and one of the same chain displaces it while it lasts (797,
+  "Stacking Weapon Spells/Miracles", Cedric). Where it acts follows Creating Items (72,
+  "Permanent"): one whose Target is a person acts on the wearer / holder; one whose
+  Target is an item acts on the item holding it, and only there (e.g. a sword's Flame
+  Blade, a chain shirt's Strengthen, a ring's Strengthen on the ring); one whose Target
+  is a weapon can't be held by anything else (a problem on the sheet). Reworded
+  2026-12-27 (second code review): it said a worn item's castings act on the user,
+  which put a ring's Flame Blade on every weapon.
   - Pages: Items (549, "Permanent"). Date: 2026-12-27. Applied in:
     `src/tl_character_creator/character/whatif/castings.py`,
     `src/tl_character_creator/character/whatif/weapons.py`,
     `src/tl_character_creator/character/whatif/armour.py`,
     `src/tl_character_creator/character/whatif/shields.py`,
     `src/tl_character_creator/character/armour.py` (`ArmourBoost.on_pieces`),
+    `src/tl_character_creator/character/inventory.py` (`where_it_acts`),
+    `src/tl_character_creator/character/equipment_rules.py`,
     `tests/test_magic_items.py`.
 
 ## Unclear: check with the user

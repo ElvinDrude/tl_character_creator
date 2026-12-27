@@ -171,6 +171,12 @@ def remove_purchases(
             )
             continue
 
+        if event.reason is RemovalReason.REBIRTH and owned.free is not None:
+            name = purchase_name(owned.purchase)
+            message = f"{name} was free: a Rebirth can't re-spend it (R238)"
+            findings.append(block(CharacterCheck.REMOVAL, message))
+            continue
+
         owned.lost = True
         owned.removed = event.reason
         removed.append(purchase_name(owned.purchase))

@@ -49,7 +49,7 @@ from ..rules.models import Race, RestrictionKind
 from ..rules.names import skill_base_name
 from ..rules.skill_names import RITUAL_SKILLS
 from .base import ActiveEffect, RulesView, Section, Target, value_covers
-from .context import GuildMembership, PricingContext, Purchase
+from .context import PricingContext, Purchase
 
 
 class Severity(StrEnum):
@@ -285,7 +285,7 @@ class AccessChecker(RulesView):
                 training += [
                     e
                     for e in self.guild_effects(
-                        GuildMembership(guild=active.effect.guild),
+                        self.borrowed_membership(active.effect.guild, context),
                         context,
                         (GuildPart.ADVANCED_TRAINING,),
                     )
@@ -364,8 +364,8 @@ def _unchecked_condition(active: ActiveEffect, target: Target) -> bool:
 
     A condition naming the lists ("Path of Order") only describes the skills part of
     an item like "Miracles, Religious Ceremony and Consecrate Item in the Path of
-    Order"; when the target's list was matched against the effect's lists, it's
-    already checked.
+    Order"; when the target's list was matched against the effect's lists (or the
+    primary school, e.g. "(his primary school only)"), it's already checked.
     """
     effect = active.effect
     if effect.condition is None:
@@ -374,6 +374,9 @@ def _unchecked_condition(active: ActiveEffect, target: Target) -> bool:
     castings = getattr(effect, "castings", None)
     list_checked = castings is not None and (
         target.casting is not None
-        or (target.order_list is not None and bool(castings.lists))
+        or (
+            target.order_list is not None
+            and bool(castings.lists or castings.own_primary_school)
+        )
     )
     return not list_checked

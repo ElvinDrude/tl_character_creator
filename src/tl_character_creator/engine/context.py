@@ -123,7 +123,7 @@ class SkillPurchase(FrozenModel):
     kind: Literal[PurchaseKind.SKILL] = PurchaseKind.SKILL
     skill: str
     """The race-table name; "(per level)" may be left off."""
-    level: int = 0
+    level: int = Field(default=0, ge=0)
     """The level bought, for level-priced skills (Toughness 3, Magic Ritual 2,
     Create Trap 4)."""
     detail: Detail | None = None

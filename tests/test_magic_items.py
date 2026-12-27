@@ -207,3 +207,110 @@ def test_a_single_use_flame_blade_on_its_sword(
     [case] = weapon.cases
     assert case.duration == "15 minutes"
     assert [call.label() for call in case.power] == ["Fire 4"]
+
+
+def casters(
+    replayer: Replayer,
+    engine: CostEngine,
+    created: Created,
+    items: Sequence[Item],
+    *events: Event,
+) -> CharacterSheet:
+    """The sheet of a caster with this inventory."""
+    character = Character(name="Test", events=[created, *events], inventory=list(items))
+    return character_sheet(replayer.replay(character).state, engine)
+
+
+def chain(casting_list: str, *entries: str) -> list[Buy]:
+    """Castings bought in order."""
+    return [
+        Buy(purchase=CastingPurchase(casting_list=casting_list, entry=entry))
+        for entry in entries
+    ]
+
+
+MAGE = Created(race="Human", classes=["Mage"], cp=2000)
+DAGGER_SKILL = Buy(
+    purchase=SkillPurchase(
+        skill="Dagger Proficiency", detail=WeaponDetail(type=WeaponType.DAGGER)
+    )
+)
+FLAMING_DAGGER = WeaponItem(
+    weapon="1H Dagger", castings=permanent("Fire", "Flame Blade 4")
+)
+
+
+def test_cedrics_bless_displaces_his_maces(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """797, Stacking Weapon Spells/Miracles: "Cedric ... has a mace with a permanent
+    Bless 1. If he casts Bless 3 on it, for 15 minutes the Bless 1 is displaced": the
+    cast Bless's Holy call alone, not both."""
+    cedric = Created(race="Human", classes=["Priest"], cp=2000, path="Life")
+    mace = WeaponItem(weapon="1H Mace", castings=permanent("Life", "Bless 1"))
+    blunt = WeaponDetail(type=WeaponType.ONE_HANDED_BLUNT)
+    skill = Buy(purchase=SkillPurchase(skill="1H Weapon Proficiency", detail=blunt))
+    blesses = chain("Life", "Bless 1", "Bless 2", "Bless 3")
+    found = casters(replayer, engine, cedric, [mace], skill, *blesses)
+    assert [[c.call for c in d.power] for d in found.weapons] == [["Holy"]]
+    assert [c.amount for c in found.weapons[0].power] == [1]
+    [weapon] = found.weapons_with_castings
+    rows = [(c.duration, [p.amount for p in c.power]) for c in weapon.cases]
+    assert rows == [("15 minutes", [3]), ("1 hour", [2])]  # 4 hours: no better
+
+
+def test_another_school_bounces_off_a_permanent_casting(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """797: "Any spell from a different School will bounce": a dagger's Permanent
+    Flame Blade 4 is always on, so the Mage's own Ice Blade (Water) can't be added;
+    and their own Flame Blade 2 would displace the stronger one, so no row."""
+    ice = chain("Water", "Ice Blade 1", "Ice Blade 2")
+    found = casters(replayer, engine, MAGE, [FLAMING_DAGGER], DAGGER_SKILL, *ice)
+    assert [[c.label() for c in d.power] for d in found.weapons] == [["Fire 4"]]
+    assert found.weapons_with_castings == []
+    flame = chain("Fire", "Flame Blade 1", "Flame Blade 2")
+    found = casters(replayer, engine, MAGE, [FLAMING_DAGGER], DAGGER_SKILL, *flame)
+    assert found.weapons_with_castings == []
+
+
+def test_a_defensive_spell_bounces_off_a_permanent_one(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """797, Stacking Defensive: a ring's Permanent Iron Skin 4 (Earth) is always on,
+    so the Mage's own Fire Skin (Fire) bounces: no row."""
+    ring = WornItem(
+        name="Ring of Iron Skin", castings=permanent("Earth", "Iron Skin 4")
+    )
+    fire_skin = chain("Fire", "Fire Skin 1", "Fire Skin 2", "Fire Skin 3")
+    found = casters(replayer, engine, MAGE, [ring], *fire_skin)
+    assert chest(found.armour.locations).normal == 4
+    assert found.armour_with_castings == []
+
+
+def test_a_ring_cant_hold_a_permanent_flame_blade(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """72, Permanent: "Effects that target an item must be embedded in an appropriate
+    item and effect the item, thus a permanent Ice Blade cannot be embedded in an
+    item that is not a weapon": a ring's Permanent Flame Blade is a problem and gives
+    no weapon anything; a ring's Permanent Strengthen (Target: Object) strengthens
+    the ring, not the character's sword, armour or shield."""
+    flame = WornItem(name="Ring of Fire", castings=permanent("Fire", "Flame Blade 4"))
+    strong = WornItem(
+        name="Ring of Strength", castings=permanent("Order", "Strengthen 2")
+    )
+    sword = WeaponItem(weapon="1H Sword")
+    shirt = ArmourItem(armour="Chain", locations=[BodyLocation.CHEST])
+    shield = ShieldItem(area=3)
+    small = Buy(purchase=SkillPurchase(skill="Small Shield Proficiency"))
+    items = [flame, strong, sword, shirt, shield]
+    found = sheet(replayer, engine, items, SWORD_SKILL, CHAIN_SKILL, small)
+    assert found.equipment.problems == [
+        "Ring of Fire: a Permanent Flame Blade 4 can't be embedded in it "
+        "(Target: Weapon; Creating Items)"
+    ]
+    assert [(d.damage, d.power) for d in found.weapons] == [(4, [])]
+    assert chest(found.armour.locations).normal == 4
+    assert [s.breakage for s in found.shields] == [12]
+    assert found.weapons_with_castings == []

@@ -20,20 +20,30 @@ from typing import assert_never
 
 from ..engine import CostEngine
 from ..engine.base import ActiveEffect
+from ..rules.castings import CastingEntry, CastingList
 from ..rules.curation import GuildPart
 from ..rules.effects import ForbidEquipment
 from ..rules.equipment import ArmourGroup, Quality, ShieldSize
 from ..rules.frozen import FrozenModel
 from ..rules.skill_names import SkillChain
-from .inventory import ArmourItem, Item, ItemCasting, ShieldItem, WeaponItem, WornItem
+from .inventory import (
+    Acts,
+    ArmourItem,
+    Item,
+    ItemCasting,
+    ShieldItem,
+    WeaponItem,
+    WornItem,
+    where_it_acts,
+)
 from .shields import shield_size
 from .state import CharacterState
 
 
 class EquipmentCheck(FrozenModel):
-    """Inventory items a guild requirement or vow bars, or holding a spell or miracle
-    they can't, and items that break a requirement only in a case the inventory can't
-    tell."""
+    """Inventory items of a kind the rules don't have, a guild requirement or vow
+    bars, or holding a spell or miracle they can't, and items that break a requirement
+    only in a case the inventory can't tell."""
 
     problems: list[str]
     """E.g. 'Chain (Chest): heavy armour (Pathfinders: "never wear heavy armour.")'."""
@@ -61,7 +71,7 @@ def equipment_check(state: CharacterState, engine: CostEngine) -> EquipmentCheck
             ]
 
     problems += casting_problems(state, engine)
-    return EquipmentCheck(problems=problems, notes=notes)
+    return EquipmentCheck(problems=state.unknown_items + problems, notes=notes)
 
 
 def _rule(active: ActiveEffect, effect: ForbidEquipment, state: CharacterState) -> str:
@@ -136,23 +146,41 @@ def casting_problems(state: CharacterState, engine: CostEngine) -> list[str]:
             )
 
         for casting in item.castings:
-            if not _known_casting(casting, engine):
+            entry = _entry(casting, engine)
+            if entry is None:
                 problems.append(
                     f"{item.label()}: {casting.casting_list} has no {casting.entry!r}"
+                )
+                continue
+
+            casting_list, found = entry
+            title = found.description
+            target = casting_list.description(title).target if title else None
+            if where_it_acts(item, target, casting.use) is Acts.NOWHERE:
+                problems.append(
+                    f"{item.label()}: a {casting.label()} can't be embedded in it "
+                    f"(Target: {target}; Creating Items)"
                 )
 
     return problems
 
 
-def _known_casting(casting: ItemCasting, engine: CostEngine) -> bool:
-    """Whether the rules have this casting on this list."""
+def _entry(
+    casting: ItemCasting, engine: CostEngine
+) -> tuple[CastingList, CastingEntry] | None:
+    """The list and entry of an item's casting (None: the rules don't have it)."""
     try:
         casting_list = engine.dataset.casting_list(casting.casting_list)
     except KeyError:
-        return False
+        return None
 
-    return any(
-        entry.name == casting.entry
-        for line in casting_list.lines
-        for entry in line.entries
+    found = next(
+        (
+            entry
+            for line in casting_list.lines
+            for entry in line.entries
+            if entry.name == casting.entry
+        ),
+        None,
     )
+    return None if found is None else (casting_list, found)

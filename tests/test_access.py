@@ -186,6 +186,29 @@ def test_list_conditions_are_already_checked(engine: CostEngine, data: DataSet) 
     assert temple.of(Check.TAUGHT_IF) == []
 
 
+def test_primary_school_only_training(engine: CostEngine) -> None:
+    """Towers: "Spells and Magic Ritual in the School of ... to any level (his primary
+    school only)": Magic Ritual 6 is taught for the primary school, with no note, and
+    not for another school."""
+    mage = PricingContext(
+        race="Human",
+        classes=["Mage"],
+        rank=60,
+        cp_spent=600,
+        casting_order={"Fire": 0, "Water": 1},
+    )
+    tower = in_guild(mage, "Towers")
+
+    def ritual(school: str) -> list[tuple[Check, Severity]]:
+        """The findings for Magic Ritual 6 for a school."""
+        purchase = SkillPurchase(skill="Magic Ritual", level=6, casting_list=school)
+        return checks(engine.check(purchase, tower))
+
+    assert (Check.NOT_TAUGHT, Severity.WARNING) not in ritual("Fire")
+    assert (Check.TAUGHT_IF, Severity.NOTE) not in ritual("Fire")
+    assert (Check.NOT_TAUGHT, Severity.WARNING) in ritual("Water")
+
+
 def test_training_from_another_guild(engine: CostEngine) -> None:
     """Archers train melee only to Advanced Mastery, but may take the Advanced
     Training of another Defenders Branch (the Guards: to Legendary Mastery)."""
@@ -198,6 +221,31 @@ def test_training_from_another_guild(engine: CostEngine) -> None:
     ]
     wardens = in_guild(archer, "Archers", archer_extra_branch=["Wardens"])
     assert engine.check(legendary, wardens).of(Check.NOT_TAUGHT)
+
+
+def test_an_archer_taking_the_wardens_training_chooses_like_a_warden(
+    engine: CostEngine,
+) -> None:
+    """R239: an Archer whose other Branch is the Wardens must make the Wardens'
+    on-joining choice of magic or miracle access, and gets that training; the choice
+    isn't the Archers' own otherwise."""
+    archer = PricingContext(
+        race="Human",
+        classes=["Mage"],
+        rank=60,
+        cp_spent=600,
+        casting_order={"Fire": 0},
+    )
+    ritual = SkillPurchase(skill="Magic Ritual", level=6, casting_list="Fire")
+    branch = {"archer_extra_branch": ["Wardens"]}
+    unchosen = in_guild(archer, "Archers", **branch)
+    assert engine.check(ritual, unchosen).of(Check.NOT_TAUGHT)
+    magic = {"warden_training": ["Magic (primary school to any level)"]}
+    chosen = in_guild(archer, "Archers", **branch, **magic)
+    assert engine.check(ritual, chosen).of(Check.NOT_TAUGHT) == []
+    guards = in_guild(archer, "Archers", archer_extra_branch=["Guards"], **magic)
+    with pytest.raises(ValueError, match="no choice 'warden_training'"):
+        engine.check(ritual, guards)
 
 
 # Guild bans and closed lists -------------------------------------------------------

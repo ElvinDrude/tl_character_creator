@@ -157,6 +157,11 @@ def change_path(
         findings += unknown
         return findings
 
+    if event.path == state.path:
+        message = f"already following {event.path}: no change"
+        findings.append(block(CharacterCheck.PATH, message))
+        return findings
+
     state.path = event.path
     state.path_changes += 1
     if event.path == NATURE:

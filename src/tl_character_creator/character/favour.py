@@ -302,12 +302,18 @@ def spend_favour(
 
         state.tuition += boon.opens
     elif isinstance(boon, Tuition):
-        problems = tuition_problems(boon, state.race, engine)
-        findings += [block(CharacterCheck.FAVOUR, p) for p in problems]
-        for purchase in boon.purchases:
-            unknown = unknown_name(purchase, state, engine)
-            if unknown is not None:
-                findings.append(block(CharacterCheck.UNKNOWN_NAME, unknown))
+        unknown = {
+            i: name
+            for i, purchase in enumerate(boon.purchases)
+            if (name := unknown_name(purchase, state, engine)) is not None
+        }
+        findings += [block(CharacterCheck.UNKNOWN_NAME, u) for u in unknown.values()]
+        if not unknown:  # the tuition's own checks need every name known
+            problems = tuition_problems(boon, state.race, engine)
+            findings += [block(CharacterCheck.FAVOUR, p) for p in problems]
+
+        for i, purchase in enumerate(boon.purchases):
+            if i in unknown:
                 continue
 
             klass = tuition_class(boon, purchase, engine)
