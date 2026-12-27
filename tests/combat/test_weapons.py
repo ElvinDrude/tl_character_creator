@@ -117,6 +117,16 @@ def test_strength_is_limited_to_the_base(
     assert damage(replayer, engine, dagger, superior)[0].damage == 6  # 2 + 1 + 3
 
 
+def test_strength_with_a_two_handed_sword(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799: G'Mord with Triple Strength: "With a 2H Sword (base 7) he can do a total
+    of 13 damage" (+2 a level, 6 under the base)."""
+    events = [*weapon_skill("2H Weapon", WeaponType.TWO_HANDED_SHARP, 1), *strength(3)]
+    [sword] = damage(replayer, engine, events, WeaponItem(weapon="2H Sword"))
+    assert sword.damage == 13
+
+
 def test_quality_and_no_skill(replayer: Replayer, engine: CostEngine) -> None:
     """787: Reena's "Superior Cold Iron 1H Sword" with Proficiency and Strength does
     6; with no skill the total is halved (Traci, before her Strengthen: 7 -> 3)."""
@@ -133,6 +143,14 @@ def test_quality_and_no_skill(replayer: Replayer, engine: CostEngine) -> None:
         WeaponItem(weapon="1H Sword", quality=Quality.SUPERIOR),
     )
     assert (traci[0].damage, traci[0].skilled) == (3, False)
+
+
+def test_a_mace_without_skill(replayer: Replayer, engine: CostEngine) -> None:
+    """799, Ambidexterity: "Halamar does not have Weapon Proficiency (1H Blunt) ...
+    With a mace he does 2 in his main hand" (4, halved). No off hand is shown without
+    Ambidexterity (R166)."""
+    [mace] = damage(replayer, engine, [], WeaponItem(weapon="1H Mace"))
+    assert (mace.damage, mace.skilled) == (2, False)
 
 
 def test_favoured_and_chosen_weapons(replayer: Replayer, engine: CostEngine) -> None:

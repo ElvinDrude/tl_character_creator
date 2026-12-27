@@ -1,12 +1,11 @@
 """Things renamed or removed by rules changes since 2019-10-8: a renamed one replays
 as its new name, a removed or rescaled one is refunded and flagged (R155-R158)."""
 
-from tests.helpers import play, skill
+from tests.helpers import messages, play, skill
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
     Created,
-    Replay,
     Replayer,
 )
 from tl_character_creator.engine import CastingPurchase, SkillPurchase
@@ -17,15 +16,6 @@ from tl_character_creator.rules import (
 )
 from tl_character_creator.rules.changelog import ChangedItem, ChangeKind
 from tl_character_creator.rules.weapons import WeaponType
-
-
-def notes(replay: Replay, index: int) -> list[str]:
-    """One event's rules-change notes."""
-    return [
-        f.message
-        for f in replay.results[index].findings
-        if f.check == CharacterCheck.RULES_CHANGE
-    ]
 
 
 def test_the_map_fits_the_current_rules(data: DataSet, curation: Curation) -> None:
@@ -62,7 +52,7 @@ def test_a_renamed_skill_replays_as_its_new_name(replayer: Replayer) -> None:
     scout = Created(race="Human", classes=["Scout"], cp=400)
     old = play(replayer, scout, skill("Dagger Proficiency"), skill("Throatslit"))
     new = play(replayer, scout, skill("Dagger Proficiency"), skill("Lethal Strike"))
-    [message] = notes(old, 2)
+    [message] = messages(old, 2, CharacterCheck.RULES_CHANGE)
     assert message.startswith("Throatslit is now Lethal Strike")
     assert old.results[2].cost == new.results[2].cost
     assert old.state.owns(SkillPurchase(skill="Lethal Strike"))
@@ -80,7 +70,7 @@ def test_a_removed_skill_is_refunded(replayer: Replayer) -> None:
     """2026: "Removed Speed Cast": kept on the timeline, 0 CP, not owned."""
     mage = Created(race="Human", classes=["Mage"], cp=100)
     replay = play(replayer, mage, skill("Speed Cast"))
-    [message] = notes(replay, 1)
+    [message] = messages(replay, 1, CharacterCheck.RULES_CHANGE)
     assert "was removed: refunded" in message
     assert replay.results[1].cost == 0
     assert not replay.state.owns(SkillPurchase(skill="Speed Cast"))
@@ -98,7 +88,7 @@ def test_renamed_and_removed_castings(replayer: Replayer) -> None:
     discern = CastingPurchase(casting_list="Life", entry="Discern Spiritual Strength")
     removed = play(replayer, life, Buy(purchase=discern))
     assert removed.results[1].cost == 0
-    assert "now a Medical skill" in notes(removed, 1)[0]
+    assert "now a Medical skill" in messages(removed, 1, CharacterCheck.RULES_CHANGE)[0]
 
 
 def test_a_rescaled_casting_is_flagged(replayer: Replayer) -> None:
@@ -106,7 +96,9 @@ def test_a_rescaled_casting_is_flagged(replayer: Replayer) -> None:
     with what replaced it."""
     druid = Created(race="Elf", classes=["Priest"], cp=400, path="Nature")
     merge = CastingPurchase(casting_list="Tree", entry="Tree Merge 2")
-    [message] = notes(play(replayer, druid, Buy(purchase=merge)), 1)
+    [message] = messages(
+        play(replayer, druid, Buy(purchase=merge)), 1, CharacterCheck.RULES_CHANGE
+    )
     assert "was rescaled" in message and "Tree Withdraw (S) is level 1" in message
 
 
@@ -115,7 +107,7 @@ def test_a_renamed_trap(replayer: Replayer) -> None:
     scout = Created(race="Human", classes=["Scout"], cp=400)
     trap = skill("Create Trap", level=1, detail=TrapDetail(trap="Mass Fear Trap 1"))
     replay = play(replayer, scout, trap)
-    [message] = notes(replay, 1)
+    [message] = messages(replay, 1, CharacterCheck.RULES_CHANGE)
     assert "Mass Fear Trap 1 is now Mass Scare Trap 1" in message
 
 
@@ -136,7 +128,7 @@ def test_old_weapon_skills_move_to_their_weapon_type(replayer: Replayer) -> None
         owned = SkillPurchase(skill=f"1H Weapon {step}", detail=sharp)
         assert replay.state.owns(owned)
 
-    assert "already owned as" in notes(replay, 2)[-1]
+    assert "already owned as" in messages(replay, 2, CharacterCheck.RULES_CHANGE)[-1]
     assert replay.results[2].cost == 0
     assert replay.blocked == []
 
@@ -151,8 +143,13 @@ def test_hammer_axes_and_old_subdue_steps_are_refunded(replayer: Replayer) -> No
         skill("1H Hammer-Axe Proficiency"),
         skill("Subdue Specialisation"),
     )
-    assert "choose 1H Sharp or 1H Blunt" in notes(replay, 1)[0]
-    assert "Subdue is now one skill" in notes(replay, 2)[0]
+    assert (
+        "choose 1H Sharp or 1H Blunt"
+        in messages(replay, 1, CharacterCheck.RULES_CHANGE)[0]
+    )
+    assert (
+        "Subdue is now one skill" in messages(replay, 2, CharacterCheck.RULES_CHANGE)[0]
+    )
     assert [r.cost for r in replay.results[1:]] == [0, 0]
 
 

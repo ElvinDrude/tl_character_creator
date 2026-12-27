@@ -1,7 +1,7 @@
 """Guild membership (race, Path, OutKingdom rules), Guild Rank, joining and leaving,
 choices made later, and guild free skills."""
 
-from tests.helpers import all_checks, casting, free, play, skill
+from tests.helpers import all_checks, casting, free, free_background, play, skill
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -19,7 +19,7 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
 )
-from tl_character_creator.engine.details import BackgroundDetail, WeaponDetail
+from tl_character_creator.engine.details import WeaponDetail
 from tl_character_creator.rules import WeaponType
 from tl_character_creator.rules.backgrounds import free_background_allowance
 
@@ -233,12 +233,6 @@ def test_free_background_skills(replayer: Replayer) -> None:
     """Backgrounds page: 4 free up to Rank 10, one more every 10 Ranks."""
     assert [free_background_allowance(r) for r in (2, 9, 10, 25)] == [4, 4, 5, 6]
 
-    def background(name: str) -> GrantFree:
-        """A free background skill, by name."""
-        detail = BackgroundDetail(name=name)
-        purchase = SkillPurchase(skill="Background Skills", detail=detail)
-        return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)
-
     nomad = [
         "Climbing",
         "Cooking",
@@ -248,7 +242,7 @@ def test_free_background_skills(replayer: Replayer) -> None:
         "Swimming",
         "Tanning",
     ]
-    free = [background(n) for n in nomad]
+    free = [free_background(n) for n in nomad]
     start = Created(race="Human", classes=["Scout"], background="Nomad")
     replay = play(replayer, start, *free[:5], EarnCP(cp=80), free[5])
     assert [all_checks(replay, i) for i in range(1, 5)] == [[]] * 4

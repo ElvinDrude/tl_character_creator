@@ -459,6 +459,7 @@ def identity_prerequisites(
 
     if base in ADEPT_ROWS and isinstance(detail, AdeptDetail):
         missing += _adept_missing(base, detail, state, engine)
+        missing += _adept_casting_missing(base, detail, state, engine)
 
     if isinstance(detail, TrapDetail):
         missing += _trap_missing(detail, state, engine)
@@ -638,6 +639,40 @@ def _adept_missing(
         missing.append(Missing(f"one of: {rules.text}"))
 
     return missing
+
+
+def _adept_casting_missing(
+    base: str, detail: AdeptDetail, state: CharacterState, engine: CostEngine
+) -> list[Missing]:
+    """A Magic / Miracle Adept needs a casting of its chain ("To learn Entangle(R)
+    extended to 40', you just need to know Entangle(R)", Skills): none held, its
+    chain's first entry is missing. A chain its list doesn't have is a detail
+    problem (`_chain_problems`), not this."""
+    if (
+        base not in (SkillName.MAGIC_ADEPT, SkillName.MIRACLE_ADEPT)
+        or detail.casting_list is None
+        or detail.chain is None
+    ):
+        return []
+
+    try:
+        listed = engine.casting_list(detail.casting_list, state.context())
+    except KeyError:
+        return []
+
+    wanted = chain_name(detail.chain)
+    chain = [e for e in listed.entries if chain_name(e.name) == wanted]
+    held = any(
+        isinstance(o.purchase, CastingPurchase)
+        and o.purchase.casting_list == listed.name
+        and chain_name(o.purchase.entry) == wanted
+        for o in state.held()
+    )
+    if held or not chain:
+        return []
+
+    first = CastingPurchase(casting_list=listed.name, entry=chain[0].name)
+    return [Missing(chain[0].name, first)]
 
 
 def _use_missing(

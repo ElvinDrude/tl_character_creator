@@ -3,6 +3,8 @@ the rules' worked examples work it out (M5b slice 2b-ii, R191-R195)."""
 
 from collections.abc import Sequence
 
+import pytest
+
 from tests.helpers import at, castings, sheet_of, skill
 from tl_character_creator.character import (
     Buy,
@@ -214,6 +216,21 @@ def test_two_schools_side_by_side(replayer: Replayer, engine: CostEngine) -> Non
     )
 
 
+def test_fire_skin_down_cast(replayer: Replayer, engine: CostEngine) -> None:
+    """797, "Down-casting": "Fire Skin 3 provides 3 points of Power Armour for 15
+    minutes. The same spell could be cast as if were one level lower (i.e. a Fire Skin
+    2) in which case it would provide 2 points of Power Armour, last for 1 hour" (the
+    Dispel Magic needed isn't shown)."""
+    events = [EARTH_MAGE, *chain("Fire", "Fire Skin", 1, 2, 3)]
+    rows = [
+        (c.duration, c.castings, at(c).power) for c in what_if(replayer, engine, events)
+    ]
+    assert rows[:2] == [
+        ("15 minutes", ["Fire Skin 3"], 3),
+        ("1 hour", ["Fire Skin 3 as Fire Skin 2"], 2),
+    ]
+
+
 def test_bless_on_a_person_is_a_note(replayer: Replayer, engine: CostEngine) -> None:
     """Castings page: "A Bless 3 is then cast on him, which gives him 6 points of
     Normal Armour and 3 points of Power Armour against Undead attacks" (R193)."""
@@ -223,6 +240,57 @@ def test_bless_on_a_person_is_a_note(replayer: Replayer, engine: CostEngine) -> 
         0,
         "Bless 3: 6 Normal armour against Undead attacks",
     )
+
+
+def test_iron_skin_and_bless_together(replayer: Replayer, engine: CostEngine) -> None:
+    """797, "Stacking Defensive Spells/Miracles": "G'mord has an Iron Skin 4 cast on
+    him, giving him 4 points of Normal Armour. A Bless 3 is then cast on him, which
+    gives him 6 points of Normal Armour and 3 points of Power Armour against Undead
+    attacks": both in one row, Bless as notes (R193)."""
+    both = Created(race="Human", classes=["Mage", "Priest"], cp=3000, path="Life")
+    events = [both, *IRON_SKIN_4, *chain("Life", "Bless", 1, 2, 3)]
+    case = row(what_if(replayer, engine, events), ["Iron Skin 4", "Bless 3"])
+    assert at(case).normal == 4
+    assert [note.split(" against")[0] for note in case.notes] == [
+        "Bless 3: 6 Normal armour",
+        "Bless 3: 3 Power armour",
+    ]
+
+
+def test_bless_and_life_shield_together(replayer: Replayer, engine: CostEngine) -> None:
+    """797: "Myrtal, a Priestess of Freedom ... casts Bless 4 and Life Shield 1 which
+    are both from the same Principle of Life": both in one row (R193, R194); the fight
+    itself is in play."""
+    freedom = Created(race="Human", classes=["Priest"], cp=2000, path="Freedom")
+    events = [
+        freedom,
+        *chain("Life", "Bless", 1, 2, 3, 4),
+        *chain("Life", "Life Shield", 1),
+    ]
+    case = row(what_if(replayer, engine, events), ["Bless 4", "Life Shield 1"])
+    assert [note.split(":")[0] for note in case.notes] == [
+        "Bless 4",
+        "Bless 4",
+        "Life Shield 1",
+    ]
+
+
+def test_life_shield_is_a_note(replayer: Replayer, engine: CostEngine) -> None:
+    """493, "Life Shield": "Life Shield 5 can be cast as Life Shield 5 (Unholy 5) ...
+    or Life Shield 4 (Ice 3, Fire 3) for an hour": DR 5 against one type, or 4 for an
+    hour, as a note. Splitting it over two types isn't shown."""
+    life = Created(race="Human", classes=["Priest"], cp=2000, path="Life")
+    events = [life, *chain("Life", "Life Shield", 1, 2, 3, 4, 5)]
+    cases = what_if(replayer, engine, events)
+    rows = [(c.duration, c.notes[0].split(" (")[0]) for c in cases[:2]]
+    assert rows == [
+        ("15 minutes", "Life Shield 5: DR 5 against one type chosen when cast"),
+        (
+            "1 hour",
+            "Life Shield 5 as Life Shield 4: DR 4 against one type chosen when cast",
+        ),
+    ]
+    assert cases[0].armour.damage_reduction == []
 
 
 def test_elemental_protection_is_a_note_with_a_penalty(
@@ -258,6 +326,48 @@ def test_toughness_casting_adds_to_the_skill(
     assert at(case).normal == 4
 
 
+def test_damage_reduction_is_the_best_of_each_type(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787, "Damage Reduction": "Ariel is in Air Form, giving her DR 2 (Normal). A
+    friendly Light Mage casts Displacement 2 on her. As this also gives DR (Normal), it
+    provides no extra protection": DR 2 Normal (and Lightning, from Air Form), not 4."""
+    events = [
+        EARTH_MAGE,
+        *castings("Air", "Air Blast 2", "Air Form 1"),
+        *chain("Light", "Displacement", 1, 2),
+    ]
+    cases = what_if(replayer, engine, events)
+    found = {dr.against: dr.amount for dr in cases[0].armour.damage_reduction}
+    assert (cases[0].duration, found) == ("15 minutes", {"Normal": 2, "Lightning": 2})
+    normal = [
+        dr.amount
+        for case in cases
+        for dr in case.armour.damage_reduction
+        if dr.against == "Normal"
+    ]
+    assert max(normal) == 2
+
+
+def test_damage_reduction_is_defensive(replayer: Replayer, engine: CostEngine) -> None:
+    """797: "Dapple, a Light Mage, is under the effects of the defensive Earth spell
+    Iron Skin 6 when she casts the Light spell Displacement 3 on herself. As
+    Displacement is also a defensive spell, it bounces" (R196): never in one row."""
+    events = [
+        EARTH_MAGE,
+        *castings("Earth", "Mend (T)", "Iron Skin 2", "Iron Skin 4", "Iron Skin 6"),
+        *chain("Light", "Displacement", 1, 2, 3),
+    ]
+    cases = what_if(replayer, engine, events)
+    assert cases[0].castings == ["Iron Skin 6"]
+    assert not [
+        c
+        for c in cases
+        if any("Iron Skin" in name for name in c.castings)
+        and any("Displacement" in name for name in c.castings)
+    ]
+
+
 def test_earth_form_stacks_with_metal_immunity(
     replayer: Replayer, engine: CostEngine
 ) -> None:
@@ -272,11 +382,29 @@ def test_earth_form_stacks_with_metal_immunity(
     assert (found["Metal"], at(case).power) == (12, 2)
 
 
+@pytest.mark.parametrize(
+    ("dexterity", "fur_skin", "manoeuvre", "usable"),
+    [
+        (2, 10, 0, 0),
+        (2, 10, 1, 1),
+        (2, 10, 2, 2),
+        (5, 2, 0, 3),
+        (5, 2, 1, 4),
+        (5, 2, 2, 5),
+    ],
+)
 def test_an_animal_druid_s_fur_skin_penalty(
-    replayer: Replayer, engine: CostEngine
+    replayer: Replayer,
+    engine: CostEngine,
+    dexterity: int,
+    fur_skin: int,
+    manoeuvre: int,
+    usable: int,
 ) -> None:
     """Druids page, "Animal": "Tiddles has a Fur Skin 10 running and has Dexterity 2 ...
-    If he has Manoeuvre in Armour 1 he can use of 1 point of his Dexterity"."""
+    If he has Manoeuvre in Armour 1 he can use of 1 point of his Dexterity"; and "has a
+    Fur Skin 2 running and has Dexterity 5. If he has Manoeuvre in Armour 0 he can use
+    of 3 points of his Dexterity" (e.g. 4 with Manoeuvre in Armour 1)."""
     druid = Created(
         race="Elf",
         classes=["Priest"],
@@ -286,25 +414,26 @@ def test_an_animal_druid_s_fur_skin_penalty(
     )
     events = [
         druid,
-        skill("Dexterity", 1),
-        skill("Dexterity", 2),
-        skill("Manoeuvre in Armour", 1),
-        *chain("Animal", "Fur Skin", 2, 4, 6, 8, 10),
+        *(skill("Dexterity", n) for n in range(1, dexterity + 1)),
+        *(skill("Manoeuvre in Armour", n) for n in range(1, manoeuvre + 1)),
+        *chain("Animal", "Fur Skin", *range(2, fur_skin + 1, 2)),
     ]
     case = what_if(replayer, engine, events)[0]
-    assert (at(case).normal, case.armour.dexterity) == (10, 1)
+    assert (at(case).normal, case.armour.dexterity) == (fur_skin, usable)
 
 
 def test_a_bladesinger_s_mystic_armour_trade(
     replayer: Replayer, engine: CostEngine
 ) -> None:
-    """Bladesingers page: "Agincourt is fighting Orcs doing only Normal damage so casts
-    Mystic Armour 4, modify it to provide 8 points of Normal protection"."""
+    """87, Bladesingers: "Agincourt is fighting Orcs doing only Normal damage so casts
+    Mystic Armour 4, modify it to provide 8 points of Normal protection"; against a
+    Fire Mage he modifies it "to provide 4 points of Power protection (and 4 points of
+    Normal protection)": the untraded row."""
     bladesinger = Created(
         race="Elf", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Bladesingers")
     )
     events = [bladesinger, *chain("Spellsword", "Mystic Armour", 1, 2, 3, 4)]
-    normal = what_if(replayer, engine, events)[0]
+    normal, power = what_if(replayer, engine, events)[:2]
     assert (
         normal.best_for,
         at(normal).normal,
@@ -314,6 +443,7 @@ def test_a_bladesinger_s_mystic_armour_trade(
         8,
         0,
     )
+    assert (power.best_for, at(power).normal, at(power).power) == (BestFor.POWER, 4, 4)
 
 
 # Types: Defensive, Armouring ---------------------------------------------------------

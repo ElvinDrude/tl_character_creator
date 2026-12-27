@@ -1,10 +1,11 @@
 """Guild choices whose picks name a value: a chain, a skill, a level, free text."""
 
-from tests.helpers import casting, checks, play
+from tests.helpers import casting, checks, member, play, ritual
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
     Created,
+    EarnCP,
     GuildJoining,
     MakeChoice,
     Replayer,
@@ -19,6 +20,7 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
 )
+from tl_character_creator.rules import DataSet
 
 
 def chain(casting_list: str, name: str) -> ChoiceValue:
@@ -166,13 +168,49 @@ def test_freedom_halves_a_ritual_level(engine: CostEngine) -> None:
     value = ChoiceValue(skill="Magic Ritual", casting_list="Fire", level=0)
     picked = seeker(["Priest"], value)
 
-    def ritual(level: int) -> SkillPurchase:
-        """A Magic Ritual (Fire) level."""
-        return SkillPurchase(skill="Magic Ritual", level=level, casting_list="Fire")
+    zero, one = ritual("Fire", 0).purchase, ritual("Fire", 1).purchase
+    full = engine.price(zero, plain).cost
+    assert engine.price(zero, picked).cost == full // 2
+    assert engine.price(one, picked).cost == engine.price(one, plain).cost
 
-    full = engine.price(ritual(0), plain).cost
-    assert engine.price(ritual(0), picked).cost == full // 2
-    assert engine.price(ritual(1), picked).cost == engine.price(ritual(1), plain).cost
+
+def test_lilium_halves_two_ritual_levels(replayer: Replayer) -> None:
+    """82, Freedom: "Lilium has Magic Ritual (Fire 0). She uses her Freedom bonus at
+    Guild Rank 10 to learn Magic Ritual (Fire 1) at half cost. She subsequently uses
+    her bonus at Guild Rank 20 to learn Magic Ritual (Fire 2) at half cost." One pick
+    per 10 Guild Ranks: a second at Guild Rank 10 is blocked."""
+    lilium = member("Temple of Freedom", ["Priest"], cp=100, path="Freedom")
+
+    def pick(level: int) -> MakeChoice:
+        """A Magic pick naming a Magic Ritual (Fire) level."""
+        value = ChoiceValue(skill="Magic Ritual", casting_list="Fire", level=level)
+        return MakeChoice(
+            choice="freedom_half_cost_skill", option="Magic skill", value=value
+        )
+
+    full = play(
+        replayer,
+        lilium,
+        ritual("Fire", 0),
+        ritual("Fire", 1),
+        EarnCP(cp=100),
+        ritual("Fire", 2),
+    )
+    assert [full.results[i].cost for i in (2, 4)] == [37, 38]
+    replay = play(
+        replayer,
+        lilium,
+        ritual("Fire", 0),
+        pick(1),
+        ritual("Fire", 1),
+        EarnCP(cp=100),  # Guild Rank 20
+        pick(2),
+        ritual("Fire", 2),
+    )
+    assert [checks(replay, i) for i in (2, 5)] == [[], []]
+    assert [replay.results[i].cost for i in (3, 6)] == [18, 19]  # 37 / 2, 38 / 2
+    early = play(replayer, lilium, ritual("Fire", 0), pick(1), pick(2))
+    assert checks(early, 3) == [GUILD]
 
 
 def test_freedom_magic_picks_stop_at_mage_cost(engine: CostEngine) -> None:
@@ -205,6 +243,25 @@ def test_amazon_ability_level_set_by_the_rank_when_chosen(replayer: Replayer) ->
     assert checks(play(replayer, young, ability(2)), 1) == [GUILD]  # Rank 19
 
 
+def test_laughs_at_death_takes_a_level_6_ability(
+    replayer: Replayer, data: DataSet
+) -> None:
+    """537, Amazons: "Laughs at Death ... chooses Heal Life 39 at Rank 60" (Casting
+    Level 6, in the 0-6 of Rank 60); at Rank 59, only 0-4."""
+    level = next(
+        e.level
+        for line in data.casting_list("Life").lines
+        for e in line.entries
+        if e.name == "Heal Life 39"
+    )
+    assert level == 6
+    heal = MakeChoice(choice="amazon_fabled_ability", value=text("Heal Life 39", level))
+    amazon = Created(race="Amazon", classes=["Battlestrider"], cp=600)
+    assert checks(play(replayer, amazon, heal), 1) == []
+    younger = amazon.model_copy(update={"cp": 590})
+    assert checks(play(replayer, younger, heal), 1) == [GUILD]
+
+
 def test_amazon_immunity_shows_on_the_sheet(
     replayer: Replayer, engine: CostEngine
 ) -> None:
@@ -223,33 +280,41 @@ def test_amazon_immunity_shows_on_the_sheet(
 
 def test_artificer_expertise_per_five_item_levels(replayer: Replayer) -> None:
     """Artificers, Ylevn: Enchant Item (Earth) 0-1, (Fire) 0 and Consecrate Item
-    (Freedom) 0-1 are 5 levels, so one item type."""
-    artificer = Created(
-        race="Human",
-        classes=["Mage"],
-        cp=300,
-        path="Freedom",
-        joins=GuildJoining(guild="Artificers"),
-    )
-
-    def level(skill: str, casting_list: str, n: int) -> Buy:
-        """Buy a level of an item-making skill for a list."""
-        purchase = SkillPurchase(skill=skill, level=n, casting_list=casting_list)
-        return Buy(purchase=purchase)
+    (Freedom) 0-1 are 5 levels, so one item type. After "Enchant Item(Earth) 2
+    Enchant Item(Fire) 1 Enchant Item(General) 1 Consecrate Item(Freedom) 1 Consecrate
+    Item(Life) 0" (10 levels) "she can choose to further improve her skill with
+    Potions, or choose a different magic item type"."""
+    artificer = member("Artificers", ["Mage"], cp=300, path="Freedom")
 
     levels = [
-        level("Enchant Item", "Earth", 0),
-        level("Enchant Item", "Earth", 1),
-        level("Enchant Item", "Fire", 0),
-        level("Consecrate Item", "Freedom", 0),
+        ritual("Earth", 0, "Enchant Item"),
+        ritual("Earth", 1, "Enchant Item"),
+        ritual("Fire", 0, "Enchant Item"),
+        ritual("Freedom", 0, "Consecrate Item"),
     ]
     potions = MakeChoice(choice="artificer_item_expertise", value=text("Potion"))
     short = play(replayer, artificer, *levels, potions)
     assert checks(short, 5) == [GUILD]  # 4 levels
     enough = play(
-        replayer, artificer, *levels, level("Consecrate Item", "Freedom", 1), potions
+        replayer, artificer, *levels, ritual("Freedom", 1, "Consecrate Item"), potions
     )
     assert checks(enough, 6) == []
+    more = [  # Earth 0-2, Fire 0-1, General 0-1, Freedom 0-1, Life 0: 10 levels
+        ritual("Earth", 2, "Enchant Item"),
+        ritual("Fire", 1, "Enchant Item"),
+        ritual("General", 0, "Enchant Item"),
+        ritual("General", 1, "Enchant Item"),
+        ritual("Life", 0, "Consecrate Item"),
+    ]
+    first = [*levels, ritual("Freedom", 1, "Consecrate Item"), potions]
+    nine = play(replayer, artificer, *first, *more[:4], potions)
+    assert checks(nine, 11) == [GUILD]
+    wands = MakeChoice(choice="artificer_item_expertise", value=text("Wand"))
+    ten = play(replayer, artificer, *first, *more, potions, wands)
+    assert checks(ten, 12) == []  # Potions again
+    assert checks(ten, 13) == [GUILD]  # a third pick needs 15 levels
+    other = play(replayer, artificer, *first, *more, wands)
+    assert checks(other, 12) == []  # or a different item type
 
 
 def test_paladin_vows_once_from_their_guild_rank(replayer: Replayer) -> None:

@@ -7,7 +7,7 @@ from collections.abc import Sequence
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import piece
+from tests.helpers import member, piece
 from tl_character_creator.character import (
     Buy,
     Character,
@@ -44,13 +44,6 @@ from tl_character_creator.rules.equipment import (
     Quality,
 )
 from tl_character_creator.rules.favour import BoonKind
-
-
-def member(guild: str, race: str = "Human", cp: int = 50) -> Created:
-    """A new member of the guild."""
-    return Created(
-        race=race, classes=["Warrior"], cp=cp, joins=GuildJoining(guild=guild)
-    )
 
 
 def replay(

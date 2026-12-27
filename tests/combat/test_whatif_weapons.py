@@ -3,20 +3,21 @@ slice 1b, R162, R163, R169-R174)."""
 
 from collections.abc import Sequence
 
-from tests.helpers import calls, castings, sheet_of, skill, strength
+from tests.helpers import calls, castings, sheet_of, skill, strength, weapon_skill
 from tl_character_creator.character import (
     Buy,
     Created,
     Event,
     Replayer,
 )
-from tl_character_creator.character.inventory import WeaponItem
+from tl_character_creator.character.inventory import WeaponFocus, WeaponItem
 from tl_character_creator.character.whatif import BestFor, WeaponWhatIf
 from tl_character_creator.engine import (
     CostEngine,
     SkillPurchase,
     WeaponDetail,
 )
+from tl_character_creator.engine.details import FavouredDetail
 from tl_character_creator.rules.equipment import Material, Quality
 from tl_character_creator.rules.weapons import WeaponType
 
@@ -39,24 +40,172 @@ def damages(weapon: WeaponWhatIf) -> dict[str | None, int]:
 MAGE = Created(race="Human", classes=["Mage"], cp=2000)
 
 
+ONE_SHARP = WeaponType.ONE_HANDED_SHARP
+TRACI = [
+    Created(race="Human", classes=["Priest"], cp=800, path="Order"),
+    skill("Strength"),
+    skill("Double Strength"),
+    *castings("Order", "Strengthen 0", "Strengthen 1", "Strengthen 2"),
+]
+TRACI_SWORD = WeaponItem(weapon="1H Sword", quality=Quality.SUPERIOR)
+
+
 def test_traci(replayer: Replayer, engine: CostEngine) -> None:
     """787: Traci, with Double Strength and no skill, holds "a superior 1H sword, which
     currently has a Strengthen 2 running on it ... she is only doing 4 Normal
     damage" (9, halved)."""
-    priest = Created(race="Human", classes=["Priest"], cp=800, path="Order")
-    events = [
-        priest,
-        skill("Strength"),
-        skill("Double Strength"),
-        *castings("Order", "Strengthen 0", "Strengthen 1", "Strengthen 2"),
-    ]
-    sword = WeaponItem(weapon="1H Sword", quality=Quality.SUPERIOR)
-    [weapon] = what_if(replayer, engine, events, sword)
+    [weapon] = what_if(replayer, engine, TRACI, TRACI_SWORD)
     first = weapon.cases[0]
     assert (first.duration, first.damage.damage, first.castings) == (
         "15 minutes",
         4,
         ["Strengthen 2"],
+    )
+
+
+def test_traci_with_the_skill(replayer: Replayer, engine: CostEngine) -> None:
+    """787: "If she had the skill 1H Sharp Proficiency she would do 9 Normal damage":
+    the superior sword (4 + 1), Strengthen 2 and Double Strength (+2)."""
+    events = [*TRACI, *weapon_skill("1H Weapon", ONE_SHARP, 1)]
+    [weapon] = what_if(replayer, engine, events, TRACI_SWORD)
+    first = weapon.cases[0]
+    assert (first.duration, first.damage.damage, first.castings) == (
+        "15 minutes",
+        9,
+        ["Strengthen 2"],
+    )
+
+
+FLAME_BLADE_2 = castings("Fire", "Flame Blade 0", "Flame Blade 1", "Flame Blade 2")
+GRAZER = [MAGE, *weapon_skill("1H Weapon", ONE_SHARP, 1), *strength(1), *FLAME_BLADE_2]
+"""787: Grazer, with 1H Sharp Proficiency and Strength, and a Flame Blade 2 (cast by
+himself here, as the what-if has only the character's own castings)."""
+
+
+def test_grazer_s_flame_blade(replayer: Replayer, engine: CostEngine) -> None:
+    """787, "Power Damage": "Blaze casts a Flame Blade 2 on Grazer's sword ... Grazer's
+    player now calls "Sharp 6, Fire 2"": Sharp 5, not 6, as in "Normal Damage" (4 +
+    1): a mistake in the example (the user, 2026-12-27). Calling only "Fire 2" when
+    nothing else hurts is in play."""
+    [sword] = what_if(replayer, engine, GRAZER, WeaponItem(weapon="1H Sword"))
+    first = sword.cases[0]
+    assert (first.duration, first.damage.damage, calls(first)) == (
+        "15 minutes",
+        5,
+        ["Fire 2"],
+    )
+
+
+MAGE_PRIEST = Created(race="Human", classes=["Mage", "Priest"], cp=2000, path="Life")
+"""A caster of spells and miracles (Life: Bless)."""
+
+
+def test_grazer_s_flame_blade_and_bless(replayer: Replayer, engine: CostEngine) -> None:
+    """787, "Power Damage": "Carlsberg casts Bless 4 on Grazer's sword, which still has
+    the Flame Blade 2 active. Grazer's player now calls "Sharp 6, Fire 2, Holy 4"": a
+    spell and a miracle both count, so one row calls both (Sharp 5, as in Grazer's
+    Normal damage: the example's 6 is a mistake)."""
+    events = [
+        MAGE_PRIEST,
+        *weapon_skill("1H Weapon", ONE_SHARP, 1),
+        *strength(1),
+        *FLAME_BLADE_2,
+        *castings("Life", "Bless 1", "Bless 2", "Bless 3", "Bless 4"),
+    ]
+    [sword] = what_if(replayer, engine, events, WeaponItem(weapon="1H Sword"))
+    first = sword.cases[0]
+    assert (first.duration, first.damage.damage) == ("15 minutes", 5)
+    assert sorted((c.call, c.amount) for c in first.power) == [("Fire", 2), ("Holy", 4)]
+
+
+def test_caffrey_s_bless_and_ice_blade(replayer: Replayer, engine: CostEngine) -> None:
+    """797, "Stacking Weapon Spells/Miracles": Caffrey "has cast Bless 3 on his Staff
+    and a friendly Mage has also cast Ice Blade 2 on it. Against the Skeletons, he
+    calls "6 Holy 3" and against the Orc he calls "6 Ice 2"": one row with both
+    calls."""
+    staff = WeaponDetail(type=WeaponType.STAFF)
+    events = [
+        MAGE_PRIEST,
+        skill("Staff Proficiency", detail=staff),
+        *castings("Life", "Bless 1", "Bless 2", "Bless 3"),
+        *castings("Water", "Ice Blade 1", "Ice Blade 2"),
+    ]
+    [found] = what_if(replayer, engine, events, WeaponItem(weapon="2H Staff"))
+    first = found.cases[0]
+    assert first.duration == "15 minutes"
+    assert sorted((c.call, c.amount) for c in first.power) == [("Holy", 3), ("Ice", 2)]
+
+
+def test_reena_s_cold_iron_sword_with_a_flame_blade(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """787, "Weapon Material": Reena's "Superior Cold Iron 1H Sword" with 1H Sharp
+    Proficiency and Strength: "If she also had a Flame Blade 2 on the weapon, she would
+    call "Cold Iron 6 Fire 2"": 6 with the material in the weapon's name, and Fire 2."""
+    reena = WeaponItem(
+        weapon="1H Sword", quality=Quality.SUPERIOR, material=Material.COLD_IRON
+    )
+    [sword] = what_if(replayer, engine, GRAZER, reena)
+    first = sword.cases[0]
+    assert (sword.item, first.damage.damage, calls(first)) == (
+        "Superior Cold Iron 1H Sword (Sharp)",
+        6,
+        ["Fire 2"],
+    )
+
+
+def test_a_flame_blade_on_a_longbow(replayer: Replayer, engine: CostEngine) -> None:
+    """797, "Blade Effects and Bows": "Hawkeye casts Flame Blade 2 on his longbow.
+    Whilst this is in effect he can add "Fire 2" to any arrow he shoots"."""
+    events = [MAGE, *weapon_skill("Longbow", WeaponType.LONGBOW, 1), *FLAME_BLADE_2]
+    [bow] = what_if(replayer, engine, events, WeaponItem(weapon="Longbow"))
+    first = bow.cases[0]
+    assert (first.duration, first.castings, calls(first)) == (
+        "15 minutes",
+        ["Flame Blade 2"],
+        ["Fire 2"],
+    )
+
+
+def test_a_chaos_blade(replayer: Replayer, engine: CostEngine) -> None:
+    """798, "Chaos Blade": "The Raven wields a normal 2H sword with Specialisation and
+    no Strength. Calamity casts a standard (15 minute duration) Chaos Blade 2 on it.
+    Hence The Raven is doing 8 Chaos 2": 9 Chaos 2, as the base is 7 and
+    Specialisation adds 2: a mistake in the miracle's description (the user,
+    2026-12-27). The base lost when it expires isn't modelled."""
+    events = [
+        Created(race="Human", classes=["Priest"], cp=2000, path="Chaos"),
+        *weapon_skill("2H Weapon", WeaponType.TWO_HANDED_SHARP, 2),
+        *castings("Chaos", "Chaos Blade 1", "Chaos Blade 2"),
+    ]
+    [sword] = what_if(replayer, engine, events, WeaponItem(weapon="2H Sword"))
+    first = sword.cases[0]
+    assert (first.duration, first.damage.damage, calls(first)) == (
+        "15 minutes",
+        9,
+        ["Chaos 2"],
+    )
+
+
+def test_a_cast_on_a_favoured_weapon_is_limited_to_its_own_base(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799, "Favoured Weapon": "If you have a sword doing base damage 4, Favoured Weapon
+    allows you to do base damage 5, the most you can cast on it is still a Strengthen
+    4/Blade Sharp 4": Blade Sharp 5 adds 4, so 4 + 1 + 4."""
+    events = [
+        MAGE,
+        *weapon_skill("1H Weapon", ONE_SHARP, 1),
+        skill("Favoured Weapon", detail=FavouredDetail(type=ONE_SHARP)),
+        *castings("Earth", "Mend (T)", *(f"Blade Sharp {n}" for n in range(1, 6))),
+    ]
+    favoured = WeaponItem(weapon="1H Sword", focus=WeaponFocus.FAVOURED)
+    [sword] = what_if(replayer, engine, events, favoured)
+    first = sword.cases[0]
+    assert (first.best_for, first.castings, first.damage.damage) == (
+        BestFor.NORMAL,
+        ["Blade Sharp 5"],
+        9,
     )
 
 
@@ -164,6 +313,30 @@ def test_shillelagh_only_on_non_metal_weapons(
     )
     assert [w.item for w in found] == ["2H Staff (Blunt)"]
     assert found[0].cases[0].castings == ["Shillelagh 2"]
+
+
+def test_silvanus_s_shillelagh(replayer: Replayer, engine: CostEngine) -> None:
+    """528, "Shillelagh": "Silvanus uses a wooden club with which is he proficient,
+    thus causing 3 points per blow. When he casts Shillelagh 2 on the weapon he can
+    chose to have the club do 5 points per blow or do an additional 2 points of Power
+    Damage"."""
+    events = [
+        Created(race="Elf", classes=["Priest"], cp=2000, path="Nature"),
+        *weapon_skill("1H Weapon", WeaponType.ONE_HANDED_BLUNT, 1),
+        *castings("Tree", "Trip", "Shillelagh 0", "Shillelagh 1", "Shillelagh 2"),
+    ]
+    [club] = what_if(replayer, engine, events, WeaponItem(weapon="1H Club"))
+    normal, power = club.cases[:2]
+    assert (normal.best_for, normal.damage.damage, calls(normal)) == (
+        BestFor.NORMAL,
+        5,
+        [],
+    )
+    assert (power.best_for, power.damage.damage, calls(power)) == (
+        BestFor.POWER,
+        3,
+        ["Sap 2"],
+    )
 
 
 def test_shillelagh_power_is_capped_at_the_base_with_quality(

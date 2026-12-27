@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import checks, play
+from tests.helpers import adept, all_checks, casting, checks, free_background, play
 from tl_character_creator.character import (
     AdeptSkill,
     AdjustFavour,
@@ -15,6 +15,7 @@ from tl_character_creator.character import (
     GiftOfWealth,
     GrantFree,
     GuildJoining,
+    Replay,
     Replayer,
     SpecialTuition,
     SpendFavour,
@@ -23,11 +24,11 @@ from tl_character_creator.character import (
     character_sheet,
     favour_ledger,
 )
-from tl_character_creator.character.events import FreeSource
 from tl_character_creator.engine import (
     AdeptDetail,
     BackgroundDetail,
     CastingPurchase,
+    Check,
     ChoiceValue,
     CostEngine,
     Purchase,
@@ -46,8 +47,17 @@ def tuition(kind: TuitionKind, *purchases: Purchase) -> SpendFavour:
     return SpendFavour(boon=Tuition(tuition=kind, purchases=list(purchases)))
 
 
+def training(replay: Replay, index: int) -> list[str]:
+    """One event's Advanced Training findings: "not_taught", or "taught_if" for what
+    Special Tuition opens."""
+    wanted = (Check.NOT_TAUGHT, Check.TAUGHT_IF)
+    return [f.check for f in replay.results[index].findings if f.check in wanted]
+
+
 FAVOUR = CharacterCheck.FAVOUR
 BLOCK = Severity.BLOCK
+NOT_TAUGHT = [Check.NOT_TAUGHT]
+TAUGHT = [Check.TAUGHT_IF]
 
 
 # The ledger -------------------------------------------------------------------------
@@ -73,6 +83,18 @@ def test_favour_due_adjusted_and_spent(replayer: Replayer, engine: CostEngine) -
     assert (ledger.due, ledger.adjustment, ledger.balance) == (2, 1, -1)
     assert ledger.spent[0] == ("Gift of Wealth: Superior sword (up to 21 groats)", 1)
     assert character_sheet(replay.state, engine).favour == ledger
+
+
+def test_delayed_favour_is_an_adjustment(replayer: Replayer) -> None:
+    """650: Marshall Eorith "insulted the Baron ... her next point of Kingdom Favour
+    was delayed by 10 ranks": a -1 adjustment with a note (R133); holding it back until
+    a Rank isn't modelled."""
+    eorith = Created(race="Human", classes=["Warrior"], cp=400)  # Rank 40: 2 due
+    delay = AdjustFavour(amount=-1, note="insulted the Baron: delayed by 10 Ranks")
+    replay = play(replayer, eorith, delay)
+    assert checks(replay, 1) == []
+    ledger = favour_ledger(replay.state)
+    assert (ledger.due, ledger.adjustment, ledger.balance) == (2, -1, 1)
 
 
 def test_gift_of_wealth_equipment_needs_its_rank(replayer: Replayer) -> None:
@@ -147,6 +169,27 @@ def test_adept_skill_is_free_at_its_level(replayer: Replayer) -> None:
     assert (FAVOUR, BLOCK) in checks(replay, 2)
 
 
+def test_tinker_takes_two_adepts(replayer: Replayer) -> None:
+    """650, Adept Skill: "Tinker has 4 Kingdom Favour points. She chooses to exchange
+    this for 1 use of Piercing (2H Spear) costing 1 Point and 1 use of Through (2H
+    Spear) costing 3 Points"."""
+    tinker = Created(race="Human", classes=["Warrior"], cp=800)  # Rank 80: 4 due
+
+    adepts = [
+        adept("Weapon Adept", "Piercing", 1, type=WeaponType("2H Polearm")),
+        adept("Weapon Adept", "Through", 3, type=WeaponType("2H Polearm")),
+    ]
+    replay = play(
+        replayer, tinker, *[SpendFavour(boon=AdeptSkill(purchase=a)) for a in adepts]
+    )
+    assert [r.cost for r in replay.results[1:]] == [0, 0]
+    assert all(replay.state.owns(a) for a in adepts)
+    ledger = favour_ledger(replay.state)
+    assert [favour for _, favour in ledger.spent] == [1, 3]
+    assert ledger.balance == 0
+    assert replay.unapproved == []
+
+
 def test_special_tuition_counts_as_training(replayer: Replayer) -> None:
     """650: "the ability to purchase 1 skill that they would not normally have access
     to": Lethal Strike is [RESTRICTED] without a guild's Advanced Training."""
@@ -165,9 +208,85 @@ def test_special_tuition_counts_as_training(replayer: Replayer) -> None:
     assert (FAVOUR, BLOCK) in checks(play(replayer, scout, SpendFavour(boon=two)), 1)
 
 
+def test_restricted_tuition_for_a_level_of_a_school(replayer: Replayer) -> None:
+    """650, Special Tuition (Restricted): Giselle, a Paladin, "asks the Kingdom very
+    nicely for level 5 Earth spells. They can learn Earth spells to Level 5, but not
+    Water spells" (nor level 6 Earth ones)."""
+    giselle = Created(
+        race="Human", classes=["Mage"], cp=600, joins=GuildJoining(guild="Paladins")
+    )
+    earth = ChoiceValue(casting_list="Earth", level=5)
+    replay = play(
+        replayer,
+        giselle,
+        SpendFavour(boon=SpecialTuition(opens=[earth], restricted=True)),
+        casting("Earth", "Endurance 18"),  # level 5
+        casting("Earth", "Endurance 21"),  # level 6
+        casting("Water", "Ice Dart 10"),  # level 5
+    )
+    assert [training(replay, i) for i in (2, 3, 4)] == [TAUGHT, NOT_TAUGHT, NOT_TAUGHT]
+
+
+def test_restricted_tuition_for_a_chain(replayer: Replayer) -> None:
+    """650, Special Tuition (Restricted): "Biscuit has been a very good Artificer and
+    asks the Kingdom for teaching in Dispel Miracle. They can learn Dispel Miracle to
+    level 10"."""
+    biscuit = Created(
+        race="Human",
+        classes=["Priest"],
+        cp=1500,
+        path="Chaos",
+        joins=GuildJoining(guild="Artificers"),
+    )
+    chain = ChoiceValue(casting_list="Chaos", chain="Dispel Miracle")
+    tuition = SpendFavour(boon=SpecialTuition(opens=[chain], restricted=True))
+    dispels = [casting("Chaos", f"Dispel Miracle {n}") for n in range(11)]
+    untaught = play(replayer, biscuit, *dispels)
+    assert [training(untaught, n + 1) for n in range(5, 11)] == [NOT_TAUGHT] * 6
+    taught = play(replayer, biscuit, tuition, *dispels)
+    assert [training(taught, n + 2) for n in range(5, 11)] == [TAUGHT] * 6
+
+
+def test_restricted_tuition_for_three_castings(replayer: Replayer) -> None:
+    """650, Special Tuition (Restricted): "Warden Elvin is an Earth Warden ... he uses
+    Special Tuition to be taught Spell Weave 6, Spell Weave 7 and Flame Blade 6" (not
+    Spell Weave 5 or Flame Blade 5, which he'd need first)."""
+    elvin = Created(
+        race="Elf",
+        classes=["Mage"],
+        cp=900,
+        joins=GuildJoining(
+            guild="Wardens",
+            choices={
+                "warden_casting_bonus": ["Mage weapon enhancing"],
+                "warden_weapon_chain": ["2H Weapon"],
+            },
+        ),
+    )
+    opens = [
+        ChoiceValue(casting_list="General", chain="Spell Weave", level=6),
+        ChoiceValue(casting_list="General", chain="Spell Weave", level=7),
+        ChoiceValue(casting_list="Fire", chain="Flame Blade", level=6),
+    ]
+    replay = play(
+        replayer,
+        elvin,
+        SpendFavour(boon=SpecialTuition(opens=opens, restricted=True)),
+        casting("Earth", "Endurance 3"),  # Earth primary
+        *[casting("General", f"Spell Weave {n}") for n in range(8)],
+        *[casting("Fire", f"Flame Blade {n}") for n in range(7)],
+    )
+    assert checks(replay, 1) == [(FAVOUR, Severity.WARNING)]  # Character Ref approval
+    spell_weave = [training(replay, n + 3) for n in (5, 6, 7)]
+    assert spell_weave == [NOT_TAUGHT, TAUGHT, TAUGHT]
+    flame_blade = [training(replay, n + 11) for n in (5, 6)]
+    assert flame_blade == [NOT_TAUGHT, TAUGHT]
+
+
 def test_arcane_tuition_archibald(replayer: Replayer) -> None:
     """650, Archibald: a Human Mage following Might bought Control Undead 1 at 18;
-    Arcane Tuition buys Control Undead 2 at Priest cost, 10 instead of 30."""
+    Arcane Tuition buys Control Undead 2 at Priest cost, 10 instead of 30. "He could
+    not use it to learn Control Undead 3" (level 5: no access without a request)."""
     archibald = Created(race="Human", classes=["Mage"], cp=200, path="Might")
     first = Buy(
         purchase=CastingPurchase(casting_list="Death", entry="Control Undead 1")
@@ -178,6 +297,15 @@ def test_arcane_tuition_archibald(replayer: Replayer) -> None:
     assert replay.results[2].cost == 10
     full = play(replayer, archibald, first, Buy(purchase=second))
     assert full.results[2].cost == 30
+    third = CastingPurchase(casting_list="Death", entry="Control Undead 3")
+    replay = play(
+        replayer,
+        archibald,
+        first,
+        tuition(TuitionKind.ARCANE, second),
+        tuition(TuitionKind.ARCANE, third),
+    )
+    assert (Check.REQUEST, Severity.WARNING) in all_checks(replay, 3)  # level 5
 
 
 def test_battle_tuition_caled(replayer: Replayer) -> None:
@@ -236,14 +364,8 @@ def test_background_apprenticeship_is_outside_the_limit(replayer: Replayer) -> N
     of background skills"."""
     scout = Created(race="Human", classes=["Scout"], background="Nomad")
 
-    def background(name: str) -> GrantFree:
-        """A free background skill at Proficiency."""
-        detail = BackgroundDetail(name=name)
-        purchase = SkillPurchase(skill="Background Skills", detail=detail)
-        return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)
-
     apprentice = SpendFavour(boon=BackgroundApprenticeship(skill="Scribing"))
-    free = [background(n) for n in ("Climbing", "Cooking", "Riding", "Rowing")]
+    free = [free_background(n) for n in ("Climbing", "Cooking", "Riding", "Rowing")]
     replay = play(replayer, scout, apprentice, *free)
     assert replay.results[1].cost == 0
     assert [checks(replay, i) for i in range(2, 6)] == [[], [], [], []]  # 4 still free

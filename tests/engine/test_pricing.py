@@ -16,6 +16,12 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.engine.details import FavouredDetail, WeaponDetail
 from tl_character_creator.rules import WeaponType
+from tl_character_creator.rules.skill_names import (
+    MasteryStep,
+    SkillChain,
+    SkillName,
+    chain_step,
+)
 from tl_character_creator.rules.stats import Stat
 
 SHARP = WeaponDetail(type=WeaponType("1H Sharp"))
@@ -78,10 +84,23 @@ def test_threshold_bands(engine: CostEngine) -> None:
 
 
 def test_talisman_levels_cost_n_plus_level(engine: CostEngine) -> None:
-    """Skills page: Adiuvo, an Elf Mage, Create Talisman 3 = 3 + 4 + 5 CP."""
+    """Skills page (799, Create Talisman): Adiuvo, an Elf Mage, "has the skill Create
+    Talisman 3 (which cost him 3CPs + 4CPs + 5CPs = 12CPs)"."""
     adiuvo = PricingContext(race="Elf", classes=["Mage"])
     steps = [SkillPurchase(skill="Create Talisman", level=n) for n in (1, 2, 3)]
-    assert sum(p.cost for p in engine.price_all(steps, adiuvo)) == 12
+    costs = [p.cost for p in engine.price_all(steps, adiuvo)]
+    assert costs == [3, 4, 5]
+    assert sum(costs) == 12
+
+
+def test_holy_symbol_levels_cost_n_plus_level(engine: CostEngine) -> None:
+    """Skills page (799, Create Holy Symbol): Trantis, a Human Priest, "has the skill
+    Create Holy Symbol 3 (which cost him 3CPs + 4CPs + 5CPs = 12CPs)"."""
+    trantis = PricingContext(race="Human", classes=["Priest"])
+    steps = [SkillPurchase(skill="Create Holy Symbol", level=n) for n in (1, 2, 3)]
+    costs = [p.cost for p in engine.price_all(steps, trantis)]
+    assert costs == [3, 4, 5]
+    assert sum(costs) == 12
 
 
 def test_combined_prayer_costs_its_parts(engine: CostEngine) -> None:
@@ -210,6 +229,51 @@ def test_pathfinder_chosen_chain_at_half_cost(engine: CostEngine) -> None:
     # Without the choice, full cost.
     no_choice = pathfinder.model_copy(update={"guild": guild("Pathfinders")})
     assert cost(engine, SkillPurchase(skill="Dagger Mastery"), no_choice) == 16
+
+
+def test_gladiators_half_cost_melee_has_a_minimum_of_1(engine: CostEngine) -> None:
+    """Guilds page (77, CP Reductions): "A Half-Orc Warrior belonging to the
+    Gladiators can learn all melee weapon skills at half cost": Dagger Proficiency, base
+    1 CP, "is still 1 CP" (rounded down to 0, with a minimum of 1); Dagger
+    Specialisation, base 2 CPs, costs 1 CP."""
+    half_orc = PricingContext(race="Half-Orc", classes=["Warrior"])
+    gladiator = half_orc.model_copy(update={"guild": guild("Gladiators")})
+    steps = [
+        SkillPurchase(skill=chain_step(SkillChain.DAGGER, step))
+        for step in (MasteryStep.PROFICIENCY, MasteryStep.SPECIALISATION)
+    ]
+    assert [cost(engine, p, half_orc) for p in steps] == [1, 2]
+    assert [cost(engine, p, gladiator) for p in steps] == [1, 1]
+
+
+def test_guards_half_cost_armour(engine: CostEngine) -> None:
+    """Guilds page (77, CP Reductions): "An Elven Warrior belonging to the Guards can
+    learn all Armour skills at half cost". The page's "Leather Specialisation, base cost
+    of 3 CPs, the adjusted cost is 1 CP" is a mistake (confirmed by the user): the Elf
+    table (533) has Furs/Leather Specialisation at 6 CP for a Warrior, so the Guards'
+    half is 3."""
+    elf = PricingContext(race="Elf", classes=["Warrior"])
+    guard = elf.model_copy(update={"guild": guild("Guards")})
+    leather = SkillPurchase(
+        skill=chain_step(SkillChain.FURS_LEATHER, MasteryStep.SPECIALISATION)
+    )
+    assert cost(engine, leather, elf) == 6
+    assert cost(engine, leather, guard) == 3
+
+
+def test_pathfinders_half_cost_recognise_skills(engine: CostEngine) -> None:
+    """Guilds page (77, CP Reductions): "A Human Scout buys Recognise Creature
+    Specialisation (3 CPs) and Recognise Smell Specialisation (3 CPs) for a total of 6
+    ... a member of the Pathfinders ... only spend a total of 2 CPs"."""
+    scout = PricingContext(race="Human", classes=["Scout"])
+    pathfinder = scout.model_copy(update={"guild": guild("Pathfinders")})
+    skills = [
+        SkillPurchase(skill="Recognise Creature Specialisation"),
+        SkillPurchase(skill="Recognise Smell Specialisation"),
+    ]
+    assert [cost(engine, p, scout) for p in skills] == [3, 3]
+    assert [cost(engine, p, pathfinder) for p in skills] == [1, 1]
+    assert sum(cost(engine, p, pathfinder) for p in skills) == 2
 
 
 def test_guild_reduction_after_multi_class_average(engine: CostEngine) -> None:
@@ -380,6 +444,24 @@ def test_choice_picks_follow_guild_rank_and_class(engine: CostEngine) -> None:
     )
     with pytest.raises(ValueError, match="only for"):
         engine.price(SkillPurchase(skill="Read/Write School Runes"), mage)
+
+
+def test_freedom_half_cost_enhance_mana(engine: CostEngine) -> None:
+    """Guilds page (77, CP Reductions): "Enhance Mana usually costs 3 CPs for a Human
+    Priest. A Temple of Freedom member chooses to buy it at half cost. So when they buy
+    their first 60 Mana it costs 1 CP (3 halved, rounded down). Next 60 costs 2 CPs.
+    Next 60 costs 3 CPs" (halved before the threshold band's +1)."""
+    priest = PricingContext(race="Human", classes=["Priest"])
+    member = GuildMembership(
+        guild="Temple of Freedom",
+        guild_rank=10,
+        choices={"freedom_half_cost_skill": ["Magic skill"]},
+        values={"freedom_half_cost_skill": [ChoiceValue(skill=SkillName.ENHANCE_MANA)]},
+    )
+    freedom = priest.model_copy(update={"guild": member})
+    mana = [StatPurchase(stat=Stat.MANA, bought_before=n) for n in (0, 60, 120)]
+    assert [cost(engine, p, priest) for p in mana] == [3, 4, 5]
+    assert [cost(engine, p, freedom) for p in mana] == [1, 2, 3]
 
 
 def test_unknown_choices_are_refused(engine: CostEngine) -> None:

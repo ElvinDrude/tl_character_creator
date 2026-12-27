@@ -38,6 +38,11 @@ Folders mirror the source packages; shared fixtures are in `tests/conftest.py` a
 builders (`play`, `skill`, `casting`, `sheet_of`, ...) in `tests/helpers.py`: use them
 rather than writing local copies.
 
+Every change to tests must be reflected in `rules/examples.yaml` (the register of the
+rules pages' worked examples): a test that checks an example is named in its entry
+(status `tested` / `partial`); a renamed, moved or removed test is updated there; then
+run `python -m tl_character_creator.extract.examples` to regenerate `EXAMPLES.md`.
+
 ## Checks
 
 `pytest`, `pyright src tests` and `pre-commit run --all-files` must pass before code is

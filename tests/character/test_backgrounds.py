@@ -1,33 +1,17 @@
 """Backgrounds and background skills (Backgrounds page)."""
 
-from tests.helpers import checks, play
+from tests.helpers import background, checks, free_background, play
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
     ChooseBackground,
     Created,
-    GrantFree,
     Replayer,
 )
-from tl_character_creator.character.events import FreeSource
 from tl_character_creator.engine import (
-    BackgroundDetail,
     Severity,
-    SkillPurchase,
 )
 from tl_character_creator.rules import DataSet
-
-
-def skill(name: str, level: int = 0) -> SkillPurchase:
-    """A background skill at a level (0 Proficiency, 1 Expertise, 2 Mastery)."""
-    detail = BackgroundDetail(name=name)
-    return SkillPurchase(skill="Background Skills", level=level, detail=detail)
-
-
-def free(name: str, level: int = 0) -> GrantFree:
-    """A free background skill level."""
-    return GrantFree(purchase=skill(name, level), source=FreeSource.BACKGROUND)
-
 
 SCOUT = Created(race="Human", classes=["Scout"], cp=100)
 FREE_SKILL = (CharacterCheck.FREE_SKILL, Severity.WARNING)
@@ -70,19 +54,68 @@ def test_a_background_is_chosen_once(replayer: Replayer) -> None:
 def test_free_skills_come_from_the_background(replayer: Replayer) -> None:
     """Free skills are ones "their background has access to"; bought ones "can be
     from any background" (Ketch, Ivan)."""
-    none = play(replayer, SCOUT, free("Carpentry"))
+    none = play(replayer, SCOUT, free_background("Carpentry"))
     assert checks(none, 1) == [FREE_SKILL]  # no background chosen yet
     replay = play(
         replayer,
         SCOUT,
         ChooseBackground(background="Nomad"),
-        free("Sailing"),
-        free("Carpentry"),
-        Buy(purchase=skill("Masonry")),
+        free_background("Sailing"),
+        free_background("Carpentry"),
+        Buy(purchase=background("Masonry")),
     )
     assert checks(replay, 2) == []
     assert checks(replay, 3) == [FREE_SKILL]  # not a Nomad skill
     assert checks(replay, 4) == []  # bought: any background
+
+
+def test_carabas_four_free_skills_at_rank_2(replayer: Replayer) -> None:
+    """582, Carabas, a Marquis' grandson (Minor Nobility), wants Swimming, Gambling,
+    Riding, Scribing and Accounting: "too many skills to start at rank 2.0 for free, so
+    in the end he just has Scribe Proficiency and Accounting Proficiency". The example
+    looks wrong: all five are Minor Nobility skills and 4 are free at Rank 2, so 4 of
+    them are free and only the 5th is too many; Scribing and Accounting alone are
+    fine."""
+    carabas = Created(race="Human", classes=["Scout"], background="Minor Nobility")
+    wanted = ("Swimming", "Gambling", "Riding", "Scribing", "Accounting")
+    replay = play(replayer, carabas, *[free_background(name) for name in wanted])
+    assert [checks(replay, i) for i in range(1, 5)] == [[], [], [], []]
+    assert checks(replay, 5) == [FREE_SKILL]
+    two = play(
+        replayer, carabas, free_background("Scribing"), free_background("Accounting")
+    )
+    assert two.unapproved == []
+    assert two.blocked == []
+
+
+def test_ivan_buys_two_more_skills(replayer: Replayer) -> None:
+    """582: Ivan, from a mining village (Villager), takes "Masonry Proficiency and
+    Accounting Proficiency at a cost of 10 points ... in addition to his 4 free
+    Background skills": 5 CP each, from any background (R15)."""
+    ivan = Created(race="Human", classes=["Warrior"], background="Villager")
+    village = [
+        free_background(name) for name in ("Mining", "Climbing", "Cooking", "Swimming")
+    ]
+    bought = [Buy(purchase=background(name)) for name in ("Masonry", "Accounting")]
+    replay = play(replayer, ivan, *village, *bought)
+    assert replay.unapproved == []
+    assert replay.blocked == []
+    assert [r.cost for r in replay.results[5:]] == [5, 5]
+
+
+def test_ketch_chooses_a_background_later(replayer: Replayer) -> None:
+    """582: "Ketch is a rank 40ish Justice priest who never chose a background ... He
+    can choose his free skill as Carpentry Proficiency now, as long as he is from a
+    background that has Carpentry" (e.g. Villager)."""
+    ketch = Created(race="Human", classes=["Priest"], path="Justice", cp=400)
+    replay = play(
+        replayer,
+        ketch,
+        ChooseBackground(background="Villager"),
+        free_background("Carpentry"),
+    )
+    assert checks(replay, 1) == []
+    assert checks(replay, 2) == []
 
 
 def test_background_skill_levels(replayer: Replayer) -> None:
@@ -91,11 +124,11 @@ def test_background_skill_levels(replayer: Replayer) -> None:
     replay = play(
         replayer,
         SCOUT,
-        Buy(purchase=skill("Riding", 1)),
-        Buy(purchase=skill("Riding")),
-        Buy(purchase=skill("Riding")),
-        Buy(purchase=skill("Riding", 3)),
-        Buy(purchase=skill("Underwater Basket Weaving")),
+        Buy(purchase=background("Riding", 1)),
+        Buy(purchase=background("Riding")),
+        Buy(purchase=background("Riding")),
+        Buy(purchase=background("Riding", 3)),
+        Buy(purchase=background("Underwater Basket Weaving")),
     )
     assert checks(replay, 1) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
     assert checks(replay, 2) == []

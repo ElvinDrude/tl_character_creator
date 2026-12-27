@@ -3,6 +3,7 @@ it changes, priced by the thresholds of the Gladiator's physical stats (R232); t
 points left on Temporary Power Armour or Toughness in the armour what-if, and on weapon
 boosts; no other Power armour for a Gladiator (R233)."""
 
+from tests.helpers import skill
 from tl_character_creator.character import (
     Character,
     CharacterState,
@@ -75,6 +76,25 @@ def test_daily_power_armour_thresholds() -> None:
     )
     assert [daily.cost(n, [2, 1, 5]) for n in (5, 7, 8, 9)] == [5, 9, 12, 16]
     assert daily.cost(9, [3, 3, 3]) == 18
+
+
+def test_a_zero_third_threshold(replayer: Replayer, engine: CostEngine) -> None:
+    """517: "Mattias has 4 Willpower, 4 Toughness and 0 Dexterity. He has a first Daily
+    Power Armour threshold of 4 (at 1 GP per point), a second of 4 (at 2 GP per point),
+    and a third of 0 (at 3 GP per point). All further Daily Power Armour above 8 is 4
+    GP per point": 8 points cost 12, 9 cost 16."""
+    mattias = Created(
+        race="Human",
+        classes=["Warrior"],
+        cp=900,
+        joins=GuildJoining(guild="Gladiators"),
+    )
+    stats = [skill(name, n) for name in ("Willpower", "Toughness") for n in range(1, 5)]
+    found = [
+        daily_power_armour(state_of(replayer, [mattias, *stats, *daily(n)]), engine)
+        for n in (8, 9)
+    ]
+    assert [(d.power.amount, d.cost) for d in found] == [(8, 12), (9, 16)]
 
 
 def test_daily_power_armour_on_the_sheet(

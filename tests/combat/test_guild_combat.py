@@ -6,7 +6,7 @@ and Favoured / Chosen Weapon's bonus as Mystic damage; R175-R186."""
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import calls, castings, sheet_of, strength, weapon_skill
+from tests.helpers import calls, castings, play, sheet_of, strength, weapon_skill
 from tl_character_creator.character import (
     Buy,
     Character,
@@ -17,6 +17,7 @@ from tl_character_creator.character import (
     Replayer,
 )
 from tl_character_creator.character.combat import Boost, mode_damage
+from tl_character_creator.character.gladiator_points import gladiator_boosts
 from tl_character_creator.character.inventory import WeaponFocus, WeaponItem
 from tl_character_creator.character.lines import ValueLine
 from tl_character_creator.character.whatif import BestFor
@@ -26,6 +27,7 @@ from tl_character_creator.engine import (
     SkillPurchase,
 )
 from tl_character_creator.engine.details import FavouredDetail
+from tl_character_creator.rules.effects import PointBoost, PointBoostKind
 from tl_character_creator.rules.equipment import Quality
 from tl_character_creator.rules.skill_names import SkillChain
 from tl_character_creator.rules.weapons import WeaponType
@@ -263,6 +265,53 @@ def test_gladiator_points_all_on_mystic_damage(
         ["Mystic 20"],
         None,
     )
+
+
+def gladiator_boost(
+    replayer: Replayer, engine: CostEngine, kind: PointBoostKind
+) -> PointBoost:
+    """A Gladiator's curated boost of one kind."""
+    [boost] = [
+        b
+        for b in gladiator_boosts(play(replayer, *gladiator()).state, engine)
+        if b.boost is kind
+    ]
+    return boost
+
+
+def test_power_damage_overuse(replayer: Replayer, engine: CostEngine) -> None:
+    """517, "Overuse": "Mistral spends 10 Gladiator Points to do 10 Power Damage for
+    15 minutes. To do 11 Power Damage it would cost 12 Gladiator Points, 20 Power
+    Damage 30 Gladiator Points, 21 Power Damage 33 Gladiator Points"."""
+    boost = gladiator_boost(replayer, engine, PointBoostKind.POWER_DAMAGE)
+    found = [boost.units_cost(n) for n in (10, 11, 20, 21)]
+    assert (found, boost.duration) == ([10, 12, 30, 33], "15 minutes")
+
+
+def test_strength_overuse(replayer: Replayer, engine: CostEngine) -> None:
+    """517: "Mistral has Strength. To boost this to Quadruple Strength would cost 9
+    Gladiator Points, Quintuple Strength 13 Gladiator Points": 3 points a level, 1
+    more past the third."""
+    boost = gladiator_boost(replayer, engine, PointBoostKind.STRENGTH)
+    assert [boost.units_cost(n) for n in (3, 4)] == [9, 13]
+
+
+@pytest.mark.parametrize(("guild_rank", "mystic"), [(30, 10), (33, 10), (36, 11)])
+def test_mystic_damage_for_the_points(
+    replayer: Replayer, engine: CostEngine, guild_rank: int, mystic: int
+) -> None:
+    """517: Mistral's "10 Gladiator Points to do 10 Power Damage" in the what-if's
+    Power row; 11 points can't buy 11 (it "would cost 12"), 12 can."""
+    created = Created(
+        race="Human",
+        classes=["Warrior"],
+        cp=guild_rank * 10,
+        joins=GuildJoining(guild="Gladiators"),
+    )
+    events = [created, *SWORD_2H_SKILL]
+    [found] = sheet_of(replayer, engine, events, [SWORD_2H]).weapons_with_castings
+    power = next(c for c in found.cases if c.best_for is BestFor.POWER)
+    assert calls(power) == [f"Mystic {mystic}"]
 
 
 def barbarian(cp: int) -> list[Event]:

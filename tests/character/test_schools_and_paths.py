@@ -1,16 +1,18 @@
 """The school, Path and Sect order a character's purchases set; school balance and
 Principle alternation; changes of Path; Circle / Druid surcharge reductions."""
 
-from tests.helpers import all_checks, casting, play, skill
+from tests.helpers import all_checks, background, casting, entry_at, member, play, skill
 from tl_character_creator.character import (
     Buy,
     ChangePath,
     CharacterCheck,
     Created,
     EarnCP,
+    Event,
     GuildJoining,
     LeaveGuild,
     ReduceSurcharge,
+    Replay,
     Replayer,
 )
 from tl_character_creator.engine import (
@@ -18,31 +20,25 @@ from tl_character_creator.engine import (
     Severity,
     SkillPurchase,
 )
-from tl_character_creator.engine.details import BackgroundDetail
 from tl_character_creator.rules import DataSet
 
 ELF_MAGE = Created(race="Elf", classes=["Mage"])
+OPPOSING_SCHOOL = (CharacterCheck.OPPOSING_SCHOOL, Severity.BLOCK)
 
 
-def first_entry(data: DataSet, casting_list: str, level: int) -> str:
-    """The first entry of a list at a level."""
-    return next(
-        e.name
-        for line in data.casting_list(casting_list).lines
-        for e in line.entries
-        if e.level == level
-    )
+def circle_mage(cp: int, race: str = "Elf") -> Created:
+    """A Mage of the Circle, joined at creation (Guild Rank cp / 10)."""
+    return member("Circle", ["Mage"], race, cp)
+
+
+def runes(school: str) -> Buy:
+    """Buy Read/Write School Runes for a school."""
+    return skill("Read/Write School Runes", casting_list=school)
 
 
 def druid_at(cp: int) -> Created:
     """A Human Priest Druid (Path of Nature), joined at creation."""
-    return Created(
-        race="Human",
-        classes=["Priest"],
-        cp=cp,
-        path="Nature",
-        joins=GuildJoining(guild="Druids"),
-    )
+    return member("Druids", ["Priest"], cp=cp, path="Nature")
 
 
 def test_winterlight_school_order(replayer: Replayer, data: DataSet) -> None:
@@ -63,6 +59,61 @@ def test_winterlight_school_order(replayer: Replayer, data: DataSet) -> None:
     assert replay.state.schools == [["General"], ["Fire"], ["Air", "Earth"], ["Water"]]
     assert all_checks(replay, 6) == [(CharacterCheck.OPPOSING_SCHOOL, Severity.BLOCK)]
     assert "Water" in replay.state.closed_schools
+
+
+def test_pyromancer_school_order(replayer: Replayer, data: DataSet) -> None:
+    """44, Types of Mage: "A Pyromancer takes Fire Primary, Air & Earth Secondary,
+    Light Tertiary. He cannot take Fire Primary, Light Secondary": a Light spell after
+    Fire comes after Air and Earth (+2). "He also cannot take ... Water Tertiary!
+    ..unless he was a member of the Circle" (from Guild Rank 50)."""
+    fire, light, water = (entry_at(data, s, 0) for s in ("Fire", "Light", "Water"))
+    replay = play(
+        replayer,
+        ELF_MAGE.model_copy(update={"cp": 100}),
+        casting("Fire", fire),
+        casting("Light", light),
+        casting("Water", water),
+    )
+    assert replay.state.schools[:3] == [["Fire"], ["Air", "Earth"], ["Light"]]
+    assert (all_checks(replay, 2), replay.results[2].cost) == ([], 6)  # 2 x (0 + 2 + 1)
+    assert all_checks(replay, 3) == [OPPOSING_SCHOOL]
+    circle = play(
+        replayer, circle_mage(500), casting("Fire", fire), casting("Water", water)
+    )
+    assert circle.state.schools == [["Fire"], ["Air", "Earth"], ["Water"]]
+    assert OPPOSING_SCHOOL not in all_checks(circle, 2)
+
+
+def test_metamancer_and_photomancer_school_orders(
+    replayer: Replayer, data: DataSet
+) -> None:
+    """44, Types of Mage: "A Metamancer takes General Primary, Light Secondary, Earth
+    Tertiary, Fire & Water Quaternary"; "A Photomancer takes Light Primary, Earth
+    Secondary, Fire & Water Tertiary, General Quaternary". Air and Dark are closed."""
+
+    def learn(*schools: str) -> Replay:
+        """An Elf Mage learning a level 0 spell of each school, in order."""
+        spells = [casting(s, entry_at(data, s, 0)) for s in schools]
+        return play(replayer, ELF_MAGE.model_copy(update={"cp": 100}), *spells)
+
+    metamancer = learn("General", "Light", "Earth")
+    assert metamancer.blocked == []
+    assert metamancer.state.schools == [
+        ["General"],
+        ["Light"],
+        ["Earth"],
+        ["Fire", "Water"],
+    ]
+    assert metamancer.state.closed_schools == {"Air", "Dark"}
+    photomancer = learn("Light", "Earth", "General")
+    assert photomancer.blocked == []
+    assert photomancer.state.schools == [
+        ["Light"],
+        ["Earth"],
+        ["Fire", "Water"],
+        ["General"],
+    ]
+    assert photomancer.state.closed_schools == {"Air", "Dark"}
 
 
 def test_path_from_the_first_miracle_and_principles(replayer: Replayer) -> None:
@@ -182,6 +233,23 @@ def test_school_runes_set_the_school_order(replayer: Replayer) -> None:
     assert replay.state.schools == [["Fire"], ["Air", "Earth"]]
 
 
+def test_pyromancer_school_runes(replayer: Replayer) -> None:
+    """799, Read/Write School Runes: "a Pyromancer can learn Fire, Earth, Air, Light &
+    General runes, but not Water (unless he was a member of the Circle and at a Rank
+    when can learn an opposite)": Guild Rank 50, not 49."""
+    replay = play(
+        replayer,
+        ELF_MAGE.model_copy(update={"cp": 100}),
+        *[runes(s) for s in ("Fire", "Earth", "Air", "Light", "General", "Water")],
+    )
+    assert [all_checks(replay, i) for i in range(1, 6)] == [[]] * 5
+    assert all_checks(replay, 6) == [OPPOSING_SCHOOL]
+    early = play(replayer, circle_mage(490), runes("Fire"), runes("Water"))
+    assert all_checks(early, 2) == [OPPOSING_SCHOOL]
+    joined = play(replayer, circle_mage(500), runes("Fire"), runes("Water"))
+    assert all_checks(joined, 2) == []
+
+
 def test_sect_order(replayer: Replayer) -> None:
     """Religion page: Tiddles takes Animal, then Tree as his Secondary Sect."""
     replay = play(
@@ -202,8 +270,8 @@ def test_tower_school_balance(replayer: Replayer, data: DataSet) -> None:
     replay = play(
         replayer,
         tower,
-        casting("Fire", first_entry(data, "Fire", 0)),
-        casting("Earth", first_entry(data, "Earth", 0)),
+        casting("Fire", entry_at(data, "Fire", 0)),
+        casting("Earth", entry_at(data, "Earth", 0)),
     )
     assert replay.results[1].findings == []
     balance = [f for f in replay.results[2].findings if f.check == "school_balance"]
@@ -265,21 +333,16 @@ def test_path_change(replayer: Replayer) -> None:
     miracles, pays 1 CP more for everything, and must balance Life and Chaos."""
     justice = Created(race="Human", classes=["Priest"], cp=200, path="Justice")
 
-    def background(name: str) -> Buy:  # a flat 5 CP for every class
-        """Buy a background skill, by name."""
-        detail = BackgroundDetail(name=name)
-        return Buy(purchase=SkillPurchase(skill="Background Skills", detail=detail))
-
     replay = play(
         replayer,
         justice,
         casting("Order", "Heal Wounds 4"),
         casting("Life", "Heal Life 4"),
-        background("Climbing"),
+        Buy(purchase=background("Climbing")),
         ChangePath(path="Freedom"),
-        background("Swimming"),
+        Buy(purchase=background("Swimming")),
         casting("Chaos", "Destroy (T)"),
-        background("Riding"),
+        Buy(purchase=background("Riding")),
     )
     state = replay.state
     assert not state.owns(CastingPurchase(casting_list="Order", entry="Heal Wounds 4"))
@@ -291,6 +354,20 @@ def test_path_change(replayer: Replayer) -> None:
     assert all_checks(replay, 5) == [(CharacterCheck.PATH_BALANCE, Severity.WARNING)]
     assert all_checks(replay, 6) == []  # a Chaos miracle balances Life
     assert all_checks(replay, 7) == []
+
+
+def test_a_path_change_adds_1_to_a_miracle(replayer: Replayer) -> None:
+    """45, Changing Path: "The CP cost of a miracle for a Human Priest is 2x(l+1). If
+    they change Path, this becomes (2x(l+1)) + 1" (e.g. a Priest of Justice changing
+    to Life: Discern Death, level 0, and Power Sight, level 1)."""
+    life = Created(race="Human", classes=["Priest"], cp=200, path="Life")
+    miracles = [casting("Life", "Discern Death"), casting("Life", "Power Sight")]
+    plain = play(replayer, life, *miracles)
+    assert [r.cost for r in plain.results[1:]] == [2, 4]  # 2 x (l + 1)
+    justice = life.model_copy(update={"path": "Justice"})
+    changed = play(replayer, justice, ChangePath(path="Life"), *miracles)
+    assert changed.blocked == []
+    assert [r.cost for r in changed.results[2:]] == [3, 5]  # 2 x (l + 1) + 1
 
 
 def test_path_change_breaks_a_temple_membership(replayer: Replayer) -> None:
@@ -382,6 +459,59 @@ def test_sy_takes_no_reduction_at_guild_rank_30(replayer: Replayer) -> None:
     assert all_checks(replay, 4) == []
     assert all_checks(replay, 8) == []
     assert replay.results[9].cost == 6  # Rust (R), level 1, as level 2: 2 x (2 + 1)
+
+
+CERCHIO: list[Event] = [
+    circle_mage(100, race="Human"),  # Guild Rank 10
+    casting("Fire", "Ignite"),  # Fire +0; Earth and Air +1
+    casting("General", "Spell Immunity 1"),  # General +2
+    casting("Light", "Dazzle 1"),  # Light +3
+    EarnCP(cp=50),  # Guild Rank 15
+    ReduceSurcharge(casting_list="General"),
+    EarnCP(cp=150),  # Guild Rank 30
+    ReduceSurcharge(casting_list="General"),
+    EarnCP(cp=150),  # Guild Rank 45
+    ReduceSurcharge(casting_list="Light"),
+]
+"""Circle, Cerchio: a Human Fire Mage's timeline to Guild Rank 45."""
+
+
+def test_cerchio_reduces_general_then_light(replayer: Replayer) -> None:
+    """81, The Circle, Cerchio: Fire +0, Earth and Air +1, General +2 (Spell
+    Immunity); he "cannot reduce his Earth spells ... as he has not yet learnt any", so
+    reduces General at Guild Rank 15 and 30, and Light (Dazzle 1, +3) at 45: General
+    +0, Light +2. A Human Mage's spell costs 3 x (level + surcharge + 1)."""
+    replay = play(
+        replayer,
+        *CERCHIO,
+        casting("General", "Detect Magic"),
+        casting("Light", "Light (S)"),
+    )
+    assert [r.cost for r in replay.results[1:4]] == [3, 12, 12]  # +0, +2, +3
+    assert [all_checks(replay, i) for i in (5, 7, 9)] == [[], [], []]
+    assert [r.cost for r in replay.results[10:]] == [3, 9]  # level 0 at +0, +2
+    earth = play(replayer, *CERCHIO[:5], ReduceSurcharge(casting_list="Earth"))
+    assert all_checks(earth, 5) == [
+        (CharacterCheck.SURCHARGE_REDUCTION, Severity.WARNING)
+    ]
+    assert "nothing was learnt from Earth" in earth.results[5].findings[0].message
+
+
+def test_cerchio_learns_water_at_guild_rank_50(replayer: Replayer) -> None:
+    """81, The Circle, Cerchio: "At Guild Rank 50, Cerchio gains the ability to learn
+    spells from the School of Water", at +4 (Condense, level 0: 3 x 5); not at 49."""
+    early = play(replayer, *CERCHIO, EarnCP(cp=40), casting("Water", "Condense"))
+    assert OPPOSING_SCHOOL in all_checks(early, 11)
+    replay = play(replayer, *CERCHIO, EarnCP(cp=50), casting("Water", "Condense"))
+    assert all_checks(replay, 11) == []
+    assert replay.results[11].cost == 15
+    assert replay.state.schools == [
+        ["Fire"],
+        ["Air", "Earth"],
+        ["General"],
+        ["Light"],
+        ["Water"],
+    ]
 
 
 def test_a_change_to_the_path_of_nature(replayer: Replayer) -> None:

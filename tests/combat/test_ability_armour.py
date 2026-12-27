@@ -5,7 +5,7 @@ what-if, if higher than the character's (R231)."""
 
 from collections.abc import Sequence
 
-from tests.helpers import at, sheet_of
+from tests.helpers import at, member, sheet_of
 from tl_character_creator.character import (
     Buy,
     Character,
@@ -48,9 +48,7 @@ def test_greater_rage_adds_two_toughness(
 
 def bladesinger(cp: int) -> Created:
     """A Bladesinger whose Guild Rank is about CP / 10."""
-    return Created(
-        race="Elf", classes=["Mage"], cp=cp, joins=GuildJoining(guild="Bladesingers")
-    )
+    return member("Bladesingers", ["Mage"], "Elf", cp)
 
 
 def test_only_the_highest_sacrifice(replayer: Replayer, engine: CostEngine) -> None:

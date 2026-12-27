@@ -1,9 +1,8 @@
 """Player-created spells and miracles: researched with the ritual level for them, or
 taught; chains of them; learnt as an instant cast once refined (R148-R151)."""
 
-from tests.helpers import checks, play
+from tests.helpers import casting, checks, play, ritual
 from tl_character_creator.character import (
-    Buy,
     CharacterCheck,
     Created,
     GainCreatedCasting,
@@ -11,33 +10,22 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.abilities import character_sheet
 from tl_character_creator.engine import (
-    CastingPurchase,
     CostEngine,
     CreatedCasting,
     Severity,
-    SkillPurchase,
 )
 
 
-def ritual(level: int) -> Buy:
-    """Buy a level of Magic Ritual (Fire)."""
-    return Buy(
-        purchase=SkillPurchase(skill="Magic Ritual", level=level, casting_list="Fire")
-    )
-
-
-def spell(entry: str, approved: list[CharacterCheck] | None = None) -> Buy:
-    """Buy a Fire spell (listed or created) as an instant cast."""
-    purchase = CastingPurchase(casting_list="Fire", entry=entry)
-    return Buy(purchase=purchase, approved=list(approved or []))
-
-
 def gain(
-    name: str, level: int, follows: str | None = None, taught_by: str | None = None
+    name: str,
+    level: int,
+    follows: str | None = None,
+    taught_by: str | None = None,
+    casting_list: str = "Fire",
 ) -> GainCreatedCasting:
-    """A created Fire casting, researched (or taught)."""
+    """A created casting (Fire, unless said otherwise), researched (or taught)."""
     casting = CreatedCasting(
-        casting_list="Fire", name=name, level=level, follows=follows
+        casting_list=casting_list, name=name, level=level, follows=follows
     )
     return GainCreatedCasting(casting=casting, taught_by=taught_by)
 
@@ -54,12 +42,38 @@ def test_research_needs_the_ritual_level(
     appropriate Ritual Magic/Religious Ceremony skill at that level (or higher)"."""
     without = play(replayer, MAGE, gain("Sear Flesh 4", 0))
     assert CREATED in checks(without, 1)
-    too_low = play(replayer, MAGE, ritual(0), gain("Sear Flesh 9", 1))
+    too_low = play(replayer, MAGE, ritual("Fire", 0), gain("Sear Flesh 9", 1))
     assert CREATED in checks(too_low, 2)
-    replay = play(replayer, MAGE, ritual(0), ritual(1), gain("Sear Flesh 9", 1))
+    replay = play(
+        replayer, MAGE, ritual("Fire", 0), ritual("Fire", 1), gain("Sear Flesh 9", 1)
+    )
     assert checks(replay, 3) == []
     [known] = character_sheet(replay.state, engine).created_castings
     assert (known.name, known.level) == ("Sear Flesh 9", 1)
+
+
+def test_rituals_created_up_to_the_ritual_level(replayer: Replayer) -> None:
+    """73, Creating Rituals: "Simkin has Magic Ritual (Water) 3 and can create Water
+    rituals up to level 3"; Pilgrim, with Magic Ritual (Earth) 5, can "Create Earth
+    rituals up to level 5". Modifying existing rituals isn't modelled."""
+    simkin = play(
+        replayer,
+        MAGE,
+        *[ritual("Water", n) for n in range(4)],
+        gain("Deluge", 3, casting_list="Water"),
+        gain("Torrent", 4, casting_list="Water"),
+    )
+    assert checks(simkin, 5) == []
+    assert checks(simkin, 6) == [CREATED]
+    pilgrim = play(
+        replayer,
+        MAGE,
+        *[ritual("Earth", n) for n in range(6)],
+        gain("Quake", 5, casting_list="Earth"),
+        gain("Rift", 6, casting_list="Earth"),
+    )
+    assert checks(pilgrim, 7) == []
+    assert checks(pilgrim, 8) == [CREATED]
 
 
 def test_an_instant_cast_costs_as_usual_once_refined(replayer: Replayer) -> None:
@@ -68,19 +82,19 @@ def test_an_instant_cast_costs_as_usual_once_refined(replayer: Replayer) -> None
     replay = play(
         replayer,
         MAGE,
-        ritual(0),
+        ritual("Fire", 0),
         gain("Sear Flesh 4", 0),
-        spell("Ignite"),
-        spell("Sear Flesh 4"),
+        casting("Fire", "Ignite"),
+        casting("Fire", "Sear Flesh 4"),
     )
     assert replay.results[4].cost == replay.results[3].cost
     assert REFINED in checks(replay, 4)
     approved = play(
         replayer,
         MAGE,
-        ritual(0),
+        ritual("Fire", 0),
         gain("Sear Flesh 4", 0),
-        spell("Sear Flesh 4", approved=[CharacterCheck.REFINED]),
+        casting("Fire", "Sear Flesh 4", approved=[CharacterCheck.REFINED]),
     )
     assert approved.unapproved == []
     assert approved.blocked == []
@@ -91,23 +105,27 @@ def test_a_created_chain_is_learnt_in_order(replayer: Replayer) -> None:
     earlier casting must be one the character knows."""
     events = [
         MAGE,
-        ritual(0),
-        ritual(1),
+        ritual("Fire", 0),
+        ritual("Fire", 1),
         gain("Sear Flesh 4", 0),
         gain("Sear Flesh 9", 1, follows="Sear Flesh 4"),
     ]
     early = play(
-        replayer, *events, spell("Sear Flesh 9", approved=[CharacterCheck.REFINED])
+        replayer,
+        *events,
+        casting("Fire", "Sear Flesh 9", approved=[CharacterCheck.REFINED]),
     )
     assert (CharacterCheck.PREREQUISITE, Severity.BLOCK) in checks(early, 5)
     ordered = play(
         replayer,
         *events,
-        spell("Sear Flesh 4", approved=[CharacterCheck.REFINED]),
-        spell("Sear Flesh 9", approved=[CharacterCheck.REFINED]),
+        casting("Fire", "Sear Flesh 4", approved=[CharacterCheck.REFINED]),
+        casting("Fire", "Sear Flesh 9", approved=[CharacterCheck.REFINED]),
     )
     assert ordered.blocked == []
-    unknown = play(replayer, MAGE, ritual(0), gain("Sear Flesh 9", 0, follows="Sear"))
+    unknown = play(
+        replayer, MAGE, ritual("Fire", 0), gain("Sear Flesh 9", 0, follows="Sear")
+    )
     assert CREATED in checks(unknown, 2)
 
 
@@ -117,7 +135,10 @@ def test_taught_castings_need_no_ritual(replayer: Replayer) -> None:
     taught = play(replayer, MAGE, gain("Flash Fire", 0, taught_by="Jecub"))
     assert checks(taught, 1) == []
     high = play(
-        replayer, MAGE, gain("Inferno", 11, taught_by="Jecub"), spell("Inferno")
+        replayer,
+        MAGE,
+        gain("Inferno", 11, taught_by="Jecub"),
+        casting("Fire", "Inferno"),
     )
     assert CREATED in checks(high, 2)
 

@@ -6,8 +6,10 @@ from tl_character_creator.character import (
     CharacterCheck,
     Created,
     Demoted,
+    EarnCP,
     Event,
     GuildJoining,
+    JoinGuild,
     LeaveGuild,
     MakeChoice,
     Promoted,
@@ -52,6 +54,23 @@ def test_promotions_give_bonus_cp(replayer: Replayer) -> None:
         replayer, Created(race="Human", classes=["Warrior"]), Promoted(title="Corporal")
     )
     assert all_checks(loner, 1) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+
+
+def test_bonus_cp_dont_count_for_rank(replayer: Replayer) -> None:
+    """518, NCO Ranks: "Marduk is Rank 50, at Guild Rank 45, he becomes a Sergeant, and
+    is awarded 10 bonus CPs ... However, he is still counted as being Rank 50 (Guild
+    Rank 45)"."""
+    marduk = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"], cp=50),
+        JoinGuild(guild="Guards"),  # at Rank 5
+        EarnCP(cp=450),
+        Promoted(title="Corporal"),
+        Promoted(title="Sergeant"),
+    )
+    assert all_checks(marduk, 4) == []
+    assert (marduk.state.rank, marduk.state.guild_rank) == (50, 45)
+    assert marduk.state.cp_bonus == 15  # the Corporal's 5 and the Sergeant's 10
 
 
 def test_defender_title_and_rank_abilities(
@@ -245,6 +264,21 @@ def test_bought_commission(replayer: Replayer, engine: CostEngine) -> None:
     kinds = [e.kind for e in character_sheet(lieutenant.state, engine).entries]
     assert "equipment" not in kinds
     assert "ability" in kinds  # Self Preservation: Dexterity 1
+
+
+def test_bought_overcaptain_commission(replayer: Replayer) -> None:
+    """518, Self Preservation: "Issuis could buy an Overcaptain's Commission by
+    spending 100 Groats" (at Guild Rank 5). Groats themselves aren't tracked."""
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=50, joins=GuildJoining(guild="Guards")
+    )
+    style = MakeChoice(choice="defender_officer_style", option="Self Preservation")
+    replay = play(replayer, guard, style, Promoted(title="Overcaptain", bought=True))
+    assert all_checks(replay, 2) == [
+        (CharacterCheck.RANK_DUE, Severity.NOTE),
+        (CharacterCheck.RANK_REQUEST, Severity.WARNING),
+    ]
+    assert "at least 100 Groats" in replay.results[2].findings[0].message
 
 
 def test_officer_style_change_restarts_at_lieutenant(

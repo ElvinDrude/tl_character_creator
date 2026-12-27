@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from tests.helpers import checks, play
+from tests.helpers import adept, casting, checks, favoured, play
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -19,9 +19,7 @@ from tl_character_creator.character import (
     character_sheet,
 )
 from tl_character_creator.engine import (
-    AdeptDetail,
     CostEngine,
-    FavouredDetail,
     Severity,
     SkillPurchase,
     WeaponDetail,
@@ -108,25 +106,25 @@ def test_flexible_fighter_tiers_and_variants(replayer: Replayer) -> None:
     """At 2 KF it also covers Favoured / Chosen Weapon; parameters make a variant
     (blunt weapons, R130)."""
 
-    def favoured(kind: str) -> Buy:
-        """Buy Favoured Weapon for a weapon of a type."""
-        detail = FavouredDetail(type=WeaponType(kind), weapon=f"{kind} weapon")
-        return Buy(purchase=SkillPurchase(skill="Favoured Weapon", detail=detail))
-
-    plain = play(replayer, WARRIOR, favoured("1H Sharp"), favoured("2H Sharp"))
+    plain = play(
+        replayer,
+        WARRIOR,
+        favoured("1H Sharp", "1H Sharp weapon"),
+        favoured("2H Sharp", "2H Sharp weapon"),
+    )
     tier_one = play(
         replayer,
         WARRIOR,
         hero("Flexible Fighter"),
-        favoured("1H Sharp"),
-        favoured("2H Sharp"),
+        favoured("1H Sharp", "1H Sharp weapon"),
+        favoured("2H Sharp", "2H Sharp weapon"),
     )
     tier_two = play(
         replayer,
         WARRIOR,
         hero("Flexible Fighter", tier=2),
-        favoured("1H Sharp"),
-        favoured("2H Sharp"),
+        favoured("1H Sharp", "1H Sharp weapon"),
+        favoured("2H Sharp", "2H Sharp weapon"),
     )
     assert tier_one.results[3].cost == plain.results[2].cost
     assert tier_two.results[3].cost == (plain.results[2].cost or 0) - (
@@ -146,29 +144,32 @@ def test_flexible_fighter_tiers_and_variants(replayer: Replayer) -> None:
 
 def test_air_blast_adept_allows_extra_adepts(replayer: Replayer) -> None:
     """742: Piercing for Air Blast "as a level 1 spell adept" (1 KF); Through as level
-    3, after a use of Piercing (2 KF)."""
+    3, after a use of Piercing (2 KF). The Mage knows Air Blast (an Adept needs its
+    spell: Skills)."""
     mage = Created(race="Human", classes=["Mage"], cp=2000)
+    air_blast = casting("Air", "Air Blast 2")
 
-    def adept(ability: str, level: int, chain: str = "Air Blast") -> Buy:
+    def air(ability: str, level: int, chain: str = "Air Blast") -> Buy:
         """Buy a Magic Adept ability for an Air chain."""
-        detail = AdeptDetail(ability=ability, casting_list="Air", chain=chain)
-        purchase = SkillPurchase(skill="Magic Adept", level=level, detail=detail)
+        purchase = adept("Magic Adept", ability, level, casting_list="Air", chain=chain)
         return Buy(purchase=purchase)
 
     detail_block = (CharacterCheck.DETAIL, Severity.BLOCK)
-    assert detail_block in checks(play(replayer, mage, adept("Piercing", 1)), 1)
+    alone = play(replayer, mage, air_blast, air("Piercing", 1))
+    assert detail_block in checks(alone, 2)
     replay = play(
         replayer,
         mage,
+        air_blast,
         hero("Air Blast Adept", tier=2),
-        adept("Through", 3),
-        adept("Piercing", 1),
-        adept("Through", 3),
-        adept("Piercing", 1, chain="Lightning Bolt"),
+        air("Through", 3),
+        air("Piercing", 1),
+        air("Through", 3),
+        air("Piercing", 1, "Lightning Bolt"),
     )
-    assert checks(replay, 2) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
-    assert checks(replay, 3) == []
-    assert detail_block in checks(replay, 5)  # only Air Blast
+    assert checks(replay, 3) == [(CharacterCheck.PREREQUISITE, Severity.BLOCK)]
+    assert checks(replay, 4) == []
+    assert detail_block in checks(replay, 6)  # only Air Blast
 
 
 # Spiritual Influences ---------------------------------------------------------------

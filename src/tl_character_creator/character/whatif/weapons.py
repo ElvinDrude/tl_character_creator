@@ -359,10 +359,13 @@ def _cases(
                 castings=castings,
                 abilities=abilities,
             )
+            # Ties go to the row with more Power calls: a spell's and a miracle's
+            # (e.g. Holy against Undead, Ice against an Orc) are both "the best ...
+            # Power damage for the opponent" (Castings, Caffrey).
             best_power = max((call.amount for call in calls), default=0)
-            scored.append(
-                ((damage.damage, best_power), (best_power, damage.damage), case)
-            )
+            normal_score = (damage.damage, best_power, len(calls))
+            power_score = (best_power, damage.damage, len(calls))
+            scored.append((normal_score, power_score, case))
 
     return ranked(scored, permanent, dropped, plain)
 

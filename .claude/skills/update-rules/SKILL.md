@@ -39,6 +39,13 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    **stale** entry means a guild text the user's curated effects depend on has changed on the
    site: show the old and new wording and ask how the curation should change (don't guess).
    New **uncurated** texts on already-curated guilds should be mentioned too.
+   Then run `uv run python -m tl_character_creator.extract.examples`: it lists the
+   worked examples that are **new** or **changed** since `rules/examples.yaml` was
+   written, and entries whose example is **gone**, and regenerates
+   `rules/EXAMPLES.md`. For each new or changed one, propose its status (tested,
+   untested, not built, out of scope...), the test that checks it or a sketch of
+   one, and any doubt (with the page link and section); update `examples.yaml`
+   (its `digest` too) once the user agrees, and rerun the tool.
 
 4. **Summarise for the user.** For each **COST** page that changed, read
    `git diff HEAD -- rules/md/<file>` and explain the change in rules terms

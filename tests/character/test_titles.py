@@ -134,3 +134,21 @@ def test_rank_titles_only_in_their_groups_guilds(
     assert title(replayer, engine, *corporal) == "Guard Corporal"
     temple = [*corporal, LeaveGuild(), JoinGuild(guild="Temple of Life")]
     assert title(replayer, engine, *temple) == "Sage"
+
+
+def test_a_change_of_branch_keeps_the_title(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """518: "Jack, a Guild Rank 22 Guard Corporal, changes class to Scout and joins the
+    Pathfinders. His title becomes Pathfinder Corporal." Class changes were removed
+    (R11): here Jack is a Scout already, and only the branch changes."""
+    jack = [
+        Created(
+            race="Human", classes=["Scout"], cp=220, joins=GuildJoining(guild="Guards")
+        ),
+        Promoted(title="Corporal"),
+    ]
+    assert title(replayer, engine, *jack) == "Guard Corporal"
+    pathfinder = [*jack, LeaveGuild(), JoinGuild(guild="Pathfinders")]
+    assert play(replayer, *pathfinder).blocked == []
+    assert title(replayer, engine, *pathfinder) == "Pathfinder Corporal"

@@ -80,6 +80,24 @@ def test_multicast_costs_what_was_paid(replayer: Replayer, data: DataSet) -> Non
     assert replay.results[4].cost == paid
 
 
+def test_flares_multicast(replayer: Replayer) -> None:
+    """799, Multicast: "Flare, an Elf Mage has spent 8 CPs on Glowing Mark 2 and 4 CPs
+    on Fire Dart 2. The cost for learning Multicast (Glowing Mark 2, Fire Dart 2) is 12
+    CPs"."""
+    glowing = CastingPurchase(casting_list="Fire", entry="Glowing Mark 2")
+    dart = CastingPurchase(casting_list="Fire", entry="Fire Dart 2")
+    replay = play(
+        replayer,
+        ELF_MAGE.model_copy(update={"cp": 100}),
+        casting("Fire", "Glowing Mark 1"),
+        Buy(purchase=glowing),
+        Buy(purchase=dart),
+        Buy(purchase=CombinedPurchase(skill="Multicast", parts=[glowing, dart])),
+    )
+    assert replay.blocked == []
+    assert [r.cost for r in replay.results[2:]] == [8, 4, 12]
+
+
 def test_cp_accounting_and_approvals(replayer: Replayer) -> None:
     """An adjustment adds CP but not Rank; overspending is a warning until approved (the
     approval is saved), and CP available can go below zero."""

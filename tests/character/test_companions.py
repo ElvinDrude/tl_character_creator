@@ -1,8 +1,7 @@
 """Barbarian companions (Fetch / Spirit Guide) and a Witch Doctor's one school."""
 
-from tests.helpers import checks, play
+from tests.helpers import checks, play, ritual
 from tl_character_creator.character import (
-    Buy,
     ChangePath,
     ChangeSchool,
     CharacterCheck,
@@ -13,7 +12,7 @@ from tl_character_creator.character import (
     SpendCP,
     character_sheet,
 )
-from tl_character_creator.engine import CostEngine, Severity, SkillPurchase
+from tl_character_creator.engine import CostEngine, Severity
 from tl_character_creator.rules import (
     CompanionAbility,
     CompanionKind,
@@ -29,11 +28,6 @@ def barbarian(class_name: str, cp: int, path: str | None = None) -> Created:
 def improve(ability: CompanionAbility, level: int) -> ImproveCompanion:
     """Improve the companion."""
     return ImproveCompanion(ability=ability, level=level)
-
-
-def ritual(school: str, level: int, skill: str = "Magic Ritual") -> Buy:
-    """Buy a level of Magic Ritual (or Enchant Item) for a school."""
-    return Buy(purchase=SkillPurchase(skill=skill, level=level, casting_list=school))
 
 
 ON_CHARACTER = SpendCP(cp=50, note="the character's first 50 CP")

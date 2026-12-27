@@ -8,9 +8,8 @@ from collections.abc import Sequence
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import at, piece, skill
+from tests.helpers import armour_skill, at, piece, skill
 from tl_character_creator.character import (
-    Buy,
     Character,
     Created,
     Event,
@@ -20,8 +19,8 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.armour import ArmourSheet
 from tl_character_creator.character.inventory import ArmourItem, Item
-from tl_character_creator.engine import CostEngine, SkillPurchase
-from tl_character_creator.engine.details import ArmourDetail, ArmourPairDetail
+from tl_character_creator.engine import CostEngine
+from tl_character_creator.engine.details import ArmourPairDetail
 from tl_character_creator.rules import DataSet
 from tl_character_creator.rules.equipment import BodyLocation, Quality
 from tl_character_creator.rules.skill_names import MasteryStep
@@ -30,15 +29,6 @@ WARRIOR = Created(race="Human", classes=["Warrior"], cp=1500)
 STEPS = ["Proficiency", "Specialisation", "Expertise", "Mastery"]
 CHEST = BodyLocation.CHEST
 SHIRT = [BodyLocation.CHEST, BodyLocation.LEFT_ARM, BodyLocation.RIGHT_ARM]
-
-
-def armour_skill(chain: str, steps: int, layer: int = 1) -> list[Buy]:
-    """An armour chain's first steps, for one layer (copy) of the skill."""
-    detail = ArmourDetail(layer=layer)
-    return [
-        Buy(purchase=SkillPurchase(skill=f"{chain} {step}", detail=detail))
-        for step in STEPS[:steps]
-    ]
 
 
 def armour(
@@ -187,6 +177,21 @@ def test_two_layers_add_up(replayer: Replayer, engine: CostEngine) -> None:
     skills Leather Expertise and Chain Expertise ... she has (4 + 6) 10 points"."""
     events = [*armour_skill("Furs/Leather", 3), *armour_skill("Chain", 3)]
     assert at(armour(replayer, engine, events, *LAYERED)).normal == 10
+
+
+def test_one_layer_or_two_either_way(replayer: Replayer, engine: CostEngine) -> None:
+    """799, Combination: "Grunhilda, with the skills Leather Expertise and Chain
+    Expertise could wear just Thick Leather, just Chain, Thick Leather on Chain or
+    Chain on Thick Leather": 4, 6, and 10 whichever layer is listed first."""
+    events = [*armour_skill("Furs/Leather", 3), *armour_skill("Chain", 3)]
+    worn = [
+        [piece("Leather")],
+        [piece("Chain")],
+        [piece("Leather"), piece("Chain")],
+        [piece("Chain"), piece("Leather")],
+    ]
+    found = [at(armour(replayer, engine, events, *items)).normal for items in worn]
+    assert found == [4, 6, 10, 10]
 
 
 def test_combination_adds_one(replayer: Replayer, engine: CostEngine) -> None:
@@ -368,6 +373,44 @@ def test_quality_lowering_the_dexterity_penalty(
     assert points == (6, 12)
 
 
+@pytest.mark.parametrize(
+    ("dexterity", "casting", "expected"),
+    [
+        (0, 0, (6, 18, 18)),
+        (2, 0, (4, 6, 12)),
+        (0, 2, (4, 12, 6)),
+        (1, 0, (5, 12, 15)),
+        (0, 1, (5, 15, 12)),
+        (1, 1, (4, 9, 9)),
+    ],
+)
+def test_a_master_chain_shirt_s_bonuses(
+    replayer: Replayer,
+    engine: CostEngine,
+    dexterity: int,
+    casting: int,
+    expected: tuple[int, int, int],
+) -> None:
+    """787, "Armour Quality": "A Master Chain shirt covering Body and Arms can give
+    one of the following bonuses": e.g. "+2 Normal armour: This would provide 6 points
+    of Normal armour, 18 Armour points for Dexterity Penalty & 18 Armour points for
+    Casting Penalty"; each as (Normal armour, Dexterity points, Casting points)."""
+    shirt = piece(
+        "Chain",
+        *SHIRT,
+        quality=Quality.MASTERWORK,
+        lower_dexterity_penalty=dexterity,
+        lower_casting_penalty=casting,
+    )
+    sheet = armour(replayer, engine, armour_skill("Chain", 1), shirt)
+    found = (
+        at(sheet).normal,
+        sheet.dexterity_penalty.armour_points,
+        sheet.casting_penalty.armour_points,
+    )
+    assert (found, sheet.problems) == (expected, [])
+
+
 KARN = [skill("Dexterity", level=n) for n in range(1, 4)]
 THIN_LEATHER = piece("Padded", *SHIRT, *LEGS)
 
@@ -435,6 +478,16 @@ def test_full_plate_s_casting_penalty(replayer: Replayer, engine: CostEngine) ->
     plate = piece("Plate", *BodyLocation)
     sheet = armour(replayer, engine, armour_skill("Plate", 1), plate, created=MAGE)
     assert sheet.casting_penalty.penalty == 6
+
+
+def test_chain_on_the_body_alone(replayer: Replayer, engine: CostEngine) -> None:
+    """44, the ritual example: "Lob - Transcend Armour 0 - Chain on Body (4 points) -
+    Casting Penalty 1" (the ritual's total of 7 is in play)."""
+    sheet = armour(
+        replayer, engine, armour_skill("Chain", 1), piece("Chain"), created=MAGE
+    )
+    penalty = sheet.casting_penalty
+    assert (penalty.armour_points, penalty.penalty) == (4, 1)
 
 
 def test_leather_isn_t_metal(replayer: Replayer, engine: CostEngine) -> None:

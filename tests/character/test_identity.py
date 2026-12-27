@@ -3,7 +3,16 @@ ability, Favoured Weapon, ...), and the checks that depend on it."""
 
 import pytest
 
-from tests.helpers import checks, play
+from tests.helpers import (
+    armour_skill,
+    casting,
+    checks,
+    favoured,
+    play,
+    sheet_of,
+    skill,
+    weapon_skill,
+)
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -12,13 +21,14 @@ from tl_character_creator.character import (
     Refocus,
     Replayer,
 )
+from tl_character_creator.character.inventory import WeaponFocus, WeaponItem
 from tl_character_creator.engine import (
     AdeptDetail,
     ArmourDetail,
     ArmourPairDetail,
     CastingPurchase,
     CombinedPurchase,
-    Detail,
+    CostEngine,
     FavouredDetail,
     Severity,
     SkillPurchase,
@@ -31,16 +41,12 @@ from tl_character_creator.rules import (
     check_curation,
     load_curation,
 )
+from tl_character_creator.rules.equipment import Quality
 from tl_character_creator.rules.prerequisites import (
     CastingRequirement,
     stated_prerequisites,
 )
 from tl_character_creator.rules.skill_names import SkillName
-
-
-def buy(skill: str, detail: Detail | None = None, level: int = 0) -> Buy:
-    """Buy a skill step or level with a detail."""
-    return Buy(purchase=SkillPurchase(skill=skill, level=level, detail=detail))
 
 
 def weapon(name: str) -> WeaponDetail:
@@ -71,12 +77,12 @@ def test_weapon_types_are_separate_chains(replayer: Replayer) -> None:
     replay = play(
         replayer,
         WARRIOR,
-        buy("1H Weapon Proficiency", weapon("1H Sharp")),
-        buy("1H Weapon Specialisation", weapon("1H Blunt")),
-        buy("1H Weapon Proficiency", weapon("1H Blunt")),
-        buy("1H Weapon Proficiency", weapon("1H Sharp")),
-        buy("Dagger Proficiency"),  # one type: Dagger, implied
-        buy("Dagger Specialisation", weapon("Dagger")),
+        skill("1H Weapon Proficiency", detail=weapon("1H Sharp")),
+        skill("1H Weapon Specialisation", detail=weapon("1H Blunt")),
+        skill("1H Weapon Proficiency", detail=weapon("1H Blunt")),
+        skill("1H Weapon Proficiency", detail=weapon("1H Sharp")),
+        skill("Dagger Proficiency"),  # one type: Dagger, implied
+        skill("Dagger Specialisation", detail=weapon("Dagger")),
     )
     assert checks(replay, 1) == []
     assert checks(replay, 2) == [PREREQUISITE]
@@ -92,11 +98,11 @@ def test_weapon_details_must_fit_the_row(replayer: Replayer) -> None:
     replay = play(
         replayer,
         WARRIOR,
-        buy("1H Weapon Proficiency", weapon("Longbow")),
-        buy("2H Weapon Proficiency"),
-        buy("Subdue Proficiency"),
-        buy("Subdue Proficiency", weapon("Longbow")),
-        buy("Subdue Proficiency", weapon("2H Sharp")),
+        skill("1H Weapon Proficiency", detail=weapon("Longbow")),
+        skill("2H Weapon Proficiency"),
+        skill("Subdue Proficiency"),
+        skill("Subdue Proficiency", detail=weapon("Longbow")),
+        skill("Subdue Proficiency", detail=weapon("2H Sharp")),
     )
     assert checks(replay, 1) == [(CharacterCheck.DETAIL, BLOCK)]
     assert checks(replay, 2) == [(CharacterCheck.DETAIL, Severity.WARNING)]  # R123
@@ -111,10 +117,10 @@ def test_lethal_strike_needs_dagger_proficiency(replayer: Replayer) -> None:
     replay = play(
         replayer,
         Created(race="Human", classes=["Scout"], cp=200),
-        buy("Lethal Strike"),
-        buy("Dagger Proficiency"),
-        buy("Lethal Strike"),
-        buy("Lethal Strike"),  # uses: any number
+        skill("Lethal Strike"),
+        skill("Dagger Proficiency"),
+        skill("Lethal Strike"),
+        skill("Lethal Strike"),  # uses: any number
     )
     assert PREREQUISITE in checks(replay, 1)
     assert not any(check == PREREQUISITE for check in checks(replay, 3))
@@ -126,21 +132,24 @@ def test_lethal_strike_needs_dagger_proficiency(replayer: Replayer) -> None:
 
 def test_two_layers_of_one_armour(replayer: Replayer) -> None:
     """R22: two layers of the same armour mean buying its skills twice."""
-    first = buy("Chain Proficiency", ArmourDetail(label="under the plate"))
+    first = skill("Chain Proficiency", detail=ArmourDetail(label="under the plate"))
     replay = play(
         replayer,
         WARRIOR,
         first,
-        buy("Chain Proficiency", ArmourDetail(label="over the plate")),
-        buy("Chain Proficiency", ArmourDetail(layer=2)),
-        buy("Chain Specialisation", ArmourDetail(layer=2)),
+        skill("Chain Proficiency", detail=ArmourDetail(label="over the plate")),
+        skill("Chain Proficiency", detail=ArmourDetail(layer=2)),
+        skill("Chain Specialisation", detail=ArmourDetail(layer=2)),
     )
     assert checks(replay, 1) == []
     assert checks(replay, 2) == [DUPLICATE]  # the label isn't the identity (R119)
     assert checks(replay, 3) == []
     assert checks(replay, 4) == []
     early = play(
-        replayer, WARRIOR, first, buy("Chain Specialisation", ArmourDetail(layer=2))
+        replayer,
+        WARRIOR,
+        first,
+        skill("Chain Specialisation", detail=ArmourDetail(layer=2)),
     )
     assert checks(early, 2) == [PREREQUISITE]  # layer 2 has no Proficiency yet
 
@@ -148,18 +157,22 @@ def test_two_layers_of_one_armour(replayer: Replayer) -> None:
 def test_combination_needs_two_armours_at_expertise(replayer: Replayer) -> None:
     """R120: Combination needs Expertise in two separately bought armour skills."""
 
-    def chain(armour: str, layer: int = 1) -> list[Event]:
-        """An armour's chain to Expertise, for a layer."""
-        detail = ArmourDetail(layer=layer)
-        steps = ("Proficiency", "Specialisation", "Expertise")
-        return [buy(f"{armour} {step}", detail) for step in steps]
-
-    one = play(replayer, WARRIOR, *chain("Chain"), buy("Combination"))
+    one = play(replayer, WARRIOR, *armour_skill("Chain", 3), skill("Combination"))
     assert checks(one, 4) == [PREREQUISITE]
-    two = play(replayer, WARRIOR, *chain("Chain"), *chain("Plate"), buy("Combination"))
+    two = play(
+        replayer,
+        WARRIOR,
+        *armour_skill("Chain", 3),
+        *armour_skill("Plate", 3),
+        skill("Combination"),
+    )
     assert checks(two, 7) == []
     layers = play(
-        replayer, WARRIOR, *chain("Chain"), *chain("Chain", 2), buy("Combination")
+        replayer,
+        WARRIOR,
+        *armour_skill("Chain", 3),
+        *armour_skill("Chain", 3, 2),
+        skill("Combination"),
     )
     assert checks(layers, 7) == []
 
@@ -168,23 +181,21 @@ def test_enhanced_combination_needs_its_pair_at_mastery(replayer: Replayer) -> N
     """R120: Mastery in both armours of the pair; one armour twice means both
     layers."""
 
-    def chain(armour: str, layer: int = 1) -> list[Event]:
-        """An armour's chain to Mastery, for a layer."""
-        detail = ArmourDetail(layer=layer)
-        steps = ("Proficiency", "Specialisation", "Expertise", "Mastery")
-        return [buy(f"{armour} {step}", detail) for step in steps]
-
     def enhanced(first: str, second: str) -> Buy:
         """Buy Enhanced Combination for a pair of armours."""
-        return buy("Enhanced Combination", ArmourPairDetail(armours=(first, second)))
+        return skill(
+            "Enhanced Combination", detail=ArmourPairDetail(armours=(first, second))
+        )
 
-    early = play(replayer, WARRIOR, *chain("Chain"), enhanced("Chain", "Plate"))
+    early = play(
+        replayer, WARRIOR, *armour_skill("Chain", 4), enhanced("Chain", "Plate")
+    )
     assert checks(early, 5) == [PREREQUISITE]
     pair = play(
         replayer,
         WARRIOR,
-        *chain("Chain"),
-        *chain("Plate"),
+        *armour_skill("Chain", 4),
+        *armour_skill("Plate", 4),
         enhanced("Chain", "Plate"),
         enhanced("Chain", "Chain"),
         enhanced("Chain", "Plate"),
@@ -205,11 +216,11 @@ def test_weapon_adept_uses_need_their_partners(replayer: Replayer) -> None:
     replay = play(
         replayer,
         WARRIOR,
-        buy("Weapon Adept", adept("Piercing", "2H Polearm"), level=1),
-        buy("Weapon Adept", adept("Through", "2H Polearm"), level=3),
-        buy("Weapon Adept", adept("Through", "2H Polearm"), level=3),
-        buy("Weapon Adept", adept("Through", "1H Sharp"), level=3),
-        buy("Weapon Adept", adept("Through", "Longbow"), level=3),
+        skill("Weapon Adept", level=1, detail=adept("Piercing", "2H Polearm")),
+        skill("Weapon Adept", level=3, detail=adept("Through", "2H Polearm")),
+        skill("Weapon Adept", level=3, detail=adept("Through", "2H Polearm")),
+        skill("Weapon Adept", level=3, detail=adept("Through", "1H Sharp")),
+        skill("Weapon Adept", level=3, detail=adept("Through", "Longbow")),
     )
     assert checks(replay, 2) == []
     assert checks(replay, 3) == [PREREQUISITE]  # a second Through, one Piercing
@@ -224,11 +235,13 @@ def test_adept_abilities_must_exist_at_their_level(replayer: Replayer) -> None:
     replay = play(
         replayer,
         WARRIOR,
-        buy("Weapon Adept", adept("Backflip", "Dagger"), level=1),
-        buy("Weapon Adept", adept("Disarm", "Fist"), level=1),
-        buy("Weapon Adept", adept("Swift", "Claw"), level=1),  # Claw Hand (R125)
-        buy("Weapon Adept", adept("Swift"), level=1),
-        buy("Weapon Adept", level=1),
+        skill("Weapon Adept", level=1, detail=adept("Backflip", "Dagger")),
+        skill("Weapon Adept", level=1, detail=adept("Disarm", "Fist")),
+        skill(
+            "Weapon Adept", level=1, detail=adept("Swift", "Claw")
+        ),  # Claw Hand (R125)
+        skill("Weapon Adept", level=1, detail=adept("Swift")),
+        skill("Weapon Adept", level=1),
     )
     assert checks(replay, 1) == [(CharacterCheck.DETAIL, BLOCK)]
     assert checks(replay, 2) == [(CharacterCheck.DETAIL, BLOCK)]
@@ -244,12 +257,12 @@ def test_armour_adepts_need_their_armour(replayer: Replayer) -> None:
     replay = play(
         replayer,
         WARRIOR,
-        buy("Armour Adept", heavy, level=2),
-        buy("Chain Proficiency"),
-        buy("Chain Specialisation"),
-        buy("Chain Expertise"),
-        buy("Armour Adept", heavy, level=2),
-        buy("Armour Adept", heavy, level=1),
+        skill("Armour Adept", level=2, detail=heavy),
+        skill("Chain Proficiency"),
+        skill("Chain Specialisation"),
+        skill("Chain Expertise"),
+        skill("Armour Adept", level=2, detail=heavy),
+        skill("Armour Adept", level=1, detail=heavy),
     )
     assert checks(replay, 1) == [PREREQUISITE]
     assert checks(replay, 5) == []
@@ -258,23 +271,38 @@ def test_armour_adepts_need_their_armour(replayer: Replayer) -> None:
 
 def test_magic_adepts_are_for_a_spell_chain(replayer: Replayer) -> None:
     """A Magic Adept is for a spell chain of the list named (e.g. Fire Dart, not Heal
-    under Fire, nor a miracle chain); Undodgeable needs Swift first (Skills page)."""
+    under Fire, nor a miracle chain); Undodgeable needs Swift first, and an Adept
+    needs its spell ("you just need to know Entangle(R)", Skills page)."""
     mage = Created(race="Human", classes=["Mage"], cp=500)
     swift = adept("Swift", casting_list="Fire", chain="Fire Dart")
     undodgeable = adept("Undodgeable", casting_list="Fire", chain="Fire Dart")
-    early = play(replayer, mage, buy("Magic Adept", undodgeable, level=2))
-    assert checks(early, 1) == [PREREQUISITE]
+    unknown = play(replayer, mage, skill("Magic Adept", level=1, detail=swift))
+    assert checks(unknown, 1) == [PREREQUISITE]  # Fire Dart not known
+    fire_dart = casting("Fire", "Fire Dart 2")
+    early = play(
+        replayer, mage, fire_dart, skill("Magic Adept", level=2, detail=undodgeable)
+    )
+    assert checks(early, 2) == [PREREQUISITE]
     replay = play(
         replayer,
         mage,
-        buy("Magic Adept", swift, level=1),
-        buy("Magic Adept", undodgeable, level=2),
-        buy("Magic Adept", adept("Swift", casting_list="Fire", chain="Heal"), level=1),
-        buy("Magic Adept", adept("Swift", casting_list="Life", chain="Heal"), level=1),
+        fire_dart,
+        skill("Magic Adept", level=1, detail=swift),
+        skill("Magic Adept", level=2, detail=undodgeable),
+        skill(
+            "Magic Adept",
+            level=1,
+            detail=adept("Swift", casting_list="Fire", chain="Heal"),
+        ),
+        skill(
+            "Magic Adept",
+            level=1,
+            detail=adept("Swift", casting_list="Life", chain="Heal"),
+        ),
     )
-    assert checks(replay, 2) == []
-    assert checks(replay, 3) == [(CharacterCheck.DETAIL, BLOCK)]  # no such chain
-    assert checks(replay, 4) == [(CharacterCheck.DETAIL, BLOCK)]  # miracles
+    assert checks(replay, 3) == []
+    assert checks(replay, 4) == [(CharacterCheck.DETAIL, BLOCK)]  # no such chain
+    assert checks(replay, 5) == [(CharacterCheck.DETAIL, BLOCK)]  # miracles
 
 
 # Favoured / Chosen Weapon -------------------------------------------------------------
@@ -285,23 +313,36 @@ def test_favoured_weapons_at_most_two(replayer: Replayer) -> None:
     blocked); an unnamed weapon is a warning (R123)."""
     sharp = WeaponType("1H Sharp")
 
-    def favoured(name: str | None) -> Buy:
-        """Buy Favoured Weapon for a 1H Sharp weapon (None: not named)."""
-        return buy("Favoured Weapon", FavouredDetail(type=sharp, weapon=name))
-
     replay = play(
         replayer,
         WARRIOR,
-        favoured("Lightblighter"),
-        favoured("Lightblighter"),
-        favoured("Shortsword"),
-        favoured("Third"),
-        favoured(None),
+        favoured(sharp, "Lightblighter"),
+        favoured(sharp, "Lightblighter"),
+        favoured(sharp, "Shortsword"),
+        favoured(sharp, "Third"),
+        favoured(sharp, None),
     )
     assert checks(replay, 1) == []
     assert checks(replay, 2) == [DUPLICATE]
     assert checks(replay, 4) == [(CharacterCheck.DUPLICATE, BLOCK)]
     assert (CharacterCheck.DETAIL, Severity.WARNING) in checks(replay, 5)
+
+
+def test_one_favoured_weapon_in_two_styles(replayer: Replayer) -> None:
+    """799, Favoured Weapon: "for Lightblighter a bastard sword, you must state
+    Favoured Weapon - Lightblighter - 2H ... you can still only buy this skill twice,
+    so may have it for ... 1H & 2H by purchasing the skill two times"."""
+
+    replay = play(
+        replayer,
+        WARRIOR,
+        favoured("1H Sharp", "Lightblighter"),
+        favoured("2H Sharp", "Lightblighter"),
+        favoured("Dagger", "Lightblighter"),
+    )
+    assert checks(replay, 1) == []
+    assert checks(replay, 2) == []
+    assert checks(replay, 3) == [DUPLICATE]  # a third
 
 
 def test_refocus_moves_favoured_and_chosen_at_no_cp(replayer: Replayer) -> None:
@@ -313,8 +354,8 @@ def test_refocus_moves_favoured_and_chosen_at_no_cp(replayer: Replayer) -> None:
     replay = play(
         replayer,
         WARRIOR,
-        buy("Favoured Weapon", old),
-        buy("Chosen Weapon", old),
+        skill("Favoured Weapon", detail=old),
+        skill("Chosen Weapon", detail=old),
         Refocus(old=old, new=new),
         Refocus(old=old, new=new),
     )
@@ -324,6 +365,36 @@ def test_refocus_moves_favoured_and_chosen_at_no_cp(replayer: Replayer) -> None:
     assert checks(replay, 4) == [(CharacterCheck.DUPLICATE, BLOCK)]
     owned = [o.purchase for o in replay.state.owned if o.index in (1, 2)]
     assert [p.detail for p in owned if isinstance(p, SkillPurchase)] == [new, new]
+
+
+def test_tyrels_new_favoured_weapon_does_7(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """799, Favoured Weapon: Tyrel makes a Masterwork Sword his new Favoured Weapon;
+    "the base damage for the weapon is 7 (4 base, +2 for being Masterwork and +1 for
+    being a Favoured Weapon). When he uses his old Favoured Weapon, he no longer gains
+    the increase". "After spending the additional CPs" contradicts R17: the refocus
+    costs nothing (test_refocus_moves_favoured_and_chosen_at_no_cp)."""
+    sharp = WeaponType("1H Sharp")
+    old = FavouredDetail(type=sharp, weapon="Sword")
+    new = FavouredDetail(type=sharp, weapon="Masterwork Sword")
+    events = [
+        WARRIOR,
+        *weapon_skill("1H Weapon", sharp, 1),
+        skill("Favoured Weapon", detail=old),
+        Refocus(old=old, new=new),
+    ]
+    masterwork = WeaponItem(
+        weapon="1H Sword",
+        name="Masterwork Sword",
+        quality=Quality.MASTERWORK,
+        focus=WeaponFocus.FAVOURED,
+    )
+    sword = WeaponItem(weapon="1H Sword", name="Sword")
+    new_one, old_one = sheet_of(replayer, engine, events, [masterwork, sword]).weapons
+    assert new_one.damage == 7
+    assert [line.amount for line in new_one.lines] == [4, 2, 1]
+    assert old_one.damage == 4
 
 
 # Castings -----------------------------------------------------------------------------
@@ -371,13 +442,13 @@ def test_each_undead_servant_is_its_own_chain(replayer: Replayer) -> None:
 
 def trap(name: str, level: int) -> Buy:
     """Buy a trap: Create Trap at its level."""
-    return buy("Create Trap", TrapDetail(trap=name), level=level)
+    return skill("Create Trap", level=level, detail=TrapDetail(trap=name))
 
 
 def tracks(up_to: int) -> list[Event]:
     """Recognise Tracks up to a step (trap levels need it)."""
     steps = ("Proficiency", "Specialisation", "Expertise", "Mastery")
-    return [buy(f"Recognise Tracks {s}") for s in steps[: up_to + 1]]
+    return [skill(f"Recognise Tracks {s}") for s in steps[: up_to + 1]]
 
 
 SCOUT = Created(race="Human", classes=["Scout"], cp=1000)
@@ -420,7 +491,7 @@ def test_trap_details_must_fit(replayer: Replayer) -> None:
         *tracks(1),
         trap("Spike Trap 5", 1),
         trap("Bear Trap", 0),
-        buy("Create Trap", level=0),
+        skill("Create Trap", level=0),
     )
     assert (CharacterCheck.DETAIL, BLOCK) in checks(replay, 3)  # level 0, not 1
     assert (CharacterCheck.DETAIL, BLOCK) in checks(replay, 4)
@@ -434,7 +505,7 @@ def test_a_trap_level_with_no_traps_is_blocked(replayer: Replayer) -> None:
     replay = play(
         replayer,
         SCOUT,
-        buy("Create Trap", level=6),
+        skill("Create Trap", level=6),
         trap("Spike Trap 5", 6),
     )
     unknown = (CharacterCheck.UNKNOWN_NAME, BLOCK)
@@ -525,9 +596,9 @@ def test_stated_prerequisites_between_skills(replayer: Replayer, data: DataSet) 
     replay = play(
         replayer,
         scout,
-        buy("Creature Lore Proficiency"),
-        buy("Recognise Creature Specialisation"),
-        buy("Creature Lore Proficiency"),
+        skill("Creature Lore Proficiency"),
+        skill("Recognise Creature Specialisation"),
+        skill("Creature Lore Proficiency"),
     )
     assert checks(replay, 1) == [PREREQUISITE]
     assert checks(replay, 3) == [DUPLICATE]  # the blocked one is still recorded

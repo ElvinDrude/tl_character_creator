@@ -6,9 +6,11 @@ from tl_character_creator.character import (
     Buy,
     Character,
     CharacterCheck,
+    Created,
     Event,
     FreeSource,
     GrantFree,
+    GuildJoining,
     Replay,
     Replayer,
     character_sheet,
@@ -18,15 +20,21 @@ from tl_character_creator.character.armour import ArmourSheet, LocationArmour
 from tl_character_creator.character.inventory import ArmourItem, Item
 from tl_character_creator.character.whatif import ArmourCase, WeaponCase
 from tl_character_creator.engine import (
+    AdeptDetail,
+    ArmourDetail,
+    BackgroundDetail,
     CastingPurchase,
     Check,
     CostEngine,
+    FavouredDetail,
+    GuildMembership,
     PricingContext,
     Purchase,
     Severity,
     SkillPurchase,
     WeaponDetail,
 )
+from tl_character_creator.rules import DataSet
 from tl_character_creator.rules.equipment import BodyLocation
 from tl_character_creator.rules.names import MULTIPLIERS
 from tl_character_creator.rules.skill_names import MasteryStep, SkillName
@@ -58,6 +66,43 @@ def all_checks(replay: Replay, index: int) -> list[tuple[str, Severity]]:
     return [(f.check, f.severity) for f in replay.results[index].findings]
 
 
+def messages(
+    replay: Replay,
+    index: int,
+    check: Check | CharacterCheck,
+    severity: Severity | None = None,
+) -> list[str]:
+    """One event's messages for one check (of one severity, if given), e.g. its rules
+    change notes."""
+    return [
+        f.message
+        for f in replay.results[index].findings
+        if f.check == check and (severity is None or f.severity is severity)
+    ]
+
+
+def member(
+    guild: str,
+    classes: Sequence[str] = ("Warrior",),
+    race: str = "Human",
+    cp: int = 50,
+    **extra: object,
+) -> Created:
+    """A character created in a guild (e.g. `path`, or the joining's `subtype` and
+    `choices`, given by name)."""
+    joining = {k: extra.pop(k) for k in ("subtype", "choices") if k in extra}
+    joins = GuildJoining(guild=guild, **joining)  # pyright: ignore[reportArgumentType]
+    return Created(race=race, classes=list(classes), cp=cp, joins=joins, **extra)  # pyright: ignore[reportArgumentType]
+
+
+def in_guild(
+    context: PricingContext, guild: str, **choices: list[str]
+) -> PricingContext:
+    """The same pricing context in a guild, with these picks."""
+    membership = GuildMembership(guild=guild, choices=choices)
+    return context.model_copy(update={"guild": membership})
+
+
 def skill(
     name: str,
     level: int = 0,
@@ -69,9 +114,53 @@ def skill(
     return Buy(purchase=purchase, approved=list(approved))
 
 
-def free(name: str, source: FreeSource = FreeSource.GUILD) -> GrantFree:
+def free(
+    skill: str | SkillPurchase, source: FreeSource = FreeSource.GUILD
+) -> GrantFree:
     """A skill given free (by the guild, unless said otherwise)."""
-    return GrantFree(purchase=SkillPurchase(skill=name), source=source)
+    purchase = SkillPurchase(skill=skill) if isinstance(skill, str) else skill
+    return GrantFree(purchase=purchase, source=source)
+
+
+def background(name: str, level: int = 0) -> SkillPurchase:
+    """A background skill at a level (e.g. Climbing)."""
+    detail = BackgroundDetail(name=name)
+    return SkillPurchase(skill=SkillName.BACKGROUND_SKILLS, level=level, detail=detail)
+
+
+def free_background(name: str, level: int = 0) -> GrantFree:
+    """A background skill given free (e.g. one of a background's starting skills)."""
+    return free(background(name, level), FreeSource.BACKGROUND)
+
+
+def ritual(casting_list: str, level: int, skill: str = SkillName.MAGIC_RITUAL) -> Buy:
+    """Buy a level of a ritual skill for a list (Magic Ritual unless said, e.g.
+    Religious Ceremony or Enchant Item)."""
+    return Buy(
+        purchase=SkillPurchase(skill=skill, level=level, casting_list=casting_list)
+    )
+
+
+def adept(skill: str, ability: str, level: int = 1, **detail: object) -> SkillPurchase:
+    """An Adept ability at a level, for what the detail names (e.g. `type` for a
+    Weapon Adept, `casting_list` and `chain` for a Magic Adept)."""
+    found = AdeptDetail(ability=ability, **detail)  # pyright: ignore[reportArgumentType]
+    return SkillPurchase(skill=skill, level=level, detail=found)
+
+
+def favoured(style: WeaponType | str, weapon: str | None = None) -> Buy:
+    """Buy Favoured Weapon for a weapon used in a style (e.g. a 1H Sharp sword)."""
+    detail = FavouredDetail(type=WeaponType(style), weapon=weapon)
+    return skill(SkillName.FAVOURED_WEAPON, detail=detail)
+
+
+def armour_skill(chain: str, steps: int, layer: int = 1) -> list[Buy]:
+    """An armour chain's first steps for a layer (e.g. Chain Proficiency to
+    Expertise)."""
+    detail = ArmourDetail(layer=layer)
+    return [
+        skill(f"{chain} {step}", detail=detail) for step in list(MasteryStep)[:steps]
+    ]
 
 
 def weapon_skill(chain: str, weapon_type: WeaponType, steps: int) -> list[Buy]:
@@ -141,3 +230,10 @@ def at(
 
     locations = armour.locations if isinstance(armour, ArmourSheet) else armour
     return next(found for found in locations if found.location is location)
+
+
+def entry_at(data: DataSet, casting_list: str, level: int) -> str:
+    """The first entry of a list at a level (e.g. Fire level 0: "Ignite")."""
+    return next(
+        e.name for e in data.casting_list(casting_list).entries if e.level == level
+    )

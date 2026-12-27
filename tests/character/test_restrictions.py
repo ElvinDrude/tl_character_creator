@@ -1,25 +1,17 @@
 """Forms need their primary School / Sect; Lethal Strike, Backstab and Sniping
 Specialisation and the Paths of Life, Justice and Freedom exclude each other."""
 
-from tests.helpers import checks, play, skill
+from tests.helpers import casting, checks, play, skill
 from tl_character_creator.character import (
-    Buy,
     ChangePath,
     CharacterCheck,
     Created,
     Replayer,
 )
 from tl_character_creator.engine import (
-    CastingPurchase,
     Severity,
 )
 from tl_character_creator.rules import DataSet
-
-
-def casting(casting_list: str, entry: str) -> Buy:
-    """Buy a spell or miracle."""
-    return Buy(purchase=CastingPurchase(casting_list=casting_list, entry=entry))
-
 
 PRIMARY = (CharacterCheck.PRIMARY_ONLY, Severity.BLOCK)
 BARRED = (CharacterCheck.PATH_RESTRICTION, Severity.BLOCK)

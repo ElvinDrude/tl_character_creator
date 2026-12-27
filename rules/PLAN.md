@@ -1410,7 +1410,28 @@ changes what a character saves). To design with the user; the rules found so far
    raw "Read/Write"); dead or test-only code (`combat.weapon_damage`, `with_surprise`,
    `_SkillStep.step`, `favour_ledger`, `miracle_lists`); casting-effects curation in
    `check_curation`, so `/update-rules` reports it.
-6. *The examples register as data*: `rules/EXAMPLES.md` becomes a checked file, with a
+6. *The examples register as data* (done, awaiting review; 2026-12-27).
+   - `rules/examples.yaml` is the register: one entry per example (page, opening
+     words, a fingerprint of the text, status, tests, note, doubt); `rules/EXAMPLES.md`
+     is generated from it. `extract/examples.py` reads the examples off the current
+     pages (one repeated word for word, 799's Extend Range, is one entry); `python -m
+     tl_character_creator.extract.examples` lists the new, changed and gone ones and
+     rewrites the document (`/update-rules` runs it). `tests/extract/test_examples.py`
+     fails on an example with no entry, a reworded one, a gone one, a named test
+     that doesn't exist, or a stale document.
+   - Tests for the 30 untested and 38 partly tested examples (three agents, by
+     folder): 116 tested, 15 partly (the rest of each isn't modelled: e.g. modifying
+     rituals, Groats, splitting a Life Shield, off-hand damage), none untested or
+     failing; 741 tests in about 27 s.
+   - A bug they found, fixed: a weapon what-if row with a spell's and a miracle's
+     Power calls (Caffrey's Bless 3 and Ice Blade 2, 797; Grazer's Flame Blade 2 and
+     Bless 4, 787) tied with the miracle's row and lost; ties now go to the row with
+     more Power calls.
+   - A Magic / Miracle Adept needs a casting of its chain ("you just need to know
+     Entangle(R)", 799): without one, the chain's first entry is a missing
+     prerequisite (user, 2026-12-27).
+   - `CLAUDE.md`: every change to tests is reflected in `rules/examples.yaml` (user).
+   The original plan for this step: `rules/EXAMPLES.md` becomes a checked file, with a
    test that every example on the current pages has an entry (so `/update-rules`
    flags new or changed ones), as curated casting effects check their quotes; then
    tests for the untested and partly tested examples.

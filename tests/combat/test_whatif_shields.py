@@ -64,6 +64,24 @@ def test_strengthen_on_a_shield(replayer: Replayer, engine: CostEngine) -> None:
     assert rows == [("15 minutes", 19), ("1 hour", 18)]
 
 
+def test_protection_adds_nothing_to_a_shield(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """790, "Protection": "Exhor casts Strengthen 1 and Protection on Katrin's shield.
+    The Strengthen 1 increases its breakage value by 1. The Protection does not
+    increase the shields breakage value": a shield (12) with both, 13."""
+    events = [
+        ORDER_PRIEST,
+        SMALL,
+        *castings("Order", "Strengthen 0", "Strengthen 1", "Protection"),
+    ]
+    [found] = sheet_of(
+        replayer, engine, events, [ShieldItem(area=3)]
+    ).shields_with_castings
+    first = found.cases[0]
+    assert (first.castings, first.shield.breakage) == (["Strengthen 1"], 13)
+
+
 def test_reinforce_at_most_the_base(replayer: Replayer, engine: CostEngine) -> None:
     """Player-created Castings, "Reinforce": "increases its Breakage Value by <n> x 2.
     However, the total Breakage Value provided from the shield and this spell cannot
@@ -105,6 +123,30 @@ def test_reinforce_on_armour(replayer: Replayer, engine: CostEngine) -> None:
         if found.location is BodyLocation.CHEST and case.duration == "15 minutes"
     }
     assert chest == {"Reinforce 3 on each piece": 7, "Reinforce 3 on the suit": 5}
+
+
+def test_caled_s_reinforce(replayer: Replayer, engine: CostEngine) -> None:
+    """791, "Reinforce": "Caled wears a suit of Studded Thick Leather armour, base 3,
+    which covers his body and both arms. With Reinforce 4": "Cast the spell on one
+    location, adding 3 points of Armour (the maximum for Studded Thick Leather)", or
+    "on his suit ... adding 2 points": 6 or 5 with Proficiency. Down-casting a created
+    Reinforce ("as a Reinforce 2 for 4 hours") isn't shown."""
+    suit = ArmourItem(
+        armour="Reinforced Leather",
+        locations=[BodyLocation.CHEST, BodyLocation.LEFT_ARM, BodyLocation.RIGHT_ARM],
+    )
+    proficiency = skill("Reinforced Leather Proficiency", detail=ArmourDetail(layer=1))
+    events = [MAGE, proficiency, *reinforce(4)]
+    cases = sheet_of(replayer, engine, events, [suit]).armour_with_castings
+    arms = {
+        case.castings[0]: {
+            found.normal
+            for found in case.armour.locations
+            if found.location in suit.locations
+        }
+        for case in cases
+    }
+    assert arms == {"Reinforce 4 on each piece": {6}, "Reinforce 4 on the suit": {5}}
 
 
 def test_only_one_casting_improves_armour(

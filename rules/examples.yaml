@@ -1,0 +1,4009 @@
+# Every worked example on the current rules pages and the test that checks
+# it, or why none does (`extract/examples.py`). EXAMPLES.md is generated
+# from this file.
+- page: 35
+  quote: Axe, the Half Ogre Warrior, learns Enhance Life at a base co
+  digest: 175e2cd778
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_threshold_bands
+  note: Half-Ogre Warrior Life at 1, 1, 2, 2, 3 CP across the 57-point bands asserted.
+- page: 35
+  quote: A Human Warrior buys Dexterity at 9 times level, and a Human
+  digest: 2deca3bf09
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_multi_class_per_level_costs_average_each_level
+  note: Kagan's Dexterity 10, 21, 31, 42 asserted (R10).
+- page: 35
+  quote: A 5.5 hour game gives Player Base 11, Monster Base 6, GM Poo
+  digest: d954f8aee6
+  status: out_of_scope
+  note: GM MP awards per game; the app doesn't track games (R3). Arithmetic checks out.
+- page: 44
+  quote: Winterlight, an Elf Mage, has no school-dependent skills, sh
+  digest: efd770c311
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_winterlight_school_order
+  note: 'Detect Magic then Magic Ritual (Fire) 0: school order General, Fire, [Air, Earth]
+    asserted.'
+- page: 44
+  quote: Winterlight’s cost for Learn Spell is 2 x (l + 1). This mean
+  digest: 5e0f9c6a0e
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_winterlight_school_order
+  note: Detect Magic 2, Magic Ritual (Fire) 0 at 9, Endurance 3 at 6 asserted (also replayed
+    in test_character::test_winterlight_school_order).
+- page: 44
+  quote: When Winterlight made Fire her Secondary School, Earth & Air
+  digest: e84c05e593
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_winterlight_school_order
+  note: Air & Earth tertiary, Water closed (OPPOSING_SCHOOL block), Air Blast 2 at 6 CP asserted;
+    costs also in test_pricing.
+- page: 44
+  quote: A Pyromancer takes Fire Primary, Air & Earth Secondary, Ligh
+  digest: 096939c8be
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_school_runes_set_the_school_order
+  - tests/character/test_schools_and_paths.py::test_winterlight_school_order
+  - tests/character/test_schools_and_paths.py::test_pyromancer_school_order
+  note: Fire, then Air & Earth; Light after Fire comes third (+2, 6 CP); Water blocked; a
+    Circle Mage at Guild Rank 50 takes Water third.
+- page: 44
+  quote: A Metamancer takes General Primary, Light Secondary, Earth T
+  digest: 899133db5e
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_metamancer_and_photomancer_school_orders
+  note: General, Light, Earth spells give [[General],[Light],[Earth],[Fire,Water]]; Air and
+    Dark closed.
+- page: 44
+  quote: A Photomancer takes Light Primary, Earth Secondary, Fire & W
+  digest: 0be9dc6a29
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_metamancer_and_photomancer_school_orders
+  note: Light, Earth, General spells give [[Light],[Earth],[Fire,Water],[General]]; Air and
+    Dark closed.
+- page: 44
+  quote: Hurl, a Half Orc Mage, wears Chain on his Body and Arms, whi
+  digest: cf37940b16
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_metal_armour_s_casting_penalty
+  note: Chain on Body and Arms (12) -> Casting Penalty 2.
+- page: 44
+  quote: 'Hurl, buys superior (increased Normal protection) Chain for '
+  digest: 539dc66233
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_superior_metal_armour_s_casting_penalty
+  note: Superior Chain (15) -> 3.
+- page: 44
+  quote: Hurl learns Transcend Armour 2, which reduces his Casting Pe
+  digest: a0723a2897
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_transcend_armour_offsets_the_casting_penalty
+  note: Transcend Armour 2 -> 0.
+- page: 44
+  quote: 'The following are performing a magic ritual together: Hurl –'
+  digest: 580080f921
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_transcend_armour_offsets_the_casting_penalty
+  - tests/combat/test_armour.py::test_full_plate_s_casting_penalty
+  - tests/combat/test_armour.py::test_chain_on_the_body_alone
+  note: Hurl 0, Chuck 6, Lob (Chain on Body, 4 points) penalty 1. The ritual's total of 7
+    is in play.
+- page: 45
+  quote: Carlsberg, a Human Priest who follows Justice, wishes to lea
+  digest: ecc5f2cec5
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_non_principle_path_miracles_are_a_level_higher
+  note: Heal Wounds 4 at 4 CP for a Justice Priest; replayed in test_character::test_path_from_the_first_miracle_and_principles.
+- page: 45
+  quote: Tiddles, a Human Priest, who has joined the Druid guild as a
+  digest: 38b08a4ae8
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_sect_order_for_miracles_and_ceremonies
+  note: Claw Hand 3 (the page's Claw Hand 2, renamed on the Animal list; still level 0) 2
+    CP, Shillelagh 0 4 CP; Sect order in test_character::test_sect_order.
+- page: 45
+  quote: A Human Priest’s base cost to learn a ceremony level is (Pri
+  digest: 2bafed6135
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_sect_order_for_miracles_and_ceremonies
+  note: Religious Ceremony Animal 0 = 8, Tree 0 = 9 asserted.
+- page: 45
+  quote: Carlsberg bought Mend(T), an Order miracle, as his first mir
+  digest: 5f27aa5112
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_path_from_the_first_miracle_and_principles
+  note: A Path named at creation (R26) prices an Order miracle at Justice cost (Heal Wounds
+    4 = 4, not Mend (T)); without it the first Order miracle sets Order.
+- page: 45
+  quote: The CP cost of a miracle for a Human Priest is 2x(l+1). If t
+  digest: 59da64a474
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_path_change
+  - tests/character/test_schools_and_paths.py::test_a_path_change_adds_1_to_a_miracle
+  note: 'Human Life Priest: level 0 / 1 miracles cost 2, 4; a Justice Priest changed to Life
+    pays 3, 5 (+1).'
+- page: 45
+  quote: 'A character following the Path of Justice with both 10 Life '
+  digest: f1dd98f2dd
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_path_change
+  note: 'Justice to Freedom: Order miracles lost, Life kept, PATH_BALANCE warning until a
+    Chaos miracle is bought.'
+- page: 61
+  quote: Guardian Sorenar finds an unconscious human on the side of t
+  digest: f2d729ed70
+  status: out_of_scope
+  note: 'Regrow healing rates while Dying: in play.'
+- page: 61
+  quote: Rubble has been wounded in battle and lost his left leg to a
+  digest: fbbd6b5afa
+  status: out_of_scope
+  note: 'Regrowing a location: in play.'
+- page: 61
+  quote: Trader Joe has found a very unfortunate wounded black knight
+  digest: 0af1f11921
+  status: out_of_scope
+  note: 'Regrowing several locations: in play.'
+  doubt: Says 'After 15 minutes' but Regrow's text says 'Regrowth takes 5 minutes' (61-4 uses
+    5). https://www.bathlarp.co.uk/pages/61, 'Regrow <n>'.
+- page: 61
+  quote: Later in his adventure, Trader Joe finds a green knight who’
+  digest: 6046447de4
+  status: out_of_scope
+  note: 'Regrow cast down for head and arm: in play.'
+- page: 61
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: 2e57a2cc50
+  status: out_of_scope
+  note: 'Standing active in miracles and Balance Gift: in play.'
+- page: 68
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: f5966bbc75
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+  doubt: 'Copied from Life (493): says ''Life Gift'', and Cal casts Life-list miracles (Heal
+    Life, Bless) though a Nature Gift recipient must follow the Path of Nature (restriction
+    5).'
+- page: 72
+  quote: Aniseed decides she wants to make a potion of Heal Wounds 9.
+  digest: a0c2e1515e
+  status: out_of_scope
+  note: 'Crafting: potion ingredient quality and doses; potions aren''t in the inventory model.'
+- page: 72
+  quote: A level 2 potion requires Ubiquitous ingredients.
+  digest: 9289997e9e
+  status: out_of_scope
+  note: 'Crafting: potion ingredient quality and doses; potions aren''t in the inventory model.'
+- page: 72
+  quote: A level 6 potion requires Superior ingredients.
+  digest: 4a9ebba4c4
+  status: out_of_scope
+  note: 'Crafting: potion ingredient quality.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Acquire the Base Item'': the table puts potion
+    levels 5-9 at Normal (Quick Reference: Common ''1 Level 0-9''), so a level 6 potion needs
+    Normal, not Superior, ingredients.'
+- page: 72
+  quote: A level 3 scroll requires Ubiquitous paper and Ubiquitous in
+  digest: f7e0f9e155
+  status: out_of_scope
+  note: 'Crafting: scroll paper and ink quality.'
+- page: 72
+  quote: A level 7 scroll requires Superior paper and Superior ink.
+  digest: 404a355577
+  status: out_of_scope
+  note: 'Crafting: scroll paper and ink quality.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Acquire the Base Item'': Scroll levels 5-9
+    are Normal/Common (''1 Level 0-9''), so a level 7 scroll needs Normal, not Superior, paper
+    and ink.'
+- page: 72
+  quote: If an item was first enchanted to Fire, it can never be ench
+  digest: 8746af47ce
+  status: out_of_scope
+  note: Item enchantment rule (opposite Schools). The inventory records item castings but
+    doesn't check an item's Schools against this; crafting-side.
+- page: 72
+  quote: If an item is consecrated to Justice, it can hold miracles o
+  digest: 0fc801e08e
+  status: out_of_scope
+  note: Consecration rule (a Path's Principles). The inventory doesn't check a consecrated
+    item's castings against it; crafting-side.
+- page: 72
+  quote: 'Kemis has Common ingredients. To embed Fire Skin 4 into the '
+  digest: f15a4f7f64
+  status: out_of_scope
+  note: 'Crafting: embedding time and Mana.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Embed'', Potions: Fire Skin 4 is level 3 on
+    the Fire list, so (3+1) = 4 days and half of 4 = 2 Mana, not 5 days and 3 Mana.'
+- page: 72
+  quote: 'Flake has the paper and ink to hold a spell from the School '
+  digest: ba871716e0
+  status: out_of_scope
+  note: 'Crafting: scroll inscription (time, Runes).'
+- page: 72
+  quote: A Justice priest would write the Bless miracle in Justice Ru
+  digest: 943719b964
+  status: out_of_scope
+  note: 'Crafting: scroll inscription (time, Runes).'
+- page: 72
+  quote: A Tree druid would write the Trip miracle in Tree Runes.
+  digest: a620a0699e
+  status: out_of_scope
+  note: 'Crafting: scroll inscription (time, Runes).'
+- page: 72
+  quote: Murphy has a small stone and decides to embed Blade Sharp 1.
+  digest: 04a5d0d085
+  status: out_of_scope
+  note: 'Crafting: Single Use embedding.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Embed the Spell or Miracle'': time is (level
+    + 1) days and Blade Sharp 1 is level 1 (Earth), so 2 days, not 1.'
+- page: 72
+  quote: Olrien has a Common item. He decides to embed this item with
+  digest: 887d845ca8
+  status: out_of_scope
+  note: 'Crafting: Charged item embedding and charging.'
+- page: 72
+  quote: Olrien decides to improve his Common item and additionally e
+  digest: caa8e290d9
+  status: out_of_scope
+  note: 'Crafting: Charged item embedding and charging.'
+- page: 72
+  quote: After creating the item, Olrien hands it to his superior, wh
+  digest: 8424f0bc9e
+  status: out_of_scope
+  note: 'Crafting: Charged item embedding and charging.'
+- page: 72
+  quote: Typera is charging a Heal Wounds 9 item when she is attacked
+  digest: 17b567b684
+  status: out_of_scope
+  note: Charging an item in play (Concentration).
+- page: 72
+  quote: Knight Artificer Johnson is charging the Death Ray of Pharao
+  digest: 97f324d1be
+  status: out_of_scope
+  note: Charging an item in play (Concentration).
+- page: 72
+  quote: Caffrey has a Common Staff. He then spends 3 consecutive day
+  digest: a998c224e8
+  status: out_of_scope
+  note: 'Crafting: Daily item embedding.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Acquire the Base Item'' table and Quick Reference:
+    Daily needs at least Superior quality (Common/Normal: N/A), so a Common Staff can''t hold
+    a Daily Heal Wounds 14.'
+- page: 72
+  quote: Marble has an Amulet of Superior Quality. He then spends 2 c
+  digest: 89ef0e6c78
+  status: out_of_scope
+  note: 'Crafting: Daily item embedding (fractional Mana).'
+- page: 72
+  quote: Lomax has a Superior leather glove (which is considered to b
+  digest: be85513105
+  status: out_of_scope
+  note: 'Crafting: Permanent item embedding.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Acquire the Base Item'': Permanent needs Masterwork
+    (Superior: ''-'' / N/A), so a Superior (''Uncommon'') glove can''t hold a Permanent Dexterity
+    1.'
+- page: 72
+  quote: Jericus discovers a Bound amulet of Animate Dead 64, which a
+  digest: 493b65e5ac
+  status: out_of_scope
+  note: Bound / Attaching items acting in play.
+- page: 72
+  quote: Just is given an Amulet by a friendly maiden and told that i
+  digest: 6497377c00
+  status: out_of_scope
+  note: Bound / Attaching items acting in play.
+- page: 72
+  quote: 'Werlak finds a copper ring on the floor of a Goblin’s gave, '
+  digest: efb2976398
+  status: out_of_scope
+  note: Bound / Attaching items acting in play.
+- page: 72
+  quote: 'An item consecrated to Justice with a Life miracle embedded '
+  digest: a7c8c6707e
+  status: out_of_scope
+  note: Consecrated items' embedding order (crafting).
+- page: 72
+  quote: A Human Mage with 42 mana and 20 mana in items who has norma
+  digest: e43f137ecc
+  status: not_built
+  note: 'Mana/Standing in items counting towards the threshold isn''t tracked: left to the
+    player (R132; PLAN ''Later: Mana / Standing tied up in items''). Threshold pricing itself
+    is modelled.'
+- page: 72
+  quote: Tinker has Enchant Item (Earth) 2. She can own a Strength sc
+  digest: 165bf10273
+  status: not_built
+  note: The cap on Ubiquitous scrolls owned per Enchant/Consecrate Item level is PLAN LATER
+    ('the cap on ubiquitous scrolls'); scrolls aren't in the inventory.
+- page: 72
+  quote: Jury has Consecrate Item (Order) 5. This allows him to own u
+  digest: d193399b9e
+  status: not_built
+  note: The cap on Ubiquitous scrolls owned per Consecrate Item level is PLAN LATER; scrolls
+    aren't in the inventory.
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Acquire the Base Item'': Mass Heal Wounds
+    4 is level 5 (Order), above a Ubiquitous scroll''s levels 0-4, yet it''s counted among
+    his ubiquitous scrolls.'
+- page: 72
+  quote: Winterlight has Enchant Item (General) 1 and Enchant Item (L
+  digest: 03f6780805
+  status: not_built
+  note: The cap on Ubiquitous scrolls owned per Enchant/Consecrate Item level is PLAN LATER
+    ('the cap on ubiquitous scrolls'); scrolls aren't in the inventory.
+- page: 72
+  quote: Murphy has his small rock, and immediately spends the next d
+  digest: 972f9e0a65
+  status: out_of_scope
+  note: 'Crafting: embedding time.'
+- page: 72
+  quote: 'Lorken starts embedding the Level 2 Tree Druid miracle Tree '
+  digest: 7232a8f69c
+  status: out_of_scope
+  note: 'Crafting: embedding time.'
+- page: 72
+  quote: 'Caffrey has a Staff containing a Daily Heal Wounds 8, which '
+  digest: 5a6c0fe2b6
+  status: out_of_scope
+  note: 'Crafting: upgrading an item.'
+  doubt: 'https://www.bathlarp.co.uk/pages/72 ''Upgrading/Downgrading'': the Order list has
+    no Heal Wounds 8 (4, 9, 14), and the loss should be the difference (Daily HW9 2 or HW4
+    1 vs HW14 2), not the full 2 Standing.'
+- page: 73
+  quote: Simkin has Magic Ritual (Water) 4 and wants to create the ne
+  digest: a9147417ba
+  status: out_of_scope
+  note: Research time (weeks) isn't worked out. The ritual-level check for research is tested
+    (test_created_castings.py::test_research_needs_the_ritual_level, R148).
+- page: 73
+  quote: Simkin has Magic Ritual (Water) 3 and can create Water ritua
+  digest: 4ab9b37b4e
+  status: partial
+  tests:
+  - tests/character/test_created_castings.py::test_research_needs_the_ritual_level
+  - tests/character/test_created_castings.py::test_rituals_created_up_to_the_ritual_level
+  note: 'Simkin, Magic Ritual (Water) 3: level 3 created, level 4 blocked. Modifying rituals
+    isn''t modelled (the limit is 6, not 8: the doubt).'
+  doubt: 'https://www.bathlarp.co.uk/pages/73 ''Modifying Rituals'': a character can modify
+    a ritual ''up to twice his ritual skill level'', i.e. 6 for Magic Ritual 3, not 8.'
+- page: 73
+  quote: 'Pilgrim has Magic Ritual (Earth) 5. Thus he can: • Create Ea'
+  digest: c2b249bc77
+  status: partial
+  tests:
+  - tests/character/test_created_castings.py::test_research_needs_the_ritual_level
+  - tests/character/test_created_castings.py::test_rituals_created_up_to_the_ritual_level
+  note: 'Pilgrim, Magic Ritual (Earth) 5: level 5 created, level 6 blocked. Modifying rituals
+    isn''t modelled (the limit is 10, not 12: the doubt).'
+  doubt: 'https://www.bathlarp.co.uk/pages/73 ''Modifying Rituals'': twice Magic Ritual 5
+    is 10, not 12 (Nefar''s example, skill 12 for a level 24 ritual, follows the twice rule).'
+- page: 73
+  quote: Gemdar needs to create a new level 6 ritual, which will take
+  digest: 5b9462104f
+  status: out_of_scope
+  note: Ritual creation time with assistants.
+- page: 73
+  quote: Archibald has Magic Ritual (Water) 4 and wants to create a C
+  digest: 8d950db90b
+  status: out_of_scope
+  note: 'Ritual modification (time, components, circles): ritual design, not a sheet value.'
+- page: 73
+  quote: Caffrey spends 2 hours modifying the Strength Justice Ceremo
+  digest: 15ed1b3583
+  status: out_of_scope
+  note: 'Ritual modification (time, components, circles): ritual design, not a sheet value.'
+- page: 73
+  quote: Mayhew has decided to redo his Ice Blade 0 ritual as, with h
+  digest: 9ce81358ad
+  status: out_of_scope
+  note: 'Ritual modification (time, components, circles): ritual design, not a sheet value.'
+- page: 73
+  quote: Nefar, a Priest of Death, has finally found the forbidden Ri
+  digest: e396aaae7e
+  status: out_of_scope
+  note: 'Ritual modification (time, components, circles): ritual design, not a sheet value.'
+- page: 73
+  quote: Winterlight rituals up Extension 2 (level 2, 3 minutes); jus
+  digest: ebab84a55e
+  status: out_of_scope
+  note: Concurrent ritual castings in play.
+- page: 73
+  quote: 'Iussis wishes to make himself strong for 1 hour. He rituals '
+  digest: 91280fbb89
+  status: out_of_scope
+  note: Concurrent ritual castings in play.
+- page: 73
+  quote: Magma wishes to combine Blade Sharp and Flame Blade. He ritu
+  digest: 4d4cad2cca
+  status: out_of_scope
+  note: Concurrent ritual castings in play; Spell Weave isn't modelled.
+  doubt: 'https://www.bathlarp.co.uk/pages/73 ''Concurrent Castings'': Magma casts the ritual
+    but the example says ''Iussis has a sharper, flamey sword'' (name slip).'
+- page: 73
+  quote: 'Exhor rituals up an Extend 3 (level 3, 4 minutes) intending '
+  digest: 57d408f25b
+  status: out_of_scope
+  note: Concurrent ritual castings in play.
+- page: 73
+  quote: Gemdar is casting a level 6 Earth ritual using his Magic Rit
+  digest: 3a3acf9a22
+  status: out_of_scope
+  note: Ritual casting damage and time in play.
+  doubt: 'https://www.bathlarp.co.uk/pages/73 ''Casting a Ritual'': it ''takes Level + 1 minutes
+    to cast'', so a level 6 ritual takes 7 minutes, not 5.'
+- page: 73
+  quote: When Gemdar created his level 6 Earth ritual, he specified t
+  digest: bcf7971f84
+  status: out_of_scope
+  note: Ritual casting damage reductions in play.
+- page: 73
+  quote: As well as the Components and Focuses, Gemdar also specified
+  digest: c60e90db9e
+  status: out_of_scope
+  note: Ritual casting damage reductions in play.
+- page: 73
+  quote: Nefar has a Ceremonial level of 12. Nefar casts the level 24
+  digest: d9bf05a0d1
+  status: out_of_scope
+  note: Ritual casting damage in play.
+  doubt: 'https://www.bathlarp.co.uk/pages/73 ''Talismans and Holy Symbols'': 129 Life damage,
+    but only 3 x 30 = 90 is assigned to the sacrifices; the other 39 isn''t placed.'
+- page: 73
+  quote: 'Nab McFeegle decaptiates a Drow Matriarch in the process of '
+  digest: f792c20e28
+  status: out_of_scope
+  note: Ritual damage distribution, maintaining and ending rituals in play.
+- page: 73
+  quote: Mayhew spends 6 minutes casting Mass Rust in preparation for
+  digest: a12d4d0a5b
+  status: out_of_scope
+  note: Ritual damage distribution, maintaining and ending rituals in play.
+- page: 73
+  quote: Archibald is performing a ritual to cast an Ice Blade 4 (5 m
+  digest: eeff4e0c2a
+  status: out_of_scope
+  note: Ritual damage distribution, maintaining and ending rituals in play.
+- page: 77
+  quote: A Half-Orc Warrior belonging to the Gladiators can learn all
+  digest: 0eb12d1f52
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_gladiators_half_cost_melee_has_a_minimum_of_1
+  note: 'Half-Orc Warrior: Dagger Proficiency/Specialisation are 1, 2 without a guild and
+    1, 1 as a Gladiator (half rounds to 0, minimum 1).'
+- page: 77
+  quote: An Elven Warrior belonging to the Guards can learn all Armou
+  digest: a38b6d0211
+  status: tested
+  tests:
+  - tests/character/test_guilds.py::test_leaving_a_guild_ends_its_reductions
+  - tests/engine/test_pricing.py::test_guards_half_cost_armour
+  note: 'Elf Warrior Furs/Leather Specialisation: 6 without a guild, 3 as a Guard. Asserts
+    the Elf table (533), not the page''s mistaken 3 -> 1.'
+  doubt: 'Confirmed by the user (2026-12-27): a mistake on the Guilds page. The Elf table
+    (533) has Furs/Leather Specialisation at 6 CP for a Warrior, so the Guards'' half is 3,
+    not the example''s base 3 -> 1.'
+- page: 77
+  quote: A Human Scout buys Recognise Creature Specialisation (3 CPs)
+  digest: b14420c037
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_pathfinders_half_cost_recognise_skills
+  note: 'Human Scout: Recognise Creature and Smell Specialisation are 3 each without a guild,
+    1 each as a Pathfinder, 2 in total.'
+- page: 77
+  quote: Enhance Mana usually costs 3 CPs for a Human Priest. A Templ
+  digest: 150e04dfb5
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_choice_picks_follow_guild_rank_and_class
+  - tests/engine/test_pricing.py::test_freedom_half_cost_enhance_mana
+  note: 'Human Priest Mana at 0/60/120 bought: 3, 4, 5 without a guild; 1, 2, 3 at Temple
+    of Freedom with the Magic-skill pick on Enhance Mana.'
+- page: 77
+  quote: When Yriana, a Priest of Life began her career she joined th
+  digest: 860c47ebfd
+  status: tested
+  tests:
+  - tests/character/test_stats.py::test_guild_bonuses_and_kept_ones
+  - tests/character/test_guilds.py::test_guild_rank_counts_from_joining
+  - tests/character/test_stats.py::test_yriana_keeps_the_paladin_protection
+  note: Paladin bonuses at Rank 12; as a Humacti only the Paladin armour is kept; Turn Undead
+    3 costs 5; the Humacti +1s at Rank 27, not 26.
+- page: 81
+  quote: 'Cerchio, a Circle Fire Mage, is targeted by a Weaken Will 1 '
+  digest: 833a65e5af
+  status: out_of_scope
+  note: In-play use of the Opposing School dispel ability (shown on the sheet as an ability;
+    nothing to compute).
+- page: 81
+  quote: As a Fire Mage, Cerchio has the following Schools by default
+  digest: a0f737b823
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_cerchio_reduces_general_then_light
+  note: 'Circle Mage: General reduced at Guild Rank 15 / 30, Light at 45; Detect Magic 3,
+    Light (S) 9; an Earth reduction with none learnt warned.'
+- page: 81
+  quote: 'At Guild Rank 50, Cerchio gains the ability to learn spells '
+  digest: 8cf01c70ef
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_cerchio_learns_water_at_guild_rank_50
+  note: Condense blocked (opposing school) at Guild Rank 49; at 50 allowed, 15 CP (+4), Water
+    fifth in the order.
+- page: 82
+  quote: Mathonwy is a member of the Temple of Justice and has Willpo
+  digest: b00a398662
+  status: not_built
+  note: 'Half the caster''s Willpower (rounded down) is added to a casting with the Willpower
+    type, up to double its effect ("Willpower Spells/Miracles", 797): a general casting rule,
+    not a guild ability. The Temple''s +1 is shown as casting-modifier text; the sheet doesn''t
+    show the boosted call (Detect Lie 1 as 3).'
+- page: 82
+  quote: Trevellyan is summoned on an urgent patrol with no notice, c
+  digest: e39854baa9
+  status: out_of_scope
+  note: In-play Life Shield Undefined options being assigned by incoming damage.
+- page: 82
+  quote: Lilium has Magic Ritual (Fire 0). She uses her Freedom bonus
+  digest: 81a1ae9e18
+  status: tested
+  tests:
+  - tests/character/test_choices.py::test_freedom_halves_a_ritual_level
+  - tests/character/test_choices.py::test_lilium_halves_two_ritual_levels
+  note: Picks at Guild Rank 10 and 20 halve Magic Ritual (Fire) 1 and 2; a second pick at
+    Guild Rank 10 is blocked.
+- page: 82
+  quote: Dornel has been given permission to access the Temple librar
+  digest: 9f21b61e6b
+  status: out_of_scope
+  note: Freedom libraries (double CP, Ref request) kept as narrative by user ruling R86; a
+    cost override could record it.
+- page: 82
+  quote: After convincing both the Temple hierarchy and the local Lie
+  digest: d7ccf4b9a6
+  status: out_of_scope
+  note: Libraries bonus is narrative (R86).
+  doubt: 'Confirmed by the user (2026-12-27): a mistake on the Temples page; Speak with Dead
+    1 is level 1. Speak with Dead 1 is level 1 on the Necromancy table (221), not level 0;
+    at +2 it would be level 3 = 36 CP (72 doubled), not 27/54. Page 82, Temple of Freedom
+    bonuses.'
+- page: 82
+  quote: 'Dornel has been given permission to research in the library '
+  digest: 547f39dedf
+  status: out_of_scope
+  note: 'Libraries bonus is narrative (R86). Numbers check: Shadow Blink 0 at +3 = 9x4 = 36,
+    doubled 72.'
+- page: 82
+  quote: Dornel did not have 72 CPs to spend learning Shadow Blink 0,
+  digest: 5f2110694e
+  status: out_of_scope
+  note: Depends on the libraries bonus (narrative, R86); the Freedom Magic pick's selector
+    covers only the six player schools, so a Dark chain pick wouldn't be priced anyway.
+- page: 86
+  quote: Vertonius, a Rank 90 Paladin, casts Cure Disease 9 as Diseas
+  digest: 01d11a80b3
+  status: out_of_scope
+  note: In-play spending of Lay on Hands on a cast-down Cure Disease; the pool (Guild Rank)
+    and Cure Disease 9 are on the sheet.
+- page: 86
+  quote: Lucius is a fairly easily swayed Paladin who has no Willpowe
+  digest: f6d6853a50
+  status: not_built
+  note: 'Aura of Courage is listed from GR15 with no level (probe: level None) even with Willpower
+    0; its level should be the natural Willpower, and none at 0.'
+- page: 86
+  quote: 'Darius, a Rank 15 Paladin, has 1 point of Willpower. He has '
+  digest: 15a75b11b7
+  status: not_built
+  note: 'Aura level = natural Willpower isn''t computed; sheet shows the ability with no level.
+    Sketch once built: Paladin GR15 Willpower 1 -> Aura of Courage 1; buy Willpower 2 -> 2.'
+- page: 86
+  quote: Lexi, a Humact, is immune to Death and Necromantic Fear. Dur
+  digest: 3902c8408e
+  status: out_of_scope
+  note: In-play resolution of the rousing speech's Fear resistance against immunities.
+- page: 86
+  quote: Trevelyan, a Healer, is given a Fear Resistance 1 by Remora.
+  digest: 0f15f7ae66
+  status: out_of_scope
+  note: In-play order of resistances.
+- page: 87
+  quote: Agincourt is wielding a 2H Sword and doing 12’s. When fighti
+  digest: 32184b745a
+  status: tested
+  tests:
+  - tests/combat/test_guild_combat.py::test_a_bladesinger_trades_mystic_blade_for_normal_damage
+  note: Asserts 12 base, 16 Normal with Mystic Blade 4 traded, and the Power row 12 with Mystic
+    4.
+- page: 87
+  quote: Agincourt is fighting Orcs doing only Normal damage so casts
+  digest: f4d07dd6d2
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_a_bladesinger_s_mystic_armour_trade
+  note: Traded row 8 Normal / 0 Power; untraded Power row 4 Normal + 4 Power.
+- page: 87
+  quote: Tinker has a broken arm (which is her most injured location)
+  digest: 121aaf4633
+  status: out_of_scope
+  note: In-play Bestow Life healing.
+- page: 87
+  quote: Zalathras has 2 Death Thresholds and uses Sacrifice in respo
+  digest: 0ec6f6f8f4
+  status: out_of_scope
+  note: In-play end of Sacrifice (Life and Death Threshold).
+  doubt: 'Rule text lowers Death Threshold by 1 first, then sets Life to minus Death Thresholds:
+    2-1 = 1 gives -1, not -2; at -2 with DT 1 he''d already be dead (531: dies below -(DT+Willpower)).
+    Page 87, Sacrifice.'
+- page: 113
+  quote: Travesty casts Mislead Path, choosing Justice as the detecte
+  digest: 6051948f58
+  status: out_of_scope
+  note: Anarchy list is not for PCs; in-play detection.
+- page: 113
+  quote: Travesty has cast Dark Bless 4 on himself and then attacks a
+  digest: 812e311dc1
+  status: out_of_scope
+  note: Anarchy list is not for PCs (monsters later); Dark Bless isn't curated as a weapon
+    effect.
+- page: 113
+  quote: Travesty is in 10 armour and has a Dark Bless 4 cast on him.
+  digest: 23d944af09
+  status: out_of_scope
+  note: Anarchy list not for PCs; in-play damage taken.
+- page: 113
+  quote: Travesty is in Dex 5 and has a Dark Bless 10 cast on him. Wh
+  digest: be130017eb
+  status: out_of_scope
+  note: Anarchy list not for PCs; in-play damage taken.
+- page: 113
+  quote: Anarchy Priest 1 and Anarchy Priest 2 both cast up Dark Bles
+  digest: d78902493a
+  status: out_of_scope
+  note: Anarchy list not for PCs; in-play Retribution exchange.
+- page: 113
+  quote: Travesty casts Retribution 3 just before a party of do-goode
+  digest: 8428096f86
+  status: out_of_scope
+  note: In-play Retribution choice.
+- page: 113
+  quote: 'Penny attacks an anarchist. Penny is hitting for 19 damage, '
+  digest: 2f814a5840
+  status: out_of_scope
+  note: In-play Retribution damage vs Creature Lore.
+- page: 113
+  quote: Liana, a priest, attacks an anarchy priest. Liana is hitting
+  digest: 64d3661777
+  status: out_of_scope
+  note: In-play Retribution damage vs Creature Lore.
+- page: 127
+  quote: An Ogre Zombie is created which usually does 4 points of Nor
+  digest: ea495f92d0
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Old page, superseded by 502.'
+- page: 127
+  quote: 'A Human Skeleton uses the Human Warrior skill table and can '
+  digest: fe1875a317
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Old page (same example as 502-10).'
+- page: 128
+  quote: A Necromancer kills a Troll and then decides to animate it as a Skeleton. A basi
+  digest: c8a54198d6
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Old page: base Skeleton rank 2
+    here vs 6.1 on 502.'
+- page: 128
+  quote: 'A Necromancer kills a Troll and then decides to animate it as a Zombie. A basic '
+  digest: bb7507d9b1
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Old page: base Zombie rank 2 here
+    vs 1.2 on 502.'
+- page: 213
+  quote: 'Mistral has boosted her Willpower by 2 and her Power Damage '
+  digest: de8aaf5926
+  status: out_of_scope
+  note: 'Old Changelog (2018): keeping Gladiator boosts going in play.'
+- page: 213
+  quote: Harlock has single strength and is under the effects of a do
+  digest: 8db6416d21
+  status: out_of_scope
+  note: 'Old Changelog: Reduce Weakness in play.'
+- page: 213
+  quote: 'Ariel has no Strength and 1H Sword Proficiency, so does 4’s '
+  digest: 22f3f76665
+  status: out_of_scope
+  note: 'Old Changelog: delivering Shocking Grasp through a weapon in play.'
+- page: 213
+  quote: Archibald (a member of the Towers) sells an item for 5g7f, h
+  digest: 2514f1a6be
+  status: out_of_scope
+  note: 'Old Changelog: guild tax (money).'
+- page: 213
+  quote: A Fetch has Dexterity 2 and Toughness 1. It is hit by a Fire
+  digest: 88bf8bd696
+  status: out_of_scope
+  note: 'Old Changelog: a Fetch taking damage in play.'
+- page: 213
+  quote: Fazer McFadden is attacked by a Combust 4. He orders his Fet
+  digest: 35e3532bfb
+  status: out_of_scope
+  note: 'Old Changelog: a Fetch taking damage in play.'
+- page: 213
+  quote: Vilnius is wearing Studded Thick Leather (giving him 3 Armou
+  digest: 096487428f
+  status: out_of_scope
+  note: 'Old Changelog: Air Blast damage in play.'
+- page: 213
+  quote: 'Kane has the following Body points: Head -1, Chest 7, Left A'
+  digest: ddebd3f388
+  status: out_of_scope
+  note: 'Old Changelog: location targeting and healing in play (as 797 ''Location Specific
+    Effects'').'
+- page: 213
+  quote: 'Kane has the following Body points: Head -1 (and hence bleed'
+  digest: 10d04a42fe
+  status: out_of_scope
+  note: 'Old Changelog: location targeting and healing in play (as 797 ''Location Specific
+    Effects'').'
+- page: 213
+  quote: An enemy Mage casts Dispel Magic 2 on Magma’s sword, which r
+  digest: fdbab8b884
+  status: out_of_scope
+  note: 'Old Changelog: dispelling in play; Spell Weave isn''t modelled.'
+- page: 213
+  quote: Magma downcasts a Spell Weave 3 (lvl 3) on his 1H sword to c
+  digest: 96fd653b19
+  status: out_of_scope
+  note: 'Old Changelog. Spell Weave (still on the General list) isn''t modelled in the weapon
+    what-if (curated note: ''not modelled''), so Blade Sharp + Ice Blade on one weapon isn''t
+    offered.'
+- page: 213
+  quote: Magma has 11 Mana tied up in his 1H sword for an hour. Durin
+  digest: ab823fc9cb
+  status: out_of_scope
+  note: 'Old Changelog: Mana tied up in a running casting, in play.'
+- page: 219
+  quote: A party of brave adventurers are fighting a group of Orcs, a
+  digest: c1b8dbc0f3
+  status: out_of_scope
+  note: Mass Rust on weapons in play.
+- page: 219
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: f5966bbc75
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+  doubt: 'Copied from Life (493): says ''Life Gift'', and Cal casts Life-list miracles (Heal
+    Life, Bless) though a Nature Gift recipient must follow the Path of Nature (restriction
+    5).'
+- page: 221
+  quote: 'Lexi casts Detect Undead 2, before encountering 2 Skeletons '
+  digest: 2b0c9a1a11
+  status: out_of_scope
+  note: Detect Undead / Recognise Undead calls in play.
+- page: 221
+  quote: G’Mord, with 2 Toughness, is attacked by a small Ghoul doing
+  digest: 2af877fe14
+  status: out_of_scope
+  note: Paralysis resisted by Toughness in play.
+- page: 221
+  quote: Scarp the Human Necromancer has 30 Life Points and has sacri
+  digest: f4b1e35e57
+  status: out_of_scope
+  note: Bind the Soul healing on death is in play; Body Points per location aren't computed
+    (PLAN LATER).
+  doubt: Body Points 13 chest / 6 others for 20 Life round down; The System (787, 'Life Points,
+    Body Points') rounds up (14/7). From -10, over 40 (not 50) Life would fully heal.
+- page: 242
+  quote: Titus is hit by Double Shadow Web and has Strength. He takes
+  digest: 9f156491a0
+  status: out_of_scope
+  note: Shadow Web break-free time in play.
+- page: 250
+  quote: Dark Thunder Claw has claws that strike for 6 Lightning 1. H
+  digest: 118108298b
+  status: not_built
+  note: 'Dire Form''s Animal option (claws strike Unholy at half damage, +2 per extra pick)
+    isn''t curated; the weapon what-if can''t show Unholy 3/5. Low priority: Dark Druids are
+    not for PCs.'
+- page: 486
+  quote: A bounty has been placed on the fugitive ‘The Raven’ for not
+  digest: f9df25f1e5
+  status: out_of_scope
+  note: GM-awarded Fugitive Knowledge bonus; in play.
+- page: 487
+  quote: 'Cecil casts Detect Undead 2. This grants him the ability to '
+  digest: d5e1399102
+  status: out_of_scope
+  note: In-play Creature Lore from Detect Undead; shown as casting-modifier text.
+- page: 487
+  quote: Redferne, a a Guild Rank 22 Humacti has 2 natural Willpower,
+  digest: f33f95289f
+  status: not_built
+  note: 'Half the caster''s Willpower (rounded down) is added to a casting with the Willpower
+    type, up to double its effect ("Willpower Spells/Miracles", 797): a general casting rule,
+    not a guild ability. The Humacti Guild Rank / 10 bonus is shown as the modifier''s level
+    (untested); the boosted calls (Turn Undead 1 as 2, 2 as 4, 3 as 5) aren''t shown.'
+- page: 488
+  quote: 'As a Animal Druid, Sy has the following Sect by default: Ani'
+  digest: 97e4b66264
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_druid_surcharge_reduction
+  - tests/character/test_schools_and_paths.py::test_sy_takes_no_reduction_at_guild_rank_30
+  note: Guild Rank 15, and Sy's whole timeline (fixed in M5c step 1).
+- page: 488
+  quote: Silvanus, a Guild Rank 50 Oak Druid, has an innate Bark Skin
+  digest: 313b497aa7
+  status: tested
+  tests:
+  - tests/combat/test_tree_druid_armour.py::test_innate_adds_to_a_cast_bark_skin
+  note: Asserts Bark Skin 6 Normal and the 0 Normal / 3 Power trade; in-between splits (2/2)
+    aren't shown by design.
+- page: 488
+  quote: Sapwood casts Bark Skin 10 as 6 Normal protection and 2 powe
+  digest: 12ee7a4589
+  status: partial
+  tests:
+  - tests/combat/test_tree_druid_armour.py::test_innate_adds_to_a_cast_bark_skin
+  note: 'Full trade (penalty = Normal left) asserted. The 6 Normal / 2 Power split can''t
+    be shown: only best-for-Normal and best-for-Power rows exist.'
+- page: 488
+  quote: Tiddles has a Fur Skin 10 running and has Dexterity 2. If he
+  digest: ea835c8d93
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_an_animal_druid_s_fur_skin_penalty
+  note: Fur Skin 10, Dexterity 2, Manoeuvre 0/1/2 gives usable Dexterity 0/1/2.
+- page: 488
+  quote: 'Tiddles has a Fur Skin 2 running and has Dexterity 5. If he '
+  digest: 48c9dbc711
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_an_animal_druid_s_fur_skin_penalty
+  note: Fur Skin 2, Dexterity 5, Manoeuvre 0/1/2 gives Dexterity 3/4/5.
+- page: 488
+  quote: Rhegor can cast Lightning Dart 10 as Lightning Dart 6 agains
+  digest: e705872243
+  status: out_of_scope
+  note: In-play chaining of Lightning Dart; shown as a casting modifier.
+- page: 492
+  quote: Sy has no Recognise Smell skill, she casts Recognise Smell a
+  digest: 43aef35eb1
+  status: out_of_scope
+  note: In-play temporary skill from a casting.
+- page: 492
+  quote: Sy has the Recognise Smell Expertise skill, she casts Recogn
+  digest: e78bc6461e
+  status: out_of_scope
+  note: In-play temporary skill from a casting.
+- page: 492
+  quote: Thunder Claw is caught in a Grip effect and has no strength.
+  digest: f12fa13776
+  status: out_of_scope
+  note: In-play Animal Leap conditions.
+- page: 492
+  quote: Later in the day, Thunder Claw has cast Strength and is caug
+  digest: 6fd0e554ea
+  status: out_of_scope
+  note: In-play Animal Leap conditions.
+- page: 492
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: f5966bbc75
+  status: out_of_scope
+  note: In-play Standing spent and Life Gift.
+- page: 493
+  quote: 'Lexi casts Detect Undead 2, before encountering 2 Skeletons '
+  digest: 2b0c9a1a11
+  status: out_of_scope
+  note: Detect Undead / Recognise Undead calls in play.
+- page: 493
+  quote: Carlsberg has a level 5 Holy Symbol of Justice and casts Cou
+  digest: 9b489603f5
+  status: out_of_scope
+  note: Holy Symbol boost to Courage in play.
+- page: 493
+  quote: 'Life Shield 5 can be cast as Life Shield 5 (Unholy 5), Life '
+  digest: 2505081ce2
+  status: partial
+  tests:
+  - tests/combat/test_whatif_armour.py::test_life_shield_is_a_note
+  note: 'Notes: DR 5 against one type (15 minutes), ''as Life Shield 4'' DR 4 (1 hour). Splitting
+    over two types (Ice 4, Fire 4) isn''t modelled.'
+- page: 493
+  quote: 'Vertonius, a Rank 90 Paladin, has a Life Shield 4 (Bleeding '
+  digest: 9b0a5989ee
+  status: out_of_scope
+  note: Damage taken in play; Life Shield is a what-if note (R193), Paladin protection on
+    the sheet.
+- page: 493
+  quote: 'Carlsberg has Willpower 2 and 10 Death Thresholds (giving a '
+  digest: b60ad9f1d2
+  status: not_built
+  note: 'Minor: the sheet has Death Threshold and Willpower but not the Life at which the
+    character dies (-(DT+WP), 787), nor Life Shield''s +n to it in the what-if notes.'
+- page: 493
+  quote: Rubble has 2 points of Toughness and has a Level 3 Disease (
+  digest: 343d653599
+  status: out_of_scope
+  note: Cure Disease level vs natural Toughness in play.
+- page: 493
+  quote: Beecham has learnt Cure Disease 5. He can cast this as Disea
+  digest: bcf65c87b0
+  status: out_of_scope
+  note: 'Down-casting Cure Disease as Disease Resistance: in-play duration, not a combat value.'
+- page: 493
+  quote: Early in their career, Wychwood and his patrol have been att
+  digest: d272921e1c
+  status: out_of_scope
+  note: Disease cures (base + active component) in play.
+- page: 493
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: f5966bbc75
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+- page: 493
+  quote: Just, a Human Priest of Justice can use Miracle Gift 1 to tr
+  digest: aca353331c
+  status: out_of_scope
+  note: Miracle Gift's temporary loss of the chain in play.
+- page: 493
+  quote: A Death follower is in 3 Power Armour and hit by a Life Lace
+  digest: da965412a8
+  status: out_of_scope
+  note: Life Lace Standing drain in play.
+- page: 493
+  quote: 'Bregan has a level 3 Holy Symbol of Life and a Willpower of '
+  digest: 68f74fc667
+  status: out_of_scope
+  note: Turn Undead with Willpower / Holy Symbol in play.
+- page: 493
+  quote: Bregan knows that the Skeletons attacking the group must hav
+  digest: 0c180ac7e6
+  status: out_of_scope
+  note: Turn Undead cast as Destroy Undead in play.
+- page: 493
+  quote: Just casts Death Ward 1 across a doorway, which blocks a lar
+  digest: bbe1842b71
+  status: out_of_scope
+  note: Death Ward in play.
+- page: 493
+  quote: Rubble the Guard is in 18 armour which is his only protectio
+  digest: 810461b297
+  status: out_of_scope
+  note: Strike Resistance vs special strikes in play.
+- page: 496
+  quote: 'A GM is putting an encounter of some wolves and a bear into '
+  digest: 36eaad9aab
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. GM guidance.'
+- page: 496
+  quote: A GM puts Clay Sand Elements onto a game and decides that th
+  digest: 0d4c377d00
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. GM guidance.'
+- page: 496
+  quote: A GM puts an Undead ghost into a game. In addition to all th
+  digest: 61866d6aa1
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. GM guidance.'
+- page: 496
+  quote: A Will-o-the-wisp cannot talk, but can make distracting nois
+  digest: 5b31693935
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: A Dark Elemental has access to Darkness castings but is othe
+  digest: e8ee7520b7
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: A Zombie is inherently stupid but also terrifying. Some Zomb
+  digest: bf49b725fa
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: A Vampire is innately vampyric and has Innate Steal Life.
+  digest: 47328f7320
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: Zombies buy Innate Fear at 5 x Level +1 points. A GM purchas
+  digest: ba36021924
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Numbers check (Death Fear 1 level
+    1 = 10; +2+3 uses).'
+- page: 496
+  quote: Drew’s Mercenaries are lead by Drew, survivor of many battle
+  digest: f07a49b6aa
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: All Demons have access to both Chaos miracles and spells fro
+  digest: a92b6e8571
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: All members of the extraplanar groups serving “The Princess”
+  digest: aaaf534680
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 496
+  quote: 'The Griffin Empire, a large polity on Bader, has been known '
+  digest: aef7646cd7
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Flavour.'
+- page: 496
+  quote: Shadow Wolf, Guildmaster of the Darkblades, has been observe
+  digest: d9c6b76b49
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Flavour.'
+- page: 502
+  quote: 'Human Possession Ghost Possess Living Body 2: 40 (Possess Living Body 1) + 50 (P'
+  digest: e47c336c27
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Numbers check.'
+- page: 502
+  quote: 'Human Skeleton Drain Life 9: 5 (Drain Life 4) + 10 (Drain Life 9) = 15 Points. C'
+  digest: acb2dc2d11
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Drain Life 4/9 are levels 0/1:
+    5 + 10 checks.'
+- page: 502
+  quote: 'Orc Skeleton Drain Life 9: 5 (Drain Life 4) + 10 (Drain Life 9) = 15 Points. Cau'
+  digest: aeb4595af1
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 502
+  quote: 'Human Skeleton Fear 2: 5 (Fear 1) + 10 (Fear 2) = 15 Points Paralysis 2: 45 (Par'
+  digest: bf01270716
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Paralysis checks (Human Mage 3
+    x (l+1) x 5).'
+  doubt: Fear 1 / Fear 2 are levels 1 / 3 (Necromancy 221), so 5 x (level+1) gives 10 + 20
+    = 30, not 5 + 10 = 15; 496-8 prices Death Fear 1 (level 1) at 10. Page 502, Innate Necromantic
+    Spell.
+- page: 502
+  quote: 'Orc Skeleton Fear 2: 5 (Fear 1) + 10 (Fear 2) = 15 Points Paralysis 2: 75 (Paral'
+  digest: 5cdf6dbca0
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+  doubt: 'Same Fear 1 / Fear 2 cost as 502-4 (5 + 10), but they''re levels 1 / 3: 10 + 20
+    = 30. Page 502, Innate Necromantic Spell.'
+- page: 502
+  quote: 'Human Vampire Natural Charm 2: 6 (Natural Charm 1) + 8 (Natural Charm 2) = 14 po'
+  digest: 9331b60c6d
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Charm 1/2 are levels 5/7: 6 +
+    8 checks.'
+- page: 502
+  quote: 'Human Vampire Innate Steal Life 8: 15 (Innate Steal Life 4) + 20 (Innate Steal L'
+  digest: dd4bd002f2
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Steal Life 4/8 are levels 2/3:
+    15 + 20 checks.'
+- page: 502
+  quote: 'Human Shadow Natural Triple Weakness: 15 (Natural Weakness) + 30 (Natural Double'
+  digest: 8cf8c3a32b
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 502
+  quote: 'Human Ghoul Natural Paralysis 2: 5 (Natural Paralysis 1) + 10 (Natural Paralysis'
+  digest: e91bc18a1d
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 502
+  quote: A Human Skeleton uses the Human Warrior skill table and can learn Willpower 1 fo
+  digest: fe1875a317
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Willpower 1 = 9 (Human Warrior),
+    half = 4 checks.'
+- page: 502
+  quote: 'A Necromancer kills a Troll and then decides to animate it as a Zombie. A basic '
+  digest: aba5d32ab3
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 502
+  quote: A Necromancer kills a Troll and then decides to animate it as a Skeleton. A basi
+  digest: a836ca7310
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 502
+  quote: A Necromancer kills a Troll and then decides to animate it as a Ghoul. A basic T
+  digest: 47396ef274
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+  doubt: 'Typo: says ''the minimum rank that the Skeleton can be'' in the Ghoul example. Page
+    502, Ghoul.'
+- page: 502
+  quote: 'A Necromancer kills a Troll and then decides to animate it as a Shadow. A basic '
+  digest: d375ff293b
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+  doubt: 'Typo: says ''the Skeleton'' in the Shadow example. Page 502, Shadow.'
+- page: 504
+  quote: 'Earth Elemental Endurance 6: 2 (Endurance 3) + 4 (Endurance '
+  digest: c8be26c954
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Numbers check.'
+- page: 504
+  quote: 'Demon Drain Wounds 9: 5 (Drain Wounds 4) + 10 (Drain Wounds '
+  digest: d8c7bdc975
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Numbers check.'
+- page: 504
+  quote: 'Demon Disruptive Touch 2: 5 (Disruptive Touch 1) + 10 (Disru'
+  digest: bdeed3f73e
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now.'
+- page: 505
+  quote: 'Treant Tree Recall 1: 10 (Tree Recall 0) + 20 (Tree Recall 1'
+  digest: 93d272b435
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Numbers check.'
+- page: 516
+  quote: 'Normally the Quality of a Potion limits the level of effect '
+  digest: 3a81265f05
+  status: partial
+  tests:
+  - tests/character/test_choices.py::test_artificer_expertise_per_five_item_levels
+  note: Second pick blocked at 9 levels, allowed at 10; a third blocked. Potion quality limits
+    are crafting, not tracked.
+- page: 516
+  quote: 'A Daily item requires a superior item to make, which allows '
+  digest: 7f9ca3ab54
+  status: out_of_scope
+  note: Crafting/embedding effects into items isn't tracked; the expertise pick itself is
+    modelled.
+- page: 517
+  quote: Mattias spends 3 Gladiator Points to do 3 Power Damage. He m
+  digest: cabf10cf56
+  status: out_of_scope
+  note: 'In-play: a running Gladiator Point boost can''t be lowered.'
+- page: 517
+  quote: 'Nightshade has 5 Dexterity, 2 Willpower and 1 Toughness. He '
+  digest: 2243d3d11f
+  status: tested
+  tests:
+  - tests/combat/test_gladiator_armour.py::test_daily_power_armour_thresholds
+  note: Asserts costs 5/9/12/16 for 5/7/8/9 points with stats (2, 1, 5).
+- page: 517
+  quote: 'Marius has 3 Dexterity, 3 Willpower and 3 Toughness. He has '
+  digest: 18621a6948
+  status: tested
+  tests:
+  - tests/combat/test_gladiator_armour.py::test_daily_power_armour_thresholds
+  note: Asserts 9 points cost 18 with (3, 3, 3); the 4 GP beyond 9 is only asserted for Nightshade.
+- page: 517
+  quote: Mattias has 4 Willpower, 4 Toughness and 0 Dexterity. He has
+  digest: '7155062734'
+  status: tested
+  tests:
+  - tests/combat/test_gladiator_armour.py::test_a_zero_third_threshold
+  note: 'Willpower 4, Toughness 4: Daily Power Armour 8 costs 12, 9 costs 16.'
+- page: 517
+  quote: Brend has Double Strength. He spends 3 Gladiator points to b
+  digest: 605a032a97
+  status: tested
+  tests:
+  - tests/combat/test_guild_combat.py::test_gladiator_points_split_for_the_most_normal_damage
+  note: 'Indirect: the 30-point split asserts +2 Strength for 6 points (3 GP a level).'
+- page: 517
+  quote: Cyrus has Willpower 2 and is targeted by a Fear 4. He immedi
+  digest: c73c9fd788
+  status: out_of_scope
+  note: In-play Resist Willpower against one casting; not a what-if value.
+- page: 517
+  quote: Cyrus has Willpower 2. He spends 6 Gladiator Points to boost
+  digest: 1c35d93439
+  status: out_of_scope
+  note: Boost Willpower isn't a point_boost (no Willpower what-if; user scoped the what-ifs
+    to damage, Power armour and Toughness).
+- page: 517
+  quote: Mistral spends 10 Gladiator Points to do 10 Power Damage for
+  digest: 6a1637cc56
+  status: tested
+  tests:
+  - tests/combat/test_guild_combat.py::test_gladiator_points_all_on_mystic_damage
+  - tests/combat/test_guild_combat.py::test_power_damage_overuse
+  - tests/combat/test_guild_combat.py::test_mystic_damage_for_the_points
+  note: 'Power damage costs 10/12/30/33 for 10/11/20/21 points; what-if: 10 GP Mystic 10,
+    11 GP still 10, 12 GP 11.'
+- page: 517
+  quote: Mistral has Strength. To boost this to Quadruple Strength wo
+  digest: b644cc03a9
+  status: tested
+  tests:
+  - tests/combat/test_guild_combat.py::test_strength_overuse
+  note: 'Strength boost: 3 levels (to Quadruple) cost 9, 4 levels (Quintuple) cost 13.'
+- page: 517
+  quote: 'Mistral has boosted her Willpower by 2 and her Power Damage '
+  digest: de8aaf5926
+  status: out_of_scope
+  note: In-play Extension of boosts.
+- page: 518
+  quote: Jack, a Guild Rank 22 Guard Corporal, changes class to Scout
+  digest: 3f1ca36764
+  status: tested
+  tests:
+  - tests/character/test_titles.py::test_a_change_of_branch_keeps_the_title
+  note: 'Guard Corporal at Guild Rank 22 joins the Pathfinders: ''Pathfinder Corporal''. The
+    class change is left out (R11).'
+  doubt: 'Jack ''changes class to Scout'': class changes were removed (R11, the example is
+    old); only the branch change still applies. Page 518, The Defenders of the Kingdom.'
+- page: 518
+  quote: At Guild Rank 45, Kelvor become a Sergeant and gains the app
+  digest: 19eb042acd
+  status: tested
+  tests:
+  - tests/character/test_ranks.py::test_officer_bonuses_come_one_title_late
+  note: 'Kelvor: Lieutenant gains nothing, keeps Sergeant''s; Captain gains the Lieutenant''s.'
+- page: 518
+  quote: 'Marduk is Rank 50, at Guild Rank 45, he becomes a Sergeant, '
+  digest: 044711d778
+  status: tested
+  tests:
+  - tests/character/test_ranks.py::test_promotions_give_bonus_cp
+  - tests/character/test_ranks.py::test_bonus_cp_dont_count_for_rank
+  note: 'Joined at Rank 5, Rank 50, Corporal then Sergeant: Rank 50, Guild Rank 45, 15 bonus
+    CP.'
+- page: 518
+  quote: After a particular event in which several Kingdom citizens d
+  digest: 0cbb605963
+  status: tested
+  tests:
+  - tests/character/test_ranks.py::test_bonus_cp_once_per_title
+  note: Re-promotion to Sergeant gives no more bonus CP.
+- page: 518
+  quote: Marduk is leading two other Defenders, a Guard and a Warden,
+  digest: 2e6b63cb23
+  status: out_of_scope
+  note: In-play use of the Rally / Remove Fear ability (its uses are on the sheet).
+- page: 518
+  quote: Captain Fireheart gives a speech to Inspire the three Defend
+  digest: fea21996e3
+  status: out_of_scope
+  note: In-play speech and who benefits; a Captain's Inspire Willpower 1 on the sheet is asserted
+    via test_officer_bonuses_come_one_title_late.
+- page: 518
+  quote: 'Issuis is a Guild Rank 5 Defender, who’s rich parents don’t '
+  digest: 02c11695c9
+  status: tested
+  tests:
+  - tests/character/test_ranks.py::test_bought_commission
+  note: Asserts the note 'at least 45 Groats' for a bought Lieutenant commission.
+- page: 518
+  quote: Issuis could buy an Overcaptain’s Commission by spending 100
+  digest: f86a011202
+  status: partial
+  tests:
+  - tests/character/test_ranks.py::test_bought_overcaptain_commission
+  note: 'Bought Overcaptain at Guild Rank 5: ''at least 100 Groats'' and a request warning.
+    The 110 Groats variant isn''t modelled (Groats aren''t tracked).'
+- page: 519
+  quote: Aurinyan only needs Disguise Specialisation to disguise hims
+  digest: 8952b8e7f6
+  status: out_of_scope
+  note: Disguise level by creature, in play.
+- page: 519
+  quote: Aurinyan (an Elf) casts Disguise Specialisation (Orc). He th
+  digest: f6881db5c5
+  status: out_of_scope
+  note: Disguise vs Recognise Creature calls in play.
+- page: 519
+  quote: Aurinyan (an Elf) casts Disguise Expertise (Orc). He then wa
+  digest: c1f8e1cb01
+  status: out_of_scope
+  note: Disguise vs Recognise Creature calls in play.
+- page: 519
+  quote: 'Aurinyan (an Elf) casts Disguise Proficiency (Elf). He then '
+  digest: 5014f0a3d4
+  status: out_of_scope
+  note: Disguise vs Recognise Creature calls in play.
+- page: 519
+  quote: Aurinyan (an Elf) casts Disguise Legendary Mastery (Orc dres
+  digest: 73b098caf2
+  status: out_of_scope
+  note: Disguise vs Recognise Creature calls in play.
+- page: 519
+  quote: Orchid is attacked by a drow who casts Blindness 1 on him, a
+  digest: f1245f73c1
+  status: out_of_scope
+  note: Clear Sight removing Blindness in play.
+- page: 519
+  quote: Harlock has single strength and is under the effects of a do
+  digest: 3ef874f151
+  status: out_of_scope
+  note: Reduce Weakness in play.
+- page: 520
+  quote: Vilnius is wearing Studded Leather (giving him 3 Armour) all
+  digest: e57fbe4927
+  status: out_of_scope
+  note: Air Blast damage taken in play.
+- page: 520
+  quote: Breeze casts Wall of Air 6 in a circle around himself, while
+  digest: 730ded8bfa
+  status: out_of_scope
+  note: 'Wall of Air protects those behind it (curated: not the character''s own armour);
+    damage in play.'
+- page: 520
+  quote: Breeze is behind a Wall Of Air 4. If hit for 10 he will take
+  digest: f974be579a
+  status: out_of_scope
+  note: Wall of Air vs special strikes in play.
+- page: 520
+  quote: 'Breeze is behind a Wall of Air 2 and has a Gale cast up. He '
+  digest: e9e80b2937
+  status: out_of_scope
+  note: Wall of Air with Gale vs missiles in play.
+- page: 520
+  quote: 'Ariel has no Strength and 1H Sharp Proficiency, so does 4’s '
+  digest: cb184bf90b
+  status: out_of_scope
+  tests:
+  - tests/combat/test_weapons.py::test_proficiency_and_strength
+  note: 'Shocking Grasp release is in play (curated: an attack of its own). The 1H Sharp Proficiency
+    base 4 is the sheet''s weapon damage, asserted as 4+1 in the cited test.'
+- page: 520
+  quote: Thalassa casts Blink 3 and takes 2 players with her 20 paces
+  digest: b77b47e870
+  status: out_of_scope
+  note: Blink in play.
+- page: 520
+  quote: Thalassa casts Blink 4 and takes 2 players with her 20 paces
+  digest: 1ef6e7f752
+  status: out_of_scope
+  note: Blink in play.
+- page: 520
+  quote: Thalassa casts Blink 5 and takes 2 players with her 20 paces
+  digest: e873126907
+  status: out_of_scope
+  note: Blink in play.
+- page: 520
+  quote: Faliece has a charged item containing 2 charges of Recall 0.
+  digest: 00f97af891
+  status: out_of_scope
+  note: Recall from a charged item in play.
+- page: 520
+  quote: Thalassa is about to enter what looks like a goblin invested
+  digest: 06e09b3ebc
+  status: out_of_scope
+  note: Recall / Extension in play.
+- page: 521
+  quote: Twinkle has a Fear 2 and a Charm 1 running on her. Bunty cas
+  digest: a2a9f0b4a5
+  status: out_of_scope
+  note: Clear Mind in play.
+- page: 521
+  quote: A party of brave adventurers are fighting a group of Orcs, a
+  digest: c1b8dbc0f3
+  status: out_of_scope
+  note: Mass Rust in play.
+- page: 522
+  quote: Breeze is in a Storm Skin 3 when he is targeted by a Combust
+  digest: 875455472e
+  status: out_of_scope
+  note: Combust vs Storm Skin damage in play.
+- page: 522
+  quote: A party of brave adventurers are fighting a group of Orcs, a
+  digest: b5cde54c56
+  status: out_of_scope
+  note: Mass Destroy in play.
+- page: 522
+  quote: Mara casts Heat Metal on a metal breastplate. The Fire Power
+  digest: ebe7ac1da7
+  status: out_of_scope
+  note: Heat Metal damage over time in play.
+- page: 522
+  quote: 'Mara casts Heat Metal on a metal breastplate and cancels it '
+  digest: 73998bd9fe
+  status: out_of_scope
+  note: Heat Metal damage over time in play.
+- page: 522
+  quote: 'Mara casts Heat Metal on a metal breastplate and extends it '
+  digest: 7cfc536044
+  status: out_of_scope
+  note: Heat Metal damage over time in play.
+- page: 522
+  quote: Mara creates a permanent item of Heat Metal. As soon as it i
+  digest: 7fff74429d
+  status: out_of_scope
+  note: Heat Metal item damage over time in play.
+- page: 523
+  quote: Tinker, an Elven Earth Mage, casts Endurance 9 on herself ju
+  digest: 04e8bfcfcd
+  status: out_of_scope
+  note: Endurance damage buffer in play (not curated as armour).
+- page: 523
+  quote: Later on Tinker is again involved in battle, this time again
+  digest: c038a370e7
+  status: out_of_scope
+  note: Endurance damage buffer in play.
+- page: 523
+  quote: 'Tinker wants to recast Endurance 9, but the previous one is '
+  digest: bc9f140cc2
+  status: out_of_scope
+  note: Recasting / dispelling Endurance in play.
+- page: 523
+  quote: Tinker has 2 points of Normal Armour. She is attacked by a m
+  digest: 2e7ada2d40
+  status: out_of_scope
+  note: Endurance vs Lethal bleeding in play.
+- page: 523
+  quote: This time Tinker is attacked by a ghoul doing 6 Paralysis 2.
+  digest: 2c4b20ac1c
+  status: out_of_scope
+  note: Endurance vs Paralysis in play.
+- page: 523
+  quote: A party of brave adventurers are fighting a group of Orcs, a
+  digest: fe25041c30
+  status: out_of_scope
+  note: Mass Warp in play.
+- page: 524
+  quote: “Dispel Magic on that Fire Blade” Cast on a particular spell
+  digest: d78e510f32
+  status: out_of_scope
+  note: Dispel Magic targeting in play.
+- page: 524
+  quote: “Dispel Magic on your body” Cast on a target’s body to remov
+  digest: 640e5f40e0
+  status: out_of_scope
+  note: Dispel Magic targeting in play.
+- page: 524
+  quote: “Dispel Magic on you” (this is the default if nothing is spe
+  digest: 165220e962
+  status: out_of_scope
+  note: Dispel Magic targeting in play.
+- page: 524
+  quote: '“Mass Dispel Magic on all Fire Blades” Cast on a particular '
+  digest: b936884635
+  status: out_of_scope
+  note: Mass Dispel Magic targeting in play.
+- page: 524
+  quote: “Mass Dispel Magic on all bodies” Cast on all target’s bodie
+  digest: a29cccefe4
+  status: out_of_scope
+  note: Mass Dispel Magic targeting in play.
+- page: 524
+  quote: “Mass Dispel Magic on all people” (this is the default if no
+  digest: 2f989f2f5c
+  status: out_of_scope
+  note: Mass Dispel Magic targeting in play.
+- page: 524
+  quote: Worried about taking on a Chaos Priest with Weakness miracle
+  digest: 86a2cb95e2
+  status: out_of_scope
+  note: Spell Prime trigger in play.
+- page: 524
+  quote: Arctus casts Spell Prime 4 followed by Blink 2 (specifying G
+  digest: e25672bc4c
+  status: out_of_scope
+  note: Spell Prime trigger in play.
+- page: 524
+  quote: Mara, a Fire Mage, can use Mana Gift to transfer 2 points of
+  digest: 5a80097179
+  status: out_of_scope
+  note: Mana Gift transfer rates in play.
+- page: 524
+  quote: Akkarin has a maximum of 30 Mana, he has cast 5 instant Trip
+  digest: f53e3af8db
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+- page: 524
+  quote: Mara can use Spell Gift 1 to transfer Fire Dart 2 to any cha
+  digest: b91c2a8e2d
+  status: out_of_scope
+  note: Spell Gift's temporary loss of the chain in play (the chain prerequisite itself is
+    R35).
+- page: 524
+  quote: Magma has proficiency with a 1H sword and no Strength. He ca
+  digest: 33634c80f2
+  status: not_built
+  note: 'No combined ''Sharp 6, Ice 3'' row: Blade Sharp and Ice Blade are shown side by side
+    (R174, test_spells_from_two_schools_dont_stack). Curated note mentions only protective
+    spells, page also covers weapon spells. Mana in play.'
+- page: 524
+  quote: Magma has no armour. He casts Spell Weave 2 (lvl 2) to combi
+  digest: d641d39946
+  status: not_built
+  note: 'No combined Fire Skin 3 + Iron Skin 4 row (4 Normal, 3 Power): two Schools are shown
+    side by side (test_whatif_armour.py::test_two_schools_side_by_side). Mana in play.'
+- page: 524
+  quote: An enemy Mage casts Dispel Magic 2 on Magma’s sword, which r
+  digest: fdbab8b884
+  status: out_of_scope
+  note: Dispelling a weave in play.
+- page: 524
+  quote: Magma downcasts a Spell Weave 3 (lvl 3) on his 1H sword to c
+  digest: 96fd653b19
+  status: not_built
+  note: Down-cast weave ('Sharp 5, Ice 2' for 1 hour) needs Spell Weave in the weapon what-if;
+    not modelled.
+- page: 524
+  quote: Magma has 11 Mana tied up in his 1H sword for an hour. Durin
+  digest: ab823fc9cb
+  status: out_of_scope
+  note: Mana tied up in a weave, in play.
+- page: 524
+  quote: Albert, a Fire Mage, and Barbarella, a Water Mage, both cast
+  digest: 59044292a2
+  status: out_of_scope
+  note: Magic Pool in play.
+- page: 524
+  quote: 'Albert and Barbarella are joined by Cade, an Air mage. Each '
+  digest: 427bf84a6a
+  status: out_of_scope
+  note: Magic Pool down-cast for more casters, in play.
+- page: 524
+  quote: Albert uses Cade’s knowledge of Recall to cast Recall 0 to p
+  digest: 3653e390f4
+  status: out_of_scope
+  note: Magic Pool / Recall in play.
+- page: 524
+  quote: Zephyra casts Spell Immunity (Water-Ice Dart) on herself and
+  digest: e0c8e8bd7e
+  status: out_of_scope
+  note: Spell Immunity in play.
+- page: 524
+  quote: Spell Immunity (Water-Ice Dart) gives you immunity to Ice Da
+  digest: c367024cb3
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: Spell Immunity (Fire-Flash) gives you immunity to Flash 1, F
+  digest: 74b1310660
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: Spell Immunity (Earth-Grip) gives you immunity to Grip, Doub
+  digest: 8d9dfaa7d8
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: Spell Immunity (Chaos-Drain Wounds) gives you immunity to Dr
+  digest: 0e64451b0b
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: Spell Immunity (Death-Drain Life) gives you immunity to Drai
+  digest: daf3615db9
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: Spell Immunity (Water-Command) gives you immunity to Command
+  digest: 2c4f7100dc
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: Spell Immunity (Fire-Flash) gives you immunity to Flash from
+  digest: 528b86f0f6
+  status: out_of_scope
+  note: Spell Immunity scope in play.
+- page: 524
+  quote: If you are in a Grip, casting Spell Immunity (Earth-Grip) wi
+  digest: ab7cf644d5
+  status: out_of_scope
+  note: Spell Immunity in play.
+- page: 524
+  quote: Spell Immunity (Air-Gale) will not stop you being affected b
+  digest: 368ae29586
+  status: out_of_scope
+  note: Spell Immunity in play.
+- page: 524
+  quote: Spell Immunity (Death-Repel Life) will not stop you being af
+  digest: e9733453e1
+  status: out_of_scope
+  note: Spell Immunity in play.
+- page: 524
+  quote: 'Spell Immunity (Fire-Flaming Hands) will not stop you being '
+  digest: 6a5d7fe735
+  status: out_of_scope
+  note: Spell Immunity in play.
+- page: 528
+  quote: 'Greyash can use Miracle Gift 1 to transfer Tree Heal (S) 10 '
+  digest: 910563d325
+  status: out_of_scope
+  note: Miracle Gift's temporary loss of the chain in play.
+- page: 528
+  quote: Faliece has a charged item containing 2 charges of Recall 0.
+  digest: 00f97af891
+  status: out_of_scope
+  note: Recall from a charged item in play.
+- page: 528
+  quote: Bones is about to enter what looks like a goblin invested ca
+  digest: d37b278142
+  status: out_of_scope
+  note: Tree Recall down-cast / distance in play.
+- page: 528
+  quote: A party of brave adventurers are fighting a group of Orcs, a
+  digest: fe25041c30
+  status: out_of_scope
+  note: Mass Warp in play.
+- page: 528
+  quote: Silvanus uses a wooden club with which is he proficient, thu
+  digest: cb28fc906f
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_shillelagh_power_is_capped_at_the_base_with_quality
+  - tests/combat/test_whatif_weapons.py::test_silvanus_s_shillelagh
+  note: 'Proficient 1H Club with Shillelagh 2: Normal row 5; Power row 3 plus Sap 2.'
+- page: 528
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: f5966bbc75
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+  doubt: 'Copied from Life (493): says ''Life Gift'', and Cal casts Life-list miracles (Heal
+    Life, Bless) though a Nature Gift recipient must follow the Path of Nature (restriction
+    5).'
+- page: 530
+  quote: Vertonius went on a patrol in which he was turned into the s
+  digest: fff749249c
+  status: tested
+  tests:
+  - tests/character/test_heroes.py::test_spiritual_influences_last_a_time_or_uses
+  note: Touched by the Hand of Pod, Tree, level 1 recorded and on the sheet.
+- page: 530
+  quote: 'Being “Touched by the Hand of Pod”, Vertonius can use Plant '
+  digest: a1aac39853
+  status: tested
+  tests:
+  - tests/character/test_heroes.py::test_spiritual_influences_last_a_time_or_uses
+  note: Its once-a-day Plant Walk is a free-text Hero Ability from the influence, listed on
+    the sheet.
+- page: 530
+  quote: George the Defender was the sole survivor of an assault by t
+  digest: 63f80bfc48
+  status: out_of_scope
+  note: Removal ritual, components and the GM's plot. Removing an influence (RemoveInfluence)
+    is modelled and tested in test_heroes.
+- page: 537
+  quote: The Prime Amazons have had an ongoing feud with the Trader J
+  digest: d41ff5a723
+  status: out_of_scope
+  note: Tribe lore; the app records only the Fabled Enemy category pick.
+- page: 537
+  quote: The River Watchers are regularly harried by goblinoid creatu
+  digest: 45850d73b2
+  status: out_of_scope
+  note: Tribe lore; picking the Goblinoids category is the modelled part (tested with Undead
+    in test_character.py).
+- page: 537
+  quote: The Amazon Tribe of the Woodshire Exiles have been plagued b
+  digest: a03a0e766e
+  status: tested
+  tests:
+  - tests/character/test_choices.py::test_amazon_immunity_shows_on_the_sheet
+  note: One immunity at Rank 10, Paralysis shown on the sheet.
+- page: 537
+  quote: Restless Hunter, of the Woodshire Exiles, has taken to hunti
+  digest: c3541d6a7c
+  status: tested
+  tests:
+  - tests/character/test_choices.py::test_amazon_ability_level_set_by_the_rank_when_chosen
+  note: Tree Recall 2 at Rank 20 allowed; level 4 or Rank 19 blocked.
+- page: 537
+  quote: Laughs at Death, of a tribe that have a continual dispute wi
+  digest: badf11bc82
+  status: tested
+  tests:
+  - tests/character/test_choices.py::test_laughs_at_death_takes_a_level_6_ability
+  note: 'Heal Life 39 (level 6) as a Fabled ability: allowed at Rank 60, blocked at 59.'
+- page: 538
+  quote: Ferrus, a Rank 50 Barbarian, has 10 uses of Rage per day. Up
+  digest: 54bfa579e7
+  status: tested
+  tests:
+  - tests/character/test_stats.py::test_sheet_abilities_scale_with_rank
+  note: 'Berserk Rage uses per day: 9 at Rank 45, 10 at Rank 50 (Ferrus). Spending them is
+    in play.'
+- page: 538
+  quote: Fazer McFadden is a Rank 5 Witch Doctor. At the beginning of
+  digest: '6868821164'
+  status: out_of_scope
+  note: In-play borrowing and Life loss.
+- page: 538
+  quote: Fazer McFadden decides to teach his Fetch the level 1 Fire s
+  digest: fb683e4177
+  status: out_of_scope
+  note: Teaching the Fetch a spell is an in-play ritual; the sheet shows slot levels only.
+- page: 538
+  quote: Fazer McFadden decides to teach his Fetch the level 2 Fire s
+  digest: de69877472
+  status: out_of_scope
+  note: Fetch spell-store contents aren't recorded (slots only).
+- page: 538
+  quote: Fazer McFadden is attacked by an Orc doing Sharp 7 Fire 4. H
+  digest: 8d1ff5a510
+  status: out_of_scope
+  note: In-play interception.
+- page: 538
+  quote: Fazer McFadden is attacked by a Combust 4. He orders his Fet
+  digest: 35e3532bfb
+  status: out_of_scope
+  note: In-play interception.
+- page: 538
+  quote: Fazer McFadden is attacked by a Unholy 6 Coma 1. He orders h
+  digest: 2d114601aa
+  status: out_of_scope
+  note: In-play interception.
+- page: 538
+  quote: Fazer McFadden, now a Rank 9 Witch Doctor, has been on a mig
+  digest: 9bb89fe041
+  status: tested
+  tests:
+  - tests/character/test_companions.py::test_fazer_transfers_ten_cp
+  note: Costs 2 and 8, Rank 11, Fetch Willpower 2 and slots asserted.
+- page: 538
+  quote: Dexterity 3 costs 24 CPs, it does NOT cost 8 CPs.
+  digest: 105741b309
+  status: tested
+  tests:
+  - tests/character/test_companions.py::test_the_next_level_costs_in_full
+  note: Fetch Dexterity 3 costs 24.
+- page: 538
+  quote: A Fetch has Dexterity 2 and Toughness 1. It is hit by a Fire
+  digest: 88bf8bd696
+  status: out_of_scope
+  note: In-play damage to a Fetch.
+- page: 538
+  quote: If a Witch Doctor is in 2 power protection and their Fetch h
+  digest: 88875cac75
+  status: out_of_scope
+  note: In-play interception.
+- page: 538
+  quote: Morrigan von Angstine is a Rank 5 Shaman. At the beginning o
+  digest: eff3c11813
+  status: out_of_scope
+  note: In-play borrowing and Life loss.
+- page: 538
+  quote: Morrigan von Angstine is attacked by an Orc doing Sharp 7, F
+  digest: 35360ec855
+  status: out_of_scope
+  note: In-play interception.
+- page: 538
+  quote: 'Morrigan von Angstine is attacked by a Unholy 6 Coma 1. She '
+  digest: ae842cde07
+  status: out_of_scope
+  note: In-play interception.
+- page: 538
+  quote: Morrigan von Angstine, now a Rank 14 Shaman, has conquered s
+  digest: 524b045203
+  status: tested
+  tests:
+  - tests/character/test_companions.py::test_morrigan_improves_her_spirit_guide
+  note: 8 CP for Willpower 1, Rank 16.
+- page: 538
+  quote: Toughness 3 costs 27 CPs, it does NOT cost 9 CPs.
+  digest: 511a4fb3a0
+  status: tested
+  tests:
+  - tests/character/test_companions.py::test_the_next_level_costs_in_full
+  note: Spirit Guide Toughness 3 costs 27.
+- page: 538
+  quote: A Spirit Guide has Toughness 1. It is hit by a Disruption 2,
+  digest: d4265ae3b5
+  status: out_of_scope
+  note: In-play damage to a Spirit Guide.
+- page: 538
+  quote: 'If a Shaman is in 2 power protection and their Spirit Guide '
+  digest: 0619577cff
+  status: out_of_scope
+  note: In-play interception.
+- page: 545
+  quote: Guard Throk the Mirrorsmasher received a Curse 5 for 4096 ho
+  digest: eedb74b390
+  status: out_of_scope
+  note: 'Hiring a ceremonialist: money and services.'
+- page: 545
+  quote: Arch Hydromancer Maximillian, a 13th circle water Ritualist,
+  digest: cfc729481d
+  status: out_of_scope
+  note: Flavour about a ritualist's requests.
+- page: 546
+  quote: Archibald (a member of the Towers) sells an item for 5g7f, h
+  digest: 2514f1a6be
+  status: out_of_scope
+  note: 'Tax on sales: money.'
+- page: 549
+  quote: 'G’Mord is given two vials, one containing two doses of Fire '
+  digest: 4d6703434f
+  status: out_of_scope
+  note: Drinking potions in play; potions aren't in the inventory model.
+- page: 549
+  quote: 'Caffrey has been given a Scroll consecrated to Justice (and '
+  digest: 86483592f3
+  status: out_of_scope
+  note: Using a scroll in play.
+- page: 549
+  quote: 'If a Life priest through some hero ability knew Death Runes '
+  digest: bbd7026bf9
+  status: out_of_scope
+  note: Using a scroll in play.
+- page: 549
+  quote: Craise has an Amulet of Drain Wounds 9, with 3 charges. When
+  digest: 3ba1f9ee14
+  status: out_of_scope
+  note: Activating a Charged item in play. Charges left are recorded and tested (test_magic_items.py::test_a_charged_item_needs_a_charge).
+- page: 549
+  quote: 'G’Mord finds a Sword with a Permanent Flame Blade 4. As the '
+  digest: c7fc3b3038
+  status: tested
+  tests:
+  - tests/combat/test_magic_items.py::test_a_permanent_flame_blade_on_its_sword
+  note: Fire 4 with that sword on the plain sheet, not with another sword (R237).
+- page: 549
+  quote: G’Mord has a Sword with a Permanent Flame Blade 4. During co
+  digest: b16be007b1
+  status: out_of_scope
+  note: Dispel suppressing an item's casting in play.
+- page: 549
+  quote: 'Reena has a Permanent Item of Mighty Blow 1. In a fight she '
+  digest: ebb2415817
+  status: out_of_scope
+  note: Using an item's Mighty Blow in play.
+- page: 549
+  quote: G’Mord has been given a Ring of Dexterity 2. Before he gains
+  digest: f06032e00a
+  status: tested
+  tests:
+  - tests/combat/test_magic_items.py::test_a_ring_on_its_wearer
+  note: The ring's Dexterity 2 on its wearer is asserted; the 24-hour attunement isn't tracked
+    (every item taken as attuned, R235).
+- page: 549
+  quote: Kavara creates a Daily item of Fire Skin 4 and attunes to it
+  digest: 865f025e4c
+  status: tested
+  tests:
+  - tests/combat/test_magic_items.py::test_a_daily_item_at_full_strength_only
+  note: 'Physara''s Daily Fire Skin 4 at full strength only is asserted; Kavara''s down-cast
+    as its maker isn''t modelled (R236: the lead embedder isn''t recorded).'
+- page: 549
+  quote: Physara has a Daily item of Blink 2. Once per day she can ca
+  digest: 07e741f9cd
+  status: out_of_scope
+  note: Blink's options in play.
+- page: 549
+  quote: Physara has a Permanent item of Spell Immunity 1. When she f
+  digest: b55f3acaa0
+  status: out_of_scope
+  note: Spell Immunity's chosen spell isn't a combat value; item castings don't record options.
+- page: 549
+  quote: Churl has a Common copper ring with a Daily Harden 1. In a f
+  digest: 0c2ee11c45
+  status: out_of_scope
+  note: Item destruction and degradation in play.
+- page: 549
+  quote: Vertonius has a Permanent Item of Bless 1 with 1 level of th
+  digest: 82831232f6
+  status: out_of_scope
+  note: Upgrading an item (crafting).
+- page: 550
+  quote: Coseon has a maximum of 27 Life and is fully healed. He cast
+  digest: 58f96eb89e
+  status: not_built
+  note: 'Mystic Life isn''t curated and Body Points per location aren''t modelled (PLAN ''LATER'':
+    ceil(Life/3), chest ceil(2 Life/3)). Sketch once built: max Life 27 + Mystic Life 12 ->
+    39, chest 26, others 13.'
+- page: 582
+  quote: A Patrol goes to Port Pilchard to fight some Sea Goblins and
+  digest: 21618b79d9
+  status: out_of_scope
+  note: 'Using a background skill in play (Nomad has Sailing: test_backgrounds::test_the_background_table_is_data).'
+- page: 582
+  quote: A Patrol is lost in the desert and are running low on water.
+  digest: 883c308d7e
+  status: out_of_scope
+  note: Using background skills in play.
+- page: 582
+  quote: Carabas is the grandson of a Marquis, but has become a Seeke
+  digest: 2667e67d75
+  status: tested
+  tests:
+  - tests/character/test_guilds.py::test_free_background_skills
+  - tests/character/test_backgrounds.py::test_carabas_four_free_skills_at_rank_2
+  note: 'Minor Nobility at Rank 2: 4 of his 5 skills free, the 5th warned (corrected, the
+    doubt); Scribing and Accounting alone are fine.'
+  doubt: He wants 5 skills, 4 are free at Rank 2 and all 5 are Minor Nobility skills, yet
+    'too many' leaves him only 2. https://www.bathlarp.co.uk/pages/582, 'Acquiring Background
+    Skills'.
+- page: 582
+  quote: Crowfoot is a Nomad. At rank 2.0 he picks up 4 background sk
+  digest: a5395e5c2a
+  status: tested
+  tests:
+  - tests/character/test_guilds.py::test_free_background_skills
+  note: A Nomad's 4 free picks at Rank 2 accepted (other skill names).
+  doubt: '''Animal Farming'' isn''t on the Background Skills table (Animal Husbandry is; Nomad:
+    Yes); the app would refuse the name (R124). https://www.bathlarp.co.uk/pages/582, ''Acquiring
+    Background Skills''.'
+- page: 582
+  quote: Ivan is from a mining village in the mountains. He decides t
+  digest: d49bd52e91
+  status: tested
+  tests:
+  - tests/character/test_backgrounds.py::test_free_skills_come_from_the_background
+  - tests/character/test_backgrounds.py::test_ivan_buys_two_more_skills
+  note: Villager with 4 free skills buys Masonry and Accounting at 5 CP each.
+- page: 582
+  quote: Ketch is a rank 40ish Justice priest who never chose a backg
+  digest: 36f5e80e01
+  status: tested
+  tests:
+  - tests/character/test_backgrounds.py::test_free_skills_come_from_the_background
+  - tests/character/test_backgrounds.py::test_ketch_chooses_a_background_later
+  note: A Rank 40 Justice Priest chooses Villager late; free Carpentry has no findings.
+- page: 582
+  quote: Judge Felicity has the Accounting skill. On a patrol, she ac
+  digest: '5248930311'
+  status: out_of_scope
+  note: Using Accounting in play.
+- page: 582
+  quote: 'A patrol is sent to deal with some cattle rustling goblins. '
+  digest: f23d4985fc
+  status: out_of_scope
+  note: Using Animal Husbandry in play.
+- page: 582
+  quote: A patrol need to sneak past a checkpoint. Whilst Gaheris use
+  digest: 782ffc1de2
+  status: out_of_scope
+  note: Using Barding in play.
+- page: 582
+  quote: Smithy is investigating a dungeon and finds a gate that’s be
+  digest: 33a76ba6bb
+  status: out_of_scope
+  note: Using Blacksmithing in play.
+- page: 582
+  quote: Grogmaster Epifanio has been sent to jail for trying to lear
+  digest: b4b932e29c
+  status: out_of_scope
+  note: Using Brewing in play.
+- page: 582
+  quote: A patrol have to cross a rickety bridge on their travels. Us
+  digest: c816023f57
+  status: out_of_scope
+  note: Using Carpentry in play.
+- page: 582
+  quote: Brightleaf is out hunting with her bow. She uses her Climbin
+  digest: 29b5192205
+  status: out_of_scope
+  note: Using Climbing in play.
+- page: 582
+  quote: Master Reena wants to make a good impression on a local nobl
+  digest: 80668f3295
+  status: out_of_scope
+  note: Using Cooking in play.
+- page: 582
+  quote: Darius Goldwood wants to encourage the growth of the Great G
+  digest: efe489eb4c
+  status: out_of_scope
+  note: Using Crop Farming in play.
+- page: 582
+  quote: Snipe has nearly died in an unfortunate accident involving a
+  digest: 794a0cca22
+  status: out_of_scope
+  note: Using Gambling in play.
+- page: 582
+  quote: Crowfoot is an Amazon Outrider of no fixed abode. During his
+  digest: 1b71a3df47
+  status: out_of_scope
+  note: Using Hunter-Gathering in play.
+- page: 582
+  quote: A patrol find a locked treasure chest on a pirate ship. Usin
+  digest: 66c9ee2f6c
+  status: out_of_scope
+  note: Using Lock Picking in play.
+- page: 582
+  quote: Rubble has been asked to fortify a location. Using his Mason
+  digest: bea23c54e4
+  status: out_of_scope
+  note: Using Masonry in play.
+- page: 582
+  quote: The Defenders are beseiging a Hassani stronghold. To bring d
+  digest: b1df3fdc7c
+  status: out_of_scope
+  note: Using Mining in play.
+- page: 582
+  quote: Tinker is being targeted by the Darkblades for assassination
+  digest: f6fb015f13
+  status: out_of_scope
+  note: Using Pick-pocketing in play.
+- page: 582
+  quote: A patrol have found a partially completed golem in a pyramid
+  digest: 6a8d29f198
+  status: out_of_scope
+  note: Using Pottery in play.
+- page: 582
+  quote: Nab has tamed a Griffon. Using his Riding skill, he could ri
+  digest: d5806a68e0
+  status: out_of_scope
+  note: Using Riding in play.
+- page: 582
+  quote: A large sea monster has started to move inland at speed. Har
+  digest: faa71cc620
+  status: out_of_scope
+  note: Using Rowing in play.
+- page: 582
+  quote: Archibald owns a houseboat, but is generally lazy. He uses h
+  digest: 7751583ca4
+  status: out_of_scope
+  note: Using Sailing in play.
+- page: 582
+  quote: Judge Jury has arrested some bandits on a patrol. He uses hi
+  digest: cb53256c44
+  status: out_of_scope
+  note: Using Scribing in play.
+- page: 582
+  quote: Judge Jeeves is visiting a local Lord. He uses his Service s
+  digest: 48ebfe729d
+  status: out_of_scope
+  note: Using Service in play.
+- page: 582
+  quote: Paladin Flash sees villagers in danger at the bottom of a mo
+  digest: 18dc960232
+  status: out_of_scope
+  note: Using Skiing in play.
+- page: 582
+  quote: 'Gerrard uses his Squiring skill to clean and oil his armour '
+  digest: bc5929d238
+  status: out_of_scope
+  note: Using Squiring in play.
+- page: 582
+  quote: A patrol come across a river they need to cross. Eorith uses
+  digest: feb35f727c
+  status: out_of_scope
+  note: Using Swimming in play.
+- page: 582
+  quote: 'A patrol find a torn tapestry on a patrol documenting early '
+  digest: 5c469d94e4
+  status: out_of_scope
+  note: Using Tailoring in play.
+- page: 582
+  quote: 'Smyrna has killed a troll and taken it’s hide. She uses the '
+  digest: 11afefa0ce
+  status: out_of_scope
+  note: Using Tanning in play.
+- page: 582
+  quote: Overcaptain Helyanwë is in the far north with the Barbarians
+  digest: 614bee932d
+  status: out_of_scope
+  note: Using Transport in play.
+- page: 650
+  quote: Baron Gustaf Van Heusen defended the West gate of Heusenberg
+  digest: e8671f123c
+  status: tested
+  tests:
+  - tests/character/test_heroes.py::test_hero_abilities_from_favour_and_gms
+  note: Bulwark of the Westgate spent from Kingdom Favour, kept as an unknown free-text Hero
+    Ability (R130).
+- page: 650
+  quote: During the Royal Tournament of Arms, Marshall Eorith insulte
+  digest: 15fac21e6f
+  status: partial
+  tests:
+  - tests/character/test_favour.py::test_favour_due_adjusted_and_spent
+  - tests/character/test_favour.py::test_delayed_favour_is_an_adjustment
+  note: 'A delay is AdjustFavour(-1) with a note: due 2, adjustment -1, balance 1. Holding
+    Favour back for 10 Ranks isn''t modelled (R133).'
+- page: 650
+  quote: 'Tinker has 4 Kingdom Favour points. She chooses to exchange '
+  digest: 1bb0a6143d
+  status: tested
+  tests:
+  - tests/character/test_favour.py::test_adept_skill_is_free_at_its_level
+  - tests/character/test_favour.py::test_tinker_takes_two_adepts
+  note: 'With 4 Favour: Piercing 1 and Through 3 cost 0 CP, spent [1, 3], balance 0.'
+- page: 650
+  quote: Seeker Chaucer has learnt the Shadow Spell “Darksight” and w
+  digest: 3cf0fcde67
+  status: not_built
+  note: '''A legal Kingdom guild must give access to the adept'' is only a note on Adept Skill:
+    nothing checks which guild offers it (e.g. no Dark spell adepts).'
+  doubt: Speed Cast was removed (Changelog 213; R5), so the example names a skill that no
+    longer exists. https://www.bathlarp.co.uk/pages/650, 'Adept Skill'.
+- page: 650
+  quote: Redferne, a Humacti, has acquired a superior sword from a De
+  digest: ac8be98589
+  status: not_built
+  note: 'Gift of Wealth trade-ins (pay the difference; +1 KF for an item got elsewhere) aren''t
+    modelled: the player enters the Favour, and the Rank check follows that number.'
+- page: 650
+  quote: Brend, a Gladiator, won a Masterwork sword in a Tournament o
+  digest: 2009d6d9a2
+  status: not_built
+  note: 'Trade-in not modelled: Legendary (3) - Masterwork (2) + 1 = 2 KF; entered as favour=2,
+    the equipment Rank check would use Rank 60, not Legendary''s 100.'
+- page: 650
+  quote: Vertonius, a Life Paladin, can make Life items up to Level 1
+  digest: 9bca724c42
+  status: out_of_scope
+  note: 'Trading magic items and Standing put into items (R132): item creation.'
+- page: 650
+  quote: Trader Joe uses Gift of Wealth to purchase a single use Resu
+  digest: 45c8b0071b
+  status: out_of_scope
+  note: Money (the unspent 3 groats); 21 groats per KF is shown on the ledger (test_favour).
+- page: 650
+  quote: 'Later in his career Trader Joe uses Gift of Wealth again to '
+  digest: 776f508048
+  status: out_of_scope
+  note: Money added to a Gift of Wealth.
+- page: 650
+  quote: Archibald, a Human Mage, knows the Death Miracle “Control Un
+  digest: a03d0bb0b0
+  status: tested
+  tests:
+  - tests/character/test_favour.py::test_arcane_tuition_archibald
+  note: Control Undead 1 costs 18, 2 by tuition 10 (30 bought); tuition for Control Undead
+    3 (level 5) needs a request.
+- page: 650
+  quote: Caled, an Elf Warden, gets half cost weapon skills by virtue
+  digest: aaf4f571ca
+  status: tested
+  tests:
+  - tests/character/test_favour.py::test_battle_tuition_caled
+  note: 60 with the Wardens' half cost, 40 with Battle Tuition, not 20.
+- page: 650
+  quote: Giselle has been a very good Paladin and asks the Kingdom ve
+  digest: 555da0d550
+  status: tested
+  tests:
+  - tests/character/test_favour.py::test_restricted_tuition_for_a_level_of_a_school
+  note: 'Tuition for Earth level 5: Endurance 18 taught; Endurance 21 (level 6) and Ice Dart
+    10 (Water) still not.'
+- page: 650
+  quote: 'Biscuit has been a very good Artificer and asks the Kingdom '
+  digest: c01e8194dd
+  status: tested
+  tests:
+  - tests/character/test_favour.py::test_restricted_tuition_for_a_chain
+  note: Dispel Miracle 5-10 not taught without the tuition, taught with it.
+- page: 650
+  quote: Warden Elvin is an Earth Warden and has access to Earth Spel
+  digest: 79b80626b9
+  status: tested
+  tests:
+  - tests/character/test_favour.py::test_restricted_tuition_for_three_castings
+  note: 'Earth Warden: Spell Weave 6, 7 and Flame Blade 6 taught by the tuition; Spell Weave
+    5 and Flame Blade 5 still not.'
+- page: 650
+  quote: Paladin Vertonius is suffering from the influence “Soulbound
+  digest: fb2ed3b118
+  status: tested
+  tests:
+  - tests/character/test_heroes.py::test_spiritual_influences_last_a_time_or_uses
+  note: 'RestorationOfTheSpirit: Refs warning, influence removed from the sheet.'
+- page: 685
+  quote: Naismith, a a Guild Rank 22 Demon Hunter has 2 natural Willp
+  digest: c5c7a531ed
+  status: not_built
+  note: 'Half the caster''s Willpower (rounded down) is added to a casting with the Willpower
+    type, up to double its effect ("Willpower Spells/Miracles", 797): a general casting rule,
+    not a guild ability. The Demon Hunter Guild Rank / 10 bonus is shown as the modifier''s
+    level (untested); the boosted calls (Dismiss Demon 1 as 2, 2 as 4, 3 as 5) aren''t shown.'
+- page: 685
+  quote: Naismith casts Detect Demon 2, before encountering 2 Fire De
+  digest: 77e26d0d1f
+  status: out_of_scope
+  note: In-play Detect Demon / Recognise call.
+- page: 742
+  quote: Spike Trap 15 is reduced to Spike Trap 10. Double Shrivel Tr
+  digest: 364781c17a
+  status: out_of_scope
+  note: 'Treads Carefully''s effect on traps: in play.'
+- page: 783
+  quote: Tiny the Troll has no Toughness and Rejuvenation. They regai
+  digest: cd25650601
+  status: out_of_scope
+  note: 'Monster Manual: monsters are out of scope for now. Monster-only Rejuvenation; numbers
+    check.'
+- page: 787
+  quote: Kendall is undamaged and in no armour and takes a total of 14 damage to his Right
+    Arm, taking it to -4 and thus breaking it. Mathonwy uses the Set Broken Bone s
+  digest: 1d413a36ac
+  status: out_of_scope
+  note: Breaking, setting and healing locations in play.
+- page: 787
+  quote: 'An uninjured un-armoured mage has 27 life (9 body points on each limb). He is hit
+    for Sharp 25 on the arm. This takes the arm to -10 and does 19 points of life '
+  digest: 8cb98e24fb
+  status: out_of_scope
+  note: Severing in play (body points per location aren't on the sheet).
+- page: 787
+  quote: Jed has been very unlucky. He is on -2 Life Points, chest is on -3 and both arms
+    have been severed. He will lose 1 Life Point per minute, until his chest and bo
+  digest: 0ceed6f1bf
+  status: out_of_scope
+  note: Dying in play.
+- page: 787
+  quote: Traci currently has a Double Strength spell cast up. She finds a superior 1H sword,
+    which currently has a Strengthen 2 running on it. If she had the skill 1H Sh
+  digest: 94eadd5c0f
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_traci
+  - tests/combat/test_whatif_weapons.py::test_traci_with_the_skill
+  note: Unskilled 4; with 1H Sharp Proficiency the 15-minute Strengthen 2 row is 9.
+- page: 787
+  quote: Grazer, a character with the 1H Sharp Proficiency and Strength skills causes (4 +
+    1 =) 5 points of damage on a successful attack. When the player lands a blow o
+  digest: 1baa2ec0ab
+  status: tested
+  tests:
+  - tests/combat/test_weapons.py::test_proficiency_and_strength
+  note: 4 + 1 = 5.
+- page: 787
+  quote: Reena has 1H Sharp Proficiency and Strength. She has been loaned a Superior Cold
+    Iron 1H Sword to battle the Fae known as Mr Sparkles. When attacking him she ca
+  digest: b9ac0f9f7e
+  status: partial
+  tests:
+  - tests/combat/test_weapons.py::test_quality_and_no_skill
+  - tests/combat/test_whatif_weapons.py::test_reena_s_cold_iron_sword_with_a_flame_blade
+  note: Damage 6, the Cold Iron sword, Flame Blade 2 call 'Fire 2'. The material is in the
+    item's name, not in the call.
+- page: 787
+  quote: Reena is attacking an Orc with the Superior Cold Iron 1H Sword. As she knows it has
+    no special effect on Orcs, she just calls “6” as usual.
+  digest: 6dcf24a72a
+  status: out_of_scope
+  note: Call wording in play.
+- page: 787
+  quote: Carrack has 30 life and 10 Death Thresholds, he takes 20 Normal Damage and then 15
+    Subdue Damage, this puts him on 0 life and he is unconscious.
+  digest: d62173a118
+  status: out_of_scope
+  note: Subdue damage in play.
+- page: 787
+  quote: Carrack has 30 life and 10 Death Thresholds, he takes 25 Subdue Damage and then 7
+    minutes later 6 Normal Damage, this puts him on -1 life, he is unconscious and
+  digest: fce2bae56e
+  status: out_of_scope
+  note: Subdue damage in play.
+- page: 787
+  quote: During a combat, Blaze casts a Flame Blade 2 on Grazer’s sword, which causes it to
+    do an additional 2 points of Fire damage. Grazer’s player now calls “Sharp 6,
+  digest: d05e4e18c1
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_grazer_s_flame_blade
+  note: '15-minute row: damage 5 (the corrected Sharp 5) plus Fire 2.'
+  doubt: 'Confirmed by the user (2026-12-27): a mistake in the example; Grazer still does
+    Sharp 5. https://www.bathlarp.co.uk/pages/787 ''Power Damage'': Grazer does 5 in ''Normal
+    Damage'' (1H Sharp Proficiency and Strength, 4 + 1) but calls ''Sharp 6'' here with no
+    change stated.'
+- page: 787
+  quote: Carlsberg casts Bless 4 on Grazer’s sword, which still has the Flame Blade 2 active.
+    Grazer’s player now calls “Sharp 6, Fire 2, Holy 4”. If he hits a Skeleton,
+  digest: f2b4c7b3da
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_grazer_s_flame_blade_and_bless
+  note: 'One row calls Fire 2 and Holy 4 (damage 5, the corrected Sharp 5). Fixed in M5c step
+    6: a tie went to the row with fewer calls.'
+  doubt: 'Confirmed by the user (2026-12-27): a mistake in the example; Grazer still does
+    Sharp 5. https://www.bathlarp.co.uk/pages/787 ''Power Damage'': ''Sharp 6'' again, where
+    Grazer does 5 in ''Normal Damage''.'
+- page: 787
+  quote: 'Lucius has Toughness 2 and is wearing Plate (providing 6 points of Normal protection
+    on all locations). He is hit for Piercing 10 Fire 5. He takes 11 points of '
+  digest: f754b35310
+  status: out_of_scope
+  note: Special strikes (Piercing, Through, True Strike) resolved in play.
+- page: 787
+  quote: Lucius gets a Fire Skin 2. He is hit for Piercing 10 Fire 5 again. Now he only takes
+    9 points of damage.
+  digest: ab634b9cc0
+  status: out_of_scope
+  note: Special strikes (Piercing, Through, True Strike) resolved in play.
+- page: 787
+  quote: Lucius has Toughness 2, is wearing Plate (providing 6 points of Normal protection
+    on all locations) and has a Fire Skin 2 running. He is hit for Through 10 Fire
+  digest: d614f7b9a0
+  status: out_of_scope
+  note: Special strikes (Piercing, Through, True Strike) resolved in play.
+- page: 787
+  quote: Lucius has Toughness 2, is wearing Plate (providing 6 points of Normal protection
+    on all locations) and has a Fire Skin 2 running. He is hit for Truestrike 10 F
+  digest: afb3ea6a58
+  status: out_of_scope
+  note: Special strikes (Piercing, Through, True Strike) resolved in play.
+- page: 787
+  quote: G’Mord is wearing Studded Leather which, with his Specialisation skill, gives him
+    4 points of Armour and he also has 4 points of Toughness. He thus has 8 points
+  digest: 1db8862046
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_studded_leather_with_specialisation
+  - tests/combat/test_armour.py::test_toughness_adds_to_the_armour
+  note: 4 armour and 8 Protection + Body asserted; the bruising bands are in play.
+- page: 787
+  quote: G’Mord now learns Dexterity 1 (with sufficient Manoeuvre in Armour). When struck
+    by a blow doing 3 points of Normal damage, his Dexterity is used to reduce this
+  digest: 3788eae3f0
+  status: out_of_scope
+  note: Damage resolution in play; effective Dexterity with Manoeuvre in Armour is tested
+    elsewhere (test_armour.py::test_manoeuvre_in_armour_offsets_the_penalty).
+- page: 787
+  quote: G’Mord is left weaponless and has to fall back on his Double Strength and Fist Specialisation.
+    He is fighting an armoured Orc wearing Banded mail, which gives h
+  digest: 473d342b8a
+  status: tested
+  tests:
+  - tests/combat/test_weapons.py::test_fists_do_soft_damage
+  note: Soft fist damage 5 asserted; the blows against Banded are in play.
+- page: 787
+  quote: Ariel is in Air Form, giving her DR 2 (Normal). A friendly Light Mage casts Displacement
+    2 on her. As this also gives DR (Normal), it provides no extra protecti
+  digest: adca431499
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_damage_reduction_is_the_best_of_each_type
+  note: 'Air Form 1 plus Displacement 2: DR Normal 2 and Lightning 2; no row has Normal DR
+    above 2.'
+- page: 787
+  quote: A skeleton has DR 10 (Sharp). It uses the necromantic spell Immune to Normal to gain
+    DR 10 (Normal). It now has DR 10 (Normal), DR 20 (Sharp).
+  digest: 718383ff66
+  status: out_of_scope
+  note: 'A monster''s DR. Note: the app keeps the best DR of each type apart; it doesn''t
+    add a general type onto a more specific one (''does with more specific types'').'
+- page: 787
+  quote: Grunhilda finds a suit of superior Chain Mail covering her Body, Arms and Legs which
+    currently has a Strengthen 2 running on those locations. If she had the ski
+  digest: c81a423e35
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_strengthen_on_each_piece
+  - tests/combat/test_whatif_armour.py::test_strengthen_without_skill_is_halved_too
+  note: With Chain Proficiency 7 and penalty 5; without, 3 and penalty 9.
+- page: 787
+  quote: 'A Master Chain shirt covering Body and Arms can give one of the following bonuses:
+    • +2 Normal armour: This would provide 6 points of Normal armour, 18 Armour p'
+  digest: 02013bc038
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_quality_spent_on_a_penalty_doesn_t_protect
+  - tests/combat/test_armour.py::test_quality_lowering_the_dexterity_penalty
+  - tests/combat/test_armour.py::test_a_master_chain_shirt_s_bonuses
+  note: 'All six Master Chain options: Normal armour, Dexterity and Casting points, with no
+    problems.'
+- page: 787
+  quote: Grazer is wearing Chain on his Body and Legs, which totals 12 points of armour. His
+    Dexterity Penalty is thus 2.
+  digest: 24f7ec5210
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_the_average_armour_rounded_up
+  note: 12 points, penalty 2.
+- page: 787
+  quote: Grazer improves his armour by adding a Thick Leather jacket, which covers his Body
+    and Arms and increases his total armour points to 18. His Dexterity Penalty t
+  digest: 022d6f1bc0
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_layers_add_to_the_penalty
+  note: Penalty 3 with the jacket.
+- page: 787
+  quote: Dingly-del, an Earth Mage, casts Iron Skin 2 on himself. This gives him a total of
+    12 points of armour and thus a Dexterity Penalty of 2 (the same as the Iron S
+  digest: 956e9349e6
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_iron_skin_s_dexterity_penalty
+  note: Penalty 2 from Iron Skin 2.
+- page: 787
+  quote: In a vicious fight with a Fire Troll, Grazer has a Harden 4 cast on him by a friendly
+    Order Priest. The Dexterity Penalty from the Harden is 4, which is worse t
+  digest: 602bccbe39
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_the_worse_penalty_counts
+  note: Harden 4's penalty 4 over the armour's 3.
+- page: 787
+  quote: 'Grazer buys a Superior Chain shirt that provides 5 points of Normal protection to
+    his Body and Legs. This increases his total armour points to 21 and hence his '
+  digest: 6571f9d309
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_superior_protection_adds_to_the_penalty
+  note: 21 points, penalty 4.
+- page: 787
+  quote: Nifft has a Dexterity of 4. When attacked by a Ghoul doing “Unholy 3, Paralysis 3”,
+    the player calls “Dodge” to indicate to the Ghoul player that his attacks ar
+  digest: 054bb98883
+  status: out_of_scope
+  note: Avoidance calls in play.
+- page: 787
+  quote: A Zombie in 8 points of Normal Armour is being attacked by a Warrior with a 1H Sword
+    doing “Sharp 6”. As this damage is not sufficient to break through the armo
+  digest: 78c1665db3
+  status: out_of_scope
+  note: Avoidance calls in play.
+- page: 787
+  quote: 'Eric has Coma 2 cast on him by an enemy Mage. However, as his Willpower is 3 the
+    spell has no effect and the player calls “Bounce” to indicate that he resisted '
+  digest: 15ae6a1e03
+  status: out_of_scope
+  note: Avoidance calls in play.
+- page: 787
+  quote: 'Nifft is fighting a more powerful Ghoul doing “Unholy 6, Paralysis 4”. Fortunately
+    for him, a Life Priest has cast “Bless 3” on him, which means that Nifft can '
+  digest: af243c2ce6
+  status: out_of_scope
+  note: Avoidance calls in play.
+- page: 787
+  quote: Nifft disguises himself as a Zombie in order to infiltrate a necromantic cult. On
+    the way he runs into a Priest of Life, who immediately tries to destroy him by
+  digest: 2adcfe956c
+  status: out_of_scope
+  note: Avoidance calls in play.
+- page: 787
+  quote: A stranger is approaching the party dressed all in black. Not knowing his intentions,
+    a party Mage casts “Command 3 – Halt” on him. However, the stranger is act
+  digest: 38f080ebeb
+  status: out_of_scope
+  note: Avoidance calls in play.
+- page: 787
+  quote: A Demon attacks the party calling “Innate Fire Dart 6” and WinterLight quickly casts
+    “Spell Immunity 1 – Fire Dart” on herself. She can no longer be harmed by a
+  digest: d20788a7cf
+  status: out_of_scope
+  note: Spell Immunity against Innate / Natural attacks in play.
+- page: 787
+  quote: A party encounter a large Lizard-like creature that attacks using its fiery breath,
+    calling “Natural Fireball 6”. This time WinterLight’s “Spell Immunity 1 – Fi
+  digest: 648332671e
+  status: out_of_scope
+  note: Spell Immunity against Innate / Natural attacks in play.
+- page: 787
+  quote: Illson has a Toughness of 3. A Ghoul attacks him with Paralysis 2 but as his Toughness
+    is more than the Paralysis level, he is not effected. Later a more powerf
+  digest: 4e95764c60
+  status: out_of_scope
+  note: Resisting Paralysis with Toughness in play.
+- page: 787
+  quote: 'Barel has 50 mana, and casts an Ice Blade 4 as an Ice Blade 2 for 4 hours, requiring
+    5 mana, her current maximum will be 45. Barel can decide to cancel the Ice '
+  digest: e5583be65a
+  status: out_of_scope
+  note: Mana/Standing held by running castings, in play.
+- page: 787
+  quote: So, if instead Barel casts Ice Blade 2 (3 mana) and Extension 3 (4 mana), her maximum
+    mana will be 43 until the Ice Blade either runs out, is cancelled or dispe
+  digest: 12f0943e8a
+  status: out_of_scope
+  note: Mana/Standing held by running castings, in play.
+- page: 787
+  quote: Alternatively, Winterlight has 60 mana. Barel casts an Ice Blade 2 (3 mana) on Winterlight’s
+    sword and Winterlight casts an Extension 4 (5 mana) to extend it. W
+  digest: 48179c1a9d
+  status: out_of_scope
+  note: Mana/Standing held by running castings, in play.
+- page: 787
+  quote: If you cast Cure Disease 5 as Disease Resistance 1, then it counts as still being
+    in effect for the whole 24 hours and the character will not recover the standi
+  digest: 515456c0cb
+  status: out_of_scope
+  note: Mana/Standing held by running castings, in play.
+- page: 787
+  quote: Archibald rests for 15 minutes he gains back 1 Mana and 1 Standing.
+  digest: 42d76314de
+  status: out_of_scope
+  note: Recovery by rest and sleep in play.
+- page: 787
+  quote: Breeze has 3 Death Thresholds, he overcasts leaving him temporarily reduced to only
+    1 Death Threshold. After sleeping that night he goes up to 2 Death Threshold
+  digest: 036695ab14
+  status: out_of_scope
+  note: Recovery by rest and sleep in play.
+- page: 790
+  quote: 'Exhor casts Strengthen 1 and Protection on Katrin’s shield. '
+  digest: f0218b5495
+  status: tested
+  tests:
+  - tests/combat/test_whatif_shields.py::test_strengthen_on_a_shield
+  - tests/combat/test_whatif_shields.py::test_protection_adds_nothing_to_a_shield
+  note: Strengthen 1 plus Protection on a shield (12) gives 13; Protection isn't counted.
+- page: 790
+  quote: Castlemaine wears a suit of Studded Thick Leather armour, ba
+  digest: 802cb3f985
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_strengthen_on_one_piece_at_most_its_base
+  note: Also test_strengthen_on_the_suit (+2) and test_strengthen_down_cast_on_the_suit (Strengthen
+    2 for 4 hours, +1). Dispel levels are in play; struck-out options are old text.
+- page: 790
+  quote: Rubble has 2 points of Toughness and has a Level 3 Poison (D
+  digest: ecda3fddf8
+  status: out_of_scope
+  note: Neutralise Poison level vs Toughness in play.
+- page: 790
+  quote: Just has learnt Neutralise Poison 6. He can cast this as Poi
+  digest: cae87d0391
+  status: out_of_scope
+  note: 'Down-cast as Poison Resistance: in-play duration.'
+- page: 790
+  quote: Early in their career, Wychwood and his patrol have been att
+  digest: afd8ff5626
+  status: out_of_scope
+  note: Poison cures in play.
+- page: 790
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: 93c1b25f12
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+- page: 790
+  quote: Just, a Human Priest of Justice can use Miracle Gift 1 to tr
+  digest: ac901587c1
+  status: out_of_scope
+  note: Miracle Gift's temporary loss of the chain in play.
+- page: 790
+  quote: A Chaos follower is in 3 Power Armour and hit by an Order La
+  digest: f2c5bd3195
+  status: out_of_scope
+  note: Order Lace Standing drain in play.
+- page: 790
+  quote: A Demon is in 3 Power Armour and hit by an Order Lace 8. The
+  digest: 5718f7463d
+  status: out_of_scope
+  note: Order Lace on a Demon in play.
+- page: 791
+  quote: 'Caled wears a suit of Studded Thick Leather armour, base 3, '
+  digest: 11e0841d93
+  status: partial
+  tests:
+  - tests/combat/test_whatif_shields.py::test_reinforce_on_armour
+  - tests/combat/test_whatif_shields.py::test_caled_s_reinforce
+  note: 'Studded Thick Leather with Reinforce 4: 6 on each piece (capped), 5 on the suit.
+    ''Reinforce 2 for 4 hours'' isn''t shown: a created Reinforce has no down-cast rows.'
+- page: 791
+  quote: Epifanio has a 1 Handed sword (Base 4) with a Bladesharp 4 a
+  digest: 9379c54947
+  status: not_built
+  note: 'Aspect of the Forge (a created-casting example) isn''t curated: halving Blade Sharp/Bludgeon
+    and swapping Sharp/Blunt isn''t modelled. Low value: it lowers damage, so the what-if''s
+    best rows wouldn''t use it.'
+- page: 793
+  quote: 'Lexi casts Detect Undead 2, before encountering 2 Skeletons '
+  digest: 2b0c9a1a11
+  status: out_of_scope
+  note: Detect Undead / Recognise Undead calls in play.
+- page: 793
+  quote: 'Dunno has 60 Life Points and is currently in a Bless 4 when '
+  digest: 2515cb6f6a
+  status: out_of_scope
+  note: Enervate in play.
+- page: 793
+  quote: Dunno is healed by his friendly, neighbourhood Justice Pries
+  digest: 69af7cc5b2
+  status: out_of_scope
+  note: Enervate healing cap in play.
+- page: 793
+  quote: During the fight, Dunno is reduced to -3 Life Points. He the
+  digest: d7fbf891ed
+  status: out_of_scope
+  note: Enervate and bleeding in play.
+- page: 793
+  quote: If you have 30 life, are permanent enervated, giving you eff
+  digest: 09dfee69bb
+  status: not_built
+  note: 'Lasting conditions are PLAN LATER (''Permanent Enervate halves max Life''): changes.py
+    records lasting Life changes, but no halving that tracks later Life purchases (30 -> 15;
+    +6 -> 18).'
+- page: 793
+  quote: 'Katrin has a Death Curse 4 on her. A Heal Life 4 is cast on '
+  digest: f8bcc114f4
+  status: out_of_scope
+  note: Death Curse vs healing in play.
+- page: 793
+  quote: 'Katrin has a Death Curse 4 on her. A Tree Heal 5 is cast on '
+  digest: 2846d00b93
+  status: out_of_scope
+  note: Death Curse vs Tree Heal in play.
+- page: 793
+  quote: Katrin has a Death Curse 4 on her. Malleus uses his Lay on H
+  digest: 3754fa23fa
+  status: out_of_scope
+  note: Death Curse vs Lay on Hands in play.
+- page: 793
+  quote: Muerte learns Cause Disease (Death Curse 4), a miracle he ha
+  digest: cc14f53e6f
+  status: out_of_scope
+  note: Under R121 the disease effect is chosen when casting (in play); per-effect learning
+    isn't modelled.
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 793
+  quote: Muerte wants to improve his disease creation abilities. He c
+  digest: 70d227dc67
+  status: out_of_scope
+  note: Under R121 Cause Disease is bought once per level; extra per-effect copies aren't
+    modelled.
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 793
+  quote: 'Muerte has learnt Cause Disease 0 (Drain Life 4), and casts '
+  digest: 9ed0bd7291
+  status: out_of_scope
+  note: Disease damage per hour in play.
+- page: 793
+  quote: Muerte has also learnt Weakness and decides to use this effe
+  digest: 517a82a69a
+  status: out_of_scope
+  note: Per-effect Cause Disease chains with [no effect] steps aren't modelled (R121).
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 793
+  quote: Muerte decides to create a Cause Disease that combines Sleep
+  digest: c2826529a5
+  status: out_of_scope
+  note: Combined-effect Cause Disease chains aren't modelled (R121).
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 793
+  quote: 'Muerte has learnt Cause Disease 3 (Death Curse 20), and can '
+  digest: 9692bb59a1
+  status: out_of_scope
+  note: Down-cast disease durations in play.
+- page: 793
+  quote: Carlsberg is talking to Eagleson, who unknown to both is suf
+  digest: 1deff91fa8
+  status: out_of_scope
+  note: Contagious disease spread in play.
+- page: 793
+  quote: Muerte casts Cause Disease 4 (Mass Death Curse 4) as a conta
+  digest: e697d1f594
+  status: out_of_scope
+  note: Contagious disease in play.
+- page: 793
+  quote: An evil Death Priest casts Cause Disease 6 ( {--Drain Life 3
+  digest: bf53ad706d
+  status: out_of_scope
+  note: Plague carriers in play.
+- page: 793
+  quote: Grom has a level 5 Holy Symbol of Might and a Willpower of 2
+  digest: 7fa712e47b
+  status: out_of_scope
+  note: Fear with Willpower / Holy Symbol in play.
+- page: 793
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: 9a91f98d91
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+- page: 793
+  quote: A Life follower is in 3 Power Armour and hit by a Death Lace
+  digest: ce7ae8b96b
+  status: out_of_scope
+  note: Death Lace Standing drain in play.
+- page: 793
+  quote: 'Muerte casts Life Ward 3 across a doorway, which blocks the '
+  digest: 338d18a647
+  status: out_of_scope
+  note: Life Ward in play.
+- page: 793
+  quote: Muerte (played by Henry) attempts to learn Summon Undead Ser
+  digest: eaf99da659
+  status: out_of_scope
+  tests:
+  - tests/character/test_changes.py::test_summon_undead_servant_takes_its_life
+  note: Refused grant settled with the Character Refs (R6). The Life sacrificed on learning
+    is tested in the cited test.
+- page: 793
+  quote: Tulas has a level 4 Holy Symbol of Death and casts Bolster U
+  digest: af160a3252
+  status: out_of_scope
+  note: Bolster Undead with Holy Symbol in play.
+- page: 794
+  quote: Penny has collected a Stasis 1 Salve and a Sleep 1 Salve. Sh
+  digest: ca081dd3bc
+  status: out_of_scope
+  note: Salves in play.
+- page: 794
+  quote: Prospera finds a wounded Drow while patrolling. Thinking qui
+  digest: 3720ef13d2
+  status: out_of_scope
+  note: Salves in play.
+- page: 794
+  quote: Brightleaf is tracking an enemy scout and wants to stop them
+  digest: e7f3db55b9
+  status: out_of_scope
+  note: Salve on an arrow vs Dexterity in play.
+- page: 794
+  quote: Clive finds 3 bottles on a Darkblade he’s just shot. Using h
+  digest: ead2f9f691
+  status: out_of_scope
+  note: Identifying salves by Forager Lore level in play.
+- page: 794
+  quote: Rubble has been wounded in battle and lost his left leg to a
+  digest: fbbd6b5afa
+  status: out_of_scope
+  note: Regrow in play; Body Points per location (90 Life -> 30 leg) aren't computed (PLAN
+    LATER).
+- page: 794
+  quote: Harlock has single strength and is under the effects of a do
+  digest: 3ef874f151
+  status: out_of_scope
+  note: Reduce Weakness in play.
+- page: 794
+  quote: Clive applies a Destroy Salve to his daggers and attacks a G
+  digest: 7e0f414583
+  status: out_of_scope
+  note: Destroy Salve in play.
+- page: 794
+  quote: Twinkle has a Fear 2 and a Charm 1 running on her. Bunty cas
+  digest: a2a9f0b4a5
+  status: out_of_scope
+  note: Clear Mind Salve in play.
+- page: 794
+  quote: Orchid is attacked by a Drow who casts Blindness 1 on him, a
+  digest: ea6172279a
+  status: out_of_scope
+  note: Clear Sight Salve in play.
+- page: 794
+  quote: 'Dunno has 60 Life Points and is currently in a Bless 4 when '
+  digest: 2515cb6f6a
+  status: out_of_scope
+  note: Enervate Salve in play.
+- page: 794
+  quote: Dunno is healed by his friendly, neighbourhood Justice Pries
+  digest: a92cdaa502
+  status: out_of_scope
+  note: Enervate Salve healing cap in play.
+- page: 794
+  quote: During the fight, Dunno is reduced to -3 Life Points. He the
+  digest: b9dd42776a
+  status: out_of_scope
+  note: Enervate Salve and bleeding in play.
+- page: 794
+  quote: If you have 30 life, are permanent enervated, giving you eff
+  digest: 09dfee69bb
+  status: not_built
+  note: 'Same as Death 793 Permanent Enervate: lasting max-Life halving is PLAN LATER.'
+- page: 794
+  quote: Watcher, who has Recognise Tracks Mastery, sets up a Trip tr
+  digest: 84bb740bec
+  status: out_of_scope
+  note: Choosing a laid trap's difficulty in play.
+  doubt: The phys-rep table gives Expertise as Yellow / number 3, not 2; and the Trip trap
+    becomes 'the Entangle trap' mid-example (Create Trap section).
+- page: 794
+  quote: Nate has Rec Tracks Mastery. He finds a Entangle Trap, needi
+  digest: 1f7f82ecfa
+  status: out_of_scope
+  note: Identifying traps with Recognise Tracks in play.
+- page: 794
+  quote: Epifanio is trying to sneak into the treasure hold of a pira
+  digest: 3bfd5a449b
+  status: out_of_scope
+  note: Triggering traps in play.
+- page: 794
+  quote: Nemesis is fleeing towards the party from an angry Troll she
+  digest: 0f047aa7ac
+  status: out_of_scope
+  note: Triggering traps in play.
+- page: 794
+  quote: 'Aramis has 28 Body Points on his legs and is currently in a '
+  digest: be8683d56e
+  status: out_of_scope
+  note: Shrivel Trap in play.
+- page: 794
+  quote: Aramis decides he needs to fix his Chest and casts Heal Woun
+  digest: bee795bd0a
+  status: out_of_scope
+  note: Healing a Shrivelled location in play.
+  doubt: Shrivel Trap affects legs only ('puts one or two legs on half'), and the previous
+    example shrivelled his legs, but this one heals his Chest (copied from Chaos 798 Shrivel).
+- page: 794
+  quote: Gaheris sees a Red trap rope on the path, representing a Spi
+  digest: c85ad53668
+  status: out_of_scope
+  note: Disable Trap in play.
+  doubt: In the Create Trap phys-rep table a yellow rope is Expertise; Specialisation is orange.
+- page: 794
+  quote: Ramson has laid 5 Spike Trap 15s in close proximity to defea
+  digest: 148bf98b33
+  status: out_of_scope
+  note: Disable Trap area in play.
+- page: 797
+  quote: In order to learn Combust 4, Flare must first learn Ignite and Combust 2.
+  digest: 417fa9d4b6
+  status: tested
+  tests:
+  - tests/extract/test_casting_data.py::test_row_chain_includes_name_changes
+  note: The chain Ignite, Combust 2, Combust 4 is asserted; the replay's block on a missing
+    chain step is tested on Fire Dart (test_character.py::test_casting_rows_are_chains).
+- page: 797
+  quote: In order to learn Holy Word 4, Gerant must first learn Holy Word 2.
+  digest: 8c30aa801d
+  status: tested
+  tests:
+  - tests/engine/test_access.py::test_holy_word_4_needs_holy_word_2
+  note: Holy Word 4 bought first is blocked ('needs Holy Word 2 first'); Holy Word 2 then
+    4 gives no findings.
+- page: 797
+  quote: You can only request a level 5 spell/miracle if you have already spent at least 150
+    CPs on other ski
+  digest: bc1f7430a9
+  status: tested
+  tests:
+  - tests/engine/test_access.py::test_rank_to_learn_by_kind
+  - tests/character/test_replay.py::test_rank_to_learn_uses_cp_spent_before_the_purchase
+  note: Level 5 needs Rank 15 with its CP already spent; blocked without.
+- page: 797
+  quote: 'Barel has Spell Immunity (Dark-Fear) cast up. An evil Death priest casts Fear 1
+    at her by using the '
+  digest: cfadd28757
+  status: out_of_scope
+  note: Vocals and Spell Immunity in play.
+- page: 797
+  quote: Fire Skin 3 provides 3 points of Power Armour for 15 minutes. The same spell could
+    be cast as if wer
+  digest: ed40f6635e
+  status: partial
+  tests:
+  - tests/combat/test_whatif_armour.py::test_fire_skin_down_cast
+  note: 15 minutes Power 3; 1 hour 'Fire Skin 3 as Fire Skin 2' Power 2. The Dispel Magic
+    level (doubted) isn't shown.
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Down-casting'': Fire Skin 2 is level 1 on
+    the Fire list, and a down-cast casting dispels at ''the lower level'', so Dispel Magic
+    1, not 2.'
+- page: 797
+  quote: Double Strength is a level 4 Earth Spell. It can be cast as one level of effect lower
+    as Strength in
+  digest: 5a61c9bb54
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_claws_and_a_cast_strength
+  note: 'Implicitly: the claws'' 1-hour row (4 = Claw Hand 3 + 1) is Double Strength down-cast
+    to Strength.'
+- page: 797
+  quote: Jecub, an elven fire mage, has 3 Death Thresholds and currently no Mana left. He
+    is attacked by an O
+  digest: 2672dcecdc
+  status: out_of_scope
+  note: Over-casting in play.
+- page: 797
+  quote: 'Iussis, a human order priest, has 10 Death Thresholds and currently has 1 Standing.
+    He is Entangled '
+  digest: 1b3ca12c53
+  status: out_of_scope
+  note: Over-casting in play.
+- page: 797
+  quote: Breeze, an elven air mage, has 3 Death Thresholds and currently no Mana left. He
+    really wants to kil
+  digest: 7e61389bb4
+  status: out_of_scope
+  note: Over-casting in play.
+- page: 797
+  quote: Mara, a Fire Mage, is preparing to cast Fire Dart 12 at a particularly good looking
+    Human who’s maki
+  digest: 3573e7ad06
+  status: out_of_scope
+  note: Cancelling castings in play.
+- page: 797
+  quote: Kane has cast several extended Harden miracles and cannot remember exactly who he
+    has cast on. Eorit
+  digest: 1b207d7701
+  status: out_of_scope
+  note: Cancelling castings in play.
+- page: 797
+  quote: The Raven, a Priest of Justice has Willpower 6 and Holy Symbol 13. So he can cast
+    Turn Undead 2 at a
+  digest: d503d72a2c
+  status: not_built
+  note: 'Half Willpower and a quarter of the Talisman / Holy Symbol level boost a casting''s
+    call, each limited to its base effect (797): general casting rules, not guild abilities.
+    The sheet doesn''t show boosted calls.'
+- page: 797
+  quote: Klink has cast a Drain Life 14 and is rushing towards an opponent when he is entangled.
+    As he doesn’
+  digest: 3589fbf1cc
+  status: out_of_scope
+  note: Touch and Mass casting delivery in play.
+- page: 797
+  quote: If you have Claw Hands 4 running and cast Rust(T). Then you can either just call
+    “Rust” (this is ana
+  digest: 6a9d0f6bfa
+  status: out_of_scope
+  note: Touch and Mass casting delivery in play.
+- page: 797
+  quote: Mathonwy casts Mass Heal Life 14, centred on G’Mord who is fighting in a line against
+    a group of Ogr
+  digest: 40907274c7
+  status: out_of_scope
+  note: Touch and Mass casting delivery in play.
+- page: 797
+  quote: Mass Drain Life 4 will effect everyone in the area.
+  digest: 347f13d066
+  status: out_of_scope
+  note: Touch and Mass casting delivery in play.
+- page: 797
+  quote: During Curse Festival, Biscuit has Curse 1 (Normal) for 16 hours, Curse 4 (Power)
+    for 4 hours and Cu
+  digest: 64e8215b1c
+  status: out_of_scope
+  note: Optional castings (Curse) on a target in play.
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Types'', Optional: Curse 1 lasts 16 hours
+    in all, so after the first 4 hours 12 are left, not ''the remaining 16 hours''.'
+- page: 797
+  quote: Ja’ssin casts Life Shield 1 (Bleeding) on themselves at the start of the day. Later,
+    during fighting
+  digest: 78efe1e1d5
+  status: out_of_scope
+  note: Optional castings on a target in play; Life Shield is a note in the what-if (R193).
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Types'', Optional: Isambard casts Life Shield
+    3, but the example ends ''for the duration of the Life Shield 2''.'
+- page: 797
+  quote: Singe has cast Radiate (S). His Recognise Creature Proficiency result is now “Radiating
+    Human”
+  digest: 4f99e6b931
+  status: out_of_scope
+  note: 'Obvious type: flavour.'
+- page: 797
+  quote: Fiddelo is effected by an Entangle (R), a level 2 spell. As Entangle (T) is level
+    1, only a Dispel M
+  digest: 7b48c0626a
+  status: out_of_scope
+  note: Dispel levels in play.
+- page: 797
+  quote: 'Fiddelo, Scar and Rath are all effected by a Mass Entangle, a level 6 spell. To
+    release each of the '
+  digest: a97e3c3e38
+  status: out_of_scope
+  note: Dispel levels in play.
+- page: 797
+  quote: Archibald has 4 natural Willpower and can cast Coma 2 as Coma 4 using his Willpower.
+    If this effects
+  digest: d342ac99b5
+  status: out_of_scope
+  note: Dispel levels in play.
+- page: 797
+  quote: 'The Raven, a Priest of Justice has Holy Symbol 13. He can cast Turn Undead 2 as
+    Turn Undead 4 using '
+  digest: ada18e7744
+  status: out_of_scope
+  note: Dispel levels in play.
+- page: 797
+  quote: Tinker casts an Iron Skin 6 on Tarkus and follows this up with an Aspect of the Schools
+    (Fire) modif
+  digest: b5e2b1d122
+  status: out_of_scope
+  note: Dispelling in play.
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Dispelling Spells/Miracles'': uses Aspect
+    of the Schools, which the Changelog (213, 2026) removed (''Removed Aspect of the Schools
+    and Aspect of the Principles'').'
+- page: 797
+  quote: Biscuit has a Disruptive Aura 1. He is attacked with a Mass Entangle, a level 6 spell,
+    but his Disru
+  digest: 4a1a6b0459
+  status: out_of_scope
+  note: Disruptive Aura in play.
+- page: 797
+  quote: 'Flare casts Destroy(T) and then has 30 seconds to target an object. He reaches out
+    and touches a 1H '
+  digest: 71e61899ce
+  status: out_of_scope
+  note: Breaking objects in play.
+- page: 797
+  quote: 'Flare once again casts Destroy(T), and this time uses it against a 2H Club being
+    swung at him by an '
+  digest: e8b88c5a89
+  status: out_of_scope
+  note: Breaking objects in play.
+- page: 797
+  quote: Orchid has a Death Curse 9 on him. Another Death Curse 9 is cast on him, this replace
+    the original D
+  digest: 715b1045de
+  status: out_of_scope
+  note: Stacking the same casting on a target, and dispelling, in play.
+- page: 797
+  quote: Barel casts Ice Blade 2 for an hour on her sword. After 20 minutes she realises she
+    need to be doing
+  digest: 744239b23c
+  status: out_of_scope
+  note: Stacking the same casting on a target, and dispelling, in play.
+- page: 797
+  quote: G’Mord has 1 Willpower.
+  digest: ee25a3acde
+  status: out_of_scope
+  note: Stacking the same casting on a target, and dispelling, in play.
+- page: 797
+  quote: G’Mord has a Dispel Miracle 5 “Fear” cast on him. This removes all the Fears on him
+    except the one f
+  digest: deff05d530
+  status: out_of_scope
+  note: Stacking the same casting on a target, and dispelling, in play.
+- page: 797
+  quote: Barel has a Dispel Magic 3 “Ice Blade” cast on her sword. This removes all the Ice
+    Blades on it.
+  digest: ac55a62c5f
+  status: out_of_scope
+  note: Stacking the same casting on a target, and dispelling, in play.
+- page: 797
+  quote: 'G’mord has an Iron Skin 4 cast on him, giving him 4 points of Normal Armour. A Bless
+    3 is then cast '
+  digest: 90d77032a0
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_bless_on_a_person_is_a_note
+  - tests/combat/test_whatif_armour.py::test_iron_skin_and_bless_together
+  note: 'One row with Iron Skin 4 (Normal 4) and Bless 3''s notes: 6 Normal and 3 Power armour
+    against Undead.'
+- page: 797
+  quote: 'Myrtal, a Priestess of Freedom, is preparing herself to face some rather nasty Skeletons.
+    She casts '
+  digest: f343a54dbf
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_bless_and_life_shield_together
+  note: 'Freedom priest: Bless 4 and Life Shield 1 in one 15-minute row, with notes for both.'
+- page: 797
+  quote: Aramis is wearing Troll Studded Leather, giving him 3 Normal Armour points and 1
+    Power Armour points
+  digest: 79adedbd8b
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_physical_normal_and_cast_power
+  note: 3 Normal and 2 Power asserted (Troll Skin on one location, so no DR).
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Stacking Defensive'': calls Troll Studded
+    Leather''s protection ''1 Power Armour''; 787 ''Armour'' gives Troll Skin DR 1 [Power]
+    only on 4 of 6 locations, and DR stacks with armour.'
+- page: 797
+  quote: Dapple, a Light Mage, is under the effects of the defensive Earth spell Iron Skin
+    6 when she casts t
+  digest: 859b0f357a
+  status: tested
+  tests:
+  - tests/combat/test_whatif_armour.py::test_damage_reduction_is_defensive
+  note: 'Iron Skin 6 plus Displacement 3: first row Iron Skin 6; no row holds both.'
+- page: 797
+  quote: Caffrey is involved in a fight with Skeletons led by an Orc Shaman. He has cast Bless
+    3 on his Staff
+  digest: 9df97be215
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_caffrey_s_bless_and_ice_blade
+  note: 'One 15-minute row calls Holy 3 and Ice 2. Fixed in M5c step 6: a tie went to the
+    row with fewer calls.'
+- page: 797
+  quote: Cedric, a Humacti, has a mace with a permanent Bless 1. If he casts Bless 3 on it,
+    for 15 minutes th
+  digest: 1bd63faffd
+  status: tested
+  tests:
+  - tests/combat/test_magic_items.py::test_cedrics_bless_displaces_his_maces
+  note: (fixed in M5c step 1)
+- page: 797
+  quote: 'Tinker has a standard 2H Spear (Head: Metal, Haft: Wood) with a Flame Blade 2 cast
+    on it. This means'
+  digest: 261c8ffa40
+  status: out_of_scope
+  note: What a Blade effect protects and destroys, in play.
+- page: 797
+  quote: 'Gerrard has a standard 1H Mace (Head: Metal, Haft: Wood) with an Ice Blade 2 cast
+    on it. When the Ic'
+  digest: 2b891c3562
+  status: out_of_scope
+  note: What a Blade effect protects and destroys, in play.
+- page: 797
+  quote: Hawkeye casts Flame Blade 2 on his longbow. Whilst this is in effect he can add “Fire
+    2” to any arro
+  digest: 3160ae6dda
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_a_flame_blade_on_a_longbow
+  note: 'Longbow with Proficiency and Flame Blade 2: 15-minute row, call Fire 2.'
+- page: 797
+  quote: Tyrion uses an item made by Tinker that he has attuned to, to cast an Iron Skin 10
+    on himself. Tyrio
+  digest: 8e5c189e17
+  status: out_of_scope
+  note: Aspect of the Schools isn't modelled (removed casting).
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Aspect Spells'': uses Aspect of the Schools,
+    which the Changelog (213, 2026) removed (''Removed Aspect of the Schools and Aspect of
+    the Principles'').'
+- page: 797
+  quote: Tinker casts an Iron Skin 10 on herself. Tyrion then uses his Magic Adept ‘Self To
+    Touch’ to cast As
+  digest: db6341c297
+  status: out_of_scope
+  note: Aspect of the Schools isn't modelled (removed casting).
+  doubt: 'https://www.bathlarp.co.uk/pages/797 ''Aspect Spells'': uses Aspect of the Schools,
+    which the Changelog (213, 2026) removed (''Removed Aspect of the Schools and Aspect of
+    the Principles'').'
+- page: 797
+  quote: When Archibald casts Coma 1 against an opponent, he can add half his Willpower of
+    2 to the spell, ca
+  digest: 7d67feeed6
+  status: not_built
+  note: 'Half the caster''s Willpower (rounded down) is added to a casting with the Willpower
+    type, up to double its effect ("Willpower Spells/Miracles", 797): a general casting rule,
+    not a guild ability. The sheet doesn''t show boosted calls.'
+- page: 797
+  quote: Archibald casts Mass Coma 1 on a group of Goblins, focusing on their leader so he
+    can add his Willpo
+  digest: cc5e047f12
+  status: out_of_scope
+  note: Willpower boosts to castings' calls in play.
+- page: 797
+  quote: Traci has 2 Willpower. She casts up Willpower 2 to give her a total of 4 Willpower.
+    When casting she
+  digest: 352d3fc65b
+  status: out_of_scope
+  note: Willpower boosts to castings' calls in play.
+- page: 797
+  quote: 'Traci has 2 Willpower. She casts up Willpower 2 to give her a total of 4 Willpower.
+    She is then hit '
+  digest: 9e9c0029b6
+  status: out_of_scope
+  note: Willpower boosts to castings' calls in play.
+- page: 797
+  quote: Traci has 2 Willpower. She is hit by a Demoralise 2, reducing her Willpower by 2
+    to 0. She then cast
+  digest: 20a34a47df
+  status: out_of_scope
+  note: Willpower boosts to castings' calls in play.
+- page: 797
+  quote: Illuminati Opal and Sage Stefano are attacked by a bandit, who hits each of them
+    for 4. Thinking qui
+  digest: 88cae0b6a6
+  status: out_of_scope
+  note: Damage-reducing debuffs in play.
+- page: 797
+  quote: Lysander hits for 16 with his main hand and 8 with his off hand, since he does not
+    have Ambidexterit
+  digest: a1109200b5
+  status: out_of_scope
+  note: Damage-reducing debuffs in play.
+- page: 797
+  quote: Trip can be avoided by Dexterity 4. So you also need to have at least Dexterity 4
+    and that must be u
+  digest: 88f8e04d4a
+  status: out_of_scope
+  note: Resisting Trip in play; effective Dexterity after the armour penalty is tested (test_armour.py::test_the_penalty_comes_off_dexterity).
+- page: 797
+  quote: G’Mord has Willpower 1. An evil death priest casts a Fear 2 at him and he runs away
+    like a big girl.
+  digest: 3a019939be
+  status: out_of_scope
+  note: Resisting Fear in play.
+- page: 797
+  quote: An evil priest casts a Cause Disease (Weakness) at Tinker, as she doesn’t have any
+    strength, she fal
+  digest: aceb12cb0c
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: An evil priest casts a Cause Disease {++0++} ( {--Drain Life 4--}) at Tinker, after
+    an hour she will
+  digest: 099c2e7339
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker has been suffering from a Cause Disease {++0++} ( {--Drain Life 4--}) for
+    1 minute when it is
+  digest: 16ab04f83d
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: 'Tinker has been suffering from a Cause Disease {++0++} ( {--Drain Life 4--}) for
+    16 minutes when it '
+  digest: aa5b4dbc07
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is suffering from a Cause Disease {++0++} ( {--Drain Life 4--}). An evil priest
+    casts another
+  digest: 43ca0ecc05
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is suffering from a Cause Disease {++0++} ( {--Drain Life 4--}). Then 20 minutes
+    later an evi
+  digest: a0ce17f3c2
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is suffering from a Cause Disease {++0++} ( {--Drain Life 4--}). An evil priest
+    casts a Cause
+  digest: 2e35f38080
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is suffering from a Cause Disease (Weakness). An evil priest cast a Poison
+    Touch (Weakness) a
+  digest: 93cd2e27ef
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is suffering from a Cause Disease {++0++} ( {--Drain Life 4--}). An evil priest
+    cast a Poison
+  digest: 52c9bb601d
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: 'Tinker is suffering from a Cause Disease {++0++} ( {--Drain Life 4--}). She cast
+    cast/pray/meditate '
+  digest: 23e8ee14c0
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is suffering from a Cause Disease (Sleep 1). As she does not have any Toughness,
+    she falls as
+  digest: ceac5ee893
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is given a Disruptive Aura 2. This will prevent a Cause Disease {++0++} (
+    {--Drain Life 4--})
+  digest: 060df6d783
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Tinker is given a Spell Immunity (Cause Disease [Sleep]). This will prevent any Sleep
+    disease from a
+  digest: '5937534667'
+  status: out_of_scope
+  note: Poison and disease in play.
+- page: 797
+  quote: Kelvor has 1 toughness and is in 4 points of armour. He is attacked by a ghoul doing
+    “2 Paralysis 3”
+  digest: e3e8b334d3
+  status: out_of_scope
+  note: Special attacks in play.
+- page: 797
+  quote: Kelvor is in 2 points of power protection. He is attacked by a shadow doing “Unholy
+    2 Weakness”. Kel
+  digest: b0d877bbd9
+  status: out_of_scope
+  note: Special attacks in play.
+- page: 797
+  quote: Kelvor has 1 toughness and is in 4 points of armour. He is attacked by an assassin
+    with a dagger doi
+  digest: 168e47e227
+  status: out_of_scope
+  note: Special attacks in play.
+- page: 797
+  quote: 'Kelvor has 1 toughness and is in 4 points of armour, with an Endurance 3 cast up.
+    He is attacked by '
+  digest: f24951ad79
+  status: out_of_scope
+  note: Special attacks in play.
+- page: 797
+  quote: 'Kane has the following Body points: Head -1, Chest 7, Left Arm 7, Right Arm -6,
+    Left Leg 4, Right Le'
+  digest: ddebd3f388
+  status: out_of_scope
+  note: Location-specific effects in play.
+- page: 797
+  quote: 'Kane has the following Body points: Head -1 (and hence bleeding), Chest 3, Left
+    Arm 7, Right Arm -6,'
+  digest: 8844d2aa18
+  status: out_of_scope
+  note: Location-specific effects in play.
+- page: 797
+  quote: Tyrion has no miracles running on him except a Chaos Resistance 2 and an Unholy Strike
+    1 on his Swor
+  digest: 3596adacb9
+  status: out_of_scope
+  note: Spell / miracle ordering in play.
+- page: 797
+  quote: Tyrion has a Chaos Resistance 1 running on him and a Spell Immunity 2 (Disruption).
+    He is the target
+  digest: 102224ea8b
+  status: out_of_scope
+  note: Spell / miracle ordering in play.
+- page: 797
+  quote: Jecub has Ritual Magic (Fire) 4. He has researched a new level 0 Fire ritual “Sear
+    Flesh 4”. To refi
+  digest: 8d08770f8a
+  status: out_of_scope
+  note: 'Refining weeks aren''t worked out (R149). Research and the created chain are tested
+    (test_created_castings.py: research_needs_the_ritual_level, a_created_chain_is_learnt_in_order).'
+- page: 797
+  quote: Jecub has successfully refined Sear Flesh 4 and also researched the subsequent level
+    1 Fire ritual “
+  digest: be6317d233
+  status: out_of_scope
+  note: 'Refining weeks aren''t worked out (R149). Research and the created chain are tested
+    (test_created_castings.py: research_needs_the_ritual_level, a_created_chain_is_learnt_in_order).'
+- page: 797
+  quote: Jecub has successfully refined Sear Flesh 9 and also researched the subsequent level
+    2 Fire ritual “
+  digest: 999feb840e
+  status: out_of_scope
+  note: 'Refining weeks aren''t worked out (R149). Research and the created chain are tested
+    (test_created_castings.py: research_needs_the_ritual_level, a_created_chain_is_learnt_in_order).'
+- page: 797
+  quote: 'Jecub has successfully refined Sear Flesh 14 and also researched the subsequent
+    level 3 Fire ritual '
+  digest: d3945b8925
+  status: out_of_scope
+  note: 'Refining weeks aren''t worked out (R149). Research and the created chain are tested
+    (test_created_castings.py: research_needs_the_ritual_level, a_created_chain_is_learnt_in_order).'
+- page: 798
+  quote: Aramis has 28 Body Points on his Chest and is currently in a
+  digest: 00c12a3a52
+  status: out_of_scope
+  note: Shrivel in play.
+- page: 798
+  quote: Aramis decides he needs to fix his Chest and casts Heal Woun
+  digest: bee795bd0a
+  status: out_of_scope
+  note: Healing a Shrivelled location in play.
+- page: 798
+  quote: A party of brave adventurers are fighting a group of Orcs, a
+  digest: b5cde54c56
+  status: out_of_scope
+  note: Mass Destroy in play.
+- page: 798
+  quote: Muerte learns Poison Touch 0 ([Normal/Power] Curse 1), a mir
+  digest: 1e9bd7e478
+  status: out_of_scope
+  note: Under R121 the poison effect is chosen when casting (in play); per-effect learning
+    isn't modelled.
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 798
+  quote: Muerte wants to improve his poison creation abilities. He ca
+  digest: f423000fef
+  status: out_of_scope
+  note: Under R121 Poison Touch is bought once per level; extra per-effect copies aren't modelled.
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 798
+  quote: Muerte has learnt Poison Touch 0 ( {--Drain Wounds 4--}), an
+  digest: 2ceaea418c
+  status: out_of_scope
+  note: Poison damage per hour in play.
+- page: 798
+  quote: Muerte has also learnt Weakness and decides to use this effe
+  digest: 4ac31dc68b
+  status: out_of_scope
+  note: Per-effect Poison Touch chains with [no effect] steps aren't modelled (R121).
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 798
+  quote: 'Muerte decides to create a Poison Touch that combines Sleep '
+  digest: ce43eed707
+  status: out_of_scope
+  note: Combined-effect Poison Touch chains aren't modelled (R121).
+  doubt: Contradicts R121 (effect chosen when casting, so each level is one ordinary purchase)
+    and the page's new {++...++} text; the per-effect learning paragraph and examples look
+    left over from the old rule.
+- page: 798
+  quote: Muerte has learnt Poison Touch 3 ( {--Drain Wounds 20--}), a
+  digest: 0a9c8b04fd
+  status: out_of_scope
+  note: Down-cast poison durations in play.
+- page: 798
+  quote: An evil Chaos Priest casts Poison Touch 8 (Quadruple Weaknes
+  digest: b247f47d67
+  status: out_of_scope
+  note: Cause Venom in play.
+- page: 798
+  quote: The Raven wields a normal 2H sword with Specialisation and n
+  digest: 81b86c95cd
+  status: partial
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_a_chaos_blade
+  note: '2H Sword with Specialisation and Chaos Blade 2: 9 plus Chaos 2 (the corrected value).
+    Base loss after expiry isn''t modelled.'
+  doubt: 'Confirmed by the user (2026-12-27): a mistake in the miracle''s description. 2H
+    Sword base 7 (787 Normal Damage) + Specialisation +2 (799) gives 9, not 8; and once the
+    Chaos Blade expires there is no Chaos 2 call: base 6 + 2 = 8, not ''7 Chaos 2''.'
+- page: 798
+  quote: The Raven’s 2H sword is currently down to a base of 2. The M
+  digest: 3a65a58e60
+  status: out_of_scope
+  note: 'Weapon wear from Chaos Blade over days, and protection from it, in play (curated
+    note: not modelled); a 64-hour down-cast is beyond the what-if''s 16 hours.'
+- page: 798
+  quote: “Dispel Miracle on that Chaos Blade” Cast on a particular mi
+  digest: b5141f2baa
+  status: out_of_scope
+  note: Dispel Miracle targeting in play.
+- page: 798
+  quote: “Dispel Miracle on your body” Cast on a target’s body to rem
+  digest: dc2284c263
+  status: out_of_scope
+  note: Dispel Miracle targeting in play.
+- page: 798
+  quote: “Dispel Miracle on you” (this is the default if nothing is s
+  digest: 665ede25cc
+  status: out_of_scope
+  note: Dispel Miracle targeting in play.
+- page: 798
+  quote: “Mass Dispel Miracle on all Chaos Blades” Cast on a particul
+  digest: ab18af11d4
+  status: out_of_scope
+  note: Mass Dispel Miracle targeting in play.
+- page: 798
+  quote: “Mass Dispel Miracle on all bodies” Cast on all target’s bod
+  digest: 869a877822
+  status: out_of_scope
+  note: Mass Dispel Miracle targeting in play.
+- page: 798
+  quote: '“Mass Dispel Miracle on all people” (this is the default if '
+  digest: 7dcc9be7b7
+  status: out_of_scope
+  note: Mass Dispel Miracle targeting in play.
+- page: 798
+  quote: Disruptive Aura 2 will not stop you being affected by a Gale
+  digest: 7769b69344
+  status: out_of_scope
+  note: Disruptive Aura in play.
+- page: 798
+  quote: Disruptive Aura 2 will not stop you being affected by a Repe
+  digest: c707e32e6f
+  status: out_of_scope
+  note: Disruptive Aura in play.
+- page: 798
+  quote: Disruptive Aura 4 will not stop you being affected by a Flam
+  digest: 1a471b4f41
+  status: out_of_scope
+  note: Disruptive Aura in play.
+- page: 798
+  quote: Cal has a maximum of 30 Standing, he has cast 5 instant Heal
+  digest: ecd8e7062b
+  status: out_of_scope
+  note: Standing/Mana transfer limits in play.
+- page: 798
+  quote: Glyph, a Human Priest of Anarchy can use Miracle Gift 1 to t
+  digest: 93d6daf823
+  status: out_of_scope
+  note: Miracle Gift's temporary loss of the chain in play.
+- page: 798
+  quote: An Order follower is in 3 Power Armour and hit by a Chaos La
+  digest: fdf567c285
+  status: out_of_scope
+  note: Chaos Lace Standing drain in play.
+- page: 799
+  quote: A mace that is 4’0" long can be easily wielded one-handed. However, a mace that is
+    5’0" long requires the character to h
+  digest: c75d1b5cec
+  status: not_built
+  note: Weapon length isn't recorded, so the Strength needed to wield a long weapon (Proficiency
+    length table) isn't checked; a shield's area is (R203).
+- page: 799
+  quote: A 7’6" sword requires at least Double Strength to be wielded two-handed (and an unfeasible
+    level of Septuple Strength to
+  digest: 05b75ced60
+  status: not_built
+  note: Weapon length isn't recorded, so the Strength needed to wield a long weapon (Proficiency
+    length table) isn't checked; a shield's area is (R203).
+- page: 799
+  quote: A 7’6" staff requires at least Strength to be wielded two-handed and cannot be wielded
+    with one hand.
+  digest: c8973fca80
+  status: not_built
+  note: Weapon length isn't recorded, so the Strength needed to wield a long weapon (Proficiency
+    length table) isn't checked; a shield's area is (R203).
+- page: 799
+  quote: Tyrel has chosen a Sword as his Favoured Weapon, and now does a base damage of 5
+    when using it. As he also has Triple St
+  digest: e174f389fb
+  status: tested
+  tests:
+  - tests/combat/test_weapons.py::test_favoured_and_chosen_weapons
+  note: Favoured sword base 5 asserted; with Triple Strength the test expects 8 (5 + 3, per
+    R217), not the example's 10.
+  doubt: 'R217: the Strength table gives +3 for Triple Strength with a 1H weapon, not ''by
+    5, instead of the usual 4''. https://www.bathlarp.co.uk/pages/799, ''Favoured Weapon''.'
+- page: 799
+  quote: Tyrel finds a Masterwork Sword and, having used it for several adventures, decides
+    to make it his new Favoured Weapon. A
+  digest: 4d8370151e
+  status: tested
+  tests:
+  - tests/character/test_identity.py::test_refocus_moves_favoured_and_chosen_at_no_cp
+  - tests/character/test_identity.py::test_tyrels_new_favoured_weapon_does_7
+  note: The refocused Masterwork Sword does 7 (4 + 2 + 1), the old one 4; no CP for refocusing
+    (R17).
+  doubt: '''After spending the additional CPs'' contradicts R17 (refocusing costs no CP).
+    https://www.bathlarp.co.uk/pages/799, ''Favoured Weapon''.'
+- page: 799
+  quote: 'If you have a sword doing base damage 4, Favoured Weapon allows you to do base damage
+    5, the most you can cast on it is '
+  digest: 1a0e589d8f
+  status: tested
+  tests:
+  - tests/combat/test_whatif_weapons.py::test_a_cast_on_a_favoured_weapon_is_limited_to_its_own_base
+  note: 'Favoured sword with Blade Sharp 5 known: Normal row 9 (4 + 1 + 4).'
+- page: 799
+  quote: Uklor’s Revenge an Axe/Mace weapon, you must state Favoured Weapon – Uklor’s Revenge
+    – Mace. Or for Lightblighter a bast
+  digest: f5177aff9e
+  status: tested
+  tests:
+  - tests/character/test_identity.py::test_favoured_weapons_at_most_two
+  - tests/character/test_identity.py::test_one_favoured_weapon_in_two_styles
+  note: 'Lightblighter Favoured as 1H Sharp and 2H Sharp: no findings; a third purchase is
+    a duplicate.'
+- page: 799
+  quote: Macey has a Mace as his Favoured Weapon, and chooses to improve his skill with it
+    to make it his Chosen Weapon. Its base
+  digest: cead22788f
+  status: tested
+  tests:
+  - tests/combat/test_weapons.py::test_favoured_and_chosen_weapons
+  note: Chosen Mace 11 (7 + 4 Quadruple Strength) and the Sword 6 asserted.
+- page: 799
+  quote: Brend has Legendary Mastery with a 1H Sword. If he bought a use of Disarm, he can
+    call “Disarm Legendary Mastery” and if
+  digest: 685af9694b
+  status: out_of_scope
+  note: 'Disarm call against a skill level: in play.'
+- page: 799
+  quote: 'G’Mord has Triple Strength naturally. If he bought a use of Knockback he can call
+    “Triple Knockback”. However if he was '
+  digest: fcb797b086
+  status: out_of_scope
+  note: 'Knockback call with Strength and Weakness: in play.'
+- page: 799
+  quote: Marius has bought 1 use of Shattering Blow. He can use Shattering Blow 1 once an
+    hour, increasing his damage by 5 on one
+  digest: 563a54d330
+  status: out_of_scope
+  note: 'Shattering Blow uses per hour: in play (buying Weapon Adept uses is priced).'
+- page: 799
+  quote: Marius buys a second use of Shattering Blow. He can either perform 2 Shattering Blow
+    1 attacks an hour, or one Shatterin
+  digest: 7c88c9e5c9
+  status: out_of_scope
+  note: 'Combining Shattering Blow uses: in play.'
+- page: 799
+  quote: Grazer has taken 1H Sharp Subdue Proficiency. So when using this skill he calls “Subdue
+    Sharp 4”.
+  digest: 4fc3046310
+  status: not_built
+  note: The sheet shows no Subdue call; Subdue damage equals the character's damage with the
+    weapon (Subdue Proficiency itself is priced and checked).
+- page: 799
+  quote: Grunhilda has a suit of Fur, which would normally provides 1 point of Normal protection.
+    Having the Fur Specialisation s
+  digest: def962ed1e
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_fur_specialisation_reaches_the_cap
+  note: Fur with Expertise bought still gives 2 (cap double the base).
+- page: 799
+  quote: 'Grunhilda subsequently finds a set of superior Fur, which would normally provides
+    2 points of Normal protection. If she '
+  digest: 53e5061ca3
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_superior_fur_with_expertise
+  note: 'Superior Fur with Expertise: 4.'
+- page: 799
+  quote: Grunhilda wears Chain & Thick Leather and has learnt the skills Leather Expertise
+    and Chain Expertise. When wearing Chai
+  digest: 890802b380
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_combination_adds_one
+  note: 11 with Combination; the 10 without in test_two_layers_add_up.
+- page: 799
+  quote: Grunhilda, with the skills Leather Expertise and Chain Expertise could wear just
+    Thick Leather, just Chain, Thick Leathe
+  digest: 56f7b492ff
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_two_layers_add_up
+  - tests/combat/test_armour.py::test_one_layer_or_two_either_way
+  note: Leather alone 4, Chain alone 6, Leather on Chain and Chain on Leather both 10.
+- page: 799
+  quote: Grunhilda wants to wear Thick Leather on Thick Leather. She needs to buy the Leather
+    Proficiency skill again. For her Co
+  digest: c0ae2b09e2
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_one_armour_twice_needs_its_second_layer
+  note: Second Leather layer needs its own skill; Combination on two layers of one armour
+    in test_identity::test_combination_needs_two_armours_at_expertise.
+- page: 799
+  quote: 'Grunhilda has improved her skills and learnt Leather Mastery, Chain Mastery and
+    Enhanced Combination (Leather & Chain). '
+  digest: 1bcc85a3de
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_enhanced_combination_adds_two
+  note: 13 with Enhanced Combination (Leather & Chain).
+- page: 799
+  quote: Blayz has Plate Proficiency and one use of Ablative Armour. She is hit in the right
+    arm by a Zombie for 20, against whic
+  digest: 86a0d49037
+  status: out_of_scope
+  note: 'Ablative Armour use: in play.'
+- page: 799
+  quote: Mattias is wearing Plate on his arms and legs, and no armour on his chest. He is
+    struck in the chest for 6. This would c
+  digest: 619b8dac12
+  status: out_of_scope
+  note: 'Redirection use: in play.'
+- page: 799
+  quote: Mattias is wearing Plate on his arms and legs, and no armour on his chest. He is
+    struck in the chest for Piercing 6 Coma
+  digest: e6bc092c0d
+  status: out_of_scope
+  note: 'Redirection with Piercing and Coma: in play.'
+- page: 799
+  quote: Blayz has Fireskin 4 active giving 4 points of Power Armour and one use of Arcane
+    Surge. She is hit by Fire Dart 8. Usin
+  digest: 8d7630f822
+  status: out_of_scope
+  note: 'Arcane Surge use: in play.'
+- page: 799
+  quote: Hel has Leather Expertise, has three uses of Improved Evasion and is struck for Undodgeable
+    6 twice from behind. She use
+  digest: ca1721a99b
+  status: out_of_scope
+  note: 'Improved Evasion uses: in play.'
+- page: 799
+  quote: Gerrard has Chain Mastery, has three uses of Heavy Armour and is struck for Through
+    6 twice from behind. He uses all thr
+  digest: dd05d286e0
+  status: out_of_scope
+  note: 'Heavy Armour uses: in play.'
+- page: 799
+  quote: Halamar has Weapon Expertise (1H {--Sword--} {++Sharp++}) and does not have Ambidexterity.
+    With a sword he does 8 in his
+  digest: 686392fb02
+  status: partial
+  tests:
+  - tests/combat/test_weapons.py::test_weapon_skill_steps
+  note: Main hand 8 asserted. Off-hand 4 isn't shown without Ambidexterity (R166).
+- page: 799
+  quote: Halamar does not have Weapon Proficiency (1H {--Mace--} {++Blunt++}) and does not
+    have Ambidexterity. With a mace he doe
+  digest: fbaa7bfcf2
+  status: partial
+  tests:
+  - tests/combat/test_weapons.py::test_a_mace_without_skill
+  note: 'Unskilled 1H Mace: damage 2, not skilled. Off hand isn''t shown (R166).'
+- page: 799
+  quote: G’Mord has Triple Strength and hence can do up to +6 additional damage with a weapon.
+    With a Dagger (base 2) he can do a
+  digest: fedacbaace
+  status: tested
+  tests:
+  - tests/combat/test_weapons.py::test_strength_is_limited_to_the_base
+  - tests/combat/test_weapons.py::test_favoured_and_chosen_weapons
+  - tests/combat/test_weapons.py::test_strength_with_a_two_handed_sword
+  note: 'Triple Strength: Dagger 4, 1H Sword 7, 2H Sword 13.'
+- page: 799
+  quote: Karn has Dexterity 3 and usually wears Thin Leather that provides 1 point of Normal
+    armour to his Body, Arms and Legs. H
+  digest: 1e6f20711b
+  status: tested
+  tests:
+  - tests/combat/test_armour.py::test_manoeuvre_in_armour_offsets_the_penalty
+  note: Penalty 1 (test_the_penalty_comes_off_dexterity), removed by Manoeuvre in Armour 1.
+    Thin Leather is Padded now (Changelog).
+- page: 799
+  quote: Kelvor, an Elven Warrior, has a Death Threshold of 2 (having lost one in an unfortunate
+    incident with a Goblin and a lar
+  digest: 5283047b54
+  status: not_built
+  note: Death Threshold (and its loss, test_changes) and Willpower are on the sheet separately;
+    the Life floor -(DT + Willpower), here -4, isn't shown. Dying itself is in play.
+- page: 799
+  quote: 'a Pyromancer can learn Fire, Earth, Air, Light & General runes, but not Water (unless
+    he was a member of the Circle and '
+  digest: 4355fecf5e
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_school_runes_set_the_school_order
+  - tests/character/test_schools_and_paths.py::test_pyromancer_school_runes
+  note: Fire, Earth, Air, Light, General runes fine; Water blocked; a Circle Mage's Water
+    runes allowed from Guild Rank 50.
+- page: 799
+  quote: 'Flare, an Elf Mage has spent 8 CPs on Glowing Mark 2 and 4 CPs on Fire Dart 2. The
+    cost for learning Multicast (Glowing '
+  digest: ae5ddaa5ae
+  status: tested
+  tests:
+  - tests/character/test_replay.py::test_multicast_costs_what_was_paid
+  - tests/character/test_replay.py::test_flares_multicast
+  note: 'Elf Mage: Glowing Mark 2 costs 8, Fire Dart 2 costs 4, their Multicast 12.'
+- page: 799
+  quote: 'Faliece wants the spell Shocking Grasp 9 to be on his hands after casting Blink
+    0. So he learns the Multicast (Blink 0, '
+  digest: 2c41443148
+  status: out_of_scope
+  note: The order of a Multicast matters in play; the app keeps the parts' order but nothing
+    depends on it.
+- page: 799
+  quote: Flare has bought Extend Range twice for the Fire Dart chain of spells. In a fight
+    he can cast spells at the standard ran
+  digest: a5d5769815
+  status: out_of_scope
+  note: 'Extended range per use and its effective level: in play.'
+- page: 799
+  quote: Adiuvo an elven mage has the skill Create Talisman 3 (which cost him 3CPs + 4CPs
+    + 5CPs = 12CPs). He creates his first T
+  digest: 33d7f50c50
+  status: partial
+  tests:
+  - tests/engine/test_pricing.py::test_talisman_levels_cost_n_plus_level
+  note: 'Each level [3, 4, 5] and the 12 total asserted. Not tested: making times (crafting)
+    and the lost Death Threshold (a manual stat change).'
+- page: 799
+  quote: Adiuvo subsequently buys the skill Create Holy Symbol 1 and creates his first Holy
+    Symbol. Which he loses, so he creates
+  digest: 33827ab558
+  status: out_of_scope
+  note: Making and losing Holy Symbols in play; any Death Threshold lost is entered as ChangeStat(TALISMAN).
+- page: 799
+  quote: Just is a Priest of Justice and hence the first set of Path Runes he learns must
+    be those of Justice. After that he coul
+  digest: f159112b06
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_path_runes_own_path_first_then_adjacent
+  note: 'Just: Justice Runes, then Life -> no blocks.'
+- page: 799
+  quote: Flint is a Priest of Order and hence the first set of Path Runes he learns must be
+    those of Order. After that he could l
+  digest: 5691be05fc
+  status: tested
+  tests:
+  - tests/character/test_schools_and_paths.py::test_path_runes_own_path_first_then_adjacent
+  note: 'Flint: Order first (Justice before it blocked), then Balance; diagonal Freedom blocked.
+    Might not bought.'
+- page: 799
+  quote: Biscuit, a Human Chaos Priest has spent 10 CPs on Dispel 4 and 4 CPs on Destroy (R).
+    The cost for learning Combined Pray
+  digest: 79048822e3
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_combined_prayer_costs_its_parts
+  note: Dispel Miracle 4 (10) + Destroy (R) (4) = 14 (Dispel is now Dispel Miracle).
+- page: 799
+  quote: To learn Entangle(R) extended to 40’, you just need to know Entangle(R), you don’t
+    have to learn Entangle(T) extended to
+  digest: cb037a87e0
+  status: tested
+  tests:
+  - tests/engine/test_access.py::test_extending_entangle_r_needs_only_entangle_r
+  note: The page gives this example twice (Magic Adept, Miracle Adept). Extend Range on Entangle
+    (R) needs nothing on Entangle (T), but Entangle must be known (checked since M5c step
+    6).
+- page: 799
+  quote: Rhegor has bought Extend Range twice for the Lightning Dart chain of miracles. In
+    a fight he can cast miracles at the st
+  digest: 56d1ee1f59
+  status: out_of_scope
+  note: 'Extended range per use and its effective level: in play.'
+- page: 799
+  quote: 'Trantis, a human priest, has the skill Create Holy Symbol 3 (which cost him 3CPs
+    + 4CPs + 5CPs = 12CPs). He creates his '
+  digest: e4102c333a
+  status: tested
+  tests:
+  - tests/engine/test_pricing.py::test_holy_symbol_levels_cost_n_plus_level
+  note: 'Trantis, Human Priest: Create Holy Symbol 1, 2, 3 cost [3, 4, 5], 12 in total; making
+    times and the lost Death Threshold are outside pricing.'
+- page: 799
+  quote: 'Trantis subsequently buys the skill Create Talisman 1 and creates his first Talisman.
+    Which he loses, so he creates his '
+  digest: 246a86e46a
+  status: out_of_scope
+  note: Making and losing Talismans in play; any Death Threshold lost is entered as ChangeStat(TALISMAN).
+- page: 799
+  quote: 'The powerful Lich [Mage] ‘Klaxx the Maligned’ is roaming the lands killing all in
+    his wake. Brightleaf calls “Recognise '
+  digest: 9054393a54
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: 'Syrdan meets a group of Orcs and calls “Recognise Creature Proficiency”, the Orcs
+    respond “Goblinoid”. After an initial '
+  digest: '0651665417'
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Brightleaf calls “Recognise Creature Specialisation”, Klaxx responds “Skeleton”.
+  digest: 573c119911
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Brightleaf calls “Recognise Creature Expertise”, Klaxx responds “Death Knight”.
+  digest: 515bf7a0f0
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Brightleaf calls “Recognise Creature Mastery”, Klaxx responds “Lich”.
+  digest: 466c2f5fc8
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Brightleaf calls “Recognise Creature Advanced Mastery”, Klaxx responds “Lich [Mage]”.
+  digest: 0d4cad3070
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Brightleaf calls “Recognise Creature Legendary Mastery”, Klaxx responds “Lich [Mage]
+    ‘Klaxx the Maligned’”.
+  digest: 33549cd977
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: A Goblin war band consisting of 2 Fire Goblins [Mage], 6 Goblins [Scout] and their
+    Goblin chieftain ‘BoneCracker’ [Pries
+  digest: befe5175ba
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Gaheris calls “Recognise Smell Specialisation”. The GM responds “Goblin”.
+  digest: 08a08ec5f8
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Gaheris calls “Recognise Smell Expertise”. The GM responds “Goblin and Fire Goblin”.
+  digest: 2c9e3ff8a0
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Gaheris calls “Recognise Smell Mastery”. The GM responds “Goblin and Fire Goblin”.
+  digest: e4b9c2249d
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Gaheris calls “Recognise Smell Advanced Mastery”. The GM responds “Goblin [Scout
+    & Priest] and Fire Goblin [Mage]”.
+  digest: 5193ab8663
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Gaheris calls “Recognise Smell Legendary Mastery”. The GM responds “Goblin Chieftain
+    [Priest] ‘BoneCracker’, Goblin [Sco
+  digest: c6f35e51d9
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: 'A Half-Orc Dark Blade [Warrior] and his 2 Dire Wolves have captured 3 Human peasants
+    [Scout] from a village. Nate spots '
+  digest: f3db578aac
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Nate calls “Recognise Tracks Specialisation”. The GM responds “Half-Orc, Human and
+    Wolf”.
+  digest: ecbf2c2fb8
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Nate calls “Recognise Tracks Expertise”. The GM responds “Half-Orc, Human and Dire
+    Wolf”.
+  digest: 808b53462d
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Nate calls “Recognise Tracks Mastery”. The GM responds “Half-Orc, Human and Dire
+    Wolf”.
+  digest: 0930e52925
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Nate calls “Recognise Tracks Advanced Mastery”. The GM responds “Half-Orc [Warrior],
+    Human [Scout] and Dire Wolf”.
+  digest: 5dbe3ecd86
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: 'Nate calls “Recognise Tracks Legendary Mastery”. The GM responds “Half-Orc Dark
+    Blade [Warrior], Human [Scout] and Dire '
+  digest: 4c4e67cdd2
+  status: out_of_scope
+  note: 'The GM''s answer to a Recognise call: in play.'
+- page: 799
+  quote: Bunty, an Elven Scout with Dagger Proficiency and Ambidexterity and 2 uses of Lethal
+    Strike attempts to perform Lethal S
+  digest: 10b316aa3b
+  status: out_of_scope
+  note: 'Lethal Strike against an Ogre''s Toughness: in play.'
+- page: 799
+  quote: 'Later in her career, Bunty has learned Backstab Specialisation and has purchased
+    2 uses of Lethal Strike in addition to '
+  digest: 3c60cb13f8
+  status: tested
+  tests:
+  - tests/combat/test_weapons.py::test_backstab_with_a_dagger
+  note: The 8 (dagger 2 + Backstab Specialisation 6) asserted; Lethal 2 or Lethal 1 twice
+    an hour are in-play calls.
+- page: 799
+  quote: A seasoned patrolee, Bunty has gained a use of the Weapon Adept ‘Truestrike’ in addition
+    to her Backstab Specialisation,
+  digest: 78c6c3dcac
+  status: out_of_scope
+  note: 'Truestrike with Lethal Strike: in-play call (the 8 is tested in test_combat::test_backstab_with_a_dagger).'
+  doubt: True Strike needs a use each of Undodgeable and Through; Bunty's listed skills have
+    neither. https://www.bathlarp.co.uk/pages/799, 'Weapon Adept' (True Strike).
+- page: 799
+  quote: Billy the Snitch is tied up in a Darkblade hideout and unable to move. The rest of
+    his cell attack him with daggers, cal
+  digest: 566726c9b9
+  status: out_of_scope
+  note: 'Lethal Strike on a helpless target: in play.'
+- page: 805
+  quote: A villager was in range of a terrible Fireball 12, taking 12
+  digest: ebc83c6627
+  status: out_of_scope
+  note: Healer healing conversion in play.
+- page: 805
+  quote: Iona finds an injured villager who’s taken 10 points of life
+  digest: 35bfed3df8
+  status: out_of_scope
+  note: Healer healing conversion in play.
+  doubt: 5 wounds healing at 2:1 is 2.5; the example gives 3 (rounded up), and the Healers
+    bonus (805) states no rounding.
+- page: 805
+  quote: Dara and Iona run into a villager with two broken legs. Dara
+  digest: 22e152d309
+  status: out_of_scope
+  note: Healer bone setting in play.
+- page: 805
+  quote: Dara owns a Heal Wounds 20 item. When activating this, she c
+  digest: 88c868c74e
+  status: out_of_scope
+  note: Healer conversion with items in play.
+- page: 805
+  quote: During the combat Dara sees Master Harlock take a Drain Life
+  digest: 649f40e505
+  status: out_of_scope
+  note: Triage in play.
+- page: 805
+  quote: Dara casts Heal Life 14 as Wounds healing within an Asylum 2
+  digest: 70a02d8072
+  status: out_of_scope
+  note: Asylum healing bonus in play.
+- page: 829
+  quote: 'Lion Natural Animal Leap 1: 2 (Natural Animal Leap 0) + 6 (N'
+  digest: 3a6fb30199
+  status: out_of_scope
+  note: Animal (monster) skill points for Natural castings; monsters are PLAN LATER.
+- page: 829
+  quote: Physara has been bitten by a pure-blood Werewolf. The minimu
+  digest: 3f3c47eb59
+  status: not_built
+  note: Were-creature PCs (second form at the same Rank, minimum Rank = animal's + 4.0) are
+    PLAN LATER ('Monsters').
+- page: 829
+  quote: On the night of Physara’s first transformation into Wolf for
+  digest: f207730f74
+  status: not_built
+  note: 'Were-creature PCs are PLAN LATER: death below the minimum Rank and points to spend
+    (Rank 15 - 12.6 = 24) aren''t modelled.'
+- page: 829
+  quote: Physara at Rank 15 has the skill Double Strength. With the 2
+  digest: 7f36aa77ae
+  status: not_built
+  note: 'Were-creature PCs are PLAN LATER: buying matching skills first in Animal form isn''t
+    modelled.'
