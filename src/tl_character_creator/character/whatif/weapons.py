@@ -92,6 +92,7 @@ from .castings import (
     effects_of,
     known_castings,
     options_of,
+    permanent_castings,
     side_by_side,
     stackable,
 )
@@ -143,8 +144,9 @@ _NO_ABILITY = (_Variant(Boost(), ""),)
 def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhatIf]:
     """Each inventory weapon (and claws from Claw Hand), each way it's used, with the
     character's castings at full strength and down-cast; then with each ability in use
-    (Berserk Rage, Gladiator Points), with and without castings."""
-    known = known_castings(state, engine)
+    (Berserk Rage, Gladiator Points), with and without castings. Items' Permanent
+    castings are in every row; a row they alone make is the plain sheet's."""
+    known = [*known_castings(state, engine), *permanent_castings(state, engine)]
     found: list[WeaponWhatIf] = []
     items = [item for item in state.inventory if isinstance(item, WeaponItem)]
     claws = [k for k in known if effects_of(k, ClawDamage)]
@@ -170,6 +172,26 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
                         item=f"{item.label()} ({mode.damage_type})", cases=cases
                     )
                 )
+
+    return found
+
+
+def plain_weapon_damage(
+    item: WeaponItem, state: CharacterState, engine: CostEngine
+) -> list[WeaponDamage]:
+    """The Normal damage a weapon does, each way it's used, with the inventory's
+    Permanent castings, which are "always active": the best of them as the what-if
+    combines castings (R237), their Power damage calls with the weapon's own."""
+    known = permanent_castings(state, engine)
+    found: list[WeaponDamage] = []
+    for mode in engine.dataset.weapon(item.weapon).modes:
+        cases = _cases(item, mode, 0, known, _NO_ABILITY, state, engine, plain=True)
+        if not cases:  # claws without Claw Hand
+            found.append(mode_damage(item, mode, state, engine))
+            continue
+
+        best = cases[0]  # the best for Normal damage, or for both
+        found.append(best.damage.model_copy(update={"power": best.power}))
 
     return found
 
@@ -276,13 +298,17 @@ def _cases(
     variants: tuple[_Variant, ...],
     state: CharacterState,
     engine: CostEngine,
+    plain: bool = False,
 ) -> list[WeaponCase]:
     """The best castings (and choice of the ability's variants) for a weapon used one
     way, at one duration: for the most Normal damage and for the most Power damage,
-    side by side when they differ. Down-cast rows need castings; a row with neither
-    castings nor abilities is the sheet's plain damage, so it isn't shown. Without a
-    skill for the weapon, it can't do Power damage, so no Power castings count."""
-    casts = casts_at(known, dropped)
+    side by side when they differ. Down-cast rows need castings of the character's
+    own (or an item's to activate); a row with none of them nor abilities is the
+    sheet's plain damage (with Permanent castings), so it isn't shown unless `plain`.
+    Without a skill for the weapon, it can't do Power damage, so no Power castings
+    count. A casting on an item is only on that item."""
+    casts = [c for c in casts_at(known, dropped) if c.known.applies_to(item)]
+    permanent = {c.label for c in casts if c.known.permanent}
     kind = engine.dataset.weapon(item.weapon)
     claws = kind.name == CLAWS
     base = best_cast(casts, ClawDamage) if claws else None
@@ -339,11 +365,12 @@ def _cases(
             if convert and focus is not None:
                 abilities.append(f"{focus.source} bonus as {rules.focus_call}")
 
-            if dropped and not castings:
+            cast = [c for c in castings if c not in permanent]
+            if dropped and not cast:
                 continue
 
             case = WeaponCase(
-                duration=duration_of(dropped, engine) if castings else None,
+                duration=duration_of(dropped, engine) if cast else None,
                 best_for=BestFor.BOTH,
                 damage=damage,
                 power=calls,
@@ -361,14 +388,14 @@ def _cases(
     return [
         case.model_copy(update={"best_for": best_for})
         for case, best_for in side_by_side(scored)
-        if _shown(case)
+        if plain or _shown(case, permanent)
     ]
 
 
-def _shown(case: WeaponCase) -> bool:
-    """Whether a row adds anything to the sheet's plain damage: castings or
-    abilities."""
-    return bool(case.castings or case.abilities)
+def _shown(case: WeaponCase, permanent: set[str]) -> bool:
+    """Whether a row adds anything to the sheet's plain damage (which has the
+    Permanent castings): other castings, or abilities."""
+    return bool([c for c in case.castings if c not in permanent] or case.abilities)
 
 
 def _combine(

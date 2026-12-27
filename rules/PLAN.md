@@ -829,8 +829,19 @@ uncommitted for the user to review. Ask the user before settling any rule interp
       any on a dedicated weapon ("can never be enchanted/consecrated"). The Vow of
       Poverty's `standard_quality_only` became `mundane_only`: an item holding a
       spell or miracle isn't mundane either (R227).
-    - Part 2: Permanent castings on the plain sheet and in the what-ifs. Part 3:
-      Daily, Charged and Single Use castings in the what-if.
+    - Done (not yet committed), part 2: Permanent castings. `whatif.castings.
+      item_castings` makes a `Known` of each item casting with curated effects (its
+      `use`, the `holder` item's label, and the `item` it acts on: a weapon, armour or
+      shield whose casting's Target isn't only a person; a worn item's, or a person
+      Target, acts on the user); never down-cast, no guild modifiers (R236). A
+      Permanent casting is in every what-if row at full strength; a row only it makes
+      isn't shown. The plain sheet runs the same combination with the Permanent
+      castings alone (`plain_weapon_damage`, with the castings' Power calls;
+      `plain_armour`; `plain_shield`): R237. A casting on an item counts only there:
+      a sword's Flame Blade on that sword, a chain shirt's Strengthen on that piece
+      (`ArmourBoost.on_pieces`, the better of it and one on every piece: R207), a
+      shield's Strengthen on that shield.
+    - Part 3: Daily, Charged and Single Use castings in the what-if.
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
   - The Player-created Castings page's examples as data (`DataSet.created_examples`);
     a curated entry marked `created` (Reinforce) gives its effects to a created casting

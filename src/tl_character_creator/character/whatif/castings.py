@@ -37,7 +37,9 @@ from ...rules.effects import (
     CastingModifier,
     amount_value,
 )
+from ...rules.equipment import ItemUse
 from ...rules.names import chain_name
+from ..inventory import Item, WornItem
 from ..lines import ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
@@ -62,7 +64,8 @@ class BestFor(StrEnum):
 
 @dataclass(frozen=True)
 class Known:
-    """A chain of a casting the character knows, with its curated effects."""
+    """A chain of a casting the character knows, with its curated effects; or a
+    casting an item in their inventory holds (`use`)."""
 
     casting_list: CastingList
     line: CastingLine
@@ -85,6 +88,23 @@ class Known:
     """Its protection may be given as the other kind (a guild casting modifier: e.g.
     the Tree Druid's Bark Skin, Normal to Power at 2:1; the Bladesinger's Mystic
     Armour, Power to Normal at 1:1)."""
+    use: ItemUse | None = None
+    """How the item holding it uses it (None: the character's own casting)."""
+    holder: str = ""
+    """The item holding it, as shown ("1H Sword")."""
+    item: Item | None = None
+    """The item it acts on, if it acts on the item holding it rather than its user
+    (e.g. a sword's Permanent Flame Blade): only that item gets it."""
+
+    @property
+    def permanent(self) -> bool:
+        """Whether it's an item's Permanent casting: "always active"."""
+        return self.use is ItemUse.PERMANENT
+
+    def applies_to(self, item: Item) -> bool:
+        """Whether it can be on this item: anything the character casts it on, or the
+        item holding it."""
+        return self.item is None or self.item is item
 
     def cast(self, dropped: int) -> tuple[str, int] | None:
         """The entry cast with `dropped` levels dropped, and its number (n), with any
@@ -93,7 +113,10 @@ class Known:
         entry at most that many levels higher (Towers: "if the gaps are only one
         level, such as for the Earth spell Strength, the mastered spell will be cast at
         the next highest effect"). None if the chain is too short or it can't be
-        down-cast."""
+        down-cast. An item's Permanent casting is always at full strength."""
+        if self.permanent:
+            dropped = 0
+
         if dropped and not self.extendable:
             return None
 
@@ -164,7 +187,10 @@ def cast_at(known: Known, dropped: int) -> Cast | None:
 
     entry, n = cast
     highest = known.line.entries[known.index].name
-    label = entry if not dropped else f"{highest} as {entry}"
+    label = entry if not dropped or known.permanent else f"{highest} as {entry}"
+    if known.use is not None:
+        label = f"{label} ({known.use}, {known.holder})"
+
     if known.bonus:
         label += f" (+{known.bonus})"
 
@@ -281,6 +307,74 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
             )
 
     return list(highest.values())
+
+
+def item_castings(
+    state: CharacterState, engine: CostEngine, uses: tuple[ItemUse, ...]
+) -> list[Known]:
+    """The castings the inventory's items hold, used these ways, with curated effects:
+    each on the item holding it (a weapon, armour or shield its Target allows) or on
+    its user. No guild casting modifier covers them (e.g. "The modification cannot be
+    done on permanent items", Bladesingers), and only the lead embedder could
+    down-cast one (R236)."""
+    curated = {
+        (list_name, e.casting): e
+        for e in engine.curation.casting_effects
+        for list_name in e.lists
+        if (e.effects or e.options) and not e.created
+    }
+    found: list[Known] = []
+    for item in state.inventory:
+        for held in item.castings:
+            if held.use not in uses:
+                continue
+
+            try:
+                casting_list = engine.dataset.casting_list(held.casting_list)
+                line = casting_list.line_of(held.entry)
+            except KeyError:
+                continue  # a problem on the sheet (`equipment_rules`)
+
+            index = [e.name for e in line.entries].index(held.entry)
+            title = line.entries[index].description
+            effects = curated.get((casting_list.name, title or ""))
+            if effects is None:
+                continue
+
+            description = casting_list.description(effects.casting)
+            found.append(
+                Known(
+                    casting_list,
+                    line,
+                    index,
+                    effects,
+                    extendable=False,
+                    bonus=0,
+                    extra=(),
+                    penalty_at_most_dexterity=False,
+                    types=tuple(description.types),
+                    use=held.use,
+                    holder=item.label(),
+                    item=item if _on_the_item(description.target, item) else None,
+                )
+            )
+
+    return found
+
+
+def permanent_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
+    """The inventory's Permanent castings: "always active"."""
+    return item_castings(state, engine, (ItemUse.PERMANENT,))
+
+
+def _on_the_item(target: str | None, item: Item) -> bool:
+    """Whether an item's casting acts on the item rather than its user: a weapon,
+    armour or shield whose casting's Target isn't only a person (e.g. "Weapon",
+    "Object", "Person, Object"); a worn item's acts on its user."""
+    if isinstance(item, WornItem):
+        return False
+
+    return (target or "").strip() not in ("", "Person")
 
 
 def _covers(

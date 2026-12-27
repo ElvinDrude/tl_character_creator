@@ -1267,6 +1267,25 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   to by the user", 24 hours).
   - Pages: Items (549, "Attunement"). Date: 2026-12-27. Applied in:
     `src/tl_character_creator/character/inventory.py` (`ItemCasting`).
+- **R236** — An item's castings are used as they are: never down-cast (only "the lead
+  embedder" could, and the app doesn't record who that was), and no guild casting
+  modifier changes them (e.g. the Bladesinger's "The modification cannot be done on
+  permanent items").
+  - Pages: Items (549, "Using Items"), Bladesingers (87). Date: 2026-12-27. Applied
+    in: `src/tl_character_creator/character/whatif/castings.py` (`item_castings`).
+- **R237** — An item's Permanent castings are always on: on the plain sheet (the best
+  of them, combined as the what-if combines castings: one School / Principle, the best
+  defensive casting), and in every what-if row. A casting on a weapon, armour piece
+  or shield acts on that item when its Target allows (Weapon, Object ...: e.g. a
+  sword's Flame Blade, a chain shirt's Strengthen), and only there; a worn item's, or
+  one whose Target is a person, acts on the user.
+  - Pages: Items (549, "Permanent"). Date: 2026-12-27. Applied in:
+    `src/tl_character_creator/character/whatif/castings.py`,
+    `src/tl_character_creator/character/whatif/weapons.py`,
+    `src/tl_character_creator/character/whatif/armour.py`,
+    `src/tl_character_creator/character/whatif/shields.py`,
+    `src/tl_character_creator/character/armour.py` (`ArmourBoost.on_pieces`),
+    `tests/test_magic_items.py`.
 
 ## Unclear: check with the user
 

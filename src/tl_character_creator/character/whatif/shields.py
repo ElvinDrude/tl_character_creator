@@ -37,6 +37,7 @@ from .castings import (
     duration_of,
     effects_of,
     known_castings,
+    permanent_castings,
 )
 
 
@@ -57,17 +58,18 @@ class ShieldWhatIf(FrozenModel):
 
 def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhatIf]:
     """Each shield in the inventory with the character's shield castings at full
-    strength and down-cast (none if no casting applies)."""
-    known = known_castings(state, engine)
+    strength and down-cast (none if no casting applies). Items' Permanent castings
+    are in every row; a row they alone make is the plain sheet's."""
+    known = [*known_castings(state, engine), *permanent_castings(state, engine)]
     found: list[ShieldWhatIf] = []
     for shield in (i for i in state.inventory if isinstance(i, ShieldItem)):
         cases: list[ShieldCase] = []
         for dropped in WHAT_IF_DROPS:
             casts = casts_at(known, dropped)
-            best = best_cast(casts, BreakageBonus) or NO_LINE
-            skill = _skill_cast(casts, shield, state, engine)
+            best, skill = _shield_casts(casts, shield, state, engine)
             castings = [line.source for line in (best, skill) if line.source]
-            if castings:
+            permanent = {c.label for c in casts if c.known.permanent}
+            if [c for c in castings if c not in permanent]:
                 cases.append(
                     ShieldCase(
                         duration=duration_of(dropped, engine),
@@ -80,6 +82,32 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
             found.append(ShieldWhatIf(item=shield.label(), cases=cases))
 
     return found
+
+
+def plain_shield(
+    shield: ShieldItem, state: CharacterState, engine: CostEngine
+) -> ShieldBreakage:
+    """A shield's Breakage Value with the inventory's Permanent castings, which are
+    "always active" (R237)."""
+    casts = casts_at(permanent_castings(state, engine), 0)
+    best, skill = _shield_casts(casts, shield, state, engine)
+    return shield_breakage(shield, state, engine, best, skill)
+
+
+def _shield_casts(
+    casts: list[Cast], shield: ShieldItem, state: CharacterState, engine: CostEngine
+) -> tuple[ValueLine, ValueLine]:
+    """The best breakage casting on this shield (the character's own, one to
+    activate, or the shield's own; not a Permanent one on another item's user), and
+    the best shield skill step on the character."""
+    on_shield = [
+        c
+        for c in casts
+        if c.known.item is shield or (c.known.item is None and not c.known.permanent)
+    ]
+    on_person = [c for c in casts if c.known.item is None]
+    best = best_cast(on_shield, BreakageBonus) or NO_LINE
+    return best, _skill_cast(on_person, shield, state, engine)
 
 
 def _skill_cast(

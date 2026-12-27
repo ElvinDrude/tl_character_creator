@@ -1,0 +1,157 @@
+"""Magic items' Permanent castings (549): "always active", on the plain sheet and in
+every what-if row (R237); on the item holding them (its Target: a weapon, a piece of
+armour, a shield) or on its user (a worn item, or a casting on a person)."""
+
+from collections.abc import Sequence
+
+import pytest
+
+from tl_character_creator.character import (
+    Buy,
+    Character,
+    Created,
+    Event,
+    Replayer,
+    character_sheet,
+)
+from tl_character_creator.character.abilities import CharacterSheet
+from tl_character_creator.character.armour import LocationArmour
+from tl_character_creator.character.inventory import (
+    ArmourItem,
+    Item,
+    ItemCasting,
+    ShieldItem,
+    WeaponItem,
+    WornItem,
+)
+from tl_character_creator.engine import (
+    CastingPurchase,
+    CostEngine,
+    SkillPurchase,
+    WeaponDetail,
+)
+from tl_character_creator.rules import DataSet, load_curation
+from tl_character_creator.rules.equipment import BodyLocation, ItemUse
+from tl_character_creator.rules.weapons import WeaponType
+
+
+@pytest.fixture(scope="module")
+def engine(data: DataSet) -> CostEngine:
+    """The cost engine with the curated effects."""
+    return CostEngine(data, load_curation())
+
+
+@pytest.fixture(scope="module")
+def replayer(engine: CostEngine) -> Replayer:
+    """A replayer with that engine."""
+    return Replayer(engine)
+
+
+WARRIOR = Created(race="Human", classes=["Warrior"], cp=1000)
+SWORD_SKILL = Buy(
+    purchase=SkillPurchase(
+        skill="1H Weapon Proficiency",
+        detail=WeaponDetail(type=WeaponType.ONE_HANDED_SHARP),
+    )
+)
+CHAIN_SKILL = Buy(purchase=SkillPurchase(skill="Chain Proficiency"))
+
+
+def permanent(casting_list: str, entry: str) -> list[ItemCasting]:
+    """One Permanent casting."""
+    return [ItemCasting(casting_list=casting_list, entry=entry, use=ItemUse.PERMANENT)]
+
+
+def sheet(
+    replayer: Replayer, engine: CostEngine, items: Sequence[Item], *events: Event
+) -> CharacterSheet:
+    """The sheet of a Warrior with this inventory."""
+    character = Character(name="Test", events=[WARRIOR, *events], inventory=list(items))
+    return character_sheet(replayer.replay(character).state, engine)
+
+
+def chest(locations: list[LocationArmour]) -> LocationArmour:
+    """The chest's armour."""
+    [found] = [loc for loc in locations if loc.location is BodyLocation.CHEST]
+    return found
+
+
+def test_a_permanent_flame_blade_on_its_sword(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """549: "G'Mord finds a Sword with a Permanent Flame Blade 4 ... he gains the
+    benefit of the effect immediately when he uses the weapon": on the plain sheet,
+    Fire 4 with that sword, not with another."""
+    flaming = WeaponItem(weapon="1H Sword", castings=permanent("Fire", "Flame Blade 4"))
+    plain = WeaponItem(weapon="1H Sword", name="Spare")
+    found = sheet(replayer, engine, [flaming, plain], SWORD_SKILL)
+    calls = [[call.label() for call in damage.power] for damage in found.weapons]
+    assert calls == [["Fire 4"], []]
+    assert found.weapons_with_castings == []  # nothing beyond the plain sheet
+
+
+def test_a_ring_on_its_wearer(replayer: Replayer, engine: CostEngine) -> None:
+    """549: "a Ring of Dexterity 2": its user's Dexterity, on the plain sheet."""
+    ring = WornItem(
+        name="Ring of Dexterity 2", castings=permanent("Life", "Dexterity 2")
+    )
+    found = sheet(replayer, engine, [ring])
+    assert found.armour.dexterity == 2
+    assert found.armour_with_castings == []
+
+
+def test_a_ring_of_iron_skin(replayer: Replayer, engine: CostEngine) -> None:
+    """A Permanent Iron Skin 4 on a ring: Normal armour 4 on the plain sheet."""
+    ring = WornItem(
+        name="Ring of Iron Skin", castings=permanent("Earth", "Iron Skin 4")
+    )
+    found = sheet(replayer, engine, [ring])
+    assert chest(found.armour.locations).normal == 4
+
+
+def test_a_strengthened_piece_alone(replayer: Replayer, engine: CostEngine) -> None:
+    """A chain shirt with a Permanent Strengthen 2 (Target: Object): +2 on that piece
+    only; the leather leggings don't get it."""
+    shirt = ArmourItem(
+        armour="Chain",
+        locations=[BodyLocation.CHEST],
+        castings=permanent("Order", "Strengthen 2"),
+    )
+    legs = ArmourItem(armour="Leather", locations=[BodyLocation.LEFT_LEG])
+    found = sheet(replayer, engine, [shirt, legs], CHAIN_SKILL)
+    [layer] = chest(found.armour.locations).layers
+    assert layer.protection == 4 + 2
+    [leg] = [loc for loc in found.armour.locations if loc.location == "Left Leg"]
+    assert leg.normal == 1  # Leather 2, halved without skill
+
+
+def test_a_strengthened_shield(replayer: Replayer, engine: CostEngine) -> None:
+    """A shield with a Permanent Strengthen 2: its Breakage Value +2 (R202)."""
+    shield = ShieldItem(area=3, castings=permanent("Order", "Strengthen 2"))
+    found = sheet(
+        replayer,
+        engine,
+        [shield],
+        Buy(purchase=SkillPurchase(skill="Small Shield Proficiency")),
+    )
+    [breakage] = found.shields
+    assert breakage.breakage == 12 + 2
+
+
+def test_permanent_castings_in_every_what_if_row(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """With a casting of the character's own (Toughness 2 for 15 minutes), the
+    ring's Dexterity is in every row: it's always active."""
+    ring = WornItem(
+        name="Ring of Dexterity 2", castings=permanent("Life", "Dexterity 2")
+    )
+    priest = Created(race="Human", classes=["Priest"], cp=1000, path="Order")
+    toughness = [
+        Buy(purchase=CastingPurchase(casting_list="Order", entry=f"Toughness {n}"))
+        for n in (1, 2)
+    ]
+    character = Character(name="Test", events=[priest, *toughness], inventory=[ring])
+    found = character_sheet(replayer.replay(character).state, engine)
+    assert found.armour_with_castings
+    assert all(case.armour.dexterity == 2 for case in found.armour_with_castings)

@@ -26,14 +26,14 @@ from ..rules.effects import (
     amount_value,
 )
 from ..rules.frozen import FrozenModel
-from .armour import ArmourSheet, armour_sheet
-from .combat import WeaponDamage, weapon_damage
+from .armour import ArmourSheet
+from .combat import WeaponDamage
 from .companions import CompanionEntry, companion_entry
 from .equipment_rules import EquipmentCheck, equipment_check
 from .heroes import known
 from .inventory import ShieldItem, WeaponItem
 from .ranks import rank_items
-from .shields import ShieldBreakage, shield_breakage
+from .shields import ShieldBreakage
 from .state import CharacterState
 from .stats import bonuses_in_force
 from .titles import guild_title
@@ -42,6 +42,9 @@ from .whatif import (
     ShieldWhatIf,
     WeaponWhatIf,
     armour_what_if,
+    plain_armour,
+    plain_shield,
+    plain_weapon_damage,
     shield_what_if,
     weapon_what_if,
 )
@@ -121,17 +124,18 @@ class CharacterSheet(FrozenModel):
     created_castings: list[CreatedCasting]
     """Player-created castings known (as rituals; instant casts are purchases)."""
     weapons: list[WeaponDamage]
-    """The Normal damage of each weapon in the inventory, each way it's used."""
+    """The Normal damage of each weapon in the inventory, each way it's used, with
+    items' Permanent castings ("always active")."""
     weapons_with_castings: list[WeaponWhatIf]
     """The same with the character's own castings on, at full strength and down-cast
     (and claws from Claw Hand)."""
     armour: ArmourSheet
-    """The protection at each body location."""
+    """The protection at each body location, with items' Permanent castings."""
     armour_with_castings: list[ArmourCase]
     """The same with the character's own castings on, at full strength and
     down-cast."""
     shields: list[ShieldBreakage]
-    """Each shield's Breakage Value."""
+    """Each shield's Breakage Value, with items' Permanent castings."""
     shields_with_castings: list[ShieldWhatIf]
     """The same with the character's own castings on, at full strength and
     down-cast."""
@@ -209,13 +213,13 @@ def character_sheet(
             damage
             for item in state.inventory
             if isinstance(item, WeaponItem)
-            for damage in weapon_damage(item, state, engine)
+            for damage in plain_weapon_damage(item, state, engine)
         ],
         weapons_with_castings=weapon_what_if(state, engine),
-        armour=armour_sheet(state, engine),
+        armour=plain_armour(state, engine),
         armour_with_castings=armour_what_if(state, engine),
         shields=[
-            shield_breakage(item, state, engine)
+            plain_shield(item, state, engine)
             for item in state.inventory
             if isinstance(item, ShieldItem)
         ],

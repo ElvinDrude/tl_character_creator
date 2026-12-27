@@ -213,6 +213,15 @@ class ArmourBoost:
     """Gladiator Points' Temporary Power Armour, added to Daily Power Armour."""
     innate: InnateUse = InnateUse.WORN
     """How innate armour castings are used (R234)."""
+    on_pieces: tuple[tuple[ArmourItem, ValueLine], ...] = ()
+    """Castings on one piece each (e.g. a chain shirt's Permanent Strengthen): with
+    `piece`, only the better counts on that piece (R207)."""
+
+    def piece_line(self, item: ArmourItem) -> ValueLine:
+        """The casting on this piece: the better of one on every piece and one on
+        this piece alone (R207)."""
+        own = [line for piece, line in self.on_pieces if piece is item]
+        return max([self.piece, *own], key=lambda line: line.amount)
 
 
 def armour_sheet(
@@ -436,7 +445,7 @@ def _layer(
         added = line.amount
 
     # at most the base, apart from the skill (R191)
-    line = capped_line(boost.piece, base)
+    line = capped_line(boost.piece_line(item), base)
     if line.amount:
         lines.append(line)
 
