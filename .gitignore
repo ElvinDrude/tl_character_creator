@@ -72,3 +72,6 @@ lockfiles/
 
 # Profiling runs (profiling/<date>/): kept local
 profiling/*/
+
+# Hypothesis's database of examples found
+.hypothesis/

@@ -37,7 +37,7 @@ from pydantic_core import ErrorDetails
 
 from .. import __version__
 from ..character import Character, Replay, Replayer
-from ..engine import Severity
+from ..engine import PricingContext, Severity
 from ..rules.characters import rank_shown
 from ..rules.frozen import FrozenModel
 from ..rules.loading import compact, parse_yaml, yaml_text
@@ -192,7 +192,14 @@ def load_character(path: Path, replayer: Replayer) -> Loaded:
 
 def loaded(save: SaveFile, replayer: Replayer) -> Loaded:
     """A saved character replayed under the current rules, with what has changed
-    since it was saved."""
+    since it was saved. A character whose race or classes the rules don't have
+    can't be replayed at all: a `SaveError`."""
+    created = save.character.created
+    try:
+        replayer.engine.race(PricingContext(race=created.race, classes=created.classes))
+    except (KeyError, ValueError) as error:
+        raise SaveError([f"character.events[0] (created): {error.args[0]}"]) from None
+
     replay = replayer.replay(save.character)
     changes: list[str] = []
     snapshot = replayer.engine.dataset.rules_snapshot

@@ -17,10 +17,6 @@ from ..engine import (
 )
 from ..rules.castings import CastingKind
 from ..rules.changelog import ChangeKind
-from ..rules.names import skill_base_name
-from ..rules.skill_names import (
-    RUNE_SKILLS,
-)
 from .changes import servant_sacrifice
 from .checks import (
     alternation_findings,
@@ -193,24 +189,21 @@ def add_purchase(
 def unknown_name(
     purchase: Purchase, state: CharacterState, engine: CostEngine
 ) -> str | None:
-    """What a purchase (or a combined one's part) names that the rules don't have,
-    or a list it needs but doesn't name, if anything: nothing can be priced or
-    checked with it, so a saved typo blocks rather than stopping the replay."""
-    parts = purchase.parts if isinstance(purchase, CombinedPurchase) else [purchase]
+    """What a purchase (a combined one's own skill, or a part) names that the rules
+    don't have, including the list it counts towards (`order_list`), or a list it
+    needs but doesn't name, if anything: nothing can be priced or checked with it, so
+    a saved typo blocks rather than stopping the replay."""
     context = state.context()
-    for part in parts:
-        base = skill_base_name(part.skill) if isinstance(part, SkillPurchase) else None
-        if (
-            base in RUNE_SKILLS
-            and isinstance(part, SkillPurchase)
-            and not part.casting_list
-        ):
-            return f"{base} needs the casting_list it is for"
+    try:
+        if isinstance(purchase, CombinedPurchase):
+            engine.race(context).skill(purchase.skill)
 
-        try:
+        parts = purchase.parts if isinstance(purchase, CombinedPurchase) else [purchase]
+        for part in parts:
             engine.target(part, context)
-        except (KeyError, ValueError) as error:
-            return str(error.args[0])
+            order_list(part, engine)
+    except (KeyError, ValueError) as error:
+        return str(error.args[0])
 
     return None
 

@@ -47,7 +47,12 @@ The golden saves (`tests/saves/golden/`, the transcribed characters) must keep t
 totals: if a change alters them, tell the user what changed and why before regenerating
 them (`python -m tests.saves.golden`).
 
+The fuzz tests (`tests/saves/test_fuzzing.py`, Hypothesis) try a few examples per run;
+after changing the replay or the character sheet, also run them with
+`--hypothesis-profile=search`.
+
 ## Checks
 
 `pytest`, `pyright src tests` and `pre-commit run --all-files` must pass before code is
-handed over.
+handed over. Tell the user if the test suite takes over a minute (about 41 s
+on 2026-12-27).

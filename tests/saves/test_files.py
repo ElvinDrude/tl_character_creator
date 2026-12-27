@@ -6,69 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import background, piece, weapon_skill
+from tests.saves.samples import EVERY_EVENT, EVERYTHING, SIMPLE
 from tl_character_creator import __version__
 from tl_character_creator.character import (
-    AdjustFavour,
-    Adjustment,
-    BackgroundApprenticeship,
     Buy,
-    ChangePath,
-    ChangeSchool,
-    ChangeStat,
     Character,
     CharacterCheck,
-    ChooseBackground,
     Created,
-    Demoted,
-    EarnCP,
-    Event,
     EventType,
-    FreeSource,
-    GainCreatedCasting,
-    GainHeroAbility,
-    GainInfluence,
-    GrantFree,
-    GuildJoining,
-    HeroAbility,
-    ImproveCompanion,
-    JoinGuild,
-    LeaveGuild,
-    MakeChoice,
-    NameTitle,
-    Promoted,
-    ReduceSurcharge,
-    Refocus,
-    RemoveInfluence,
-    RemovePurchases,
     Replayer,
-    SpendCP,
-    SpendFavour,
-    SpendMP,
-    ThresholdIncrease,
-    UseInfluence,
-)
-from tl_character_creator.character.events import ChangeReason, RemovalReason
-from tl_character_creator.character.inventory import (
-    ItemCasting,
-    ShieldItem,
-    WeaponFocus,
-    WeaponItem,
-    WornItem,
 )
 from tl_character_creator.engine import (
-    CastingPurchase,
-    ChoiceValue,
-    CombinedPurchase,
-    CreatedCasting,
-    FavouredDetail,
     SkillPurchase,
-    StatPurchase,
 )
-from tl_character_creator.rules.companions import CompanionAbility
-from tl_character_creator.rules.equipment import BodyLocation, ItemUse
-from tl_character_creator.rules.stats import Stat
-from tl_character_creator.rules.weapons import WeaponType
 from tl_character_creator.saves import (
     SaveError,
     Totals,
@@ -79,112 +29,6 @@ from tl_character_creator.saves import (
     save_file,
     save_text,
 )
-
-FAVOURED = FavouredDetail(weapon="Uklor's Revenge", type=WeaponType.ONE_HANDED_SHARP)
-"""A Favoured Weapon, for `Refocus`."""
-
-ABILITY = HeroAbility(name="Iron Will", tier=2, parameters={"to": "2H Blunt"})
-"""A Hero Ability with a variant."""
-
-EVERY_EVENT: list[Event] = [
-    Created(
-        race="Human",
-        classes=["Warrior", "Mage"],
-        cp=40,
-        background="Soldier",
-        joins=GuildJoining(guild="Druids", subtype="Tree", choices={"a": ["b"]}),
-        note="Two lines\nof notes",
-    ),
-    EarnCP(cp=12),
-    SpendMP(mp=30),
-    Adjustment(cp=7, counts_for_rank=True, note="+7 Destiny"),
-    *weapon_skill("1H Weapon", WeaponType.ONE_HANDED_SHARP, 1),
-    Buy(purchase=StatPurchase(stat=Stat.LIFE), approved=[CharacterCheck.NOT_ENOUGH_CP]),
-    Buy(purchase=CastingPurchase(casting_list="Fire", entry="Fire Dart 2")),
-    Buy(
-        purchase=CombinedPurchase(
-            skill="Multicast",
-            parts=[
-                CastingPurchase(casting_list="Fire", entry="Fire Dart 2"),
-                CastingPurchase(casting_list="Fire", entry="Ignite"),
-            ],
-        ),
-        cost_override=10,
-    ),
-    GrantFree(purchase=background("Climbing"), source=FreeSource.BACKGROUND),
-    LeaveGuild(),
-    JoinGuild(guild="Towers"),
-    MakeChoice(choice="specialised_chain", value=ChoiceValue(skill="Enhance Mana")),
-    Promoted(title="Corporal", bought=True),
-    Demoted(title="Private"),
-    Refocus(old=FAVOURED, new=FAVOURED.model_copy(update={"weapon": "Spare"})),
-    ChangePath(path="Justice"),
-    ReduceSurcharge(casting_list="Earth"),
-    SpendCP(cp=5, note="Trigger Trap"),
-    AdjustFavour(amount=-1),
-    SpendFavour(boon=ThresholdIncrease(stat=Stat.MANA)),
-    SpendFavour(boon=BackgroundApprenticeship(skill="Cooking")),
-    GainHeroAbility(ability=ABILITY),
-    GainInfluence(
-        name="Kiss of Chaos",
-        casting_list="Chaos",
-        level=2,
-        started=date(2026, 5, 1),
-        ends=date(2027, 5, 2),
-        uses=3,
-        hero_ability=ABILITY,
-    ),
-    UseInfluence(name="Kiss of Chaos", times=2),
-    RemoveInfluence(name="Kiss of Chaos"),
-    ChangeStat(stat=Stat.LIFE, amount=-2, reason=ChangeReason.SOUL_RIP),
-    ChooseBackground(background="Noble"),
-    RemovePurchases(
-        purchases=[SkillPurchase(skill="Ambidexterity")],
-        refund=False,
-        reason=RemovalReason.REBIRTH,
-    ),
-    ImproveCompanion(ability=CompanionAbility.TOUGHNESS, level=3),
-    ChangeSchool(school="Water"),
-    NameTitle(name="Oak"),
-    GainCreatedCasting(
-        casting=CreatedCasting(casting_list="Fire", name="Ember", level=3),
-        taught_by="Kelvor",
-    ),
-]
-"""A timeline with one event of every type (not a legal one: it's only saved and
-read back), with lists, nested unions, dates and multi-line text."""
-
-EVERYTHING = Character(
-    name="Everything",
-    notes="First line\nsecond line",
-    events=EVERY_EVENT,
-    inventory=[
-        WeaponItem(
-            weapon="1H Sharp", name="Uklor's Revenge", focus=WeaponFocus.FAVOURED
-        ),
-        piece("Chain", BodyLocation.CHEST, BodyLocation.LEFT_ARM),
-        ShieldItem(area=300),
-        WornItem(
-            name="Ring",
-            castings=[
-                ItemCasting(
-                    casting_list="Fire", entry="Ignite", use=ItemUse.CHARGED, charges=3
-                )
-            ],
-        ),
-    ],
-)
-
-SIMPLE = Character(
-    name="Simple",
-    events=[
-        Created(race="Human", classes=["Warrior"]),
-        EarnCP(cp=36),
-        *weapon_skill("1H Weapon", WeaponType.ONE_HANDED_SHARP, 2),
-        Buy(purchase=StatPurchase(stat=Stat.LIFE)),
-    ],
-)
-"""A small character that replays without problems."""
 
 
 def test_every_event_type_is_saved_and_read_back(replayer: Replayer) -> None:
@@ -379,6 +223,31 @@ def test_a_broken_file_says_what_is_wrong(
         assert problem.startswith("not valid YAML: ")
     else:
         assert error.value.problems == problems
+
+
+@pytest.mark.parametrize(
+    ("race", "classes", "problem"),
+    [
+        ("Hobbit", ["Warrior"], "no race 'Hobbit'"),
+        ("Human", ["Pries"], "Human has no class 'Pries'"),
+        ("Human", ["Mage", "Mage"], "a multi-class needs two different classes"),
+    ],
+)
+def test_a_character_of_no_known_race_or_class_is_refused(
+    replayer: Replayer, race: str, classes: list[str], problem: str
+) -> None:
+    """A character whose race or classes the rules don't have can't be replayed at
+    all, so loading it is refused, saying why."""
+    created = Created(race=race, classes=classes)
+    save = save_file(SIMPLE, replayer)
+    events = [created, *SIMPLE.events[1:]]
+    broken = save.model_copy(
+        update={"character": SIMPLE.model_copy(update={"events": events})}
+    )
+    with pytest.raises(SaveError) as error:
+        loaded(broken, replayer)
+
+    assert error.value.problems == [f"character.events[0] (created): {problem}"]
 
 
 def test_an_unknown_event_type_lists_the_known_ones(saved: str) -> None:

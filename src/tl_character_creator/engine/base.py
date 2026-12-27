@@ -36,6 +36,7 @@ from ..rules.effects import (
     ValueKind,
     amount_value,
 )
+from ..rules.formulas import Variable
 from ..rules.guilds import GuildKind
 from ..rules.models import Race, SkillCost
 from ..rules.names import chain_name, skill_base_name
@@ -359,6 +360,12 @@ class RulesView:
         race = self.race(context)
         if isinstance(purchase, SkillPurchase):
             row = race.skill(purchase.skill)
+            if any(isinstance(row.costs.get(c), Variable) for c in context.classes):
+                raise ValueError(
+                    f"{row.skill} is bought with the castings it combines "
+                    "(a combined purchase)"
+                )
+
             if row.skill == SkillName.CREATE_TRAP:
                 traps = self._dataset.traps
                 levels = {e.level for e in traps.entries}

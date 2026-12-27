@@ -1488,6 +1488,28 @@ In this order:
    changes, an old golden file is kept as a migration test.
 3. *Fuzzing the loader* (the "fuzz-test free-text fields" item below): a saved file with
    any strings in its free-text fields loads to findings or problems, never a crash.
+   Done (2026-12-27, committed), with Hypothesis (a dev dependency; chosen over
+   coverage-guided byte fuzzers such as Atheris because it can change one field of an
+   otherwise valid file, so examples reach the replay, and it shrinks a failure to
+   its smallest form):
+   - `tests/saves/free_text.py` finds every free-text place in a file's data by
+     walking it with the models (a `str` field, or a `dict[str, ...]` key; named by
+     the class declaring it, e.g. `_Event.note`): 61 fields in all.
+   - `tests/saves/samples.py` (moved from `test_files.py`): the sample with every
+     event type and item kind now reaches all 61; a test keeps it so.
+   - `tests/saves/test_fuzzing.py`: each golden save and the sample, with one to
+     three places given any text, odd text, a real name in the wrong place, or a
+     near miss of the original; the file loads or is refused (`SaveError`), and a
+     loaded one saves again unchanged, replays, and gives its stats and character
+     sheet. Profiles (`tests/conftest.py`): 5 examples per file normally, `search`
+     300, `fuzz` 2000.
+   - Crashes found and fixed, each with a test: an unknown race or classes at
+     creation is now a `SaveError` on loading (it was a `ValueError` or `KeyError`
+     from the replay); `unknown_name` now also checks a combined purchase's own skill
+     and the list a purchase counts towards (`order_list`: a casting's `order_list`,
+     a Runes or ritual skill's list), which replaces its hand-written Runes check;
+     Multicast / Combined Prayer / Multitrap bought as a plain skill is refused by
+     `engine.target` (it raised `ValueError` in pricing).
 
 **Later: export** (user, 2026-12-27): write a character's stats out in a condensed,
 easily read format, separate from the save file. The user will provide template
@@ -1526,12 +1548,7 @@ Character Refs: `rules/RULINGS.md`.
 (`rules/EXAMPLES.md`, second code review); making it checked data that `/update-rules`
 reports on is M5c step 6.
 
-**Later: fuzz-test free-text fields** (user, 2026-12-27). Every field a user can put an
-arbitrary string into (names of skills, lists, entries, guilds, choices, weapons, armour,
-items, titles, free-text picks ...) should be fuzz-tested, e.g. with Hypothesis: a
-replay and a character sheet must give findings or problems, never crash. The second
-code review found four such crashes (Create Trap levels, Tuition names, inventory
-kinds); M6's loading of saved files makes this matter more.
+**Fuzz-test free-text fields** (user, 2026-12-27): done as M6 step 3.
 
 **Not built, from the examples register** (2026-12-27; to discuss before scheduling):
 castings' calls boosted by half the caster's Willpower ("Willpower Spells/Miracles",

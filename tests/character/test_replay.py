@@ -36,8 +36,14 @@ ELF_MAGE = Created(race="Elf", classes=["Mage"])
 
 
 def test_unknown_names_block_rather_than_stop_the_replay(replayer: Replayer) -> None:
-    """A saved purchase naming something the rules don't have, or not naming the list
-    it needs, is a block (nothing is added), and the replay goes on (R100)."""
+    """A saved purchase naming something the rules don't have (e.g. a combined
+    purchase's own skill, or the list a casting or Runes skill counts towards), not
+    naming the list it needs, or buying Multicast without its castings, is a block
+    (nothing is added), and the replay goes on (R100)."""
+    parts: list[CastingPurchase | SkillPurchase] = [
+        CastingPurchase(casting_list="Fire", entry="Ignite"),
+        CastingPurchase(casting_list="Fire", entry="Fire Dart 2"),
+    ]
     replay = play(
         replayer,
         ELF_MAGE,
@@ -46,14 +52,26 @@ def test_unknown_names_block_rather_than_stop_the_replay(replayer: Replayer) -> 
         casting("Fire", "Fire Dart 3"),
         casting("Nope", "Fire Dart 2"),
         ReduceSurcharge(casting_list="Nope"),
+        Buy(purchase=CombinedPurchase(skill="Multicats", parts=parts)),
+        Buy(
+            purchase=CastingPurchase(
+                casting_list="Fire", entry="Ignite", order_list="fire"
+            )
+        ),
+        Buy(
+            purchase=SkillPurchase(
+                skill="Read/Write School Runes", casting_list="water"
+            )
+        ),
+        skill("Multicast"),
         casting("Fire", "Fire Dart 2"),
     )
-    for index in range(1, 6):
+    for index in range(1, 10):
         assert all_checks(replay, index) == [
             (CharacterCheck.UNKNOWN_NAME, Severity.BLOCK)
         ]
 
-    assert all_checks(replay, 6) == []
+    assert all_checks(replay, 10) == []
     assert [o.purchase for o in replay.state.held()][-1] == CastingPurchase(
         casting_list="Fire", entry="Fire Dart 2"
     )
