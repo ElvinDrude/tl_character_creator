@@ -1269,7 +1269,7 @@ changes what a character saves). To design with the user; the rules found so far
   64 hours; steps count the chain's entries, not levels (Triple Strength -> Double Strength
   for 1 hour, Strength for 4); touch castings only drop to touch ones, ranged to ranged.
 
-**M5c: Fixes from the second code review** (2026-12-27; before M6). In this order:
+**M5c: Fixes from the second code review** (2026-12-27; before M6; done). In this order:
 1. *Bugs*, each with a test that fails without the fix (done, committed `5263f10`;
    2026-12-27). Notes on how each was fixed:
    - The what-ifs score "cast nothing" in every row and show a row only if it adds
@@ -1410,7 +1410,7 @@ changes what a character saves). To design with the user; the rules found so far
    raw "Read/Write"); dead or test-only code (`combat.weapon_damage`, `with_surprise`,
    `_SkillStep.step`, `favour_ledger`, `miracle_lists`); casting-effects curation in
    `check_curation`, so `/update-rules` reports it.
-6. *The examples register as data* (done, awaiting review; 2026-12-27).
+6. *The examples register as data* (done, committed `ea3fc1e`).
    - `rules/examples.yaml` is the register: one entry per example (page, opening
      words, a fingerprint of the text, status, tests, note, doubt); `rules/EXAMPLES.md`
      is generated from it. `extract/examples.py` reads the examples off the current
