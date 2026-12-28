@@ -80,3 +80,9 @@ def test_skill_groups_agree_with_the_code(curation: Curation) -> None:
     extras = [SkillName.SUBDUE_PROFICIENCY, *FAVOURED_ROWS]
     assert groups.basic_weapon_extras == extras
     assert groups.weapon_adept == SkillName.WEAPON_ADEPT
+
+
+def test_each_mastery_step_has_its_own_short_label() -> None:
+    """The short labels (a ladder's buttons) are distinct and in step order."""
+    shorts = [step.short for step in MasteryStep]
+    assert shorts == ["Prof", "Spec", "Exp", "Mastery", "Adv", "Legend"]

@@ -1556,6 +1556,56 @@ character, with the spell lists embedded from the rules data):
   recording ritual scripts above level 10.
 - Open: where the Planner lives.
 
+M7 steps (proposed 2026-12-27; each ends with passing checks and is left for review):
+1. **The window and the plain skill tabs** (done, 2026-12-28, after the user's review
+   and a code review). `gui/` package: PySide6
+   Essentials as a dependency; `python -m tl_character_creator.gui [FILE]` (and the
+   `tl-character-creator-gui` script). Qt-free modules, tested without a display:
+   `session` (the character being edited: every edit adds events at the end of the
+   timeline or removes events, then replays; undo / redo; open / save via `saves`),
+   `catalogue` (each category of the race's table as ladders: a weapon chain per
+   weapon type, an armour chain per layer, levelled skills by level, Strength's steps,
+   single skills; threshold stats as point counts; prices from the engine for the
+   timeline's end; engine blocks lock a step, warnings mark it), `view` (summary strip,
+   findings sorted block / warning / note). Qt: the main window (File and Edit menus,
+   summary strip, Basics tab with the name and CP earned, a skill page per category,
+   splitter, sheet tabs as placeholders, findings bar that opens on a new block,
+   status bar with the rules snapshot). Rows needing more than a ladder are listed as
+   "not in this tab yet". The window tests run offscreen; they need Qt's system
+   libraries (libGL, libEGL, fontconfig, xkbcommon ...).
+   CP earned (user, 2026-12-28): set directly in Basics, not added as "earned" events.
+   It sets the creation's CP (CP earned later in a file still count), so every
+   purchase is checked against the total and an overspend clears when CP are raised;
+   `EarnCP` at the end of the timeline would leave earlier purchases overspent. Window
+   and dialogs have a border, and the splitter a visible line (user's review notes).
+   Dialogs and messages are cards drawn over the dimmed window (`gui.dialogs`), not
+   windows of their own: under WSLg a dialog window neither took focus nor flashed.
+   A card takes focus, flashes and beeps when clicked outside, Enter / Escape; menus
+   are off meanwhile; flows that need an answer (unsaved changes before New, Open or
+   closing) continue from its signals. Only the file pickers are separate windows.
+   The window border is drawn inside the window (the frame is the window manager's),
+   so it has no top edge, which showed as a line under the title bar.
+   Code review fixes: a failed save is reported on a card; an edit still being typed
+   in Basics is taken in before Save, New, Open and closing; Tab stays inside a card;
+   a card focuses its first field (or button); the Name field follows Undo; a skill
+   page keeps its scroll position and focused step across a refresh (Basics isn't
+   rebuilt); Save as adds ".yaml"; ladder steps also show the replay's own checks
+   that don't change the state (prerequisites outside the ladder, Path
+   restrictions, identity / limits), e.g. Creature Lore locked until Recognise
+   Creature Specialisation. `MasteryStep.short` gives the steps' short labels.
+2. **Approving warnings and jumping from findings:** approve a warning on its event
+   (`approved`), click a finding to show its tab and step.
+3. **Basics:** guild joining / leaving (with its choices), Path, background, MP spent,
+   Kingdom Favour later; the History tab (timeline) if kept.
+4. **Magic and Miracles tabs:** school order, spells by school with ritual ladders,
+   Path and miracles with ceremony ladders, Runes, Enchant / Consecrate.
+5. **Rows needing a choice:** Adepts, Favoured / Chosen Weapon, Subdue, background
+   skills, traps, Enhanced Combination, Multicast / Combined Prayer / Multitrap.
+6. **The sheet's Defence and Weapons tabs:** body diagram with layers, armour grid and
+   inventory, weapon cards, the what-ifs.
+7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
+8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
+
 **M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
 bundled data plus an override location for newer data files.
 

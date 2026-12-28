@@ -1,0 +1,194 @@
+"""The skill tabs: the race's table as ladders of owned, available and locked steps."""
+
+from tests.helpers import armour_skill, play, skill, weapon_skill
+from tl_character_creator.character import Buy, Created, EarnCP, Replayer
+from tl_character_creator.engine import CostEngine, StatPurchase
+from tl_character_creator.gui.catalogue import Ladder, SkillTab, StepStatus, skill_tabs
+from tl_character_creator.rules.skill_names import SkillChain, SkillName
+from tl_character_creator.rules.stats import Stat
+from tl_character_creator.rules.weapons import WeaponType
+
+WARRIOR = Created(race="Human", classes=["Warrior"])
+
+
+def tabs_of(
+    replayer: Replayer, engine: CostEngine, *events: object
+) -> dict[str, SkillTab]:
+    """The skill tabs of a Human Warrior after these events, by category."""
+    replay = play(replayer, WARRIOR, *events)  # pyright: ignore[reportArgumentType]
+    return {tab.category: tab for tab in skill_tabs(replay, engine)}
+
+
+def ladder(tab: SkillTab, title: str) -> Ladder:
+    """A tab's ladder by title."""
+    return next(found for found in tab.ladders if found.title == title)
+
+
+def test_one_tab_per_category_in_the_race_tables_order(
+    replayer: Replayer, engine: CostEngine
+):
+    """The tabs follow the race table's categories."""
+    tabs = tabs_of(replayer, engine)
+    race = engine.dataset.race("Human")
+    assert list(tabs) == list(dict.fromkeys(row.category for row in race.skills))
+
+
+def test_a_weapon_chain_is_a_ladder_per_weapon_type(
+    replayer: Replayer, engine: CostEngine
+):
+    """1H Weapon is bought for 1H Sharp and 1H Blunt separately: two ladders; a
+    Dagger chain has one type, so one ladder."""
+    weapons = tabs_of(replayer, engine)["Weapons and Shields"]
+    titles = [found.title for found in weapons.ladders]
+    assert "1H Weapon (1H Sharp)" in titles
+    assert "1H Weapon (1H Blunt)" in titles
+    assert "Dagger" in titles
+    sharp = ladder(weapons, "1H Weapon (1H Sharp)")
+    assert [s.label for s in sharp.steps] == [
+        "Prof",
+        "Spec",
+        "Exp",
+        "Mastery",
+        "Adv",
+        "Legend",
+    ]
+    assert sharp.steps[0].cost == 3  # Human Warrior 1H Weapon Proficiency
+
+
+def test_owned_steps_and_what_a_click_buys_or_removes(
+    replayer: Replayer, engine: CostEngine
+):
+    """With Dagger Proficiency and Specialisation bought, choosing Mastery buys
+    Expertise and Mastery; choosing Proficiency removes both bought steps."""
+    events = [EarnCP(cp=100), *weapon_skill(SkillChain.DAGGER, WeaponType.DAGGER, 2)]
+    dagger = ladder(tabs_of(replayer, engine, *events)["Weapons and Shields"], "Dagger")
+    statuses = [s.status for s in dagger.steps[:3]]
+    assert statuses == [StepStatus.OWNED, StepStatus.OWNED, StepStatus.AVAILABLE]
+    assert [s.index for s in dagger.steps[:2]] == [2, 3]
+    assert [s.name for s in dagger.to_buy(3)] == ["Dagger Expertise", "Dagger Mastery"]
+    assert dagger.to_remove(0) == [2, 3]
+    assert dagger.to_remove(1) == [3]
+
+
+def test_steps_needing_approval_are_marked_not_locked(
+    replayer: Replayer, engine: CostEngine
+):
+    """Without a guild, Advanced Mastery needs Advanced Training and Legendary
+    Mastery a request to the Character Ref: warnings to approve, not blocks."""
+    dagger = ladder(tabs_of(replayer, engine)["Weapons and Shields"], "Dagger")
+    advanced, legendary = dagger.steps[4], dagger.steps[5]
+    assert advanced.status is StepStatus.AVAILABLE
+    assert advanced.warnings
+    assert not advanced.request
+    assert legendary.request
+
+
+def test_a_rank_to_learn_locks_a_step(replayer: Replayer, engine: CostEngine):
+    """Creature Lore Mastery needs Rank 20: locked for a new character, and nothing
+    above it can be bought by choosing a higher step."""
+    lore = ladder(tabs_of(replayer, engine)["Knowledge"], "Creature Lore")
+    mastery = lore.steps[3]
+    assert mastery.status is StepStatus.LOCKED
+    assert "Rank 20" in mastery.blocks[0]
+    assert lore.to_buy(4) == []
+
+
+def test_a_free_race_skill_is_owned_but_not_removable(
+    replayer: Replayer, engine: CostEngine
+):
+    """Recognise Creature Proficiency is known from creation (race table)."""
+    creature = ladder(tabs_of(replayer, engine)["Knowledge"], "Recognise Creature")
+    assert creature.steps[0].status is StepStatus.FREE
+    assert creature.to_remove(0) == []
+
+
+def test_the_second_armour_layer_appears_once_the_first_is_started(
+    replayer: Replayer, engine: CostEngine
+):
+    """Chain's second layer is offered only once a Chain step is owned."""
+    before = [found.title for found in tabs_of(replayer, engine)["Armour"].ladders]
+    assert "Chain (second layer)" not in before
+    events = [EarnCP(cp=100), *armour_skill(SkillChain.CHAIN, 1)]
+    armour = tabs_of(replayer, engine, *events)["Armour"]
+    after = [found.title for found in armour.ladders]
+    assert "Chain (second layer)" in after
+
+
+def test_a_levelled_skill_shows_two_levels_beyond_the_highest_owned(
+    replayer: Replayer, engine: CostEngine
+):
+    """Willpower shows levels 1 to 5, and to 6 once level 4 is owned."""
+    physical = tabs_of(replayer, engine)["Physical/Mental"]
+    willpower = ladder(physical, SkillName.WILLPOWER)
+    assert [s.label for s in willpower.steps] == ["1", "2", "3", "4", "5"]
+    row = f"{SkillName.WILLPOWER} (per level)"
+    events = [EarnCP(cp=200), *(skill(row, level) for level in range(1, 5))]
+    willpower = ladder(
+        tabs_of(replayer, engine, *events)["Physical/Mental"], "Willpower"
+    )
+    assert [s.label for s in willpower.steps][-1] == "6"
+
+
+def test_strength_is_one_ladder_of_its_steps(replayer: Replayer, engine: CostEngine):
+    """Strength, Double Strength ... are one ladder, labelled by their multiplier."""
+    strength = ladder(tabs_of(replayer, engine)["Physical/Mental"], "Strength")
+    assert [s.label for s in strength.steps][:3] == ["Strength", "Double", "Triple"]
+
+
+def test_a_threshold_stat_is_counted_point_by_point(
+    replayer: Replayer, engine: CostEngine
+):
+    """Enhance Life: the points bought, the events that bought them, the next
+    point's price."""
+    point = Buy(purchase=StatPurchase(stat=Stat.LIFE))
+    physical = tabs_of(replayer, engine, point, point)["Physical/Mental"]
+    life = next(row for row in physical.stats if row.stat is Stat.LIFE)
+    assert life.points == 2
+    assert life.indexes == [1, 2]
+    assert life.cost is not None
+
+
+def test_rows_offered_elsewhere_are_listed(replayer: Replayer, engine: CostEngine):
+    """Spells and rituals aren't ladders: the Magic tab lists them for later."""
+    magic = tabs_of(replayer, engine)["Magic"]
+    assert SkillName.LEARN_SPELL in magic.elsewhere
+    assert SkillName.MAGIC_RITUAL in magic.elsewhere
+    assert all(found.title != SkillName.LEARN_SPELL for found in magic.ladders)
+
+
+def test_several_points_are_priced_as_the_replay_prices_them(
+    replayer: Replayer, engine: CostEngine
+):
+    """Three more points of Life after 29 cross the threshold block at 30: their
+    price together is what the replay charges for buying them."""
+    point = Buy(purchase=StatPurchase(stat=Stat.LIFE))
+    before = [EarnCP(cp=500), *[point] * 29]
+    life = next(
+        row
+        for row in tabs_of(replayer, engine, *before)["Physical/Mental"].stats
+        if row.stat is Stat.LIFE
+    )
+    spent = play(replayer, WARRIOR, *before).state.cp_spent
+    after = play(replayer, WARRIOR, *before, *[point] * 3).state.cp_spent
+    assert life.cost_of(3) == after - spent
+    assert life.next_costs[0] < life.next_costs[2]  # the block raised the price
+    assert life.cost_of(11) is None  # priced 10 ahead
+
+
+def test_the_replays_own_checks_lock_steps_too(replayer: Replayer, engine: CostEngine):
+    """Steps the replay would block are shown locked: Creature Lore needs Recognise
+    Creature Specialisation first (a prerequisite outside its ladder), and a follower
+    of Life can't take Lethal Strike or Backstab Specialisation (Path restrictions).
+    A step below in the same ladder isn't counted: Backstab Proficiency is free to
+    buy, as choosing a step buys those below it."""
+    priest = Created(race="Human", classes=["Priest"], path="Life")
+    replay = play(replayer, priest)
+    tabs = {tab.category: tab for tab in skill_tabs(replay, engine)}
+    lore = ladder(tabs["Knowledge"], "Creature Lore").steps[0]
+    assert lore.status is StepStatus.LOCKED
+    assert lore.blocks == ["needs Recognise Creature Specialisation first"]
+    lethal = ladder(tabs["Subterfuge"], "Lethal Strike").steps[0]
+    assert "followers of the Path of Life can't take Lethal Strike" in lethal.blocks
+    backstab = ladder(tabs["Subterfuge"], "Backstab").steps
+    assert backstab[0].status is StepStatus.AVAILABLE
+    assert backstab[1].status is StepStatus.LOCKED

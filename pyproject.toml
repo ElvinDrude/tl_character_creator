@@ -14,6 +14,7 @@ classifiers = [
 description = "Create characters or monsters for the TonyLARP system"
 dependencies = [
     "pydantic>=2.7",
+    "pyside6-essentials>=6.8",
     "pyyaml>=6",
 ] # Add project dependencies here, e.g. ["click", "numpy"]
 dynamic = ["version"]
@@ -39,6 +40,9 @@ dev = [
 
 [project.scripts]
 tl-character-creator = "tl_character_creator.__main__:main"
+
+[project.gui-scripts]
+tl-character-creator-gui = "tl_character_creator.gui.app:main"
 
 [project.urls]
 GitHub = "https://github.com/ElvinDrude/tl-character-creator"

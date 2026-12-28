@@ -95,10 +95,26 @@ class MasteryStep(StrEnum):
         cast "1H Weapon Specialisation" is numbered 2)."""
         return self.position + 1
 
+    @property
+    def short(self) -> str:
+        """Its short label, e.g. for a skill ladder's buttons: "Prof", "Spec", "Exp",
+        "Mastery", "Adv", "Legend"."""
+        return _SHORT_STEPS[self]
+
     @classmethod
     def numbered(cls, number: int) -> MasteryStep:
         """The step with this number (1: Proficiency)."""
         return list(cls)[number - 1]
+
+
+_SHORT_STEPS = {
+    MasteryStep.PROFICIENCY: "Prof",
+    MasteryStep.SPECIALISATION: "Spec",
+    MasteryStep.EXPERTISE: "Exp",
+    MasteryStep.MASTERY: "Mastery",
+    MasteryStep.ADVANCED_MASTERY: "Adv",
+    MasteryStep.LEGENDARY_MASTERY: "Legend",
+}
 
 
 def step_number(step: MasteryStep | None) -> int:
