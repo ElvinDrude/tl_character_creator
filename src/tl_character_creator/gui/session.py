@@ -12,7 +12,8 @@ from __future__ import annotations
 from collections.abc import Collection
 from pathlib import Path
 
-from ..character import Character, Created, Event, Replay, Replayer
+from ..character import Character, CharacterCheck, Created, Event, Replay, Replayer
+from ..engine import Check
 from ..saves import load_character, save_character
 
 
@@ -136,6 +137,24 @@ class Session:
                 [created.model_copy(update={"cp": cp}), *self._character.events[1:]]
             )
 
+    def approve(self, index: int, check: str) -> None:
+        """Approve a warning on an event (by its check, e.g. "request"), as the
+        Character Ref or the player does: saved on the event (`approved`)."""
+        event = self._character.events[index]
+        value = check_named(check)
+        if value not in event.approved:
+            self._replace_event(
+                index, event.model_copy(update={"approved": [*event.approved, value]})
+            )
+
+    def withdraw(self, index: int, check: str) -> None:
+        """Withdraw a warning's approval on an event."""
+        event = self._character.events[index]
+        value = check_named(check)
+        if value in event.approved:
+            kept = [a for a in event.approved if a != value]
+            self._replace_event(index, event.model_copy(update={"approved": kept}))
+
     def rename(self, name: str) -> None:
         """Change the character's name."""
         if name != self._character.name:
@@ -153,6 +172,12 @@ class Session:
             self._undo.append(self._character)
             self._show(self._redo.pop())
 
+    def _replace_event(self, index: int, event: Event) -> None:
+        """Put `event` in the timeline in place of event `index`."""
+        events = list(self._character.events)
+        events[index] = event
+        self._change(events)
+
     def _change(self, events: list[Event]) -> None:
         """Replace the timeline (the creation stays first: `remove` keeps it)."""
         self._set(self._character.model_copy(update={"events": events}))
@@ -167,3 +192,11 @@ class Session:
         """Make this the character, and replay it."""
         self._character = character
         self._replay = self._replayer.replay(character)
+
+
+def check_named(name: str) -> Check | CharacterCheck:
+    """A finding's check by name (an engine check, or the timeline's own)."""
+    try:
+        return Check(name)
+    except ValueError:
+        return CharacterCheck(name)

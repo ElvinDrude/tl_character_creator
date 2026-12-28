@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from tests.helpers import skill, weapon_skill
-from tl_character_creator.character import EarnCP, Replayer
-from tl_character_creator.gui.session import Session
+from tl_character_creator.character import CharacterCheck, EarnCP, Replayer
+from tl_character_creator.engine import Check
+from tl_character_creator.gui.session import Session, check_named
 from tl_character_creator.gui.view import findings
 from tl_character_creator.rules.skill_names import SkillChain
 from tl_character_creator.rules.weapons import WeaponType
@@ -114,3 +115,30 @@ def test_cp_earned_later_still_counts(replayer: Replayer):
     assert session.minimum_cp_earned == 10
     with pytest.raises(ValueError, match="at least 10"):
         session.set_cp_earned(5)
+
+
+def test_approving_a_warning_saves_it_on_the_event(replayer: Replayer, tmp_path: Path):
+    """Approving the overspend on a purchase puts the check on its event (so it's
+    saved); withdrawing it, or undoing, takes it off."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Strength"), skill("Ambidexterity"))  # 30 of 20 CP
+    session.approve(2, "not_enough_cp")
+    assert session.character.events[2].approved == ["not_enough_cp"]
+    assert not any(f.check == "not_enough_cp" for f in findings(session.replay))
+    path = tmp_path / "wren.yaml"
+    session.save(path)
+    assert Session.open(replayer, path).character.events[2].approved == [
+        "not_enough_cp"
+    ]
+    session.withdraw(2, "not_enough_cp")
+    assert session.character.events[2].approved == []
+    session.undo()
+    assert session.character.events[2].approved == ["not_enough_cp"]
+
+
+def test_a_check_is_named_by_its_value():
+    """Findings name their check by value: an engine check or the timeline's own."""
+    assert check_named("request") is Check.REQUEST
+    assert check_named("not_enough_cp") is CharacterCheck.NOT_ENOUGH_CP
+    with pytest.raises(ValueError, match="nonsense"):
+        check_named("nonsense")

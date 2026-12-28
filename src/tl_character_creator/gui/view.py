@@ -68,33 +68,82 @@ def summary(name: str, replay: Replay, engine: CostEngine) -> Summary:
 
 
 class FindingRow(FrozenModel):
-    """One finding, with the event it's on."""
+    """The findings of one check on one event: an approval is saved per event and
+    check, so they are approved (and withdrawn) together."""
 
     severity: Severity
     message: str
+    """Their messages, one per line."""
     index: int
     """The index in the timeline of the event it's on (as `EventResult.index`)."""
     event_title: str
     check: str
+    approved: bool = False
+    """A warning approved on its event."""
+    needed: bool = True
+    """Whether the approval answers a warning the replay still gives (an approval
+    left on an event after its warning went away isn't, e.g. an overspend approved
+    before CP earned were raised)."""
 
 
 def findings(replay: Replay) -> list[FindingRow]:
     """Every finding still to look at, most serious first (then in timeline order):
     blocks, warnings not yet approved, and notes."""
-    rows = [
-        FindingRow(
-            severity=f.severity,
-            message=f.message,
-            index=result.index,
-            event_title=event_title(result.event),
-            check=f.check,
-        )
-        for result in replay.results
-        for f in result.findings
-        if not f.approved
-    ]
+    rows = _rows(replay, approved=False)
     order = list(Severity)  # most serious first
     return sorted(rows, key=lambda r: (order.index(r.severity), r.index))
+
+
+def approvals(replay: Replay) -> list[FindingRow]:
+    """The warnings approved on their events, in timeline order, and after each
+    event's, any approval it carries that no warning needs now."""
+    rows: list[FindingRow] = []
+    for result in replay.results:
+        answered = _rows(replay, approved=True, only=result.index)
+        rows += answered
+        rows += [
+            FindingRow(
+                severity=Severity.WARNING,
+                message=f"No {str(check).replace('_', ' ')} warning now",
+                index=result.index,
+                event_title=event_title(result.event),
+                check=str(check),
+                approved=True,
+                needed=False,
+            )
+            for check in result.event.approved
+            if str(check) not in {row.check for row in answered}
+        ]
+
+    return rows
+
+
+def _rows(replay: Replay, approved: bool, only: int | None = None) -> list[FindingRow]:
+    """The findings (approved ones, or the rest), a row per event and check, in
+    timeline order (of event `only`, if given)."""
+    rows: list[FindingRow] = []
+    for result in replay.results:
+        if only is not None and result.index != only:
+            continue
+
+        grouped: dict[tuple[str, Severity], list[str]] = {}
+        for f in result.findings:
+            if f.approved == approved:
+                grouped.setdefault((f.check, f.severity), []).append(f.message)
+
+        rows += [
+            FindingRow(
+                severity=severity,
+                message="\n".join(dict.fromkeys(messages)),
+                index=result.index,
+                event_title=event_title(result.event),
+                check=check,
+                approved=approved,
+            )
+            for (check, severity), messages in grouped.items()
+        ]
+
+    return rows
 
 
 def event_title(event: Event) -> str:

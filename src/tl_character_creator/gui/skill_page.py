@@ -15,9 +15,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..engine import Purchase
+from ..character.identity import normalise
+from ..engine import Purchase, StatPurchase
 from ..rules.stats import Stat, ThresholdStat
 from .catalogue import Ladder, SkillTab, StatRow, Step, StepStatus
+from .flashing import flash
 from .flow import flow_widget
 
 NAME_WIDTH = 200
@@ -59,6 +61,7 @@ class SkillPage(QScrollArea):
 
     def show_tab(self, tab: SkillTab) -> None:
         """Show this tab's ladders (replacing what was shown)."""
+        self._targets: list[tuple[Purchase, QWidget]] = []
         body = QWidget()
         layout = QVBoxLayout(body)
         layout.setContentsMargins(16, 12, 16, 16)
@@ -101,6 +104,34 @@ class SkillPage(QScrollArea):
 
         return Place(scroll=self.verticalScrollBar().value(), focused=name)
 
+    def can_reveal(self, purchase: Purchase) -> bool:
+        """Whether this page shows `purchase` (a step, or a stat's points)."""
+        return self._target(purchase) is not None
+
+    def reveal(self, purchase: Purchase) -> None:
+        """Scroll to the step (or the stat's points) that `purchase` is, focus it
+        and flash it."""
+        target = self._target(purchase)
+        if target is None:
+            return
+
+        self.ensureWidgetVisible(target)
+        target.setFocus(Qt.FocusReason.OtherFocusReason)
+        flash(target, "found")
+
+    def _target(self, purchase: Purchase) -> QWidget | None:
+        """The widget that stands for `purchase` (a step's button, a stat's
+        points), if the page has one."""
+        wanted = normalise(purchase)
+        for shown, button in self._targets:
+            if isinstance(wanted, StatPurchase) and isinstance(shown, StatPurchase):
+                if wanted.stat == shown.stat:
+                    return button
+            elif normalise(shown) == wanted:
+                return button
+
+        return None
+
     def go_to(self, place: Place) -> None:
         """Go back to a place on (the previous version of) the page: the same scroll
         position, and the same step focused. The scrolling waits until the page has
@@ -132,6 +163,7 @@ class SkillPage(QScrollArea):
         button.setProperty("flag", _flag(step))
         button.setToolTip(_tooltip(ladder, index))
         button.setAccessibleName(step.name)
+        self._targets.append((step.purchase, button))
         if step.status is StepStatus.OWNED:
             events = ladder.to_remove(index)
             button.clicked.connect(lambda: self.remove.emit(events))
@@ -151,6 +183,9 @@ class SkillPage(QScrollArea):
         stat's steps, e.g. 1 or 3 for Life), wrapping when narrow."""
         steps = STAT_STEPS[stat.stat]
         points = QLabel(str(stat.points))
+        points.setAccessibleName(f"{stat.title}: points")
+        points.setFocusPolicy(Qt.FocusPolicy.ClickFocus)  # Show can focus it
+        self._targets.append((stat.purchase(), points))
         points.setObjectName("statPoints")
         points.setAlignment(Qt.AlignmentFlag.AlignCenter)
         note = QLabel("" if stat.cost is None else f"next point {stat.cost} CP")

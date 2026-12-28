@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from functools import partial
 
-from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPaintEvent
 from PySide6.QtWidgets import (
     QApplication,
@@ -31,12 +31,9 @@ from PySide6.QtWidgets import (
 )
 
 from ..rules import DataSet
+from .flashing import flash
 
 NO_SECOND_CLASS = "None"
-FLASHES = 3
-"""How many times a sheet flashes when something outside it is clicked."""
-FLASH_MS = 110
-"""How long each half of a flash lasts, in milliseconds."""
 SCRIM = QColor(0, 0, 0, 110)
 """The shade over the window behind a sheet."""
 
@@ -132,10 +129,7 @@ class ModalSheet(QWidget):
         self.flashes += 1
         QApplication.beep()
         QApplication.alert(self._window)
-        for half in range(2 * FLASHES):
-            QTimer.singleShot(half * FLASH_MS, partial(self._mark, half % 2 == 0))
-
-        QTimer.singleShot(2 * FLASHES * FLASH_MS, lambda: self._mark(False))
+        flash(self._card, "flash")
 
     def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802 (Qt's name)
         """Dim the window behind the card."""
@@ -196,13 +190,6 @@ class ModalSheet(QWidget):
             self.setGeometry(self._window.rect())
 
         return False
-
-    def _mark(self, on: bool) -> None:
-        """Show the card's border in its flashing colour, or not."""
-        self._card.setProperty("flash", on)
-        style = self._card.style()
-        style.unpolish(self._card)
-        style.polish(self._card)
 
     def _close(self) -> None:
         """Stop covering the window, and go."""

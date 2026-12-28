@@ -5,6 +5,7 @@ character sheet on the right, with the findings under it (see `rules/PLAN.md`, M
 from __future__ import annotations
 
 from collections.abc import Callable
+from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
@@ -15,30 +16,32 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QListWidget,
-    QListWidgetItem,
     QMainWindow,
-    QSizePolicy,
     QSpinBox,
     QSplitter,
     QTabWidget,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
-from ..character import Buy, Replayer
-from ..engine import Purchase, Severity
+from ..character import Buy, GrantFree, Replayer
+from ..character.state import purchase_name
+from ..engine import Purchase
 from ..saves import SaveError
 from .catalogue import skill_tabs
 from .dialogs import ModalSheet, NewCharacterForm, message
+from .findings_panel import FindingsPanel
 from .session import Session
 from .skill_page import SkillPage
-from .view import FindingRow, Summary, findings, summary
+from .view import Summary, approvals, findings, summary
 
 APP_NAME = "TonyLARP Character Creator"
 FILE_FILTER = "Characters (*.yaml *.yml);;All files (*)"
 SHEET_TABS = ("Defence", "Weapons", "Spells", "Miracles")
+FINDINGS_HEIGHT = 240
+"""The open findings' height until they're dragged, in pixels."""
+SHEET_LEAST = 120
+"""The least height the opened findings leave the character sheet, in pixels."""
 """The character sheet's tabs (filled in by later M7 steps)."""
 
 
@@ -65,14 +68,22 @@ class MainWindow(QMainWindow):
             self._sheet.addTab(placeholder, name)
 
         self._findings = FindingsPanel()
+        self._findings.approve.connect(self._approve)
+        self._findings.withdraw.connect(self._withdraw)
+        self._findings.show_event.connect(self.show_event)
         self._dialog: ModalSheet | None = None
         self._closing = False
-        side = QWidget()
-        side_layout = QVBoxLayout(side)
-        side_layout.setContentsMargins(0, 0, 0, 0)
-        side_layout.setSpacing(0)
-        side_layout.addWidget(self._sheet, 1)
-        side_layout.addWidget(self._findings)
+        side = QSplitter(Qt.Orientation.Vertical)  # the findings can be dragged up
+        side.addWidget(self._sheet)
+        side.addWidget(self._findings)
+        side.setStretchFactor(0, 1)
+        side.setStretchFactor(1, 0)
+        side.setChildrenCollapsible(False)
+        side.setHandleWidth(7)
+        side.splitterMoved.connect(self._findings_moved)
+        self._side = side
+        self._findings_height = FINDINGS_HEIGHT
+        self._findings.opened.connect(self._findings_opened)
         self._splitter = QSplitter(Qt.Orientation.Horizontal)
         self._splitter.addWidget(self._skills)
         self._splitter.addWidget(side)
@@ -104,6 +115,11 @@ class MainWindow(QMainWindow):
     def skill_tabs(self) -> QTabWidget:
         """The left-hand tabs: Basics, then the skill categories."""
         return self._skills
+
+    @property
+    def side_splitter(self) -> QSplitter:
+        """The right-hand side: the character sheet above, the findings below."""
+        return self._side
 
     @property
     def basics(self) -> BasicsPage:
@@ -152,7 +168,9 @@ class MainWindow(QMainWindow):
         if place is not None and isinstance(new_page, SkillPage):
             new_page.go_to(place)  # the same scroll position and focused step
 
-        self._findings.show_findings(findings(session.replay))
+        self._findings.show_findings(
+            findings(session.replay), approvals(session.replay)
+        )
         modified = "*" if session.modified else ""
         self.setWindowTitle(f"{session.character.name}{modified} · {APP_NAME}")
         usable = self._dialog is None  # a dialog keeps the menus off
@@ -216,6 +234,50 @@ class MainWindow(QMainWindow):
         """Remove these events from the timeline."""
         self._session.remove(events)
         self.refresh()
+
+    def _findings_opened(self, open_: bool) -> None:
+        """Give the opened findings the height they last had; closed, they take
+        only their bar's (the splitter doesn't shrink them by itself)."""
+        total = sum(self._side.sizes())
+        if open_:
+            height = min(self._findings_height, total - SHEET_LEAST)
+        else:
+            height = self._findings.maximumHeight()
+
+        self._side.setSizes([total - height, height])
+
+    def _findings_moved(self) -> None:
+        """Remember the height the open findings were dragged to."""
+        if self._findings.is_open:
+            self._findings_height = self._side.sizes()[1]
+
+    def _approve(self, index: int, check: str) -> None:
+        """Approve a warning on an event."""
+        self._session.approve(index, check)
+        self.refresh()
+
+    def _withdraw(self, index: int, check: str) -> None:
+        """Withdraw a warning's approval on an event."""
+        self._session.withdraw(index, check)
+        self.refresh()
+
+    def show_event(self, index: int) -> None:
+        """Show what an event bought: its step on its tab (the creation and other
+        events: the Basics tab; a purchase no tab offers yet: say so)."""
+        event = self._session.character.events[index]
+        if not isinstance(event, Buy | GrantFree):
+            self._skills.setCurrentIndex(0)
+            return
+
+        for tab in range(1, self._skills.count()):
+            page = self._skills.widget(tab)
+            if isinstance(page, SkillPage) and page.can_reveal(event.purchase):
+                self._skills.setCurrentIndex(tab)
+                page.reveal(event.purchase)
+                return
+
+        name = purchase_name(event.purchase)
+        self.statusBar().showMessage(f"{name} isn't on a tab yet.", 5000)
 
     def _rename(self, name: str) -> None:
         """Rename the character."""
@@ -407,7 +469,7 @@ class SummaryStrip(QWidget):
 
         classes = " / ".join(shown.classes)
         self._identity.setText(
-            f"<b style='font-size:16pt'>{_escape(shown.name)}</b>"
+            f"<b style='font-size:16pt'>{escape(shown.name)}</b>"
             f" &nbsp;·&nbsp; {shown.race} &nbsp;·&nbsp; {classes} &nbsp;·&nbsp; {guild}"
         )
         left = (
@@ -516,82 +578,10 @@ class BasicsPage(QWidget):
             self.rename.emit(name)
 
 
-class FindingsPanel(QWidget):
-    """The findings: a bar with the counts and the most serious one, opening into the
-    list. It opens by itself when a block appears."""
-
-    def __init__(self) -> None:
-        """An empty, closed panel."""
-        super().__init__()
-        self.setObjectName("findings")
-        self._bar = QToolButton()
-        self._bar.setObjectName("findingsBar")
-        self._bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        self._bar.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self._bar.clicked.connect(self._toggle)
-        self._list = QListWidget()
-        self._list.setObjectName("findingsList")
-        self._list.setWordWrap(True)
-        self._list.setVisible(False)
-        self._list.setMaximumHeight(220)
-        self._had_block = False
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-        layout.addWidget(self._bar)
-        layout.addWidget(self._list)
-        self._rows: list[FindingRow] = []
-
-    @property
-    def is_open(self) -> bool:
-        """Whether the list is showing."""
-        return self._list.isVisibleTo(self)
-
-    def severities(self) -> list[Severity]:
-        """The severity of each finding shown, most serious first."""
-        return [row.severity for row in self._rows]
-
-    def show_findings(self, rows: list[FindingRow]) -> None:
-        """Show these findings (most serious first)."""
-        self._rows = rows
-        counts = {s: sum(r.severity is s for r in rows) for s in Severity}
-        blocks = counts[Severity.BLOCK]
-        if blocks and not self._had_block:
-            self._list.setVisible(True)
-
-        self._had_block = blocks > 0
-        parts = [
-            f"{counts[level]} {level.value}{'s' if counts[level] != 1 else ''}"
-            for level in Severity
-            if counts[level]
-        ]
-        top = rows[0].message if rows and not self.is_open else ""
-        caret = "▾" if self.is_open else "▴"
-        self._bar.setText(f"Findings: {', '.join(parts) or 'none'}   {top}  {caret}")
-        self._list.clear()
-        for row in rows:
-            item = QListWidgetItem(
-                f"{row.severity.value.upper()} · {row.message}\n    {row.event_title}"
-            )
-            item.setData(Qt.ItemDataRole.UserRole, row.index)
-            item.setToolTip(f"Event {row.index}: {row.event_title}")
-            self._list.addItem(item)
-
-    def _toggle(self) -> None:
-        """Open or close the list."""
-        self._list.setVisible(not self.is_open)
-        self.show_findings(self._rows)
-
-
 def with_extension(path: Path) -> Path:
     """A file to save to, with ".yaml" added if it has no extension (e.g. "wren"),
     so that Open lists it."""
     return path if path.suffix else path.with_suffix(".yaml")
-
-
-def _escape(text: str) -> str:
-    """Text made safe for a rich-text label."""
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def run_window(replayer: Replayer, path: Path | None = None) -> MainWindow:

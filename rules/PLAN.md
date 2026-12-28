@@ -1593,8 +1593,23 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    that don't change the state (prerequisites outside the ladder, Path
    restrictions, identity / limits), e.g. Creature Lore locked until Recognise
    Creature Specialisation. `MasteryStep.short` gives the steps' short labels.
-2. **Approving warnings and jumping from findings:** approve a warning on its event
-   (`approved`), click a finding to show its tab and step.
+2. **Approving warnings and jumping from findings** (done, 2026-12-28): each
+   warning in the findings list has Approve (the check is added to its event's
+   `approved`, so it's saved and Undo takes it back); approved warnings are listed
+   after the rest, greyed, with Withdraw. Show on any finding goes to its event's
+   step on its tab (scrolled to, focused, flashed); a stat point shows the stat's
+   row, an event that buys nothing shows Basics, and a purchase no tab offers yet
+   (e.g. a spell) is said so in the status bar. The findings list is its own module
+   (`gui.findings_panel`). Code review fixes: an approval is saved per event and check, so
+   findings of one check on one event are one row; an approval no warning needs now
+   (e.g. an overspend approved, then CP raised) is listed as "not needed" with
+   Withdraw; the list keeps its scroll position and focus across Approve /
+   Withdraw; Show on a stat focuses its points (its +1 may be disabled); flashing
+   is one helper (`gui.flashing`) whose timers stop with a deleted widget (a
+   refresh during a flash raised "already deleted" errors). The character sheet and the
+   findings are a vertical splitter (user): closed, the findings are their bar;
+   open, they can be dragged to any height, and reopen at the height last dragged
+   to (240 px at first).
 3. **Basics:** guild joining / leaving (with its choices), Path, background, MP spent,
    Kingdom Favour later; the History tab (timeline) if kept.
 4. **Magic and Miracles tabs:** school order, spells by school with ritual ladders,

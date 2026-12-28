@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtGui import QAction
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QToolButton
+from PySide6.QtWidgets import QApplication
 
 from tests.helpers import skill
 from tl_character_creator.character import Buy, EarnCP, Replayer
@@ -16,6 +16,8 @@ from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.window import MainWindow, with_extension
 
+from .widgets import step_button
+
 
 @pytest.fixture
 def window(qapp: object, replayer: Replayer) -> MainWindow:
@@ -23,16 +25,6 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])
     session.add(EarnCP(cp=50))
     return MainWindow(session)
-
-
-def step_button(window: MainWindow, name: str) -> QToolButton:
-    """The button of a step, by its full name, on whichever skill page has it."""
-    for page in window.findChildren(SkillPage):
-        for button in page.findChildren(QToolButton):
-            if button.accessibleName() == name:
-                return button
-
-    raise AssertionError(f"no step {name!r}")
 
 
 def test_the_tabs_are_basics_then_the_race_categories(window: MainWindow):

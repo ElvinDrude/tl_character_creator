@@ -1,0 +1,219 @@
+"""The findings under the character sheet: a bar with the counts and the most serious
+finding, opening into the list. Each finding can be shown (its step on its tab), and
+a warning approved; approved warnings are listed after the rest, to withdraw."""
+
+from __future__ import annotations
+
+from functools import partial
+from html import escape
+
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from ..engine import Severity
+from .view import FindingRow
+
+QWIDGETSIZE_MAX = (1 << 24) - 1
+"""Qt's largest widget size (no limit)."""
+
+
+class FindingsPanel(QWidget):
+    """The findings, most serious first, then the approved warnings. It opens by
+    itself when a block appears."""
+
+    approve = Signal(int, str)
+    """Approve a warning: the event's index and the finding's check."""
+    withdraw = Signal(int, str)
+    """Withdraw a warning's approval: the event's index and the finding's check."""
+    show_event = Signal(int)
+    """Show what an event bought: the event's index."""
+    opened = Signal(bool)
+    """The list was opened (True) or closed (False)."""
+
+    def __init__(self) -> None:
+        """An empty, closed panel."""
+        super().__init__()
+        self.setObjectName("findings")
+        self._bar = QToolButton()
+        self._bar.setObjectName("findingsBar")
+        self._bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self._bar.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self._bar.clicked.connect(self._toggle)
+        self._list = QScrollArea()
+        self._list.setObjectName("findingsList")
+        self._list.setWidgetResizable(True)
+        self._list.setWidget(QWidget())  # so there's always one to take
+        self._list.setVisible(False)
+        self._had_block = False
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self._bar)
+        layout.addWidget(self._list)
+        self._rows: list[FindingRow] = []
+        self._approved: list[FindingRow] = []
+        self._frames: list[QFrame] = []
+        self.setMaximumHeight(self._bar.sizeHint().height())  # closed
+
+    @property
+    def is_open(self) -> bool:
+        """Whether the list is showing."""
+        return self._list.isVisibleTo(self)
+
+    def severities(self) -> list[Severity]:
+        """The severity of each finding shown (not the approved ones), most serious
+        first."""
+        return [row.severity for row in self._rows]
+
+    def show_findings(self, rows: list[FindingRow], approved: list[FindingRow]) -> None:
+        """Show these findings (most serious first), then the approved warnings.
+        The list keeps its scroll position, and a focused button's row keeps the
+        focus (the next row's, if its row has gone, e.g. once approved)."""
+        self._rows = rows
+        self._approved = approved
+        blocks = any(r.severity is Severity.BLOCK for r in rows)
+        opening = blocks and not self._had_block
+        self._had_block = blocks
+        self._show_bar()
+        scroll = self._list.verticalScrollBar().value()
+        focused = self._focused()
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(8, 6, 8, 8)
+        layout.setSpacing(4)
+        self._frames = [self._row(row) for row in rows]
+        for frame in self._frames:
+            layout.addWidget(frame)
+
+        if self._approved:
+            heading = QLabel("Approved")
+            heading.setObjectName("muted")
+            layout.addWidget(heading)
+            approved_frames = [self._row(row) for row in self._approved]
+            for frame in approved_frames:
+                layout.addWidget(frame)
+
+            self._frames += approved_frames
+
+        layout.addStretch(1)
+        old = self._list.takeWidget()  # its button may be the one being clicked
+        self._list.setWidget(body)
+        old.deleteLater()
+
+        bar = self._list.verticalScrollBar()
+        bar.setValue(scroll)
+        QTimer.singleShot(0, self._list, partial(bar.setValue, scroll))
+        if focused is not None:
+            self._refocus(*focused)
+
+        if opening:
+            self.set_open(True)
+
+    def set_open(self, open_: bool) -> None:
+        """Open or close the list. Closed, the panel is only its bar (so the sheet
+        above takes the room); open, it can be dragged to any height."""
+        self._list.setVisible(open_)
+        self.setMaximumHeight(
+            QWIDGETSIZE_MAX if open_ else self._bar.sizeHint().height()
+        )
+        self._show_bar()
+        self.opened.emit(open_)
+
+    def _show_bar(self) -> None:
+        """The bar's text: the counts, and (closed) the most serious finding."""
+        counts = {s: sum(r.severity is s for r in self._rows) for s in Severity}
+        parts = [
+            f"{counts[s]} {s.value}{'s' if counts[s] != 1 else ''}"
+            for s in Severity
+            if counts[s]
+        ]
+        extra = f" ({len(self._approved)} approved)" if self._approved else ""
+        top = self._rows[0].message if self._rows and not self.is_open else ""
+        caret = "▾" if self.is_open else "▴"
+        summary = ", ".join(parts) or "none"
+        self._bar.setText(f"Findings: {summary}{extra}   {top}  {caret}")
+
+    def _focused(self) -> tuple[int, str] | None:
+        """The row and the button focused in the list (by its text), if any."""
+        widget = QApplication.focusWidget()
+        if not isinstance(widget, QPushButton):
+            return None
+
+        for position, frame in enumerate(self._frames):
+            if frame.isAncestorOf(widget):
+                return position, widget.text()
+
+        return None
+
+    def _refocus(self, position: int, text: str) -> None:
+        """Focus the button with this text in the row at `position` (or its
+        first button, or the last row's if there are fewer rows now)."""
+        if not self._frames:
+            return
+
+        frame = self._frames[min(position, len(self._frames) - 1)]
+        buttons = frame.findChildren(QPushButton)
+        same = [b for b in buttons if b.text() == text]
+        (same or buttons)[0].setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def _row(self, row: FindingRow) -> QFrame:
+        """One finding: its severity, message and event, and its buttons."""
+        frame = QFrame()
+        frame.setObjectName("finding")
+        frame.setProperty(
+            "severity", "approved" if row.approved else row.severity.value
+        )
+        tag = QLabel(_tag(row))
+        tag.setObjectName("findingTag")
+        message = escape(row.message).replace("\n", "<br>")
+        text = QLabel(f"{message}<br><small>{escape(row.event_title)}</small>")
+        text.setWordWrap(True)
+        text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        layout = QHBoxLayout(frame)
+        layout.setContentsMargins(8, 4, 6, 4)
+        layout.addWidget(tag, 0, Qt.AlignmentFlag.AlignTop)
+        layout.addWidget(text, 1)
+        show = QPushButton("Show")
+        show.setAccessibleName(f"Show: {row.message}")
+        show.setToolTip(f"Show event {row.index}: {row.event_title}")
+        show.clicked.connect(partial(self.show_event.emit, row.index))
+        layout.addWidget(show, 0, Qt.AlignmentFlag.AlignTop)
+        if row.approved:
+            withdraw = QPushButton("Withdraw")
+            withdraw.setAccessibleName(f"Withdraw: {row.message}")
+            withdraw.setToolTip("Withdraw this approval")
+            withdraw.clicked.connect(partial(self.withdraw.emit, row.index, row.check))
+            layout.addWidget(withdraw, 0, Qt.AlignmentFlag.AlignTop)
+        elif row.severity is Severity.WARNING:
+            approve = QPushButton("Approve")
+            approve.setAccessibleName(f"Approve: {row.message}")
+            approve.setToolTip(
+                "Approve it (e.g. as the Character Ref agreed): saved on the event"
+            )
+            approve.clicked.connect(partial(self.approve.emit, row.index, row.check))
+            layout.addWidget(approve, 0, Qt.AlignmentFlag.AlignTop)
+
+        return frame
+
+    def _toggle(self) -> None:
+        """Open or close the list."""
+        self.set_open(not self.is_open)
+
+
+def _tag(row: FindingRow) -> str:
+    """A finding's tag: its severity, or how it was approved."""
+    if not row.needed:
+        return "NOT NEEDED"
+
+    return "APPROVED" if row.approved else row.severity.value.upper()

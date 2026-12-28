@@ -2,8 +2,9 @@
 
 from tests.helpers import play, skill
 from tl_character_creator.character import Created, EarnCP, Replayer
+from tl_character_creator.character.state import EventFinding
 from tl_character_creator.engine import CostEngine, Severity
-from tl_character_creator.gui.view import event_title, findings, summary
+from tl_character_creator.gui.view import approvals, event_title, findings, summary
 
 WARRIOR = Created(race="Human", classes=["Warrior"])
 
@@ -51,3 +52,40 @@ def test_event_titles():
     assert event_title(WARRIOR) == "Created: Human Warrior"
     assert event_title(skill("Ambidexterity")) == "Bought Ambidexterity"
     assert event_title(EarnCP(cp=10)) == "Earn cp"
+
+
+def test_approved_warnings_are_listed_apart(replayer: Replayer, engine: CostEngine):
+    """An approved warning is listed among the approvals, marked approved."""
+    overspent = skill("Ambidexterity", approved=["not_enough_cp"])  # pyright: ignore[reportArgumentType]
+    rows = approvals(play(replayer, WARRIOR, skill("Strength"), overspent))
+    assert [(row.index, row.check, row.approved) for row in rows] == [
+        (2, "not_enough_cp", True)
+    ]
+
+
+def test_findings_of_one_check_on_one_event_are_one_row(
+    replayer: Replayer, engine: CostEngine
+):
+    """Two warnings with the same check on one event are approved together (an
+    approval is saved per check), so they're one row with both messages."""
+    replay = play(replayer, WARRIOR, skill("Ambidexterity"))
+    twice = [
+        EventFinding(check="request", severity=Severity.WARNING, message=text)
+        for text in ("asked once", "asked again")
+    ]
+    replay.results[1] = replay.results[1].model_copy(update={"findings": twice})
+    rows = findings(replay)
+    assert [(row.check, row.message) for row in rows] == [
+        ("request", "asked once\nasked again")
+    ]
+
+
+def test_an_approval_no_warning_needs_is_listed(replayer: Replayer, engine: CostEngine):
+    """An overspend approved, then CP earned raised: the approval is still saved, so
+    it's listed as not needed now (to withdraw)."""
+    overspent = skill("Ambidexterity", approved=["not_enough_cp"])  # pyright: ignore[reportArgumentType]
+    rich = Created(race="Human", classes=["Warrior"], cp=100)
+    rows = approvals(play(replayer, rich, skill("Strength"), overspent))
+    assert [(row.index, row.check, row.needed) for row in rows] == [
+        (2, "not_enough_cp", False)
+    ]
