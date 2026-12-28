@@ -12,9 +12,25 @@ from __future__ import annotations
 from collections.abc import Collection
 from pathlib import Path
 
-from ..character import Character, CharacterCheck, Created, Event, Replay, Replayer
+from ..character import (
+    Character,
+    CharacterCheck,
+    Created,
+    EarnCP,
+    Event,
+    GuildJoining,
+    JoinGuild,
+    LeaveGuild,
+    Replay,
+    Replayer,
+)
 from ..engine import Check
+from ..rules.characters import rank_of
 from ..saves import load_character, save_character
+
+JOINING_CP = "CP earned since joining the guild (sets the Guild Rank)"
+"""The note on the CP the session puts just after a guild joining, to give the
+character a Guild Rank below their Rank (`Session.set_guild_rank`)."""
 
 
 class Session:
@@ -137,23 +153,155 @@ class Session:
                 [created.model_copy(update={"cp": cp}), *self._character.events[1:]]
             )
 
-    def approve(self, index: int, check: str) -> None:
-        """Approve a warning on an event (by its check, e.g. "request"), as the
-        Character Ref or the player does: saved on the event (`approved`)."""
-        event = self._character.events[index]
-        value = check_named(check)
-        if value not in event.approved:
-            self._replace_event(
-                index, event.model_copy(update={"approved": [*event.approved, value]})
-            )
+    def set_background(self, background: str | None) -> None:
+        """Set the background chosen at creation (None: none)."""
+        self._set_created(background=background)
 
-    def withdraw(self, index: int, check: str) -> None:
-        """Withdraw a warning's approval on an event."""
-        event = self._character.events[index]
+    def set_path(self, path: str | None) -> None:
+        """Set the Path followed from creation (None: set by the first miracle)."""
+        self._set_created(path=path)
+
+    @property
+    def guild_joined_at(self) -> int | None:
+        """The index of the event the current guild was joined at (0: at
+        creation), if the character is in a guild."""
+        if self._replay.state.guild is None:
+            return None
+
+        events = self._character.events
+        joined = [i for i, e in enumerate(events) if isinstance(e, JoinGuild)]
+        return joined[-1] if joined else 0
+
+    def join_guild(self, joining: GuildJoining | None, from_creation: bool) -> None:
+        """Join a guild (None: no guild). From creation, the character has been in
+        it all along: it's the creation's guild, and later joins and leavings go.
+        Otherwise from now on: the current guild is left and the new one joined at
+        the end of the timeline."""
+        events = list(self._character.events)
+        if from_creation:
+            created = self._character.created.model_copy(update={"joins": joining})
+            kept = [
+                e
+                for e in events[1:]
+                if not isinstance(e, JoinGuild | LeaveGuild) and not _joining_cp(e)
+            ]
+            self._change([created, *kept])
+            return
+
+        if self._replay.state.guild is not None:
+            events.append(LeaveGuild())
+
+        if joining is not None:
+            events.append(JoinGuild(**joining.model_dump()))
+
+        self._change(events)
+
+    def set_guild_rank(self, guild_rank: int) -> None:
+        """Set the Guild Rank in the current guild, by moving CP from before joining
+        it to after (`JOINING_CP`): Guild Rank is the Rank since joining. A guild
+        joined at creation (Guild Rank = Rank) becomes one joined just after it."""
+        joined = self.guild_joined_at
+        if joined is None:
+            raise ValueError("the character isn't in a guild")
+
+        state = self._replay.state
+        if not 1 <= guild_rank <= state.rank:
+            raise ValueError(f"Guild Rank must be from 1 to {state.rank}")
+
+        if guild_rank == state.guild_rank:
+            return
+
+        events = list(self._character.events)
+        created = self._character.created
+        if joined == 0:  # the creation's guild becomes one joined just after it
+            joining = created.joins
+            assert joining is not None  # in a guild, joined at creation
+            created = created.model_copy(update={"joins": None})
+            events[0] = created
+            events.insert(1, JoinGuild(**joining.model_dump()))
+            joined = 1
+            rank_at_joining = rank_of(created.cp)
+        else:
+            rank_at_joining = self._replay.results[joined].rank
+
+        shift = 10 * (rank_at_joining - (state.rank - guild_rank))
+        follows = events[joined + 1] if joined + 1 < len(events) else None
+        before = _joining_cp(follows) if follows is not None else 0
+        if before + shift < 0:
+            raise ValueError("that Guild Rank needs CP earned elsewhere")
+
+        changed: list[Event | None] = [*events]
+        changed[0] = created.model_copy(
+            update={"cp": created.cp - min(shift, created.cp)}
+        )
+        left = shift - min(shift, created.cp)  # still to take from before joining
+        for k in range(joined - 1, 0, -1):  # earlier "since joining" CP, latest first
+            event = events[k]
+            if left > 0 and isinstance(event, EarnCP) and _joining_cp(event):
+                taken = min(left, event.cp)
+                left -= taken
+                kept = event.cp - taken
+                changed[k] = event.model_copy(update={"cp": kept}) if kept else None
+
+        if left > 0:
+            raise ValueError("that Guild Rank needs more CP before joining")
+
+        if before:
+            changed[joined + 1] = None
+
+        if before + shift:
+            changed.insert(joined + 1, EarnCP(cp=before + shift, note=JOINING_CP))
+
+        self._change([e for e in changed if e is not None])
+
+    def move(self, index: int, by: int) -> None:
+        """Move an event earlier (`by` < 0) or later in the timeline (not before the
+        creation, which stays first)."""
+        order = list(range(len(self._character.events)))
+        to = index + by
+        if index == 0 or not 1 <= to < len(order):
+            raise ValueError("the creation stays first, and events stay in the list")
+
+        order.insert(to, order.pop(index))
+        self.reorder(order)
+
+    def reorder(self, order: list[int]) -> None:
+        """Put the events in this order (their indexes now, each once; the creation
+        stays first)."""
+        events = self._character.events
+        if sorted(order) != list(range(len(events))) or order[:1] != [0]:
+            raise ValueError("the creation stays first, and events stay in the list")
+
+        if order != sorted(order):
+            self._change([events[i] for i in order])
+
+    def approve(self, indexes: Collection[int], check: str) -> None:
+        """Approve a warning on events (by its check, e.g. "request"), as the
+        Character Ref or the player does: saved on each event (`approved`). One
+        change, however many events (e.g. a run of Life points' overspends)."""
         value = check_named(check)
-        if value in event.approved:
-            kept = [a for a in event.approved if a != value]
-            self._replace_event(index, event.model_copy(update={"approved": kept}))
+        events = list(self._character.events)
+        for index in indexes:
+            event = events[index]
+            if value not in event.approved:
+                approved = [*event.approved, value]
+                events[index] = event.model_copy(update={"approved": approved})
+
+        if events != self._character.events:
+            self._change(events)
+
+    def withdraw(self, indexes: Collection[int], check: str) -> None:
+        """Withdraw a warning's approval on events (one change)."""
+        value = check_named(check)
+        events = list(self._character.events)
+        for index in indexes:
+            event = events[index]
+            if value in event.approved:
+                kept = [a for a in event.approved if a != value]
+                events[index] = event.model_copy(update={"approved": kept})
+
+        if events != self._character.events:
+            self._change(events)
 
     def rename(self, name: str) -> None:
         """Change the character's name."""
@@ -171,6 +319,12 @@ class Session:
         if self._redo:
             self._undo.append(self._character)
             self._show(self._redo.pop())
+
+    def _set_created(self, **changes: object) -> None:
+        """Change the creation (e.g. its background)."""
+        created = self._character.created
+        if any(getattr(created, k) != v for k, v in changes.items()):
+            self._replace_event(0, created.model_copy(update=changes))
 
     def _replace_event(self, index: int, event: Event) -> None:
         """Put `event` in the timeline in place of event `index`."""
@@ -200,3 +354,9 @@ def check_named(name: str) -> Check | CharacterCheck:
         return Check(name)
     except ValueError:
         return CharacterCheck(name)
+
+
+def _joining_cp(event: Event) -> int:
+    """The CP of the session's own "earned since joining" event (0 for any other
+    event)."""
+    return event.cp if isinstance(event, EarnCP) and event.note == JOINING_CP else 0

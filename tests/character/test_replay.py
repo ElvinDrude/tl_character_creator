@@ -275,3 +275,16 @@ def test_an_adjustment_counts_for_rank_if_it_says_so(replayer: Replayer) -> None
     ranked = play(replayer, warrior, Adjustment(cp=20, counts_for_rank=True))
     assert (bonus.state.rank, bonus.state.cp_available) == (10, 120)
     assert (ranked.state.rank, ranked.state.cp_available) == (12, 120)
+
+
+def test_each_event_records_the_rank_before_it(replayer: Replayer) -> None:
+    """A result carries the character's Rank just before its event: 0 before the
+    creation, 2 with the starting 20 CP, 5 once 30 more are earned."""
+    replay = play(
+        replayer,
+        Created(race="Human", classes=["Warrior"]),
+        skill("Ambidexterity"),
+        EarnCP(cp=30),
+        skill("Set Broken Bone"),
+    )
+    assert [result.rank for result in replay.results] == [0, 2, 2, 5]

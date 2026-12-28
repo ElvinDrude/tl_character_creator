@@ -117,6 +117,8 @@ class EventResult(FrozenModel):
 
     index: int
     event: Event
+    rank: int = 0
+    """The character's Rank just before the event."""
     cost: int = 0
     """CP spent by this event: the change in CP spent (negative: refunded)."""
     findings: list[EventFinding] = Field(default_factory=list[EventFinding])
@@ -195,6 +197,7 @@ def apply(
     """Apply one event, returning its result: its findings (warnings approved on the
     event marked so) and the CP it spent (the change in CP spent)."""
     spent = state.cp_spent
+    rank = state.rank
     findings = _handle(event, index, state, engine)
     approved = {str(a) for a in event.approved}
     findings = [
@@ -204,7 +207,9 @@ def apply(
         for f in findings
     ]
     cost = state.cp_spent - spent
-    return EventResult(index=index, event=event, cost=cost, findings=findings)
+    return EventResult(
+        index=index, event=event, rank=rank, cost=cost, findings=findings
+    )
 
 
 def _handle(

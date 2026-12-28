@@ -5,32 +5,32 @@ character sheet on the right, with the findings under it (see `rules/PLAN.md`, M
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QFileDialog,
-    QFormLayout,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
     QMainWindow,
-    QSpinBox,
     QSplitter,
     QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from ..character import Buy, GrantFree, Replayer
+from ..character import Buy, GrantFree, GuildJoining, JoinGuild, Replayer
 from ..character.state import purchase_name
 from ..engine import Purchase
 from ..saves import SaveError
-from .catalogue import skill_tabs
+from .basics import BasicsPage, GuildForm
+from .catalogue import categories, owned_counts, skill_tab
 from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
+from .history_page import HistoryPage
 from .session import Session
 from .skill_page import SkillPage
 from .view import Summary, approvals, findings, summary
@@ -56,9 +56,18 @@ class MainWindow(QMainWindow):
         self._skills = QTabWidget()
         self._skills.setDocumentMode(True)
         self._skills.setUsesScrollButtons(True)
-        self._basics = BasicsPage()
+        backgrounds = [b.name for b in session.replayer.engine.dataset.backgrounds]
+        self._basics = BasicsPage(backgrounds)
         self._basics.rename.connect(self._rename)
         self._basics.cp_earned.connect(self._set_cp_earned)
+        self._basics.background.connect(self._set_background)
+        self._basics.path.connect(self._set_path)
+        self._basics.change_guild.connect(self.change_guild)
+        self._basics.guild_rank.connect(self._set_guild_rank)
+        self._history = HistoryPage()
+        self._history.show_event.connect(self.show_event)
+        self._history.reorder.connect(self._reorder)
+        self._history.remove.connect(self._remove)
         self._sheet = QTabWidget()
         self._sheet.setDocumentMode(True)
         for name in SHEET_TABS:
@@ -142,26 +151,35 @@ class MainWindow(QMainWindow):
         engine = session.replayer.engine
         shown = summary(session.character.name, session.replay, engine)
         self._summary.show_summary(shown)
-        self._basics.show_summary(shown, session.minimum_cp_earned)
+        section = engine.class_section(session.replay.state.context())
+        self._basics.show_basics(
+            shown, session.character.created, session.minimum_cp_earned, section
+        )
         current = self._skills.currentIndex()
         shown_page = self._skills.currentWidget()
         place = shown_page.place() if isinstance(shown_page, SkillPage) else None
-        while self._skills.count() > 1:  # Basics (tab 0) stays, keeping its focus
-            page = self._skills.widget(1)
-            self._skills.removeTab(1)  # takes the page out, but keeps it: drop it
-            if page is not None:
+        for index in reversed(range(self._skills.count())):  # Basics, History stay
+            page = self._skills.widget(index)
+            if isinstance(page, SkillPage):
+                self._skills.removeTab(index)  # takes the page out: drop it too
                 page.setParent(None)
                 page.deleteLater()
 
         if self._skills.count() == 0:
             self._skills.addTab(self._basics, "Basics")
+            self._skills.addTab(self._history, "History")
 
-        for tab in skill_tabs(session.replay, engine):
-            page = SkillPage(tab)
+        race = engine.dataset.race(session.replay.state.race)
+        owned = owned_counts(session.replay, engine)
+        for offset, category in enumerate(categories(race)):
+            load = partial(skill_tab, session.replay, engine, category)
+            page = SkillPage(category, load)
             page.buy.connect(self._buy)
             page.remove.connect(self._remove)
-            count = f"  {tab.owned}" if tab.owned else ""
-            self._skills.addTab(page, f"{tab.category}{count}")
+            count = f"  {owned[category]}" if owned[category] else ""
+            self._skills.insertTab(1 + offset, page, f"{category}{count}")
+
+        self._history.show_history(session.replay)
 
         self._skills.setCurrentIndex(max(0, current))
         new_page = self._skills.currentWidget()
@@ -230,6 +248,70 @@ class MainWindow(QMainWindow):
             self._session.set_cp_earned(total)
             self.refresh()
 
+    def _set_background(self, background: str | None) -> None:
+        """Set the background chosen at creation."""
+        self._session.set_background(background)
+        self.refresh()
+
+    def _set_path(self, path: str | None) -> None:
+        """Set the Path followed from creation."""
+        self._session.set_path(path)
+        self.refresh()
+
+    def _set_guild_rank(self, guild_rank: int) -> None:
+        """Set the Guild Rank in the current guild."""
+        state = self._session.replay.state
+        if state.guild is None or guild_rank == state.guild_rank:
+            return
+
+        try:
+            self._session.set_guild_rank(guild_rank)
+        except ValueError as error:
+            self._message("Can't set the Guild Rank", str(error))
+
+        self.refresh()
+
+    def change_guild(self) -> None:
+        """Ask for a guild (or none) and its choices, and whether from creation or
+        from now on, then join it."""
+        joining = self._current_joining()
+        classes = list(self._session.replay.state.classes)
+        form = GuildForm(self._session.replayer.engine, classes, joining)
+        sheet = ModalSheet(self, "Guild", form, ("Join", "Cancel"))
+
+        def join() -> None:
+            """Join the guild chosen."""
+            chosen, from_creation = form.choice()
+            self._session.join_guild(chosen, from_creation)
+            self.refresh()
+
+        sheet.accepted.connect(join)
+        self._show_dialog(sheet)
+
+    def _current_joining(self) -> GuildJoining | None:
+        """The current guild as it was joined (with its subtype and choices)."""
+        joined = self._session.guild_joined_at
+        if joined is None:
+            return None
+
+        event = self._session.character.events[joined]
+        if isinstance(event, JoinGuild):
+            return GuildJoining(
+                **event.model_dump(include={"guild", "subtype", "choices"})
+            )
+
+        return self._session.character.created.joins
+
+    def _reorder(self, order: list[int]) -> None:
+        """Put the events in a new order (from the History tab)."""
+        self._session.reorder(order)
+        self.refresh()
+
+    @property
+    def history(self) -> HistoryPage:
+        """The History tab."""
+        return self._history
+
     def _remove(self, events: list[int]) -> None:
         """Remove these events from the timeline."""
         self._session.remove(events)
@@ -251,14 +333,14 @@ class MainWindow(QMainWindow):
         if self._findings.is_open:
             self._findings_height = self._side.sizes()[1]
 
-    def _approve(self, index: int, check: str) -> None:
-        """Approve a warning on an event."""
-        self._session.approve(index, check)
+    def _approve(self, indexes: list[int], check: str) -> None:
+        """Approve a warning on events."""
+        self._session.approve(indexes, check)
         self.refresh()
 
-    def _withdraw(self, index: int, check: str) -> None:
-        """Withdraw a warning's approval on an event."""
-        self._session.withdraw(index, check)
+    def _withdraw(self, indexes: list[int], check: str) -> None:
+        """Withdraw a warning's approval on events."""
+        self._session.withdraw(indexes, check)
         self.refresh()
 
     def show_event(self, index: int) -> None:
@@ -488,94 +570,6 @@ class SummaryStrip(QWidget):
                 f"{name} <b>{value}</b>" for name, value in shown.stats
             )
         )
-
-
-class BasicsPage(QWidget):
-    """Who the character is: the name and CP earned (editable), the creation's race
-    and classes, the guild."""
-
-    rename = Signal(str)
-    cp_earned = Signal(int)
-    """The CP earned asked for (see `Session.set_cp_earned`)."""
-
-    def __init__(self) -> None:
-        """An empty page."""
-        super().__init__()
-        self._name = QLineEdit()
-        self._name.setAccessibleName("Name")
-        self._name.editingFinished.connect(self._send_name)
-        self._shown_name = ""
-        self._race = QLabel()
-        self._classes = QLabel()
-        self._guild = QLabel()
-        self._earned = QSpinBox()
-        self._earned.setRange(0, 100_000)
-        self._earned.setAccessibleName("CP earned")
-        self._earned.setKeyboardTracking(False)  # on Enter / leaving, not per digit
-        self._earned.valueChanged.connect(self.cp_earned.emit)
-        form = QFormLayout()
-        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
-        form.addRow("Name", self._name)
-        form.addRow("Race", self._race)
-        form.addRow("Class", self._classes)
-        form.addRow("Guild", self._guild)
-        form.addRow("CP earned", self._earned)
-        self._name.setMinimumWidth(280)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 16)
-        title = QLabel("Basics")
-        title.setObjectName("pageTitle")
-        layout.addWidget(title)
-        note = QLabel(
-            "Race and class are fixed at creation. CP earned are the character's "
-            "from creation, so every purchase is checked against them. Choosing a "
-            "guild, a Path and a background comes in a later step."
-        )
-        note.setObjectName("muted")
-        note.setWordWrap(True)
-        layout.addWidget(note)
-        layout.addLayout(form)
-        layout.addStretch(1)
-
-    @property
-    def name_edit(self) -> QLineEdit:
-        """The name field."""
-        return self._name
-
-    @property
-    def cp_earned_edit(self) -> QSpinBox:
-        """The CP earned field."""
-        return self._earned
-
-    def commit(self) -> None:
-        """Send any edit still being typed (e.g. before saving or closing)."""
-        self._earned.interpretText()  # sends `cp_earned` if the number changed
-        self._send_name()
-
-    def show_summary(self, shown: Summary, least_cp: int) -> None:
-        """Show the character's basics (CP earned can't go below `least_cp`). A
-        name being typed is left alone, unless the character's name has changed
-        (e.g. by Undo)."""
-        if shown.name != self._shown_name or not self._name.hasFocus():
-            self._name.setText(shown.name)
-
-        self._shown_name = shown.name
-
-        self._race.setText(shown.race)
-        self._classes.setText(" / ".join(shown.classes))
-        self._guild.setText(shown.guild or "No guild")
-        self._earned.blockSignals(True)  # showing, not asking
-        self._earned.setMinimum(least_cp)
-        self._earned.setValue(shown.cp_earned)
-        self._earned.blockSignals(False)
-
-    def _send_name(self) -> None:
-        """Ask for the name typed, if it's new; a blank name puts the old one back."""
-        name = self._name.text().strip()
-        if not name:
-            self._name.setText(self._shown_name)
-        elif name != self._shown_name:
-            self.rename.emit(name)
 
 
 def with_extension(path: Path) -> Path:

@@ -1,10 +1,27 @@
 """The summary strip and the findings list, worked out from a replay."""
 
 from tests.helpers import play, skill
-from tl_character_creator.character import Created, EarnCP, Replayer
+from tl_character_creator.character import (
+    Buy,
+    Created,
+    EarnCP,
+    GuildJoining,
+    JoinGuild,
+    LeaveGuild,
+    Replayer,
+    SpendCP,
+)
 from tl_character_creator.character.state import EventFinding
-from tl_character_creator.engine import CostEngine, Severity
-from tl_character_creator.gui.view import approvals, event_title, findings, summary
+from tl_character_creator.engine import CostEngine, Severity, StatPurchase
+from tl_character_creator.gui.view import (
+    approvals,
+    event_title,
+    event_titles,
+    findings,
+    history_rows,
+    summary,
+)
+from tl_character_creator.rules.stats import Stat
 
 WARRIOR = Created(race="Human", classes=["Warrior"])
 
@@ -51,7 +68,8 @@ def test_event_titles():
     """Events are described briefly."""
     assert event_title(WARRIOR) == "Created: Human Warrior"
     assert event_title(skill("Ambidexterity")) == "Bought Ambidexterity"
-    assert event_title(EarnCP(cp=10)) == "Earn cp"
+    assert event_title(EarnCP(cp=10)) == "Earned 10 CP"
+    assert event_title(SpendCP(cp=4, note="old skill")) == "Spent 4 CP: old skill"
 
 
 def test_approved_warnings_are_listed_apart(replayer: Replayer, engine: CostEngine):
@@ -89,3 +107,54 @@ def test_an_approval_no_warning_needs_is_listed(replayer: Replayer, engine: Cost
     assert [(row.index, row.check, row.needed) for row in rows] == [
         (2, "not_enough_cp", False)
     ]
+
+
+def test_titles_name_the_guilds_joined_and_left():
+    """The creation's title names the guild it joins; a leaving names the guild
+    left (the last one joined), which the event itself doesn't record."""
+    guards = Created(
+        race="Human", classes=["Warrior"], joins=GuildJoining(guild="Guards")
+    )
+    titles = event_titles(
+        [guards, LeaveGuild(), JoinGuild(guild="Wardens"), LeaveGuild()]
+    )
+    assert titles == [
+        "Created: Human Warrior, in the Guards",
+        "Left the Guards",
+        "Joined the Wardens",
+        "Left the Wardens",
+    ]
+
+
+def test_points_bought_one_after_another_share_a_history_row(replayer: Replayer):
+    """Three Mana points in a row are one row (their CP added up); Mana bought
+    again later is a row of its own, as is Life after it."""
+    mana = Buy(purchase=StatPurchase(stat=Stat.MANA))
+    life = Buy(purchase=StatPurchase(stat=Stat.LIFE))
+    replay = play(
+        replayer, WARRIOR, mana, mana, mana, skill("Ambidexterity"), mana, life, life
+    )
+    rows = history_rows(replay)
+    assert [(row.indexes, row.title) for row in rows] == [
+        ([0], "Created: Human Warrior"),
+        ([1, 2, 3], "Bought 3 mana points"),
+        ([4], "Bought Ambidexterity"),
+        ([5], "Bought mana point"),
+        ([6, 7], "Bought 2 life points"),
+    ]
+    assert rows[1].cost == sum(r.cost for r in replay.results[1:4])
+    assert rows[-1].spent == replay.state.cp_spent
+
+
+def test_a_runs_overspends_are_one_finding(replayer: Replayer):
+    """Five Life points bought past the CP earned: one overspend finding for the
+    run (on all five events), with the last point's message (the total overspent)
+    and the run's title."""
+    life = Buy(purchase=StatPurchase(stat=Stat.LIFE))
+    replay = play(replayer, WARRIOR, skill("Strength"), *[life] * 5)
+    rows = [row for row in findings(replay) if row.check == "not_enough_cp"]
+    assert len(rows) == 1
+    assert rows[0].indexes == [2, 3, 4, 5, 6]
+    assert rows[0].event_title == "Bought 5 life points"
+    last = replay.results[6].findings[0].message
+    assert rows[0].message == last

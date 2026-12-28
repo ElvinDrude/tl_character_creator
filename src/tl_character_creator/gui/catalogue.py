@@ -216,10 +216,42 @@ class SkillTab(FrozenModel):
 
 def skill_tabs(replay: Replay, engine: CostEngine) -> list[SkillTab]:
     """The race's skill table, category by category, for the character as replayed."""
+    race = engine.dataset.race(replay.state.race)
+    return [skill_tab(replay, engine, category) for category in categories(race)]
+
+
+def categories(race: Race) -> list[str]:
+    """The categories of a race's skill table, in its order."""
+    return list(dict.fromkeys(row.category for row in race.skills))
+
+
+def skill_tab(replay: Replay, engine: CostEngine, category: str) -> SkillTab:
+    """One category of the race's skill table, for the character as replayed."""
+    state = replay.state
+    return _tab(category, engine.dataset.race(state.race), state, engine)
+
+
+def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
+    """The steps owned in each category (what `SkillTab.owned` counts), worked out
+    from what the character holds, without pricing anything: for the tab labels of
+    tabs not built yet."""
     state = replay.state
     race = engine.dataset.race(state.race)
-    categories = list(dict.fromkeys(row.category for row in race.skills))
-    return [_tab(category, race, state, engine) for category in categories]
+    counts = dict.fromkeys(categories(race), 0)
+    for held in state.held():
+        purchase = held.purchase
+        if not isinstance(purchase, SkillPurchase):
+            continue
+
+        try:
+            row = race.skill(purchase.skill)
+        except KeyError:  # a name the rules don't have (a block on its event)
+            continue
+
+        if not _offered_elsewhere(row):
+            counts[row.category] += 1
+
+    return counts
 
 
 def _tab(

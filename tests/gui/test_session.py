@@ -5,10 +5,16 @@ from pathlib import Path
 import pytest
 
 from tests.helpers import skill, weapon_skill
-from tl_character_creator.character import CharacterCheck, EarnCP, Replayer
+from tl_character_creator.character import (
+    Buy,
+    CharacterCheck,
+    EarnCP,
+    GuildJoining,
+    Replayer,
+)
 from tl_character_creator.engine import Check
 from tl_character_creator.gui.session import Session, check_named
-from tl_character_creator.gui.view import findings
+from tl_character_creator.gui.view import event_title, findings
 from tl_character_creator.rules.skill_names import SkillChain
 from tl_character_creator.rules.weapons import WeaponType
 
@@ -122,7 +128,7 @@ def test_approving_a_warning_saves_it_on_the_event(replayer: Replayer, tmp_path:
     saved); withdrawing it, or undoing, takes it off."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])
     session.add(skill("Strength"), skill("Ambidexterity"))  # 30 of 20 CP
-    session.approve(2, "not_enough_cp")
+    session.approve([2], "not_enough_cp")
     assert session.character.events[2].approved == ["not_enough_cp"]
     assert not any(f.check == "not_enough_cp" for f in findings(session.replay))
     path = tmp_path / "wren.yaml"
@@ -130,7 +136,7 @@ def test_approving_a_warning_saves_it_on_the_event(replayer: Replayer, tmp_path:
     assert Session.open(replayer, path).character.events[2].approved == [
         "not_enough_cp"
     ]
-    session.withdraw(2, "not_enough_cp")
+    session.withdraw([2], "not_enough_cp")
     assert session.character.events[2].approved == []
     session.undo()
     assert session.character.events[2].approved == ["not_enough_cp"]
@@ -142,3 +148,130 @@ def test_a_check_is_named_by_its_value():
     assert check_named("not_enough_cp") is CharacterCheck.NOT_ENOUGH_CP
     with pytest.raises(ValueError, match="nonsense"):
         check_named("nonsense")
+
+
+def test_background_and_path_are_the_creations(replayer: Replayer):
+    """Background and Path are set on the creation (and can be undone)."""
+    session = Session.new(replayer, "Wren", "Human", ["Priest"])
+    session.set_background("Villager")
+    session.set_path("Justice")
+    created = session.character.created
+    assert (created.background, created.path) == ("Villager", "Justice")
+    assert session.replay.state.path == "Justice"
+    session.undo()
+    assert session.character.created.path is None
+
+
+PATHFINDERS = GuildJoining(
+    guild="Pathfinders", choices={"pathfinder_weapon_chain": ["Dagger"]}
+)
+"""The Pathfinders, with the half-cost Dagger chain."""
+
+
+def dagger_cost(session: Session) -> int:
+    """What the character's Dagger Proficiency cost."""
+    return next(r.cost for r in session.replay.results if isinstance(r.event, Buy))
+
+
+def test_a_guild_joined_from_creation_reprices_everything(replayer: Replayer):
+    """From creation, the guild is the creation's: Dagger Proficiency bought before
+    is re-priced at the Pathfinders' half cost, and later joinings go."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Dagger Proficiency"))
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=False)
+    session.join_guild(PATHFINDERS, from_creation=True)
+    assert session.character.created.joins == PATHFINDERS
+    assert [type(e).__name__ for e in session.character.events] == ["Created", "Buy"]
+    assert dagger_cost(session) == 1  # 2 for a Human Warrior, halved
+
+
+def test_a_guild_joined_from_now_on_leaves_earlier_prices(replayer: Replayer):
+    """From now on, the current guild is left and the new one joined at the end:
+    the Dagger Proficiency bought before keeps its price."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    session.add(skill("Dagger Proficiency"))
+    session.join_guild(PATHFINDERS, from_creation=False)
+    names = [type(e).__name__ for e in session.character.events]
+    assert names == ["Created", "Buy", "LeaveGuild", "JoinGuild"]
+    assert dagger_cost(session) == 2
+    assert session.replay.state.guild is not None
+    assert session.replay.state.guild.guild == "Pathfinders"
+
+
+def test_guild_rank_can_be_set_below_rank(replayer: Replayer):
+    """Guild Rank 5 at Rank 20: the guild is joined after creation, with the CP
+    earned since joining after it; purchases still see all 200 CP. Setting CP
+    earned keeps the Guild Rank."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(200)
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    session.add(skill("Ambidexterity"))
+    session.set_guild_rank(5)
+    state = session.replay.state
+    assert (state.rank, state.guild_rank, state.cp_total) == (20, 5, 200)
+    names = [type(e).__name__ for e in session.character.events]
+    assert names == ["Created", "JoinGuild", "EarnCP", "Buy"]
+    session.set_cp_earned(300)
+    assert session.replay.state.guild_rank == 5
+    with pytest.raises(ValueError, match="from 1 to 30"):
+        session.set_guild_rank(31)
+
+
+def test_guild_rank_in_a_guild_joined_later(replayer: Replayer):
+    """A guild joined from now on starts at Guild Rank 1; setting it higher takes
+    CP from before its joining, the earlier guild's CP since joining included."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(200)
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    session.set_guild_rank(20)  # all 200 CP after joining the Guards
+    session.join_guild(GuildJoining(guild="Wardens"), from_creation=False)
+    assert session.replay.state.guild_rank == 1
+    session.set_guild_rank(4)
+    state = session.replay.state
+    assert (state.rank, state.guild_rank, state.cp_total) == (20, 4, 200)
+
+
+def test_events_can_be_moved_but_not_before_the_creation(replayer: Replayer):
+    """An event moves earlier or later; the creation stays first."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Ambidexterity"), EarnCP(cp=10))
+    session.move(2, -1)
+    assert [type(e).__name__ for e in session.character.events] == [
+        "Created",
+        "EarnCP",
+        "Buy",
+    ]
+    with pytest.raises(ValueError, match="creation stays first"):
+        session.move(1, -1)
+
+
+def test_events_can_be_reordered_all_at_once(replayer: Replayer):
+    """A new order of the events' indexes puts them in that order; the creation
+    stays first, and every event must be there once."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Ambidexterity"), EarnCP(cp=10), skill("Set Broken Bone"))
+    session.reorder([0, 3, 1, 2])
+    titles = [event_title(e) for e in session.character.events]
+    assert titles == [
+        "Created: Human Warrior",
+        "Bought Set Broken Bone",
+        "Bought Ambidexterity",
+        "Earned 10 CP",
+    ]
+    for wrong in ([1, 0, 2, 3], [0, 1, 2], [0, 1, 1, 2]):
+        with pytest.raises(ValueError, match="creation stays first"):
+            session.reorder(wrong)
+
+
+def test_a_warning_is_approved_on_every_event_of_a_run_at_once(replayer: Replayer):
+    """Approving one check on several events is one change (one Undo)."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Strength"), skill("Ambidexterity"), skill("Set Broken Bone"))
+    session.approve([2, 3], "not_enough_cp")
+    assert [e.approved for e in session.character.events[2:]] == [
+        ["not_enough_cp"],
+        ["not_enough_cp"],
+    ]
+    session.undo()
+    assert [e.approved for e in session.character.events[2:]] == [[], []]

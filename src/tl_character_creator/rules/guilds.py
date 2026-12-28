@@ -133,6 +133,10 @@ _NO_LEAVING = re.compile(
 )
 
 
+DEFENDERS = "Defenders"
+"""The group of the Defender branches (Guards, Pathfinders, Wardens, Archers)."""
+
+
 class Guild(FrozenModel):
     """A guild (or OutKingdom class section) and everything its page says about it."""
 

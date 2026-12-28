@@ -1,14 +1,27 @@
 """The skill tabs: the race's table as ladders of owned, available and locked steps."""
 
+from pathlib import Path
+
+import pytest
+
 from tests.helpers import armour_skill, play, skill, weapon_skill
 from tl_character_creator.character import Buy, Created, EarnCP, Replayer
 from tl_character_creator.engine import CostEngine, StatPurchase
-from tl_character_creator.gui.catalogue import Ladder, SkillTab, StepStatus, skill_tabs
+from tl_character_creator.gui.catalogue import (
+    Ladder,
+    SkillTab,
+    StepStatus,
+    owned_counts,
+    skill_tabs,
+)
 from tl_character_creator.rules.skill_names import SkillChain, SkillName
 from tl_character_creator.rules.stats import Stat
 from tl_character_creator.rules.weapons import WeaponType
+from tl_character_creator.saves import load_character
 
 WARRIOR = Created(race="Human", classes=["Warrior"])
+GOLDEN = Path(__file__).parents[1] / "saves" / "golden"
+"""The golden saves (the transcribed characters)."""
 
 
 def tabs_of(
@@ -192,3 +205,14 @@ def test_the_replays_own_checks_lock_steps_too(replayer: Replayer, engine: CostE
     backstab = ladder(tabs["Subterfuge"], "Backstab").steps
     assert backstab[0].status is StepStatus.AVAILABLE
     assert backstab[1].status is StepStatus.LOCKED
+
+
+@pytest.mark.parametrize("path", sorted(GOLDEN.glob("*.yaml")), ids=lambda p: p.stem)
+def test_the_quick_counts_match_the_tabs(
+    path: Path, replayer: Replayer, engine: CostEngine
+):
+    """The owned counts worked out without pricing (for the labels of tabs not built
+    yet) are what the built tabs count, for every golden save."""
+    replay = load_character(path, replayer).replay
+    tabs = {tab.category: tab.owned for tab in skill_tabs(replay, engine)}
+    assert owned_counts(replay, engine) == tabs

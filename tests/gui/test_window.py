@@ -28,12 +28,12 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
 
 
 def test_the_tabs_are_basics_then_the_race_categories(window: MainWindow):
-    """Basics first, then one tab per category of the race's table."""
+    """Basics first, then one tab per category of the race's table, then History."""
     race = window.session.replayer.engine.dataset.race("Human")
     categories = list(dict.fromkeys(row.category for row in race.skills))
     tabs = window.skill_tabs
     titles = [tabs.tabText(i).split("  ")[0] for i in range(tabs.count())]
-    assert titles == ["Basics", *categories]
+    assert titles == ["Basics", *categories, "History"]
 
 
 def test_clicking_steps_buys_and_removes_them(window: MainWindow):

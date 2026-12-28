@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
     QGridLayout,
@@ -45,19 +47,37 @@ class Place:
 
 class SkillPage(QScrollArea):
     """One category of the skill table. Clicking a step asks to buy it (with the
-    steps below it) or remove it (with the steps above it)."""
+    steps below it) or remove it (with the steps above it). The page is worked out
+    and built the first time it's shown (or asked for), so a refresh only builds
+    the tab in view."""
 
     buy = Signal(object)
     """The purchases to buy, in order (`list[Purchase]`)."""
     remove = Signal(object)
     """The events to remove (`list[int]`)."""
 
-    def __init__(self, tab: SkillTab, parent: QWidget | None = None) -> None:
-        """A page showing `tab`."""
+    def __init__(
+        self, category: str, load: Callable[[], SkillTab], parent: QWidget | None = None
+    ) -> None:
+        """A page for `category`, whose tab `load` works out when it's needed."""
         super().__init__(parent)
         self.setWidgetResizable(True)
         self.setFrameShape(QScrollArea.Shape.NoFrame)
-        self.show_tab(tab)
+        self.category = category
+        self._load = load
+        self._loaded = False
+        self._targets: list[tuple[Purchase, QWidget]] = []
+
+    def ensure_loaded(self) -> None:
+        """Work out and build the page, if that hasn't been done yet."""
+        if not self._loaded:
+            self._loaded = True
+            self.show_tab(self._load())
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 (Qt's name)
+        """Build the page the first time it's shown."""
+        self.ensure_loaded()
+        super().showEvent(event)
 
     def show_tab(self, tab: SkillTab) -> None:
         """Show this tab's ladders (replacing what was shown)."""
@@ -97,6 +117,9 @@ class SkillPage(QScrollArea):
 
     def place(self) -> Place:
         """Where the page is: its scroll position, and the step focused (if any)."""
+        if not self._loaded:
+            return Place(scroll=0, focused=None)
+
         focused = QApplication.focusWidget()
         name = None
         if isinstance(focused, QToolButton) and self.isAncestorOf(focused):
@@ -106,6 +129,7 @@ class SkillPage(QScrollArea):
 
     def can_reveal(self, purchase: Purchase) -> bool:
         """Whether this page shows `purchase` (a step, or a stat's points)."""
+        self.ensure_loaded()
         return self._target(purchase) is not None
 
     def reveal(self, purchase: Purchase) -> None:
@@ -136,6 +160,7 @@ class SkillPage(QScrollArea):
         """Go back to a place on (the previous version of) the page: the same scroll
         position, and the same step focused. The scrolling waits until the page has
         been laid out."""
+        self.ensure_loaded()
         if place.focused is not None:
             for button in self.findChildren(QToolButton):
                 if button.accessibleName() == place.focused:

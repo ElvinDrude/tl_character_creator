@@ -11,6 +11,7 @@ def step_button(window: MainWindow, name: str) -> QToolButton:
     """The button of a step, by its accessible name (e.g. "Dagger Proficiency"), on
     whichever skill page has it."""
     for page in window.findChildren(SkillPage):
+        page.ensure_loaded()  # a page is built when first shown
         for button in page.findChildren(QToolButton):
             if button.accessibleName() == name:
                 return button

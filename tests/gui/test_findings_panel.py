@@ -4,11 +4,13 @@ finding is about."""
 import sys
 
 import pytest
+from PySide6.QtCore import QEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton, QScrollArea
 
 from tl_character_creator.character import Buy, EarnCP, Replayer
 from tl_character_creator.engine import Check, Severity, StatPurchase
+from tl_character_creator.gui import flashing
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.window import MainWindow
@@ -84,7 +86,8 @@ def test_a_flash_stops_when_the_page_is_rebuilt(
 ):
     """Show flashes the step; approving straight after rebuilds the pages. The
     flash's timers stop with the deleted button (they used to raise "already
-    deleted" errors)."""
+    deleted" errors; with the old pages deleted at once, as here, Python crashes).
+    The flash is shortened for the test."""
     errors: list[BaseException] = []
 
     def record(kind: type[BaseException], error: BaseException, trace: object) -> None:
@@ -92,9 +95,11 @@ def test_a_flash_stops_when_the_page_is_rebuilt(
         errors.append(error)
 
     monkeypatch.setattr(sys, "excepthook", record)
+    monkeypatch.setattr(flashing, "FLASH_MS", 10)  # a quick flash, for the test
     findings_button(window, f"Show: {REQUEST}").click()
     findings_button(window, f"Approve: {REQUEST}").click()
-    QTest.qWait(900)
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)  # old pages go
+    QTest.qWait((2 * flashing.FLASHES + 2) * 10)  # then every flash timer fires
     assert errors == []
 
 
@@ -153,3 +158,26 @@ def test_the_open_list_can_be_dragged_taller(window: MainWindow):
     panel.set_open(False)
     QApplication.processEvents()
     assert splitter.sizes()[1] == closed
+
+
+def test_approving_a_runs_overspend_approves_every_point(window: MainWindow):
+    """Life points bought past the CP earned give one overspend row; Approve puts
+    the approval on every point's event."""
+    step_button(window, "Double Strength").click()  # 14 + 50 of 70 CP: 6 left
+    for _ in range(3):
+        step_button(window, "Enhance Life: 3 more").click()  # 9 points at 1 CP
+
+    rows = [
+        b
+        for b in window.findings_panel.findChildren(QPushButton)
+        if b.text() == "Approve"
+    ]
+    overspend = [b for b in rows if "overspent" in b.accessibleName()]
+    assert len(overspend) == 1
+    overspend[0].click()
+    points = [
+        e
+        for e in window.session.character.events
+        if isinstance(e, Buy) and isinstance(e.purchase, StatPurchase)
+    ]
+    assert [e.approved for e in points] == [[]] * 6 + [["not_enough_cp"]] * 3

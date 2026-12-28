@@ -1610,8 +1610,28 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    findings are a vertical splitter (user): closed, the findings are their bar;
    open, they can be dragged to any height, and reopen at the height last dragged
    to (240 px at first).
-3. **Basics:** guild joining / leaving (with its choices), Path, background, MP spent,
-   Kingdom Favour later; the History tab (timeline) if kept.
+3. **Basics and History** (done, 2026-12-28; user's choices):
+   background and Path (set on the creation); the guild on a card (player guilds,
+   alphabetical, the Defender branches as "Defender - Guards" and so on;
+   a Druid's subtype; the choices made on joining, their options filtered by class;
+   later choices are step 5), asked each time **from creation** (the creation's
+   guild: every purchase re-priced; later joinings and leavings go) or **from now
+   on** (left and joined at the end of the timeline); **Guild Rank** settable: the
+   session moves CP from before the joining to an "earned since joining" event just
+   after it (a creation's guild becomes one joined just after creation), so
+   purchases at the end still see all the CP; an OutKingdom character's class
+   section stands in for a guild. No MP field (CP earned covers it). The
+   **History** tab, editable: every event with its title (the creation's naming its
+   guild, a leaving the guild left), its cost, the CP spent so far (no Rank column:
+   with CP earned at creation every event is at full Rank; user) and its findings;
+   Show, Move up / down, Remove (not the creation). Points of one stat bought one
+   after another share a row (e.g. "Bought 12 mana points"; user), which moves and
+   is removed as one; rows are numbered, not shown by event index. Findings merge
+   the same way: one row per check for a run of stat points (e.g. one overspend,
+   with the last point's total), approved or withdrawn on all its events at once. Skill pages are worked out and built when first shown (tab
+   labels use a quick owned count, `catalogue.owned_counts`), so a refresh builds
+   only the tab in view (the GUI tests went from about 21 s to 6 s). `EventResult.rank` (the Rank
+   before an event) is new, for setting Guild Rank. Kingdom Favour later.
 4. **Magic and Miracles tabs:** school order, spells by school with ritual ladders,
    Path and miracles with ceremony ladders, Runes, Enchant / Consecrate.
 5. **Rows needing a choice:** Adepts, Favoured / Chosen Weapon, Subdue, background

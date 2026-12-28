@@ -13,6 +13,7 @@ from tl_character_creator.rules.favour import (
     TUITION_CATEGORIES,
     TUITION_CLASSES,
 )
+from tl_character_creator.rules.guilds import DEFENDERS
 from tl_character_creator.rules.names import (
     chain_name,
     skill_base_name,
@@ -86,3 +87,8 @@ def test_each_mastery_step_has_its_own_short_label() -> None:
     """The short labels (a ladder's buttons) are distinct and in step order."""
     shorts = [step.short for step in MasteryStep]
     assert shorts == ["Prof", "Spec", "Exp", "Mastery", "Adv", "Legend"]
+
+
+def test_the_defenders_group_is_in_the_data(data: DataSet) -> None:
+    """The Defender branches' group the GUI names them by exists, with branches."""
+    assert any(guild.group == DEFENDERS for guild in data.guilds)

@@ -32,10 +32,10 @@ class FindingsPanel(QWidget):
     """The findings, most serious first, then the approved warnings. It opens by
     itself when a block appears."""
 
-    approve = Signal(int, str)
-    """Approve a warning: the event's index and the finding's check."""
-    withdraw = Signal(int, str)
-    """Withdraw a warning's approval: the event's index and the finding's check."""
+    approve = Signal(object, str)
+    """Approve a warning: the events' indexes (`list[int]`) and the check."""
+    withdraw = Signal(object, str)
+    """Withdraw a warning's approval: the events' indexes and the check."""
     show_event = Signal(int)
     """Show what an event bought: the event's index."""
     opened = Signal(bool)
@@ -186,14 +186,16 @@ class FindingsPanel(QWidget):
         layout.addWidget(text, 1)
         show = QPushButton("Show")
         show.setAccessibleName(f"Show: {row.message}")
-        show.setToolTip(f"Show event {row.index}: {row.event_title}")
+        show.setToolTip(f"Show: {row.event_title}")
         show.clicked.connect(partial(self.show_event.emit, row.index))
         layout.addWidget(show, 0, Qt.AlignmentFlag.AlignTop)
         if row.approved:
             withdraw = QPushButton("Withdraw")
             withdraw.setAccessibleName(f"Withdraw: {row.message}")
             withdraw.setToolTip("Withdraw this approval")
-            withdraw.clicked.connect(partial(self.withdraw.emit, row.index, row.check))
+            withdraw.clicked.connect(
+                partial(self.withdraw.emit, list(row.indexes), row.check)
+            )
             layout.addWidget(withdraw, 0, Qt.AlignmentFlag.AlignTop)
         elif row.severity is Severity.WARNING:
             approve = QPushButton("Approve")
@@ -201,7 +203,9 @@ class FindingsPanel(QWidget):
             approve.setToolTip(
                 "Approve it (e.g. as the Character Ref agreed): saved on the event"
             )
-            approve.clicked.connect(partial(self.approve.emit, row.index, row.check))
+            approve.clicked.connect(
+                partial(self.approve.emit, list(row.indexes), row.check)
+            )
             layout.addWidget(approve, 0, Qt.AlignmentFlag.AlignTop)
 
         return frame
