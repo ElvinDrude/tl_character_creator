@@ -1663,6 +1663,45 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
 7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
 8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
 
+**Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
+Bryntag, against `design/mockup.html`). Not scheduled yet; the first four were
+offered to be done next, before steps 5-7 add more ladders:
+1. *List buttons* (schools / Paths / Sects): the checked one is bold but sized for
+   regular text, so it elides ("order +…3 owned"): a bug. Mark checked by border and
+   background only, and say "Primary / Secondary" on the button, as the mockup did and
+   as the section note already does.
+2. *Step buttons*: follow the mockup's pill: label bold, cost muted on its own line,
+   and a corner tag (`REF`, `!` approval, `R40` Rank, `LOCK` other blocks) instead of
+   "REF" in the label and orange borders. Today the orange is the loudest thing on
+   Weapons (every Legendary step), widths vary, and why a step is locked is only in
+   its tooltip.
+3. *Scanning long tabs*: a faint separator under each row (two-line wrapped ladders
+   blur together); section headings small, uppercase and muted (now nearly as heavy
+   as the page title); the legend one line of plain labels (now three lines, with
+   sample buttons that look clickable). Darken the muted text to pass WCAG AA (now
+   about 3:1) and enlarge the cost formula notes under ladder names.
+4. *History hidden*: at 1440 px the 11 left tabs push Subterfuge, Manufacture and
+   History behind scroll arrows. Move History beside Basics, or stop the bar
+   hiding tabs.
+Smaller points:
+- "Next" marks the first step of every ladder not started (all of Weapons), so it
+  doesn't guide: mark it only on ladders already started.
+- Path Runes take a row each with one button: put them on one row as separate
+  buttons (the adjacent Paths' Runes don't depend on each other).
+- A spell line whose first casting is the line's name (e.g. Strength) labels it
+  "Owned" / "Buy" while the rest show names: label it by the casting.
+- Stat rows (−3 −1 30 +1 +3) have none of the step styling and small targets (about
+  22 px): style them as steps and show the CP they cost (the mockup's "… · N CP").
+- History's Show / Move / Remove are greyed with no hint: tooltip "Select an event
+  first".
+- Keyboard (step 8): a casting tab has hundreds of focusable buttons; arrow keys
+  within a ladder and Tab between ladders.
+- For steps 6-7: the mockup's "widen sheet" button, rules-page links (↗) on row
+  names, and range / type notes under spell names.
+Works well (keep): the summary strip; levels on spell buttons; real prices; blocked
+lists explained on hover; Show; the guild card; History's merged rows and running
+total; findings rows with Show / Approve.
+
 **M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
 bundled data plus an override location for newer data files.
 
