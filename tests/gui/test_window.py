@@ -12,6 +12,7 @@ from tests.helpers import skill
 from tl_character_creator.character import Buy, EarnCP, Replayer
 from tl_character_creator.character.state import purchase_name
 from tl_character_creator.engine import Severity
+from tl_character_creator.gui.catalogue import tab_title
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.window import MainWindow, with_extension
@@ -28,12 +29,14 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
 
 
 def test_the_tabs_are_basics_then_the_race_categories(window: MainWindow):
-    """Basics first, then one tab per category of the race's table, then History."""
+    """Basics first, then one tab per category of the race's table (Religious
+    titled Miracles), then History."""
     race = window.session.replayer.engine.dataset.race("Human")
     categories = list(dict.fromkeys(row.category for row in race.skills))
     tabs = window.skill_tabs
     titles = [tabs.tabText(i).split("  ")[0] for i in range(tabs.count())]
-    assert titles == ["Basics", *categories, "History"]
+    assert titles == ["Basics", *map(tab_title, categories), "History"]
+    assert "Miracles" in titles
 
 
 def test_clicking_steps_buys_and_removes_them(window: MainWindow):

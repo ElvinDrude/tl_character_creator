@@ -1,7 +1,7 @@
 """The Basics tab (background, Path, guild, Guild Rank) and the History tab."""
 
 import pytest
-from PySide6.QtWidgets import QComboBox, QPushButton
+from PySide6.QtWidgets import QComboBox, QLabel, QPushButton
 
 from tests.helpers import skill
 from tl_character_creator.character import EarnCP, JoinGuild, Replayer
@@ -72,6 +72,8 @@ def test_the_guild_card_asks_for_the_joining_choices(window: MainWindow):
     assert joins is not None
     assert joins.guild == "Pathfinders"
     assert joins.choices == {"pathfinder_weapon_chain": ["Throwing"]}
+    shown = [label.text() for label in window.basics.findChildren(QLabel)]
+    assert "Defender - Pathfinders" in shown
 
 
 def test_the_wardens_options_follow_the_class(qapp: object, replayer: Replayer):

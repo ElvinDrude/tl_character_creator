@@ -162,10 +162,10 @@ def test_a_threshold_stat_is_counted_point_by_point(
 
 
 def test_rows_offered_elsewhere_are_listed(replayer: Replayer, engine: CostEngine):
-    """Spells and rituals aren't ladders: the Magic tab lists them for later."""
+    """Multicast and the Adepts need a choice: the Magic tab lists them for later.
+    Spells and rituals are offered by school, not listed."""
     magic = tabs_of(replayer, engine)["Magic"]
-    assert SkillName.LEARN_SPELL in magic.elsewhere
-    assert SkillName.MAGIC_RITUAL in magic.elsewhere
+    assert magic.elsewhere == [SkillName.MULTICAST, "Magic Adept"]
     assert all(found.title != SkillName.LEARN_SPELL for found in magic.ladders)
 
 

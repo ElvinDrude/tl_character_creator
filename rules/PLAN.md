@@ -1632,8 +1632,30 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    labels use a quick owned count, `catalogue.owned_counts`), so a refresh builds
    only the tab in view (the GUI tests went from about 21 s to 6 s). `EventResult.rank` (the Rank
    before an event) is new, for setting Guild Rank. Kingdom Favour later.
-4. **Magic and Miracles tabs:** school order, spells by school with ritual ladders,
-   Path and miracles with ceremony ladders, Runes, Enchant / Consecrate.
+4. **Magic and Miracles tabs** (done, 2026-12-28): the race
+   table's Magic and Religious tabs show castings one list at a time: a row of
+   lists to choose (schools in the order learnt, with their surcharge, ritual level
+   and purchases, then the other schools open to the character, a closed one
+   marked; for miracles the Path's own list and its Principles, or for Nature the
+   Sects), then the chosen list's Magic Ritual and Enchant Item levels and its
+   Runes (for miracles the Path's Religious Ceremony, Consecrate Item and Runes,
+   with the Runes of the Paths beside it), then its castings line by line, each
+   line a ladder (labelled by power, e.g. Fire Dart 2, 4, 6, with each casting's
+   level), with a guild list's lines under the list it extends while in the guild.
+   A purchase from a list not in the order yet is priced as the replay prices it:
+   on a copy of the state with the list added (so the first school's price, a
+   closed school's block). The Religious tab has the Path picker (the creation's
+   Path, as in Basics); Show on a casting chooses its list first. The window
+   remembers each tab's chosen list. The Defender branches show as "Defender -
+   Guards" in the summary and Basics too (user). Review notes (user): the
+   Religious tab is titled Miracles (`catalogue.TAB_TITLES`); a list's button
+   says "blocked" and its tooltip why (the replay's order findings on its first
+   casting, e.g. a school closed by its opposite, a miracle list outside the
+   Path), or where it stands in the order; Show scrolls to the step once the
+   page is laid out, after the place a refresh puts back (Show on a spell while
+   its tab was showing put the old scroll position back over it). Not here yet: Circle / Druid
+   surcharge reductions and a Witch Doctor's change of school (events of their
+   own), Multicast / Combined Prayer, the Adepts (step 5).
 5. **Rows needing a choice:** Adepts, Favoured / Chosen Weapon, Subdue, background
    skills, traps, Enhanced Combination, Multicast / Combined Prayer / Multitrap.
 6. **The sheet's Defence and Weapons tabs:** body diagram with layers, armour grid and

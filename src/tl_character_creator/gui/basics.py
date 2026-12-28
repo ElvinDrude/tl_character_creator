@@ -21,9 +21,9 @@ from ..character import Created, GuildJoining
 from ..engine import CostEngine
 from ..rules.castings import Availability
 from ..rules.effects import ChoiceTiming
-from ..rules.guilds import DEFENDERS, Guild, GuildKind
+from ..rules.guilds import GuildKind
 from ..rules.paths import NATURE, PATHS
-from .view import Summary
+from .view import Summary, guild_label
 
 NO_BACKGROUND = "None"
 NO_PATH = "None yet (set by the first miracle)"
@@ -290,15 +290,6 @@ class GuildForm(QWidget):
             self._form.addRow(_choice_label(declared.id), box)
             self._details.append(box)
             self.choices[declared.id] = box
-
-
-def guild_label(guild: Guild) -> str:
-    """A guild as the guild list shows it: a Defender branch with its group (e.g.
-    "Defender - Guards"), any other by its name."""
-    if guild.group == DEFENDERS:
-        return f"Defender - {guild.name}"
-
-    return guild.name
 
 
 def _choice_label(choice: str) -> str:

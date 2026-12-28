@@ -1,14 +1,19 @@
-"""A skill tab's page: its ladders as rows of steps to click, and its stat rows."""
+"""A skill tab's page: its ladders as rows of steps to click, and its stat rows. A
+casting tab (Magic, Religious) also has a row of lists to choose from (schools, or
+the Path's lists or Sects), a Path to pick for miracles, and the chosen list's
+ladders under headings."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from html import escape
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
     QGridLayout,
     QLabel,
     QScrollArea,
@@ -19,10 +24,22 @@ from PySide6.QtWidgets import (
 
 from ..character.identity import normalise
 from ..engine import Purchase, StatPurchase
+from ..rules.castings import CastingKind
+from ..rules.paths import NATURE, PATHS
 from ..rules.stats import Stat, ThresholdStat
-from .catalogue import Ladder, SkillTab, StatRow, Step, StepStatus
+from .catalogue import (
+    CastingChoice,
+    Ladder,
+    SkillTab,
+    StatRow,
+    Step,
+    StepStatus,
+    tab_title,
+)
 from .flashing import flash
 from .flow import flow_widget
+
+NO_PATH = "Choose a Path…"
 
 NAME_WIDTH = 200
 """Width of the ladders' name column, in pixels."""
@@ -55,6 +72,10 @@ class SkillPage(QScrollArea):
     """The purchases to buy, in order (`list[Purchase]`)."""
     remove = Signal(object)
     """The events to remove (`list[int]`)."""
+    choose = Signal(str)
+    """Show another list (a casting tab): its name."""
+    path = Signal(object)
+    """The Path picked (a miracle tab; `str | None`, as `BasicsPage.path`)."""
 
     def __init__(
         self, category: str, load: Callable[[], SkillTab], parent: QWidget | None = None
@@ -85,27 +106,15 @@ class SkillPage(QScrollArea):
         body = QWidget()
         layout = QVBoxLayout(body)
         layout.setContentsMargins(16, 12, 16, 16)
-        title = QLabel(tab.category)
+        title = QLabel(tab_title(tab.category))
         title.setObjectName("pageTitle")
         layout.addWidget(title)
         layout.addWidget(_legend())
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(6)
-        grid.setColumnMinimumWidth(0, NAME_WIDTH)
-        grid.setColumnStretch(1, 1)
-        for row, ladder in enumerate(tab.ladders):
-            grid.addWidget(
-                _name(ladder.title, ladder.note), row, 0, Qt.AlignmentFlag.AlignTop
-            )
-            grid.addWidget(self._ladder(ladder), row, 1)
+        if tab.kind is not None:
+            self._casting_lists(tab, layout)
+            layout.addWidget(_heading(f"Other {tab.category.lower()} skills"))
 
-        start = len(tab.ladders)
-        for offset, stat in enumerate(tab.stats):
-            grid.addWidget(_name(stat.title, None), start + offset, 0)
-            grid.addWidget(self._stat(stat), start + offset, 1)
-
-        layout.addLayout(grid)
+        layout.addLayout(self._grid(tab.ladders, tab.stats))
         if tab.elsewhere:
             later = QLabel("Not in this tab yet: " + ", ".join(tab.elsewhere) + ".")
             later.setObjectName("muted")
@@ -114,6 +123,93 @@ class SkillPage(QScrollArea):
 
         layout.addStretch(1)
         self.setWidget(body)
+
+    def _casting_lists(self, tab: SkillTab, layout: QVBoxLayout) -> None:
+        """A casting tab's Path (for miracles), its lists to choose from, and the
+        chosen list's sections."""
+        if tab.kind is CastingKind.MIRACLE:
+            layout.addWidget(self._path_picker(tab.path))
+
+        if tab.choices:
+            chips = [
+                self._chip(choice, choice.name == tab.chosen) for choice in tab.choices
+            ]
+            layout.addWidget(flow_widget(list(chips), spacing=6))
+        elif tab.kind is CastingKind.MIRACLE:
+            note = QLabel("Choose a Path to see its miracles.")
+            note.setObjectName("muted")
+            layout.addWidget(note)
+
+        for section in tab.sections:
+            layout.addWidget(_heading(section.title))
+            if section.note:
+                note = QLabel(section.note)
+                note.setObjectName("muted")
+                note.setWordWrap(True)
+                layout.addWidget(note)
+
+            layout.addLayout(self._grid(section.ladders, []))
+
+    def _path_picker(self, path: str | None) -> QWidget:
+        """The Path followed: picking one sets it from creation (as in Basics)."""
+        box = QComboBox()
+        box.setAccessibleName("Path")
+        box.addItems([NO_PATH, *PATHS, NATURE])
+        box.setCurrentText(path or NO_PATH)
+        box.activated.connect(
+            lambda: self.path.emit(
+                None if box.currentText() == NO_PATH else box.currentText()
+            )
+        )
+        label = QLabel("Path")
+        label.setObjectName("ladderName")
+        label.setMinimumWidth(NAME_WIDTH)
+        return flow_widget([label, box])
+
+    def _chip(self, choice: CastingChoice, chosen: bool) -> QToolButton:
+        """A list to choose: its name, where it stands in the order, its ritual
+        level and what is owned of it."""
+        button = QToolButton()
+        facts = [
+            "blocked"
+            if choice.blocks
+            else "not learnt"
+            if choice.order is None
+            else f"order +{choice.order}"
+        ]
+        if choice.ritual is not None:
+            facts.append(f"ritual {choice.ritual}")
+
+        if choice.owned:
+            facts.append(f"{choice.owned} owned")
+
+        button.setText(f"{choice.name}\n{' · '.join(facts)}")
+        button.setAccessibleName(f"{choice.name} list")
+        button.setToolTip(f"<b>{choice.name}</b><br>{escape(choice.note)}")
+        button.setCheckable(True)
+        button.setChecked(chosen)
+        button.setProperty("chip", True)
+        button.clicked.connect(lambda: self.choose.emit(choice.name))
+        return button
+
+    def _grid(self, ladders: list[Ladder], stats: list[StatRow]) -> QGridLayout:
+        """Ladders and stat rows, each a name and its steps."""
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(6)
+        grid.setColumnMinimumWidth(0, NAME_WIDTH)
+        grid.setColumnStretch(1, 1)
+        for row, ladder in enumerate(ladders):
+            grid.addWidget(
+                _name(ladder.title, ladder.note), row, 0, Qt.AlignmentFlag.AlignTop
+            )
+            grid.addWidget(self._ladder(ladder), row, 1)
+
+        for offset, stat in enumerate(stats):
+            grid.addWidget(_name(stat.title, None), len(ladders) + offset, 0)
+            grid.addWidget(self._stat(stat), len(ladders) + offset, 1)
+
+        return grid
 
     def place(self) -> Place:
         """Where the page is: its scroll position, and the step focused (if any)."""
@@ -134,12 +230,15 @@ class SkillPage(QScrollArea):
 
     def reveal(self, purchase: Purchase) -> None:
         """Scroll to the step (or the stat's points) that `purchase` is, focus it
-        and flash it."""
+        and flash it. The scrolling is done again once the page has been laid out:
+        a page just rebuilt has no positions yet, and the place it was at (put
+        back by `go_to`, also once laid out) mustn't scroll it away again."""
         target = self._target(purchase)
         if target is None:
             return
 
         self.ensureWidgetVisible(target)
+        QTimer.singleShot(0, target, lambda: self.ensureWidgetVisible(target))
         target.setFocus(Qt.FocusReason.OtherFocusReason)
         flash(target, "found")
 
@@ -181,6 +280,9 @@ class SkillPage(QScrollArea):
         step = ladder.steps[index]
         button = QToolButton()
         cost = "–" if step.cost is None else f"{step.cost} CP"
+        if step.level is not None:
+            cost = f"L{step.level} · {cost}"
+
         label = step.label or ("Owned" if step.owned else "Buy")
         mark = {"request": " REF", "approval": " !"}.get(_flag(step), "")
         button.setText(f"{label}{mark}\n{cost}")
@@ -275,6 +377,13 @@ def _legend() -> QWidget:
     return holder
 
 
+def _heading(text: str) -> QLabel:
+    """A heading over a section of the page."""
+    label = QLabel(text)
+    label.setObjectName("sectionTitle")
+    return label
+
+
 def _name(title: str, note: str | None) -> QLabel:
     """A ladder's name, with its cost formula under it if it has one."""
     label = QLabel(title if note is None else f"{title}<br><small>{note}</small>")
@@ -319,6 +428,9 @@ def _tooltip(ladder: Ladder, index: int) -> str:
     warnings."""
     step = ladder.steps[index]
     lines = [f"<b>{step.name}</b>"]
+    if step.level is not None:
+        lines.append(f"Level {step.level}")
+
     if step.status is StepStatus.OWNED:
         lines.append(
             f"Owned (cost {step.cost} CP). Click to remove it"

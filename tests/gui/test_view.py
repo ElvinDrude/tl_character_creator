@@ -40,6 +40,17 @@ def test_the_summary_of_a_new_character(replayer: Replayer, engine: CostEngine):
     assert ("Life", 30) in shown.stats
 
 
+def test_the_summary_names_a_defender_branch_with_its_group(
+    replayer: Replayer, engine: CostEngine
+):
+    """A Guard is shown as "Defender - Guards", as the guild list has it; another
+    guild by its name (user, 2026-12-28)."""
+    guards = WARRIOR.model_copy(update={"joins": GuildJoining(guild="Guards")})
+    gladiators = WARRIOR.model_copy(update={"joins": GuildJoining(guild="Gladiators")})
+    assert summary("Wren", play(replayer, guards), engine).guild == "Defender - Guards"
+    assert summary("Wren", play(replayer, gladiators), engine).guild == "Gladiators"
+
+
 def test_findings_are_sorted_most_serious_first(replayer: Replayer, engine: CostEngine):
     """A block (Dagger Specialisation without Proficiency) comes before a warning
     (overspending on Ambidexterity) that is earlier on the timeline."""

@@ -27,7 +27,13 @@ from ..character.state import purchase_name
 from ..engine import Purchase
 from ..saves import SaveError
 from .basics import BasicsPage, GuildForm
-from .catalogue import categories, owned_counts, skill_tab
+from .catalogue import (
+    casting_place,
+    categories,
+    owned_counts,
+    skill_tab,
+    tab_title,
+)
 from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
 from .history_page import HistoryPage
@@ -64,6 +70,8 @@ class MainWindow(QMainWindow):
         self._basics.path.connect(self._set_path)
         self._basics.change_guild.connect(self.change_guild)
         self._basics.guild_rank.connect(self._set_guild_rank)
+        self._chosen: dict[str, str] = {}
+        """The list each casting tab shows (e.g. "Magic": "Fire"), by category."""
         self._history = HistoryPage()
         self._history.show_event.connect(self.show_event)
         self._history.reorder.connect(self._reorder)
@@ -172,12 +180,16 @@ class MainWindow(QMainWindow):
         race = engine.dataset.race(session.replay.state.race)
         owned = owned_counts(session.replay, engine)
         for offset, category in enumerate(categories(race)):
-            load = partial(skill_tab, session.replay, engine, category)
+            chosen = self._chosen.get(category)
+            load = partial(skill_tab, session.replay, engine, category, chosen)
             page = SkillPage(category, load)
             page.buy.connect(self._buy)
             page.remove.connect(self._remove)
+            page.choose.connect(partial(self._choose, category))
+            page.path.connect(self._set_path)
             count = f"  {owned[category]}" if owned[category] else ""
-            self._skills.insertTab(1 + offset, page, f"{category}{count}")
+            title = f"{tab_title(category)}{count}"
+            self._skills.insertTab(1 + offset, page, title)
 
         self._history.show_history(session.replay)
 
@@ -256,6 +268,11 @@ class MainWindow(QMainWindow):
     def _set_path(self, path: str | None) -> None:
         """Set the Path followed from creation."""
         self._session.set_path(path)
+        self.refresh()
+
+    def _choose(self, category: str, name: str) -> None:
+        """Show another list on a casting tab."""
+        self._chosen[category] = name
         self.refresh()
 
     def _set_guild_rank(self, guild_rank: int) -> None:
@@ -350,6 +367,13 @@ class MainWindow(QMainWindow):
         if not isinstance(event, Buy | GrantFree):
             self._skills.setCurrentIndex(0)
             return
+
+        engine = self._session.replayer.engine
+        place = casting_place(event.purchase, self._session.replay, engine)
+        if place is not None:  # show its list on its casting tab first
+            category, listed = place
+            self._chosen[category] = listed
+            self.refresh()
 
         for tab in range(1, self._skills.count()):
             page = self._skills.widget(tab)
@@ -472,6 +496,7 @@ class MainWindow(QMainWindow):
     def _replace(self, session: Session) -> None:
         """Edit another character."""
         self._session = session
+        self._chosen = {}
         self._skills.setCurrentIndex(0)
         self.refresh()
 

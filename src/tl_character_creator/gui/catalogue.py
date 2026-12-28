@@ -13,16 +13,23 @@ buying several steps at once is the sum of each step's price (a guild's cost
 reduction can change between them only through events, so the sum is exact). Locks
 are the engine's access blocks (Rank to learn, a cost of "-", ...); warnings that need
 approval (not taught by the guild, a Character Ref request) don't lock a step, they
-mark it. Rows the GUI doesn't offer here
-yet (spells, rituals, Adepts, Favoured Weapons, traps, background skills, ...) are
-listed in `SkillTab.elsewhere`.
+mark it. Rows the GUI doesn't offer here yet (Adepts, Favoured Weapons, traps,
+background skills, ...) are listed in `SkillTab.elsewhere`.
+
+The Magic and Religious tabs also offer castings, one school, Path or Sect at a
+time (`CastingChoice`): its ritual and item skills by level, its Runes, and its
+castings line by line, each line a ladder. A purchase from a list not in the order
+yet is priced as the replay would price it, with the list added to the order.
 
 No Qt here.
 """
 
 from __future__ import annotations
 
+import copy
+from collections import Counter
 from enum import StrEnum
+from typing import NamedTuple
 
 from pydantic import Field
 
@@ -30,9 +37,12 @@ from ..character import Replay
 from ..character.checks import path_restriction_findings
 from ..character.identity import identity_findings, normalise
 from ..character.prerequisites import prerequisite_findings
-from ..character.state import CharacterState
+from ..character.purchases import order_findings
+from ..character.schools import order_list
+from ..character.state import CharacterState, EventFinding
 from ..engine import (
     ArmourDetail,
+    CastingPurchase,
     Check,
     CostEngine,
     NotPurchasableError,
@@ -43,10 +53,18 @@ from ..engine import (
     WeaponDetail,
 )
 from ..engine.details import Detail
+from ..rules.castings import (
+    Availability,
+    CastingKind,
+    CastingLine,
+    CastingList,
+    CastingListKind,
+)
 from ..rules.formulas import FormulaKind
 from ..rules.frozen import FrozenModel
 from ..rules.models import Race, SkillCost
 from ..rules.names import chain_and_step, chain_title, skill_base_name
+from ..rules.paths import NATURE, adjacent_paths, principles
 from ..rules.skill_names import (
     ADEPT_ROWS,
     FAVOURED_ROWS,
@@ -56,16 +74,40 @@ from ..rules.skill_names import (
 from ..rules.stats import THRESHOLD_SKILLS, ThresholdStat
 from ..rules.weapons import ARMOUR_CHAINS, weapon_types
 
+
+class CastingSkills(NamedTuple):
+    """The rows that buy one kind of casting and go with its lists."""
+
+    learn: SkillName
+    """Learn Spell / Learn Miracle: its category is the tab's."""
+    levelled: tuple[SkillName, ...]
+    """Bought by level for one list (Magic Ritual and Enchant Item; Religious
+    Ceremony and Consecrate Item, for the Path or a Sect)."""
+    runes: SkillName
+
+
+CASTING_SKILLS = {
+    CastingKind.SPELL: CastingSkills(
+        SkillName.LEARN_SPELL,
+        (SkillName.MAGIC_RITUAL, SkillName.ENCHANT_ITEM),
+        SkillName.SCHOOL_RUNES,
+    ),
+    CastingKind.MIRACLE: CastingSkills(
+        SkillName.LEARN_MIRACLE,
+        (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM),
+        SkillName.PATH_RUNES,
+    ),
+}
+"""The rows the casting tabs offer list by list, by the kind of casting."""
+
+CASTING_ROWS = frozenset(
+    name
+    for skills in CASTING_SKILLS.values()
+    for name in (skills.learn, *skills.levelled, skills.runes)
+)
+
 ELSEWHERE = frozenset(
     {
-        SkillName.LEARN_SPELL,
-        SkillName.LEARN_MIRACLE,
-        SkillName.MAGIC_RITUAL,
-        SkillName.ENCHANT_ITEM,
-        SkillName.RELIGIOUS_CEREMONY,
-        SkillName.CONSECRATE_ITEM,
-        SkillName.SCHOOL_RUNES,
-        SkillName.PATH_RUNES,
         SkillName.MULTICAST,
         SkillName.COMBINED_PRAYER,
         SkillName.MULTITRAP,
@@ -77,8 +119,11 @@ ELSEWHERE = frozenset(
         *FAVOURED_ROWS,
     }
 )
-"""Rows that need more than a ladder (a school or Path, a weapon or ability, a name):
+"""Rows that need more than a ladder (a weapon or ability, a name, other castings):
 offered by later GUI steps, listed for now."""
+
+TAB_TITLES = {"Religious": "Miracles"}
+"""Tab titles that aren't the race table's category name."""
 
 LEVELLED = frozenset(
     {
@@ -132,6 +177,9 @@ class Step(FrozenModel):
     """One of the warnings is a request to the Character Ref."""
     index: int | None = None
     """The index of the event that bought it (an owned step), as `Owned.index`."""
+    level: int | None = None
+    """A casting's level (its label is its own name's part, e.g. "4" of "Fire Dart
+    4")."""
 
     @property
     def owned(self) -> bool:
@@ -199,19 +247,58 @@ class StatRow(FrozenModel):
         return StatPurchase(stat=self.stat)
 
 
+class CastingChoice(FrozenModel):
+    """A school, Path or Sect a casting tab can show."""
+
+    name: str
+    order: int | None
+    """Its order surcharge (0: primary, or the Path's own list); None: not in the
+    order yet."""
+    blocks: list[str] = Field(default_factory=list[str])
+    """Why its castings can't be bought (e.g. a school closed by its opposite, a
+    miracle list outside the Path)."""
+    note: str = ""
+    """Where it stands in the order (e.g. "Secondary (order +1)."), or that it's
+    blocked."""
+    ritual: int | None = None
+    """Its highest Magic Ritual / Religious Ceremony level owned."""
+    owned: int = 0
+    """Purchases owned for it: castings, ritual and item levels, Runes."""
+
+
+class Section(FrozenModel):
+    """A heading over some ladders (e.g. a school's spells)."""
+
+    title: str
+    note: str | None = None
+    ladders: list[Ladder]
+
+
 class SkillTab(FrozenModel):
-    """One category of the race's skill table."""
+    """One category of the race's skill table. A casting tab also has the lists it
+    can show (`choices`), and the one shown's ladders (`sections`)."""
 
     category: str
     ladders: list[Ladder]
     stats: list[StatRow] = Field(default_factory=list[StatRow])
     elsewhere: list[str] = Field(default_factory=list[str])
     """Rows of this category not offered as ladders yet."""
+    kind: CastingKind | None = None
+    """The castings the tab offers, if any."""
+    path: str | None = None
+    """The character's Path (a miracle tab: it decides the lists)."""
+    choices: list[CastingChoice] = Field(default_factory=list[CastingChoice])
+    chosen: str | None = None
+    """The list shown (one of `choices`)."""
+    sections: list[Section] = Field(default_factory=list[Section])
+    """The ladders of the list shown (and, for miracles, the Path's)."""
 
     @property
     def owned(self) -> int:
-        """Steps owned (bought or free); stat points aren't counted."""
-        return sum(s.owned for ladder in self.ladders for s in ladder.steps)
+        """Steps owned (bought or free), with every list's purchases; stat points
+        aren't counted."""
+        steps = sum(s.owned for ladder in self.ladders for s in ladder.steps)
+        return steps + sum(choice.owned for choice in self.choices)
 
 
 def skill_tabs(replay: Replay, engine: CostEngine) -> list[SkillTab]:
@@ -225,10 +312,63 @@ def categories(race: Race) -> list[str]:
     return list(dict.fromkeys(row.category for row in race.skills))
 
 
-def skill_tab(replay: Replay, engine: CostEngine, category: str) -> SkillTab:
-    """One category of the race's skill table, for the character as replayed."""
+def skill_tab(
+    replay: Replay, engine: CostEngine, category: str, chosen: str | None = None
+) -> SkillTab:
+    """One category of the race's skill table, for the character as replayed. A
+    casting tab shows the list `chosen` (if it's one it offers; else its first)."""
     state = replay.state
-    return _tab(category, engine.dataset.race(state.race), state, engine)
+    race = engine.dataset.race(state.race)
+    tab = _tab(category, race, state, engine)
+    kind = casting_kind(race, category)
+    if kind is None:
+        return tab
+
+    return _casting_tab(tab, kind, chosen, race, state, engine)
+
+
+def tab_title(category: str) -> str:
+    """A category's tab title: its own name, but "Miracles" for Religious (user,
+    2026-12-28)."""
+    return TAB_TITLES.get(category, category)
+
+
+def casting_kind(race: Race, category: str) -> CastingKind | None:
+    """The kind of casting a category offers (its Learn Spell / Learn Miracle
+    row's), if any."""
+    for kind, skills in CASTING_SKILLS.items():
+        if race.skill(skills.learn).category == category:
+            return kind
+
+    return None
+
+
+def casting_place(
+    purchase: Purchase, replay: Replay, engine: CostEngine
+) -> tuple[str, str] | None:
+    """The casting tab (its category) and list a purchase is shown under, if
+    any (e.g. Fire Dart 4: ("Magic", "Fire"))."""
+    listed = list_of(purchase, engine)
+    if listed is None:
+        return None
+
+    kind = engine.dataset.casting_list(listed).casting_kind
+    race = engine.dataset.race(replay.state.race)
+    return race.skill(CASTING_SKILLS[kind].learn).category, listed
+
+
+def list_of(purchase: Purchase, engine: CostEngine) -> str | None:
+    """The school, Path or Sect a purchase is shown under in a casting tab, if
+    any (`order_list`: a guild list's, the list it extends)."""
+    try:
+        listed = order_list(purchase, engine)
+    except (KeyError, ValueError):  # a name the rules don't have
+        return None
+
+    if listed is None or listed.casting_kind not in CASTING_SKILLS:
+        return None
+
+    return listed.name
 
 
 def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
@@ -240,6 +380,12 @@ def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
     counts = dict.fromkeys(categories(race), 0)
     for held in state.held():
         purchase = held.purchase
+        listed = list_of(purchase, engine)
+        if listed is not None:
+            kind = engine.dataset.casting_list(listed).casting_kind
+            counts[race.skill(CASTING_SKILLS[kind].learn).category] += 1
+            continue
+
         if not isinstance(purchase, SkillPurchase):
             continue
 
@@ -248,7 +394,10 @@ def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
         except KeyError:  # a name the rules don't have (a block on its event)
             continue
 
-        if not _offered_elsewhere(row):
+        if (
+            not _offered_elsewhere(row)
+            and skill_base_name(row.skill) not in CASTING_ROWS
+        ):
             counts[row.category] += 1
 
     return counts
@@ -268,6 +417,8 @@ def _tab(
         stat = _threshold_stat(base)
         if stat is not None:
             stats.append(_stat_row(row, stat, state, engine))
+        elif base in CASTING_ROWS:
+            continue  # the casting tab's lists offer it
         elif _offered_elsewhere(row):
             elsewhere.append(base)
         else:
@@ -338,7 +489,7 @@ def _ladders(
 
     title = chain_title(first) if len(rows) > 1 else first
     rungs = [
-        (
+        Rung(
             _multiplied(row.skill, title) if len(rows) > 1 else "",
             skill_base_name(row.skill),
             SkillPurchase(skill=row.skill),
@@ -367,7 +518,7 @@ def _chain(
         split = chain_and_step(row.skill)
         assert split is not None  # grouped by chain
         purchase = SkillPurchase(skill=row.skill, detail=detail)
-        rungs.append((split[1].short, row.skill, purchase))
+        rungs.append(Rung(split[1].short, row.skill, purchase))
 
     return _ladder(title, None, rungs, state, engine)
 
@@ -377,15 +528,26 @@ def _levelled(row: SkillCost) -> bool:
     return any(formula.kind in LEVELLED for formula in row.costs.values())
 
 
-def _levels(row: SkillCost, state: CharacterState, engine: CostEngine) -> Ladder:
-    """A levelled skill's levels: from its lowest (0 for school / Path skills, else
-    1) to two beyond the highest owned, at least `SHOWN_LEVELS` of them."""
+def _levels(
+    row: SkillCost,
+    state: CharacterState,
+    engine: CostEngine,
+    casting_list: str | None = None,
+) -> Ladder:
+    """A levelled skill's levels (for `casting_list`, e.g. Magic Ritual for Fire):
+    from its lowest (0 for school / Path skills, else 1) to two beyond the highest
+    owned, at least `SHOWN_LEVELS` of them."""
     base = skill_base_name(row.skill)
     lowest = 0 if base in ORDER_SKILLS else 1
-    highest = state.highest_level(base) or 0
+    highest = state.highest_level(base, casting_list) or 0
     top = max(lowest + SHOWN_LEVELS - 1, highest + 2)
+    named = f"{base} ({casting_list})" if casting_list else base
     rungs = [
-        (str(level), f"{base} {level}", SkillPurchase(skill=row.skill, level=level))
+        Rung(
+            str(level),
+            f"{named} {level}",
+            SkillPurchase(skill=row.skill, level=level, casting_list=casting_list),
+        )
         for level in range(lowest, top + 1)
     ]
     formula = row.costs.get(state.classes[0])
@@ -393,8 +555,14 @@ def _levels(row: SkillCost, state: CharacterState, engine: CostEngine) -> Ladder
     return _ladder(base, note, rungs, state, engine)
 
 
-Rung = tuple[str, str, SkillPurchase]
-"""A ladder step to be: its short label, its full name, and its purchase."""
+class Rung(NamedTuple):
+    """A ladder step to be."""
+
+    label: str
+    name: str
+    purchase: Purchase
+    level: int | None = None
+    """A casting's level."""
 
 
 def _ladder(
@@ -405,27 +573,23 @@ def _ladder(
     engine: CostEngine,
 ) -> Ladder:
     """A ladder of these steps, as the character stands."""
-    siblings = [normalise(purchase) for _, _, purchase in rungs]
-    steps = [
-        _step(label, name, purchase, siblings, state, engine)
-        for label, name, purchase in rungs
-    ]
+    siblings = [normalise(rung.purchase) for rung in rungs]
+    steps = [_step(rung, siblings, state, engine) for rung in rungs]
     return Ladder(title=title, note=note, steps=steps)
 
 
 def _step(
-    label: str,
-    name: str,
-    purchase: SkillPurchase,
+    rung: Rung,
     siblings: list[Purchase],
     state: CharacterState,
     engine: CostEngine,
 ) -> Step:
     """One step as the character stands: owned (and how), or its price and any
     blocks and warnings: the cost engine's, and the replay's own checks that don't
-    change the state (identity and limits, Path restrictions, prerequisites). A
-    prerequisite that is another step of the same ladder (`siblings`) isn't one:
-    choosing a step buys the steps below it."""
+    change the state (the school / Path order, identity and limits, Path
+    restrictions, prerequisites). A prerequisite that is another step of the same
+    ladder (`siblings`) isn't one: choosing a step buys the steps below it."""
+    label, name, purchase, level = rung
     held = state.find_owned(normalise(purchase))
     if held is not None and not held.lost:
         status = StepStatus.FREE if held.free is not None else StepStatus.OWNED
@@ -436,18 +600,22 @@ def _step(
             status=status,
             cost=held.cost,
             index=held.index,
+            level=level,
         )
 
+    state, ordered = _ordered(purchase, state, engine)
     context = state.context()
     try:
         cost = engine.price(purchase, context).cost
-    except NotPurchasableError as error:
+    except (NotPurchasableError, ValueError) as error:  # ValueError: not in the order
+        refused = [f.message for f in ordered if f.severity is Severity.BLOCK]
         return Step(
             label=label,
             name=name,
             purchase=purchase,
             status=StepStatus.LOCKED,
-            blocks=[str(error)],
+            blocks=refused or [str(error)],
+            level=level,
         )
 
     findings = engine.check(purchase, context).findings
@@ -455,6 +623,7 @@ def _step(
     replayed = [
         f
         for f in [
+            *ordered,
             *identity_findings(wanted, state, engine),
             *path_restriction_findings(wanted, state, engine),
             *prerequisite_findings(wanted, state, engine),
@@ -473,7 +642,29 @@ def _step(
         blocks=blocks,
         warnings=warnings,
         request=any(f.check is Check.REQUEST for f in findings),
+        level=level,
     )
+
+
+def _ordered(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> tuple[CharacterState, list[EventFinding]]:
+    """The state as the replay would price `purchase` in: with its school, Path or
+    Sect added to the order (a copy of the state, if that changes it), and any
+    findings on that (e.g. a closed school)."""
+    try:
+        listed = order_list(purchase, engine)
+    except (KeyError, ValueError):  # a name the rules don't have
+        return state, []
+
+    if listed is None:
+        return state, []
+
+    trial = copy.copy(state)  # only the order is changed (`order_findings`)
+    trial.schools = [list(step) for step in state.schools]
+    trial.closed_schools = set(state.closed_schools)
+    trial.sects = list(state.sects)
+    return trial, order_findings(purchase, trial, engine)
 
 
 def _stat_row(
@@ -507,3 +698,248 @@ def _stat_row(
         next_costs=costs,
         indexes=[o.index for o in bought],
     )
+
+
+def _casting_tab(
+    tab: SkillTab,
+    kind: CastingKind,
+    chosen: str | None,
+    race: Race,
+    state: CharacterState,
+    engine: CostEngine,
+) -> SkillTab:
+    """A casting tab: the category's other rows (`tab`), the lists it can show, and
+    the ladders of the one `chosen` (else the first)."""
+    choices = _choices(kind, state, engine)
+    names = [choice.name for choice in choices]
+    shown = chosen if chosen in names else (names[0] if names else None)
+    skills = CASTING_SKILLS[kind]
+    rows = {skill_base_name(row.skill): row for row in race.skills}
+    sections: list[Section] = []
+    path = state.path if kind is CastingKind.MIRACLE else None
+    own = shown if kind is CastingKind.SPELL or path == NATURE else path
+    if own is not None:  # a school's or Sect's skills, or the Path's
+        ladders = [
+            _levels(rows[name], state, engine, own)
+            for name in skills.levelled
+            if name in rows
+        ]
+        runes = [own]
+        if kind is CastingKind.MIRACLE and path != NATURE:
+            runes += adjacent_paths(own)  # each needs the Path's own Runes first
+
+        if skills.runes in rows:
+            ladders += [
+                _runes(rows[skills.runes], name, state, engine) for name in runes
+            ]
+
+        sections.append(Section(title=f"{own}: {_skills_title(kind)}", ladders=ladders))
+
+    if shown is not None:
+        casting_list = engine.dataset.casting_list(shown)
+        title = f"{shown} {'spells' if kind is CastingKind.SPELL else 'miracles'}"
+        sections.append(
+            Section(
+                title=title,
+                note=choices[names.index(shown)].note,
+                ladders=_castings(casting_list, state, engine),
+            )
+        )
+
+    return tab.model_copy(
+        update={
+            "kind": kind,
+            "path": path,
+            "choices": choices,
+            "chosen": shown,
+            "sections": sections,
+        }
+    )
+
+
+def _skills_title(kind: CastingKind) -> str:
+    """The heading over a list's own skills."""
+    if kind is CastingKind.SPELL:
+        return "ritual level, enchanting and runes"
+
+    return "ceremony level, consecrating and runes"
+
+
+def _order_note(order: int | None, blocks: list[str], path: str | None) -> str:
+    """Where a list stands in the order (its surcharge, `order`), which adds to
+    what its castings cost; or that it's blocked."""
+    if blocks:
+        return f"Blocked: {'; '.join(blocks)}."
+
+    if order is None:
+        return "Not learnt yet: the first purchase adds it to the order."
+
+    if path not in (None, NATURE):
+        if order == 0:
+            return "The Path's own list."
+
+        return f"A Principle of {path}: learnt {order} level higher."
+
+    places = ("Primary", "Secondary", "Tertiary")
+    place = places[order] if order < len(places) else "Later"
+    return f"{place} (order +{order})."
+
+
+def _choices(
+    kind: CastingKind, state: CharacterState, engine: CostEngine
+) -> list[CastingChoice]:
+    """The lists a casting tab can show: schools (or a Path's lists, or Sects) in
+    their order, then those not learnt yet that are open to the character, then any
+    other with purchases (e.g. a miracle bought outside the Path)."""
+    data = engine.dataset
+    if kind is CastingKind.SPELL:
+        names = [school for step in state.schools for school in step]
+        names += [
+            c.name
+            for c in data.castings
+            if c.casting_kind is kind
+            and c.list_kind is CastingListKind.SCHOOL
+            and _open(c, state)
+        ]
+    elif state.path == NATURE:
+        names = [
+            *state.sects,
+            *(
+                c.name
+                for c in data.castings
+                if c.list_kind is CastingListKind.SECT and _open(c, state)
+            ),
+        ]
+    elif state.path is not None:
+        names = [state.path, *principles(state.path)]
+    else:
+        names = []
+
+    owned = Counter(list_of(held.purchase, engine) for held in state.held())
+    names += [
+        name
+        for name in owned
+        if name is not None and data.casting_list(name).casting_kind is kind
+    ]
+    order = state.casting_order()
+    ritual = CASTING_SKILLS[kind].levelled[0]
+    path = state.path if kind is CastingKind.MIRACLE else None
+    chosen: list[CastingChoice] = []
+    for name in dict.fromkeys(names):
+        blocks = _list_blocks(data.casting_list(name), state, engine)
+        chosen.append(
+            CastingChoice(
+                name=name,
+                order=order.get(name),
+                blocks=blocks,
+                note=_order_note(order.get(name), blocks, path),
+                ritual=state.highest_level(ritual, name),
+                owned=owned[name],
+            )
+        )
+
+    return chosen
+
+
+def _list_blocks(
+    casting_list: CastingList, state: CharacterState, engine: CostEngine
+) -> list[str]:
+    """Why a list's castings can't be bought, whatever the casting: the replay's
+    order findings on its first casting (e.g. "Water is closed: its opposite Fire
+    was learnt first")."""
+    if not casting_list.entries:
+        return []
+
+    first = CastingPurchase(
+        casting_list=casting_list.name, entry=casting_list.entries[0].name
+    )
+    _, findings = _ordered(first, state, engine)
+    return [f.message for f in findings if f.severity is Severity.BLOCK]
+
+
+def _open(casting_list: CastingList, state: CharacterState) -> bool:
+    """Whether a list is open to the character: a player list, or a guild's while
+    in that guild (`_in_guild`)."""
+    if casting_list.availability is Availability.PLAYER:
+        return True
+
+    return casting_list.availability is Availability.GUILD_ONLY and _in_guild(
+        casting_list, state
+    )
+
+
+def _runes(
+    row: SkillCost, casting_list: str, state: CharacterState, engine: CostEngine
+) -> Ladder:
+    """Read / Write Runes for one list, as a ladder of one."""
+    base = skill_base_name(row.skill)
+    name = f"{base} ({casting_list})"
+    purchase = SkillPurchase(skill=row.skill, casting_list=casting_list)
+    return _ladder(name, None, [Rung("", name, purchase)], state, engine)
+
+
+def _castings(
+    casting_list: CastingList, state: CharacterState, engine: CostEngine
+) -> list[Ladder]:
+    """A list's castings, line by line, then those of guild lists that extend it
+    (while in the guild)."""
+    ladders = [
+        _line(casting_list, line, None, state, engine) for line in casting_list.lines
+    ]
+    for extra in engine.dataset.castings:
+        if (
+            extra.list_kind is CastingListKind.GUILD
+            and casting_list.name in extra.extends
+            and _in_guild(extra, state)
+        ):
+            order = casting_list.name if len(extra.extends) > 1 else None
+            ladders += [
+                _line(extra, line, order, state, engine) for line in extra.lines
+            ]
+
+    return ladders
+
+
+def _in_guild(casting_list: CastingList, state: CharacterState) -> bool:
+    """Whether the character is in the guild (or the part of it) teaching a guild
+    list."""
+    guild = state.guild
+    return (
+        guild is not None
+        and casting_list.guild == guild.guild
+        and casting_list.guild_subtype in (None, guild.subtype)
+    )
+
+
+def _line(
+    casting_list: CastingList,
+    line: CastingLine,
+    order: str | None,
+    state: CharacterState,
+    engine: CostEngine,
+) -> Ladder:
+    """One line of castings (each needs those before it) as a ladder. A line of
+    one chain is titled by it, its steps labelled by the rest of their names (e.g.
+    "Fire Dart", "2", "4" ...); a line of several chains is titled by them all
+    (e.g. "Ignite / Combust"), its steps by their full names. A guild list's line
+    names the list. `order`: the list whose surcharge applies (a guild list
+    extending several)."""
+    chains = list(dict.fromkeys(chain_title(entry.name) for entry in line.entries))
+    title = " / ".join(chains)
+    if casting_list.list_kind is CastingListKind.GUILD:
+        title = f"{title} ({casting_list.name})"
+
+    rungs = [
+        Rung(
+            entry.name.removeprefix(chains[0]).strip()
+            if len(chains) == 1
+            else entry.name,
+            entry.name,
+            CastingPurchase(
+                casting_list=casting_list.name, entry=entry.name, order_list=order
+            ),
+            entry.level,
+        )
+        for entry in line.entries
+    ]
+    return _ladder(title, None, rungs, state, engine)

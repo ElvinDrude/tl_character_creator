@@ -23,6 +23,14 @@ QSplitter::handle:horizontal:hover { background: #2e6a4e; margin: 0 2px; }
 QSplitter::handle:vertical { background: palette(dark); margin: 3px 0; }
 QSplitter::handle:vertical:hover { background: #2e6a4e; margin: 2px 0; }
 QLabel#pageTitle { font-size: 13pt; font-weight: 600; }
+QLabel#sectionTitle { font-size: 11pt; font-weight: 600; margin-top: 10px; }
+QToolButton[chip="true"] {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    padding: 3px 10px;
+    background: palette(base);
+}
+QToolButton[chip="true"]:checked { border: 2px solid #2e6a4e; font-weight: 600; }
 QLabel#muted, QLabel#ladderName small { color: palette(placeholder-text); }
 QLabel#ladderName { font-weight: 500; }
 QWidget#summary { border-bottom: 1px solid palette(mid); }

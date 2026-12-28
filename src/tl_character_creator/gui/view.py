@@ -26,6 +26,7 @@ from ..character.state import purchase_name
 from ..engine import CostEngine, Severity, StatPurchase
 from ..rules.characters import rank_shown
 from ..rules.frozen import FrozenModel
+from ..rules.guilds import DEFENDERS, Guild
 from ..rules.stats import ThresholdStat
 
 
@@ -36,6 +37,7 @@ class Summary(FrozenModel):
     race: str
     classes: list[str]
     guild: str | None
+    """As the guild list shows it (`guild_label`, e.g. "Defender - Guards")."""
     guild_rank: int | None
     rank: int
     rank_shown: float
@@ -49,6 +51,15 @@ class Summary(FrozenModel):
     """Life, Mana, Standing, Death Threshold, Willpower, Toughness, Dexterity."""
 
 
+def guild_label(guild: Guild) -> str:
+    """A guild as the window shows it: a Defender branch with its group (e.g.
+    "Defender - Guards"), any other by its name."""
+    if guild.group == DEFENDERS:
+        return f"Defender - {guild.name}"
+
+    return guild.name
+
+
 def summary(name: str, replay: Replay, engine: CostEngine) -> Summary:
     """The summary strip for a replayed character."""
     state = replay.state
@@ -57,7 +68,9 @@ def summary(name: str, replay: Replay, engine: CostEngine) -> Summary:
         name=name,
         race=state.race,
         classes=list(state.classes),
-        guild=state.guild.guild if state.guild else None,
+        guild=guild_label(engine.dataset.guild(state.guild.guild))
+        if state.guild
+        else None,
         guild_rank=state.guild_rank,
         rank=state.rank,
         rank_shown=rank_shown(state.cp_total),
