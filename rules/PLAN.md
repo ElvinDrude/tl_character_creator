@@ -1979,6 +1979,13 @@ total; findings rows with Show / Approve.
 **M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
 bundled data plus an override location for newer data files. Bundle `gui/style.qss` with the code too (read from
 beside `gui/style.py`, as `data/` is from beside `rules/`).
+User's choices (2026-12-29): Windows, macOS and Linux builds; each a zipped folder
+(PyInstaller `--onedir`: Qt as separate files, which the LGPL wants replaceable); built
+when a release tag is pushed (attached to the GitHub Release) or by hand from the
+Actions tab. The rules data ships as plain files in a `data` folder beside the program
+in the unzipped folder, which the app reads: newer rules data is used by replacing
+those files (no separate override location). CI (tests on every push) was fixed first:
+the runner lacked Qt's system libraries (`290453b`).
 
 Qt licensing (2026-12-27): PySide6 is LGPL v3, so the app can stay Apache-2.0 (PyQt6's
 GPL v3 would make the distributed program GPL, or need a paid licence). Shipping it means:
