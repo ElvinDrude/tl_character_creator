@@ -4,7 +4,7 @@ its ritual and item skills and its Runes, priced as the replay prices them."""
 import pytest
 from PySide6.QtCore import QPoint
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox, QToolButton
+from PySide6.QtWidgets import QApplication, QComboBox, QToolButton, QWidget
 
 from tests.helpers import casting, play
 from tl_character_creator.character import Buy, Created, GuildJoining, Replayer
@@ -274,6 +274,50 @@ def test_the_religious_tab_picks_the_path(window: MainWindow):
     box.setCurrentText("Life")
     box.activated.emit(box.currentIndex())
     assert window.session.character.created.path == "Life"
+
+
+@pytest.mark.parametrize(
+    ("category", "chosen", "other_skill", "first_casting"),
+    [
+        ("Magic", "Fire", "Meditate", "Fire Dart 2"),
+        ("Religious", "Justice", "Prayer", "Detect Lie 1"),
+    ],
+)
+def test_a_casting_tabs_lists_sit_just_above_their_castings(
+    window: MainWindow, category: str, chosen: str, other_skill: str, first_casting: str
+):
+    """A casting tab shows its Path picker (miracles), then its other skills, then
+    the lists' buttons just above the chosen list's castings, as the other skills
+    don't depend on the list chosen (user, 2026-12-29)."""
+    window.session.set_path("Justice")
+    window.refresh()
+    shown = page(window, category)
+    window.skill_tabs.setCurrentWidget(shown)
+    window.show()
+    next(
+        b
+        for b in shown.findChildren(QToolButton)
+        if b.accessibleName() == f"{chosen} list"
+    ).click()
+    QApplication.processEvents()
+    shown = page(window, category)  # rebuilt with the list chosen
+    body = shown.widget()
+    assert body is not None
+
+    def top(name: str) -> int:
+        """How far down the page the widget of this accessible name is (e.g.
+        "Fire list")."""
+        found = next(
+            w for w in body.findChildren(QWidget) if w.accessibleName() == name
+        )
+        return found.mapTo(body, QPoint(0, 0)).y()
+
+    order = [other_skill, f"{chosen} list", first_casting]
+    if category == "Religious":
+        order.insert(0, "Path")
+
+    tops = [top(name) for name in order]
+    assert tops == sorted(tops), dict(zip(order, tops, strict=True))
 
 
 def test_show_scrolls_to_a_spell_low_on_its_school(

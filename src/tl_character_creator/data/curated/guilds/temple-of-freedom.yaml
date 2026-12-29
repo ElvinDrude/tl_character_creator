@@ -86,7 +86,13 @@ bonuses:
 
 advanced_training:
   - text: "Miracles, Religious Ceremony and Consecrate Item in the Path of Freedom above level 4."
+    note: >-
+      The Path's miracles include those its adjacent Principles grant (Life and Chaos:
+      Religion page), so their miracles above level 4 are taught too;
+      Religious Ceremony and Consecrate Item stay own-Path only (R245).
     effects:
+      - type: training_access
+        castings: {lists: [Freedom, Life, Chaos]}
       - type: training_access
         castings: {lists: [Freedom]}
         skills: {names: [Religious Ceremony, Consecrate Item]}

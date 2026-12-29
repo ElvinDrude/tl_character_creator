@@ -4,9 +4,9 @@ and what the purchase chosen would cost, or why it can't be bought."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from html import escape
-from typing import Any
+from typing import Any, Protocol
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
@@ -22,6 +22,8 @@ from PySide6.QtWidgets import (
 )
 
 from ..character import Buy, FreeSource, GrantFree
+from ..character.checks import guild_free_skill
+from ..character.identity import normalise
 from ..character.state import CharacterState
 from ..engine import (
     CastingPurchase,
@@ -39,7 +41,7 @@ from ..engine.details import (
 )
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.weapons import WeaponType
-from .catalogue import Step, StepStatus
+from .catalogue import Step, StepStatus, Taking
 from .choice_rows import (
     ADEPT_CHAINS,
     ChoiceRow,
@@ -58,8 +60,24 @@ from .choice_rows import (
 )
 from .glyphs import DASH
 
-Price = Callable[[Purchase], Step]
-"""What a purchase would cost the character, as a step (`catalogue.offer`)."""
+
+class Price(Protocol):
+    """What a purchase would cost the character, as a step (`catalogue.offer`)."""
+
+    def __call__(
+        self,
+        purchase: Purchase,
+        siblings: Sequence[Purchase] = (),
+        *,
+        taking: Taking = Taking.OFFERED,
+    ) -> Step:
+        """`purchase` priced (`siblings`: bought with it; `taking`: how it would be
+        had)."""
+        ...
+
+
+Planned = tuple[Buy | GrantFree, Step]
+"""An event the card would add, with its step (priced)."""
 
 
 class ChoiceForm(QWidget):
@@ -165,17 +183,56 @@ class ChoiceForm(QWidget):
         purchase = self.purchase()
         return None if purchase is None else self._price(purchase)
 
-    def event_made(self) -> Buy | GrantFree | None:
-        """The purchase chosen, as an event: bought, or a free background level
-        (None: not complete)."""
+    def events_made(self) -> list[Buy | GrantFree]:
+        """The events adding the purchase chosen (empty: not complete): bought, or
+        taken free (`_plan`)."""
+        return [event for event, _ in self._plan()]
+
+    def _plan(self) -> list[Planned]:
+        """The events adding the purchase chosen, each with its step: taken as the
+        guild's free skill if it covers it (`Step.event`), else bought. A background
+        skill level comes with every lower level not owned yet (user, 2026-12-29),
+        the lowest taken free while free ones last: the guild's free skill first
+        (e.g. an Artisan's three levels), then, with Free ticked, the background's
+        free levels; the rest are bought (none: the level is owned already)."""
         purchase = self.purchase()
         if purchase is None:
-            return None
+            return []
 
-        if self._taken_free():
-            return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)
+        if self._row.kind is not RowKind.BACKGROUND or not isinstance(
+            purchase, SkillPurchase
+        ):
+            step = self._price(purchase)
+            return [(step.event(), step)]
 
-        return Buy(purchase=purchase)
+        wanted = [
+            purchase.model_copy(update={"level": level})
+            for level in range(purchase.level + 1)
+        ]
+        levels = [p for p in wanted if not self._state.owns(normalise(p))]
+        guild = (
+            guild_free_skill(levels[0], self._state, self._engine) if levels else None
+        )
+        from_guild = guild.left if guild else 0
+        from_background = (
+            free_background_levels(self._state)[0] if self._taken_free() else 0
+        )
+        planned: list[Planned] = []
+        for number, level in enumerate(levels):
+            lower = levels[:number]
+            if number < from_guild:
+                event = GrantFree(purchase=level, source=FreeSource.GUILD)
+                planned.append((event, self._price(level, lower)))
+            elif number - from_guild < from_background:
+                event = GrantFree(purchase=level, source=FreeSource.BACKGROUND)
+                planned.append(
+                    (event, self._price(level, lower, taking=Taking.GRANTED))
+                )
+            else:
+                event = Buy(purchase=level)
+                planned.append((event, self._price(level, lower, taking=Taking.BOUGHT)))
+
+        return planned
 
     def _taken_free(self) -> bool:
         """Whether a background level is taken as a free one."""
@@ -205,9 +262,11 @@ class ChoiceForm(QWidget):
 
     def can_buy(self) -> bool:
         """Whether the purchase chosen can be bought (warnings need approving
-        later, but don't stop it)."""
-        step = self.step()
-        return step is not None and step.status is StepStatus.AVAILABLE
+        later, but don't stop it): every step it adds."""
+        planned = self._plan()
+        return bool(planned) and all(
+            step.status is StepStatus.AVAILABLE for _, step in planned
+        )
 
     def _build(self) -> None:
         """The fields for the row's kind."""
@@ -376,15 +435,11 @@ class ChoiceForm(QWidget):
                 if ability is not None
                 else "Tick two or more to combine."
             )
+        elif self._row.kind is RowKind.BACKGROUND:
+            self.summary.setText(_levels_summary(self._plan()))
         else:
             uses = len(self._state.all_owned(purchase)) if self._row.repeated else 0
             text = _summary(step, uses)
-            if self._taken_free() and not step.owned:
-                text = text.replace(
-                    f"<b>Cost: {step.cost} CP</b>",
-                    "<b>Free</b> (a background level)",
-                )
-
             if step.owned and self._row.kind is RowKind.FAVOURED:
                 text += (
                     "<br>A second weapon of this style needs its own name (e.g. "
@@ -406,6 +461,8 @@ def _summary(step: Step, uses: int) -> str:
     warnings; for a use bought again and again, how many are owned (`uses`)."""
     if step.owned:
         lines = ["<b>Owned already.</b>"]
+    elif step.free is not None:
+        lines = [f"<b>Free</b> ({escape(step.free.text)})"]
     else:
         cost = DASH if step.cost is None else f"{step.cost} CP"
         lines = [f"<b>Cost: {cost}</b>"]
@@ -414,4 +471,37 @@ def _summary(step: Step, uses: int) -> str:
 
     lines += [f"Blocked: {escape(b)}" for b in step.blocks]
     lines += [f"Needs approval: {escape(w)}" for w in step.warnings]
+    return "<br>".join(lines)
+
+
+def _levels_summary(planned: list[Planned]) -> str:
+    """What adding a background skill's levels costs: the CP in all, how each
+    level is had when there's more than one or it's free (e.g. "Proficiency: free,
+    a background level"), and their blocks and warnings."""
+    if not planned:
+        return "<b>Owned already.</b>"
+
+    costs = [step.cost for event, step in planned if isinstance(event, Buy)]
+    if None in costs:  # one can't be bought at all (its block says why)
+        lines = [f"<b>Cost: {DASH}</b>"]
+    elif any(costs):
+        lines = [f"<b>Cost: {sum(c or 0 for c in costs)} CP</b>"]
+    else:
+        lines = ["<b>Free</b>"]
+
+    if len(planned) > 1 or isinstance(planned[0][0], GrantFree):
+        for event, step in planned:
+            if isinstance(event, Buy):
+                how = DASH if step.cost is None else f"{step.cost} CP"
+            elif event.source is FreeSource.GUILD:
+                how = escape(step.free.text if step.free else "free from the guild")
+            else:
+                how = "free, a background level"
+
+            lines.append(f"{escape(step.name)}: {how}")
+
+    blocks = dict.fromkeys(b for _, step in planned for b in step.blocks)
+    warnings = dict.fromkeys(w for _, step in planned for w in step.warnings)
+    lines += [f"Blocked: {escape(b)}" for b in blocks]
+    lines += [f"Needs approval: {escape(w)}" for w in warnings]
     return "<br>".join(lines)

@@ -25,7 +25,7 @@ from ..character import (
 )
 from ..character.item_checks import item_findings
 from ..character.state import purchase_name
-from ..engine import CostEngine, Severity, StatPurchase
+from ..engine import CostEngine, Severity, SkillPurchase, StatPurchase
 from ..rules.characters import rank_shown
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import DEFENDERS, Guild
@@ -291,6 +291,9 @@ class HistoryRow(FrozenModel):
     counts: dict[Severity, int]
     """Findings not yet approved, by severity."""
     note: str | None = None
+    can_take_free: bool = False
+    """A skill bought with CP, which may be one of its guild's free skills (`Session.
+    take_free` checks)."""
 
 
 def history_rows(replay: Replay) -> list[HistoryRow]:
@@ -325,6 +328,9 @@ def history_rows(replay: Replay) -> list[HistoryRow]:
                 spent=spent,
                 counts=dict(counts),
                 note=result.event.note,
+                can_take_free=isinstance(result.event, Buy)
+                and isinstance(result.event.purchase, SkillPurchase)
+                and result.cost > 0,
             )
         )
 

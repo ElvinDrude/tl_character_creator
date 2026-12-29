@@ -1,6 +1,7 @@
 """The History tab: the character's timeline, event by event, with what it cost,
 the CP spent so far, and its findings. Events can be shown (their step on its
-tab), moved earlier or later, and removed (all but the creation). Points of one
+tab), moved earlier or later, removed (all but the creation), and a skill bought
+with CP can be made one of its guild's free skills. Points of one
 stat bought one after another share a row, which acts on them together."""
 
 from __future__ import annotations
@@ -37,6 +38,8 @@ class HistoryPage(QWidget):
     `Session.reorder` takes)."""
     remove = Signal(object)
     """Remove events (`list[int]`)."""
+    take_free = Signal(int)
+    """Make a bought skill one of its guild's free skills: the event's index."""
 
     def __init__(self) -> None:
         """An empty page."""
@@ -57,13 +60,21 @@ class HistoryPage(QWidget):
         self._up = _button("Move up", "Move the event earlier")
         self._down = _button("Move down", "Move the event later")
         self._remove = _button("Remove", "Remove the event from the timeline")
+        self._free = _button(
+            "Take free",
+            "Make the skill bought one of its guild's free skills (e.g. a Warden's "
+            "Armour Proficiency bought with CP): no CP",
+        )
         self._rows: list[HistoryRow] = []
         self._show.clicked.connect(self._show_selected)
         self._up.clicked.connect(lambda: self._move(-1))
         self._down.clicked.connect(lambda: self._move(1))
         self._remove.clicked.connect(self._remove_selected)
+        self._free.clicked.connect(
+            lambda: self.take_free.emit(self._rows[self.selected()].indexes[0])
+        )
         buttons = QHBoxLayout()
-        for button in (self._show, self._up, self._down, self._remove):
+        for button in (self._show, self._up, self._down, self._remove, self._free):
             buttons.addWidget(button)
 
         buttons.addStretch(1)
@@ -151,13 +162,15 @@ class HistoryPage(QWidget):
 
     def _enable(self) -> None:
         """Offer what can be done with the event selected: the creation can't be
-        moved or removed, and nothing moves before it or off the end."""
+        moved or removed, nothing moves before it or off the end, and only a skill
+        bought with CP can be taken free."""
         index = self.selected()
         last = self._table.rowCount() - 1
         self._show.setEnabled(index >= 0)
         self._up.setEnabled(index > 1)
         self._down.setEnabled(1 <= index < last)
         self._remove.setEnabled(index >= 1)
+        self._free.setEnabled(index >= 1 and self._rows[index].can_take_free)
 
 
 def _button(text: str, tip: str) -> QPushButton:

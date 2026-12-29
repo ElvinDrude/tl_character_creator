@@ -2003,7 +2003,45 @@ app has no console to show an error). PyInstaller is the `package` dependency gr
 and uploads each zip; `ci.yml` runs it for a tag (the Release gets the zips) or by
 hand (`workflow_dispatch`). Built and tried on Linux here: 163 MB unzipped (a 96 MB
 zip), the window opens, `--check-data` passes, broken data fails it (a development
-environment's test tools were bundled until excluded).
+environment's test tools were bundled until excluded). First run on GitHub (2026-12-29):
+the Windows and Linux builds and every test passed; the macOS job twice waited 15
+minutes and was cancelled, never picked up by a runner (GitHub: macOS arm64 capacity),
+so the Release job didn't run. User: ignore macOS for now, it was a nice to have;
+it's out of the build matrix (`_package.yml`), and `build.py` still builds it by hand.
+
+**Initial testing feedback** (user, 2026-12-29). Written, awaiting review:
+- Guild free skills (a Warden's Armour Proficiency, the Guards' two, Archers,
+  Pathfinders, Temple of Might, Healers, a Bounty Hunter's Subdue, Freedom's Runes, an
+  Artisan's background Mastery, ...): the replay already checked them, but the GUI
+  never offered them, so they were always bought. User's choice: a step one covers
+  says "free" (with whose, and any condition the app can't check) and a click takes
+  it as a `GrantFree` from the guild, removable like a bought step
+  (`checks.guild_free_skill`, shared with the replay's check; `Step.free_from`,
+  `Step.event`); the choice cards do the same. History's "Take free" makes a skill
+  bought with CP the guild's free skill in its place, if the guild of its time had
+  one left (`Session.take_free`, checked by a replay; otherwise nothing changes and
+  the status bar says why), for characters made before (e.g. a Warden's Furs/Leather
+  Proficiency bought with CP). Known limit: a condition the app can't check isn't
+  checked (e.g. an Amazon's free background skill is any skill, not only
+  Hunter-gatherer; the condition is shown).
+- The Magic and Religious tabs show the Path picker, then the tab's other skills,
+  then the list buttons just above the chosen list's castings (they don't depend on
+  the list chosen).
+- A non-Principle Temple teaches its adjacent Principles' miracles above level 4 too
+  (R245): the Temple of Justice warned that Heal Wounds 32 wasn't taught.
+- The Background Skills card adds the levels below the one picked (Mastery: also
+  Proficiency and Expertise), as a ladder's later step does: the guild's free skill
+  first (an Artisan's three levels), then with Free ticked the background's free
+  levels while they last (user's choice), the rest bought; the summary says how each
+  level is had.
+- Code review fixes: the Temples' Religious Ceremony and Consecrate Item had become
+  taught for the Principles too (one effect held both): the miracles are their own
+  effect now. Take free refuses when a later event already uses the guild's free
+  skill. A step a free skill covers isn't priced (the replay doesn't price a
+  `GrantFree`); a free background level on the card is checked as the replay checks
+  it (`catalogue.Taking`); a level with no price shows a dash, not "None CP" or
+  "Free"; a ladder click takes no more free skills than are left (`Ladder.events`);
+  one text for whose free skill it is (`GuildFree.text`).
 
 Qt licensing (2026-12-27): PySide6 is LGPL v3, so the app can stay Apache-2.0 (PyQt6's
 GPL v3 would make the distributed program GPL, or need a paid licence). Shipping it means:

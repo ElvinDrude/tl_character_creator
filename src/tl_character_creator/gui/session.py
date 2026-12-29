@@ -16,6 +16,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from ..character import (
+    Buy,
     Character,
     CharacterCheck,
     Created,
@@ -139,6 +140,42 @@ class Session:
             raise ValueError("the creation can't be replaced by another event")
 
         self._replace_event(index, event)
+
+    def take_free(self, index: int) -> str | None:
+        """Make bought event `index` one of its guild's free skills, in its place (a
+        `GrantFree` from the guild: e.g. a Warden's Armour Proficiency bought with
+        CP), if the guild of its time gives that skill free and has one left then.
+        If not, nothing changes, and the reason is returned."""
+        event = self._character.events[index]
+        if not isinstance(event, Buy):
+            raise ValueError(f"event {index} isn't bought, so it can't be made free")
+
+        free = GrantFree(
+            purchase=event.purchase,
+            source=FreeSource.GUILD,
+            note=event.note,
+            approved=event.approved,
+        )
+        events = list(self._character.events)
+        events[index] = free
+        character = self._character.model_copy(update={"events": events})
+        replay = self._replayer.replay(character)
+        refused = _free_skill_messages(replay, index)
+        if refused:
+            return refused[0]
+
+        for later in range(index + 1, len(events)):  # a later one's free skill
+            taken = _free_skill_messages(replay, later)
+            if len(taken) > len(_free_skill_messages(self._replay, later)):
+                return (
+                    f"event {later} takes the free skill already: "
+                    f"{taken[0][0].lower()}{taken[0][1:]}"
+                )
+
+        self._undo.append(self._character)
+        self._redo.clear()
+        self._character, self._replay = character, replay
+        return None
 
     def remake(self, removed: Collection[int], event: Event | None) -> None:
         """Take events out and add `event` (if any) at the end, as one change
@@ -466,6 +503,16 @@ class Session:
         """Make this the character, and replay it."""
         self._character = character
         self._replay = self._replayer.replay(character)
+
+
+def _free_skill_messages(replay: Replay, index: int) -> list[str]:
+    """The warnings on event `index` that it isn't a free skill the guild gives (or
+    has left)."""
+    return [
+        f.message
+        for f in replay.results[index].findings
+        if f.check == CharacterCheck.FREE_SKILL
+    ]
 
 
 def check_named(name: str) -> Check | CharacterCheck:

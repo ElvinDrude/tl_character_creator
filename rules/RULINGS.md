@@ -414,6 +414,16 @@ From the questions on player-created spells and miracles (M4b step 5).
     Applied in: `src/tl_character_creator/rules/effects.py` (`RequirePath`),
     `src/tl_character_creator/character/checks.py`, `src/tl_character_creator/planner/plan.py`,
     the curated guild files, `tests/character/test_guilds.py`.
+- **R245** — A non-Principle Temple's "Miracles ... in the Path of X above level 4"
+  covers the miracles its adjacent Principles grant (R24) as well as the Path's own
+  list: Justice teaches Life and Order miracles, Freedom Life and Chaos, Might Order
+  and Death, Balance all four, Anarchy Chaos and Death. Religious Ceremony and
+  Consecrate Item stay own-Path only.
+  - Pages: Temples (82, Advanced Training), Religion (45, "Gods who follow one of the
+    5 non-Principle Paths ... are granted powers from all Principles which are
+    adjacent"). Date: 2026-12-29 (user, from testing: a Temple of Justice priest was
+    warned that Heal Wounds 32 isn't taught). Applied in:
+    `src/tl_character_creator/data/curated/guilds/temple-of-{justice,freedom,might,balance,anarchy}.yaml`.
 
 ### Archers
 

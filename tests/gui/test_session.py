@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import skill, weapon_skill
+from tests.helpers import armour_skill, skill, weapon_skill
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -12,6 +12,7 @@ from tl_character_creator.character import (
     FreeSource,
     GrantFree,
     GuildJoining,
+    LeaveGuild,
     MakeChoice,
     Promoted,
     Replayer,
@@ -380,3 +381,46 @@ def test_a_groups_promotions_carry_over(replayer: Replayer):
     assert POWER_ARMOUR not in events
     session.join_guild(GLADIATORS, from_creation=True)  # not a Defender: they go
     assert promoted not in session.character.events
+
+
+def test_a_skill_bought_in_a_guild_can_be_taken_as_its_free_skill(replayer: Replayer):
+    """A Warden who bought an Armour Proficiency with CP (e.g. before the app
+    offered it free), and has since left, can make it the Wardens' free skill in
+    its place: no CP, undone like any change. Not a second one (the Wardens give
+    one), nor a skill they don't give free: those are left as they were, saying
+    why."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(300)
+    session.join_guild(GuildJoining(guild="Wardens"), from_creation=True)
+    chain, plate = armour_skill(SkillChain.CHAIN, 2), armour_skill(SkillChain.PLATE, 1)
+    session.add(*chain, *plate, skill("Dagger Proficiency"), LeaveGuild())
+    spent = session.replay.state.cp_spent
+    assert session.take_free(1) is None
+    assert session.character.events[1] == GrantFree(
+        purchase=chain[0].purchase, source=FreeSource.GUILD
+    )
+    assert session.replay.results[1].cost == 0
+    assert session.replay.state.cp_spent < spent
+    for index in (3, 4):  # Plate Proficiency, Dagger Proficiency
+        before = session.character
+        refused = session.take_free(index)
+        assert refused is not None and "Wardens gives no (more) free" in refused
+        assert session.character is before
+
+    session.undo()
+    assert session.character.events[1] == chain[0]
+
+
+def test_a_skill_isnt_taken_free_from_a_later_one(replayer: Replayer):
+    """Taking an earlier bought skill free mustn't take the free skill a later one
+    uses (e.g. the Wardens' one Armour Proficiency, already Plate's): it's refused,
+    saying which event has it, and nothing changes."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(300)
+    session.join_guild(GuildJoining(guild="Wardens"), from_creation=True)
+    chain, plate = armour_skill(SkillChain.CHAIN, 1), armour_skill(SkillChain.PLATE, 1)
+    session.add(*chain, GrantFree(purchase=plate[0].purchase, source=FreeSource.GUILD))
+    before = session.character
+    refused = session.take_free(1)
+    assert refused is not None and refused.startswith("event 2 takes the free skill")
+    assert session.character is before

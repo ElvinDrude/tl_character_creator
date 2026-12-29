@@ -99,8 +99,8 @@ class Bought(FrozenModel):
     free: bool = False
     """Owned for nothing (a grant)."""
     removable: bool = True
-    """Removed here: bought, or a free background level (chosen here too); not
-    another grant (a guild's, the race's)."""
+    """Removed here: bought, or a free background level or guild's free skill
+    (chosen here too); not another grant (the race's, Kingdom Favour's)."""
 
 
 class Uses(FrozenModel):
@@ -166,7 +166,7 @@ def choice_row(row: SkillCost, state: CharacterState, engine: CostEngine) -> Cho
             cost=held.cost,
             index=held.index,
             free=held.free is not None,
-            removable=held.free in (None, FreeOrigin.BACKGROUND),
+            removable=held.free in (None, FreeOrigin.BACKGROUND, FreeOrigin.GUILD),
         )
         for held in state.held()
         if _row_of(held.purchase) == base

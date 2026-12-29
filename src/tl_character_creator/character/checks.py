@@ -15,6 +15,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from ..engine import CastingPurchase, CostEngine, Purchase, SkillPurchase
 from ..engine.details import BackgroundDetail, WeaponDetail, weapon_chain
 from ..rules.backgrounds import free_background_allowance
@@ -477,50 +479,94 @@ def _free_background(
     return findings
 
 
+@dataclass(frozen=True)
+class GuildFree:
+    """A guild's free skill (one of its free_skill bonuses) a purchase can be taken
+    as."""
+
+    guild: str
+    """The guild (or OutKingdom class section) giving it, e.g. "Wardens"."""
+    entitlement: str
+    """Which bonus it uses (`Owned.entitlement`)."""
+    condition: str | None
+    """What the bonus asks that the app can't check (e.g. the Amazons' "Hunter-gatherer
+    at Proficiency")."""
+    left: int
+    """How many more purchases of this skill it can cover (e.g. the Artisans' three
+    background skill levels, before any is taken)."""
+
+    @property
+    def text(self) -> str:
+        """Whose free skill it is, and what it asks that the app can't check (e.g.
+        "free from the Amazons: Hunter-gatherer at Proficiency")."""
+        condition = f": {self.condition}" if self.condition else ""
+        return f"free from the {self.guild}{condition}"
+
+
+def guild_free_skill(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> GuildFree | None:
+    """The free skill the character's guild gives that this purchase can be taken as
+    now, if any: one of its free_skill bonuses covering the skill that still has
+    room (e.g. the Wardens' one Armour Proficiency, until one is taken)."""
+    if not isinstance(purchase, SkillPurchase):
+        return None
+
+    context = state.context()
+    effects = [
+        (active.source, active.effect)
+        for active in engine.effects(context)
+        if isinstance(active.effect, FreeSkill)
+    ]
+    if not effects:
+        return None
+
+    race = engine.dataset.race(state.race)
+    groups = engine.curation.skill_groups
+    section = engine.section(context)
+    guild = section.curation.guild if section else "the guild"
+    for source, effect in effects:
+        selector = effect.skills or (effect.choose.skills if effect.choose else None)
+        if selector is None:
+            continue
+
+        covered = resolve_skills(selector, race, groups)
+        if find := next(
+            (
+                s
+                for s in covered
+                if skill_base_name(s) == skill_base_name(purchase.skill)
+            ),
+            None,
+        ):
+            # Stable across Guild Ranks (unlike a position among the effects).
+            entitlement = f"{guild}: {source}: {effect.model_dump_json()}"
+            used = [o for o in state.owned if o.entitlement == entitlement]
+            capacity = effect.choose.count if effect.choose else len(covered)
+            same = [o for o in used if _same_skill(o.purchase, find)]
+            if len(used) >= capacity or (effect.choose is None and same):
+                continue
+
+            if effect.when_bought and not _bought(effect.when_bought, purchase, state):
+                continue
+
+            left = capacity - len(used) if effect.choose else 1
+            return GuildFree(guild, entitlement, effect.condition, left)
+
+    return None
+
+
 def _free_from_guild(
     purchase: Purchase, state: CharacterState, engine: CostEngine
 ) -> tuple[list[EventFinding], str | None]:
-    """A free skill from one of the guild's free_skill bonuses that still has room."""
-    race = engine.dataset.race(state.race)
-    groups = engine.curation.skill_groups
+    """A free skill from one of the guild's free_skill bonuses that still has room
+    (`guild_free_skill`), or a warning that there's none."""
+    found = guild_free_skill(purchase, state, engine)
+    if found is not None:
+        return [], found.entitlement
+
     section = engine.section(state.context())
     guild = section.curation.guild if section else "the guild"
-    if isinstance(purchase, SkillPurchase):
-        for active in engine.effects(state.context()):
-            effect = active.effect
-            if not isinstance(effect, FreeSkill):
-                continue
-
-            selector = effect.skills or (
-                effect.choose.skills if effect.choose else None
-            )
-            if selector is None:
-                continue
-
-            covered = resolve_skills(selector, race, groups)
-            if find := next(
-                (
-                    s
-                    for s in covered
-                    if skill_base_name(s) == skill_base_name(purchase.skill)
-                ),
-                None,
-            ):
-                # Stable across Guild Ranks (unlike a position among the effects).
-                entitlement = f"{guild}: {active.source}: {effect.model_dump_json()}"
-                used = [o for o in state.owned if o.entitlement == entitlement]
-                capacity = effect.choose.count if effect.choose else len(covered)
-                same = [o for o in used if _same_skill(o.purchase, find)]
-                if len(used) >= capacity or (effect.choose is None and same):
-                    continue
-
-                if effect.when_bought and not _bought(
-                    effect.when_bought, purchase, state
-                ):
-                    continue
-
-                return [], entitlement
-
     return (
         [
             warning(

@@ -18,6 +18,7 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.rules import DataSet
 from tl_character_creator.rules.castings import RankNeeded, rank_to_learn
+from tl_character_creator.rules.paths import principles as principles_of
 from tl_character_creator.rules.skill_names import (
     MasteryStep,
     SkillChain,
@@ -180,6 +181,33 @@ def test_list_conditions_are_already_checked(engine: CostEngine, data: DataSet) 
         casting_at(data, "Order", 6), in_guild(PRIEST, "Temple of Order")
     )
     assert temple.of(Check.TAUGHT_IF) == []
+
+
+@pytest.mark.parametrize("path", ["Justice", "Freedom", "Might", "Balance", "Anarchy"])
+def test_a_non_principle_temple_teaches_its_principles_miracles(
+    engine: CostEngine, data: DataSet, path: str
+) -> None:
+    """R245: a non-Principle Temple's "Miracles ... in the Path of X above level 4"
+    covers the miracles its adjacent Principles grant (e.g. the Temple of Justice
+    teaches Heal Wounds 32, an Order miracle), as well as its own list's; Religious
+    Ceremony and Consecrate Item above level 4 stay its own Path's only."""
+    principles = principles_of(path)
+    order = {path: 0, **dict.fromkeys(principles, 1)}
+    priest = PRIEST.model_copy(update={"casting_order": order})
+    temple = in_guild(priest, f"Temple of {path}")
+    for casting_list in [path, *principles]:
+        entries = data.casting_list(casting_list).entries
+        high = next(e.name for e in entries if e.level > 4)
+        found = engine.check(
+            CastingPurchase(casting_list=casting_list, entry=high), temple
+        )
+        assert found.of(Check.NOT_TAUGHT) == [], high
+
+    for name in (SkillName.RELIGIOUS_CEREMONY, SkillName.CONSECRATE_ITEM):
+        for casting_list in [path, *principles]:
+            level_6 = SkillPurchase(skill=name, level=6, casting_list=casting_list)
+            taught = not engine.check(level_6, temple).of(Check.NOT_TAUGHT)
+            assert taught == (casting_list == path), (name, casting_list)
 
 
 def test_primary_school_only_training(engine: CostEngine) -> None:

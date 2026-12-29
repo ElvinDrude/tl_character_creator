@@ -28,13 +28,18 @@ from __future__ import annotations
 
 import copy
 from collections import Counter
+from collections.abc import Sequence
 from enum import StrEnum
 from typing import NamedTuple
 
 from pydantic import Field
 
-from ..character import Replay
-from ..character.checks import path_restriction_findings
+from ..character import Buy, FreeSource, GrantFree, Replay
+from ..character.checks import (
+    GuildFree,
+    guild_free_skill,
+    path_restriction_findings,
+)
 from ..character.identity import (
     buyable_again,
     identity_findings,
@@ -44,13 +49,14 @@ from ..character.identity import (
 from ..character.prerequisites import prerequisite_findings
 from ..character.purchases import order_findings
 from ..character.schools import order_list
-from ..character.state import CharacterState, EventFinding
+from ..character.state import CharacterState, EventFinding, FreeOrigin
 from ..engine import (
     ArmourDetail,
     CastingPurchase,
     Check,
     CombinedPurchase,
     CostEngine,
+    Finding,
     NotPurchasableError,
     Purchase,
     Severity,
@@ -138,9 +144,11 @@ class StepStatus(StrEnum):
     """Where a step stands for the character."""
 
     OWNED = "owned"
-    """Bought on the timeline (it can be removed)."""
+    """Bought on the timeline, or taken there as a guild's free skill (it can be
+    removed)."""
     FREE = "free"
-    """Owned for nothing: the race's, a guild's or a grant (not removed here)."""
+    """Owned for nothing: the race's, Kingdom Favour's or another grant (not removed
+    here)."""
     AVAILABLE = "available"
     """Not owned, and nothing blocks it."""
     LOCKED = "locked"
@@ -173,6 +181,9 @@ class Step(FrozenModel):
     4")."""
     rank: int | None = None
     """The Rank it needs, if that's what blocks it (Rank to learn)."""
+    free: GuildFree | None = None
+    """The guild's free skill it would be taken as, if one covers it (e.g. a Warden's
+    first Armour Proficiency): choosing it takes it free (`event`)."""
 
     @property
     def owned(self) -> bool:
@@ -195,6 +206,27 @@ class Step(FrozenModel):
 
         return "!" if self.warnings else ""
 
+    def event(self) -> Buy | GrantFree:
+        """The event that gets it: taken as the guild's free skill (a `GrantFree`
+        from the guild), else bought."""
+        if self.free is not None:
+            return GrantFree(purchase=self.purchase, source=FreeSource.GUILD)
+
+        return Buy(purchase=self.purchase)
+
+
+class Taking(StrEnum):
+    """How a step would be had, which decides its price and checks."""
+
+    OFFERED = "offered"
+    """As the guild's free skill if one covers it (`Step.free`), else bought."""
+    BOUGHT = "bought"
+    """Bought, even if the guild's free skill covers it (e.g. an earlier level on a
+    card takes the last one)."""
+    GRANTED = "granted"
+    """Free another way (e.g. a free background level): checked as the replay checks
+    a `GrantFree` (no price, no access checks)."""
+
 
 class Ladder(FrozenModel):
     """A chain of steps, lowest first."""
@@ -212,6 +244,21 @@ class Ladder(FrozenModel):
             return []
 
         return wanted
+
+    def events(self, index: int) -> list[Buy | GrantFree]:
+        """The events choosing step `index` adds (`to_buy`): each step taken as the
+        guild's free skill while that free skill has some left, else bought."""
+        used: Counter[str] = Counter()
+        events: list[Buy | GrantFree] = []
+        for step in self.to_buy(index):
+            free = step.free
+            if free is not None and used[free.entitlement] < free.left:
+                used[free.entitlement] += 1
+                events.append(step.event())
+            else:
+                events.append(Buy(purchase=step.purchase))
+
+        return events
 
     def to_remove(self, index: int) -> list[int]:
         """The events removed by choosing owned step `index`: it and every bought
@@ -368,14 +415,33 @@ def casting_kind(race: Race, category: str) -> CastingKind | None:
     return None
 
 
-def offer(purchase: Purchase, name: str, replay: Replay, engine: CostEngine) -> Step:
+def offer(
+    purchase: Purchase,
+    name: str,
+    replay: Replay,
+    engine: CostEngine,
+    siblings: Sequence[Purchase] = (),
+    *,
+    taking: Taking = Taking.OFFERED,
+) -> Step:
     """A purchase the character might make, as a step: owned already, or its
     price and any blocks and warnings, as the replay would find them (e.g. for a
     choice row's card). A purchase that may be owned again (an Adept's use, Lethal
     Strike, an unnamed Favoured Weapon) is never owned already: it's the next one,
-    priced and checked as one (a second Through needs a second Piercing)."""
+    priced and checked as one (a second Through needs a second Piercing).
+    `siblings`: bought with it, so not missing prerequisites (e.g. a background
+    skill's lower levels); `taking`: how it would be had (e.g. as a free
+    background level)."""
     again = buyable_again(purchase)
-    return _step(Rung("", name, purchase), [], replay.state, engine, again=again)
+    others = [normalise(p) for p in siblings]
+    return _step(
+        Rung("", name, purchase),
+        others,
+        replay.state,
+        engine,
+        again=again,
+        taking=taking,
+    )
 
 
 def casting_place(
@@ -681,17 +747,23 @@ def _step(
     engine: CostEngine,
     *,
     again: bool = False,
+    taking: Taking = Taking.OFFERED,
 ) -> Step:
     """One step as the character stands: owned (and how), or its price and any
     blocks and warnings: the cost engine's, and the replay's own checks that don't
     change the state (the school / Path order, identity and limits, Path
     restrictions, prerequisites). A prerequisite that is another step of the same
-    ladder (`siblings`) isn't one: choosing a step buys the steps below it.
-    `again`: priced as one more use even if owned (`repeatable`)."""
+    ladder (`siblings`) isn't one: choosing a step buys the steps below it. A step
+    one of the guild's free skills covers (e.g. a Warden's first Armour Proficiency)
+    costs nothing (`Step.free`), and is checked as the replay checks a `GrantFree`:
+    no price and no access checks (training, requests).
+    `again`: priced as one more use even if owned (`repeatable`); `taking`: how it
+    would be had."""
     label, name, purchase, level = rung
     held = None if again else state.find_owned(normalise(purchase))
     if held is not None and not held.lost:
-        status = StepStatus.FREE if held.free is not None else StepStatus.OWNED
+        on_timeline = held.free in (None, FreeOrigin.GUILD)
+        status = StepStatus.OWNED if on_timeline else StepStatus.FREE
         return Step(
             label=label,
             name=name,
@@ -703,22 +775,27 @@ def _step(
         )
 
     state, ordered = _ordered(purchase, state, engine)
-    context = state.context()
-    try:
-        cost = engine.price(purchase, context).cost
-    except (NotPurchasableError, ValueError) as error:  # ValueError: not in the order
-        refused = [f.message for f in ordered if f.severity is Severity.BLOCK]
-        return Step(
-            label=label,
-            name=name,
-            purchase=purchase,
-            status=StepStatus.LOCKED,
-            blocks=refused or [str(error)],
-            level=level,
-        )
-
-    findings = engine.check(purchase, context).findings
     wanted = normalise(purchase)
+    free = guild_free_skill(wanted, state, engine) if taking is Taking.OFFERED else None
+    findings: list[Finding] = []
+    cost = 0
+    if free is None and taking is not Taking.GRANTED:
+        context = state.context()
+        try:
+            cost = engine.price(purchase, context).cost
+        except (NotPurchasableError, ValueError) as error:  # ValueError: no order
+            refused = [f.message for f in ordered if f.severity is Severity.BLOCK]
+            return Step(
+                label=label,
+                name=name,
+                purchase=purchase,
+                status=StepStatus.LOCKED,
+                blocks=refused or [str(error)],
+                level=level,
+            )
+
+        findings = engine.check(purchase, context).findings
+
     replayed = [
         f
         for f in [
@@ -744,6 +821,7 @@ def _step(
         request=any(f.check is Check.REQUEST for f in findings),
         level=level,
         rank=max(ranks) if ranks else None,
+        free=free,
     )
 
 

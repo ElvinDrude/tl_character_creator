@@ -1,6 +1,8 @@
 """Rows bought once per choice (Adepts, Favoured Weapons, traps, background skills,
 Multicast ...): what's owned of them, the card that adds one, and its price."""
 
+from collections.abc import Sequence
+
 import pytest
 from PySide6.QtWidgets import QPushButton
 
@@ -15,14 +17,25 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.identity import trap_purchase
 from tl_character_creator.character.state import purchase_name
-from tl_character_creator.engine import CombinedPurchase, CostEngine, SkillPurchase
+from tl_character_creator.engine import (
+    CombinedPurchase,
+    CostEngine,
+    Purchase,
+    SkillPurchase,
+)
 from tl_character_creator.engine.details import (
     AdeptDetail,
     BackgroundDetail,
     FavouredDetail,
     WeaponDetail,
 )
-from tl_character_creator.gui.catalogue import StepStatus, offer, skill_tab
+from tl_character_creator.gui.catalogue import (
+    Step,
+    StepStatus,
+    Taking,
+    offer,
+    skill_tab,
+)
 from tl_character_creator.gui.choice_form import ChoiceForm
 from tl_character_creator.gui.choice_rows import (
     ChoiceRow,
@@ -35,7 +48,7 @@ from tl_character_creator.gui.choice_rows import (
     subdue_weapon_types,
     why_not_free,
 )
-from tl_character_creator.gui.glyphs import TIMES
+from tl_character_creator.gui.glyphs import DASH, TIMES
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.step_button import StepButton
@@ -601,3 +614,124 @@ def test_disable_trap_is_not_a_trap_to_combine(replayer: Replayer, engine: CostE
     mixed = CombinedPurchase(skill="Multitrap", parts=parts)  # type: ignore[arg-type]
     replay = play(replayer, WARRIOR, *disable, Buy(purchase=spike), Buy(purchase=mixed))
     assert any("combines traps only" in f.message for f in replay.results[-1].findings)
+
+
+def background_level(name: str, level: int) -> SkillPurchase:
+    """A background skill's level (0: Proficiency, 1: Expertise, 2: Mastery)."""
+    detail = BackgroundDetail(name=name)
+    return SkillPurchase(skill="Background Skills", level=level, detail=detail)
+
+
+def test_a_background_level_comes_with_the_levels_below(
+    qapp: object, replayer: Replayer
+):
+    """Mastery on the Background Skills card adds Proficiency and Expertise too,
+    as a ladder's later step does (user, 2026-12-29), taking the free levels while
+    they last: with 2 of 4 left, Proficiency and Expertise are free and Mastery
+    costs 5 CP. A level owned already isn't added again."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    background = replayer.engine.dataset.backgrounds[0]
+    used, wanted, other = background.skills[:3]
+    session.set_background(background.name)
+    taken = [background_level(used, level) for level in (0, 1)]
+    session.add(*(GrantFree(purchase=p, source=FreeSource.BACKGROUND) for p in taken))
+    session.add(Buy(purchase=background_level(other, 0)))
+    window = MainWindow(session)
+    form = open_card(window, "Knowledge", "Background Skills")
+    form.box("Skill").setCurrentText(wanted)
+    form.box("Level").setCurrentText("Mastery")
+    levels = [background_level(wanted, level) for level in range(3)]
+    assert form.events_made() == [
+        GrantFree(purchase=levels[0], source=FreeSource.BACKGROUND),
+        GrantFree(purchase=levels[1], source=FreeSource.BACKGROUND),
+        Buy(purchase=levels[2]),
+    ]
+    assert "<b>Cost: 5 CP</b>" in form.summary.text()
+    assert "free, a background level" in form.summary.text()
+    assert form.can_buy()
+    form.box("Skill").setCurrentText(other)  # its Proficiency is owned
+    assert form.events_made() == [
+        GrantFree(purchase=background_level(other, 1), source=FreeSource.BACKGROUND),
+        GrantFree(purchase=background_level(other, 2), source=FreeSource.BACKGROUND),
+    ]
+    assert form.free is not None
+    form.free.setChecked(False)
+    assert form.events_made() == [
+        Buy(purchase=background_level(other, 1)),
+        Buy(purchase=background_level(other, 2)),
+    ]
+    assert window.dialog is not None
+    window.dialog.button("Buy").click()
+    assert [r.cost for r in window.session.replay.results[-2:]] == [5, 5]
+
+
+def test_the_card_takes_a_guilds_free_background_levels(
+    qapp: object, replayer: Replayer
+):
+    """An Artisan's "Mastery in a single background skill ... for free" is three
+    levels of one skill: Mastery on the card takes all three as the guild's free
+    skill, saying what it asks (the skill relevant to their trade)."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    joining = GuildJoining(guild="Artisans", choices={"artisan_trade": ["Bowyer"]})
+    session.join_guild(joining, from_creation=True)
+    window = MainWindow(session)
+    form = open_card(window, "Knowledge", "Background Skills")
+    name = form.box("Skill").currentText()
+    form.box("Level").setCurrentText("Mastery")
+    levels = [background_level(name, level) for level in range(3)]
+    assert form.events_made() == [
+        GrantFree(purchase=level, source=FreeSource.GUILD) for level in levels
+    ]
+    assert "<b>Free</b>" in form.summary.text()
+    assert "relevant to the trade" in form.summary.text()
+    assert window.dialog is not None
+    window.dialog.button("Buy").click()
+    results = window.session.replay.results[-3:]
+    assert [(r.cost, r.findings) for r in results] == [(0, [])] * 3
+
+
+def test_free_background_levels_are_checked_as_the_replay_checks_them(
+    qapp: object, replayer: Replayer, engine: CostEngine
+):
+    """A background level taken free is checked as the replay checks a `GrantFree`
+    (no price, no access checks: `Taking.GRANTED`), one bought as bought; a bought
+    level that can't be priced shows a dash, never "None CP" or "Free"."""
+    background = engine.dataset.backgrounds[0]
+    chosen = WARRIOR.model_copy(update={"background": background.name, "cp": 20})
+    replay = play(replayer, chosen)
+    row = row_of(replayer, engine, chosen, "Knowledge", "Background Skills")
+    asked: list[Taking] = []
+
+    def price(
+        purchase: Purchase,
+        siblings: Sequence[Purchase] = (),
+        *,
+        taking: Taking = Taking.OFFERED,
+    ) -> Step:
+        """A step for the purchase: no price for a bought Mastery."""
+        asked.append(taking)
+        unpriced = taking is Taking.BOUGHT and getattr(purchase, "level", 0) == 2
+        return Step(
+            label="",
+            name=purchase_name(purchase),
+            purchase=purchase,
+            status=StepStatus.LOCKED if unpriced else StepStatus.AVAILABLE,
+            cost=None if unpriced else 5,
+            blocks=["not on this race's table"] if unpriced else [],
+        )
+
+    form = ChoiceForm(row, replay.state, engine, price)
+    form.box("Level").setCurrentText("Mastery")
+    assert form.free is not None and form.free.isChecked()
+    asked.clear()
+    form.events_made()
+    assert asked == [Taking.GRANTED] * 3  # 4 free levels left
+    form.free.setChecked(False)
+    asked.clear()
+    form.events_made()
+    assert asked == [Taking.BOUGHT] * 3
+    text = form.summary.text()
+    assert text.startswith(f"<b>Cost: {DASH}</b>")
+    assert f"{purchase_name(background_level(background.skills[0], 2))}: {DASH}" in text
+    assert "None" not in text and "<b>Free</b>" not in text
+    assert not form.can_buy()

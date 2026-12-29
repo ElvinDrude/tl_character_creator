@@ -4,16 +4,31 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import armour_skill, play, skill, weapon_skill
-from tl_character_creator.character import Buy, Created, EarnCP, Replayer
-from tl_character_creator.engine import CostEngine, SkillPurchase, StatPurchase
+from tests.helpers import armour_skill, member, play, skill, weapon_skill
+from tl_character_creator.character import (
+    Buy,
+    Created,
+    EarnCP,
+    FreeSource,
+    GrantFree,
+    Replayer,
+)
+from tl_character_creator.character.checks import GuildFree
+from tl_character_creator.engine import (
+    CostEngine,
+    NotPurchasableError,
+    SkillPurchase,
+    StatPurchase,
+)
 from tl_character_creator.engine.details import AdeptDetail
 from tl_character_creator.gui.catalogue import (
     Ladder,
     SkillTab,
+    Step,
     StepStatus,
     offer,
     owned_counts,
+    skill_tab,
     skill_tabs,
 )
 from tl_character_creator.rules.skill_names import SkillChain, SkillName
@@ -117,6 +132,35 @@ def test_a_free_race_skill_is_owned_but_not_removable(
     creature = ladder(tabs_of(replayer, engine)["Knowledge"], "Recognise Creature")
     assert creature.steps[0].status is StepStatus.FREE
     assert creature.to_remove(0) == []
+
+
+def test_a_guilds_free_skill_is_offered_free(replayer: Replayer, engine: CostEngine):
+    """A Warden's first Armour Proficiency is free (Defenders: "They gain one Armour
+    Proficiency of their choice"): each one's step costs nothing and is taken as the
+    guild's free skill (it was always bought). Once one is taken, it can be removed
+    like a bought step, and the others cost CP again."""
+    warden = member("Wardens", cp=100)
+    armour = skill_tab(play(replayer, warden), engine, "Armour")
+    chain, plate = ladder(armour, "Chain"), ladder(armour, "Plate")
+    proficiency = chain.steps[0]
+    assert proficiency.free is not None and proficiency.free.guild == "Wardens"
+    assert proficiency.cost == 0
+    assert proficiency.event() == GrantFree(
+        purchase=proficiency.purchase, source=FreeSource.GUILD
+    )
+    assert plate.steps[0].free is not None
+    assert chain.steps[1].free is None  # Specialisation isn't free
+    assert [s.event() for s in chain.to_buy(1)][1] == Buy(
+        purchase=chain.steps[1].purchase
+    )
+    taken = play(replayer, warden, proficiency.event())
+    assert taken.results[-1].findings == []
+    armour = skill_tab(taken, engine, "Armour")
+    chain, plate = ladder(armour, "Chain"), ladder(armour, "Plate")
+    assert chain.steps[0].status is StepStatus.OWNED
+    assert chain.to_remove(0) == [1]
+    assert plate.steps[0].free is None
+    assert (plate.steps[0].cost or 0) > 0
 
 
 def test_the_second_armour_layer_appears_once_the_first_is_started(
@@ -235,3 +279,45 @@ def test_the_quick_counts_match_the_tabs(
     replay = load_character(path, replayer).replay
     tabs = {tab.category: tab.owned for tab in skill_tabs(replay, engine)}
     assert owned_counts(replay, engine) == tabs
+
+
+def test_a_free_step_isnt_priced(
+    replayer: Replayer, engine: CostEngine, monkeypatch: pytest.MonkeyPatch
+):
+    """A step the guild's free skill covers isn't priced, as the replay doesn't
+    price a `GrantFree`: one the cost engine can't price is still offered free (it
+    was locked)."""
+    replay = play(replayer, member("Wardens", cp=100))
+
+    def refuse(*_: object) -> None:
+        """The cost engine refusing to price anything."""
+        raise NotPurchasableError("no price")
+
+    monkeypatch.setattr(engine, "price", refuse)
+    chain = armour_skill(SkillChain.CHAIN, 1)[0].purchase
+    step = offer(chain, "Chain Proficiency", replay, engine)
+    assert step.status is StepStatus.AVAILABLE
+    assert step.free is not None and step.cost == 0
+
+
+def test_a_click_takes_no_more_free_skills_than_are_left():
+    """When one free skill with one left covers two steps of a ladder, a click on
+    the upper one takes the lower free and buys the upper (both were taken free,
+    and the replay warned about the second)."""
+    free = GuildFree("Wardens", "Wardens: armour", None, 1)
+    steps = [
+        Step(
+            label=step,
+            name=f"Chain {step}",
+            purchase=SkillPurchase(skill=f"Chain {step}"),
+            status=StepStatus.AVAILABLE,
+            cost=0,
+            free=free,
+        )
+        for step in ("Proficiency", "Specialisation")
+    ]
+    ladder = Ladder(title="Chain", steps=steps)
+    assert ladder.events(1) == [
+        GrantFree(purchase=steps[0].purchase, source=FreeSource.GUILD),
+        Buy(purchase=steps[1].purchase),
+    ]

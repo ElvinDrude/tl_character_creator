@@ -1,7 +1,7 @@
 """A skill tab's page: its ladders as rows of steps to click, and its stat rows. A
-casting tab (Magic, Religious) also has a row of lists to choose from (schools, or
-the Path's lists or Sects), a Path to pick for miracles, and the chosen list's
-ladders under headings."""
+casting tab (Magic, Religious) also has a Path to pick for miracles, its other
+skills, then a row of lists to choose from (schools, or the Path's lists or Sects)
+and the chosen list's ladders under headings."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..character import Buy, GrantFree
 from ..character.identity import normalise
 from ..engine import Purchase, StatPurchase
 from ..rules.castings import CastingKind
@@ -38,6 +39,7 @@ from .catalogue import (
     Ladder,
     SkillTab,
     StatRow,
+    Step,
     StepStatus,
     tab_title,
 )
@@ -86,7 +88,8 @@ class SkillPage(QScrollArea):
     the tab in view."""
 
     buy = Signal(object)
-    """The purchases to buy, in order (`list[Purchase]`)."""
+    """The events adding what was chosen, in order (`list[Buy | GrantFree]`: bought,
+    or taken as the guild's free skill)."""
     remove = Signal(object)
     """The events to remove (`list[int]`)."""
     choose = Signal(str)
@@ -135,13 +138,17 @@ class SkillPage(QScrollArea):
         title.setObjectName("pageTitle")
         layout.addWidget(title)
         layout.addWidget(_legend(self.palette()))
+        if tab.kind is CastingKind.MIRACLE:
+            layout.addWidget(self._path_picker(tab.path))
+
         if tab.kind is not None:
-            self._casting_lists(tab, layout)
             layout.addWidget(_heading(f"Other {tab.category.lower()} skills"))
 
         layout.addLayout(self._grid(tab.ladders, tab.stats, tab.choice_rows))
         if tab.kind is None:
             self._sections(tab, layout)
+        else:
+            self._casting_lists(tab, layout)
 
         if tab.elsewhere:
             later = QLabel("Not in this tab yet: " + ", ".join(tab.elsewhere) + ".")
@@ -153,11 +160,9 @@ class SkillPage(QScrollArea):
         self.setWidget(body)
 
     def _casting_lists(self, tab: SkillTab, layout: QVBoxLayout) -> None:
-        """A casting tab's Path (for miracles), its lists to choose from, and the
-        chosen list's sections."""
-        if tab.kind is CastingKind.MIRACLE:
-            layout.addWidget(self._path_picker(tab.path))
-
+        """A casting tab's lists to choose from, just above the chosen list's
+        sections (the tab's other skills, above them, don't depend on the list
+        chosen: user, 2026-12-29)."""
         if tab.lists:
             chips = [
                 self._chip(choice, choice.name == tab.chosen) for choice in tab.lists
@@ -337,7 +342,7 @@ class SkillPage(QScrollArea):
             tip += [f"Needs approval: {escape(w)}" for w in uses.next_warnings]
             more.setToolTip("<br>".join(tip))
 
-        wanted: list[Purchase] = [uses.purchase]
+        wanted = [Buy(purchase=uses.purchase)]
         more.clicked.connect(lambda: self.buy.emit(wanted))
         holder = QWidget()
         layout = QHBoxLayout(holder)
@@ -416,6 +421,9 @@ class SkillPage(QScrollArea):
         """One step's button: what it is, what it costs, and what a click does."""
         step = ladder.steps[index]
         cost = DASH if step.cost is None else f"{step.cost} CP"
+        if step.free is not None:
+            cost = "free"
+
         label = step.label or ("Owned" if step.owned else "Buy")
         button = StepButton(label, cost, step.tag, step.level)
         button.setProperty("status", _status_property(ladder, index))
@@ -426,7 +434,7 @@ class SkillPage(QScrollArea):
             events = ladder.to_remove(index)
             button.clicked.connect(lambda: self.remove.emit(events))
         elif step.status is StepStatus.AVAILABLE:
-            wanted: list[Purchase] = [s.purchase for s in ladder.to_buy(index)]
+            wanted = ladder.events(index)
             if wanted:
                 button.clicked.connect(lambda: self.buy.emit(wanted))
             else:
@@ -478,7 +486,7 @@ class SkillPage(QScrollArea):
         if total is not None:
             button.setToolTip(f"Buy {_points(count)}: {total} CP.")
 
-        wanted: list[Purchase] = [stat.purchase()] * count
+        wanted = [Buy(purchase=stat.purchase())] * count
         button.clicked.connect(lambda: self.buy.emit(wanted))
         return button
 
@@ -556,6 +564,12 @@ def _points(count: int) -> str:
     return f"{count} point{'s' if count != 1 else ''}"
 
 
+def _free_line(step: Step) -> str:
+    """Whose free skill a step taken free is (e.g. "Furs/Leather Proficiency: free
+    from the Wardens.")."""
+    return escape(f"{step.name}: {step.free.text if step.free else ''}.")
+
+
 def _status_property(ladder: Ladder, index: int) -> str:
     """The style a step's button takes: owned, next (the lowest not owned), locked,
     or available."""
@@ -579,22 +593,31 @@ def _tooltip(ladder: Ladder, index: int) -> str:
         lines.append(f"Level {step.level}")
 
     if step.status is StepStatus.OWNED:
+        paid = "free" if step.cost == 0 else f"cost {step.cost} CP"
         lines.append(
-            f"Owned (cost {step.cost} CP). Click to remove it"
+            f"Owned ({paid}). Click to remove it"
             + (" and the steps above it." if len(ladder.to_remove(index)) > 1 else ".")
         )
     elif step.status is StepStatus.FREE:
-        lines.append("Owned for nothing (the race's, a guild's or a grant).")
+        lines.append("Owned for nothing (the race's, Kingdom Favour's or a grant).")
     elif step.status is StepStatus.AVAILABLE:
         wanted = ladder.to_buy(index)
-        total = sum(s.cost or 0 for s in wanted)
+        free = [isinstance(e, GrantFree) for e in ladder.events(index)]
+        taken = list(zip(wanted, free, strict=True))
+        total = sum(s.cost or 0 for s, is_free in taken if not is_free)
         if len(wanted) > 1:
-            parts = " + ".join(f"{s.label} {s.cost}" for s in wanted)
+            parts = " + ".join(
+                f"{s.label} {'free' if is_free else s.cost}" for s, is_free in taken
+            )
             lines.append(f"Click to buy {parts} = {total} CP.")
+        elif wanted and free[0]:
+            lines.append("Click to take it free.")
         elif wanted:
             lines.append(f"Click to buy it: {total} CP.")
         else:
             lines.append("A step below it is locked.")
+
+        lines += [_free_line(s) for s, is_free in taken if is_free]
 
     lines += [f"Blocked: {b}" for b in step.blocks]
     lines += [f"Needs approval: {w}" for w in step.warnings]

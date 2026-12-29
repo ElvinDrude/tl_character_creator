@@ -4,7 +4,14 @@ import pytest
 from PySide6.QtWidgets import QComboBox, QLabel, QPushButton
 
 from tests.helpers import skill
-from tl_character_creator.character import EarnCP, JoinGuild, Replayer
+from tl_character_creator.character import (
+    Buy,
+    EarnCP,
+    FreeSource,
+    GrantFree,
+    JoinGuild,
+    Replayer,
+)
 from tl_character_creator.gui.basics import GuildForm
 from tl_character_creator.gui.history_page import HistoryPage
 from tl_character_creator.gui.session import Session
@@ -142,6 +149,44 @@ def test_the_history_moves_and_removes_events(window: MainWindow):
     ]
 
 
+def test_a_wardens_armour_proficiency_is_taken_free(window: MainWindow):
+    """A Warden's first Armour Proficiency step says it's free, and a click takes
+    it as the guild's free skill: no CP (testing: it was always bought)."""
+    window.session.join_guild(WARDENS, from_creation=True)
+    window.refresh()
+    button = step_button(window, "Chain Proficiency")
+    assert "free from the Wardens" in button.toolTip()
+    button.click()
+    last = window.session.character.events[-1]
+    assert isinstance(last, GrantFree) and last.source is FreeSource.GUILD
+    assert window.session.replay.results[-1].cost == 0
+    assert (
+        "free from the Wardens"
+        not in step_button(window, "Plate Proficiency").toolTip()
+    )
+
+
+def test_history_takes_a_bought_skill_free(window: MainWindow):
+    """History's Take free makes a Warden's Armour Proficiency bought with CP the
+    Wardens' free skill; on a skill they don't give free, it says why in the status
+    bar and changes nothing."""
+    window.session.join_guild(WARDENS, from_creation=True)
+    window.session.add(skill("Chain Proficiency"), skill("Ambidexterity"))
+    window.refresh()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    history.select(2)  # Ambidexterity
+    buttons["Take free"].click()
+    assert "Wardens gives no (more) free" in window.statusBar().currentMessage()
+    assert isinstance(window.session.character.events[2], Buy)
+    history.select(1)  # Chain Proficiency
+    buttons["Take free"].click()
+    assert isinstance(window.session.character.events[1], GrantFree)
+    assert history.column("CP")[1] == ""
+    assert not buttons["Take free"].isEnabled()  # it's free now
+
+
 def test_the_creation_cant_be_moved_or_removed(window: MainWindow):
     """With the creation selected, only Show is offered."""
     history = window.findChild(HistoryPage)
@@ -153,6 +198,7 @@ def test_the_creation_cant_be_moved_or_removed(window: MainWindow):
         "Move up": False,
         "Move down": False,
         "Remove": False,
+        "Take free": False,
     }
 
 

@@ -37,6 +37,7 @@ from .casting_page import CastingPage
 from .casting_sheet import casting_sheet
 from .catalogue import (
     Step,
+    Taking,
     casting_place,
     categories,
     offer,
@@ -105,6 +106,7 @@ class MainWindow(QMainWindow):
         self._history.show_event.connect(self.show_event)
         self._history.reorder.connect(self._reorder)
         self._history.remove.connect(self._remove)
+        self._history.take_free.connect(self._take_free)
         self._sheet = WrappingTabs()  # drawn as the left tabs are (user)
         self._defence = DefencePage()
         self._weapons = WeaponsPage()
@@ -286,7 +288,7 @@ class MainWindow(QMainWindow):
             chosen = self._chosen.get(category)
             load = partial(skill_tab, session.replay, engine, category, chosen)
             page = SkillPage(category, load)
-            page.buy.connect(self._buy)
+            page.buy.connect(self._add)
             page.remove.connect(self._remove)
             page.choose.connect(partial(self._choose, category))
             page.add_choice.connect(self._add_choice)
@@ -440,10 +442,6 @@ class MainWindow(QMainWindow):
         change()
         self.refresh()
 
-    def _buy(self, purchases: list[Purchase]) -> None:
-        """Buy these, in order, at the end of the timeline."""
-        self._add([Buy(purchase=p) for p in purchases])
-
     def _add(self, events: Sequence[Buy | GrantFree]) -> None:
         """Add events at the end of the timeline."""
         self._session.add(*events)
@@ -551,9 +549,17 @@ class MainWindow(QMainWindow):
         session = self._session
         engine = session.replayer.engine
 
-        def price(purchase: Purchase) -> Step:
-            """What the purchase would cost now."""
-            return offer(purchase, purchase_name(purchase), session.replay, engine)
+        def price(
+            purchase: Purchase,
+            siblings: Sequence[Purchase] = (),
+            *,
+            taking: Taking = Taking.OFFERED,
+        ) -> Step:
+            """What the purchase would cost now (`offer`)."""
+            name = purchase_name(purchase)
+            return offer(
+                purchase, name, session.replay, engine, siblings, taking=taking
+            )
 
         form = ChoiceForm(row, session.replay.state, engine, price)
         sheet = ModalSheet(self, row.title, form, ("Buy", "Cancel"))
@@ -563,10 +569,11 @@ class MainWindow(QMainWindow):
             sheet.set_enabled("Buy", form.can_buy())
 
         def buy() -> None:
-            """Buy the purchase chosen (or take it as a free background level)."""
-            event = form.event_made()
-            if event is not None:
-                self._add([event])
+            """Buy the purchase chosen, or take it free (with a background skill's
+            lower levels)."""
+            events = form.events_made()
+            if events:
+                self._add(events)
 
         form.changed.connect(allow)
         allow()
@@ -744,6 +751,16 @@ class MainWindow(QMainWindow):
 
         name = purchase_name(purchase)
         self.statusBar().showMessage(f"{name} isn't on a tab yet.", 5000)
+
+    def _take_free(self, index: int) -> None:
+        """Make bought event `index` one of its guild's free skills, or say why it
+        can't be."""
+        refused = self._session.take_free(index)
+        if refused is not None:
+            self.statusBar().showMessage(f"Not taken free: {refused}.", 8000)
+            return
+
+        self.refresh()
 
     def _rename(self, name: str) -> None:
         """Rename the character."""
