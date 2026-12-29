@@ -3,6 +3,7 @@ fitted to the width (names beside, names above, or wrapped)."""
 
 import pytest
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QWidget
 
 from tl_character_creator.character import Replayer
 from tl_character_creator.gui.glyphs import DOT
@@ -82,3 +83,22 @@ def test_wrapped_lines_wrap_at_the_same_level(grid: LevelGrid):
     first = min(xs[0])
     starts = [level for level, at in xs.items() if level and min(at) == first]
     assert starts  # some level wraps back to the first column
+
+
+def test_the_page_ends_with_its_last_line(qapp: object, replayer: Replayer):
+    """The Magic page scrolls only as far as its content: the grid's least height
+    is its shortest layout, not the height one cell wide (each level a row), which
+    made the page scroll far past its last line (user, 2026-12-29)."""
+    session = Session.new(replayer, "Wren", "Human", ["Mage"])
+    window = MainWindow(session)
+    window.resize(1800, 900)
+    window.show()
+    QTest.qWaitForWindowExposed(window)
+    page = next(p for p in window.findChildren(SkillPage) if p.category == "Magic")
+    window.skill_tabs.setCurrentWidget(page)
+    QTest.qWait(50)
+    body = page.widget()
+    assert body is not None
+    shown = [c for c in body.children() if isinstance(c, QWidget) and c.isVisible()]
+    bottom = max(c.geometry().bottom() for c in shown)
+    assert body.height() <= bottom + 40  # its bottom margin, and no more

@@ -13,8 +13,8 @@ buying several steps at once is the sum of each step's price (a guild's cost
 reduction can change between them only through events, so the sum is exact). Locks
 are the engine's access blocks (Rank to learn, a cost of "-", ...); warnings that need
 approval (not taught by the guild, a Character Ref request) don't lock a step, they
-mark it. Rows the GUI doesn't offer here yet (Adepts, Favoured Weapons, traps,
-background skills, ...) are listed in `SkillTab.elsewhere`.
+mark it. Rows bought once per choice (Adepts, Favoured Weapons, traps, background
+skills, Multicast ...) are listed with what's owned of them (`gui.choice_rows`).
 
 The Magic and Religious tabs also offer castings, one school, Path or Sect at a
 time (`CastingChoice`): its ritual and item skills by level, its Runes, and its
@@ -35,7 +35,12 @@ from pydantic import Field
 
 from ..character import Replay
 from ..character.checks import path_restriction_findings
-from ..character.identity import identity_findings, normalise
+from ..character.identity import (
+    buyable_again,
+    identity_findings,
+    normalise,
+    trap_purchase,
+)
 from ..character.prerequisites import prerequisite_findings
 from ..character.purchases import order_findings
 from ..character.schools import order_list
@@ -44,6 +49,7 @@ from ..engine import (
     ArmourDetail,
     CastingPurchase,
     Check,
+    CombinedPurchase,
     CostEngine,
     NotPurchasableError,
     Purchase,
@@ -66,13 +72,13 @@ from ..rules.models import Race, SkillCost
 from ..rules.names import MULTIPLIERS, chain_and_step, chain_title, skill_base_name
 from ..rules.paths import NATURE, adjacent_paths, order_place, principles
 from ..rules.skill_names import (
-    ADEPT_ROWS,
-    FAVOURED_ROWS,
     ORDER_SKILLS,
+    MasteryStep,
     SkillName,
 )
 from ..rules.stats import THRESHOLD_SKILLS, ThresholdStat
 from ..rules.weapons import ARMOUR_CHAINS, weapon_types
+from .choice_rows import ChoiceRow, Uses, choice_row, is_choice_row
 from .glyphs import TIMES
 
 
@@ -106,22 +112,6 @@ CASTING_ROWS = frozenset(
     for skills in CASTING_SKILLS.values()
     for name in (skills.learn, *skills.levelled, skills.runes)
 )
-
-ELSEWHERE = frozenset(
-    {
-        SkillName.MULTICAST,
-        SkillName.COMBINED_PRAYER,
-        SkillName.MULTITRAP,
-        SkillName.CREATE_TRAP,
-        SkillName.BACKGROUND_SKILLS,
-        SkillName.ENHANCED_COMBINATION,
-        SkillName.SUBDUE_PROFICIENCY,
-        *ADEPT_ROWS,
-        *FAVOURED_ROWS,
-    }
-)
-"""Rows that need more than a ladder (a weapon or ability, a name, other castings):
-offered by later GUI steps, listed for now."""
 
 TAB_TITLES = {"Religious": "Miracles"}
 """Tab titles that aren't the race table's category name."""
@@ -298,20 +288,24 @@ class Section(FrozenModel):
 
 class SkillTab(FrozenModel):
     """One category of the race's skill table. A casting tab also has the lists it
-    can show (`choices`), and the one shown's ladders (`sections`)."""
+    can show (`lists`), and the one shown's ladders (`sections`)."""
 
     category: str
     ladders: list[Ladder]
     stats: list[StatRow] = Field(default_factory=list[StatRow])
+    choice_rows: list[ChoiceRow] = Field(default_factory=list[ChoiceRow])
+    """Rows bought once per choice (Adepts, Favoured Weapons, traps ...)."""
     elsewhere: list[str] = Field(default_factory=list[str])
-    """Rows of this category not offered as ladders yet."""
+    """Rows of this category not offered here (priced in a way the tabs don't
+    handle; none at present)."""
     kind: CastingKind | None = None
     """The castings the tab offers, if any."""
     path: str | None = None
     """The character's Path (a miracle tab: it decides the lists)."""
-    choices: list[CastingChoice] = Field(default_factory=list[CastingChoice])
+    lists: list[CastingChoice] = Field(default_factory=list[CastingChoice])
+    """A casting tab's lists to choose from (schools, the Path's lists, Sects)."""
     chosen: str | None = None
-    """The list shown (one of `choices`)."""
+    """The list shown (one of `lists`)."""
     sections: list[Section] = Field(default_factory=list[Section])
     """The ladders of the list shown (and, for miracles, the Path's)."""
 
@@ -320,7 +314,16 @@ class SkillTab(FrozenModel):
         """Steps owned (bought or free), with every list's purchases; stat points
         aren't counted."""
         steps = sum(s.owned for ladder in self.ladders for s in ladder.steps)
-        return steps + sum(choice.owned for choice in self.choices)
+        listed = sum(choice.owned for choice in self.lists)
+        if self.kind is None:  # a casting tab's sections are counted by its lists
+            listed += sum(
+                s.owned
+                for section in self.sections
+                for ladder in section.ladders
+                for s in ladder.steps
+            )
+
+        return steps + listed + sum(len(row.bought) for row in self.choice_rows)
 
 
 def skill_tabs(replay: Replay, engine: CostEngine) -> list[SkillTab]:
@@ -363,6 +366,16 @@ def casting_kind(race: Race, category: str) -> CastingKind | None:
             return kind
 
     return None
+
+
+def offer(purchase: Purchase, name: str, replay: Replay, engine: CostEngine) -> Step:
+    """A purchase the character might make, as a step: owned already, or its
+    price and any blocks and warnings, as the replay would find them (e.g. for a
+    choice row's card). A purchase that may be owned again (an Adept's use, Lethal
+    Strike, an unnamed Favoured Weapon) is never owned already: it's the next one,
+    priced and checked as one (a second Through needs a second Piercing)."""
+    again = buyable_again(purchase)
+    return _step(Rung("", name, purchase), [], replay.state, engine, again=again)
 
 
 def casting_place(
@@ -408,7 +421,7 @@ def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
             counts[race.skill(CASTING_SKILLS[kind].learn).category] += 1
             continue
 
-        if not isinstance(purchase, SkillPurchase):
+        if not isinstance(purchase, SkillPurchase | CombinedPurchase):
             continue
 
         try:
@@ -416,10 +429,9 @@ def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
         except KeyError:  # a name the rules don't have (a block on its event)
             continue
 
-        if (
-            not _offered_elsewhere(row)
-            and skill_base_name(row.skill) not in CASTING_ROWS
-        ):
+        trap = skill_base_name(row.skill) == SkillName.CREATE_TRAP
+        shown = trap or is_choice_row(row) or not _offered_elsewhere(row)
+        if shown and skill_base_name(row.skill) not in CASTING_ROWS:
             counts[row.category] += 1
 
     return counts
@@ -428,10 +440,13 @@ def owned_counts(replay: Replay, engine: CostEngine) -> dict[str, int]:
 def _tab(
     category: str, race: Race, state: CharacterState, engine: CostEngine
 ) -> SkillTab:
-    """One category's ladders, stat rows and rows offered elsewhere."""
+    """One category's ladders, stat rows, rows bought once per choice, and any
+    rows offered elsewhere."""
     rows = [row for row in race.skills if row.category == category]
     ladders: list[Ladder] = []
     stats: list[StatRow] = []
+    choices: list[ChoiceRow] = []
+    sections: list[Section] = []
     elsewhere: list[str] = []
     grouped: dict[str, list[SkillCost]] = {}
     for row in rows:
@@ -441,6 +456,10 @@ def _tab(
             stats.append(_stat_row(row, stat, state, engine))
         elif base in CASTING_ROWS:
             continue  # the casting tab's lists offer it
+        elif is_choice_row(row):
+            choices.append(_priced_uses(choice_row(row, state, engine), state, engine))
+        elif base == SkillName.CREATE_TRAP:
+            sections.append(_traps(row, state, engine))
         elif _offered_elsewhere(row):
             elsewhere.append(base)
         else:
@@ -450,8 +469,62 @@ def _tab(
         ladders += _ladders(group, race, state, engine)
 
     return SkillTab(
-        category=category, ladders=ladders, stats=stats, elsewhere=elsewhere
+        category=category,
+        ladders=ladders,
+        stats=stats,
+        choice_rows=choices,
+        sections=sections,
+        elsewhere=elsewhere,
     )
+
+
+def _traps(row: SkillCost, state: CharacterState, engine: CostEngine) -> Section:
+    """Create Trap as the trap table, line by line, as castings are shown (too
+    many for a list to choose from; user, 2026-12-29): each trap at its level."""
+    formula = row.costs.get(state.classes[0])
+    ladders: list[Ladder] = []
+    for line in engine.dataset.traps.lines:
+        chains = list(dict.fromkeys(chain_title(e.name) for e in line.entries))
+        multiplied = any(e.name.split()[0] in MULTIPLIERS for e in line.entries)
+        rungs = [
+            Rung(
+                _casting_label(entry.name, chains, multiplied),
+                entry.name,
+                trap_purchase(entry.name, engine),
+                entry.level,
+            )
+            for entry in line.entries
+        ]
+        ladders.append(_ladder(" / ".join(chains), None, rungs, state, engine))
+
+    return Section(
+        title="Traps", note=str(formula) if formula else None, ladders=ladders
+    )
+
+
+def _priced_uses(
+    row: ChoiceRow, state: CharacterState, engine: CostEngine
+) -> ChoiceRow:
+    """A row bought again and again, with what one more of each use would cost
+    (or why it can't be bought: a second Through needs a second Piercing)."""
+    if not row.uses:
+        return row
+
+    priced: list[Uses] = []
+    for uses in row.uses:
+        rung = Rung("", uses.name, uses.purchase)
+        step = _step(rung, [], state, engine, again=True)
+        priced.append(
+            uses.model_copy(
+                update={
+                    "next_cost": step.cost if not step.blocks else None,
+                    "next_blocks": step.blocks,
+                    "next_warnings": step.warnings,
+                }
+            )
+        )
+
+    return row.model_copy(update={"uses": priced})
 
 
 def _threshold_stat(base: str) -> ThresholdStat | None:
@@ -464,11 +537,12 @@ def _threshold_stat(base: str) -> ThresholdStat | None:
 
 
 def _offered_elsewhere(row: SkillCost) -> bool:
-    """Whether a row needs more than a ladder (see `ELSEWHERE`)."""
-    base = skill_base_name(row.skill)
+    """Whether a row is priced in a way a ladder can't show (a variable cost, "as"
+    another skill, per level of what it's for); the choice rows and the casting
+    rows are such rows, offered their own way."""
     kinds = {formula.kind for formula in row.costs.values()}
     odd = {FormulaKind.VARIABLE, FormulaKind.AS_SKILL, FormulaKind.TIMES_LEVEL_PLUS}
-    return base in ELSEWHERE or bool(kinds & odd)
+    return bool(kinds & odd)
 
 
 def _group(row: SkillCost) -> str:
@@ -605,14 +679,17 @@ def _step(
     siblings: list[Purchase],
     state: CharacterState,
     engine: CostEngine,
+    *,
+    again: bool = False,
 ) -> Step:
     """One step as the character stands: owned (and how), or its price and any
     blocks and warnings: the cost engine's, and the replay's own checks that don't
     change the state (the school / Path order, identity and limits, Path
     restrictions, prerequisites). A prerequisite that is another step of the same
-    ladder (`siblings`) isn't one: choosing a step buys the steps below it."""
+    ladder (`siblings`) isn't one: choosing a step buys the steps below it.
+    `again`: priced as one more use even if owned (`repeatable`)."""
     label, name, purchase, level = rung
-    held = state.find_owned(normalise(purchase))
+    held = None if again else state.find_owned(normalise(purchase))
     if held is not None and not held.lost:
         status = StepStatus.FREE if held.free is not None else StepStatus.OWNED
         return Step(
@@ -774,7 +851,7 @@ def _casting_tab(
         update={
             "kind": kind,
             "path": path,
-            "choices": choices,
+            "lists": choices,
             "chosen": shown,
             "sections": sections,
         }
@@ -948,6 +1025,10 @@ def _in_guild(casting_list: CastingList, state: CharacterState) -> bool:
     )
 
 
+_STEP_NAMES = {step.value: step.short for step in MasteryStep}
+"""Mastery steps' short labels, by their names (e.g. "Proficiency": "Prof")."""
+
+
 def _casting_label(name: str, chains: list[str], multiplied: bool) -> str:
     """A casting's label in its line: in a line of one chain, its name without the
     chain's words (e.g. "2" of "Fire Dart 2", "(T)" of "Grip (T)"), else its whole
@@ -960,6 +1041,9 @@ def _casting_label(name: str, chains: list[str], multiplied: bool) -> str:
         chain = chains[0].split()
         rest = " ".join(word for word in name.split() if word not in chain)
         label = rest or (f"{TIMES}1" if multiplied else name)
+
+    if label in _STEP_NAMES:  # a mastery step (e.g. Disable Trap Proficiency)
+        return _STEP_NAMES[label]
 
     first, _, rest = label.partition(" ")
     if first in MULTIPLIERS:

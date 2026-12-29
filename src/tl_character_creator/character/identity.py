@@ -54,6 +54,7 @@ from ..engine.details import (
 from ..rules.adepts import AdeptCuration, Need, SkillNeed
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import (
+    DISABLE_TRAP,
     REPEATABLE_CASTINGS,
     CastingKind,
     CastingList,
@@ -302,6 +303,26 @@ def _adept_warnings(base: str, detail: AdeptDetail) -> list[EventFinding]:
     return []
 
 
+def buyable_again(purchase: Purchase) -> bool:
+    """Whether a purchase may be owned more than once as it stands: each Adept or
+    Lethal Strike purchase is one more use (`REPEATABLE_ROWS`); a Favoured / Chosen
+    Weapon whose weapon isn't named may be another weapon of the same style (two
+    1H Sharp swords used ambidextrously: R242), up to the row's limit."""
+    if not isinstance(purchase, SkillPurchase):
+        return False
+
+    base = skill_base_name(purchase.skill)
+    if base in REPEATABLE_ROWS:
+        return True
+
+    detail = purchase.detail
+    return (
+        base in FAVOURED_ROWS
+        and isinstance(detail, FavouredDetail)
+        and detail.weapon is None
+    )
+
+
 def _limit_findings(
     purchase: SkillPurchase, state: CharacterState
 ) -> list[EventFinding]:
@@ -316,7 +337,7 @@ def _limit_findings(
         if len(owned) >= most:
             return [block(CharacterCheck.DUPLICATE, f"at most {most} {base} purchases")]
 
-    if state.owns(purchase):
+    if not buyable_again(purchase) and state.owns(purchase):
         return [
             block(
                 CharacterCheck.DUPLICATE, f"{purchase_name(purchase)} is owned already"
@@ -329,10 +350,10 @@ def _limit_findings(
 def _combined_findings(
     purchase: CombinedPurchase, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
-    """A Multitrap's parts must be traps, a Multicast's spells and a Combined
-    Prayer's miracles, each of a different type: "if one spell is Fire Dart 6 you
-    can't have any other Fire Dart spell" (likewise Heal Life, Spike Trap: Skills
-    page)."""
+    """A Multitrap's parts must be traps (not Disable Trap, which "is not a trap":
+    Scouting Lore), a Multicast's spells and a Combined Prayer's miracles, each of a
+    different type: "if one spell is Fire Dart 6 you can't have any other Fire Dart
+    spell" (likewise Heal Life, Spike Trap: Skills page)."""
     base = skill_base_name(purchase.skill)
     kind = _COMBINED_CASTINGS.get(base)
     if base == SkillName.MULTITRAP:
@@ -340,7 +361,9 @@ def _combined_findings(
         names = [
             p.detail.trap
             for p in purchase.parts
-            if isinstance(p, SkillPurchase) and isinstance(p.detail, TrapDetail)
+            if isinstance(p, SkillPurchase)
+            and isinstance(p.detail, TrapDetail)
+            and is_trap(p.detail.trap)
         ]
     elif kind is not None:
         what = f"{kind.value}s"
@@ -450,7 +473,7 @@ def identity_prerequisites(
 
     if (
         base == SkillName.COMBINATION
-        and len(_armours_at(state, MasteryStep.EXPERTISE)) < 2
+        and len(armours_at(state, MasteryStep.EXPERTISE)) < 2
     ):
         missing.append(Missing("Expertise in two armour skills"))
 
@@ -473,8 +496,14 @@ def identity_prerequisites(
     return missing
 
 
-def _trap_purchase(name: str, engine: CostEngine) -> SkillPurchase:
-    """The Create Trap purchase of a trap."""
+def is_trap(name: str) -> bool:
+    """Whether an entry of the trap table is a trap (Disable Trap isn't:
+    `DISABLE_TRAP`)."""
+    return chain_name(name) != chain_name(DISABLE_TRAP)
+
+
+def trap_purchase(name: str, engine: CostEngine) -> SkillPurchase:
+    """The Create Trap purchase of an entry of the trap table, at its level."""
     level = engine.dataset.traps.entry(name).level
     return SkillPurchase(
         skill=SkillName.CREATE_TRAP, level=level, detail=TrapDetail(trap=name)
@@ -493,7 +522,7 @@ def _trap_missing(
     def purchase_for(casting_list: str, entry: str, instance: int) -> Purchase:
         """A trap's Create Trap purchase, or a casting's."""
         if casting_list == traps.name:
-            return _trap_purchase(entry, engine)
+            return trap_purchase(entry, engine)
 
         return CastingPurchase(
             casting_list=casting_list, entry=entry, instance=instance
@@ -538,8 +567,9 @@ def listed_missing(
     return missing
 
 
-def _armours_at(state: CharacterState, step: str) -> set[tuple[str, int]]:
-    """The armour skills (armour, layer) owned at a step."""
+def armours_at(state: CharacterState, step: str) -> set[tuple[str, int]]:
+    """The armour skills (armour, layer) owned at a step (e.g. Combination needs
+    two at Expertise: R120)."""
     found: set[tuple[str, int]] = set()
     for owned in state.held():
         have = owned.purchase
@@ -556,7 +586,7 @@ def _armours_at(state: CharacterState, step: str) -> set[tuple[str, int]]:
 
 def _pair_missing(detail: ArmourPairDetail, state: CharacterState) -> list[Missing]:
     """Enhanced Combination's armours at Mastery: both layers if it's one armour."""
-    owned = _armours_at(state, MasteryStep.MASTERY)
+    owned = armours_at(state, MasteryStep.MASTERY)
     first, second = detail.armours
     if first == second:
         return [

@@ -16,15 +16,22 @@ from ..character import (
     Character,
     CharacterCheck,
     Created,
+    Demoted,
     EarnCP,
     Event,
+    FreeSource,
+    GrantFree,
     GuildJoining,
     JoinGuild,
     LeaveGuild,
+    MakeChoice,
+    NameTitle,
+    Promoted,
+    ReduceSurcharge,
     Replay,
     Replayer,
 )
-from ..engine import Check
+from ..engine import Check, CostEngine
 from ..rules.characters import rank_of
 from ..saves import load_character, save_character
 
@@ -121,6 +128,24 @@ class Session:
         if events:
             self._change([*self._character.events, *events])
 
+    def replace(self, index: int, event: Event) -> None:
+        """Put `event` in place of event `index` (not the creation), keeping its
+        place in the timeline (e.g. a guild choice changed)."""
+        if index == 0:
+            raise ValueError("the creation can't be replaced by another event")
+
+        self._replace_event(index, event)
+
+    def remake(self, removed: Collection[int], event: Event | None) -> None:
+        """Take events out and add `event` (if any) at the end, as one change
+        (e.g. a Gladiator's Daily Power Armour set again: the old settings go, and
+        the new one is priced with the stats as they now are)."""
+        if 0 in removed:
+            raise ValueError("the creation can't be removed")
+
+        events = [e for i, e in enumerate(self._character.events) if i not in removed]
+        self._change([*events, *([event] if event is not None else [])])
+
     def remove(self, indexes: Collection[int]) -> None:
         """Remove events from the timeline (not the creation, event 0)."""
         if 0 in indexes:
@@ -174,16 +199,23 @@ class Session:
 
     def join_guild(self, joining: GuildJoining | None, from_creation: bool) -> None:
         """Join a guild (None: no guild). From creation, the character has been in
-        it all along: it's the creation's guild, and later joins and leavings go.
-        Otherwise from now on: the current guild is left and the new one joined at
-        the end of the timeline."""
+        it all along: it's the creation's guild, and later joins and leavings go,
+        with what belonged to another guild (its choices, free skills ...:
+        `GUILD_EVENTS`; user, 2026-12-29), but not what belonged to its group
+        (promotions in the Defenders' ranks carry over from the Guards to the
+        Wardens: `_kept`). Otherwise from now on: the current guild is left and the
+        new one joined at the end of the timeline (what belonged to the old guild
+        stays: it applied while in it)."""
         events = list(self._character.events)
         if from_creation:
             created = self._character.created.model_copy(update={"joins": joining})
+            guild = joining.guild if joining else None
             kept = [
-                e
-                for e in events[1:]
-                if not isinstance(e, JoinGuild | LeaveGuild) and not _joining_cp(e)
+                event
+                for event, belongs in _with_guilds(events)[1:]
+                if not isinstance(event, JoinGuild | LeaveGuild)
+                and not _joining_cp(event)
+                and self._kept(event, belongs, guild)
             ]
             self._change([created, *kept])
             return
@@ -195,6 +227,28 @@ class Session:
             events.append(JoinGuild(**joining.model_dump()))
 
         self._change(events)
+
+    def _kept(self, event: Event, belongs: str | None, guild: str | None) -> bool:
+        """Whether an event stays when `guild` becomes the guild from creation: it
+        isn't a guild's (`_of_a_guild`), or it's this guild's, or it's a promotion,
+        demotion or choice of a group (the Defenders) both guilds are in."""
+        if not _of_a_guild(event) or belongs == guild:
+            return True
+
+        engine = self._replayer.engine
+        group = _group_of(engine, guild)
+        if group is None or _group_of(engine, belongs) != group:
+            return False
+
+        if isinstance(event, Promoted | Demoted):
+            return True
+
+        curation = engine.curation.group(group)
+        return (
+            isinstance(event, MakeChoice)
+            and curation is not None
+            and any(choice.id == event.choice for choice in curation.choices)
+        )
 
     def set_guild_rank(self, guild_rank: int) -> None:
         """Set the Guild Rank in the current guild, by moving CP from before joining
@@ -354,6 +408,49 @@ def check_named(name: str) -> Check | CharacterCheck:
         return Check(name)
     except ValueError:
         return CharacterCheck(name)
+
+
+GUILD_EVENTS = (MakeChoice, Promoted, Demoted, ReduceSurcharge, NameTitle)
+"""Events that mean something only in the guild the character is in when they
+happen (with a free skill the guild grants: `_of_a_guild`)."""
+
+
+def _of_a_guild(event: Event) -> bool:
+    """Whether an event belongs to the guild of its time (a guild choice, a
+    promotion, a surcharge reduction, a title's name, a guild's free skill)."""
+    if isinstance(event, GrantFree):
+        return event.source is FreeSource.GUILD
+
+    return isinstance(event, GUILD_EVENTS)
+
+
+def _group_of(engine: CostEngine, guild: str | None) -> str | None:
+    """A guild's group (e.g. the Guards': Defenders), if it has one."""
+    if guild is None:
+        return None
+
+    try:
+        return engine.dataset.guild(guild).group
+    except KeyError:  # a name the rules don't have
+        return None
+
+
+def _with_guilds(events: list[Event]) -> list[tuple[Event, str | None]]:
+    """Each event with the guild the character is in when it happens (None:
+    none), from the creation's guild and the joinings and leavings after it."""
+    found: list[tuple[Event, str | None]] = []
+    guild: str | None = None
+    for event in events:
+        if isinstance(event, Created):
+            guild = event.joins.guild if event.joins else None
+        elif isinstance(event, JoinGuild):
+            guild = event.guild
+        elif isinstance(event, LeaveGuild):
+            guild = None
+
+        found.append((event, guild))
+
+    return found
 
 
 def _joining_cp(event: Event) -> int:

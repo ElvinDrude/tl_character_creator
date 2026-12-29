@@ -3,10 +3,14 @@ Guild Rank, CP earned), and the card for choosing a guild."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
+from functools import partial
+
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QApplication,
     QComboBox,
     QFormLayout,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -20,18 +24,19 @@ from PySide6.QtWidgets import (
 from ..character import Created, GuildJoining
 from ..engine import CostEngine
 from ..rules.castings import Availability
-from ..rules.effects import ChoiceTiming
 from ..rules.guilds import GuildKind
 from ..rules.paths import NATURE, PATHS
+from .flow import flow_widget
 from .glyphs import ELLIPSIS
+from .guild_choices import JOINING_TIMES, GuildChoice, choice_label
 from .view import Summary, guild_label
+
+MOST_AMOUNT = 100
+"""The largest number a guild choice sets (e.g. Daily Power Armour)."""
 
 NO_BACKGROUND = "None"
 NO_PATH = "None yet (set by the first miracle)"
 NO_GUILD = "No guild"
-JOINING_TIMES = (ChoiceTiming.ON_JOINING, ChoiceTiming.ON_FIRST_JOINING)
-"""Guild choices made on joining, so asked for on the guild card (the rest are made
-later, as events of their own)."""
 
 
 class BasicsPage(QWidget):
@@ -50,6 +55,14 @@ class BasicsPage(QWidget):
     """The guild card is asked for."""
     guild_rank = Signal(int)
     """The Guild Rank asked for (see `Session.set_guild_rank`)."""
+    pick = Signal(object, object)
+    """A pick of a guild choice is asked for (its `GuildChoice`, and the index of
+    the pick it changes, or None for a new one)."""
+    remove_pick = Signal(int)
+    """A guild choice's pick is to go (its event's index)."""
+    set_amount = Signal(object, int)
+    """A number set at any time is set anew (its `GuildChoice`, and the number:
+    0 for none)."""
 
     def __init__(self, backgrounds: list[str]) -> None:
         """An empty page offering these backgrounds."""
@@ -103,6 +116,13 @@ class BasicsPage(QWidget):
         note.setWordWrap(True)
         layout.addWidget(note)
         layout.addLayout(form)
+        self._choices_title = QLabel("Guild choices")
+        self._choices_title.setObjectName("sectionTitle")
+        self._choices = QGridLayout()
+        self._choices.setHorizontalSpacing(12)
+        self._choices.setColumnStretch(1, 1)
+        layout.addWidget(self._choices_title)
+        layout.addLayout(self._choices)
         layout.addStretch(1)
 
     @property
@@ -132,6 +152,7 @@ class BasicsPage(QWidget):
         created: Created,
         least_cp: int,
         section: str | None,
+        choices: list[GuildChoice],
     ) -> None:
         """Show the character's basics: CP earned can't go below `least_cp`; an
         OutKingdom character's class `section` stands in for a guild. A name being
@@ -157,6 +178,72 @@ class BasicsPage(QWidget):
         _show_number(self._guild_rank, shown.guild_rank or 1, 1, max(1, shown.rank))
         self._guild_rank.setEnabled(shown.guild is not None)
         _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
+        self._show_choices(choices)
+
+    def _show_choices(self, choices: list[GuildChoice]) -> None:
+        """The guild's choices after joining: each with its picks (Change /
+        Remove) and Choose... while it's on offer (once, or again and again)."""
+        focused = QApplication.focusWidget()
+        kept = (  # a number being set keeps the focus across the rebuild
+            focused.accessibleName()
+            if isinstance(focused, QSpinBox) and self.isAncestorOf(focused)
+            else None
+        )
+        while self._choices.count():
+            item = self._choices.takeAt(0)
+            widget = item.widget() if item else None
+            if widget is not None:  # out of the page now (only deleted later)
+                widget.setParent(None)
+                widget.deleteLater()
+
+        self._choices_title.setVisible(bool(choices))
+        for row, choice in enumerate(choices):
+            name = QLabel(f"{choice.label}<br><small>{choice.timing}</small>")
+            name.setObjectName("ladderName")
+            self._choices.addWidget(name, row, 0)
+            self._choices.addWidget(self._choice_row(choice), row, 1)
+
+        if kept is not None:
+            for box in self.findChildren(QSpinBox):
+                if box.accessibleName() == kept and box.parent() is not None:
+                    box.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def _choice_row(self, choice: GuildChoice) -> QWidget:
+        """A guild choice's picks and buttons (or the number it sets)."""
+        if choice.amount is not None:
+            return self._amount_row(choice)
+
+        parts: list[QWidget] = []
+        for made in choice.picks:
+            text = QLabel(made.text)
+            text.setTextFormat(Qt.TextFormat.PlainText)  # typed: not markup
+            parts.append(text)
+            if not choice.repeated:
+                change = QPushButton(f"Change{ELLIPSIS}")
+                change.setAccessibleName(f"Change {choice.label}")
+                change.clicked.connect(
+                    lambda _=False, i=made.index: self.pick.emit(choice, i)
+                )
+                parts.append(change)
+
+            remove = QPushButton("Remove")
+            remove.setAccessibleName(f"Remove {choice.label}: {made.text}")
+            remove.clicked.connect(
+                lambda _=False, i=made.index: self.remove_pick.emit(i)
+            )
+            parts.append(remove)
+
+        if not choice.offered:
+            later = QLabel(f"Not yet: {choice.why_not}.")
+            later.setObjectName("muted")
+            parts.append(later)
+        elif choice.repeated or not choice.picks:
+            choose = QPushButton(f"Choose{ELLIPSIS}")
+            choose.setAccessibleName(f"Choose {choice.label}")
+            choose.clicked.connect(lambda: self.pick.emit(choice, None))
+            parts.append(choose)
+
+        return flow_widget(parts, spacing=8)
 
     def _send_background(self, index: int) -> None:
         """Ask for the background picked."""
@@ -173,6 +260,34 @@ class BasicsPage(QWidget):
             self._name.setText(self._shown_name)
         elif name != self._shown_name:
             self.rename.emit(name)
+
+    def _amount_row(self, choice: GuildChoice) -> QWidget:
+        """A number set at any time (a Gladiator's Daily Power Armour): the number
+        set now, which setting replaces (old settings aren't kept), and what it
+        costs."""
+        box = QSpinBox()
+        box.setRange(0, MOST_AMOUNT)
+        box.setAccessibleName(choice.label)
+        box.setKeyboardTracking(False)  # set on Enter, leaving it, or the arrows
+        box.setValue(choice.amount or 0)
+        box.setEnabled(choice.offered)
+        box.valueChanged.connect(partial(self._send_amount, choice))
+        parts: list[QWidget] = [box]
+        if choice.amount_note:
+            note = QLabel(choice.amount_note)
+            note.setObjectName("muted")
+            parts.append(note)
+
+        if not choice.offered:
+            later = QLabel(f"Not yet: {choice.why_not}.")
+            later.setObjectName("muted")
+            parts.append(later)
+
+        return flow_widget(parts, spacing=8)
+
+    def _send_amount(self, choice: GuildChoice, value: int) -> None:
+        """Ask for a number set at any time to be set anew."""
+        self.set_amount.emit(choice, value)
 
 
 class GuildForm(QWidget):
@@ -288,15 +403,9 @@ class GuildForm(QWidget):
             if picked:
                 box.setCurrentText(picked[0])
 
-            self._form.addRow(_choice_label(declared.id), box)
+            self._form.addRow(choice_label(declared.id), box)
             self._details.append(box)
             self.choices[declared.id] = box
-
-
-def _choice_label(choice: str) -> str:
-    """A choice's id as a label (e.g. "pathfinder_weapon_chain": "Weapon chain")."""
-    words = choice.split("_")[1:] or choice.split("_")
-    return " ".join(words).capitalize()
 
 
 def _picked(box: QComboBox, none: str) -> str | None:

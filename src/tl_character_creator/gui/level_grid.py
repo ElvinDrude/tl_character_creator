@@ -19,7 +19,8 @@ from PySide6.QtWidgets import QLabel, QSizePolicy, QWidget
 from .step_button import StepButton
 
 LEVELS = 11
-"""Columns: levels 0 to 10 (castings go no higher)."""
+"""The most columns: levels 0 to 10 (castings go no higher; traps to 5, so their
+grid has fewer)."""
 
 GAP = 4
 """Between cells, and between a line's name and its cells (pixels)."""
@@ -62,7 +63,10 @@ class LevelGrid(QWidget):
         super().__init__()
         self._lines = lines
         self._name_width = name_width
-        self._heads = [QLabel(f"L{level}", self) for level in range(LEVELS)]
+        top = max((b.level or 0 for _, line in lines for b in line), default=0)
+        self._levels = min(LEVELS, top + 1)
+        """Its columns: up to its highest level."""
+        self._heads = [QLabel(f"L{level}", self) for level in range(self._levels)]
         for head in self._heads:
             head.setObjectName("levelHead")
             head.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
@@ -89,7 +93,7 @@ class LevelGrid(QWidget):
 
     def columns_width(self) -> int:
         """The width of the level columns."""
-        return LEVELS * (self._cell + GAP) - GAP
+        return self._levels * (self._cell + GAP) - GAP
 
     def fit(self, width: int) -> Mode:
         """How the grid fits `width`."""
@@ -112,8 +116,10 @@ class LevelGrid(QWidget):
         return QSize(width, self.heightForWidth(width))
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
-        """One cell wide."""
-        return QSize(self._cell, self.heightForWidth(self._cell))
+        """One cell wide, and as short as it gets (its names beside its columns):
+        its real height comes from its width (`heightForWidth`). The height one cell
+        wide (each level a row) made the page scroll far past its end."""
+        return QSize(self._cell, self.sizeHint().height())
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 (Qt's name)
         """Lay the lines out for the new width."""
@@ -135,7 +141,7 @@ class LevelGrid(QWidget):
         mode = self.fit(width)
         cell = self._wrapped_cell if mode is Mode.WRAPPED else self._cell
         step = cell + GAP
-        per_row = max(1, min(LEVELS, (width + GAP) // step))
+        per_row = max(1, min(self._levels, (width + GAP) // step))
         left = self._name_width + NAME_GAP if mode is Mode.BESIDE else 0
         y = 0
         if mode is not Mode.WRAPPED:

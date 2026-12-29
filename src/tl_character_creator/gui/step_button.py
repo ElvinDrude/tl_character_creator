@@ -25,6 +25,10 @@ edge, as in the mockup, so it takes no width from the label."""
 LEAST_WIDTH = 44
 """A step button's narrowest (pixels)."""
 
+SLACK = 2
+"""Room beyond the text's measured width (pixels): a width measured in whole
+pixels can be short of the text's own, and the text is then cut short ("Pr...")."""
+
 TAG_INK = "#7a4f0e"
 TAG_FILL = "#fdf1dc"
 TAG_BORDER = "#b7791f"
@@ -75,7 +79,8 @@ class StepButton(QToolButton):
             width = max(width, self._tag_size(tiny).width() + 4)
 
         height = QFontMetrics(bold).height() + QFontMetrics(small).height()
-        return QSize(max(width + 2 * PAD_X, LEAST_WIDTH), height + 2 * PAD_Y + TAG_RISE)
+        width = max(width + 2 * PAD_X + SLACK, LEAST_WIDTH)
+        return QSize(width, height + 2 * PAD_Y + TAG_RISE)
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         """As its size hint."""

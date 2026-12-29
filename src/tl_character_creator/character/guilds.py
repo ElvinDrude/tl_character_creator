@@ -12,6 +12,7 @@ from ..engine import (
 from ..rules.effects import (
     Choice,
     ChoiceTiming,
+    DailyPowerArmour,
 )
 from .checks import (
     first_joining_choices,
@@ -26,6 +27,7 @@ from .events import (
     LeaveGuild,
     MakeChoice,
 )
+from .gladiator_points import daily_power_armour
 from .ranks import change_style
 from .state import (
     CharacterCheck,
@@ -33,6 +35,7 @@ from .state import (
     EventFinding,
     Membership,
     block,
+    warning,
 )
 
 
@@ -114,6 +117,20 @@ def make_choice(
 
     guild = state.guild
     declared = engine.declared_choice(guild.guild, event.choice)
+    if (
+        declared is not None
+        and declared.subtypes
+        and guild.subtype not in declared.subtypes
+    ):
+        findings.append(
+            block(
+                CharacterCheck.GUILD,
+                f"choice {event.choice!r} is for {' / '.join(declared.subtypes)} "
+                f"{guild.guild} only",
+            )
+        )
+        return findings
+
     earlier = (guild.choices.get(event.choice), guild.values.get(event.choice))
     if declared is not None and declared.made is ChoiceTiming.ANY_TIME:
         guild.choices.pop(event.choice, None)  # the latest pick replaces the earlier
@@ -139,6 +156,11 @@ def make_choice(
 
     if declared is not None:
         findings += pick_findings(declared, event.value, state, engine)
+        if any(isinstance(e, DailyPowerArmour) for e in declared.effects):
+            findings += [  # set beyond the pool, with the stats as they are (R232)
+                warning(CharacterCheck.GLADIATOR_POINTS, problem)
+                for problem in daily_power_armour(state, engine).problems
+            ]
 
     return findings
 

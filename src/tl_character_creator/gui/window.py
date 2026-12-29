@@ -4,7 +4,7 @@ character sheet on the right, with the findings under it (see `rules/PLAN.md`, M
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from html import escape
 from pathlib import Path
@@ -22,21 +22,28 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..character import Buy, GrantFree, GuildJoining, JoinGuild, Replayer
+from ..character import Buy, GrantFree, GuildJoining, JoinGuild, MakeChoice, Replayer
 from ..character.state import purchase_name
 from ..engine import Purchase
+from ..engine.context import ChoiceValue
 from ..saves import SaveError
 from .basics import BasicsPage, GuildForm
 from .catalogue import (
+    Step,
     casting_place,
     categories,
+    offer,
     owned_counts,
     skill_tab,
     tab_title,
 )
+from .choice_form import ChoiceForm
+from .choice_rows import ChoiceRow
 from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
 from .glyphs import DOT, ELLIPSIS
+from .guild_choice_form import GuildChoiceForm
+from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
 from .level_grid import widest
 from .session import Session
@@ -79,6 +86,9 @@ class MainWindow(QMainWindow):
         self._basics.path.connect(self._set_path)
         self._basics.change_guild.connect(self.change_guild)
         self._basics.guild_rank.connect(self._set_guild_rank)
+        self._basics.pick.connect(self._pick)
+        self._basics.remove_pick.connect(self._remove_pick)
+        self._basics.set_amount.connect(self._set_amount)
         self._chosen: dict[str, str] = {}
         """The list each casting tab shows (e.g. "Magic": "Fire"), by category."""
         self._history = HistoryPage()
@@ -198,12 +208,23 @@ class MainWindow(QMainWindow):
         shown = summary(session.character.name, session.replay, engine)
         self._summary.show_summary(shown)
         section = engine.class_section(session.replay.state.context())
+        joined = session.guild_joined_at
+        choices = guild_choices(session.replay, engine, joined or 0)
         self._basics.show_basics(
-            shown, session.character.created, session.minimum_cp_earned, section
+            shown,
+            session.character.created,
+            session.minimum_cp_earned,
+            section,
+            choices,
         )
         current = self._skills.currentIndex()
         shown_page = self._skills.currentWidget()
         place = shown_page.place() if isinstance(shown_page, SkillPage) else None
+        if isinstance(shown_page, SkillPage):
+            # Show Basics while the old pages go: taking out the page shown would
+            # show the next, and build it (every page, one after another).
+            self._skills.setCurrentIndex(0)
+
         for index in reversed(range(self._skills.count())):  # Basics, History stay
             page = self._skills.widget(index)
             if isinstance(page, SkillPage):
@@ -224,6 +245,7 @@ class MainWindow(QMainWindow):
             page.buy.connect(self._buy)
             page.remove.connect(self._remove)
             page.choose.connect(partial(self._choose, category))
+            page.add_choice.connect(self._add_choice)
             page.path.connect(self._set_path)
             count = f"  {owned[category]}" if owned[category] else ""
             title = f"{tab_title(category)}{count}"
@@ -291,7 +313,7 @@ class MainWindow(QMainWindow):
         """Buy these, in order, at the end of the timeline."""
         self._add([Buy(purchase=p) for p in purchases])
 
-    def _add(self, events: list[Buy]) -> None:
+    def _add(self, events: Sequence[Buy | GrantFree]) -> None:
         """Add events at the end of the timeline."""
         self._session.add(*events)
         self.refresh()
@@ -345,6 +367,79 @@ class MainWindow(QMainWindow):
             self.refresh()
 
         sheet.accepted.connect(join)
+        self._show_dialog(sheet)
+
+    def _pick(self, choice: GuildChoice, changing: int | None) -> None:
+        """Ask for a pick of a guild choice on a card, then make it: in place of
+        the pick `changing`, or as a new event at the end."""
+        session = self._session
+        form = GuildChoiceForm(choice, session.replay.state, session.replayer.engine)
+        sheet = ModalSheet(self, choice.label, form, ("Choose", "Cancel"))
+
+        def allow() -> None:
+            """Offer Choose only for a complete pick (e.g. with its text typed)."""
+            sheet.set_enabled("Choose", form.event_made() is not None)
+
+        form.changed.connect(allow)
+        allow()
+
+        def make() -> None:
+            """Make the pick chosen."""
+            event = form.event_made()
+            if event is None:
+                return
+
+            if changing is None:
+                session.add(event)
+            else:
+                session.replace(changing, event)
+
+            self.refresh()
+
+        sheet.accepted.connect(make)
+        self._show_dialog(sheet)
+
+    def _set_amount(self, choice: GuildChoice, amount: int) -> None:
+        """Set a number set at any time anew (a Daily Power Armour): its old
+        settings go, and the new one (none for 0) goes at the end of the timeline,
+        priced with the stats as they are now."""
+        if amount == choice.amount:
+            return
+
+        made = MakeChoice(choice=choice.id, value=ChoiceValue(level=amount))
+        self._session.remake([p.index for p in choice.picks], made if amount else None)
+        self.refresh()
+
+    def _remove_pick(self, index: int) -> None:
+        """Take a guild choice's pick (its event) off the timeline."""
+        self._remove([index])
+
+    def _add_choice(self, row: ChoiceRow) -> None:
+        """Ask what to buy a choice row for (an Adept's ability and weapon, a trap
+        ...) on a card showing its price, then buy it."""
+        session = self._session
+        engine = session.replayer.engine
+
+        def price(purchase: Purchase) -> Step:
+            """What the purchase would cost now."""
+            return offer(purchase, purchase_name(purchase), session.replay, engine)
+
+        form = ChoiceForm(row, session.replay.state, engine, price)
+        sheet = ModalSheet(self, row.title, form, ("Buy", "Cancel"))
+
+        def allow() -> None:
+            """Offer Buy only for a complete purchase that can be bought."""
+            sheet.set_enabled("Buy", form.can_buy())
+
+        def buy() -> None:
+            """Buy the purchase chosen (or take it as a free background level)."""
+            event = form.event_made()
+            if event is not None:
+                self._add([event])
+
+        form.changed.connect(allow)
+        allow()
+        sheet.accepted.connect(buy)
         self._show_dialog(sheet)
 
     def _current_joining(self) -> GuildJoining | None:

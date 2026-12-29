@@ -962,6 +962,9 @@ class Choice(_EffectBase):
     count_from: SkillLevels | None = None
     """The count comes from levels bought instead (checked by the character model)."""
     options: list[ChoiceOption] = Field(default_factory=list[ChoiceOption])
+    subtypes: list[str] = Field(default_factory=list[str])
+    """Only members of these parts of the guild make it (e.g. a Druid's animal:
+    Animal Druids); empty means any member."""
     value: ValueKind | None = None
     """Each pick also names a value of this kind."""
     effects: list[Effect] = Field(default_factory=list["Effect"])

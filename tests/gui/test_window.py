@@ -4,8 +4,8 @@ block, undo, earning CP."""
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QRect
-from PySide6.QtGui import QAction
+from PySide6.QtCore import QRect, Qt
+from PySide6.QtGui import QAction, QFont, QFontMetrics
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -13,11 +13,11 @@ from tests.helpers import skill
 from tl_character_creator.character import Buy, EarnCP, Replayer
 from tl_character_creator.character.state import purchase_name
 from tl_character_creator.engine import Severity
-from tl_character_creator.gui.catalogue import tab_title
+from tl_character_creator.gui.catalogue import SkillTab, tab_title
 from tl_character_creator.gui.level_grid import LevelGrid, Mode
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
-from tl_character_creator.gui.step_button import StepButton
+from tl_character_creator.gui.step_button import PAD_X, StepButton
 from tl_character_creator.gui.window import (
     SHEET_TABS,
     SHEET_WIDTH,
@@ -253,3 +253,47 @@ def test_both_panels_tabs_are_drawn_alike(window: MainWindow):
     assert type(sheet) is type(skills)
     height = skills.tabButton(0).sizeHint().height()
     assert sheet.tabButton(0).sizeHint().height() == height
+
+
+def test_a_step_label_fits_its_button(qapp: object):
+    """A short label over a short cost ("Prof", "3 CP") isn't cut short: its
+    button leaves room for the label's measured width ("Pr..." before)."""
+    for label in ("Prof", "Spec", "Masterwork Sword 1, 1H Sharp"):
+        button = StepButton(label, "3 CP", "")
+        bold = QFont(button.font())
+        bold.setWeight(QFont.Weight.DemiBold)
+        room = button.sizeHint().width() - 2 * PAD_X
+        shown = QFontMetrics(bold).elidedText(label, Qt.TextElideMode.ElideRight, room)
+        assert shown == label
+
+
+def test_a_click_builds_only_the_page_shown(
+    window: MainWindow, monkeypatch: pytest.MonkeyPatch
+):
+    """A step clicked rebuilds the window, but only the page on show is built
+    (once): taking the old pages out had shown, and so built, each in turn, which
+    made every click lag (user, 2026-12-29)."""
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    subterfuge = next(
+        p for p in window.findChildren(SkillPage) if p.category == "Subterfuge"
+    )
+    window.skill_tabs.setCurrentWidget(subterfuge)  # late in the tabs: the old
+    QApplication.processEvents()  # pages before it were shown as they went
+    button = next(  # only this page built (`step_button` builds others)
+        b
+        for b in subterfuge.findChildren(StepButton)
+        if b.accessibleName() == "Backstab Proficiency"
+    )
+    built: list[str] = []
+    show_tab = SkillPage.show_tab
+
+    def counted(page: SkillPage, tab: SkillTab) -> None:
+        """Build a page, noting which."""
+        built.append(page.category)
+        show_tab(page, tab)
+
+    monkeypatch.setattr(SkillPage, "show_tab", counted)
+    button.click()
+    QApplication.processEvents()
+    assert built == ["Subterfuge"]

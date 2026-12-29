@@ -8,6 +8,7 @@ choices:
   - id: druid_animal
     made: at_guild_rank
     from_guild_rank: 10
+    subtypes: [Animal]
     options:
       - {label: Bear}
       - {label: Deer}
@@ -20,12 +21,14 @@ choices:
   - id: druid_claws
     made: at_guild_rank
     from_guild_rank: 10
+    subtypes: [Animal]
     options:
       - {label: Has claws}
       - {label: No claws}
   - id: druid_season
     made: at_guild_rank
     from_guild_rank: 10
+    subtypes: [Seasonal]
     options:
       - {label: Spring}
       - {label: Summer}

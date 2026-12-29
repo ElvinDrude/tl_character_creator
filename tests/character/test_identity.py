@@ -328,6 +328,22 @@ def test_favoured_weapons_at_most_two(replayer: Replayer) -> None:
     assert (CharacterCheck.DETAIL, Severity.WARNING) in checks(replay, 5)
 
 
+def test_two_unnamed_favoured_weapons_of_one_style(replayer: Replayer) -> None:
+    """Skills page: "Favoured Weapon may be purchased twice ... for two different
+    weapons (Using two daggers ambidex)": two unnamed 1H Sharp Favoured Weapons may
+    be two swords, so the second isn't a repeat (R242); the limit of two holds."""
+    sharp = WeaponType("1H Sharp")
+    replay = play(
+        replayer,
+        WARRIOR,
+        favoured(sharp, None),
+        favoured(sharp, None),
+        favoured(sharp, None),
+    )
+    assert CharacterCheck.DUPLICATE not in [check for check, _ in checks(replay, 2)]
+    assert (CharacterCheck.DUPLICATE, BLOCK) in checks(replay, 3)
+
+
 def test_one_favoured_weapon_in_two_styles(replayer: Replayer) -> None:
     """799, Favoured Weapon: "for Lightblighter a bastard sword, you must state
     Favoured Weapon - Lightblighter - 2H ... you can still only buy this skill twice,

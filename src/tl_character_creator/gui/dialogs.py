@@ -85,6 +85,7 @@ class ModalSheet(QWidget):
             button.clicked.connect(partial(self.choose, label))
             row.addWidget(button)
 
+        self._pushed = dict(zip(self._buttons, pushed, strict=True))
         inside = QVBoxLayout(self._card)
         inside.setContentsMargins(24, 18, 24, 18)
         inside.setSpacing(12)
@@ -113,8 +114,20 @@ class ModalSheet(QWidget):
         """The dialog itself, on the dimmed window."""
         return self._card
 
+    def button(self, label: str) -> QPushButton:
+        """One of the card's buttons, by its label."""
+        return self._pushed[label]
+
+    def set_enabled(self, label: str, enabled: bool) -> None:
+        """Offer a button or not (e.g. Buy, until the form is complete)."""
+        self._pushed[label].setEnabled(enabled)
+
     def choose(self, label: str) -> None:
-        """Close, with this button chosen."""
+        """Close, with this button chosen (not a button that's disabled, e.g. by
+        Enter)."""
+        if label in self._pushed and not self._pushed[label].isEnabled():
+            return
+
         self._close()
         self.answered.emit(label)
         if label == self._buttons[0]:

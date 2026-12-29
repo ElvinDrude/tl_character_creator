@@ -1656,8 +1656,111 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    its tab was showing put the old scroll position back over it). Not here yet: Circle / Druid
    surcharge reductions and a Witch Doctor's change of school (events of their
    own), Multicast / Combined Prayer, the Adepts (step 5).
-5. **Rows needing a choice:** Adepts, Favoured / Chosen Weapon, Subdue, background
-   skills, traps, Enhanced Combination, Multicast / Combined Prayer / Multitrap.
+5. **Rows needing a choice** (done, 2026-12-29): Adepts, Favoured / Chosen Weapon, Subdue, background
+   skills, traps, Enhanced Combination, Multicast / Combined Prayer / Multitrap, and
+   guild choices made after joining. User's choices (2026-12-29): each such row
+   lists what's owned as removable buttons and has an "Add..." card (as the guild
+   card) with the row's form and the price; guild choices after joining are listed
+   under the guild in Basics (each choice the guild offers now, made or not, with
+   Choose... / Change; they're events, so in History too); one step, one review.
+   Reviewed (2026-12-29). `gui.choice_rows` (Qt-free) lists what's
+   owned of each row and what its card offers: Adept abilities by level (a Weapon
+   Adept's weapon types less those its rules exclude, e.g. Disarm not for Fist or
+   Claw; a Magic / Miracle Adept's chains among those known), Favoured / Chosen
+   Weapon styles with a chain (the weapon's name optional, a warning without it),
+   Subdue's melee types, background skills from the data with their levels, the
+   trap table lowest level first, any two armours, and for Multicast / Combined
+   Prayer / Multitrap the spells / miracles / traps owned (two or more ticked).
+   `gui.choice_form` is the card: the purchase priced as the replay prices it
+   (`catalogue.offer`), Buy only when it can be bought (`ModalSheet.set_enabled`;
+   Enter doesn't press a disabled button). `gui.guild_choices` lists the guild's
+   choices after joining with the picks made since joining, on offer or not yet
+   (from Guild Rank / Rank, for the class); `gui.guild_choice_form` asks for the
+   option and the value (free text, a number, a chain known, or a skill of the race
+   table or a chain known); Change... replaces the pick's event in place
+   (`Session.replace`). Not here: a value naming a level of a list's spells (a
+   Temple of Freedom pick may), group choices made on promotion (a Defender
+   officer's style), and how many picks are due (the replay's findings say).
+   Fixes: a step's label was cut short when the label, not the cost, set the
+   button's width ("Pr..."): room for the measured width's rounding; Qt hands back
+   list values as its own types (a weapon type as a plain string), so the card
+   keeps them itself. Adepts and Lethal Strike are bought again and again (each
+   purchase one use per hour, `REPEATABLE_ROWS`; user, 2026-12-29): the card prices
+   another use rather than "owned already" (`catalogue.repeatable`), says how many
+   are owned, and the replay's counted prerequisites apply (a second Through needs
+   a second Piercing; True Strike a use each of Undodgeable and Through). Lethal
+   Strike is a choice row too (no form: one more use), not a ladder of one. Uses
+   of one thing are one entry, not a button per use (user: rows of many Adepts
+   grew too long): "Disarm, 1H Sharp" with its count and cost, - (removes the last
+   use bought) and + (one more at its price, off with the reason when blocked,
+   e.g. a Through with no Piercing to match; `choice_rows.Uses`, priced by
+   `catalogue._priced_uses`); "Add..." for something not bought yet. Uses are the
+   same thing by row base name, level and detail, whichever name the row was
+   saved under. The - and + are centred on the entry's frame. A second Favoured /
+   Chosen Weapon of the same style may be bought unnamed (R242: it may be another
+   weapon, e.g. two swords used ambidextrously; `identity.buyable_again`, which the
+   card uses too); the same named weapon twice is still a repeat, and the card says
+   a second weapon needs its own name. Once Lethal Strike has a use, its row has no "Add..."
+   (nothing else to choose; its - / + remain). Lag fixed (user): a click rebuilt
+   the window by taking the old skill pages out, and with the wrapping tabs each
+   removal of the page on show showed (and built) the one before it, so a click on
+   a late tab built nearly every page (about 950 ms); Basics is shown while they
+   go, so only the page on show is built (about 200 ms with a replay); tab titles
+   are measured without working out their place in the row. Review (user,
+   2026-12-29): Subdue offers only melee types the character has the Weapon
+   Proficiency of (Skills: "must have the appropriate Weapon Proficiency"); a row
+   whose card would offer nothing (Subdue with no such Proficiency, a Magic /
+   Miracle Adept with no chain known, Multicast etc. with fewer than two things to
+   combine) has its Add... off, saying why (`ChoiceRow.closed`). Create Trap is the
+   trap table as a level grid ("Traps" section on Subterfuge), not a list on a
+   card; a level grid has only as many columns as its highest level (traps 0-5);
+   mastery steps in a line are labelled short (Disable Trap: Prof, Spec ...). The
+   Magic page no longer scrolls far past its end: a level grid's least height is
+   its shortest layout, not one cell wide. Combination follows the page (user):
+   one purchase, its armours not named; it and Enhanced Combination wait for two
+   armour skills at Expertise / Mastery (already the replay's, R120), so
+   Enhanced's Add... is off until then and its card offers only armours at
+   Mastery (`identity.armours_at`). The Magic / Miracle Adept card offers only
+   chains an ability can apply to (`choice_rows.adept_chains`, from the castings'
+   ranges and types; Ritual Only castings never): Self To Touch a self only
+   casting; Touch to Range a touch one, or a self only one with Self To Touch
+   bought for the chain; Extend Range one at 20', or reaching it by those; Swift
+   and Undodgeable offensive at 20' (user: a proxy, the data doesn't mark
+   dodgeable or area of effect; to revisit); the rest any. The card's check only:
+   the replay doesn't check an Adept's chain against its ranges (see LATER). Free
+   background levels (user: they always cost 5 CP): the Background Skills card
+   lists the background's skills first and offers a level free (ticked) while one
+   can be ("Free background skills ... must be ones their background has access
+   to", 4 up to Rank 10, one more every 10 Ranks: Backgrounds), or says why not (no
+   background chosen, another background's skill, all used); taken free, it's a
+   `GrantFree` from the background (the replay's checks were already there), and
+   it can be removed like a bought level (other grants can't). Code review
+   fixes: Enhanced Combination's Add... counted armour names, so one armour at
+   Mastery on both layers kept it off; a guild list's chain (Illuminati's Sun Dart)
+   was offered for an Adept under the list it extends, where it isn't, so it was
+   always blocked: it keeps its own list now; the Background card's summary didn't
+   follow the Free box when the skill changed; Disable Trap "is not a trap"
+   (Scouting Lore): Multitrap doesn't combine it, and the replay blocks one that
+   does (`rules.castings.DISABLE_TRAP`, `identity.is_trap`); the guild choice card's
+   Choose is off until the pick is complete; a pick's typed text is shown as plain
+   text; `identity.trap_purchase` and `chain_step` are reused, not copied. Guild
+   choices for one part of a guild (user): a choice may name `subtypes` (empty:
+   any member); the Druids' animal and claws are Animal Druids', the season
+   Seasonal Druids'. Basics lists only the member's subtype's, and the replay
+   blocks a pick of another's (and doesn't record it). A Gladiator's Daily
+   Power Armour (user): a number in Basics, not a list of picks; setting it takes
+   out the old settings and puts the new one at the end of the timeline (priced with
+   the stats as they are; one change: `Session.remake`; 0 is none), with its cost
+   beside it ("costs 5 of 8 Gladiator Points"); setting more than the Gladiator
+   Points pay for (from Willpower, Toughness and Dexterity: 517) is a warning
+   (`gladiator_points`, R232's problem made a finding). Joining a guild from creation
+   drops what belonged to another guild (user: a Gladiator's Daily Power Armour
+   stayed in History after changing guild): guild choices, promotions and
+   demotions, surcharge reductions, a title's name and the guild's free skills
+   (`session.GUILD_EVENTS`), each belonging to the guild the character was in when
+   it happened; the same guild keeps them, and joining from now on keeps the old
+   guild's (they applied then). A group's promotions, demotions and choices carry
+   over between its guilds (user: a Guard's Corporal stays a Warden's).
 6. **The sheet's Defence and Weapons tabs:** body diagram with layers, armour grid and
    inventory, weapon cards, the what-ifs.
 7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
@@ -1777,6 +1880,15 @@ GPL v3 would make the distributed program GPL, or need a paid licence). Shipping
   published).
 
 **Later:** monsters, GM/Ref override mode, printable/exported character sheet, licensing check.
+
+**Later: Magic / Miracle Adepts and what they apply to** (user, 2026-12-29). Swift and
+Undodgeable are offered for offensive castings at 20' as a stand-in: the pages say "only
+useful for offensive, dodgeable spells (not including area of effect spells)", but
+neither dodgeable nor area of effect is marked in the data; revisit when they can be told
+apart. The ranges rule (Self To Touch, Touch to Range, Extend Range) is only the card's
+filter; the replay could check it too (a finding when an Adept's chain doesn't fit, also
+after a removal or reordering), and could count uses (a Touch to Range used on a self only
+casting needs a Self To Touch use in the same casting), if wanted.
 
 **Possible future development: an optimising planner** (user, 2026-12-25). M5 answers "I want
 these skills: what's the cheapest way to get them?". The reverse question: given a fixed

@@ -51,7 +51,7 @@ def ladder(tab: SkillTab, title: str) -> Ladder:
 
 def choices(tab: SkillTab) -> dict[str, CastingChoice]:
     """The lists the tab can show, by name."""
-    return {choice.name: choice for choice in tab.choices}
+    return {choice.name: choice for choice in tab.lists}
 
 
 def test_a_new_mage_may_start_with_any_school(replayer: Replayer, engine: CostEngine):
@@ -59,7 +59,7 @@ def test_a_new_mage_may_start_with_any_school(replayer: Replayer, engine: CostEn
     order, and the first is shown."""
     magic = tab_of(replayer, engine, MAGE)
     assert list(choices(magic)) == ["General", "Fire", "Earth", "Water", "Air", "Light"]
-    assert all(choice.order is None for choice in magic.choices)
+    assert all(choice.order is None for choice in magic.lists)
     assert magic.chosen == "General"
 
 
@@ -151,7 +151,7 @@ def test_miracles_wait_for_a_path(replayer: Replayer, engine: CostEngine):
     """No Path yet: no lists to show (the tab asks for a Path)."""
     religious = tab_of(replayer, engine, PRIEST, category="Religious")
     assert religious.path is None
-    assert (religious.choices, religious.sections) == ([], [])
+    assert (religious.lists, religious.sections) == ([], [])
 
 
 def test_a_paths_lists_are_its_own_and_its_principles(
@@ -162,7 +162,7 @@ def test_a_paths_lists_are_its_own_and_its_principles(
     Paths beside it; a Life miracle priced as the replay prices it."""
     justice = PRIEST.model_copy(update={"path": "Justice"})
     religious = tab_of(replayer, engine, justice, category="Religious")
-    assert [(c.name, c.order) for c in religious.choices] == [
+    assert [(c.name, c.order) for c in religious.lists] == [
         ("Justice", 0),
         ("Life", 1),
         ("Order", 1),

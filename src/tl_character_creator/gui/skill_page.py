@@ -19,7 +19,9 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
     QGridLayout,
+    QHBoxLayout,
     QLabel,
+    QPushButton,
     QScrollArea,
     QToolButton,
     QVBoxLayout,
@@ -39,17 +41,22 @@ from .catalogue import (
     StepStatus,
     tab_title,
 )
+from .choice_rows import ChoiceRow, RowKind, Uses
 from .flashing import flash
 from .flow import flow_widget
-from .glyphs import DASH, ELLIPSIS, LOCKED_SAMPLE, MINUS, NEXT_SAMPLE
+from .glyphs import DASH, ELLIPSIS, LOCKED_SAMPLE, MINUS, NEXT_SAMPLE, TIMES
 from .level_grid import LevelGrid
-from .step_button import StepButton
+from .step_button import TAG_RISE, StepButton
 from .style import OWNED_COLOUR
 
 NO_PATH = f"Choose a Path{ELLIPSIS}"
 
 NAME_WIDTH = 200
 """Width of the ladders' name column, in pixels."""
+
+USES_GAP = 14
+"""Between one thing's uses (with its - and +) and the next's, so that its + and
+the next one's - don't run together (pixels)."""
 
 PAGE_MARGIN = 16
 """A page's margin at the left and right, in pixels."""
@@ -86,6 +93,9 @@ class SkillPage(QScrollArea):
     """Show another list (a casting tab): its name."""
     path = Signal(object)
     """The Path picked (a miracle tab; `str | None`, as `BasicsPage.path`)."""
+    add_choice = Signal(object)
+    """The card for adding to a row bought once per choice is asked for (its
+    `ChoiceRow`)."""
 
     def __init__(
         self, category: str, load: Callable[[], SkillTab], parent: QWidget | None = None
@@ -98,6 +108,11 @@ class SkillPage(QScrollArea):
         self._load = load
         self._loaded = False
         self._targets: list[tuple[Purchase, QWidget]] = []
+
+    @property
+    def loaded(self) -> bool:
+        """Whether the page has been worked out and built."""
+        return self._loaded
 
     def ensure_loaded(self) -> None:
         """Work out and build the page, if that hasn't been done yet."""
@@ -124,7 +139,10 @@ class SkillPage(QScrollArea):
             self._casting_lists(tab, layout)
             layout.addWidget(_heading(f"Other {tab.category.lower()} skills"))
 
-        layout.addLayout(self._grid(tab.ladders, tab.stats))
+        layout.addLayout(self._grid(tab.ladders, tab.stats, tab.choice_rows))
+        if tab.kind is None:
+            self._sections(tab, layout)
+
         if tab.elsewhere:
             later = QLabel("Not in this tab yet: " + ", ".join(tab.elsewhere) + ".")
             later.setObjectName("muted")
@@ -140,9 +158,9 @@ class SkillPage(QScrollArea):
         if tab.kind is CastingKind.MIRACLE:
             layout.addWidget(self._path_picker(tab.path))
 
-        if tab.choices:
+        if tab.lists:
             chips = [
-                self._chip(choice, choice.name == tab.chosen) for choice in tab.choices
+                self._chip(choice, choice.name == tab.chosen) for choice in tab.lists
             ]
             layout.addWidget(flow_widget(list(chips), spacing=6))
         elif tab.kind is CastingKind.MIRACLE:
@@ -150,6 +168,11 @@ class SkillPage(QScrollArea):
             note.setObjectName("muted")
             layout.addWidget(note)
 
+        self._sections(tab, layout)
+
+    def _sections(self, tab: SkillTab, layout: QVBoxLayout) -> None:
+        """A tab's sections, each under its heading: a casting tab's chosen list,
+        or the Traps (castings and traps in level columns)."""
         for section in tab.sections:
             layout.addWidget(_heading(section.title))
             if section.note:
@@ -210,14 +233,23 @@ class SkillPage(QScrollArea):
         ]
         return LevelGrid(lines, NAME_WIDTH)
 
-    def _grid(self, ladders: list[Ladder], stats: list[StatRow]) -> QGridLayout:
-        """Ladders and stat rows, each a name and its steps, with a faint rule
-        between rows (a ladder may wrap onto several lines)."""
+    def _grid(
+        self,
+        ladders: list[Ladder],
+        stats: list[StatRow],
+        choice_rows: list[ChoiceRow] | None = None,
+    ) -> QGridLayout:
+        """Ladders, stat rows and choice rows, each a name and its steps, with a
+        faint rule between rows (a ladder may wrap onto several lines)."""
         rows: list[tuple[QLabel, QWidget]] = [
             (_name(ladder.title, ladder.note), self._ladder(ladder))
             for ladder in ladders
         ]
         rows += [(_name(stat.title, None), self._stat(stat)) for stat in stats]
+        rows += [
+            (_name(row.title, row.note), self._choice_row(row))
+            for row in choice_rows or []
+        ]
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(5)
@@ -231,6 +263,90 @@ class SkillPage(QScrollArea):
             grid.addWidget(steps, 2 * number, 1)
 
         return grid
+
+    def _choice_row(self, row: ChoiceRow) -> QWidget:
+        """A row bought once per choice: a button for each purchase owned (click
+        to remove it), then "Add..." for the card. A row bought again and again
+        shows each thing it's for once, with its count and - / + (`_uses`); one
+        with nothing to choose (Lethal Strike) has no "Add..." once it has a use
+        (user, 2026-12-29)."""
+        buttons: list[QWidget] = []
+        if row.repeated:
+            buttons += [self._uses(uses) for uses in row.uses]
+
+        for bought in [] if row.repeated else row.bought:
+            button = StepButton(bought.label, f"{bought.cost} CP", "")
+            button.setProperty("status", "owned")
+            button.setAccessibleName(bought.name)
+            self._targets.append((bought.purchase, button))
+            if not bought.removable:
+                button.setToolTip(
+                    f"<b>{escape(bought.name)}</b><br>Owned for nothing (a grant)."
+                )
+            else:
+                paid = "free" if bought.free else f"cost {bought.cost} CP"
+                button.setToolTip(
+                    f"<b>{escape(bought.name)}</b><br>Owned ({paid}). "
+                    "Click to remove it."
+                )
+                index = bought.index
+                button.clicked.connect(lambda _=False, i=index: self.remove.emit([i]))
+
+            buttons.append(button)
+
+        if not (row.kind is RowKind.USE and row.uses):  # nothing else to choose
+            add = QPushButton(f"Add{ELLIPSIS}")
+            add.setAccessibleName(f"Add {row.title}")
+            add.setToolTip(f"Choose what to buy {row.title} for, and buy it")
+            if row.closed is not None:  # its card would have nothing to offer
+                add.setEnabled(False)
+                add.setToolTip(f"Can't add {row.title} yet: it {row.closed}.")
+
+            add.clicked.connect(lambda: self.add_choice.emit(row))
+            buttons.append(add)
+
+        return flow_widget(buttons, spacing=USES_GAP if row.repeated else 4)
+
+    def _uses(self, uses: Uses) -> QWidget:
+        """One thing a row is bought for again and again: one less (the last use
+        bought), its uses and their cost, one more (at its price, or why not)."""
+        less = QToolButton()
+        less.setText(MINUS)
+        less.setAccessibleName(f"{uses.name}: one less")
+        less.setEnabled(bool(uses.removable))
+        less.setToolTip("Remove the last use bought.")
+        last = uses.removable[-1:]
+        less.clicked.connect(lambda: self.remove.emit(last))
+        shown = StepButton(uses.label, f"{TIMES}{uses.count}, {uses.cost} CP", "")
+        shown.setProperty("status", "owned")
+        shown.setAccessibleName(uses.name)
+        shown.setToolTip(
+            f"<b>{escape(uses.name)}</b><br>{uses.count} "
+            f"use{'s' if uses.count != 1 else ''} per hour, {uses.cost} CP in all."
+        )
+        self._targets.append((uses.purchase, shown))
+        more = QToolButton()
+        more.setText("+")
+        more.setAccessibleName(f"{uses.name}: one more")
+        if uses.next_cost is None:
+            more.setEnabled(False)
+            reasons = "<br>".join(escape(b) for b in uses.next_blocks)
+            more.setToolTip(f"Can't buy another use:<br>{reasons}")
+        else:
+            tip = [f"Buy another use: {uses.next_cost} CP."]
+            tip += [f"Needs approval: {escape(w)}" for w in uses.next_warnings]
+            more.setToolTip("<br>".join(tip))
+
+        wanted: list[Purchase] = [uses.purchase]
+        more.clicked.connect(lambda: self.buy.emit(wanted))
+        holder = QWidget()
+        layout = QHBoxLayout(holder)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(2)
+        layout.addWidget(_centred(less))
+        layout.addWidget(shown)
+        layout.addWidget(_centred(more))
+        return holder
 
     def place(self) -> Place:
         """Where the page is: its scroll position, and the step focused (if any)."""
@@ -385,6 +501,16 @@ def _legend() -> QLabel:
     legend.setObjectName("muted")
     legend.setWordWrap(True)
     return legend
+
+
+def _centred(button: QToolButton) -> QWidget:
+    """A - or + button, centred on the frame of the entry beside it (which starts
+    below its tag's rise)."""
+    holder = QWidget()
+    layout = QVBoxLayout(holder)
+    layout.setContentsMargins(0, TAG_RISE, 0, 0)
+    layout.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
+    return holder
 
 
 def _levelled(ladders: list[Ladder]) -> bool:

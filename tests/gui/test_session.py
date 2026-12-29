@@ -9,10 +9,16 @@ from tl_character_creator.character import (
     Buy,
     CharacterCheck,
     EarnCP,
+    FreeSource,
+    GrantFree,
     GuildJoining,
+    MakeChoice,
+    Promoted,
     Replayer,
 )
 from tl_character_creator.engine import Check
+from tl_character_creator.engine.context import ChoiceValue
+from tl_character_creator.engine.details import BackgroundDetail
 from tl_character_creator.gui.session import Session, check_named
 from tl_character_creator.gui.view import event_title, findings
 from tl_character_creator.rules.skill_names import SkillChain
@@ -275,3 +281,102 @@ def test_a_warning_is_approved_on_every_event_of_a_run_at_once(replayer: Replaye
     ]
     session.undo()
     assert [e.approved for e in session.character.events[2:]] == [[], []]
+
+
+GLADIATORS = GuildJoining(guild="Gladiators")
+ANIMAL_DRUIDS = GuildJoining(guild="Druids", subtype="Animal")
+POWER_ARMOUR = MakeChoice(
+    choice="gladiator_daily_power_armour", value=ChoiceValue(level=2)
+)
+BEAR = MakeChoice(choice="druid_animal", option="Bear")
+
+
+def guild_events(session: Session) -> list[object]:
+    """The guild choices and free skills on the timeline."""
+    return [
+        e for e in session.character.events if isinstance(e, MakeChoice | GrantFree)
+    ]
+
+
+def test_another_guild_from_creation_drops_the_old_guilds_events(replayer: Replayer):
+    """A Gladiator with Daily Power Armour (and a guild free skill) joins the
+    Pathfinders from creation: what belonged to the Gladiators goes; a background's
+    free level stays (user, 2026-12-29)."""
+    session = Session.new(replayer, "Max", "Human", ["Warrior"])
+    session.set_cp_earned(300)
+    session.join_guild(GLADIATORS, from_creation=True)
+    background = GrantFree(
+        purchase=skill(
+            "Background Skills", detail=BackgroundDetail(name="Climbing")
+        ).purchase,
+        source=FreeSource.BACKGROUND,
+    )
+    guild_free = GrantFree(
+        purchase=skill("Dagger Proficiency").purchase, source=FreeSource.GUILD
+    )
+    session.add(POWER_ARMOUR, guild_free, background)
+    session.join_guild(PATHFINDERS, from_creation=True)
+    assert guild_events(session) == [background]
+
+
+def test_the_same_guild_from_creation_keeps_its_events(replayer: Replayer):
+    """Joining the Druids again from creation (e.g. to change its joining choices)
+    keeps the animal chosen."""
+    session = Session.new(replayer, "Rowan", "Human", ["Priest"])
+    session.set_cp_earned(300)
+    session.join_guild(ANIMAL_DRUIDS, from_creation=True)
+    session.add(BEAR)
+    session.join_guild(ANIMAL_DRUIDS, from_creation=True)
+    assert guild_events(session) == [BEAR]
+
+
+def test_from_now_on_keeps_the_old_guilds_events(replayer: Replayer):
+    """Leaving the Gladiators for the Pathfinders from now on keeps the Daily Power
+    Armour set while a Gladiator (it applied then)."""
+    session = Session.new(replayer, "Max", "Human", ["Warrior"])
+    session.set_cp_earned(300)
+    session.join_guild(GLADIATORS, from_creation=True)
+    session.add(POWER_ARMOUR)
+    session.join_guild(PATHFINDERS, from_creation=False)
+    assert guild_events(session) == [POWER_ARMOUR]
+
+
+def test_from_creation_keeps_only_the_new_guilds_events(replayer: Replayer):
+    """A Druid who chose a bear, then a Gladiator (from now on) who set Daily Power
+    Armour, becomes a Gladiator from creation: the armour stays, the bear goes."""
+    session = Session.new(replayer, "Rowan", "Human", ["Priest"])
+    session.set_cp_earned(300)
+    session.join_guild(ANIMAL_DRUIDS, from_creation=True)
+    session.add(BEAR)
+    session.join_guild(GLADIATORS, from_creation=False)
+    session.add(POWER_ARMOUR)
+    session.join_guild(GLADIATORS, from_creation=True)
+    assert guild_events(session) == [POWER_ARMOUR]
+
+
+GUARDS = GuildJoining(guild="Guards")
+WARDENS = GuildJoining(
+    guild="Wardens",
+    choices={
+        "warden_weapon_chain": ["Staff"],
+        "warden_training": ["Magic (primary school to any level)"],
+    },
+)
+
+
+def test_a_groups_promotions_carry_over(replayer: Replayer):
+    """A Guard promoted to Corporal, with an officer's style chosen, becomes a
+    Warden from creation: both Defenders, so the promotion and the Defenders'
+    choice stay; a Guards' own pick wouldn't (user, 2026-12-29)."""
+    session = Session.new(replayer, "Max", "Human", ["Warrior"])
+    session.set_cp_earned(300)
+    session.join_guild(GUARDS, from_creation=True)
+    promoted = Promoted(title="Corporal")
+    style = MakeChoice(choice="defender_officer_style", option="Inspire")
+    session.add(promoted, style, POWER_ARMOUR)  # the armour: not a Defenders' choice
+    session.join_guild(WARDENS, from_creation=True)
+    events = session.character.events
+    assert promoted in events and style in events
+    assert POWER_ARMOUR not in events
+    session.join_guild(GLADIATORS, from_creation=True)  # not a Defender: they go
+    assert promoted not in session.character.events

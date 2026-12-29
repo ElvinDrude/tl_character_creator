@@ -54,14 +54,18 @@ class TabButton(QToolButton):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
         self._strip = strip
 
-    def option(self) -> QStyleOptionTab:
-        """The style's description of this tab."""
+    def option(self, *, placed: bool = True) -> QStyleOptionTab:
+        """The style's description of this tab (with where it sits in its row,
+        unless not `placed`: its size doesn't depend on that, and working it out
+        looks at every title)."""
         option = QStyleOptionTab()
         option.initFrom(self)
         option.text = self.text()
         option.shape = QTabBar.Shape.RoundedNorth
         option.documentMode = True
-        option.position, option.selectedPosition = self._strip.place(self)
+        if placed:
+            option.position, option.selectedPosition = self._strip.place(self)
+
         if self.isChecked():
             option.state |= QStyle.StateFlag.State_Selected
 
@@ -70,7 +74,7 @@ class TabButton(QToolButton):
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         """A tab's size for its title, as `QTabBar.tabSizeHint` works it out."""
         style = self.style()
-        option = self.option()
+        option = self.option(placed=False)
         content = QSize(
             self.fontMetrics().horizontalAdvance(self.text())
             + style.pixelMetric(QStyle.PixelMetric.PM_TabBarTabHSpace, option, self),

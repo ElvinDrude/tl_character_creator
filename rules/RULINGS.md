@@ -809,6 +809,14 @@ From the review of `rules/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
   can't be worked out without it.
   - Pages: Skills (New) (799). Date: 2026-12-26 (code review). Applied in:
     `src/tl_character_creator/character/identity.py`.
+- **R242** — A Favoured or Chosen Weapon whose weapon isn't named is never a repeat of
+  another: it may be a second weapon of the same style (two 1H Sharp swords used with
+  Ambidexterity, each a Favoured Weapon: user, 2026-12-29). The row's limit of two
+  still applies, and the unnamed weapon is still warned (R123). The same named weapon
+  in the same style twice is a repeat, as before.
+  - Pages: Skills (529) "Favoured Weapon may be purchased twice ... for two different
+    weapons (Using two daggers ambidex)". Date: 2026-12-29. Applied in:
+    `src/tl_character_creator/character/identity.py` (`buyable_again`).
 - **R221** — A Multicast's or Combined Prayer's parts are of different "types" by the
   casting's name ("if one spell is Fire Dart 6 you can't have any other Fire Dart
   spell"), as a Multitrap's traps: Fire Dart 2 with Fire Dart 4 is refused; Ignite with
@@ -1269,9 +1277,11 @@ From the questions on weapon damage, armour and shields (M5b, not built yet).
   Gladiator Points set aside (a problem if they're more than the pool). The what-ifs
   spend only the points left: on Temporary Power Armour or Toughness for armour, and
   on weapon boosts.
-  - Pages: Gladiators (517, "Daily Power Armour"). Date: 2026-12-26. Applied in:
+  - Pages: Gladiators (517, "Daily Power Armour"). Date: 2026-12-26; the problem is
+    a warning on the pick too (user, 2026-12-29). Applied in:
     `src/tl_character_creator/data/curated/guilds/gladiators.yaml`,
     `src/tl_character_creator/character/gladiator_points.py`,
+    `src/tl_character_creator/character/guilds.py`,
     `src/tl_character_creator/character/guilds.py` (`any_time` picks),
     `src/tl_character_creator/character/armour.py`,
     `src/tl_character_creator/character/whatif/armour.py`,

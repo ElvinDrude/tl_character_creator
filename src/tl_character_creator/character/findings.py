@@ -22,6 +22,9 @@ class CharacterCheck(StrEnum):
     rank."""
     MEMBERSHIP = "membership"
     """The guild's race or Path requirement isn't met."""
+    GLADIATOR_POINTS = "gladiator_points"
+    """A Gladiator's Daily Power Armour costs more Gladiator Points than they have
+    (R232)."""
     SCHOOL_BALANCE = "school_balance"
     PRINCIPLE_ALTERNATION = "principle_alternation"
     FREE_SKILL = "free_skill"

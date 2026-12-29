@@ -6,11 +6,13 @@ import pytest
 
 from tests.helpers import armour_skill, play, skill, weapon_skill
 from tl_character_creator.character import Buy, Created, EarnCP, Replayer
-from tl_character_creator.engine import CostEngine, StatPurchase
+from tl_character_creator.engine import CostEngine, SkillPurchase, StatPurchase
+from tl_character_creator.engine.details import AdeptDetail
 from tl_character_creator.gui.catalogue import (
     Ladder,
     SkillTab,
     StepStatus,
+    offer,
     owned_counts,
     skill_tabs,
 )
@@ -163,12 +165,24 @@ def test_a_threshold_stat_is_counted_point_by_point(
     assert life.cost is not None
 
 
-def test_rows_offered_elsewhere_are_listed(replayer: Replayer, engine: CostEngine):
-    """Multicast and the Adepts need a choice: the Magic tab lists them for later.
-    Spells and rituals are offered by school, not listed."""
-    magic = tabs_of(replayer, engine)["Magic"]
-    assert magic.elsewhere == [SkillName.MULTICAST, "Magic Adept"]
-    assert all(found.title != SkillName.LEARN_SPELL for found in magic.ladders)
+def test_rows_needing_a_choice_list_what_is_owned(
+    replayer: Replayer, engine: CostEngine
+):
+    """Rows bought once per choice aren't ladders: the Magic tab has Magic Adept
+    and Multicast as choice rows (nothing is left "elsewhere"), and Weapons and
+    Shields lists the Weapon Adept bought, by its ability and weapon type."""
+    swift = skill(
+        "Weapon Adept",
+        level=1,
+        detail=AdeptDetail(ability="Swift", type=WeaponType.DAGGER),
+    )
+    tabs = tabs_of(replayer, engine, EarnCP(cp=200), swift)
+    magic = tabs["Magic"]
+    assert [row.title for row in magic.choice_rows] == ["Multicast", "Magic Adept"]
+    assert magic.elsewhere == []
+    weapons = tabs["Weapons and Shields"]
+    adept = next(r for r in weapons.choice_rows if r.title == "Weapon Adept")
+    assert [(b.label, b.index) for b in adept.bought] == [("Swift, Dagger", 2)]
 
 
 def test_several_points_are_priced_as_the_replay_prices_them(
@@ -193,7 +207,8 @@ def test_several_points_are_priced_as_the_replay_prices_them(
 def test_the_replays_own_checks_lock_steps_too(replayer: Replayer, engine: CostEngine):
     """Steps the replay would block are shown locked: Creature Lore needs Recognise
     Creature Specialisation first (a prerequisite outside its ladder), and a follower
-    of Life can't take Lethal Strike or Backstab Specialisation (Path restrictions).
+    of Life can't take Lethal Strike (on its card: a use bought again and again) or
+    Backstab Specialisation (Path restrictions).
     A step below in the same ladder isn't counted: Backstab Proficiency is free to
     buy, as choosing a step buys those below it."""
     priest = Created(race="Human", classes=["Priest"], path="Life")
@@ -202,7 +217,9 @@ def test_the_replays_own_checks_lock_steps_too(replayer: Replayer, engine: CostE
     lore = ladder(tabs["Knowledge"], "Creature Lore").steps[0]
     assert lore.status is StepStatus.LOCKED
     assert lore.blocks == ["needs Recognise Creature Specialisation first"]
-    lethal = ladder(tabs["Subterfuge"], "Lethal Strike").steps[0]
+    lethal = offer(
+        SkillPurchase(skill="Lethal Strike"), "Lethal Strike", replay, engine
+    )
     assert "followers of the Path of Life can't take Lethal Strike" in lethal.blocks
     backstab = ladder(tabs["Subterfuge"], "Backstab").steps
     assert backstab[0].status is StepStatus.AVAILABLE
