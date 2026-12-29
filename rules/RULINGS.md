@@ -271,6 +271,19 @@ None at present.
   Lob example: "increases the time taken, casting damage etc.") raise the Mana cost too.
   The app leaves the casting penalty out of rituals: ritualists take their armour off.
   - Pages: Magic (44). Date: 2026-12-27. Applied in: `rules/PLAN.md` (M7).
+- **R243** — Above the ritual skill R, a casting's ritual is within reach only if the
+  character knows that casting as an instant ("a character with access to an instant
+  spell/miracle also has access to the equivalent ritual"), and only up to 2R (a ritual
+  "can modify an existing ritual that is up to twice his ritual skill level"): those
+  levels show their casting damage (40 Life and 1 Death Threshold at R+1, and so on).
+  Other levels above R are out of reach; above 2R, a ritual can't be scripted.
+  - Pages: Rituals (73) "Modifying Rituals", "Casting Damage". Date: 2026-12-29.
+    Applied in: `rules/PLAN.md` (M7 step 7).
+- **R244** — Religious Ceremony (Path) covers the Path's own list and its Principles'
+  lists (for Nature, its Sects); Magic Ritual (School) covers the School's list. A guild
+  list extending a School or Path is covered while the character is in the guild (as the
+  Magic and Miracles tabs show it).
+  - Pages: Rituals (73). Date: 2026-12-29. Applied in: `rules/PLAN.md` (M7 step 7).
 
 ### Player-created castings
 

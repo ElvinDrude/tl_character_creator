@@ -1812,6 +1812,10 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    protection, then Power, a line each in the box ("2", "+2 Dex", "+6 Power"; one
    line made the arms' boxes, and the diagram, too wide).
 7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
+   User's rulings (2026-12-29): levels above the ritual skill show their damage only
+   for castings known as instants, up to twice the skill (R243); a ceremony level
+   covers the Path's list, its Principles' (Nature: Sects) and a guild list extending
+   them while in the guild (R244). One step, one review.
 8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
