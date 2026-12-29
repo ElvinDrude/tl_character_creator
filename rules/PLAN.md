@@ -1853,7 +1853,7 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    followed a set's order, which changes from run to run); the Instant view lists
    the lists in the order learnt, not as a guild's reductions leave their
    surcharges; `plain_label` reused.
-8. **Polish:** keyboard, accessibility, About / licences. (The Planner view moved to
+8. **Polish** (done, 2026-12-29): keyboard, accessibility, About / licences. (The Planner view moved to
    Later, user 2026-12-29: the MVP doesn't need it.) First round written, awaiting
    review (2026-12-29). An audit found every control named for screen readers (only
    Qt's own parts, e.g. table headers, unnamed), but the keyboard focus invisible on
@@ -1875,7 +1875,9 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    a chosen list, an open location, the default button) was too faint (about
    2:1): `style.qss` has it as `@accent-line`, which `style.style_sheet` fills in
    for the theme (the owned green in a light one, `#6cc195` in a dark one, about
-   6.5:1); fills keep the owned green (white text on it about 6.4:1).
+   6.5:1); fills keep the owned green (white text on it about 6.4:1). Not wanted
+   (user, 2026-12-29): following a theme change while running, Alt mnemonics on
+   the forms, a high-DPI check. M7 is done.
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
 Bryntag, against `design/mockup.html`). The first four are done (2026-12-28,
