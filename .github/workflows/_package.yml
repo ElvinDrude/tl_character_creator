@@ -5,7 +5,10 @@ jobs:
   build:
     strategy:
       matrix:
-        runs-on: ["ubuntu-latest", "windows-latest", "macos-latest"]
+        # macOS left out for now (user, 2026-12-29): GitHub's macOS runners never
+        # picked the job up, which held back the Release. Add macos-latest to bring
+        # it back: build.py and the smoke test below still handle it.
+        runs-on: ["ubuntu-latest", "windows-latest"]
       fail-fast: false
     runs-on: ${{ matrix.runs-on }}
 
