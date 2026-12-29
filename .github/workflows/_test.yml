@@ -29,6 +29,16 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.2
 
+      # Qt (PySide6) needs these to load, even drawing offscreen as the GUI tests
+      # do (tests/gui/conftest.py); the runner image lacks libEGL and others.
+      - name: Install Qt's system libraries
+        if: runner.os == 'Linux'
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install -y --no-install-recommends
+          libgl1 libegl1 libx11-6 libdbus-1-3 libfontconfig1 libfreetype6
+          libxkbcommon0 fonts-dejavu-core
+
       - name: Run tests
         run: uv run --locked tox -e tests
 
