@@ -1811,11 +1811,48 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    diagram (and its make-up's title) shows effective Dexterity after its Normal
    protection, then Power, a line each in the box ("2", "+2 Dex", "+6 Power"; one
    line made the arms' boxes, and the diagram, too wide).
-7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
+7. **The sheet's Spells and Miracles tabs** (done, 2026-12-29): Instant and Ritual views (R240, R241).
    User's rulings (2026-12-29): levels above the ritual skill show their damage only
    for castings known as instants, up to twice the skill (R243); a ceremony level
    covers the Path's list, its Principles' (Nature: Sects) and a guild list extending
    them while in the guild (R244). One step, one review.
+   Reviewed (2026-12-29). `gui.casting_sheet` (Qt-free) works out both
+   views. Instant: each line known at its highest casting, with the lower ones known,
+   its range, types and effect (the top casting's description), in the order the
+   lists were learnt, then grouped by list, type (a line of several types under each)
+   or level, filtered by type and searched (names and effect); player-created
+   castings known are listed, a ritual only until bought as an instant cast; the
+   summary counts lines, levels known and the Mana / Standing. Ritual: each list a
+   ritual level covers (R244: a Principle shares the Path's level; a Path that is
+   itself a Principle isn't listed twice), its lines' castings as rituals by band
+   (`casting_damage`: 20 Life at the skill's level, 20 more and 1 Death Threshold a
+   level above; R243's out of reach and can't be scripted), each line's highest
+   casting with no damage; lists with castings known but no ritual level are named
+   (not a School only next in the order). `gui.casting_page`: Instant / Ritual,
+   search (only the results are rebuilt as it's typed, so it keeps the focus),
+   grouping, Compact, the type chips with counts, "Only lines known as instants";
+   a line's name is a link showing its casting on its skill tab (`MainWindow.
+   show_purchase`, which a finding's Show now uses too); a ritual line's tooltip
+   gives each casting's time, cost and damage. `catalogue.line_labels` is shared
+   with the casting tabs. A rebuild for a filter or a picked row reuses the view
+   worked out (`SheetPage.rebuild`). Fix: a widget taken off a page and unparented
+   showed as a window of its own (and took the focus) unless hidden first. Review
+   (user, 2026-12-29): Magic / Miracle Adepts show on the Instant view, on the line
+   of their chain with their uses ("Adept: Swift x2", compact too; one for a chain
+   no line shows is listed apart), and Multicasts / Combined Prayers in a section of
+   their own, with the castings each combines. Code review fixes (2026-12-29):
+   Schools taken together share a place in the Ritual view's headings (Magic: "Fire
+   Primary, Air & Earth Secondary"; they were numbered one by one); a line keeps its
+   casting as bought, so a guild list's casting (extending several lists) is shown
+   on its skill tab under the list it was bought under ("isn't on a tab yet"); a
+   held casting of a list the rules don't have is left out (the replay blocks one,
+   so only a state made by hand holds it); a Ritual search matching nothing says so
+   (it said there was no ritual level); "Nothing matches." isn't shown above the
+   Multicasts a search finds; an Adept for a chain not shown keeps the chain as
+   written (it was lower-cased); a line's Adepts are in the order bought (they
+   followed a set's order, which changes from run to run); the Instant view lists
+   the lists in the order learnt, not as a guild's reductions leave their
+   surcharges; `plain_label` reused.
 8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and

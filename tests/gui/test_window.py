@@ -19,7 +19,6 @@ from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.step_button import PAD_X, StepButton
 from tl_character_creator.gui.window import (
-    LATER_SHEET_TABS,
     SHEET_WIDTH,
     SHEET_WIDTH_LEAST,
     MainWindow,
@@ -248,7 +247,7 @@ def test_both_panels_tabs_are_drawn_alike(window: MainWindow):
     height, so the two panels match (user, 2026-12-29)."""
     sheet = window.sheet_tabs
     titles = [sheet.tabText(i) for i in range(sheet.count())]
-    assert titles == ["Defence", "Weapons", *LATER_SHEET_TABS]
+    assert titles == ["Defence", "Weapons", "Spells", "Miracles"]
     skills = window.skill_tabs
     assert type(sheet) is type(skills)
     height = skills.tabButton(0).sizeHint().height()

@@ -1065,21 +1065,30 @@ def _line(
     (e.g. "Ignite / Combust"), its steps by their full names (`_casting_label`).
     A guild list's line names the list. `order`: the list whose surcharge
     applies (a guild list extending several)."""
-    chains = list(dict.fromkeys(chain_title(entry.name) for entry in line.entries))
-    title = " / ".join(chains)
-    if casting_list.list_kind is CastingListKind.GUILD:
-        title = f"{title} ({casting_list.name})"
-
-    multiplied = any(entry.name.split()[0] in MULTIPLIERS for entry in line.entries)
+    title, labels = line_labels(casting_list, line)
     rungs = [
         Rung(
-            _casting_label(entry.name, chains, multiplied),
+            label,
             entry.name,
             CastingPurchase(
                 casting_list=casting_list.name, entry=entry.name, order_list=order
             ),
             entry.level,
         )
-        for entry in line.entries
+        for entry, label in zip(line.entries, labels, strict=True)
     ]
     return _ladder(title, None, rungs, state, engine)
+
+
+def line_labels(casting_list: CastingList, line: CastingLine) -> tuple[str, list[str]]:
+    """A line's title and its castings' labels (see `_line`): "Fire Dart" with "2",
+    "4" ...; "Ignite / Combust" with the full names; a guild list's line names the
+    list."""
+    chains = list(dict.fromkeys(chain_title(entry.name) for entry in line.entries))
+    title = " / ".join(chains)
+    if casting_list.list_kind is CastingListKind.GUILD:
+        title = f"{title} ({casting_list.name})"
+
+    multiplied = any(entry.name.split()[0] in MULTIPLIERS for entry in line.entries)
+    labels = [_casting_label(e.name, chains, multiplied) for e in line.entries]
+    return title, labels

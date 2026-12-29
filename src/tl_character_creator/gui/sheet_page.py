@@ -56,6 +56,7 @@ class SheetPage(QScrollArea, Generic[V]):
         self._load: Callable[[], V] | None = None
         self._stale = False
         self._body: QWidget | None = None
+        self._view: V | None = None
 
     @property
     def stale(self) -> bool:
@@ -81,23 +82,27 @@ class SheetPage(QScrollArea, Generic[V]):
         raise NotImplementedError
 
     def rebuild(self) -> None:
-        """Build the page again from what it was last given (e.g. a what-if row
-        picked)."""
-        self._build()
+        """Build the page again from what was last worked out (e.g. a what-if row
+        picked, a filter changed: the character hasn't)."""
+        self._build(reload=False)
 
-    def _build(self) -> None:
-        """Work out and build the page, at the scroll position it had (once laid
-        out)."""
+    def _build(self, reload: bool = True) -> None:
+        """Work out (unless not `reload`ing) and build the page, at the scroll
+        position it had (once laid out)."""
         if self._load is None:
             return
 
         self._stale = False
+        if reload or self._view is None:
+            self._view = self._load()
+
         bar = self.verticalScrollBar()
         scroll = bar.value()
-        body = self.build(self._load())
+        body = self.build(self._view)
         if self._body is not None:  # setWidget would delete it at once, while it
             self.takeWidget()  # may be handling the click that rebuilds the page
-            self._body.setParent(None)  # (e.g. a location opened)
+            self._body.hide()  # (e.g. a location opened); hidden, or unparented it
+            self._body.setParent(None)  # can show as a window of its own
             self._body.deleteLater()
 
         self._body = body

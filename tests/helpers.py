@@ -26,6 +26,7 @@ from tl_character_creator.engine import (
     BackgroundDetail,
     CastingPurchase,
     Check,
+    CombinedPurchase,
     CostEngine,
     FavouredDetail,
     GuildMembership,
@@ -157,6 +158,12 @@ def adept(skill: str, ability: str, level: int = 1, **detail: object) -> SkillPu
     Weapon Adept, `casting_list` and `chain` for a Magic Adept)."""
     found = AdeptDetail(ability=ability, **detail)  # pyright: ignore[reportArgumentType]
     return SkillPurchase(skill=skill, level=level, detail=found)
+
+
+def multicast(casting_list: str, *entries: str, skill: str = "Multicast") -> Buy:
+    """Buy a Multicast (or a Combined Prayer, `skill`) of castings from one list."""
+    parts = [CastingPurchase(casting_list=casting_list, entry=e) for e in entries]
+    return Buy(purchase=CombinedPurchase(skill=skill, parts=list(parts)))
 
 
 def favoured(style: WeaponType | str, weapon: str | None = None) -> Buy:

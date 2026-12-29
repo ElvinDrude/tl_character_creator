@@ -445,8 +445,11 @@
 - page: 73
   quote: Gemdar is casting a level 6 Earth ritual using his Magic Rit
   digest: 3a3acf9a22
-  status: out_of_scope
-  note: Ritual casting damage and time in play.
+  status: partial
+  tests:
+  - tests/gui/test_casting_sheet.py::test_casting_damage
+  note: 'The sheet''s Ritual view: a level 6 ritual at Magic Ritual 6 does 20 Life. Its time
+    follows the rule (L + 1 minutes: 7, the doubt).'
   doubt: 'https://www.bathlarp.co.uk/pages/73 ''Casting a Ritual'': it ''takes Level + 1 minutes
     to cast'', so a level 6 ritual takes 7 minutes, not 5.'
 - page: 73
@@ -462,8 +465,11 @@
 - page: 73
   quote: Nefar has a Ceremonial level of 12. Nefar casts the level 24
   digest: d9bf05a0d1
-  status: out_of_scope
-  note: Ritual casting damage in play.
+  status: partial
+  tests:
+  - tests/gui/test_casting_sheet.py::test_casting_damage
+  note: 'The casting damage before reductions (the sheet''s Ritual view): level 24 at skill 12
+    is 260 Life and 12 Death Threshold. The reductions and their assignment are in play.'
   doubt: 'https://www.bathlarp.co.uk/pages/73 ''Talismans and Holy Symbols'': 129 Life damage,
     but only 3 x 30 = 90 is assigned to the sacrifices; the other 39 isn''t placed.'
 - page: 73

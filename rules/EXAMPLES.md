@@ -8,11 +8,11 @@ that file, not this one.
 | Status | Meaning | Count |
 | --- | --- | --- |
 | tested | a test asserts the example's numbers or outcome | 118 |
-| partly tested | a test covers part of it (the note says which part isn't) | 14 |
+| partly tested | a test covers part of it (the note says which part isn't) | 16 |
 | untested | the app models it, but no test checks the example (the note sketches one) | 0 |
 | **fails** | the app gives a different answer from the example | 0 |
 | not built | character building the app doesn't model (yet) | 31 |
-| out of scope | in-play mechanics, GM, monsters, money, crafting, old rules, flavour | 485 |
+| out of scope | in-play mechanics, GM, monsters, money, crafting, old rules, flavour | 483 |
 | | total | 648 |
 
 ## Doubtful examples
@@ -178,7 +178,7 @@ Examples that look wrong against their own page, another page, or a ruling.
 
 ### 73 Rituals (19)
 
-<https://www.bathlarp.co.uk/pages/73> — partly tested 2, out of scope 17
+<https://www.bathlarp.co.uk/pages/73> — partly tested 4, out of scope 15
 
 | Id | Where | Example | Status | Test / note |
 | --- | --- | --- | --- | --- |
@@ -194,10 +194,10 @@ Examples that look wrong against their own page, another page, or a ruling.
 | 73-10 | All Ritual (same caster) | Iussis wishes to make himself strong for 1 hour. He rituals up a Strength (level 2, 3 minutes) and an Extend 2 (level 2, 3 minutes). After 6 minutes ... | out of scope | Concurrent ritual castings in play. |
 | 73-11 | All Ritual (same caster) | Magma wishes to combine Blade Sharp and Flame Blade. He rituals up a Spell Weave 3 (level 3, 4 minutes), a Blade Sharp 3 (level 3, 4 minutes) and a ... | out of scope | Concurrent ritual castings in play; Spell Weave isn't modelled. |
 | 73-12 | All Ritual (different casters) | Exhor rituals up an Extend 3 (level 3, 4 minutes) intending to cast it on Iussis’ Strength ritual. After 1 minute, Iussis begins his Strength ritual ... | out of scope | Concurrent ritual castings in play. |
-| 73-13 | Casting Damage | Gemdar is casting a level 6 Earth ritual using his Magic Ritual (Earth) skill of 6. This will take 5 minutes and cause 20 Life Points of damage. | out of scope | Ritual casting damage and time in play. |
+| 73-13 | Casting Damage | Gemdar is casting a level 6 Earth ritual using his Magic Ritual (Earth) skill of 6. This will take 5 minutes and cause 20 Life Points of damage. | partly tested | `tests/gui/test_casting_sheet.py::test_casting_damage`: The sheet's Ritual view: a level 6 ritual at Magic Ritual 6 does 20 Life. Its time follows the rule (L + 1 minutes: 7, the doubt). |
 | 73-14 | Components and Focuses | When Gemdar created his level 6 Earth ritual, he specified the use of 1 Standard Component and a Standard Focus. These reduce the damage by 20, so ... | out of scope | Ritual casting damage reductions in play. |
 | 73-15 | Circles | As well as the Components and Focuses, Gemdar also specified that his level 6 Earth Ritual requires a level 0 Earth Circle. This increases the amount ... | out of scope | Ritual casting damage reductions in play. |
-| 73-16 | Talismans and Holy Symbols | Nefar has a Ceremonial level of 12. Nefar casts the level 24 Ritual of Tek’anhut, which he has modified for the his cult’s use. Nefar is the Caster, ... | out of scope | Ritual casting damage in play. |
+| 73-16 | Talismans and Holy Symbols | Nefar has a Ceremonial level of 12. Nefar casts the level 24 Ritual of Tek’anhut, which he has modified for the his cult’s use. Nefar is the Caster, ... | partly tested | `tests/gui/test_casting_sheet.py::test_casting_damage`: The casting damage before reductions (the sheet's Ritual view): level 24 at skill 12 is 260 Life and 12 Death Threshold. The reductions and their assignment are in play. |
 | 73-17 | Default Casting Damage Distribution | Nab McFeegle decaptiates a Drow Matriarch in the process of casting the ‘Ritual of Eternal Night’, a level 25 Darkness ritual which is 12 levels ... | out of scope | Ritual damage distribution, maintaining and ending rituals in play. |
 | 73-18 | Maintaining a Ritual | Mayhew spends 6 minutes casting Mass Rust in preparation for an attack by a tribe of Orcs. By the ritual has been completed the Orcs have not ... | out of scope | Ritual damage distribution, maintaining and ending rituals in play. |
 | 73-19 | Ending a Ritual | Archibald is performing a ritual to cast an Ice Blade 4 (5 minutes). He cannot end it after 3 minutes and cast an Ice Blade 2. | out of scope | Ritual damage distribution, maintaining and ending rituals in play. |

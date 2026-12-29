@@ -26,10 +26,13 @@ from PySide6.QtWidgets import (
 from ..character import Buy, GrantFree, GuildJoining, JoinGuild, MakeChoice, Replayer
 from ..character.inventory import ItemKind, WeaponItem
 from ..character.state import purchase_name
-from ..engine import Purchase
+from ..engine import CastingPurchase, Purchase
 from ..engine.context import ChoiceValue
+from ..rules.castings import CastingKind
 from ..saves import SaveError
 from .basics import BasicsPage, GuildForm
+from .casting_page import CastingPage
+from .casting_sheet import casting_sheet
 from .catalogue import (
     Step,
     casting_place,
@@ -60,9 +63,6 @@ from .wrapping_tabs import WrappingTabs
 
 APP_NAME = "TonyLARP Character Creator"
 FILE_FILTER = "Characters (*.yaml *.yml);;All files (*)"
-LATER_SHEET_TABS = ("Spells", "Miracles")
-"""The character sheet's tabs after Defence and Weapons (filled in by later M7
-steps)."""
 FINDINGS_HEIGHT = 240
 """The open findings' height until they're dragged, in pixels."""
 SHEET_LEAST = 120
@@ -111,13 +111,15 @@ class MainWindow(QMainWindow):
             page.edit_item.connect(self._edit_item)
             page.remove_item.connect(self._remove_item)
 
+        self._spells = CastingPage(CastingKind.SPELL)
+        self._miracles = CastingPage(CastingKind.MIRACLE)
+        for casting_page in (self._spells, self._miracles):
+            casting_page.show_casting.connect(self._show_casting)
+
         self._sheet.addTab(self._defence, "Defence")
         self._sheet.addTab(self._weapons, "Weapons")
-        for name in LATER_SHEET_TABS:
-            placeholder = QLabel(f"{name}: coming in a later step of M7.")
-            placeholder.setObjectName("muted")
-            placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self._sheet.addTab(placeholder, name)
+        self._sheet.addTab(self._spells, "Spells")
+        self._sheet.addTab(self._miracles, "Miracles")
 
         self._findings = FindingsPanel()
         self._findings.approve.connect(self._approve)
@@ -217,6 +219,16 @@ class MainWindow(QMainWindow):
         return self._weapons
 
     @property
+    def spells(self) -> CastingPage:
+        """The sheet's Spells tab."""
+        return self._spells
+
+    @property
+    def miracles(self) -> CastingPage:
+        """The sheet's Miracles tab."""
+        return self._miracles
+
+    @property
     def basics(self) -> BasicsPage:
         """The Basics tab."""
         return self._basics
@@ -285,6 +297,9 @@ class MainWindow(QMainWindow):
         character, replay = session.character, session.replay
         self._defence.set_load(partial(defence_view, character, replay, engine))
         self._weapons.set_load(partial(weapons_view, character, replay, engine))
+        for casting_page in (self._spells, self._miracles):
+            kind = casting_page.kind
+            casting_page.set_load(partial(casting_sheet, replay, engine, kind))
 
         self._skills.setCurrentIndex(max(0, current))
         new_page = self._skills.currentWidget()
@@ -621,8 +636,19 @@ class MainWindow(QMainWindow):
             self._skills.setCurrentIndex(0)
             return
 
+        self.show_purchase(event.purchase)
+
+    def _show_casting(self, purchase: CastingPurchase) -> None:
+        """Show a casting from the sheet (Spells, Miracles) on its skill tab, as it
+        was bought (with the list it's priced under: a guild list's step is shown
+        under that one)."""
+        self.show_purchase(purchase)
+
+    def show_purchase(self, purchase: Purchase) -> None:
+        """Show a purchase's step on its tab (its list first, for a casting), or
+        say no tab offers it yet."""
         engine = self._session.replayer.engine
-        place = casting_place(event.purchase, self._session.replay, engine)
+        place = casting_place(purchase, self._session.replay, engine)
         if place is not None:  # show its list on its casting tab first
             category, listed = place
             self._chosen[category] = listed
@@ -630,12 +656,12 @@ class MainWindow(QMainWindow):
 
         for tab in range(1, self._skills.count()):
             page = self._skills.widget(tab)
-            if isinstance(page, SkillPage) and page.can_reveal(event.purchase):
+            if isinstance(page, SkillPage) and page.can_reveal(purchase):
                 self._skills.setCurrentIndex(tab)
-                page.reveal(event.purchase)
+                page.reveal(purchase)
                 return
 
-        name = purchase_name(event.purchase)
+        name = purchase_name(purchase)
         self.statusBar().showMessage(f"{name} isn't on a tab yet.", 5000)
 
     def _rename(self, name: str) -> None:
