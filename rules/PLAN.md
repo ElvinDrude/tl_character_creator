@@ -1854,7 +1854,25 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    the lists in the order learnt, not as a guild's reductions leave their
    surcharges; `plain_label` reused.
 8. **Polish:** keyboard, accessibility, About / licences. (The Planner view moved to
-   Later, user 2026-12-29: the MVP doesn't need it.)
+   Later, user 2026-12-29: the MVP doesn't need it.) First round written, awaiting
+   review (2026-12-29). An audit found every control named for screen readers (only
+   Qt's own parts, e.g. table headers, unnamed), but the keyboard focus invisible on
+   step buttons, push buttons and tab titles: a border set by the style sheet
+   replaces the style's focus mark. Now every control the style sheet draws has a
+   focus border in the system's highlight colour (push buttons are drawn by the
+   style sheet for it; the diagram's focus was the open location's green), and a
+   tab title draws its own. Keys: F6 / Shift+F6 move between the panels (skill
+   tabs, sheet, findings); Ctrl+F goes to the Spells (or Miracles) search; Quit has
+   Ctrl+Q where the platform gives no key; a tab row is one Tab stop (the title
+   shown; Left / Right move along); Tab leaves a what-if table. A Help menu:
+   Keyboard shortcuts (F1), Licences (each part of the app with its licence text,
+   from the packages' metadata; the LGPL v3 and GPL v3 texts are bundled in
+   `gui/licences/`, as the PySide6 and shiboken6 packages don't carry them) and
+   About (version, rules snapshot, Apache-2.0, the source, and the Qt / PySide6
+   LGPL notice with links to their source; `gui.about`, `gui.licences`). The
+   project's GitHub link was misspelt (dashes). Found, not done yet: in a dark
+   theme the accent green as a line or text (the next step's border, "Next") is
+   too faint (about 2:1).
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
 Bryntag, against `design/mockup.html`). The first four are done (2026-12-28,

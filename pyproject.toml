@@ -45,7 +45,7 @@ tl-character-creator = "tl_character_creator.__main__:main"
 tl-character-creator-gui = "tl_character_creator.gui.app:main"
 
 [project.urls]
-GitHub = "https://github.com/ElvinDrude/tl-character-creator"
+GitHub = "https://github.com/ElvinDrude/tl_character_creator"
 
 [[project.authors]] # Further authors may be added by duplicating this section
 email = "elvin.drude@hotmail.co.uk"

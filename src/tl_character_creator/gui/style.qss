@@ -97,7 +97,6 @@ QFrame#location {
     min-width: 64px;
     min-height: 64px;
 }
-QFrame#location:focus { border: 2px solid #2e6a4e; }
 QFrame#location[open="true"] { border: 2px solid #2e6a4e; }
 QFrame#location[halved="true"] { border-color: #b7791f; }
 QLabel#locationValue { font-size: 17pt; font-weight: 700; }
@@ -122,3 +121,27 @@ QLabel#problem {
     border-left: 3px solid #b7791f;
     padding-left: 6px;
 }
+
+/* Buttons: drawn here (not by the style), so the focus can be drawn too --- */
+
+QPushButton {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    padding: 4px 12px;
+    background: palette(button);
+    color: palette(button-text);
+}
+QPushButton:hover { border-color: #2e6a4e; }
+QPushButton:pressed { background: palette(midlight); }
+QPushButton:default { border-color: #2e6a4e; }
+QPushButton:disabled { color: palette(placeholder-text); border-color: palette(midlight); }
+
+/* Keyboard focus: a border set here replaces the style's own focus mark, so
+   every control given a border gets one for the focus, in the system's
+   highlight colour (the accent green already marks owned, chosen and open) */
+
+QPushButton:focus { border: 2px solid palette(highlight); padding: 3px 11px; }
+QToolButton[status]:focus { border: 2px solid palette(highlight); }
+QToolButton[chip="true"]:focus { border: 2px solid palette(highlight); padding: 2px 9px; }
+QFrame#location:focus { border: 2px solid palette(highlight); }
+QToolButton#findingsBar:focus { border-top: 2px solid palette(highlight); padding-top: 5px; }

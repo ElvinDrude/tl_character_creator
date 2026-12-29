@@ -12,6 +12,8 @@ from PySide6.QtGui import (
     QKeyEvent,
     QKeySequence,
     QPaintEvent,
+    QPalette,
+    QPen,
     QResizeEvent,
     QShortcut,
 )
@@ -37,6 +39,9 @@ ROW_GAP = 3
 pixels."""
 
 TabPosition = QStyleOptionTab.TabPosition
+FOCUS_INSET = 3
+FOCUS_WIDTH = 2
+"""How far inside a tab its focus mark is drawn, and how thick, in pixels."""
 SelectedPosition = QStyleOptionTab.SelectedPosition
 
 
@@ -90,10 +95,18 @@ class TabButton(QToolButton):
         return self.sizeHint()
 
     def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802 (Qt's name)
-        """The tab, as the style draws one."""
-        QStylePainter(self).drawControl(
-            QStyle.ControlElement.CE_TabBarTab, self.option()
-        )
+        """The tab, as the style draws one, with the focus marked in the
+        highlight colour, as the style sheet marks it on other controls (the
+        style's tab doesn't draw it: a tab bar draws it itself)."""
+        painter = QStylePainter(self)
+        painter.drawControl(QStyle.ControlElement.CE_TabBarTab, self.option())
+        if self.hasFocus():  # as the style sheet marks the focus elsewhere
+            pen = QPen(self.palette().color(QPalette.ColorRole.Highlight), FOCUS_WIDTH)
+            painter.setPen(pen)
+            inset = FOCUS_INSET
+            painter.drawRoundedRect(
+                self.rect().adjusted(inset, inset, -inset, -inset), 3, 3
+            )
 
 
 class TabStrip(QWidget):
@@ -299,6 +312,11 @@ class WrappingTabs(QWidget):
         index = self._stack.currentIndex()
         if 0 <= index < len(self._buttons):
             self._buttons[index].setChecked(True)
+
+        for place, button in enumerate(self._buttons):  # one Tab stop: the title
+            button.setFocusPolicy(  # shown (Left / Right move along, as a tab bar's)
+                Qt.FocusPolicy.TabFocus if place == index else Qt.FocusPolicy.NoFocus
+            )
 
         self._strip.update()
         for button in self._buttons:

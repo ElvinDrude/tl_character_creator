@@ -12,6 +12,7 @@ from pathlib import Path
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
+    QApplication,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -30,6 +31,7 @@ from ..engine import CastingPurchase, Purchase
 from ..engine.context import ChoiceValue
 from ..rules.castings import CastingKind
 from ..saves import SaveError
+from .about import about_card, licences_card, shortcuts_card
 from .basics import BasicsPage, GuildForm
 from .casting_page import CastingPage
 from .casting_sheet import casting_sheet
@@ -339,7 +341,11 @@ class MainWindow(QMainWindow):
 
         file.addSeparator()
         quit_action = QAction("&Quit", self)
-        quit_action.setShortcut(QKeySequence.StandardKey.Quit)
+        quit_action.setShortcut(  # not every platform has a standard Quit key
+            QKeySequence.StandardKey.Quit
+            if QKeySequence.keyBindings(QKeySequence.StandardKey.Quit)
+            else QKeySequence("Ctrl+Q")
+        )
         quit_action.triggered.connect(self.close)
         file.addAction(quit_action)
         edit = self.menuBar().addMenu("&Edit")
@@ -352,6 +358,81 @@ class MainWindow(QMainWindow):
         edit.addAction(self._undo)
         edit.addAction(self._redo)
         self._menu_actions += [quit_action, self._undo, self._redo]
+        for keys, slot in (
+            ("F6", partial(self.next_panel, 1)),
+            ("Shift+F6", partial(self.next_panel, -1)),
+            ("Ctrl+F", self.search_castings),
+        ):
+            action = QAction(self)
+            action.setShortcut(QKeySequence(keys))
+            action.triggered.connect(slot)
+            self.addAction(action)  # no menu entry: the shortcuts card lists it
+            self._menu_actions.append(action)
+
+        help_menu = self.menuBar().addMenu("&Help")
+        for text, key, slot in (
+            ("&Keyboard shortcuts", "F1", self.show_shortcuts),
+            (f"&Licences{ELLIPSIS}", "", self.show_licences),
+            (f"&About {APP_NAME}", "", self.show_about),
+        ):
+            action = QAction(text, self)
+            if key:
+                action.setShortcut(QKeySequence(key))
+
+            action.triggered.connect(slot)
+            help_menu.addAction(action)
+            self._menu_actions.append(action)
+
+    def panels(self) -> list[QWidget]:
+        """Where F6 moves the focus, in turn: the skill tabs' title, the character
+        sheet's, the findings' bar."""
+        skills = self._skills.tabButton(self._skills.currentIndex())
+        sheet = self._sheet.tabButton(self._sheet.currentIndex())
+        return [skills, sheet, self._findings.bar]
+
+    def next_panel(self, by: int) -> None:
+        """Move the focus to the next panel (`by` 1) or the one before (-1)."""
+        panels = [self._skills, self._sheet, self._findings]
+        focused = QApplication.focusWidget()
+        here = next(
+            (i for i, p in enumerate(panels) if focused and p.isAncestorOf(focused)),
+            len(panels) - 1 if by > 0 else 0,
+        )
+        target = self.panels()[(here + by) % len(panels)]
+        target.setFocus(Qt.FocusReason.TabFocusReason)
+
+    def search_castings(self) -> None:
+        """Go to the Spells or Miracles tab's search (the one shown, else Spells)."""
+        page = self._sheet.currentWidget()
+        if not isinstance(page, CastingPage):
+            page = self._spells
+            self._sheet.setCurrentWidget(page)
+
+        if page.search is not None:
+            page.search.setFocus(Qt.FocusReason.ShortcutFocusReason)
+            page.search.selectAll()
+
+    def show_shortcuts(self) -> None:
+        """The keyboard shortcuts, on a card."""
+        self._show_dialog(
+            ModalSheet(
+                self, "Keyboard shortcuts", shortcuts_card(), ("Close",), "Close"
+            )
+        )
+
+    def show_licences(self) -> None:
+        """Every part of the app with its licence, on a card."""
+        self._show_dialog(
+            ModalSheet(self, "Licences", licences_card(), ("Close",), "Close")
+        )
+
+    def show_about(self) -> None:
+        """About the app, on a card."""
+        snapshot = self._session.replayer.engine.dataset.rules_snapshot
+        card = about_card(snapshot.isoformat())
+        self._show_dialog(
+            ModalSheet(self, f"About {APP_NAME}", card, ("Close",), "Close")
+        )
 
     def _edit(self, change: object) -> None:
         """Make a change to the session, then show the result."""

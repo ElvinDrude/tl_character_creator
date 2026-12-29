@@ -78,6 +78,11 @@ class FindingsPanel(QWidget):
         self.setMaximumHeight(self._bar.sizeHint().height())  # closed
 
     @property
+    def bar(self) -> QToolButton:
+        """The bar with the counts, which opens and closes the list."""
+        return self._bar
+
+    @property
     def is_open(self) -> bool:
         """Whether the list is showing."""
         return self._list.isVisibleTo(self)
