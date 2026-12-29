@@ -8,6 +8,8 @@ on:
       - '*'
   pull_request:
   merge_group:
+  # Build the standalone app by hand (Actions tab, "Run workflow"), to try it out
+  workflow_dispatch:
 
 jobs:
 
@@ -29,9 +31,14 @@ jobs:
 
   dist:
     uses: ./.github/workflows/_dist.yml
-  
+
+  package:
+    # The standalone app for each OS (M8): for a release, or when run by hand
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/_package.yml
+
   release:
-    needs: [dist, test]
+    needs: [dist, test, package]
     if: github.ref_type == 'tag'
     uses: ./.github/workflows/_release.yml
     permissions:

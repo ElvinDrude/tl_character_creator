@@ -1986,6 +1986,24 @@ Actions tab. The rules data ships as plain files in a `data` folder beside the p
 in the unzipped folder, which the app reads: newer rules data is used by replacing
 those files (no separate override location). CI (tests on every push) was fixed first:
 the runner lacked Qt's system libraries (`290453b`).
+Written, awaiting review (2026-12-29): `packaging/` (`build.py` gives PyInstaller
+every option: a windowed folder build named "TonyLARP Character Creator" with the style
+sheet, licence texts and the packages' metadata, for versions and the Licences card;
+the spec file it writes goes in the ignored `build/`, as the template's `.gitignore`
+expects (user: no committed spec; the `*.spec` rule is GitHub's standard Python
+`.gitignore`, which the template copies); it then puts the rules data, README and
+licence beside the program, or beside the macOS app bundle, and zips the folder;
+`launcher.py`;
+`README.txt` for users: running it, replacing the rules data, the licences and
+replacing Qt). `rules.loading.data_dir` finds the data folder beside the program in
+the built app. `--check-data` reads the rules data and exits (the build's smoke test);
+data that can't be read is a message when the app starts, naming the folder (a GUI
+app has no console to show an error). PyInstaller is the `package` dependency group.
+`.github/workflows/_package.yml` builds and smoke-tests on Windows, macOS and Linux
+and uploads each zip; `ci.yml` runs it for a tag (the Release gets the zips) or by
+hand (`workflow_dispatch`). Built and tried on Linux here: 163 MB unzipped (a 96 MB
+zip), the window opens, `--check-data` passes, broken data fails it (a development
+environment's test tools were bundled until excluded).
 
 Qt licensing (2026-12-27): PySide6 is LGPL v3, so the app can stay Apache-2.0 (PyQt6's
 GPL v3 would make the distributed program GPL, or need a paid licence). Shipping it means:

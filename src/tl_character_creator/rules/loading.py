@@ -4,11 +4,14 @@ A data set is a directory holding `dataset.yaml` (version info and file lists) a
 one file per race, casting list, guild and guild group, in `races/`, `castings/`,
 `guilds/` and `guild_groups/`. The
 app ships with a bundled data set; newer ones can be loaded from any directory with the
-same layout.
+same layout. In the standalone app (M8) the bundled data set is a `data` folder beside
+the program, as plain files: newer rules data is used by replacing them (user,
+2026-12-29).
 """
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -21,7 +24,31 @@ from .dataset import DataSet
 from .guilds import Guild, GuildGroup
 from .models import Race
 
-BUNDLED_DATA_DIR = Path(__file__).parent.parent / "data"
+PACKAGE_DATA_DIR = Path(__file__).parent.parent / "data"
+"""The data set in the package (run from source, or installed with pip)."""
+
+APP_DATA_FOLDER = "data"
+"""The standalone app's data set: a folder of this name beside the program."""
+
+
+def data_dir(frozen: bool, executable: Path) -> Path:
+    """Where the bundled data set is: in the standalone app (`frozen`, the program
+    at `executable`), the `data` folder beside the program, or beside the macOS app
+    bundle holding it (`<name>.app/Contents/MacOS/<program>`); else the package's."""
+    if not frozen:
+        return PACKAGE_DATA_DIR
+
+    program = executable.resolve().parent
+    beside = [program / APP_DATA_FOLDER]
+    if program.name == "MacOS" and program.parent.parent.suffix == ".app":
+        beside.append(program.parents[2] / APP_DATA_FOLDER)
+
+    found = [folder for folder in beside if (folder / "dataset.yaml").is_file()]
+    return found[0] if found else beside[-1]
+
+
+BUNDLED_DATA_DIR = data_dir(getattr(sys, "frozen", False), Path(sys.executable))
+"""The data set the app reads (see `data_dir`)."""
 
 _SECTIONS = {
     "races": "race_files",

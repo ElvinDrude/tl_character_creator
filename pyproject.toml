@@ -37,6 +37,8 @@ dev = [
     "types-mock",
     "types-pyyaml<6.0.12.20261201",
 ]
+# The standalone app (M8): `uv run --group package python packaging/build.py`
+package = ["pyinstaller>=6.10"]
 
 [project.scripts]
 tl-character-creator = "tl_character_creator.__main__:main"

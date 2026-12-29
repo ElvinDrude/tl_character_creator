@@ -6,7 +6,13 @@ from pathlib import Path
 import pytest
 
 from tl_character_creator.rules import DataSet, load_dataset
-from tl_character_creator.rules.loading import BUNDLED_DATA_DIR, save_dataset
+from tl_character_creator.rules.loading import (
+    APP_DATA_FOLDER,
+    BUNDLED_DATA_DIR,
+    PACKAGE_DATA_DIR,
+    data_dir,
+    save_dataset,
+)
 
 STALE = Path("races") / "gnome.yaml"
 """A file for a race no longer in the data set."""
@@ -41,3 +47,21 @@ def test_the_bundled_files_are_what_the_writer_writes(saved: Path) -> None:
     assert written == bundled
     for name in sorted(written):
         assert (saved / name).read_bytes() == (BUNDLED_DATA_DIR / name).read_bytes()
+
+
+def _data_folder(folder: Path) -> Path:
+    """A data folder (one with a `dataset.yaml`) at `folder`."""
+    folder.mkdir(parents=True)
+    (folder / "dataset.yaml").write_text("schema_version: 1\n", encoding="utf-8")
+    return folder
+
+
+def test_the_app_reads_the_data_beside_it(tmp_path: Path):
+    """The standalone app (M8) reads the `data` folder beside its program (Windows,
+    Linux), or beside its macOS app bundle; run from source, the package's."""
+    folder = tmp_path / "TonyLARP Character Creator"
+    beside = _data_folder(folder / APP_DATA_FOLDER)
+    assert data_dir(True, folder / "TonyLARP Character Creator.exe") == beside
+    program = folder / "TonyLARP Character Creator.app" / "Contents" / "MacOS"
+    assert data_dir(True, program / "TonyLARP Character Creator") == beside
+    assert data_dir(False, folder / "python") == PACKAGE_DATA_DIR
