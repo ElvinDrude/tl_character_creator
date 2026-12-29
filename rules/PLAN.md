@@ -1853,7 +1853,8 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    followed a set's order, which changes from run to run); the Instant view lists
    the lists in the order learnt, not as a guild's reductions leave their
    surcharges; `plain_label` reused.
-8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
+8. **Polish:** keyboard, accessibility, About / licences. (The Planner view moved to
+   Later, user 2026-12-29: the MVP doesn't need it.)
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
 Bryntag, against `design/mockup.html`). The first four are done (2026-12-28,
@@ -1978,6 +1979,11 @@ apart. The ranges rule (Self To Touch, Touch to Range, Extend Range) is only the
 filter; the replay could check it too (a finding when an Adept's chain doesn't fit, also
 after a removal or reordering), and could count uses (a Touch to Range used on a self only
 casting needs a Self To Touch use in the same casting), if wanted.
+
+**Later: the Planner view** (user, 2026-12-29: not in the MVP). M5's planner (a wish list
+priced across every race, class / multi-class and guild, the cheapest chosen) has no
+window yet; open: where it lives, and how the wish list is entered and the results
+compared.
 
 **Possible future development: an optimising planner** (user, 2026-12-25). M5 answers "I want
 these skills: what's the cheapest way to get them?". The reverse question: given a fixed
