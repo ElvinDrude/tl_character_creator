@@ -13,6 +13,7 @@ from pydantic import Field, model_validator
 from ..rules.dataset import DataSet
 from ..rules.equipment import BodyLocation, ItemUse, Material, Quality, WeaponKind
 from ..rules.frozen import FrozenModel
+from .findings import CharacterCheck
 
 
 class ItemKind(StrEnum):
@@ -99,7 +100,15 @@ class WeaponFocus(StrEnum):
     """A Chosen Weapon, which is Favoured too."""
 
 
-class _Equipment(FrozenModel):
+class _Approvable(FrozenModel):
+    """What every item has: the warnings about it approved (by the Character Ref, or
+    the player), as a timeline event has (`character.item_checks`)."""
+
+    approved: list[CharacterCheck] = Field(default_factory=list[CharacterCheck])
+    """Warnings approved for this item, by check (e.g. "armour_quality")."""
+
+
+class _Equipment(_Approvable):
     """What a weapon, armour piece and shield share: a name if it has one (e.g.
     "Uklor's Revenge"), its quality, and the spells and miracles it holds."""
 
@@ -165,6 +174,12 @@ class ArmourItem(_Equipment):
         where = ", ".join(self.locations)
         return f"{self.name} ({kind}: {where})" if self.name else f"{kind} ({where})"
 
+    def piece_label(self) -> str:
+        """The piece without the locations it covers, as a location lists what it
+        wears: "Superior Chain", or its name with its kind."""
+        kind = f"{self._quality()}{self.armour}"
+        return f"{self.name} ({kind})" if self.name else kind
+
 
 class ShieldItem(_Equipment):
     """A shield the character owns, by its surface area (its size, Small or Large,
@@ -180,7 +195,7 @@ class ShieldItem(_Equipment):
         return f"{self.name} ({kind})" if self.name else kind[0].upper() + kind[1:]
 
 
-class WornItem(FrozenModel):
+class WornItem(_Approvable):
     """Something worn or carried for the spells and miracles it holds, by name (e.g.
     "Ring of Dexterity 2", "Amulet of Drain Wounds 9")."""
 

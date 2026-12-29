@@ -87,3 +87,12 @@ class CharacterCheck(StrEnum):
     PATH_RESTRICTION = "path_restriction"
     """A skill the character's Path bars (Lethal Strike for Life), or a Path barred by
     a skill the character has."""
+    ARMOUR_QUALITY = "armour_quality"
+    """An inventory armour piece whose quality split spends more than its quality
+    gives, or lowers the Casting Penalty of armour that isn't metal."""
+    EQUIPMENT = "equipment"
+    """An inventory item a guild requirement or vow bars, or holding a casting it
+    can't (a note when it's barred only in a case the inventory can't tell)."""
+    SHIELD = "shield"
+    """An inventory shield the character can't use: no Proficiency for its size, or
+    too little Strength for its area."""

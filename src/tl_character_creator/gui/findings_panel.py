@@ -39,6 +39,12 @@ class FindingsPanel(QWidget):
     """Withdraw a warning's approval: the events' indexes and the check."""
     show_event = Signal(int)
     """Show what an event bought: the event's index."""
+    approve_item = Signal(int, str)
+    """Approve a warning about an inventory item: its place, and the check."""
+    withdraw_item = Signal(int, str)
+    """Withdraw a warning's approval on an inventory item."""
+    show_item = Signal(int)
+    """Show an inventory item on the sheet: its place in the inventory."""
     opened = Signal(bool)
     """The list was opened (True) or closed (False)."""
 
@@ -213,28 +219,39 @@ class FindingsPanel(QWidget):
         show = QPushButton("Show")
         show.setAccessibleName(f"Show: {row.message}")
         show.setToolTip(f"Show: {row.event_title}")
-        show.clicked.connect(partial(self.show_event.emit, row.index))
+        if row.item is not None:
+            show.clicked.connect(partial(self.show_item.emit, row.item))
+        else:
+            show.clicked.connect(partial(self.show_event.emit, row.index))
+
         layout.addWidget(show, 0, Qt.AlignmentFlag.AlignTop)
+        where = "the event" if row.item is None else "the item"
         if row.approved:
             withdraw = QPushButton("Withdraw")
             withdraw.setAccessibleName(f"Withdraw: {row.message}")
             withdraw.setToolTip("Withdraw this approval")
-            withdraw.clicked.connect(
-                partial(self.withdraw.emit, list(row.indexes), row.check)
-            )
+            withdraw.clicked.connect(partial(self._answer, row, approve=False))
             layout.addWidget(withdraw, 0, Qt.AlignmentFlag.AlignTop)
         elif row.severity is Severity.WARNING:
             approve = QPushButton("Approve")
             approve.setAccessibleName(f"Approve: {row.message}")
             approve.setToolTip(
-                "Approve it (e.g. as the Character Ref agreed): saved on the event"
+                f"Approve it (e.g. as the Character Ref agreed): saved on {where}"
             )
-            approve.clicked.connect(
-                partial(self.approve.emit, list(row.indexes), row.check)
-            )
+            approve.clicked.connect(partial(self._answer, row, approve=True))
             layout.addWidget(approve, 0, Qt.AlignmentFlag.AlignTop)
 
         return frame
+
+    def _answer(self, row: FindingRow, approve: bool) -> None:
+        """Approve a warning, or withdraw its approval: on its events, or on its
+        item."""
+        if row.item is not None:
+            signal = self.approve_item if approve else self.withdraw_item
+            signal.emit(row.item, row.check)
+        else:
+            signal = self.approve if approve else self.withdraw
+            signal.emit(list(row.indexes), row.check)
 
     def _toggle(self) -> None:
         """Open or close the list."""

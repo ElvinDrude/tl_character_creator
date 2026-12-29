@@ -1,8 +1,9 @@
 """A character being edited: its timeline, replayed after every change, with undo.
 
 The GUI never changes a replayed state: every edit is a change to the timeline (events
-added at the end, or removed), after which the whole timeline is replayed under the
-current rules. Replaying even a long timeline takes well under a tenth of a second.
+added at the end, or removed) or to the inventory, after which the whole timeline is
+replayed under the current rules. Replaying even a long timeline takes well under a
+tenth of a second.
 
 No Qt here, so the editing rules can be tested without a display.
 """
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 from collections.abc import Collection
 from pathlib import Path
+
+from pydantic import ValidationError
 
 from ..character import (
     Character,
@@ -31,6 +34,7 @@ from ..character import (
     Replay,
     Replayer,
 )
+from ..character.inventory import Item
 from ..engine import Check, CostEngine
 from ..rules.characters import rank_of
 from ..saves import load_character, save_character
@@ -154,6 +158,68 @@ class Session:
         events = [e for i, e in enumerate(self._character.events) if i not in indexes]
         if len(events) != len(self._character.events):
             self._change(events)
+
+    def add_item(self, item: Item) -> None:
+        """Add an item to the inventory (what the character owns now; not a
+        timeline event, but undone as any change is)."""
+        self._set_inventory([*self._character.inventory, item])
+
+    def replace_item(self, index: int, item: Item) -> None:
+        """Put `item` in place of inventory item `index` (e.g. a weapon edited)."""
+        items = list(self._character.inventory)
+        items[index] = item
+        self._set_inventory(items)
+
+    def remove_item(self, index: int) -> None:
+        """Take inventory item `index` out."""
+        items = list(self._character.inventory)
+        del items[index]
+        self._set_inventory(items)
+
+    def item_problem(self, index: int | None, item: Item) -> str | None:
+        """What's wrong with the inventory with `item` added (`index` None) or in
+        place of item `index`, as loading would refuse it (e.g. a third layer of
+        armour on a location, a second dedicated weapon); None if nothing is."""
+        items = list(self._character.inventory)
+        if index is None:
+            items.append(item)
+        else:
+            items[index] = item
+
+        try:
+            self._checked(items)
+        except ValidationError as error:
+            return "; ".join(
+                str(e["msg"]).removeprefix("Value error, ") for e in error.errors()
+            )
+
+        return None
+
+    def approve_item(self, index: int, check: str) -> None:
+        """Approve a warning about inventory item `index` (by its check, e.g.
+        "armour_quality"): saved on the item (`approved`), as on an event."""
+        item = self._character.inventory[index]
+        value = CharacterCheck(check)
+        if value not in item.approved:
+            approved = [*item.approved, value]
+            self.replace_item(index, item.model_copy(update={"approved": approved}))
+
+    def withdraw_item(self, index: int, check: str) -> None:
+        """Withdraw a warning's approval on inventory item `index`."""
+        item = self._character.inventory[index]
+        value = CharacterCheck(check)
+        if value in item.approved:
+            kept = [a for a in item.approved if a != value]
+            self.replace_item(index, item.model_copy(update={"approved": kept}))
+
+    def _set_inventory(self, items: list[Item]) -> None:
+        """Make this the inventory, checked as the character is on loading (a
+        `ValidationError` for one it refuses: `item_problem` says why first)."""
+        self._set(self._checked(items))
+
+    def _checked(self, items: list[Item]) -> Character:
+        """The character with this inventory, checked as on loading."""
+        return Character.model_validate({**dict(self._character), "inventory": items})
 
     @property
     def minimum_cp_earned(self) -> int:

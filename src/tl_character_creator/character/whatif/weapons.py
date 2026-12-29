@@ -116,6 +116,8 @@ class WeaponWhatIf(FrozenModel):
     abilities in use."""
 
     item: str
+    index: int | None
+    """The weapon's place in the inventory (None: claws from Claw Hand)."""
     cases: list[WeaponCase]
 
 
@@ -135,12 +137,16 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
     Items' castings to activate are offered at full strength only (R236)."""
     known = what_if_castings(state, engine)
     found: list[WeaponWhatIf] = []
-    items = [item for item in state.inventory if isinstance(item, WeaponItem)]
+    items: list[tuple[int | None, WeaponItem]] = [
+        (index, item)
+        for index, item in enumerate(state.inventory)
+        if isinstance(item, WeaponItem)
+    ]
     claws = [k for k in known if effects_of(k, ClawDamage)]
     if claws:
-        items.append(WeaponItem(weapon=CLAWS))
+        items.append((None, WeaponItem(weapon=CLAWS)))
 
-    for item in items:
+    for index, item in items:
         for mode in engine.dataset.weapon(item.weapon).modes:
             situations = [
                 _NO_ABILITY,
@@ -156,7 +162,9 @@ def weapon_what_if(state: CharacterState, engine: CostEngine) -> list[WeaponWhat
             if cases:
                 found.append(
                     WeaponWhatIf(
-                        item=f"{item.label()} ({mode.damage_type})", cases=cases
+                        item=f"{item.label()} ({mode.damage_type})",
+                        index=index,
+                        cases=cases,
                     )
                 )
 

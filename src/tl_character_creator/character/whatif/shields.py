@@ -51,6 +51,8 @@ class ShieldWhatIf(FrozenModel):
     """A shield with the character's castings at each duration."""
 
     item: str
+    index: int
+    """The shield's place in the inventory."""
     cases: list[ShieldCase]
 
 
@@ -61,7 +63,12 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
     activate are offered at full strength only (R236)."""
     known = what_if_castings(state, engine)
     found: list[ShieldWhatIf] = []
-    for shield in (i for i in state.inventory if isinstance(i, ShieldItem)):
+    shields = [
+        (index, item)
+        for index, item in enumerate(state.inventory)
+        if isinstance(item, ShieldItem)
+    ]
+    for index, shield in shields:
         cases: list[ShieldCase] = []
         for dropped in WHAT_IF_DROPS:
             casts = casts_at(known, dropped)
@@ -78,7 +85,7 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
                 )
 
         if cases:
-            found.append(ShieldWhatIf(item=shield.label(), cases=cases))
+            found.append(ShieldWhatIf(item=shield.label(), index=index, cases=cases))
 
     return found
 

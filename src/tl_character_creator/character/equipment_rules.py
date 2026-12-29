@@ -56,22 +56,58 @@ def equipment_check(state: CharacterState, engine: CostEngine) -> EquipmentCheck
     the spells and miracles items hold."""
     problems: list[str] = []
     notes: list[str] = []
-    sections = (GuildPart.REQUIREMENTS, GuildPart.BONUSES)
-    for active in engine.effects(state.context(), sections):
-        effect = active.effect
-        if not isinstance(effect, ForbidEquipment):
-            continue
-
-        rule = _rule(active, effect, state)
+    for active, effect in _forbidding(state, engine):
         for item in state.inventory:
-            broken, maybe = _breaks(effect, item, engine)
-            problems += [f"{item.label()}: {reason} ({rule})" for reason in broken]
-            notes += [
-                f"{item.label()}: barred if it's {case} ({rule})" for case in maybe
-            ]
+            broken, maybe = _rule_breaks(active, effect, item, state, engine)
+            problems += broken
+            notes += maybe
 
     problems += casting_problems(state, engine)
     return EquipmentCheck(problems=state.unknown_items + problems, notes=notes)
+
+
+def item_equipment(
+    item: Item, state: CharacterState, engine: CostEngine
+) -> EquipmentCheck:
+    """What the guild's equipment rules in force, and the castings it holds, say
+    against one inventory item (as `equipment_check` says them)."""
+    problems: list[str] = []
+    notes: list[str] = []
+    for active, effect in _forbidding(state, engine):
+        broken, maybe = _rule_breaks(active, effect, item, state, engine)
+        problems += broken
+        notes += maybe
+
+    return EquipmentCheck(problems=problems + _held_problems(item, engine), notes=notes)
+
+
+def _forbidding(
+    state: CharacterState, engine: CostEngine
+) -> list[tuple[ActiveEffect, ForbidEquipment]]:
+    """The guild's equipment rules in force (requirements and vows)."""
+    sections = (GuildPart.REQUIREMENTS, GuildPart.BONUSES)
+    return [
+        (active, active.effect)
+        for active in engine.effects(state.context(), sections)
+        if isinstance(active.effect, ForbidEquipment)
+    ]
+
+
+def _rule_breaks(
+    active: ActiveEffect,
+    effect: ForbidEquipment,
+    item: Item,
+    state: CharacterState,
+    engine: CostEngine,
+) -> tuple[list[str], list[str]]:
+    """How an item breaks a rule, as problems, and as notes for a case the inventory
+    can't tell."""
+    rule = _rule(active, effect, state)
+    broken, maybe = _breaks(effect, item, engine)
+    return (
+        [f"{item.label()}: {reason} ({rule})" for reason in broken],
+        [f"{item.label()}: barred if it's {case} ({rule})" for case in maybe],
+    )
 
 
 def _rule(active: ActiveEffect, effect: ForbidEquipment, state: CharacterState) -> str:
@@ -138,29 +174,34 @@ def casting_problems(state: CharacterState, engine: CostEngine) -> list[str]:
     """Spells and miracles in the inventory that can't be there: a casting the rules
     don't have, or any on a dedicated weapon ("can never be enchanted/consecrated to
     hold a spell/miracle", Paladins)."""
+    return [p for item in state.inventory for p in _held_problems(item, engine)]
+
+
+def _held_problems(item: Item, engine: CostEngine) -> list[str]:
+    """The spells and miracles an item holds that can't be there (see
+    `casting_problems`)."""
     problems: list[str] = []
-    for item in state.inventory:
-        if isinstance(item, WeaponItem) and item.dedicated and item.castings:
+    if isinstance(item, WeaponItem) and item.dedicated and item.castings:
+        problems.append(
+            f"{item.label()}: a dedicated weapon can never hold a spell or miracle"
+        )
+
+    for casting in item.castings:
+        entry = _entry(casting, engine)
+        if entry is None:
             problems.append(
-                f"{item.label()}: a dedicated weapon can never hold a spell or miracle"
+                f"{item.label()}: {casting.casting_list} has no {casting.entry!r}"
             )
+            continue
 
-        for casting in item.castings:
-            entry = _entry(casting, engine)
-            if entry is None:
-                problems.append(
-                    f"{item.label()}: {casting.casting_list} has no {casting.entry!r}"
-                )
-                continue
-
-            casting_list, found = entry
-            title = found.description
-            target = casting_list.description(title).target if title else None
-            if where_it_acts(item, target, casting.use) is Acts.NOWHERE:
-                problems.append(
-                    f"{item.label()}: a {casting.label()} can't be embedded in it "
-                    f"(Target: {target}; Creating Items)"
-                )
+        casting_list, found = entry
+        title = found.description
+        target = casting_list.description(title).target if title else None
+        if where_it_acts(item, target, casting.use) is Acts.NOWHERE:
+            problems.append(
+                f"{item.label()}: a {casting.label()} can't be embedded in it "
+                f"(Target: {target}; Creating Items)"
+            )
 
     return problems
 

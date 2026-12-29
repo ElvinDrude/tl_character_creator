@@ -86,3 +86,39 @@ QToolButton#findingsBar {
     text-align: left;
     background: palette(window);
 }
+
+/* The character sheet: Defence and Weapons ---------------------------------- */
+
+/* A body location on the diagram; open: its make-up is shown below */
+QFrame#location {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    background: palette(base);
+    min-width: 64px;
+    min-height: 64px;
+}
+QFrame#location:focus { border: 2px solid #2e6a4e; }
+QFrame#location[open="true"] { border: 2px solid #2e6a4e; }
+QFrame#location[halved="true"] { border-color: #b7791f; }
+QLabel#locationValue { font-size: 17pt; font-weight: 700; }
+QLabel#statValue { font-weight: 700; min-width: 28px; }
+QLabel#damageValue { font-size: 17pt; font-weight: 700; }
+
+QFrame#detail, QFrame#itemRow {
+    border: 1px solid palette(midlight);
+    border-radius: 6px;
+    background: palette(base);
+}
+QLabel#detailTitle { font-weight: 600; }
+QFrame#itemRow[found="true"] { border: 3px solid #c0392b; }  /* Show (flashing) */
+QFrame#weaponCard {
+    border: 1px solid palette(mid);
+    border-radius: 8px;
+    background: palette(window);
+}
+/* A problem: marked by a bar, as findings are (amber text would be too faint) */
+QLabel#problem {
+    border: 0px solid transparent;  /* a left border alone isn't drawn */
+    border-left: 3px solid #b7791f;
+    padding-left: 6px;
+}

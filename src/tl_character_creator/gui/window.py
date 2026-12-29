@@ -13,6 +13,7 @@ from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMainWindow,
@@ -23,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..character import Buy, GrantFree, GuildJoining, JoinGuild, MakeChoice, Replayer
+from ..character.inventory import ItemKind, WeaponItem
 from ..character.state import purchase_name
 from ..engine import Purchase
 from ..engine.context import ChoiceValue
@@ -39,22 +41,28 @@ from .catalogue import (
 )
 from .choice_form import ChoiceForm
 from .choice_rows import ChoiceRow
+from .defence_page import DefencePage
 from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
+from .flashing import flash
 from .glyphs import DOT, ELLIPSIS
 from .guild_choice_form import GuildChoiceForm
 from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
+from .item_form import KIND_NAMES, ItemForm
 from .level_grid import widest
 from .session import Session
+from .sheet_view import defence_view, weapons_view
 from .skill_page import NAME_WIDTH, PAGE_MARGIN, SkillPage
-from .view import Summary, approvals, findings, summary
+from .view import Summary, approvals, findings, item_rows, summary, with_items
+from .weapons_page import WeaponsPage
 from .wrapping_tabs import WrappingTabs
 
 APP_NAME = "TonyLARP Character Creator"
 FILE_FILTER = "Characters (*.yaml *.yml);;All files (*)"
-SHEET_TABS = ("Defence", "Weapons", "Spells", "Miracles")
-"""The character sheet's tabs (filled in by later M7 steps)."""
+LATER_SHEET_TABS = ("Spells", "Miracles")
+"""The character sheet's tabs after Defence and Weapons (filled in by later M7
+steps)."""
 FINDINGS_HEIGHT = 240
 """The open findings' height until they're dragged, in pixels."""
 SHEET_LEAST = 120
@@ -96,7 +104,16 @@ class MainWindow(QMainWindow):
         self._history.reorder.connect(self._reorder)
         self._history.remove.connect(self._remove)
         self._sheet = WrappingTabs()  # drawn as the left tabs are (user)
-        for name in SHEET_TABS:
+        self._defence = DefencePage()
+        self._weapons = WeaponsPage()
+        for page in (self._defence, self._weapons):
+            page.add_item.connect(self._add_item)
+            page.edit_item.connect(self._edit_item)
+            page.remove_item.connect(self._remove_item)
+
+        self._sheet.addTab(self._defence, "Defence")
+        self._sheet.addTab(self._weapons, "Weapons")
+        for name in LATER_SHEET_TABS:
             placeholder = QLabel(f"{name}: coming in a later step of M7.")
             placeholder.setObjectName("muted")
             placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -106,6 +123,9 @@ class MainWindow(QMainWindow):
         self._findings.approve.connect(self._approve)
         self._findings.withdraw.connect(self._withdraw)
         self._findings.show_event.connect(self.show_event)
+        self._findings.show_item.connect(self.show_item)
+        self._findings.approve_item.connect(self._approve_item)
+        self._findings.withdraw_item.connect(self._withdraw_item)
         self._dialog: ModalSheet | None = None
         self._closing = False
         side = QSplitter(Qt.Orientation.Vertical)  # the findings can be dragged up
@@ -187,6 +207,16 @@ class MainWindow(QMainWindow):
         return self._side
 
     @property
+    def defence(self) -> DefencePage:
+        """The sheet's Defence tab."""
+        return self._defence
+
+    @property
+    def weapons(self) -> WeaponsPage:
+        """The sheet's Weapons tab."""
+        return self._weapons
+
+    @property
     def basics(self) -> BasicsPage:
         """The Basics tab."""
         return self._basics
@@ -252,14 +282,19 @@ class MainWindow(QMainWindow):
             self._skills.insertTab(2 + offset, page, title)  # after Basics, History
 
         self._history.show_history(session.replay)
+        character, replay = session.character, session.replay
+        self._defence.set_load(partial(defence_view, character, replay, engine))
+        self._weapons.set_load(partial(weapons_view, character, replay, engine))
 
         self._skills.setCurrentIndex(max(0, current))
         new_page = self._skills.currentWidget()
         if place is not None and isinstance(new_page, SkillPage):
             new_page.go_to(place)  # the same scroll position and focused step
 
+        on_items, approved_items = item_rows(character, replay, engine)
         self._findings.show_findings(
-            findings(session.replay), approvals(session.replay)
+            with_items(findings(replay), on_items),
+            approvals(replay) + approved_items,
         )
         modified = "*" if session.modified else ""
         self.setWindowTitle(f"{session.character.name}{modified} {DOT} {APP_NAME}")
@@ -440,6 +475,87 @@ class MainWindow(QMainWindow):
         form.changed.connect(allow)
         allow()
         sheet.accepted.connect(buy)
+        self._show_dialog(sheet)
+
+    def _add_item(self, kind: ItemKind) -> None:
+        """Ask for a new inventory item of `kind`, then add it."""
+        self._item_card(kind, None)
+
+    def _edit_item(self, index: int) -> None:
+        """Ask for changes to inventory item `index`, then make them."""
+        item = self._session.character.inventory[index]
+        self._item_card(item.kind, index)
+
+    def show_item(self, index: int) -> None:
+        """Show an inventory item: its row on its sheet tab (Weapons for a weapon,
+        else Defence), scrolled to and flashed."""
+        item = self._session.character.inventory[index]
+        page = self._weapons if isinstance(item, WeaponItem) else self._defence
+        self._sheet.setCurrentWidget(page)
+        rows = [f for f in page.findChildren(QFrame) if f.property("item") == index]
+        if rows:
+            page.ensureWidgetVisible(rows[0])
+            flash(rows[0], "found")
+
+    def _approve_item(self, index: int, check: str) -> None:
+        """Approve a warning about an inventory item."""
+        self._session.approve_item(index, check)
+        self.refresh()
+
+    def _withdraw_item(self, index: int, check: str) -> None:
+        """Withdraw a warning's approval on an inventory item."""
+        self._session.withdraw_item(index, check)
+        self.refresh()
+
+    def _remove_item(self, index: int) -> None:
+        """Take inventory item `index` out."""
+        self._session.remove_item(index)
+        self.refresh()
+
+    def _item_card(self, kind: ItemKind, index: int | None) -> None:
+        """The card for a new item (`index` None) or the one at `index`."""
+        inventory = self._session.character.inventory
+        item = inventory[index] if index is not None else None
+        elsewhere = any(
+            isinstance(other, WeaponItem) and other.dedicated
+            for place, other in enumerate(inventory)
+            if place != index
+        )
+        engine = self._session.replayer.engine
+        form = ItemForm(kind, engine.dataset, item, elsewhere)
+        verb = "Add" if item is None else "Save"
+        title = f"Add {KIND_NAMES[kind]}" if item is None else f"Edit {item.label()}"
+        sheet = ModalSheet(self, title, form, (verb, "Cancel"))
+
+        def allow() -> None:
+            """Offer Add / Save only for a complete item the inventory can take,
+            saying why not (e.g. a third layer of armour on a location)."""
+            made = form.item_made()
+            problem = None if made is None else self._session.item_problem(index, made)
+            form.show_problem(problem)
+            sheet.set_enabled(verb, made is not None and problem is None)
+
+        def keep() -> None:
+            """Add the item, or put it in place of the one edited."""
+            made = form.item_made()
+            if made is None:
+                return
+
+            problem = self._session.item_problem(index, made)
+            if problem is not None:  # Add / Save is off then: never a crash
+                self._message(f"Can't {verb.lower()} the {KIND_NAMES[kind]}", problem)
+                return
+
+            if index is None:
+                self._session.add_item(made)
+            else:
+                self._session.replace_item(index, made)
+
+            self.refresh()
+
+        form.changed.connect(allow)
+        allow()
+        sheet.accepted.connect(keep)
         self._show_dialog(sheet)
 
     def _current_joining(self) -> GuildJoining | None:

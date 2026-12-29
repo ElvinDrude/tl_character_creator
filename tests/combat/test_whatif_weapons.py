@@ -10,7 +10,12 @@ from tl_character_creator.character import (
     Event,
     Replayer,
 )
-from tl_character_creator.character.inventory import WeaponFocus, WeaponItem
+from tl_character_creator.character.inventory import (
+    Item,
+    ShieldItem,
+    WeaponFocus,
+    WeaponItem,
+)
 from tl_character_creator.character.whatif import BestFor, WeaponWhatIf
 from tl_character_creator.engine import (
     CostEngine,
@@ -26,7 +31,7 @@ def what_if(
     replayer: Replayer,
     engine: CostEngine,
     events: Sequence[Event],
-    *items: WeaponItem,
+    *items: Item,
 ) -> list[WeaponWhatIf]:
     """The sheet's weapons with castings, for a timeline and inventory."""
     return sheet_of(replayer, engine, events, items).weapons_with_castings
@@ -290,7 +295,7 @@ def test_claws_and_a_cast_strength(replayer: Replayer, engine: CostEngine) -> No
         ),
     ]
     [claws] = what_if(replayer, engine, events)
-    assert claws.item == "Claws (Sharp)"
+    assert (claws.item, claws.index) == ("Claws (Sharp)", None)
     assert damages(claws) == {"15 minutes": 8, "1 hour": 4}
 
 
@@ -363,3 +368,24 @@ def test_shillelagh_power_is_capped_at_the_base_with_quality(
     normal, power = found.cases[:2]
     assert (normal.best_for, normal.damage.damage) == (BestFor.NORMAL, 7 + 6)
     assert (power.best_for, calls(power)) == (BestFor.POWER, ["Sap 6"])
+
+
+def test_a_weapons_rows_name_its_place_in_the_inventory(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """Each weapon's rows name its place in the inventory (shields and armour count
+    too), which tells apart two swords of one label (one the Favoured Weapon): the
+    sheet edits them by it."""
+    events = [
+        MAGE,
+        *weapon_skill("1H Weapon", ONE_SHARP, 1),
+        skill("Favoured Weapon", detail=FavouredDetail(type=ONE_SHARP)),
+        *castings("Earth", "Mend (T)", "Blade Sharp 1"),
+    ]
+    favoured = WeaponItem(weapon="1H Sword", focus=WeaponFocus.FAVOURED)
+    plain = WeaponItem(weapon="1H Sword")
+    swords = what_if(replayer, engine, events, ShieldItem(area=4), plain, favoured)
+    assert [(w.item, w.index, w.cases[0].damage.damage) for w in swords] == [
+        ("1H Sword (Sharp)", 1, 5),
+        ("1H Sword (Sharp)", 2, 6),
+    ]

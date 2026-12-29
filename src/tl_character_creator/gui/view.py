@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from ..character import (
     Adjustment,
     Buy,
+    Character,
     Created,
     EarnCP,
     Event,
@@ -22,12 +23,14 @@ from ..character import (
     SpendMP,
     character_stats,
 )
+from ..character.item_checks import item_findings
 from ..character.state import purchase_name
 from ..engine import CostEngine, Severity, StatPurchase
 from ..rules.characters import rank_shown
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import DEFENDERS, Guild
 from ..rules.stats import ThresholdStat
+from .sheet_view import state_places
 
 
 class Summary(FrozenModel):
@@ -109,6 +112,9 @@ class FindingRow(FrozenModel):
     """Whether the approval answers a warning the replay still gives (an approval
     left on an event after its warning went away isn't, e.g. an overspend approved
     before CP earned were raised)."""
+    item: int | None = None
+    """For findings about an inventory item rather than events (`indexes` is then
+    empty): the item's place in the inventory as saved. None: about events."""
 
     @property
     def index(self) -> int:
@@ -127,6 +133,68 @@ def findings(replay: Replay) -> list[FindingRow]:
     rows = _by_run(_rows(replay, approved=False), replay)
     order = list(Severity)  # most serious first
     return sorted(rows, key=lambda r: (order.index(r.severity), r.index))
+
+
+def with_items(rows: list[FindingRow], items: list[FindingRow]) -> list[FindingRow]:
+    """Findings about events (`findings`) and about items, most serious first: an
+    item's after the events' of the same severity."""
+    order = list(Severity)
+    return sorted([*rows, *items], key=lambda r: order.index(r.severity))
+
+
+def item_rows(
+    character: Character, replay: Replay, engine: CostEngine
+) -> tuple[list[FindingRow], list[FindingRow]]:
+    """The findings about the inventory's items (`item_checks`), a row per item and
+    check, in the inventory's order: those still to look at (warnings not approved,
+    and notes), and the approved warnings, each item's followed by any approval it
+    carries that no warning needs now."""
+    state = replay.state
+    places = state_places(character, engine)
+    found = item_findings(state, engine)
+    to_look_at: list[FindingRow] = []
+    approved: list[FindingRow] = []
+    for place, item in enumerate(state.inventory):
+        grouped: dict[tuple[str, Severity, bool], list[str]] = {}
+        for f in found:
+            if f.place == place:
+                grouped.setdefault((f.check, f.severity, f.approved), []).append(
+                    f.message
+                )
+
+        rows = [
+            FindingRow(
+                severity=severity,
+                message="\n".join(messages),
+                indexes=[],
+                event_title=item.label(),
+                check=check,
+                approved=is_approved,
+                item=places[place],
+            )
+            for (check, severity, is_approved), messages in grouped.items()
+        ]
+        to_look_at += [r for r in rows if not r.approved]
+        approved += [r for r in rows if r.approved]
+        warned = {
+            check for check, severity, _ in grouped if severity is Severity.WARNING
+        }
+        approved += [
+            FindingRow(
+                severity=Severity.WARNING,
+                message=f"No {check.replace('_', ' ')} warning now",
+                indexes=[],
+                event_title=item.label(),
+                check=str(check),
+                approved=True,
+                needed=False,
+                item=places[place],
+            )
+            for check in item.approved
+            if check not in warned
+        ]
+
+    return to_look_at, approved
 
 
 def approvals(replay: Replay) -> list[FindingRow]:

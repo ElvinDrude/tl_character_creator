@@ -231,7 +231,7 @@ def armour_sheet(
     Toughness, with castings' boost if any."""
     boost = boost or ArmourBoost()
     worn = [item for item in state.inventory if isinstance(item, ArmourItem)]
-    problems = [p for item in worn for p in _split_problems(item, engine)]
+    problems = [p for item in worn for p in split_problems(item, engine)]
     daily = daily_power_armour(state, engine)
     problems += daily.problems
     guild = _guild_armour(state, engine, boost.innate)
@@ -367,7 +367,7 @@ def _damage_reduction(
     return list(best.values())
 
 
-def _split_problems(item: ArmourItem, engine: CostEngine) -> list[str]:
+def split_problems(item: ArmourItem, engine: CostEngine) -> list[str]:
     """A piece whose quality split spends more than its quality gives, or lowers the
     Casting Penalty of armour that isn't metal."""
     bonus = engine.dataset.quality.armour[item.quality]

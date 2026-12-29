@@ -1761,7 +1761,7 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    it happened; the same guild keeps them, and joining from now on keeps the old
    guild's (they applied then). A group's promotions, demotions and choices carry
    over between its guilds (user: a Guard's Corporal stays a Warden's).
-6. **The sheet's Defence and Weapons tabs:** body diagram with layers, armour grid and
+6. **The sheet's Defence and Weapons tabs** (done, 2026-12-29): body diagram with layers, armour grid and
    inventory, weapon cards, the what-ifs. User's choices (2026-12-29): the inventory
    is edited on the sheet tabs (Defence: armour pieces, shields and worn items;
    Weapons: weapons), each list with an "Add..." card and Edit / Remove, so the
@@ -1769,6 +1769,48 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    (the plain value first, then each duration's best castings and abilities in use),
    a row clicked shown on the body diagram or the weapon card, not a switch per
    casting (that would repeat M5b's stacking rules); one step, one review.
+   Reviewed (2026-12-29). `gui.sheet_view` (Qt-free) works out both
+   tabs: each location's Normal and Power protection with its make-up (each layer,
+   marked when worn without its skill, then Combination, guild armour, Toughness),
+   the penalties that matter (the Casting Penalty with castings or ritual levels,
+   the Dexterity Penalty with Dexterity, Manoeuvre in Armour or Transcend Armour,
+   each with how it's worked out), each weapon used each way and each shield, the
+   items with the equipment rules' problems about each, and the what-if rows (as
+   worn / carried first). A weapon's and a shield's what-ifs now carry their place in
+   the inventory (`WeaponWhatIf.index`, `ShieldWhatIf.index`; claws from Claw Hand:
+   None), so two swords of one label are told apart. Items the rules data doesn't
+   know are listed to be removed, and the items after them keep their saved places.
+   `gui.item_form` is the card: a weapon's kind (not claws: Claw Hand's), name,
+   quality, material, Favoured / Chosen, dedicated (off, saying why, with another
+   weapon dedicated); armour's kind, the locations it covers (laid out as the body)
+   and its quality spent lowering its penalties (up to the quality's bonus); a
+   shield's area; a worn item's name; and the castings each holds (list, entry,
+   use, charges for a Charged one). `Session.add_item` / `replace_item` /
+   `remove_item` are undone as any change; the inventory is checked as on loading
+   (one dedicated weapon). The pages (`gui.defence_page`, `gui.weapons_page`, with
+   `gui.sheet_page`) are built when shown, keep their scroll position, and keep the
+   locations opened and rows picked across a rebuild. Review (user, 2026-12-29): a
+   location's make-up names each piece without the locations it covers
+   (`ArmourItem.piece_label`); the Dexterity Penalty is always shown, under the
+   Casting Penalty, with Manoeuvre in Armour named when it takes some off (Transcend
+   Armour likewise for the Casting Penalty); warnings about items are findings, to
+   approve like the rest (`character.item_checks`: a quality split spending too
+   much, `armour_quality`; a guild's or vow's equipment rule or a casting an item
+   can't hold, `equipment`, with "barred if it's studded" a note; a shield the
+   character can't use, `shield`), approved on the item (`approved`, saved with it;
+   kept when the item is edited; one no warning needs is listed as not needed). Show
+   on such a finding shows the item's row on its tab. Not yet: the save file's totals
+   ("Warnings not yet approved") count only the timeline's. Fix (user): a third
+   piece of armour on a location crashed the window (the inventory is checked as on
+   loading, at most two layers a location); the card now checks the inventory with
+   the item in it as it's filled in, keeps Add / Save off and says why
+   (`Session.item_problem`). Effective Dexterity (user): Dexterity as bought, then
+   the penalties, then effective Dexterity (Dexterity less the Dexterity Penalty,
+   which Manoeuvre in Armour lowers first: a penalty of 4, Manoeuvre in Armour 1 and
+   Dexterity 4 leave 1), each with how it's worked out; each location on the
+   diagram (and its make-up's title) shows effective Dexterity after its Normal
+   protection, then Power, a line each in the box ("2", "+2 Dex", "+6 Power"; one
+   line made the arms' boxes, and the diagram, too wide).
 7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
 8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
 
