@@ -1762,7 +1762,13 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    guild's (they applied then). A group's promotions, demotions and choices carry
    over between its guilds (user: a Guard's Corporal stays a Warden's).
 6. **The sheet's Defence and Weapons tabs:** body diagram with layers, armour grid and
-   inventory, weapon cards, the what-ifs.
+   inventory, weapon cards, the what-ifs. User's choices (2026-12-29): the inventory
+   is edited on the sheet tabs (Defence: armour pieces, shields and worn items;
+   Weapons: weapons), each list with an "Add..." card and Edit / Remove, so the
+   numbers change beside what's edited; the what-ifs are the engine's ranked rows
+   (the plain value first, then each duration's best castings and abilities in use),
+   a row clicked shown on the body diagram or the weapon card, not a switch per
+   casting (that would repeat M5b's stacking rules); one step, one review.
 7. **The sheet's Spells and Miracles tabs:** Instant and Ritual views (R240, R241).
 8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
 
