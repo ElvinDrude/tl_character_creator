@@ -154,6 +154,30 @@ def learnt_together(school: str) -> tuple[str, ...]:
     return tuple(name for name in found if name is not None)
 
 
+ORDER_PLACES = (
+    "Primary",
+    "Secondary",
+    "Tertiary",
+    "Fourth",
+    "Fifth",
+    "Sixth",
+    "Seventh",
+    "Eighth",
+)
+"""A School's or Sect's place in its order, by its surcharge (0: Primary). After
+Tertiary the pages count on ("which makes the General School his fourth School",
+Circle; "his fourth School of Magic", Temples)."""
+
+
+def order_place(surcharge: int) -> str:
+    """The name of a place in a School or Sect order, by its surcharge (e.g. 1:
+    "Secondary", 3: "Fourth")."""
+    if surcharge < len(ORDER_PLACES):
+        return ORDER_PLACES[surcharge]
+
+    return f"{surcharge + 1}th"
+
+
 def casting_order(
     schools: Sequence[Sequence[str]],
     sects: Sequence[Sequence[str]],

@@ -304,7 +304,7 @@ _PROTECTIVE = re.compile(
     r"(gain|gives?|provides?|increases?)\w*\b[^.]{0,40}?"
     r"((Normal|Power) (Armour|protection)|\bDR ?(\d+|<n>)|damage reduction)"
     r"|\bDR ?(\d+|<n>) \[|increases the targets? Toughness"
-    r"|increases the target’s (Toughness|Dexterity)|Transcend Armour skill",
+    r"|increases the target’s (Toughness|Dexterity)|Transcend Armour skill",  # noqa: RUF001 (the site's apostrophe)
     re.IGNORECASE,
 )
 

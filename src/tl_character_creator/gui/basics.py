@@ -23,6 +23,7 @@ from ..rules.castings import Availability
 from ..rules.effects import ChoiceTiming
 from ..rules.guilds import GuildKind
 from ..rules.paths import NATURE, PATHS
+from .glyphs import ELLIPSIS
 from .view import Summary, guild_label
 
 NO_BACKGROUND = "None"
@@ -69,7 +70,7 @@ class BasicsPage(QWidget):
         self._path.addItems([NO_PATH, *PATHS, NATURE])
         self._path.activated.connect(self._send_path)
         self._guild = QLabel()
-        self._change = QPushButton("Change…")
+        self._change = QPushButton(f"Change{ELLIPSIS}")
         self._change.setAccessibleName("Change guild")
         self._change.clicked.connect(self.change_guild.emit)
         guild_row = QHBoxLayout()

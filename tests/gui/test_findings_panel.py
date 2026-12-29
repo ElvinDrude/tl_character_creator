@@ -181,3 +181,14 @@ def test_approving_a_runs_overspend_approves_every_point(window: MainWindow):
         if isinstance(e, Buy) and isinstance(e.purchase, StatPurchase)
     ]
     assert [e.approved for e in points] == [[]] * 6 + [["not_enough_cp"]] * 3
+
+
+def test_a_long_finding_does_not_widen_the_sheet(window: MainWindow):
+    """The closed bar shows the most serious finding, cut short to fit: its text
+    doesn't set the sheet's least width (a long one gave it 672 px, so the
+    window couldn't give the left panel its room)."""
+    panel = window.findings_panel
+    assert "Fist Expertise needs Advanced Training" in panel.bar_text()
+    width = panel.fontMetrics().horizontalAdvance(panel.bar_text())
+    assert panel.minimumSizeHint().width() < width
+    assert panel.minimumSizeHint().width() < 200

@@ -4,6 +4,7 @@ block, undo, earning CP."""
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QRect
 from PySide6.QtGui import QAction
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
@@ -13,9 +14,17 @@ from tl_character_creator.character import Buy, EarnCP, Replayer
 from tl_character_creator.character.state import purchase_name
 from tl_character_creator.engine import Severity
 from tl_character_creator.gui.catalogue import tab_title
+from tl_character_creator.gui.level_grid import LevelGrid, Mode
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
-from tl_character_creator.gui.window import MainWindow, with_extension
+from tl_character_creator.gui.step_button import StepButton
+from tl_character_creator.gui.window import (
+    SHEET_TABS,
+    SHEET_WIDTH,
+    SHEET_WIDTH_LEAST,
+    MainWindow,
+    with_extension,
+)
 
 from .widgets import step_button
 
@@ -29,13 +38,14 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
 
 
 def test_the_tabs_are_basics_then_the_race_categories(window: MainWindow):
-    """Basics first, then one tab per category of the race's table (Religious
-    titled Miracles), then History."""
+    """Basics and History first (History was hidden behind the tab bar's scroll
+    arrows at the end; design review), then one tab per category of the race's
+    table (Religious titled Miracles)."""
     race = window.session.replayer.engine.dataset.race("Human")
     categories = list(dict.fromkeys(row.category for row in race.skills))
     tabs = window.skill_tabs
     titles = [tabs.tabText(i).split("  ")[0] for i in range(tabs.count())]
-    assert titles == ["Basics", *map(tab_title, categories), "History"]
+    assert titles == ["Basics", "History", *map(tab_title, categories)]
     assert "Miracles" in titles
 
 
@@ -154,7 +164,7 @@ def test_a_page_keeps_its_place_after_a_click(window: MainWindow):
     window.resize(900, 420)
     window.show()
     assert QTest.qWaitForWindowActive(window)
-    window.skill_tabs.setCurrentIndex(1)  # Weapons and Shields
+    window.skill_tabs.setCurrentIndex(2)  # Weapons and Shields
     page = window.skill_tabs.currentWidget()
     assert isinstance(page, SkillPage)
     QApplication.processEvents()
@@ -186,3 +196,60 @@ def test_saving_adds_the_yaml_extension():
     """A name typed without an extension gets ".yaml", so Open lists it."""
     assert with_extension(Path("wren")) == Path("wren.yaml")
     assert with_extension(Path("wren.yml")) == Path("wren.yml")
+
+
+def test_a_step_shows_its_tag_on_its_top_edge(window: MainWindow):
+    """Dagger Legendary Mastery, a request to the Character Ref, is tagged "REF"
+    (not "REF" in its label, with an orange border; design review). The tag sits
+    across the top edge, so it takes no width from the label."""
+    button = step_button(window, "Dagger Legendary Mastery")
+    assert isinstance(button, StepButton)
+    assert (button.label, button.tag) == ("Legend", "REF")
+    untagged = StepButton("Legend", button.cost, "")
+    assert button.sizeHint() == untagged.sizeHint()
+
+
+def test_on_a_large_screen_every_panel_has_its_widest_layout(
+    qapp: object, replayer: Replayer
+):
+    """Fitted to a 1920 x 1040 screen, the window opens wide enough for the tab
+    titles on one row and the castings table with its names beside its columns;
+    the sheet keeps its width (user, 2026-12-29)."""
+    session = Session.new(replayer, "Wren", "Human", ["Mage"])
+    session.set_cp_earned(300)
+    window = MainWindow(session)
+    window.fit_to(QRect(0, 0, 1920, 1040))
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    tabs = window.skill_tabs
+    assert len({tabs.tabButton(i).y() for i in range(tabs.count())}) == 1
+    magic = next(p for p in window.findChildren(SkillPage) if p.category == "Magic")
+    tabs.setCurrentWidget(magic)
+    QTest.qWait(50)
+    grid = magic.findChildren(LevelGrid)[0]
+    assert grid.fit(grid.width()) is Mode.BESIDE
+    assert window.width() <= 1920
+    assert window.side_splitter.width() >= SHEET_WIDTH
+
+
+def test_on_a_small_screen_the_window_fits_it(qapp: object, replayer: Replayer):
+    """Fitted to a 1366 x 728 screen, the window takes the screen, and the left
+    panel gives way first, leaving the sheet its least width."""
+    window = MainWindow(Session.new(replayer, "Wren", "Human", ["Mage"]))
+    window.fit_to(QRect(0, 0, 1366, 728))
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    assert (window.width(), window.height()) == (1366, 728)
+    assert window.side_splitter.width() >= SHEET_WIDTH_LEAST
+
+
+def test_both_panels_tabs_are_drawn_alike(window: MainWindow):
+    """The character sheet's tabs are drawn as the skill tabs are, the same
+    height, so the two panels match (user, 2026-12-29)."""
+    sheet = window.sheet_tabs
+    titles = [sheet.tabText(i) for i in range(sheet.count())]
+    assert titles == list(SHEET_TABS)
+    skills = window.skill_tabs
+    assert type(sheet) is type(skills)
+    height = skills.tabButton(0).sizeHint().height()
+    assert sheet.tabButton(0).sizeHint().height() == height

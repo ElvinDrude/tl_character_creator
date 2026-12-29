@@ -248,6 +248,6 @@ def test_season_options_in_one_paragraph(data: DataSet) -> None:
     seasons = data.guild("Druids").subtype("Seasonal").options
     assert [o.name for o in seasons] == ["Spring", "Summer", "Autumn", "Winter"]
     assert seasons[0].bonuses == [
-        "Can learn the Balance ‘Regrow’ miracle chain, this is learnt/cast as part of "
+        "Can learn the Balance ‘Regrow’ miracle chain, this is learnt/cast as part of "  # noqa: RUF001 (the site's quotes)
         "the Seasonal list."
     ]

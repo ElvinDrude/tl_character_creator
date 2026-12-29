@@ -16,6 +16,7 @@ from tl_character_creator.gui.catalogue import (
     StepStatus,
     skill_tab,
 )
+from tl_character_creator.gui.glyphs import TIMES
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.window import MainWindow
@@ -74,6 +75,17 @@ def test_a_line_is_a_ladder_of_its_castings(replayer: Replayer, engine: CostEngi
     assert [s.label for s in combust.steps[:2]] == ["Ignite", "Combust 2"]
 
 
+def test_multipliers_are_labelled_as_factors(replayer: Replayer, engine: CostEngine):
+    """In a level column there's no room for "Quadruple Grip (T)": Earth's Grip
+    line is labelled (T), (R), x2 (T) ..., and its Strength line x1 to x5 (with
+    the times sign)."""
+    earth = tab_of(replayer, engine, MAGE, chosen="Earth")
+    grip = [s.label for s in ladder(earth, "Grip").steps[:4]]
+    assert grip == ["(T)", "(R)", f"{TIMES}2 (T)", f"{TIMES}2 (R)"]
+    strength = [s.label for s in ladder(earth, "Strength").steps]
+    assert strength == [f"{TIMES}{n}" for n in range(1, 6)]
+
+
 def test_a_spell_from_a_new_school_is_priced_as_the_replay_prices_it(
     replayer: Replayer, engine: CostEngine
 ):
@@ -101,6 +113,8 @@ def test_the_first_school_sets_the_order_and_closes_its_opposite(
     ]
     assert lists["Water"].note == f"Blocked: {lists['Water'].blocks[0]}."
     assert lists["Earth"].note == "Secondary (order +1)."
+    places = [lists[name].place for name in ("Fire", "Earth", "Water", "Light")]
+    assert places == ["Primary", "Secondary", "Blocked", "Not learnt"]
     assert lists["Fire"].owned == 1
     earth = tab_of(replayer, engine, MAGE, dart, chosen="Earth")
     first = earth.sections[-1].ladders[0].steps[0]
@@ -308,5 +322,5 @@ def test_a_blocked_school_says_why_on_hover(window: MainWindow):
     window.session.add(casting("Fire", "Fire Dart 2"))
     window.refresh()
     water = chip(window, "Water")
-    assert "blocked" in water.text()
+    assert "Blocked" in water.text()
     assert "Water is closed: its opposite Fire was learnt first" in water.toolTip()

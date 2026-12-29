@@ -232,7 +232,7 @@ _DESCRIPTION_FIELDS = {
 """Normalised `<cite>` label -> `CastingDescription` field."""
 
 
-_NO_TYPE = {"", "—", "–", "-"}
+_NO_TYPE = {"", "—", "–", "-"}  # noqa: RUF001 (dashes the site uses)
 """Type fields that give no type."""
 _TYPE_SPELLINGS = {
     "Non-stackable": CastingType.NOT_STACKABLE,

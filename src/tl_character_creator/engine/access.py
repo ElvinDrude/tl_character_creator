@@ -83,6 +83,9 @@ class Finding(FrozenModel):
     message: str
     source: str | None = None
     """The site text behind it (a guild bonus, requirement or restriction), if any."""
+    rank: int | None = None
+    """A Rank to learn block's Rank needed (None for one that no Rank opens: an
+    instant cast at a level there isn't)."""
 
 
 class AccessResult(FrozenModel):
@@ -140,7 +143,7 @@ class AccessChecker(RulesView):
         if needed.rank is None:
             what = "an instant cast" if skill is None else "a ritual"
             needs = f"{what} at level {target.level}, which there isn't"
-            return [self._rank_block(target, needs)]
+            return [self._rank_block(target, needs, None)]
 
         if needed.spent:
             return self._spent_check(target, needed.rank, context)
@@ -148,7 +151,7 @@ class AccessChecker(RulesView):
         if context.rank >= needed.rank:
             return []
 
-        return [self._rank_block(target, f"Rank {needed.rank}")]
+        return [self._rank_block(target, f"Rank {needed.rank}", needed.rank)]
 
     def _spent_check(
         self, target: Target, required: int, context: PricingContext
@@ -163,16 +166,18 @@ class AccessChecker(RulesView):
                 target,
                 f"Rank {required}, with {cp} CP already spent "
                 f"({context.cp_spent} spent so far)",
+                required,
             )
         ]
 
     @staticmethod
-    def _rank_block(target: Target, needs: str) -> Finding:
-        """A Rank to learn block."""
+    def _rank_block(target: Target, needs: str, rank: int | None) -> Finding:
+        """A Rank to learn block (`rank`: the Rank needed, if one opens it)."""
         return Finding(
             check=Check.RANK_TO_LEARN,
             severity=Severity.BLOCK,
             message=f"{target.name} needs {needs}",
+            rank=rank,
         )
 
     # Training and requests ---------------------------------------------------------

@@ -149,6 +149,7 @@ lint.select = [
     "I",   # isort - https://docs.astral.sh/ruff/rules/#isort-i
     "UP",  # pyupgrade - https://docs.astral.sh/ruff/rules/#pyupgrade-up
     "SLF", # self - https://docs.astral.sh/ruff/settings/#lintflake8-self
+    "RUF001", "RUF002", "RUF003", # look-alike characters (e.g. a times sign for x): name them (gui/glyphs.py)
 ]
 
 [tool.ruff.lint.per-file-ignores]

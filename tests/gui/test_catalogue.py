@@ -94,6 +94,7 @@ def test_steps_needing_approval_are_marked_not_locked(
     assert advanced.warnings
     assert not advanced.request
     assert legendary.request
+    assert (advanced.tag, legendary.tag) == ("!", "REF")
 
 
 def test_a_rank_to_learn_locks_a_step(replayer: Replayer, engine: CostEngine):
@@ -104,6 +105,7 @@ def test_a_rank_to_learn_locks_a_step(replayer: Replayer, engine: CostEngine):
     assert mastery.status is StepStatus.LOCKED
     assert "Rank 20" in mastery.blocks[0]
     assert lore.to_buy(4) == []
+    assert (mastery.rank, mastery.tag) == (20, "R20")
 
 
 def test_a_free_race_skill_is_owned_but_not_removable(

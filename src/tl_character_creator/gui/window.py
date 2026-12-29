@@ -9,7 +9,7 @@ from functools import partial
 from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QSplitter,
-    QTabWidget,
+    QStyle,
     QVBoxLayout,
     QWidget,
 )
@@ -36,19 +36,30 @@ from .catalogue import (
 )
 from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
+from .glyphs import DOT, ELLIPSIS
 from .history_page import HistoryPage
+from .level_grid import widest
 from .session import Session
-from .skill_page import SkillPage
+from .skill_page import NAME_WIDTH, PAGE_MARGIN, SkillPage
 from .view import Summary, approvals, findings, summary
+from .wrapping_tabs import WrappingTabs
 
 APP_NAME = "TonyLARP Character Creator"
 FILE_FILTER = "Characters (*.yaml *.yml);;All files (*)"
 SHEET_TABS = ("Defence", "Weapons", "Spells", "Miracles")
+"""The character sheet's tabs (filled in by later M7 steps)."""
 FINDINGS_HEIGHT = 240
 """The open findings' height until they're dragged, in pixels."""
 SHEET_LEAST = 120
 """The least height the opened findings leave the character sheet, in pixels."""
-"""The character sheet's tabs (filled in by later M7 steps)."""
+SHEET_WIDTH = 580
+"""The character sheet's width when the window opens, in pixels."""
+SHEET_WIDTH_LEAST = 420
+"""The least width the left panel leaves the sheet on a small screen, in pixels."""
+WINDOW_HEIGHT = 980
+"""The window's height when it opens (less on a smaller screen), in pixels."""
+TITLE_SLACK = 40
+"""Room for the tab titles' counts to grow (e.g. "Magic" to "Magic  72")."""
 
 
 class MainWindow(QMainWindow):
@@ -59,9 +70,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._session = session
         self._summary = SummaryStrip()
-        self._skills = QTabWidget()
-        self._skills.setDocumentMode(True)
-        self._skills.setUsesScrollButtons(True)
+        self._skills = WrappingTabs()  # titles wrap, none hidden (design review)
         backgrounds = [b.name for b in session.replayer.engine.dataset.backgrounds]
         self._basics = BasicsPage(backgrounds)
         self._basics.rename.connect(self._rename)
@@ -76,8 +85,7 @@ class MainWindow(QMainWindow):
         self._history.show_event.connect(self.show_event)
         self._history.reorder.connect(self._reorder)
         self._history.remove.connect(self._remove)
-        self._sheet = QTabWidget()
-        self._sheet.setDocumentMode(True)
+        self._sheet = WrappingTabs()  # drawn as the left tabs are (user)
         for name in SHEET_TABS:
             placeholder = QLabel(f"{name}: coming in a later step of M7.")
             placeholder.setObjectName("muted")
@@ -108,7 +116,7 @@ class MainWindow(QMainWindow):
         self._splitter.setStretchFactor(1, 43)
         self._splitter.setChildrenCollapsible(False)
         self._splitter.setHandleWidth(7)
-        self._splitter.setSizes([780, 580])  # about 57 % : 43 %, as in the mockup
+        self._splitter.setSizes([780, SHEET_WIDTH])  # until `fit_to` a screen
         central = QWidget()
         layout = QVBoxLayout(central)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -120,8 +128,33 @@ class MainWindow(QMainWindow):
         self._actions()
         snapshot = session.replayer.engine.dataset.rules_snapshot
         self.statusBar().showMessage(f"Rules data: bundled, snapshot {snapshot}")
-        self.resize(1360, 860)
+        self.resize(1360, 860)  # until `fit_to` a screen
         self.refresh()
+
+    def fit_to(self, available: QRect) -> None:
+        """Take the size the panels need at their widest (`left_width`, and the
+        sheet's), within `available` (the screen's room for windows): there, the
+        tab titles fit on one row and casting tables have their names beside their
+        columns. On a smaller screen, the left panel gives way first, down to
+        leave the sheet `SHEET_WIDTH_LEAST`."""
+        handle = self._splitter.handleWidth()
+        frame = self.contentsMargins().left() + self.contentsMargins().right()
+        wanted = self.left_width() + handle + SHEET_WIDTH + frame
+        width = min(wanted, available.width())
+        height = min(WINDOW_HEIGHT, available.height())
+        room = width - handle - frame
+        left = min(self.left_width(), max(room - SHEET_WIDTH_LEAST, room // 2))
+        self.resize(width, height)
+        self._splitter.setSizes([left, room - left])
+
+    def left_width(self) -> int:
+        """The left panel's width at its widest: room for the tab titles on one
+        row, and for any casting table with its names beside its columns (a page's
+        margins and scroll bar around it), with `TITLE_SLACK` for tab counts
+        growing."""
+        bar = self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent)
+        page = widest(NAME_WIDTH) + 2 * PAGE_MARGIN + bar
+        return max(self._skills.one_row_width() + TITLE_SLACK, page)
 
     @property
     def session(self) -> Session:
@@ -129,9 +162,14 @@ class MainWindow(QMainWindow):
         return self._session
 
     @property
-    def skill_tabs(self) -> QTabWidget:
-        """The left-hand tabs: Basics, then the skill categories."""
+    def skill_tabs(self) -> WrappingTabs:
+        """The left-hand tabs: Basics, History, then the skill categories."""
         return self._skills
+
+    @property
+    def sheet_tabs(self) -> WrappingTabs:
+        """The character sheet's tabs, on the right."""
+        return self._sheet
 
     @property
     def side_splitter(self) -> QSplitter:
@@ -189,7 +227,7 @@ class MainWindow(QMainWindow):
             page.path.connect(self._set_path)
             count = f"  {owned[category]}" if owned[category] else ""
             title = f"{tab_title(category)}{count}"
-            self._skills.insertTab(1 + offset, page, title)
+            self._skills.insertTab(2 + offset, page, title)  # after Basics, History
 
         self._history.show_history(session.replay)
 
@@ -202,7 +240,7 @@ class MainWindow(QMainWindow):
             findings(session.replay), approvals(session.replay)
         )
         modified = "*" if session.modified else ""
-        self.setWindowTitle(f"{session.character.name}{modified} · {APP_NAME}")
+        self.setWindowTitle(f"{session.character.name}{modified} {DOT} {APP_NAME}")
         usable = self._dialog is None  # a dialog keeps the menus off
         self._undo.setEnabled(usable and session.can_undo)
         self._redo.setEnabled(usable and session.can_redo)
@@ -212,10 +250,14 @@ class MainWindow(QMainWindow):
         self._menu_actions: list[QAction] = []
         file = self.menuBar().addMenu("&File")
         for text, key, slot in (
-            ("&New character…", QKeySequence.StandardKey.New, self.new_character),
-            ("&Open…", QKeySequence.StandardKey.Open, self._open),
+            (
+                f"&New character{ELLIPSIS}",
+                QKeySequence.StandardKey.New,
+                self.new_character,
+            ),
+            (f"&Open{ELLIPSIS}", QKeySequence.StandardKey.Open, self._open),
             ("&Save", QKeySequence.StandardKey.Save, self._save),
-            ("Save &as…", QKeySequence.StandardKey.SaveAs, self._save_as),
+            (f"Save &as{ELLIPSIS}", QKeySequence.StandardKey.SaveAs, self._save_as),
         ):
             action = QAction(text, self)
             action.setShortcut(key)
@@ -577,7 +619,8 @@ class SummaryStrip(QWidget):
         classes = " / ".join(shown.classes)
         self._identity.setText(
             f"<b style='font-size:16pt'>{escape(shown.name)}</b>"
-            f" &nbsp;·&nbsp; {shown.race} &nbsp;·&nbsp; {classes} &nbsp;·&nbsp; {guild}"
+            f" &nbsp;&middot;&nbsp; {shown.race} &nbsp;&middot;&nbsp; {classes}"
+            f" &nbsp;&middot;&nbsp; {guild}"
         )
         left = (
             f"{shown.cp_left} unspent"
@@ -604,8 +647,11 @@ def with_extension(path: Path) -> Path:
 
 
 def run_window(replayer: Replayer, path: Path | None = None) -> MainWindow:
-    """A window for the character in `path`, or a new Human Warrior."""
+    """A window for the character in `path`, or a new Human Warrior, sized for
+    its screen (`MainWindow.fit_to`)."""
     window = MainWindow(Session.new(replayer, "New character", "Human", ["Warrior"]))
+    screen = window.screen()
+    window.fit_to(screen.availableGeometry())
     if path is not None:
         window.open_file(path)
 

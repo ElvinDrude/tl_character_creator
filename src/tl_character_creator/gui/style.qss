@@ -1,0 +1,88 @@
+/* The window's style sheet (Qt style sheets, CSS-like), loaded by style.py.
+
+   The window's frame and title bar are the window manager's, not Qt's: the
+   border here is drawn just inside the window, along its sides and bottom (a top
+   edge would show as a line under the title bar).
+
+   Colours come from the palette where they can (palette(...)), so the light and
+   dark system themes both work; the few fixed colours read on either: #2e6a4e
+   owned steps and the accent (style.OWNED_COLOUR), #c0392b blocks and flashes,
+   #b7791f warnings, #33597f notes. Muted text is palette(placeholder-text),
+   which style.apply_style makes dark enough to read. */
+
+/* The window, its splitters and the cards drawn over it ------------------- */
+
+QMainWindow { border: 1px solid palette(dark); border-top: none; }
+
+QFrame#sheet {
+    background: palette(window);
+    border: 2px solid #2e6a4e;
+    border-radius: 10px;
+}
+QFrame#sheet[flash="true"] { border: 3px solid #c0392b; background: palette(base); }
+QLabel#sheetTitle { font-size: 15pt; font-weight: 600; }
+QLabel#sheetText { font-size: 11pt; }
+
+QSplitter::handle:horizontal { background: palette(dark); margin: 0 3px; }
+QSplitter::handle:horizontal:hover { background: #2e6a4e; margin: 0 2px; }
+QSplitter::handle:vertical { background: palette(dark); margin: 3px 0; }
+QSplitter::handle:vertical:hover { background: #2e6a4e; margin: 2px 0; }
+
+QWidget#summary { border-bottom: 1px solid palette(mid); }
+
+/* Pages: titles, headings, notes ------------------------------------------ */
+
+QLabel#pageTitle { font-size: 13pt; font-weight: 600; }
+QLabel#sectionTitle {
+    font-size: 10pt;
+    font-weight: 600;
+    color: palette(placeholder-text);
+    margin-top: 14px;
+}
+QLabel#muted, QLabel#levelHead { color: palette(placeholder-text); }
+QLabel#ladderName { font-weight: 500; }
+QFrame#rowRule { border: none; border-top: 1px dashed palette(midlight); }
+
+/* A casting tab's lists to choose (schools, the Path's lists, Sects) ------- */
+
+QToolButton[chip="true"] {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    padding: 3px 10px;
+    background: palette(base);
+}
+/* Chosen: marked by its border, not bold (bold text was cut short) */
+QToolButton[chip="true"]:checked { border: 2px solid #2e6a4e; padding: 2px 9px; }
+
+/* Steps (StepButton paints its own label, cost and tag) and stat points ---- */
+
+QToolButton[status] {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    background: palette(base);
+}
+QToolButton[status]:hover { border-color: #2e6a4e; }
+QToolButton[status="owned"] { background: #2e6a4e; border-color: #2e6a4e; }
+QToolButton[status="next"] { border: 2px solid #2e6a4e; }
+QToolButton[status="locked"] { border-style: dashed; }
+QLabel#statPoints { min-width: 36px; font-weight: 600; }
+
+/* Shown by Show (flashing.flash) */
+QToolButton[found="true"], QLabel[found="true"] { border: 3px solid #c0392b; }
+
+/* The findings list and its bar -------------------------------------------- */
+
+QFrame#finding { border-left: 4px solid #33597f; background: palette(base); }
+QFrame#finding[severity="block"] { border-left-color: #c0392b; }
+QFrame#finding[severity="warning"] { border-left-color: #b7791f; }
+QFrame#finding[severity="approved"] { border-left-color: palette(mid); }
+QFrame#finding[severity="approved"] QLabel { color: palette(placeholder-text); }
+QLabel#findingTag { font-size: 8pt; font-weight: 700; min-width: 64px; }
+
+QToolButton#findingsBar {
+    border: none;
+    border-top: 1px solid palette(mid);
+    padding: 6px 12px;
+    text-align: left;
+    background: palette(window);
+}

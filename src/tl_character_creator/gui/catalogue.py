@@ -63,8 +63,8 @@ from ..rules.castings import (
 from ..rules.formulas import FormulaKind
 from ..rules.frozen import FrozenModel
 from ..rules.models import Race, SkillCost
-from ..rules.names import chain_and_step, chain_title, skill_base_name
-from ..rules.paths import NATURE, adjacent_paths, principles
+from ..rules.names import MULTIPLIERS, chain_and_step, chain_title, skill_base_name
+from ..rules.paths import NATURE, adjacent_paths, order_place, principles
 from ..rules.skill_names import (
     ADEPT_ROWS,
     FAVOURED_ROWS,
@@ -73,6 +73,7 @@ from ..rules.skill_names import (
 )
 from ..rules.stats import THRESHOLD_SKILLS, ThresholdStat
 from ..rules.weapons import ARMOUR_CHAINS, weapon_types
+from .glyphs import TIMES
 
 
 class CastingSkills(NamedTuple):
@@ -180,11 +181,29 @@ class Step(FrozenModel):
     level: int | None = None
     """A casting's level (its label is its own name's part, e.g. "4" of "Fire Dart
     4")."""
+    rank: int | None = None
+    """The Rank it needs, if that's what blocks it (Rank to learn)."""
 
     @property
     def owned(self) -> bool:
         """Whether it's owned (bought or free)."""
         return self.status in (StepStatus.OWNED, StepStatus.FREE)
+
+    @property
+    def tag(self) -> str:
+        """Its corner tag, the most serious first: "R40" (needs Rank 40), "LOCK"
+        (blocked otherwise), "REF" (a request to the Character Ref), "!" (another
+        warning to approve), or none (owned, or nothing to say)."""
+        if self.owned:
+            return ""
+
+        if self.status is StepStatus.LOCKED:
+            return f"R{self.rank}" if self.rank is not None else "LOCK"
+
+        if self.request:
+            return "REF"
+
+        return "!" if self.warnings else ""
 
 
 class Ladder(FrozenModel):
@@ -257,6 +276,9 @@ class CastingChoice(FrozenModel):
     blocks: list[str] = Field(default_factory=list[str])
     """Why its castings can't be bought (e.g. a school closed by its opposite, a
     miracle list outside the Path)."""
+    place: str = ""
+    """Where it stands in the order, in short, for its button (e.g. "Secondary",
+    "Principle +1", "Not learnt", "Blocked")."""
     note: str = ""
     """Where it stands in the order (e.g. "Secondary (order +1)."), or that it's
     blocked."""
@@ -633,6 +655,7 @@ def _step(
     every = [(f.severity, f.message) for f in [*findings, *replayed]]
     blocks = [message for severity, message in every if severity is Severity.BLOCK]
     warnings = [message for severity, message in every if severity is Severity.WARNING]
+    ranks = [f.rank for f in findings if f.check is Check.RANK_TO_LEARN and f.rank]
     return Step(
         label=label,
         name=name,
@@ -643,6 +666,7 @@ def _step(
         warnings=warnings,
         request=any(f.check is Check.REQUEST for f in findings),
         level=level,
+        rank=max(ranks) if ranks else None,
     )
 
 
@@ -765,6 +789,20 @@ def _skills_title(kind: CastingKind) -> str:
     return "ceremony level, consecrating and runes"
 
 
+def _order_place(order: int | None, blocks: list[str], path: str | None) -> str:
+    """Where a list stands in the order, in short (see `CastingChoice.place`)."""
+    if blocks:
+        return "Blocked"
+
+    if order is None:
+        return "Not learnt"
+
+    if path not in (None, NATURE):
+        return "The Path" if order == 0 else f"Principle +{order}"
+
+    return order_place(order)
+
+
 def _order_note(order: int | None, blocks: list[str], path: str | None) -> str:
     """Where a list stands in the order (its surcharge, `order`), which adds to
     what its castings cost; or that it's blocked."""
@@ -780,9 +818,7 @@ def _order_note(order: int | None, blocks: list[str], path: str | None) -> str:
 
         return f"A Principle of {path}: learnt {order} level higher."
 
-    places = ("Primary", "Secondary", "Tertiary")
-    place = places[order] if order < len(places) else "Later"
-    return f"{place} (order +{order})."
+    return f"{order_place(order)} (order +{order})."
 
 
 def _choices(
@@ -832,6 +868,7 @@ def _choices(
                 name=name,
                 order=order.get(name),
                 blocks=blocks,
+                place=_order_place(order.get(name), blocks, path),
                 note=_order_note(order.get(name), blocks, path),
                 ritual=state.highest_level(ritual, name),
                 owned=owned[name],
@@ -911,6 +948,26 @@ def _in_guild(casting_list: CastingList, state: CharacterState) -> bool:
     )
 
 
+def _casting_label(name: str, chains: list[str], multiplied: bool) -> str:
+    """A casting's label in its line: in a line of one chain, its name without the
+    chain's words (e.g. "2" of "Fire Dart 2", "(T)" of "Grip (T)"), else its whole
+    name; a multiplier as a factor (e.g. "Double Grip (T)": "x2 (T)", with
+    `TIMES`), and the plain step of a `multiplied` line "x1" (e.g. Strength, before
+    Double
+    Strength)."""
+    label = name
+    if len(chains) == 1:
+        chain = chains[0].split()
+        rest = " ".join(word for word in name.split() if word not in chain)
+        label = rest or (f"{TIMES}1" if multiplied else name)
+
+    first, _, rest = label.partition(" ")
+    if first in MULTIPLIERS:
+        return f"{TIMES}{MULTIPLIERS.index(first) + 1} {rest}".strip()
+
+    return label
+
+
 def _line(
     casting_list: CastingList,
     line: CastingLine,
@@ -921,19 +978,18 @@ def _line(
     """One line of castings (each needs those before it) as a ladder. A line of
     one chain is titled by it, its steps labelled by the rest of their names (e.g.
     "Fire Dart", "2", "4" ...); a line of several chains is titled by them all
-    (e.g. "Ignite / Combust"), its steps by their full names. A guild list's line
-    names the list. `order`: the list whose surcharge applies (a guild list
-    extending several)."""
+    (e.g. "Ignite / Combust"), its steps by their full names (`_casting_label`).
+    A guild list's line names the list. `order`: the list whose surcharge
+    applies (a guild list extending several)."""
     chains = list(dict.fromkeys(chain_title(entry.name) for entry in line.entries))
     title = " / ".join(chains)
     if casting_list.list_kind is CastingListKind.GUILD:
         title = f"{title} ({casting_list.name})"
 
+    multiplied = any(entry.name.split()[0] in MULTIPLIERS for entry in line.entries)
     rungs = [
         Rung(
-            entry.name.removeprefix(chains[0]).strip()
-            if len(chains) == 1
-            else entry.name,
+            _casting_label(entry.name, chains, multiplied),
             entry.name,
             CastingPurchase(
                 casting_list=casting_list.name, entry=entry.name, order_list=order

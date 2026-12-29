@@ -7,7 +7,7 @@ from __future__ import annotations
 from functools import partial
 from html import escape
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..engine import Severity
+from .glyphs import CLOSED_MARK, OPEN_MARK
 from .view import FindingRow
 
 QWIDGETSIZE_MAX = (1 << 24) - 1
@@ -48,7 +49,11 @@ class FindingsPanel(QWidget):
         self._bar = QToolButton()
         self._bar.setObjectName("findingsBar")
         self._bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        self._bar.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        # Its text mustn't widen the sheet (a long finding gave it a 672 px least
+        # width): the layout ignores the text's width, and the text is cut to fit.
+        self._bar.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self._bar.installEventFilter(self)
+        self._bar_text = ""
         self._bar.clicked.connect(self._toggle)
         self._list = QScrollArea()
         self._list.setObjectName("findingsList")
@@ -140,9 +145,30 @@ class FindingsPanel(QWidget):
         ]
         extra = f" ({len(self._approved)} approved)" if self._approved else ""
         top = self._rows[0].message if self._rows and not self.is_open else ""
-        caret = "▾" if self.is_open else "▴"
+        caret = OPEN_MARK if self.is_open else CLOSED_MARK
         summary = ", ".join(parts) or "none"
-        self._bar.setText(f"Findings: {summary}{extra}   {top}  {caret}")
+        self._bar_text = f"{caret}  Findings: {summary}{extra}   {top}"
+        self._bar.setToolTip(self._bar_text)
+        self._fit_bar()
+
+    def bar_text(self) -> str:
+        """The bar's text in full (it shows as much as fits)."""
+        return self._bar_text
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 (Qt's name)
+        """Cut the bar's text to its new width when it's resized."""
+        if watched is self._bar and event.type() is QEvent.Type.Resize:
+            self._fit_bar()
+
+        return super().eventFilter(watched, event)
+
+    def _fit_bar(self) -> None:
+        """Show as much of the bar's text as fits (the caret first, so it stays)."""
+        room = self._bar.width() - 28  # its padding
+        text = self._bar.fontMetrics().elidedText(
+            self._bar_text, Qt.TextElideMode.ElideRight, max(room, 0)
+        )
+        self._bar.setText(text)
 
     def _focused(self) -> tuple[int, str] | None:
         """The row and the button focused in the list (by its text), if any."""

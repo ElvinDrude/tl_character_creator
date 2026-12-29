@@ -1,25 +1,38 @@
 """A layout that places widgets in a row and wraps them onto further rows when the row
-is full (Qt's "Flow Layout" example), for the skill ladders."""
+is full (Qt's "Flow Layout" example), for the skill ladders and the tab strip."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import QMargins, QPoint, QRect, QSize, Qt
-from PySide6.QtWidgets import QLayout, QLayoutItem, QSizePolicy, QWidget
+from PySide6.QtWidgets import QLayout, QLayoutItem, QSizePolicy, QWidget, QWidgetItem
 
 
 class FlowLayout(QLayout):
     """Widgets left to right, wrapping when the width runs out."""
 
-    def __init__(self, parent: QWidget | None = None, spacing: int = 4) -> None:
-        """An empty flow layout with this gap between widgets."""
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        spacing: int = 4,
+        row_spacing: int | None = None,
+    ) -> None:
+        """An empty flow layout with this gap between widgets (and between rows:
+        `row_spacing`, if not the same)."""
         super().__init__(parent)
         self._items: list[QLayoutItem] = []
         self._gap = spacing
+        self._row_gap = spacing if row_spacing is None else row_spacing
         self.setContentsMargins(QMargins(0, 0, 0, 0))
 
     def addItem(self, item: QLayoutItem) -> None:  # noqa: N802 (Qt's name)
         """Add an item (Qt calls this for `addWidget`)."""
         self._items.append(item)
+
+    def insertWidget(self, index: int, widget: QWidget) -> None:  # noqa: N802 (Qt-like)
+        """Put a widget at `index` (e.g. a tab inserted between others)."""
+        self.addChildWidget(widget)
+        self._items.insert(index, QWidgetItem(widget))
+        self.invalidate()
 
     def count(self) -> int:
         """How many items there are."""
@@ -77,7 +90,7 @@ class FlowLayout(QLayout):
             hint = item.sizeHint()
             if x + hint.width() > area.right() + 1 and row_height > 0:
                 x = area.x()
-                y += row_height + self._gap
+                y += row_height + self._row_gap
                 row_height = 0
 
             if move:

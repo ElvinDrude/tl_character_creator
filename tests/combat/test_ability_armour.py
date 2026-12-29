@@ -65,8 +65,8 @@ def test_only_the_highest_sacrifice(replayer: Replayer, engine: CostEngine) -> N
 
 
 def test_self_preservation_all_together(replayer: Replayer, engine: CostEngine) -> None:
-    """518: an Overcaptain has the Captain's "Self Preservation – Dexterity 1 – 1/day;
-    Toughness 1 – 1/day", used together in one row (R229)."""
+    """518: an Overcaptain has the Captain's "Self Preservation - Dexterity 1 - 1/day;
+    Toughness 1 - 1/day", used together in one row (R229)."""
     guard = Created(
         race="Human", classes=["Warrior"], cp=800, joins=GuildJoining(guild="Guards")
     )

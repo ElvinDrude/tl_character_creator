@@ -7,6 +7,7 @@ from tl_character_creator.rules.paths import (
     group_schools,
     learnt_together,
     opposite_school,
+    order_place,
     principles,
 )
 
@@ -78,3 +79,15 @@ def test_school_groups() -> None:
     assert group_schools("Fire") == {"Air", "Earth", "Fire", "Water"}
     assert group_schools("Dark") == {"Dark", "Light"}
     assert group_schools("General") == frozenset()
+
+
+def test_order_places_are_named_past_tertiary():
+    """The first three places are Primary, Secondary and Tertiary; the pages count
+    on from there ("his fourth School", Circle and Temples)."""
+    assert [order_place(n) for n in range(5)] == [
+        "Primary",
+        "Secondary",
+        "Tertiary",
+        "Fourth",
+        "Fifth",
+    ]

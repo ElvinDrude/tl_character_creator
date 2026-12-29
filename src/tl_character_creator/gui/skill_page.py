@@ -10,10 +10,14 @@ from dataclasses import dataclass
 from html import escape
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QShowEvent
+from PySide6.QtGui import (
+    QPalette,
+    QShowEvent,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
+    QFrame,
     QGridLayout,
     QLabel,
     QScrollArea,
@@ -32,17 +36,23 @@ from .catalogue import (
     Ladder,
     SkillTab,
     StatRow,
-    Step,
     StepStatus,
     tab_title,
 )
 from .flashing import flash
 from .flow import flow_widget
+from .glyphs import DASH, ELLIPSIS, LOCKED_SAMPLE, MINUS, NEXT_SAMPLE
+from .level_grid import LevelGrid
+from .step_button import StepButton
+from .style import OWNED_COLOUR
 
-NO_PATH = "Choose a Path…"
+NO_PATH = f"Choose a Path{ELLIPSIS}"
 
 NAME_WIDTH = 200
 """Width of the ladders' name column, in pixels."""
+
+PAGE_MARGIN = 16
+"""A page's margin at the left and right, in pixels."""
 
 STAT_STEPS: dict[ThresholdStat, tuple[int, ...]] = {
     Stat.LIFE: (1, 3),
@@ -105,7 +115,7 @@ class SkillPage(QScrollArea):
         self._targets: list[tuple[Purchase, QWidget]] = []
         body = QWidget()
         layout = QVBoxLayout(body)
-        layout.setContentsMargins(16, 12, 16, 16)
+        layout.setContentsMargins(PAGE_MARGIN, 12, PAGE_MARGIN, 16)
         title = QLabel(tab_title(tab.category))
         title.setObjectName("pageTitle")
         layout.addWidget(title)
@@ -148,7 +158,10 @@ class SkillPage(QScrollArea):
                 note.setWordWrap(True)
                 layout.addWidget(note)
 
-            layout.addLayout(self._grid(section.ladders, []))
+            if _levelled(section.ladders):
+                layout.addWidget(self._level_grid(section.ladders))
+            else:
+                layout.addLayout(self._grid(section.ladders, []))
 
     def _path_picker(self, path: str | None) -> QWidget:
         """The Path followed: picking one sets it from creation (as in Basics)."""
@@ -167,23 +180,17 @@ class SkillPage(QScrollArea):
         return flow_widget([label, box])
 
     def _chip(self, choice: CastingChoice, chosen: bool) -> QToolButton:
-        """A list to choose: its name, where it stands in the order, its ritual
-        level and what is owned of it."""
+        """A list to choose: its name, where it stands in the order (e.g.
+        "Primary"), its ritual level and what is owned of it."""
         button = QToolButton()
-        facts = [
-            "blocked"
-            if choice.blocks
-            else "not learnt"
-            if choice.order is None
-            else f"order +{choice.order}"
-        ]
+        facts = [choice.place]
         if choice.ritual is not None:
             facts.append(f"ritual {choice.ritual}")
 
         if choice.owned:
             facts.append(f"{choice.owned} owned")
 
-        button.setText(f"{choice.name}\n{' · '.join(facts)}")
+        button.setText(f"{choice.name}\n{', '.join(facts)}")
         button.setAccessibleName(f"{choice.name} list")
         button.setToolTip(f"<b>{choice.name}</b><br>{escape(choice.note)}")
         button.setCheckable(True)
@@ -192,22 +199,36 @@ class SkillPage(QScrollArea):
         button.clicked.connect(lambda: self.choose.emit(choice.name))
         return button
 
+    def _level_grid(self, ladders: list[Ladder]) -> LevelGrid:
+        """Casting lines in level columns (`LevelGrid`)."""
+        lines = [
+            (
+                _name(ladder.title, ladder.note),
+                [self._step(ladder, i) for i in range(len(ladder.steps))],
+            )
+            for ladder in ladders
+        ]
+        return LevelGrid(lines, NAME_WIDTH)
+
     def _grid(self, ladders: list[Ladder], stats: list[StatRow]) -> QGridLayout:
-        """Ladders and stat rows, each a name and its steps."""
+        """Ladders and stat rows, each a name and its steps, with a faint rule
+        between rows (a ladder may wrap onto several lines)."""
+        rows: list[tuple[QLabel, QWidget]] = [
+            (_name(ladder.title, ladder.note), self._ladder(ladder))
+            for ladder in ladders
+        ]
+        rows += [(_name(stat.title, None), self._stat(stat)) for stat in stats]
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(6)
+        grid.setVerticalSpacing(5)
         grid.setColumnMinimumWidth(0, NAME_WIDTH)
         grid.setColumnStretch(1, 1)
-        for row, ladder in enumerate(ladders):
-            grid.addWidget(
-                _name(ladder.title, ladder.note), row, 0, Qt.AlignmentFlag.AlignTop
-            )
-            grid.addWidget(self._ladder(ladder), row, 1)
+        for number, (name, steps) in enumerate(rows):
+            if number:
+                grid.addWidget(_rule(), 2 * number - 1, 0, 1, 2)
 
-        for offset, stat in enumerate(stats):
-            grid.addWidget(_name(stat.title, None), len(ladders) + offset, 0)
-            grid.addWidget(self._stat(stat), len(ladders) + offset, 1)
+            grid.addWidget(name, 2 * number, 0, Qt.AlignmentFlag.AlignTop)
+            grid.addWidget(steps, 2 * number, 1)
 
         return grid
 
@@ -275,19 +296,13 @@ class SkillPage(QScrollArea):
         buttons = [self._step(ladder, i) for i in range(len(ladder.steps))]
         return flow_widget(list(buttons))
 
-    def _step(self, ladder: Ladder, index: int) -> QToolButton:
+    def _step(self, ladder: Ladder, index: int) -> StepButton:
         """One step's button: what it is, what it costs, and what a click does."""
         step = ladder.steps[index]
-        button = QToolButton()
-        cost = "–" if step.cost is None else f"{step.cost} CP"
-        if step.level is not None:
-            cost = f"L{step.level} · {cost}"
-
+        cost = DASH if step.cost is None else f"{step.cost} CP"
         label = step.label or ("Owned" if step.owned else "Buy")
-        mark = {"request": " REF", "approval": " !"}.get(_flag(step), "")
-        button.setText(f"{label}{mark}\n{cost}")
+        button = StepButton(label, cost, step.tag, step.level)
         button.setProperty("status", _status_property(ladder, index))
-        button.setProperty("flag", _flag(step))
         button.setToolTip(_tooltip(ladder, index))
         button.setAccessibleName(step.name)
         self._targets.append((step.purchase, button))
@@ -329,7 +344,7 @@ class SkillPage(QScrollArea):
         """A button removing the last `count` points bought (if there are as
         many)."""
         button = QToolButton()
-        button.setText(f"−{count}")
+        button.setText(f"{MINUS}{count}")
         button.setAccessibleName(f"{stat.title}: {count} less")
         button.setToolTip(f"Remove the last {_points(count)} bought.")
         last = stat.indexes[-count:]
@@ -352,41 +367,56 @@ class SkillPage(QScrollArea):
         return button
 
 
-def _legend() -> QWidget:
-    """What the step colours and marks mean."""
-    samples: list[QWidget] = []
-    for text, status in (("Owned", "owned"), ("Next", "next"), ("Locked", "locked")):
-        sample = QToolButton()
-        sample.setText(text)
-        sample.setProperty("status", status)
-        sample.setEnabled(status != "locked")
-        sample.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        samples.append(sample)
-
-    note = QLabel(
-        "! needs approval · REF needs the Character Ref · click a later step to buy "
-        "every step up to it, an owned step to remove it and those above"
+def _legend() -> QLabel:
+    """What the step colours and tags mean, on one line of plain text (samples
+    that aren't buttons, so they don't look clickable)."""
+    owned = (
+        f"<span style='background:{OWNED_COLOUR}; color:white'>&nbsp;Owned&nbsp;</span>"
     )
-    note.setObjectName("muted")
-    note.setWordWrap(True)
-    holder = QWidget()
-    layout = QVBoxLayout(holder)
-    layout.setContentsMargins(0, 0, 0, 6)
-    layout.addWidget(flow_widget(samples, spacing=8))
-    layout.addWidget(note)
-    return holder
+    next_ = (
+        f"<span style='color:{OWNED_COLOUR}; font-weight:600'>{NEXT_SAMPLE} Next</span>"
+    )
+    legend = QLabel(
+        f"{owned} &nbsp; {next_} &nbsp; {LOCKED_SAMPLE} Locked. &nbsp; Tags: REF "
+        "needs the Character Ref, ! needs approval, R40 needs Rank 40. Click a later "
+        "step to buy every step up to it, or an owned step to remove it and those "
+        "above."
+    )
+    legend.setObjectName("muted")
+    legend.setWordWrap(True)
+    return legend
+
+
+def _levelled(ladders: list[Ladder]) -> bool:
+    """Whether every step of these ladders is a casting with a level (a section
+    shown in level columns)."""
+    return bool(ladders) and all(
+        step.level is not None for ladder in ladders for step in ladder.steps
+    )
 
 
 def _heading(text: str) -> QLabel:
-    """A heading over a section of the page."""
+    """A heading over a section of the page: semibold and muted, so the ladders
+    lead (sentence case: all-capital labels read as template chrome; design
+    guidance)."""
     label = QLabel(text)
     label.setObjectName("sectionTitle")
     return label
 
 
+def _rule() -> QFrame:
+    """A faint line between two rows."""
+    rule = QFrame()
+    rule.setObjectName("rowRule")
+    rule.setFixedHeight(1)
+    return rule
+
+
 def _name(title: str, note: str | None) -> QLabel:
-    """A ladder's name, with its cost formula under it if it has one."""
-    label = QLabel(title if note is None else f"{title}<br><small>{note}</small>")
+    """A ladder's name, with its cost formula under it (muted) if it has one."""
+    muted = QApplication.palette().color(QPalette.ColorRole.PlaceholderText).name()
+    formula = f"<br><span style='color:{muted}; font-weight:400'>{note}</span>"
+    label = QLabel(title if note is None else f"{title}{formula}")
     label.setObjectName("ladderName")
     label.setWordWrap(True)
     label.setMaximumWidth(NAME_WIDTH)
@@ -410,17 +440,6 @@ def _status_property(ladder: Ladder, index: int) -> str:
 
     first = next((i for i, s in enumerate(ladder.steps) if not s.owned), None)
     return "next" if index == first else "available"
-
-
-def _flag(step: Step) -> str:
-    """The mark on a step: "request", "approval" (another warning), or none."""
-    if step.owned:
-        return ""
-
-    if step.request:
-        return "request"
-
-    return "approval" if step.warnings else ""
 
 
 def _tooltip(ladder: Ladder, index: int) -> str:

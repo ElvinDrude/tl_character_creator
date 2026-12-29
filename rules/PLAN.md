@@ -1664,8 +1664,66 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
 8. **The Planner view**, then polish (keyboard, accessibility, About / licences).
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
-Bryntag, against `design/mockup.html`). Not scheduled yet; the first four were
-offered to be done next, before steps 5-7 add more ladders:
+Bryntag, against `design/mockup.html`). The first four are done (2026-12-28,
+reviewed 2026-12-29): list buttons say "Primary" / "Secondary" / "The Path" /
+"Principle +1" / "Blocked" (`CastingChoice.place`) and keep their font when
+chosen; step buttons (`step_button.StepButton`) paint a bold label over a muted cost
+with a corner tag (`Step.tag`: `R40` from the engine's Rank to learn block, which
+now carries the Rank as `Finding.rank`; `LOCK`; `REF`; `!`), with no orange
+borders (child labels in each button doubled a page's build time, so the button
+paints them); a dashed rule between rows, section headings small, upper case and
+muted, the legend one line of text; muted text is the text colour 62% of the way
+from the window's (`style.muted`, about 5.9:1, was about 3.9:1), applied as the
+palette's placeholder colour; History is the second tab (eliding the tab titles to
+fit instead cut them to "Ma…", so the bar still scrolls). Then (user's two
+ideas, checked against the design guidance; done, 2026-12-29):
+- *Tabs wrap* (`gui.wrapping_tabs.WrappingTabs`, replacing the left `QTabWidget`,
+  whose bar has one row): the titles flow onto more rows as the panel narrows
+  (two at 1440 px, one above about 1800), none hidden; the order never changes
+  (multi-row tabs that move the chosen row lose the user's place), the chosen tab
+  marked by its fill; Ctrl+Tab / Ctrl+PgUp / PgDn and Left / Right switch tabs.
+- *Level columns for castings* (`gui.level_grid.LevelGrid`): a castings section is
+  a table, one column per level 0-10 (no line has two castings of one level),
+  equal cells so columns line up and gaps show skipped levels. Forcing every
+  ladder onto one row didn't fit (an 11-level line needs about 750 px, a row had
+  about 560); the grid fits its width instead: names beside the columns (about
+  1650 px and up), names above them (1440), or wrapped at the same column in
+  every line with the level back in each cell (narrower). Tags now sit across the
+  button's top edge (as in the mockup), so they take no width; casting labels drop
+  the line's own name and give multipliers as factors (Grip: (T), (R), ×2 (T)
+  ...; Strength: ×1 to ×5), longer ones cut short with the full name in the
+  tooltip. Other tabs keep their wrapping ladders (they fit).
+- Section headings are sentence case, and list buttons and the legend use commas
+  and sentences, not "·" (the guidance names all-capital labels and dot-joined
+  facts as template tells).
+- *Window size* (user, 2026-12-29): the app opens at the size its panels need at
+  their widest (`MainWindow.fit_to` the screen's room, from `run_window`): the left
+  panel wide enough for the tab titles on one row and any castings table with its
+  names beside its columns (about 1150-1250 px, the titles deciding), the sheet
+  580 px, 980 px tall; on a 1920 x 1040 screen no tab wraps and no ladder wraps,
+  for every golden save. On a smaller screen it takes the screen, the left panel
+  giving way first (the sheet keeps 420 px). The closed findings bar no longer
+  sets the sheet's least width (a long finding made it 672 px): its text is cut
+  to fit, in full in its tooltip, the caret first.
+- *Tabs drawn as tabs* (user, 2026-12-29: the left titles as buttons beside the
+  sheet's real tabs were jarring): each title is drawn by the style as a tab
+  (`wrapping_tabs.TabButton`, the style's `CE_TabBarTab`, sized as
+  `QTabBar.tabSizeHint`), touching its neighbours, its ends by where it sits in its
+  row, on a base line per row (`PE_FrameTabBarBase`), so the left and right tabs
+  look the same in any style or theme. Wrapped, the rows stack as tab rows. The
+  character sheet's tabs are `WrappingTabs` too (user), so both panels' tabs are
+  drawn the same way and line up.
+- *Code review* (user, 2026-12-29): a School's or Sect's place by its surcharge is
+  the rules' (`rules.paths.order_place`, beside `casting_order`), named past
+  Tertiary as the pages do ("his fourth School", Circle and Temples): Fourth,
+  Fifth ... The window's characters outside ASCII (a times sign, a minus sign, a
+  dash, an ellipsis, a middle dot, the findings bar's marks, the legend's samples)
+  are named in `gui.glyphs`, written as escapes, so the GUI's source is ASCII and
+  says which character it means (several look like ASCII ones); ruff's RUF001-003
+  now flag look-alikes written literally (the few strings quoting the site's own
+  characters are marked `noqa` with why). The style sheet is its own file,
+  `gui/style.qss` (read by `gui.style`), so editors show it as CSS.
+The rest are not scheduled yet:
 1. *List buttons* (schools / Paths / Sects): the checked one is bold but sized for
    regular text, so it elides ("order +…3 owned"): a bug. Mark checked by border and
    background only, and say "Primary / Secondary" on the button, as the mockup did and
@@ -1703,7 +1761,8 @@ lists explained on hover; Show; the guild card; History's merged rows and runnin
 total; findings rows with Show / Approve.
 
 **M8: Packaging and CI:** PyInstaller single executable per OS via a GitHub Actions matrix;
-bundled data plus an override location for newer data files.
+bundled data plus an override location for newer data files. Bundle `gui/style.qss` with the code too (read from
+beside `gui/style.py`, as `data/` is from beside `rules/`).
 
 Qt licensing (2026-12-27): PySide6 is LGPL v3, so the app can stay Apache-2.0 (PyQt6's
 GPL v3 would make the distributed program GPL, or need a paid licence). Shipping it means:

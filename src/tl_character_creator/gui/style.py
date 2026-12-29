@@ -1,73 +1,47 @@
-"""The window's style sheet: the mockup's look (`design/mockup.html`) in Qt terms.
-
-The window's frame and title bar are the window manager's, not Qt's: the border here
-is drawn just inside the window, along its sides and bottom (a top edge would show
-as a line under the title bar).
-
-Colours come from the palette where they can (`palette(...)`), so the light and dark
-system themes both work; the few fixed colours (owned steps, warnings) read on either.
+"""The window's style: the mockup's look (`design/mockup.html`) in Qt terms. The
+style sheet itself is `style.qss`, beside this module (where the IDE can show it as
+CSS); this module loads it, and makes the palette's muted colour readable (`muted`).
 """
 
-STYLE = """
-QMainWindow { border: 1px solid palette(dark); border-top: none; }
-QFrame#sheet {
-    background: palette(window);
-    border: 2px solid #2e6a4e;
-    border-radius: 10px;
-}
-QFrame#sheet[flash="true"] { border: 3px solid #c0392b; background: palette(base); }
-QLabel#sheetTitle { font-size: 15pt; font-weight: 600; }
-QLabel#sheetText { font-size: 11pt; }
-QSplitter::handle:horizontal { background: palette(dark); margin: 0 3px; }
-QSplitter::handle:horizontal:hover { background: #2e6a4e; margin: 0 2px; }
-QSplitter::handle:vertical { background: palette(dark); margin: 3px 0; }
-QSplitter::handle:vertical:hover { background: #2e6a4e; margin: 2px 0; }
-QLabel#pageTitle { font-size: 13pt; font-weight: 600; }
-QLabel#sectionTitle { font-size: 11pt; font-weight: 600; margin-top: 10px; }
-QToolButton[chip="true"] {
-    border: 1px solid palette(mid);
-    border-radius: 6px;
-    padding: 3px 10px;
-    background: palette(base);
-}
-QToolButton[chip="true"]:checked { border: 2px solid #2e6a4e; font-weight: 600; }
-QLabel#muted, QLabel#ladderName small { color: palette(placeholder-text); }
-QLabel#ladderName { font-weight: 500; }
-QWidget#summary { border-bottom: 1px solid palette(mid); }
-QLabel#statPoints { min-width: 36px; font-weight: 600; }
+from pathlib import Path
 
-QToolButton[status] {
-    border: 1px solid palette(mid);
-    border-radius: 6px;
-    padding: 3px 8px;
-    min-width: 52px;
-    background: palette(base);
-    text-align: left;
-}
-QToolButton[status]:hover { border-color: #2e6a4e; }
-QToolButton[status="owned"] {
-    background: #2e6a4e;
-    color: white;
-    border-color: #2e6a4e;
-}
-QToolButton[status="next"] { border: 2px solid #2e6a4e; }
-QToolButton[status="locked"] { color: palette(placeholder-text); border-style: dashed; }
-QToolButton[flag="approval"] { border-color: #b7791f; }
-QToolButton[flag="request"] { border: 2px solid #b7791f; }
-QToolButton[found="true"], QLabel[found="true"] { border: 3px solid #c0392b; }
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import QApplication
 
-QFrame#finding { border-left: 4px solid #33597f; background: palette(base); }
-QFrame#finding[severity="block"] { border-left-color: #c0392b; }
-QFrame#finding[severity="warning"] { border-left-color: #b7791f; }
-QFrame#finding[severity="approved"] { border-left-color: palette(mid); }
-QFrame#finding[severity="approved"] QLabel { color: palette(placeholder-text); }
-QLabel#findingTag { font-size: 8pt; font-weight: 700; min-width: 64px; }
+STYLE_FILE = Path(__file__).with_name("style.qss")
+"""The style sheet (bundled with the code, as the rules data is)."""
 
-QToolButton#findingsBar {
-    border: none;
-    border-top: 1px solid palette(mid);
-    padding: 6px 12px;
-    text-align: left;
-    background: palette(window);
-}
-"""
+STYLE = STYLE_FILE.read_text(encoding="utf-8")
+"""The style sheet's text."""
+
+OWNED_COLOUR = "#2e6a4e"
+"""Owned steps, and the accent (white text on it: about 6.9:1); `style.qss` has
+it too."""
+
+MUTED_SHARE = 0.62
+"""How much of the text colour muted text keeps (the rest is the background's):
+enough for WCAG AA's 4.5:1 on the window colour (the default placeholder colour
+was about 3:1)."""
+
+
+def muted(palette: QPalette) -> QColor:
+    """The colour for muted text: the text colour, part way to the window's."""
+    text = palette.color(QPalette.ColorRole.WindowText)
+    window = palette.color(QPalette.ColorRole.Window)
+    share = MUTED_SHARE
+    return QColor(
+        round(text.red() * share + window.red() * (1 - share)),
+        round(text.green() * share + window.green() * (1 - share)),
+        round(text.blue() * share + window.blue() * (1 - share)),
+    )
+
+
+def apply_style(app: QApplication) -> None:
+    """Give the application the window's style: its muted colour, then the style
+    sheet."""
+    palette = app.palette()
+    for group in (QPalette.ColorGroup.Active, QPalette.ColorGroup.Inactive):
+        palette.setColor(group, QPalette.ColorRole.PlaceholderText, muted(palette))
+
+    app.setPalette(palette)
+    app.setStyleSheet(STYLE)

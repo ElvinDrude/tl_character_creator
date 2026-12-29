@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication
 from ..character import Replayer
 from ..engine import CostEngine
 from ..rules import load_curation, load_dataset
-from .style import STYLE
+from .style import apply_style
 from .window import APP_NAME, run_window
 
 
@@ -25,7 +25,7 @@ def main(args: Sequence[str] | None = None) -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
     assert isinstance(app, QApplication)
     app.setApplicationName(APP_NAME)
-    app.setStyleSheet(STYLE)
+    apply_style(app)
     replayer = Replayer(CostEngine(load_dataset(), load_curation()))
     window = run_window(replayer, options.file)
     window.show()

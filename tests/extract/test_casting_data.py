@@ -110,7 +110,7 @@ def test_descriptions(data: DataSet) -> None:
     fire = data.casting_list("Fire")
     assert fire.entry("Fire Dart 6").description == "Fire Dart <n>"
     dart = fire.description("Fire Dart <n>")
-    assert (dart.range, dart.duration, dart.power) == ("20’", "Instantaneous", "Fire")
+    assert (dart.range, dart.duration, dart.power) == ("20’", "Instantaneous", "Fire")  # noqa: RUF001 (the site's foot mark)
     death = data.casting_list("Death")
     assert death.description("Permanent Enervate").prerequisite == "Drain Life 68"
     # Explicit prerequisite is in addition to the row chain.
