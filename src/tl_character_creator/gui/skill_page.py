@@ -47,7 +47,7 @@ from .flow import flow_widget
 from .glyphs import DASH, ELLIPSIS, LOCKED_SAMPLE, MINUS, NEXT_SAMPLE, TIMES
 from .level_grid import LevelGrid
 from .step_button import TAG_RISE, StepButton
-from .style import OWNED_COLOUR
+from .style import OWNED_COLOUR, accent_line
 
 NO_PATH = f"Choose a Path{ELLIPSIS}"
 
@@ -134,7 +134,7 @@ class SkillPage(QScrollArea):
         title = QLabel(tab_title(tab.category))
         title.setObjectName("pageTitle")
         layout.addWidget(title)
-        layout.addWidget(_legend())
+        layout.addWidget(_legend(self.palette()))
         if tab.kind is not None:
             self._casting_lists(tab, layout)
             layout.addWidget(_heading(f"Other {tab.category.lower()} skills"))
@@ -483,14 +483,16 @@ class SkillPage(QScrollArea):
         return button
 
 
-def _legend() -> QLabel:
+def _legend(palette: QPalette) -> QLabel:
     """What the step colours and tags mean, on one line of plain text (samples
-    that aren't buttons, so they don't look clickable)."""
+    that aren't buttons, so they don't look clickable); "Next" in the accent's line
+    colour for the theme (`palette`)."""
     owned = (
         f"<span style='background:{OWNED_COLOUR}; color:white'>&nbsp;Owned&nbsp;</span>"
     )
     next_ = (
-        f"<span style='color:{OWNED_COLOUR}; font-weight:600'>{NEXT_SAMPLE} Next</span>"
+        f"<span style='color:{accent_line(palette)}; font-weight:600'>"
+        f"{NEXT_SAMPLE} Next</span>"
     )
     legend = QLabel(
         f"{owned} &nbsp; {next_} &nbsp; {LOCKED_SAMPLE} Locked. &nbsp; Tags: REF "

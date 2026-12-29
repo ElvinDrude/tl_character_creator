@@ -1870,9 +1870,12 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    `gui/licences/`, as the PySide6 and shiboken6 packages don't carry them) and
    About (version, rules snapshot, Apache-2.0, the source, and the Qt / PySide6
    LGPL notice with links to their source; `gui.about`, `gui.licences`). The
-   project's GitHub link was misspelt (dashes). Found, not done yet: in a dark
-   theme the accent green as a line or text (the next step's border, "Next") is
-   too faint (about 2:1).
+   project's GitHub link was misspelt (dashes). Committed (`1461887`). Then: in a
+   dark theme the accent green as a line or text (the next step's border, "Next",
+   a chosen list, an open location, the default button) was too faint (about
+   2:1): `style.qss` has it as `@accent-line`, which `style.style_sheet` fills in
+   for the theme (the owned green in a light one, `#6cc195` in a dark one, about
+   6.5:1); fills keep the owned green (white text on it about 6.4:1).
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
 Bryntag, against `design/mockup.html`). The first four are done (2026-12-28,

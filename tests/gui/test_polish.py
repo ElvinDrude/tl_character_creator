@@ -15,7 +15,7 @@ from tl_character_creator.gui.licences import components
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.sheet_page import CaseTable
 from tl_character_creator.gui.step_button import StepButton
-from tl_character_creator.gui.style import STYLE
+from tl_character_creator.gui.style import style_sheet
 from tl_character_creator.gui.window import MainWindow
 
 
@@ -133,7 +133,7 @@ def test_tab_leaves_a_what_if_table(qapp: object):
 def test_the_focus_is_drawn(window: MainWindow):
     """A step button, a push button and a tab title look different with the
     keyboard focus (a border set by the style sheet hid the style's own mark)."""
-    window.setStyleSheet(STYLE)  # the window's style (the tests' app has none)
+    window.setStyleSheet(style_sheet(window.palette()))  # (the tests' app has none)
     window.skill_tabs.setCurrentIndex(2)
     QApplication.processEvents()
     step = next(x for x in window.findChildren(StepButton) if x.isVisible())

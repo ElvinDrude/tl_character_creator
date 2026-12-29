@@ -4,7 +4,15 @@ their text."""
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
 
-from tl_character_creator.gui.style import STYLE, muted
+from tl_character_creator.gui.style import (
+    ACCENT_LINE_DARK,
+    LINE_TOKEN,
+    OWNED_COLOUR,
+    STYLE,
+    accent_line,
+    muted,
+    style_sheet,
+)
 
 
 def luminance(colour: QColor) -> float:
@@ -54,3 +62,27 @@ def test_a_chosen_list_button_keeps_its_font():
     checked = STYLE[STYLE.index('QToolButton[chip="true"]:checked') :]
     rule = checked[: checked.index("}")]
     assert "font" not in rule
+
+
+def test_the_accent_line_reads_in_either_theme(qapp: object):
+    """The accent as a line or text (the next step's border, the legend's "Next")
+    reaches 4.5:1 on the window in a light theme and a dark one: the owned green
+    was about 2:1 on a dark window. Fills keep the owned green (white text on it
+    reads in both)."""
+    light = QApplication.palette()
+    light.setColor(QPalette.ColorRole.Window, QColor("#efefef"))
+    dark = QPalette(light)
+    dark.setColor(QPalette.ColorRole.Window, QColor("#2b2b2b"))
+    assert (accent_line(light), accent_line(dark)) == (OWNED_COLOUR, ACCENT_LINE_DARK)
+    for palette in (light, dark):
+        window = palette.color(QPalette.ColorRole.Window)
+        assert contrast(QColor(accent_line(palette)), window) >= 4.5
+
+    sheet = style_sheet(dark)
+    assert LINE_TOKEN not in sheet
+    assert (
+        f'QToolButton[status="next"] {{ border: 2px solid {ACCENT_LINE_DARK}; }}'
+        in sheet
+    )
+    assert f'QToolButton[status="owned"] {{ background: {OWNED_COLOUR};' in sheet
+    assert contrast(QColor("white"), QColor(OWNED_COLOUR)) >= 4.5
