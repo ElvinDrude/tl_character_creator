@@ -18,6 +18,15 @@ from ..rules.names import chain_name
 from .state import CharacterCheck, CharacterState, EventFinding, block
 
 
+def level_cap(choice: Choice, state: CharacterState) -> int | None:
+    """The most a pick's level can be now, for a choice whose picks name a level
+    (e.g. an Amazon's Fabled ability: 2 per 20 Ranks); None for other choices."""
+    if choice.level is None:
+        return None
+
+    return amount_value(choice.level, state.guild_rank or 1, state.rank)
+
+
 def pick_findings(
     choice: Choice, value: ChoiceValue | None, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
@@ -45,8 +54,8 @@ def pick_findings(
     if value is None:
         return findings
 
-    if choice.level is not None and value.level is not None:
-        cap = amount_value(choice.level, state.guild_rank or 1, state.rank)
+    cap = level_cap(choice, state)
+    if cap is not None and value.level is not None:
         if value.level > cap:
             findings.append(
                 block(CharacterCheck.GUILD, f"level {value.level} is above {cap} now")

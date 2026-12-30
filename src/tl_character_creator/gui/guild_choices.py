@@ -10,6 +10,7 @@ from pydantic import Field
 
 from ..character import MakeChoice, Replay
 from ..character.abilities import describe_value
+from ..character.choices import level_cap
 from ..character.gladiator_points import daily_power_armour, gladiator_points
 from ..engine import CostEngine
 from ..rules.effects import Choice, ChoiceTiming, DailyPowerArmour, ValueKind
@@ -64,6 +65,9 @@ class GuildChoice(FrozenModel):
     to set, not a list of picks (user, 2026-12-29). None for other choices."""
     amount_note: str | None = None
     """What the number costs (e.g. "costs 5 of 8 Gladiator Points")."""
+    level: int | None = None
+    """For a choice whose picks name a level as well as their value (an Amazon's
+    Fabled ability): the most it can be now. None for other choices."""
 
 
 def choice_label(choice: str) -> str:
@@ -114,6 +118,7 @@ def guild_choices(replay: Replay, engine: CostEngine, joined: int) -> list[Guild
                 picks=picks,
                 amount=amount,
                 amount_note=note,
+                level=level_cap(choice, state),
             )
         )
 

@@ -324,3 +324,26 @@ def test_the_number_keeps_the_focus(gladiator: MainWindow):
     QApplication.processEvents()
     focused = QApplication.focusWidget()
     assert focused is power_armour_box(gladiator)
+
+
+def test_a_levelled_choice_asks_for_its_level(qapp: object, replayer: Replayer):
+    """An Amazon's Fabled ability names a level as well as the ability, at most
+    the Rank allows (Rank 40: 4): the card asks for it, so the pick isn't blocked
+    for want of one (it only took text, and every pick was "say the level")."""
+    session = Session.new(replayer, "Smyrna", "Amazon", ["Battlestrider"])
+    session.set_cp_earned(400)
+    window = MainWindow(session)
+    click(window, "Choose Fabled ability")
+    sheet = window.dialog
+    assert sheet is not None
+    form = sheet.findChild(GuildChoiceForm)
+    assert form is not None and form.text is not None and form.level is not None
+    assert (form.level.minimum(), form.level.maximum()) == (0, 4)
+    form.text.setText("Camouflage")
+    form.level.setValue(2)
+    sheet.button("Choose").click()
+    events = window.session.character.events
+    assert events[-1] == MakeChoice(
+        choice="amazon_fabled_ability", value=ChoiceValue(text="Camouflage", level=2)
+    )
+    assert window.session.replay.results[-1].findings == []

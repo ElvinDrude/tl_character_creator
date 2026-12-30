@@ -40,6 +40,7 @@ class GuildChoiceForm(QWidget):
         self.option: QComboBox | None = None
         self.text: QLineEdit | None = None
         self.number: QSpinBox | None = None
+        self.level: QSpinBox | None = None
         self.values: QComboBox | None = None
         self._values: list[ChoiceValue] = []
         form = QFormLayout(self)
@@ -70,6 +71,13 @@ class GuildChoiceForm(QWidget):
             self.values.addItems([describe_value(v) for v in self._values])
             form.addRow("Chain" if kind is ValueKind.CHAIN else "Skill", self.values)
 
+        if choice.level is not None and kind is not ValueKind.LEVEL:
+            self.level = QSpinBox()
+            self.level.setRange(0, max(choice.level, 0))
+            self.level.setValue(self.level.maximum())
+            self.level.setAccessibleName("Level")
+            form.addRow("Level", self.level)
+
         for box in (self.option, self.values):
             if box is not None:
                 box.currentIndexChanged.connect(self.changed)
@@ -77,8 +85,9 @@ class GuildChoiceForm(QWidget):
         if self.text is not None:
             self.text.textChanged.connect(self.changed)
 
-        if self.number is not None:
-            self.number.valueChanged.connect(self.changed)
+        for spin in (self.number, self.level):
+            if spin is not None:
+                spin.valueChanged.connect(self.changed)
 
         first: Any = self.option or self.text or self.number or self.values
         if first is not None:
@@ -102,6 +111,9 @@ class GuildChoiceForm(QWidget):
                 return None
 
             value = self._values[index]
+
+        if self.level is not None and value is not None:
+            value = value.model_copy(update={"level": self.level.value()})
 
         return MakeChoice(choice=self._choice.id, option=option, value=value)
 
