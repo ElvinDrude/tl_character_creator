@@ -1,5 +1,5 @@
-[![CI](https://github.com/ElvinDrude/tl-character-creator/actions/workflows/ci.yml/badge.svg)](https://github.com/ElvinDrude/tl-character-creator/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/ElvinDrude/tl-character-creator/branch/main/graph/badge.svg)](https://codecov.io/gh/ElvinDrude/tl-character-creator)
+[![CI](https://github.com/ElvinDrude/tl_character_creator/actions/workflows/ci.yml/badge.svg)](https://github.com/ElvinDrude/tl_character_creator/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/ElvinDrude/tl_character_creator/branch/main/graph/badge.svg)](https://codecov.io/gh/ElvinDrude/tl_character_creator)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -7,26 +7,114 @@
 
 Create characters or monsters for the TonyLARP system
 
-This is where you should write a short paragraph that describes what your module does,
-how it does it, and why people should use it.
+A desktop character creator for the [TonyLARP](https://www.bathlarp.co.uk) rules used
+by BathLARP. Pick a race, class (or multi-class) and guild, then buy skills, spells,
+miracles and equipment: the app prices every purchase from the rules' cost tables,
+checks prerequisites and restrictions, and keeps a running character sheet (Life,
+Mana, Standing, weapon damage, armour protection and more). A character is kept as a
+history of events (bought a skill, joined a guild, changed class), so each purchase is
+priced by whatever applied at the time. The rules data is generated from a snapshot
+of the rules pages on the BathLARP site, so the app can be brought up to date when the
+rules change.
 
 What            | Where
 :---:           | :---:
-Source          | <https://github.com/ElvinDrude/tl-character-creator>
-Releases        | <https://github.com/ElvinDrude/tl-character-creator/releases>
+Source          | <https://github.com/ElvinDrude/tl_character_creator>
+Releases        | <https://github.com/ElvinDrude/tl_character_creator/releases>
+Rules           | <https://www.bathlarp.co.uk>
 
-This is where you should put some images or code snippets that illustrate
-some relevant examples. If it is a library then you might put some
-introductory code here:
+## Installation
 
-```python
-from tl_character_creator import __version__
+### Windows and Linux: the standalone app
 
-print(f"Hello tl_character_creator {__version__}")
+No Python needed. From the
+[Releases](https://github.com/ElvinDrude/tl_character_creator/releases) page, download
+the zip for your system (`tl-character-creator-<version>-windows-<machine>.zip` or
+`tl-character-creator-<version>-linux-<machine>.zip`) and unzip it anywhere. Then run:
+
+- **Windows:** `TonyLARP Character Creator.exe` in the `TonyLARP Character Creator`
+  folder.
+- **Linux:** `TonyLARP Character Creator` in the `TonyLARP Character Creator` folder.
+  Desktop systems normally have the libraries Qt needs; on a minimal system install
+  them first (e.g. on Debian or Ubuntu):
+
+  ```sh
+  sudo apt-get install libgl1 libegl1 libx11-6 libdbus-1-3 libfontconfig1 \
+      libfreetype6 libxkbcommon0 fonts-dejavu-core
+  ```
+
+Keep the folder together: the program needs the files beside it. The `README.txt` in
+the folder explains how to swap in newer rules data.
+
+### macOS
+
+There is no ready-made macOS download at the moment. Either install from source (below)
+or build the app yourself:
+
+```sh
+uv run --locked --no-dev --group package python packaging/build.py
 ```
 
-Or if it is a commandline tool then you might put some example commands here:
+This puts `TonyLARP Character Creator.app` and a zip of it in `dist/`. The app isn't
+signed, so the first time right-click (or Control-click) it and choose **Open**.
 
+### Any platform: from source
+
+You need [uv](https://docs.astral.sh/uv/) (or Python 3.11 or newer with `pip`) and
+[git](https://git-scm.com/):
+
+```sh
+git clone https://github.com/ElvinDrude/tl_character_creator.git
+cd tl_character_creator
+uv run tl-character-creator-gui
 ```
-python -m tl_character_creator --version
+
+With `pip` instead of uv, in a virtual environment:
+
+```sh
+pip install .
+tl-character-creator-gui
 ```
+
+On Linux, Qt may need the system libraries listed above.
+
+## Using it
+
+Open the app, or open it on a saved character:
+
+```sh
+tl-character-creator-gui "My Character.yaml"
+```
+
+Characters are saved as YAML files from the File menu. To check that the rules data
+can be read without opening a window:
+
+```sh
+tl-character-creator-gui --check-data
+```
+
+Character sheets written by hand (see [tests/characters](tests/characters/README.md))
+can be checked against the app's prices:
+
+```sh
+python -m tl_character_creator.sheets tests/characters/kelvor.yaml   # -v shows every line
+```
+
+## Development
+
+```sh
+uv sync            # the app plus the test and lint tools
+uv run tox -p      # pre-commit, type checking and the tests, in parallel
+```
+
+`tox` runs the environments set up in `pyproject.toml` (`pre-commit`, `type-checking`
+and `tests`), as CI does; run one with e.g. `uv run tox -e tests`.
+
+On Linux the GUI tests need Qt's system libraries (listed above); they draw offscreen,
+so no display is needed.
+
+- `rules/` holds the snapshot of the rules pages, the plan (`rules/PLAN.md`) and the
+  rulings on unclear rules (`rules/RULINGS.md`); `rules/README.md` lists the tools that
+  re-fetch the rules and regenerate the app's data.
+- `packaging/` builds the standalone app (`packaging/build.py`). Pushing a release tag
+  builds the Windows and Linux zips and attaches them to the GitHub Release.
