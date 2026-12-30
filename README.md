@@ -33,8 +33,11 @@ the zip for your system (`tl-character-creator-<version>-windows-<machine>.zip` 
 `tl-character-creator-<version>-linux-<machine>.zip`) and unzip it anywhere. Then run:
 
 - **Windows:** `TonyLARP Character Creator.exe` in the `TonyLARP Character Creator`
-  folder.
+  folder. The app isn't signed, so the first time Windows SmartScreen warns that it
+  "protected your PC": choose **More info**, then **Run anyway**.
 - **Linux:** `TonyLARP Character Creator` in the `TonyLARP Character Creator` folder.
+  It's built on Ubuntu 24.04, so it may not run on older distributions (it needs glibc
+  2.39 or newer); install from source there instead.
   Desktop systems normally have the libraries Qt needs; on a minimal system install
   them first (e.g. on Debian or Ubuntu):
 

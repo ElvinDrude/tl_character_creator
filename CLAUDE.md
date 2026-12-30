@@ -47,6 +47,11 @@ The golden saves (`tests/saves/golden/`, the transcribed characters) must keep t
 totals: if a change alters them, tell the user what changed and why before regenerating
 them (`python -m tests.saves.golden`).
 
+The save file format is frozen (user, 2026-12-30, for the first release): users' saved
+characters must keep loading. Any change to it bumps `SAVE_FORMAT_VERSION`
+(`saves/migrations.py`) and adds the step in `MIGRATIONS` that turns a file of the old
+version into the new one, with a test that loads an old-version file.
+
 The fuzz tests (`tests/saves/test_fuzzing.py`, Hypothesis) try a few examples per run;
 after changing the replay or the character sheet, also run them with
 `--hypothesis-profile=search`.
