@@ -10,6 +10,7 @@ Sacrifice once Heroic Sacrifice is gained: R230).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from ...engine import CostEngine
@@ -44,8 +45,14 @@ class AbilityInUse:
         """How it's shown, with what it adds to these stats: "Noble Sacrifice (15
         minutes, then the Bladesinger dies): +2 Dexterity, +1 Toughness"."""
         parts = [f"+{self.level(s)} {s.title()}" for s in stats if self.level(s)]
-        added = f": {', '.join(parts)}" if parts else ""
-        return f"{self.ability} ({self.duration}){added}"
+        return ability_label(self.ability, self.duration, parts)
+
+
+def ability_label(ability: str, duration: str, parts: Sequence[str] = ()) -> str:
+    """An ability in use as a what-if row shows it: its name, how long it lasts,
+    and what it adds (e.g. "Gladiator's Strength (1 hour): +2 Normal damage")."""
+    added = f": {', '.join(parts)}" if parts else ""
+    return f"{ability} ({duration}){added}"
 
 
 def abilities_in_use(state: CharacterState, engine: CostEngine) -> list[AbilityInUse]:

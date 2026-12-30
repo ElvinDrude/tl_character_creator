@@ -16,14 +16,13 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSizePolicy,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from ..engine import Severity
 from .glyphs import CLOSED_MARK, OPEN_MARK
-from .view import FindingRow
+from .view import FindingRow, counts_text
 
 QWIDGETSIZE_MAX = (1 << 24) - 1
 """Qt's largest widget size (no limit)."""
@@ -52,9 +51,8 @@ class FindingsPanel(QWidget):
         """An empty, closed panel."""
         super().__init__()
         self.setObjectName("findings")
-        self._bar = QToolButton()
+        self._bar = QPushButton()  # (a tool button ignores the style's text-align)
         self._bar.setObjectName("findingsBar")
-        self._bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         # Its text mustn't widen the sheet (a long finding gave it a 672 px least
         # width): the layout ignores the text's width, and the text is cut to fit.
         self._bar.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
@@ -78,7 +76,7 @@ class FindingsPanel(QWidget):
         self.setMaximumHeight(self._bar.sizeHint().height())  # closed
 
     @property
-    def bar(self) -> QToolButton:
+    def bar(self) -> QPushButton:
         """The bar with the counts, which opens and closes the list."""
         return self._bar
 
@@ -149,15 +147,15 @@ class FindingsPanel(QWidget):
     def _show_bar(self) -> None:
         """The bar's text: the counts, and (closed) the most serious finding."""
         counts = {s: sum(r.severity is s for r in self._rows) for s in Severity}
-        parts = [
-            f"{counts[s]} {s.value}{'s' if counts[s] != 1 else ''}"
-            for s in Severity
-            if counts[s]
-        ]
         extra = f" ({len(self._approved)} approved)" if self._approved else ""
         top = self._rows[0].message if self._rows and not self.is_open else ""
+        top = " / ".join(top.splitlines())  # one line: the bar is one line high
+        worst = next((s for s in Severity if counts[s]), None)
+        self._bar.setProperty("severity", worst.value if worst else "none")
+        self._bar.style().unpolish(self._bar)  # the edge follows the property
+        self._bar.style().polish(self._bar)
         caret = OPEN_MARK if self.is_open else CLOSED_MARK
-        summary = ", ".join(parts) or "none"
+        summary = counts_text(counts) or "none"
         self._bar_text = f"{caret}  Findings: {summary}{extra}   {top}"
         self._bar.setToolTip(self._bar_text)
         self._fit_bar()

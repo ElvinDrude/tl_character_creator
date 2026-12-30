@@ -18,7 +18,7 @@ PAD_X = 8
 PAD_Y = 3
 """A step button's padding inside its frame (pixels)."""
 
-TAG_RISE = 5
+TAG_RISE = 7  # (5 let the tag, at 0.8 of the font, cover the label's top)
 """How far the tag rises above the button's frame (pixels): it sits across the top
 edge, as in the mockup, so it takes no width from the label."""
 
@@ -155,6 +155,6 @@ class StepButton(QToolButton):
         small = QFont(base)
         small.setPointSizeF(base.pointSizeF() * 0.85)
         tiny = QFont(base)
-        tiny.setPointSizeF(base.pointSizeF() * 0.7)
+        tiny.setPointSizeF(base.pointSizeF() * 0.8)  # 0.7 was about 6 pt: hard to read
         tiny.setWeight(QFont.Weight.Bold)
         return bold, small, tiny

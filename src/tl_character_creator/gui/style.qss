@@ -35,6 +35,8 @@ QWidget#summary { border-bottom: 1px solid palette(mid); }
 /* Pages: titles, headings, notes ------------------------------------------ */
 
 QLabel#pageTitle { font-size: 13pt; font-weight: 600; }
+QLabel#panelTitle { font-size: 11pt; font-weight: 600; }  /* the sheet's: the left leads */
+QToolButton#statStep { min-height: 24px; min-width: 32px; }
 QLabel#sectionTitle {
     font-size: 10pt;
     font-weight: 600;
@@ -81,13 +83,19 @@ QFrame#finding[severity="approved"] { border-left-color: palette(mid); }
 QFrame#finding[severity="approved"] QLabel { color: palette(placeholder-text); }
 QLabel#findingTag { font-size: 8pt; font-weight: 700; min-width: 64px; }
 
-QToolButton#findingsBar {
+QPushButton#findingsBar {
     border: none;
     border-top: 1px solid palette(mid);
-    padding: 6px 12px;
+    border-left: 4px solid transparent;
+    border-radius: 0;
+    padding: 6px 12px 6px 8px;
     text-align: left;
     background: palette(window);
 }
+/* the worst finding marks the bar's edge, as it marks a finding's row */
+QPushButton#findingsBar[severity="block"] { border-left-color: #c0392b; }
+QPushButton#findingsBar[severity="warning"] { border-left-color: #b7791f; }
+QPushButton#findingsBar[severity="note"] { border-left-color: #33597f; }
 
 /* The character sheet: Defence and Weapons ---------------------------------- */
 
@@ -146,4 +154,4 @@ QPushButton:focus { border: 2px solid palette(highlight); padding: 3px 11px; }
 QToolButton[status]:focus { border: 2px solid palette(highlight); }
 QToolButton[chip="true"]:focus { border: 2px solid palette(highlight); padding: 2px 9px; }
 QFrame#location:focus { border: 2px solid palette(highlight); }
-QToolButton#findingsBar:focus { border-top: 2px solid palette(highlight); padding-top: 5px; }
+QPushButton#findingsBar:focus { border-top: 2px solid palette(highlight); padding: 5px 12px 6px 8px; }

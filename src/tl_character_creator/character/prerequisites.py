@@ -19,6 +19,7 @@ from ..rules.names import (
     skill_base_name,
 )
 from ..rules.skill_names import (
+    ADEPT_ROWS,
     ORDER_SKILLS,
     MasteryStep,
     SkillChain,
@@ -86,7 +87,7 @@ def _skill_prerequisites(
     split = chain_and_step(base)
     if split is not None and split[1].position > 0:  # the step below
         chain, step = split
-        previous = list(MasteryStep)[step.position - 1]
+        previous = MasteryStep.numbered(step.number - 1)
         lower = SkillPurchase(skill=chain_step(chain, previous), detail=purchase.detail)
         return unowned(state, lower)
 
@@ -95,7 +96,7 @@ def _skill_prerequisites(
         return unowned(state, SkillPurchase(skill=favoured, detail=purchase.detail))
 
     if base == SkillName.CREATE_TRAP:
-        step = list(MasteryStep)[purchase.level]
+        step = MasteryStep.numbered(purchase.level + 1)
         tracks = chain_step(SkillChain.RECOGNISE_TRACKS, step)
         return unowned(state, SkillPurchase(skill=tracks))
 
@@ -108,7 +109,7 @@ def _skill_prerequisites(
     lowest = 0 if base in ORDER_SKILLS else 1
     # An Adept is one ability at its own level, learnt as often as wanted (Skills
     # page): no level chain.
-    if levelled and purchase.level > lowest and not base.endswith(" Adept"):
+    if levelled and purchase.level > lowest and base not in ADEPT_ROWS:
         return unowned(state, purchase.model_copy(update={"level": purchase.level - 1}))
 
     return []

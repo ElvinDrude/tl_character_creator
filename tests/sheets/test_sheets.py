@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from tests.helpers import sheet_files
-from tl_character_creator.character import Replayer
+from tl_character_creator.character import FreeSource, GrantFree, Replayer
 from tl_character_creator.engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -24,6 +24,7 @@ from tl_character_creator.engine.details import (
     WeaponDetail,
 )
 from tl_character_creator.rules import DataSet, WeaponType
+from tl_character_creator.rules.skill_names import MasteryStep, chain_step
 from tl_character_creator.sheets import (
     Sheet,
     SheetError,
@@ -69,8 +70,7 @@ def test_single_steps_and_ranges(data: DataSet) -> None:
         SkillPurchase(skill="Recognise Creature Specialisation")
     ]
     assert purchases("dagger proficiency to expertise", data) == [
-        SkillPurchase(skill=f"Dagger {s}")
-        for s in ("Proficiency", "Specialisation", "Expertise")
+        SkillPurchase(skill=chain_step("Dagger", s)) for s in list(MasteryStep)[:3]
     ]
     assert purchases("Furs/Leather Advanced Mastery to Legendary Mastery", data) == [
         SkillPurchase(skill="Furs/Leather Advanced Mastery"),
@@ -242,6 +242,26 @@ spells:
     assert report.lines[5].message == "marked as differing, but the app now agrees"
     assert report.lines[0].price is not None
     assert report.recorded_total == 999 + 1 + 2  # the stale line isn't counted
+
+
+def test_a_free_line_says_what_gave_it(engine: CostEngine, data: DataSet) -> None:
+    """A line may say whose free skill it is (`free: guild`): its timeline grants
+    it from the guild, so the guild's free skill isn't offered again (every free
+    line was granted for another reason). `free: true` is still another reason."""
+    warden = sheet(
+        """
+name: Test
+race: Human
+class: Warrior
+guild: Wardens
+skills:
+  - Furs/Leather Proficiency: {cost: 0, free: guild}
+  - Ambidexterity: {cost: 0, free: true}
+"""
+    )
+    events = sheet_to_character(warden, data, engine).events
+    sources = [e.source for e in events if isinstance(e, GrantFree)]
+    assert sources == [FreeSource.GUILD, FreeSource.OTHER]
 
 
 # The sheets in tests/characters ------------------------------------------------------

@@ -115,13 +115,16 @@ def test_unknown_names_are_errors(
 
 
 def test_castings_by_list_and_chain(data: DataSet) -> None:
-    """Castings are selected by list (e.g. the 144 Order entries) or by chain (e.g.
-    Detect Undead)."""
+    """Castings are selected by list (e.g. the 144 Order entries, and those of the
+    guild lists extending Order, as the cost engine matches them: they were left
+    out) or by chain (e.g. Detect Undead)."""
     order = resolve_castings(
         CastingSelector.model_validate({"lists": ["Order"]}), data.castings
     )
-    assert len(order) == 144
-    assert {list_name for list_name, _ in order} == {"Order"}
+    assert len([pair for pair in order if pair[0] == "Order"]) == 144
+    extending = {c.name for c in data.castings if "Order" in c.extends}
+    assert extending
+    assert {list_name for list_name, _ in order} == {"Order", *extending}
     detect = resolve_castings(
         CastingSelector.model_validate({"chains": ["Detect Undead"]}), data.castings
     )

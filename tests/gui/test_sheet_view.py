@@ -54,6 +54,48 @@ def weapons(
     return weapons_view(made, replayer.replay(made), engine)
 
 
+def test_effective_dexterity_names_what_adds_to_it(
+    replayer: Replayer, engine: CostEngine
+):
+    """A ring's Permanent Dexterity 2 is named in how effective Dexterity is worked
+    out (Dexterity 0, Dexterity Penalty 1, effective 1: the 2 was never named)."""
+    ring = WornItem(
+        name="Ring",
+        castings=[
+            ItemCasting(casting_list="Life", entry="Dexterity 2", use=ItemUse.PERMANENT)
+        ],
+    )
+    leather = piece("Leather", BodyLocation.CHEST)
+    view = defence(replayer, engine, [WARRIOR], ring, leather)
+    worn = view.armour[0]
+    assert worn.dexterity == 1
+    assert worn.dexterity_how == (
+        "+2 Dexterity 2 (Permanent, Ring), less the Dexterity Penalty of 1"
+    )
+
+
+def test_nothing_worn_nothing_explained(replayer: Replayer, engine: CostEngine):
+    """With no armour, the penalties and effective Dexterity have no explanation
+    ("0 armour points over 6 locations: 0" wrapped to three lines, twice)."""
+    worn = defence(replayer, engine, [WARRIOR]).armour[0]
+    assert [p.how for p in worn.penalties] == [""]
+    assert worn.dexterity_how == ""
+
+
+def test_a_penalty_names_the_armouring_that_sets_it(
+    replayer: Replayer, engine: CostEngine
+):
+    """Iron Skin 4 counts as wearing armour: its row's Dexterity Penalty says the 4
+    is its armouring ("0 armour points over 6 locations: 4" didn't add up)."""
+    view = defence(replayer, engine, [EARTH_MAGE, *IRON_SKIN_4])
+    iron_skin = next(row for row in view.armour if row.label == "Iron Skin 4")
+    dexterity = next(p for p in iron_skin.penalties if p.name == "Dexterity Penalty")
+    assert (dexterity.value, dexterity.how) == (
+        4,
+        "0 armour points over 6 locations, but Iron Skin 4's armouring: 4",
+    )
+
+
 def test_armour_as_worn_then_with_castings(replayer: Replayer, engine: CostEngine):
     """Leather on the chest, worn without its skill, is halved (2 to 1), named
     without the locations it covers (user: it's in the chest's card); the first row

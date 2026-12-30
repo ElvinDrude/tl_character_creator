@@ -11,8 +11,10 @@ from PySide6.QtWidgets import QApplication, QPushButton, QScrollArea
 from tl_character_creator.character import Buy, EarnCP, Replayer
 from tl_character_creator.engine import Check, Severity, StatPurchase
 from tl_character_creator.gui import flashing
+from tl_character_creator.gui.findings_panel import FindingsPanel
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
+from tl_character_creator.gui.view import FindingRow
 from tl_character_creator.gui.window import MainWindow
 from tl_character_creator.rules.stats import Stat
 
@@ -192,3 +194,28 @@ def test_a_long_finding_does_not_widen_the_sheet(window: MainWindow):
     width = panel.fontMetrics().horizontalAdvance(panel.bar_text())
     assert panel.minimumSizeHint().width() < width
     assert panel.minimumSizeHint().width() < 200
+
+
+def test_a_finding_of_two_lines_shows_on_one(qapp: object):
+    """The closed bar is one line high: a finding of several lines (an item's
+    problems of one check, joined) shows on one, not cut through the middle."""
+    panel = FindingsPanel()
+    row = FindingRow(
+        severity=Severity.WARNING,
+        message="first problem\nsecond problem",
+        indexes=[],
+        event_title="Ring",
+        check="equipment",
+        item=0,
+    )
+    panel.show_findings([row], [])
+    assert panel.bar_text().endswith("first problem / second problem")
+
+
+def test_approving_leaves_the_pages_as_they_are(window: MainWindow):
+    """An approval changes no price, step or sheet value: the skill pages aren't
+    rebuilt (the whole window was, which made Approve slow), only the findings."""
+    pages = window.findChildren(SkillPage)
+    findings_button(window, "Approve").click()
+    assert window.findChildren(SkillPage) == pages
+    assert findings_button(window, "Withdraw")

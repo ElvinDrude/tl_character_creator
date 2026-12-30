@@ -3,9 +3,11 @@ Guild Rank, CP earned), and the card for choosing a guild."""
 
 from __future__ import annotations
 
+from enum import StrEnum
 from functools import partial
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -23,19 +25,14 @@ from PySide6.QtWidgets import (
 
 from ..character import Created, GuildJoining
 from ..engine import CostEngine
-from ..rules.castings import Availability
-from ..rules.guilds import GuildKind
-from ..rules.paths import NATURE, PATHS
+from .combos import NO_PATH, path_box, picked_path, show_text
 from .flow import flow_widget
 from .glyphs import ELLIPSIS
-from .guild_choices import JOINING_TIMES, GuildChoice, choice_label
+from .guild_choices import MOST_AMOUNT, GuildChoice, choice_label
+from .page_parts import discard
 from .view import Summary, guild_label
 
-MOST_AMOUNT = 100
-"""The largest number a guild choice sets (e.g. Daily Power Armour)."""
-
 NO_BACKGROUND = "None"
-NO_PATH = "None yet (set by the first miracle)"
 NO_GUILD = "No guild"
 
 
@@ -78,9 +75,7 @@ class BasicsPage(QWidget):
         self._background.setAccessibleName("Background")
         self._background.addItems([NO_BACKGROUND, *backgrounds])
         self._background.activated.connect(self._send_background)
-        self._path = QComboBox()
-        self._path.setAccessibleName("Path")
-        self._path.addItems([NO_PATH, *PATHS, NATURE])
+        self._path = path_box(None)
         self._path.activated.connect(self._send_path)
         self._guild = QLabel()
         self._change = QPushButton(f"Change{ELLIPSIS}")
@@ -141,9 +136,26 @@ class BasicsPage(QWidget):
         return self._guild_rank
 
     def commit(self) -> None:
-        """Send any edit still being typed (e.g. before saving or closing)."""
-        self._earned.interpretText()  # sends `cp_earned` if the number changed
-        self._guild_rank.interpretText()
+        """Send any edit still being typed (e.g. before saving or closing): CP
+        earned, Guild Rank, a guild choice's number (e.g. Daily Power Armour), the
+        name. Each number sent refreshes the page, which shows every number
+        afresh (and rebuilds the choices'), so all those typed are noted first, and
+        each box is found again by its name to send its number."""
+        typed: list[tuple[str, int]] = []
+        for box in self.findChildren(QSpinBox):
+            text = box.cleanText()
+            state, _, _ = box.validate(text, 0)
+            if state is QValidator.State.Acceptable:
+                value = box.valueFromText(text)
+                if value != box.value():
+                    typed.append((box.accessibleName(), value))
+
+        for name, value in typed:
+            boxes = self.findChildren(QSpinBox)
+            box = next((b for b in boxes if b.accessibleName() == name), None)
+            if box is not None:
+                box.setValue(value)  # sends it, as Enter would
+
         self._send_name()
 
     def show_basics(
@@ -164,8 +176,8 @@ class BasicsPage(QWidget):
         self._shown_name = shown.name
         self._race.setText(shown.race)
         self._classes.setText(" / ".join(shown.classes))
-        self._background.setCurrentText(created.background or NO_BACKGROUND)
-        self._path.setCurrentText(created.path or NO_PATH)
+        show_text(self._background, created.background or NO_BACKGROUND)
+        show_text(self._path, created.path or NO_PATH)
         if section is not None:
             self._guild.setText(f"{section} (OutKingdom class section)")
             self._change.setEnabled(False)
@@ -176,7 +188,8 @@ class BasicsPage(QWidget):
             self._change.setToolTip("Join another guild, or leave this one")
 
         _show_number(self._guild_rank, shown.guild_rank or 1, 1, max(1, shown.rank))
-        self._guild_rank.setEnabled(shown.guild is not None)
+        # a class section's pick makes it a membership, but there's no joining
+        self._guild_rank.setEnabled(shown.guild is not None and section is None)
         _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
         self._show_choices(choices)
 
@@ -192,9 +205,8 @@ class BasicsPage(QWidget):
         while self._choices.count():
             item = self._choices.takeAt(0)
             widget = item.widget() if item else None
-            if widget is not None:  # out of the page now (only deleted later)
-                widget.setParent(None)
-                widget.deleteLater()
+            if widget is not None:  # out of the page now
+                discard(widget)
 
         self._choices_title.setVisible(bool(choices))
         for row, choice in enumerate(choices):
@@ -251,7 +263,7 @@ class BasicsPage(QWidget):
 
     def _send_path(self, index: int) -> None:
         """Ask for the Path picked."""
-        self.path.emit(_picked(self._path, NO_PATH))
+        self.path.emit(picked_path(self._path))
 
     def _send_name(self) -> None:
         """Ask for the name typed, if it's new; a blank name puts the old one back."""
@@ -290,9 +302,22 @@ class BasicsPage(QWidget):
         self.set_amount.emit(choice, value)
 
 
+class JoinWhen(StrEnum):
+    """When the guild chosen on the guild card is joined."""
+
+    IN_PLACE = "in place"
+    """It's the current guild: its joining stays where it is, with the subtype and
+    choices changed (Guild Rank and later events as they were)."""
+    FROM_CREATION = "from creation"
+    """In it all along: every purchase re-priced (`Session.join_guild`)."""
+    FROM_NOW = "from now on"
+    """Joined at the end of the timeline (after leaving any other)."""
+
+
 class GuildForm(QWidget):
     """A guild (or none), its subtype and the choices made on joining it, and
-    whether the character joins it from creation or from now on."""
+    when it's joined: from creation, from now on, or (the current guild) where it
+    was joined."""
 
     def __init__(
         self,
@@ -309,9 +334,7 @@ class GuildForm(QWidget):
         self.guild = QComboBox()
         self.guild.setAccessibleName("Guild")
         offered = sorted(
-            (guild_label(g), g.name)
-            for g in engine.dataset.guilds
-            if g.kind is GuildKind.GUILD and g.availability is Availability.PLAYER
+            (guild_label(g), g.name) for g in engine.dataset.player_guilds()
         )
         self.guild.addItem(NO_GUILD, None)
         for label, name in offered:
@@ -319,6 +342,9 @@ class GuildForm(QWidget):
 
         self.select(current.guild if current else None)
         self.guild.currentIndexChanged.connect(self._guild_picked)
+        self.in_place = QRadioButton(
+            "Where it was joined: only its subtype and choices change"
+        )
         self.from_creation = QRadioButton("From creation: re-price every purchase")
         self.from_now = QRadioButton("From now on: purchases so far keep their prices")
         self.from_creation.setChecked(True)
@@ -330,6 +356,7 @@ class GuildForm(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(self._form)
+        layout.addWidget(self.in_place)
         layout.addWidget(self.from_creation)
         layout.addWidget(self.from_now)
         self._show_guild()
@@ -339,19 +366,26 @@ class GuildForm(QWidget):
         """Pick a guild by its name (None: no guild)."""
         self.guild.setCurrentIndex(max(0, self.guild.findData(guild)))
 
-    def choice(self) -> tuple[GuildJoining | None, bool]:
+    def choice(self) -> tuple[GuildJoining | None, JoinWhen]:
         """The guild chosen (None: no guild) with its subtype and choices, and
-        whether it's from creation."""
+        when it's joined."""
         name = self._picked()
-        if name is None:
-            return None, self.from_creation.isChecked()
-
-        joining = GuildJoining(
-            guild=name,
-            subtype=self.subtype.currentText() if self.subtype else None,
-            choices={k: [box.currentText()] for k, box in self.choices.items()},
+        joining = (
+            None
+            if name is None
+            else GuildJoining(
+                guild=name,
+                subtype=self.subtype.currentText() if self.subtype else None,
+                choices={k: [box.currentText()] for k, box in self.choices.items()},
+            )
         )
-        return joining, self.from_creation.isChecked()
+        if self.in_place.isChecked() and not self.in_place.isHidden():
+            return joining, JoinWhen.IN_PLACE
+
+        if self.from_creation.isChecked():
+            return joining, JoinWhen.FROM_CREATION
+
+        return joining, JoinWhen.FROM_NOW
 
     def _guild_picked(self, index: int) -> None:
         """Another guild was picked: ask for its subtype and choices."""
@@ -372,10 +406,16 @@ class GuildForm(QWidget):
         self.subtype = None
         self.choices = {}
         name = self._picked()
+        same = self._current if self._current and self._current.guild == name else None
+        self.in_place.setHidden(same is None)  # the current guild: in place first
+        if same is not None:
+            self.in_place.setChecked(True)
+        elif self.in_place.isChecked():
+            self.from_creation.setChecked(True)
+
         if name is None:
             return
 
-        same = self._current if self._current and self._current.guild == name else None
         guild = self._engine.dataset.guild(name)
         if guild.subtypes:
             self.subtype = QComboBox()
@@ -388,12 +428,8 @@ class GuildForm(QWidget):
             self._details.append(self.subtype)
 
         for declared in self._engine.declared_choices(name):
-            options = [
-                o.label
-                for o in declared.options
-                if not o.classes or set(o.classes) & set(self._classes)
-            ]
-            if declared.made not in JOINING_TIMES or len(options) < 2:
+            options = [o.label for o in declared.options if o.open_to(self._classes)]
+            if not declared.made.joining or len(options) < 2:
                 continue
 
             box = QComboBox()

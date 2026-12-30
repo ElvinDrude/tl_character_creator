@@ -10,21 +10,10 @@ reduction no longer applies once they're left, whatever its tag; user ruling).
 
 import pytest
 
-from tests.helpers import skill
-from tl_character_creator.character import Buy, GuildJoining, Replayer
+from tests.helpers import PATHFINDERS, WARDENS, skill
+from tl_character_creator.character import Buy, Replayer
 from tl_character_creator.engine import SkillPurchase
 from tl_character_creator.gui.session import Session
-
-PATHFINDERS = GuildJoining(
-    guild="Pathfinders", choices={"pathfinder_weapon_chain": ["Dagger"]}
-)
-WARDENS = GuildJoining(
-    guild="Wardens",
-    choices={
-        "warden_weapon_chain": ["Staff"],
-        "warden_training": ["Magic (primary school to any level)"],
-    },
-)
 
 
 @pytest.fixture

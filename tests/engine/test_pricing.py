@@ -221,9 +221,10 @@ def test_pathfinder_chosen_chain_at_half_cost(engine: CostEngine) -> None:
         classes=["Scout"],
         guild=guild("Pathfinders", pathfinder_weapon_chain=["Dagger"]),
     )
-    steps = ["Proficiency", "Specialisation", "Expertise", "Mastery"]
+    steps = list(MasteryStep)[:4]
     costs = [
-        cost(engine, SkillPurchase(skill=f"Dagger {s}"), pathfinder) for s in steps
+        cost(engine, SkillPurchase(skill=chain_step("Dagger", s)), pathfinder)
+        for s in steps
     ]
     assert costs == [1, 2, 4, 8]
     # Without the choice, full cost.

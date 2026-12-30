@@ -54,6 +54,29 @@ def ladder(tab: SkillTab, title: str) -> Ladder:
     return next(found for found in tab.ladders if found.title == title)
 
 
+def test_a_multi_classs_cost_note_is_both_classes_averaged(
+    replayer: Replayer, engine: CostEngine
+):
+    """A levelled skill's note gives its cost formula: a multi-class's is both
+    classes', averaged, as it's priced (it was the first class's alone); one
+    class's when the two are the same."""
+
+    def toughness_note(classes: list[str]) -> str | None:
+        """The note under Toughness for a Human of these classes."""
+        replay = play(replayer, Created(race="Human", classes=classes))
+        physical = skill_tab(replay, engine, "Physical/Mental")
+        return next(
+            found.note
+            for found in physical.ladders
+            if found.title.startswith("Toughness")
+        )
+
+    assert toughness_note(["Warrior", "Scout"]) == (
+        "average of Warrior 10 x level and Scout 15 x level"
+    )
+    assert toughness_note(["Priest", "Scout"]) == "15 x level"
+
+
 def test_one_tab_per_category_in_the_race_tables_order(
     replayer: Replayer, engine: CostEngine
 ):
@@ -303,7 +326,8 @@ def test_a_free_step_isnt_priced(
 def test_a_click_takes_no_more_free_skills_than_are_left():
     """When one free skill with one left covers two steps of a ladder, a click on
     the upper one takes the lower free and buys the upper (both were taken free,
-    and the replay warned about the second)."""
+    and the replay warned about the second), at its bought price (it was priced
+    as free: 0)."""
     free = GuildFree("Wardens", "Wardens: armour", None, 1)
     steps = [
         Step(
@@ -313,11 +337,19 @@ def test_a_click_takes_no_more_free_skills_than_are_left():
             status=StepStatus.AVAILABLE,
             cost=0,
             free=free,
+            bought_cost=5,
         )
         for step in ("Proficiency", "Specialisation")
     ]
     ladder = Ladder(title="Chain", steps=steps)
-    assert ladder.events(1) == [
+    events = ladder.events(1)
+    assert events == [
         GrantFree(purchase=steps[0].purchase, source=FreeSource.GUILD),
         Buy(purchase=steps[1].purchase),
     ]
+    paid = [
+        s.paid(isinstance(e, GrantFree)) for s, e in zip(steps, events, strict=True)
+    ]
+    assert paid == [0, 5]
+    unpriced = steps[1].model_copy(update={"bought_cost": None})
+    assert unpriced.paid(False) is None  # can't be bought: not 0 CP (it said 0)

@@ -29,7 +29,6 @@ from ..engine import (
 )
 from ..rules.hero_abilities import (
     ExtraAdept,
-    HeroAbilityCuration,
     HeroEffect,
     PriceDifference,
     effects_at,
@@ -50,17 +49,12 @@ from .state import (
 )
 
 
-def known(name: str, engine: CostEngine) -> HeroAbilityCuration | None:
-    """The curated Hero Ability of this name, if it's a known one."""
-    return engine.curation.hero_ability(name)
-
-
 def hero_effects(
     state: CharacterState, engine: CostEngine
 ) -> Iterator[tuple[HeroAbilityHeld, HeroEffect]]:
     """The effects in force from the character's Hero Abilities."""
     for held in state.hero_abilities:
-        curation = known(held.ability.name, engine)
+        curation = engine.curation.hero_ability(held.ability.name)
         if curation is not None:
             for effect in effects_at(curation, held.ability.tier):
                 yield held, effect
@@ -77,7 +71,7 @@ def gain_hero_ability(
     """Add a Hero Ability (or Favour to one held from Kingdom Favour), applying the
     refunds of any `price_difference` it newly brings."""
     findings: list[EventFinding] = []
-    curation = known(ability.name, engine)
+    curation = engine.curation.hero_ability(ability.name)
     if curation is None:
         findings.append(
             note(
@@ -124,7 +118,7 @@ def _refunds(
     """Give back what was paid above the price difference for the skills a
     `price_difference` covers ("Points spent on these skills before buying this
     ability are refunded")."""
-    curation = known(held.ability.name, engine)
+    curation = engine.curation.hero_ability(held.ability.name)
     if curation is None:
         return []
 

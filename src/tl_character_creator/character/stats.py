@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from pydantic import Field
 
-from ..engine import CostEngine, SkillPurchase
+from ..engine import CostEngine
 from ..engine.base import ActiveEffect
 from ..engine.details import Detail
 from ..rules.curation import GuildPart
@@ -185,8 +185,7 @@ def bonuses_in_force(state: CharacterState, engine: CostEngine) -> list[BonusInF
     """Bonus effects in force: the current guild's (or class section's) now, and former
     guilds' kept bonuses as on leaving."""
     context = state.context()
-    section = engine.section(context)
-    guild = section.curation.guild if section else None
+    guild = engine.guild_in_force(context)
     found = [
         BonusInForce(active, state.guild_rank or 1, state.rank, guild)
         for active in engine.effects(context)
@@ -243,11 +242,10 @@ def best_step(
     detail `fits` (a weapon type, an armour layer); None if none."""
     steps = [
         where[1]
-        for owned in state.held()
-        if isinstance(owned.purchase, SkillPurchase)
-        and (where := chain_and_step(owned.purchase.skill)) is not None
+        for purchase in state.skills()
+        if (where := chain_and_step(purchase.skill)) is not None
         and where[0] == chain
-        and fits(owned.purchase.detail)
+        and fits(purchase.detail)
     ]
     return max(steps, key=lambda step: step.position, default=None)
 

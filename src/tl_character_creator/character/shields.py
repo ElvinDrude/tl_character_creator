@@ -32,9 +32,9 @@ from math import ceil
 from ..engine import CostEngine
 from ..rules.equipment import ShieldSize
 from ..rules.frozen import FrozenModel
-from ..rules.skill_names import MasteryStep, chain_step, step_number
+from ..rules.skill_names import MasteryStep, chain_step
 from .inventory import ShieldItem
-from .lines import NO_LINE, ValueLine, capped_line
+from .lines import NO_LINE, ValueLine, capped_line, higher_step
 from .state import CharacterState
 from .stats import (
     best_step,
@@ -82,11 +82,8 @@ def shield_breakage(
         lines.append(ValueLine(source=f"{shield.quality} quality", amount=quality))
 
     chain = size.chain
-    step = best_step(state, chain)
-    step_source = chain_step(chain, step) if step is not None else ""
-    if skill.amount > step_number(step):
-        step = MasteryStep.numbered(skill.amount)
-        step_source = skill.source
+    step, cast = higher_step(best_step(state, chain), skill)
+    step_source = skill.source if cast else chain_step(chain, step) if step else ""
 
     problems: list[str] = []
     if step is None:

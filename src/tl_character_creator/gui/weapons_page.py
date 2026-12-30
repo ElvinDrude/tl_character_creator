@@ -8,13 +8,13 @@ from __future__ import annotations
 from functools import partial
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
 
 from ..character.inventory import ItemKind
 from ..rules.equipment import DamageType
-from .glyphs import DOT, ELLIPSIS, MINUS
-from .item_form import KIND_NAMES
-from .sheet_page import CaseTable, SheetPage, heading, page_body, plain_label
+from .glyphs import DOT, MINUS
+from .page_parts import heading, muted_label, page_body, plain_label
+from .sheet_page import CaseTable, SheetPage, moved_place, showing
 from .sheet_view import DamageShown, ModeShown, WeaponCard, WeaponsView
 
 CLAWS_KEY = -1
@@ -31,9 +31,21 @@ class WeaponsPage(SheetPage[WeaponsView]):
         """The row shown for each weapon used each way (by its place in the
         inventory; claws: `CLAWS_KEY`), if not the first."""
 
+    def reset(self) -> None:
+        """Show each weapon's first row (as carried)."""
+        self.chosen = {}
+
+    def item_removed(self, index: int) -> None:
+        """Keep each weapon's rows with the weapon, after one is taken out."""
+        self.chosen = {
+            (place, damage): row
+            for (key, damage), row in self.chosen.items()
+            if (place := moved_place(key, index)) is not None
+        }
+
     def build(self, view: WeaponsView) -> QWidget:
         """The tab's contents."""
-        body, layout = page_body("Weapons")
+        body, layout = page_body("Weapons", "panelTitle")
         if not view.cards:
             empty = QLabel("No weapons yet: add the weapons the character carries.")
             empty.setObjectName("muted")
@@ -42,9 +54,7 @@ class WeaponsPage(SheetPage[WeaponsView]):
         for card in view.cards:
             layout.addWidget(self._card(card))
 
-        add = QPushButton(f"Add {KIND_NAMES[ItemKind.WEAPON]}{ELLIPSIS}")
-        add.setAccessibleName(f"Add {KIND_NAMES[ItemKind.WEAPON]}")
-        add.clicked.connect(partial(self.add_item.emit, ItemKind.WEAPON))
+        add = self.add_button(ItemKind.WEAPON)
         layout.addWidget(add, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addStretch(1)
         return body
@@ -120,10 +130,7 @@ def _damage(
         layout.addWidget(plain_label("Power: " + ", ".join(shown.power)))
 
     if picked:
-        when = f" ({shown.duration})" if shown.duration else ""
-        showing = plain_label(f"Showing: {shown.label}{when}")
-        showing.setObjectName("muted")
-        layout.addWidget(showing)
+        layout.addWidget(showing(shown.label, shown.duration))
 
     soft = " (Soft: no bruising)" if shown.soft else ""
     made = [f"{damage_type}{soft}"]
@@ -131,8 +138,7 @@ def _damage(
         f"{p.source} {_signed(p.amount) if i else p.amount}"
         for i, p in enumerate(shown.parts)
     ]
-    meta = plain_label(f" {DOT} ".join(made))
-    meta.setObjectName("muted")
+    meta = muted_label(f" {DOT} ".join(made))
     layout.addWidget(meta)
     if shown.surprise:
         layout.addWidget(plain_label(shown.surprise))

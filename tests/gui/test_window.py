@@ -1,31 +1,44 @@
 """The main window: clicking steps buys and removes them, the findings open on a
 block, undo, earning CP."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QRect, Qt
-from PySide6.QtGui import QAction, QFont, QFontMetrics
+from PySide6.QtGui import QAction, QFont, QFontMetrics, QKeySequence
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QPushButton
 
 from tests.helpers import skill
 from tl_character_creator.character import Buy, EarnCP, Replayer
+from tl_character_creator.character.checks import GuildFree
 from tl_character_creator.character.state import purchase_name
-from tl_character_creator.engine import Severity
-from tl_character_creator.gui.catalogue import SkillTab, tab_title
+from tl_character_creator.engine import Severity, SkillPurchase
+from tl_character_creator.gui import window as window_module
+from tl_character_creator.gui.catalogue import (
+    Ladder,
+    SkillTab,
+    Step,
+    StepStatus,
+    tab_title,
+)
+from tl_character_creator.gui.glyphs import DASH
 from tl_character_creator.gui.level_grid import LevelGrid, Mode
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
-from tl_character_creator.gui.step_button import PAD_X, StepButton
+from tl_character_creator.gui.step_button import PAD_X, PAD_Y, TAG_RISE, StepButton
 from tl_character_creator.gui.window import (
     SHEET_WIDTH,
     SHEET_WIDTH_LEAST,
     MainWindow,
+    save_dialog,
+    standard_key,
     with_extension,
 )
 
-from .widgets import step_button
+from .widgets import skill_page, step_button
 
 
 @pytest.fixture
@@ -180,6 +193,40 @@ def test_a_page_keeps_its_place_after_a_click(window: MainWindow):
     assert focused.accessibleName() == "Large Shield Proficiency"
 
 
+def test_the_step_bought_keeps_the_focus_not_its_namesake(window: MainWindow):
+    """Space on 1H Blunt Proficiency leaves 1H Blunt's step focused, so a second
+    Space removes it again (the focus went to 1H Sharp's step, of the same name,
+    and the second Space bought that one)."""
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    window.skill_tabs.setCurrentIndex(2)  # Weapons and Shields
+    blunt = step_button(window, "1H Weapon Proficiency (1H Blunt)")
+    blunt.setFocus()
+    QTest.keyClick(blunt, Qt.Key.Key_Space)
+    focused = QApplication.focusWidget()
+    assert focused is not None
+    assert focused.accessibleName() == "1H Weapon Proficiency (1H Blunt)"
+    QTest.keyClick(focused, Qt.Key.Key_Space)
+    assert not any(isinstance(e, Buy) for e in window.session.character.events)
+
+
+def test_findings_opened_before_the_window_is_shown_get_their_height(
+    qapp: object, replayer: Replayer
+):
+    """A character with a block opens the findings as the window is made: once
+    shown, they have their usual height (they had what was left of no height,
+    about 91 px)."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Dagger Specialisation"))  # no Proficiency: a block
+    window = MainWindow(session)
+    assert window.findings_panel.is_open
+    window.resize(1400, 900)
+    window.show()
+    assert QTest.qWaitForWindowExposed(window)
+    QApplication.processEvents()
+    assert window.side_splitter.sizes()[1] == 240
+
+
 def test_the_basics_page_is_kept_across_refreshes(window: MainWindow):
     """Basics isn't taken out and put back (which dropped its focus)."""
     window.show()
@@ -195,6 +242,129 @@ def test_saving_adds_the_yaml_extension():
     """A name typed without an extension gets ".yaml", so Open lists it."""
     assert with_extension(Path("wren")) == Path("wren.yaml")
     assert with_extension(Path("wren.yml")) == Path("wren.yml")
+
+
+def test_a_platform_without_a_key_gets_the_listed_one(
+    qapp: object, monkeypatch: pytest.MonkeyPatch
+):
+    """Where Qt's table gives a platform no Save as key (Windows), Save as still
+    has Ctrl+Shift+S, as the shortcuts card says (it had none)."""
+
+    def no_keys(key: QKeySequence.StandardKey) -> list[QKeySequence]:
+        """No key for any action, as for Save as on Windows."""
+        return []
+
+    monkeypatch.setattr(QKeySequence, "keyBindings", no_keys)
+    key = standard_key(QKeySequence.StandardKey.SaveAs, "Ctrl+Shift+S")
+    assert key == QKeySequence("Ctrl+Shift+S")
+
+
+def test_the_save_picker_adds_yaml_before_asking_to_replace(window: MainWindow):
+    """Save as's picker adds ".yaml" itself, so its question about replacing a
+    file is about "wren.yaml" (".yaml" was added after it, which replaced
+    wren.yaml unasked)."""
+    dialog = save_dialog(window, "Wren.yaml")
+    assert dialog.acceptMode() is QFileDialog.AcceptMode.AcceptSave
+    assert dialog.defaultSuffix() == "yaml"
+    assert not dialog.testOption(QFileDialog.Option.DontConfirmOverwrite)
+
+
+class NoSuffixPicker:
+    """A file picker that hands back the name typed, without adding ".yaml" (as
+    some platforms' pickers might), so it never asked about wren.yaml."""
+
+    def __init__(self, chosen: Path) -> None:
+        """A picker on which `chosen` is typed."""
+        self._chosen = chosen
+
+    def open(self, parent: object, suggested: str) -> NoSuffixPicker:
+        """Stand in for `save_dialog`: this picker, whatever it's asked."""
+        return self
+
+    def exec(self) -> int:
+        """Accepted."""
+        return 1
+
+    def selectedFiles(self) -> list[str]:  # noqa: N802 (Qt's name)
+        """The name typed."""
+        return [str(self._chosen)]
+
+    def deleteLater(self) -> None:  # noqa: N802 (Qt's name)
+        """Nothing to delete."""
+
+
+def save_as(window: MainWindow) -> None:
+    """Choose File > Save as."""
+    actions = window.findChildren(QAction)
+    next(a for a in actions if a.text().startswith("Save &as")).trigger()
+
+
+def test_save_as_doesnt_replace_a_file_unasked(
+    window: MainWindow, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """With a picker that doesn't add ".yaml", "wren" typed where wren.yaml exists
+    isn't saved over it: a card says so."""
+    existing = tmp_path / "wren.yaml"
+    existing.write_text("someone else's", encoding="utf-8")
+    picker = NoSuffixPicker(tmp_path / "wren")
+    monkeypatch.setattr(window_module, "save_dialog", picker.open)
+    save_as(window)
+    assert existing.read_text(encoding="utf-8") == "someone else's"
+    assert window.dialog is not None
+    assert window.dialog.title == "Not saved"
+    window.dialog.choose("OK")
+    kit = NoSuffixPicker(tmp_path / "kit")
+    monkeypatch.setattr(window_module, "save_dialog", kit.open)
+    save_as(window)
+    assert (tmp_path / "kit.yaml").exists()
+
+
+def test_a_free_steps_cost_line(qapp: object):
+    """A step the guild's free skill covers says "free" only if it can be taken
+    now (a locked one said "free" too); one owned free says "free" ("0 CP")."""
+    free = GuildFree("Wardens", "Wardens: a bonus", None, 1)
+    proficiency = SkillPurchase(skill="Chain Proficiency")
+    locked = Step(
+        label="Prof",
+        name="Chain Proficiency",
+        purchase=proficiency,
+        status=StepStatus.LOCKED,
+        cost=0,
+        blocks=["blocked"],
+        free=free,
+    )
+    owned = locked.model_copy(
+        update={"status": StepStatus.OWNED, "blocks": [], "free": None, "index": 1}
+    )
+    available = locked.model_copy(update={"status": StepStatus.AVAILABLE, "blocks": []})
+    costs: list[str] = []
+    for step in (locked, owned, available):
+        tab = SkillTab(category="Armour", ladders=[Ladder(title="Chain", steps=[step])])
+        page = SkillPage("Armour", lambda tab=tab: tab)
+        page.ensure_loaded()
+        button = page.findChild(StepButton)
+        assert button is not None
+        costs.append(button.cost)
+
+    assert costs == [DASH, "free", "free"]
+
+
+def test_a_steps_tooltip_shows_its_messages_as_written(qapp: object):
+    """A block's message is shown as written in the step's tooltip (rich text):
+    it was put in unescaped, so "<" started a tag and the rest went missing."""
+    step = Step(
+        label="Prof",
+        name="Chain Proficiency",
+        purchase=SkillPurchase(skill="Chain Proficiency"),
+        status=StepStatus.LOCKED,
+        blocks=["needs <2 armour skills>"],
+    )
+    tab = SkillTab(category="Armour", ladders=[Ladder(title="Chain", steps=[step])])
+    page = SkillPage("Armour", lambda: tab)
+    page.ensure_loaded()
+    button = page.findChild(StepButton)
+    assert button is not None
+    assert "Blocked: needs &lt;2 armour skills&gt;" in button.toolTip()
 
 
 def test_a_step_shows_its_tag_on_its_top_edge(window: MainWindow):
@@ -222,7 +392,7 @@ def test_on_a_large_screen_every_panel_has_its_widest_layout(
     assert QTest.qWaitForWindowActive(window)
     tabs = window.skill_tabs
     assert len({tabs.tabButton(i).y() for i in range(tabs.count())}) == 1
-    magic = next(p for p in window.findChildren(SkillPage) if p.category == "Magic")
+    magic = skill_page(window, "Magic")
     tabs.setCurrentWidget(magic)
     QTest.qWait(50)
     grid = magic.findChildren(LevelGrid)[0]
@@ -274,9 +444,7 @@ def test_a_click_builds_only_the_page_shown(
     made every click lag (user, 2026-12-29)."""
     window.show()
     assert QTest.qWaitForWindowActive(window)
-    subterfuge = next(
-        p for p in window.findChildren(SkillPage) if p.category == "Subterfuge"
-    )
+    subterfuge = skill_page(window, "Subterfuge")
     window.skill_tabs.setCurrentWidget(subterfuge)  # late in the tabs: the old
     QApplication.processEvents()  # pages before it were shown as they went
     button = next(  # only this page built (`step_button` builds others)
@@ -296,3 +464,91 @@ def test_a_click_builds_only_the_page_shown(
     button.click()
     QApplication.processEvents()
     assert built == ["Subterfuge"]
+
+
+# The design critique (2026-12-30) -------------------------------------------------
+
+
+def test_next_marks_only_ladders_already_started(window: MainWindow):
+    """A ladder not started has no "next" step (every ladder's first step was
+    marked, so the mark guided nothing); once one is owned, the step after it is."""
+    assert step_button(window, "Dagger Proficiency").property("status") == "available"
+    step_button(window, "Dagger Proficiency").click()
+    assert step_button(window, "Dagger Specialisation").property("status") == "next"
+
+
+def test_the_legend_is_one_line_and_the_clicks_are_in_its_tooltip(window: MainWindow):
+    """The legend says what the colours and tags mean, on one line; how a click
+    works is in its tooltip (it took two lines on every tab)."""
+    page = skill_page(window, "Weapons and Shields")
+    [legend] = [label for label in page.findChildren(QLabel) if "Owned" in label.text()]
+    assert "Click" not in legend.text() and not legend.wordWrap()
+    assert "Click a later step" in legend.toolTip()
+
+
+def test_a_locked_ladder_says_why_once(window: MainWindow):
+    """Creature Lore says why beside its name ("needs Recognise Creature
+    Specialisation first"), and its steps drop their LOCK tags (each step had one),
+    keeping their Rank ones (R20 on Mastery)."""
+    page = skill_page(window, "Knowledge")
+    names = [label.text() for label in page.findChildren(QLabel)]
+    lore = next(text for text in names if text.startswith("Creature Lore"))
+    assert "Locked: needs Recognise Creature Specialisation first" in lore
+    tags = [
+        b.tag
+        for b in page.findChildren(StepButton)
+        if b.accessibleName().startswith("Creature Lore")
+    ]
+    assert tags[:4] == ["", "", "", "R20"]
+
+
+def test_a_steps_tag_is_big_enough_to_read(qapp: object):
+    """A tag's text is at least 0.8 of the button's (0.7: about 6 pt), and its box
+    ends above the label's capitals (made bigger, it covered their tops)."""
+    button = StepButton("Legend", "192 CP", "REF")
+    bold, _, tiny = button._fonts()  # pyright: ignore[reportPrivateUsage]
+    assert tiny.pointSizeF() >= 0.8 * button.font().pointSizeF() - 1e-6
+    label = QFontMetrics(bold)
+    capitals = TAG_RISE + PAD_Y + label.ascent() - label.capHeight()
+    assert QFontMetrics(tiny).height() <= capitals
+
+
+def test_the_summary_joins_its_facts_with_commas(window: MainWindow):
+    """The summary reads "Wren  Human Warrior, No guild" (facts were dot-joined,
+    unlike the rest of the window)."""
+    identity = next(
+        label
+        for label in window.findChildren(QLabel)
+        if label.objectName() == "identity"
+    )
+    assert "middot" not in identity.text()
+    assert "Human Warrior, No guild" in identity.text()
+
+
+def test_the_findings_bar_is_marked_by_its_worst_finding(window: MainWindow):
+    """The closed bar's edge is coloured by its worst finding (a block here)."""
+    window.session.add(skill("Dagger Specialisation"))  # without Proficiency
+    window.refresh()
+    bar = window.findings_panel.bar
+    assert isinstance(bar, QPushButton)  # a tool button can't align its text left
+    assert bar.property("severity") == "block"
+
+
+def test_the_sheet_titles_are_smaller_than_the_skill_pages(window: MainWindow):
+    """The sheet panel's page titles are a step smaller, so the left panel leads."""
+    window.show()  # (a sheet page is built when shown)
+    QTest.qWaitForWindowExposed(window)
+    titles = [
+        label.objectName()
+        for label in window.defence.findChildren(QLabel)
+        if label.text() == "Defence"
+    ]
+    assert titles == ["panelTitle"]
+
+
+def test_the_window_starts_on_the_name(window: MainWindow):
+    """The focus starts on Basics' Name (it fell on the sheet's first tab title,
+    whose ring made it look chosen)."""
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    assert QApplication.focusWidget() is window.basics.name_edit

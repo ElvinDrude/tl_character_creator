@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
 from datetime import date
-from typing import TypeVar
 
 from pydantic import model_validator
 
 from .backgrounds import Background
 from .castings import (
+    Availability,
     CastingDescription,
     CastingKind,
     CastingList,
@@ -20,8 +19,9 @@ from .castings import (
 from .companions import Companion
 from .equipment import ArmourKind, QualityBonuses, WeaponKind
 from .frozen import FrozenModel
-from .guilds import Guild, GuildGroup
+from .guilds import Guild, GuildGroup, GuildKind
 from .hero_abilities import HeroAbilityExample
+from .lookup import named
 from .models import Race
 from .skill_rules import (
     AdeptAbility,
@@ -36,19 +36,6 @@ DATA_SCHEMA_VERSION = 1
 """Bump when the shape of the data files changes incompatibly, once data sets are
 distributed apart from the app. Until the first release the only data set is the one
 regenerated with the code, so it stays 1 (user, 2026-12-25)."""
-
-
-T = TypeVar("T")
-"""Something looked up by name."""
-
-
-def _named(items: Iterable[T], name: str, what: str, key: Callable[[T], str]) -> T:
-    """The item with this name (`key`), or a KeyError: "no <what> <name>"."""
-    found = next((item for item in items if key(item) == name), None)
-    if found is None:
-        raise KeyError(f"no {what} {name!r}")
-
-    return found
 
 
 class DataSet(FrozenModel):
@@ -105,32 +92,36 @@ class DataSet(FrozenModel):
 
     def background(self, name: str) -> Background:
         """Look up a background by name."""
-        return _named(self.backgrounds, name, "background", lambda x: x.name)
+        return named(self.backgrounds, name, "background", lambda x: x.name)
 
     def weapon(self, name: str) -> WeaponKind:
         """Look up a weapon kind by name ("1H Sword")."""
-        return _named(self.weapons, name, "weapon kind", lambda x: x.name)
+        return named(self.weapons, name, "weapon kind", lambda x: x.name)
 
     def armour(self, name: str) -> ArmourKind:
         """Look up an armour kind by name ("Chain")."""
-        return _named(self.armours, name, "armour kind", lambda x: x.name)
+        return named(self.armours, name, "armour kind", lambda x: x.name)
 
     def created_example(self, title: str) -> CastingDescription:
         """Look up a Player-created Castings example by its title."""
-        return _named(
+        return named(
             self.created_examples,
             title,
             "player-created casting example",
             lambda x: x.title,
         )
 
+    def adept_ability(self, adept: str, name: str) -> AdeptAbility | None:
+        """An Adept skill's ability by name (e.g. Weapon Adept's Swift), if it has
+        it."""
+        return next(
+            (a for a in self.adept_abilities if a.adept == adept and a.name == name),
+            None,
+        )
+
     def companion(self, class_name: str) -> Companion | None:
         """The companion a class calls, if any."""
-        for companion in self.companions:
-            if companion.class_name == class_name:
-                return companion
-
-        return None
+        return next((c for c in self.companions if c.class_name == class_name), None)
 
     @property
     def background_skills(self) -> list[str]:
@@ -188,19 +179,28 @@ class DataSet(FrozenModel):
 
     def race(self, name: str) -> Race:
         """Look up a race by name."""
-        return _named(self.races, name, "race", lambda x: x.name)
+        return named(self.races, name, "race", lambda x: x.name)
 
     def casting_list(self, name: str) -> CastingList:
         """Look up a casting list by name."""
-        return _named(self.castings, name, "casting list", lambda x: x.name)
+        return named(self.castings, name, "casting list", lambda x: x.name)
 
     def guild(self, name: str) -> Guild:
         """Look up a guild by name."""
-        return _named(self.guilds, name, "guild", lambda x: x.name)
+        return named(self.guilds, name, "guild", lambda x: x.name)
+
+    def player_guilds(self) -> list[Guild]:
+        """The guilds a player character may join (not OutKingdom class sections,
+        and not those for monsters only)."""
+        return [
+            g
+            for g in self.guilds
+            if g.kind is GuildKind.GUILD and g.availability is Availability.PLAYER
+        ]
 
     def guild_group(self, name: str) -> GuildGroup:
         """Look up a guild group by name."""
-        return _named(self.guild_groups, name, "guild group", lambda x: x.name)
+        return named(self.guild_groups, name, "guild group", lambda x: x.name)
 
     def miracle_lists(self) -> list[CastingList]:
         """Every non-guild list of miracles (Paths and Sects)."""

@@ -22,9 +22,9 @@ from PySide6.QtWidgets import (
 )
 
 from ..character import Buy, FreeSource, GrantFree
-from ..character.checks import guild_free_skill
+from ..character.checks import free_background_levels, guild_free_skill
 from ..character.identity import normalise
-from ..character.state import CharacterState
+from ..character.state import CharacterState, purchase_name
 from ..engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -40,10 +40,10 @@ from ..engine.details import (
     WeaponDetail,
 )
 from ..rules.backgrounds import BACKGROUND_LEVELS
+from ..rules.castings import ADEPT_KINDS
 from ..rules.weapons import WeaponType
-from .catalogue import Step, StepStatus, Taking
+from .catalogue import Step, StepStatus, Taking, cost_text, finding_lines
 from .choice_rows import (
-    ADEPT_CHAINS,
     ChoiceRow,
     RowKind,
     adept_abilities,
@@ -53,7 +53,6 @@ from .choice_rows import (
     background_skills,
     combinable,
     favoured_weapon_types,
-    free_background_levels,
     known_chains,
     subdue_weapon_types,
     why_not_free,
@@ -278,12 +277,10 @@ class ChoiceForm(QWidget):
                 "Ability", [(f"{a.name} (level {a.level})", a) for a in abilities]
             )
             self.box("Ability").currentIndexChanged.connect(self._ability_changed)
-            if row.title in ADEPT_CHAINS:
-                chains = known_chains(
-                    self._state, self._engine, ADEPT_CHAINS[row.title]
-                )
+            if row.title in ADEPT_KINDS:
+                chains = known_chains(self._state, self._engine, ADEPT_KINDS[row.title])
                 if not chains:
-                    kind_name = ADEPT_CHAINS[row.title].value
+                    kind_name = ADEPT_KINDS[row.title].value
                     self._empty = f"No {kind_name}s known yet: learn one first."
 
                 self._add_box("Chain", [])
@@ -462,16 +459,25 @@ def _summary(step: Step, uses: int) -> str:
     if step.owned:
         lines = ["<b>Owned already.</b>"]
     elif step.free is not None:
-        lines = [f"<b>Free</b> ({escape(step.free.text)})"]
+        lines = [f"<b>Free</b>, {escape(step.free.whose)}"]
     else:
-        cost = DASH if step.cost is None else f"{step.cost} CP"
+        cost = cost_text(step.cost)
         lines = [f"<b>Cost: {cost}</b>"]
         if uses:
             lines.append(f"{uses} owned already: this is one more use per hour.")
 
-    lines += [f"Blocked: {escape(b)}" for b in step.blocks]
-    lines += [f"Needs approval: {escape(w)}" for w in step.warnings]
+    lines += finding_lines(step.blocks, step.warnings)
     return "<br>".join(lines)
+
+
+def _level_name(purchase: Purchase) -> str:
+    """A background skill level's name (e.g. "Expertise"), else the purchase's."""
+    if isinstance(purchase, SkillPurchase) and 0 <= purchase.level < len(
+        BACKGROUND_LEVELS
+    ):
+        return BACKGROUND_LEVELS[purchase.level].value
+
+    return escape(purchase_name(purchase))
 
 
 def _levels_summary(planned: list[Planned]) -> str:
@@ -489,19 +495,25 @@ def _levels_summary(planned: list[Planned]) -> str:
     else:
         lines = ["<b>Free</b>"]
 
+    conditions: dict[str, None] = {}  # a guild's, said once
     if len(planned) > 1 or isinstance(planned[0][0], GrantFree):
         for event, step in planned:
             if isinstance(event, Buy):
-                how = DASH if step.cost is None else f"{step.cost} CP"
+                how = cost_text(step.cost)
+            elif event.source is FreeSource.GUILD and step.free is not None:
+                how = f"free from the {escape(step.free.guild)}"
+                if step.free.condition:
+                    conditions[f"The {step.free.guild}: {step.free.condition}"] = None
             elif event.source is FreeSource.GUILD:
-                how = escape(step.free.text if step.free else "free from the guild")
+                how = "free from the guild"
             else:
                 how = "free, a background level"
 
-            lines.append(f"{escape(step.name)}: {how}")
+            lines.append(f"{_level_name(event.purchase)}: {how}")
+
+    lines += [escape(condition) for condition in conditions]
 
     blocks = dict.fromkeys(b for _, step in planned for b in step.blocks)
     warnings = dict.fromkeys(w for _, step in planned for w in step.warnings)
-    lines += [f"Blocked: {escape(b)}" for b in blocks]
-    lines += [f"Needs approval: {escape(w)}" for w in warnings]
+    lines += finding_lines(list(blocks), list(warnings))
     return "<br>".join(lines)

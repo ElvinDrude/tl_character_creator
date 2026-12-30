@@ -20,11 +20,13 @@
 
   bonuses: &bonuses
     - text: "They gain the Hunter-gatherer Background skill at Proficiency for free, and always treat it as an in Background skill for the purposes of free Background skills."
-      note: One Background Skills purchase (Proficiency) is free.
+      note: One Background Skills purchase, Hunter-Gatherer at Proficiency, is free.
       effects:
         - type: free_skill
           skills: {names: [Background Skills]}
-          condition: Hunter-gatherer at Proficiency; always counts as in Background for free Background skills
+          background: {name: Hunter-Gatherer}
+        - type: in_background
+          names: [Hunter-Gatherer]
 
     - text: "They gain one free Armour Proficiency of their choice from: Fur, Leather or Reinforced Leather."
       note: Furs/Leather is one skill for buying purposes, so this is Furs/Leather or Reinforced Leather (user ruling).

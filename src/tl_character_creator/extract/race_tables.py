@@ -24,7 +24,7 @@ from bs4 import BeautifulSoup, Tag
 from tl_character_creator.rules.models import Race, Restriction, SkillCost, StatBlock
 
 from . import pages as html
-from .pages import LEVEL_GATE, MARKER_KINDS, SnapshotPages
+from .pages import LEVEL_GATE, SnapshotPages
 
 
 @dataclass(frozen=True)
@@ -108,21 +108,11 @@ def _restrictions(row: Tag, name_cell: Tag) -> list[Restriction]:
     A marker class on the row itself restricts every level of the skill. A marker
     class on a "Level N+" span inside the name cell restricts levels N and above.
     """
-    found = [
-        Restriction(kind=kind)
-        for css, kind in MARKER_KINDS.items()
-        if css in html.css_classes(row)
-    ]
+    found = html.marker_restrictions(row)
     for span in name_cell.find_all("span"):
         gate = LEVEL_GATE.search(html.text(span))
-        if gate is None:
-            continue
-
-        found += [
-            Restriction(kind=kind, from_level=int(gate.group(1)))
-            for css, kind in MARKER_KINDS.items()
-            if css in html.css_classes(span)
-        ]
+        if gate is not None:
+            found += html.marker_restrictions(span, int(gate.group(1)))
 
     return found
 

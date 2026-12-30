@@ -12,6 +12,7 @@ from tl_character_creator.gui.casting_page import CastingPage
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.window import MainWindow
+from tl_character_creator.rules.castings import CastingType
 
 
 @pytest.fixture
@@ -54,6 +55,29 @@ def test_a_search_filters_as_it_is_typed(window: MainWindow):
     QApplication.processEvents()
     assert names(page) == ["Ignite"]
     assert QApplication.focusWidget() is page.search
+
+
+def test_the_check_boxes_keep_the_focus(window: MainWindow):
+    """Toggling Compact (or the Ritual view's "Only lines known as instants")
+    builds the view again with the box still focused (unnamed, the focus went to
+    the tab title)."""
+    page = window.spells
+    compact = next(b for b in page.findChildren(QCheckBox) if b.text() == "Compact")
+    compact.setFocus()
+    compact.click()
+    focused = QApplication.focusWidget()
+    assert isinstance(focused, QCheckBox) and focused.text() == "Compact"
+    assert focused.isChecked()
+
+
+def test_a_type_with_no_lines_left_shows_every_type(window: MainWindow):
+    """A type picked whose lines are all gone (e.g. its last casting removed)
+    shows every type again (it showed "Nothing matches.", no chip picked)."""
+    page = window.spells
+    page.wanted = CastingType.ARMOURING  # a Fire Mage here has none
+    page.rebuild()
+    assert page.wanted is None
+    assert names(page) == ["Fire Dart 6", "Ignite"]
 
 
 def test_a_type_shows_only_its_lines(window: MainWindow):

@@ -44,8 +44,9 @@ from ..rules.effects import (
 from ..rules.formulas import AsSkill, CostFormula, Free, NotAvailable, Variable
 from ..rules.frozen import FrozenModel
 from ..rules.models import Race
+from ..rules.skill_names import chain_step
 from ..rules.stats import THRESHOLD_SKILLS
-from .base import ActiveEffect, RulesView, Target, lists_of, value_covers
+from .base import ActiveEffect, RulesView, Target, value_covers
 from .context import (
     CombinedPurchase,
     PricingContext,
@@ -151,7 +152,7 @@ class Pricer(RulesView):
 
         if isinstance(effect, OrderSurcharge):
             return target.casting is not None and bool(
-                lists_of(target.casting[0]) & set(effect.lists)
+                target.casting[0].lists & set(effect.lists)
             )
 
         if isinstance(effect, CostMultiplier) and effect.only_chosen:
@@ -276,7 +277,7 @@ class Pricer(RulesView):
                 raise ValueError(f"{target.row.skill} needs the weapon type it is for")
 
             step = formula.skill.replace("Weapon ", "")
-            reference = race.skill(f"{target.weapon_chain} {step}")
+            reference = race.skill(chain_step(target.weapon_chain, step))
             formula = reference.costs[klass]
             name = f"{target.row.skill} (as {reference.skill})"
 

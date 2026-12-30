@@ -3,8 +3,8 @@
 
 from collections.abc import Sequence
 
-from tests.helpers import member, piece
-from tl_character_creator.character import Character, Created, Replayer
+from tests.helpers import member, piece, state_of
+from tl_character_creator.character import Created, Replayer
 from tl_character_creator.character.findings import CharacterCheck
 from tl_character_creator.character.inventory import ArmourItem, Item, ShieldItem
 from tl_character_creator.character.item_checks import ItemFinding, item_findings
@@ -18,8 +18,7 @@ def found(
     replayer: Replayer, engine: CostEngine, created: Created, items: Sequence[Item]
 ) -> list[ItemFinding]:
     """The item findings for a character with this inventory."""
-    character = Character(name="Test", events=[created], inventory=list(items))
-    return item_findings(replayer.replay(character).state, engine)
+    return item_findings(state_of(replayer, [created], items), engine)
 
 
 def test_a_quality_split_spending_too_much(replayer: Replayer, engine: CostEngine):

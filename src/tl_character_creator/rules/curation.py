@@ -45,6 +45,7 @@ from .effects import (
     Effect,
     ExtraCastings,
     FreeSkill,
+    InBackground,
     OrderSurcharge,
     RequirePath,
     RequireRace,
@@ -201,6 +202,10 @@ class Curation(FrozenModel):
     def changes_named(self, item: ChangedItem, old: str) -> list[RulesChange]:
         """The rules changes of something by its old name, in the map's order."""
         return self._changes_by_name.get((item, old), [])
+
+    def guild(self, name: str) -> GuildCuration | None:
+        """A guild's (or OutKingdom class section's) curated effects, if curated."""
+        return next((g for g in self.guilds if g.guild == name), None)
 
     def group(self, name: str | None) -> GroupCuration | None:
         """A guild group's curation (e.g. the Defenders' ranks), if curated."""
@@ -368,8 +373,21 @@ def _check_effect(
         lists = [effect.casting_list]
     elif isinstance(effect, OrderSurcharge):
         lists = effect.lists
+    elif isinstance(effect, FreeSkill) and effect.casting_list is not None:
+        lists = [effect.casting_list]
 
     problems += [f"unknown casting list {n!r}" for n in lists if n not in list_names]
+    backgrounds: list[str] = []
+    if isinstance(effect, FreeSkill) and effect.background is not None:
+        backgrounds = [effect.background.name]
+    elif isinstance(effect, InBackground):
+        backgrounds = effect.names
+
+    problems += [
+        f"unknown background skill {n!r}"
+        for n in backgrounds
+        if n not in dataset.background_skills
+    ]
     classes = list(effect.classes)
     if isinstance(effect, CostAsClass):
         classes.append(effect.as_class)

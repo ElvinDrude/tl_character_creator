@@ -10,7 +10,7 @@ No Qt here, so the editing rules can be tested without a display.
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -36,7 +36,9 @@ from ..character import (
     Replayer,
 )
 from ..character.inventory import Item
-from ..engine import Check, CostEngine
+from ..character.replay import with_approvals
+from ..character.state import purchase_name
+from ..engine import Check, CostEngine, SkillPurchase
 from ..rules.characters import rank_of
 from ..saves import load_character, save_character
 
@@ -142,13 +144,15 @@ class Session:
         self._replace_event(index, event)
 
     def take_free(self, index: int) -> str | None:
-        """Make bought event `index` one of its guild's free skills, in its place (a
-        `GrantFree` from the guild: e.g. a Warden's Armour Proficiency bought with
-        CP), if the guild of its time gives that skill free and has one left then.
-        If not, nothing changes, and the reason is returned."""
+        """Make event `index` one of its guild's free skills, in its place (a
+        `GrantFree` from the guild), if the guild of its time gives that skill free
+        and has one left then: a skill bought with CP (e.g. a Warden's Armour
+        Proficiency), or one granted free for another reason (`FreeSource.OTHER`,
+        as files made before the guild's free skills were offered have them). If
+        not, nothing changes, and the reason is returned."""
         event = self._character.events[index]
-        if not isinstance(event, Buy):
-            raise ValueError(f"event {index} isn't bought, so it can't be made free")
+        if not isinstance(event, Buy | GrantFree) or not can_take_free(event):
+            raise ValueError(f"event {index} can't be made the guild's free skill")
 
         free = GrantFree(
             purchase=event.purchase,
@@ -167,10 +171,7 @@ class Session:
         for later in range(index + 1, len(events)):  # a later one's free skill
             taken = _free_skill_messages(replay, later)
             if len(taken) > len(_free_skill_messages(self._replay, later)):
-                return (
-                    f"event {later} takes the free skill already: "
-                    f"{taken[0][0].lower()}{taken[0][1:]}"
-                )
+                return f"{_named(events[later])}, later, is that free skill already"
 
         self._undo.append(self._character)
         self._redo.clear()
@@ -235,19 +236,18 @@ class Session:
     def approve_item(self, index: int, check: str) -> None:
         """Approve a warning about inventory item `index` (by its check, e.g.
         "armour_quality"): saved on the item (`approved`), as on an event."""
-        item = self._character.inventory[index]
-        value = CharacterCheck(check)
-        if value not in item.approved:
-            approved = [*item.approved, value]
-            self.replace_item(index, item.model_copy(update={"approved": approved}))
+        self._approve_item(index, check, approved=True)
 
     def withdraw_item(self, index: int, check: str) -> None:
         """Withdraw a warning's approval on inventory item `index`."""
+        self._approve_item(index, check, approved=False)
+
+    def _approve_item(self, index: int, check: str, approved: bool) -> None:
+        """Approve a warning about an item, or withdraw its approval."""
         item = self._character.inventory[index]
-        value = CharacterCheck(check)
-        if value in item.approved:
-            kept = [a for a in item.approved if a != value]
-            self.replace_item(index, item.model_copy(update={"approved": kept}))
+        changed = _approvals(item.approved, check_named(check), approved)
+        if changed != item.approved:
+            self.replace_item(index, item.model_copy(update={"approved": changed}))
 
     def _set_inventory(self, items: list[Item]) -> None:
         """Make this the inventory, checked as the character is on loading (a
@@ -308,14 +308,18 @@ class Session:
         (promotions in the Defenders' ranks carry over from the Guards to the
         Wardens: `_kept`). Otherwise from now on: the current guild is left and the
         new one joined at the end of the timeline (what belonged to the old guild
-        stays: it applied while in it)."""
+        stays: it applied while in it). The CP earned since a joining
+        (`JOINING_CP`, from Guild Rank) go back to the creation."""
         events = list(self._character.events)
         if from_creation:
-            created = self._character.created.model_copy(update={"joins": joining})
+            created = self._character.created
+            cp = created.cp + sum(_joining_cp(event) for event in events)
+            created = created.model_copy(update={"joins": joining, "cp": cp})
             guild = joining.guild if joining else None
+            belonging = zip(events, guilds_after(events), strict=True)
             kept = [
                 event
-                for event, belongs in _with_guilds(events)[1:]
+                for event, belongs in list(belonging)[1:]
                 if not isinstance(event, JoinGuild | LeaveGuild)
                 and not _joining_cp(event)
                 and self._kept(event, belongs, guild)
@@ -328,6 +332,22 @@ class Session:
 
         if joining is not None:
             events.append(JoinGuild(**joining.model_dump()))
+
+        self._change(events)
+
+    def change_joining(self, joining: GuildJoining) -> None:
+        """Change the current guild's joining where it is (its subtype and the
+        choices made on joining, e.g. another Warden weapon chain): Guild Rank, the
+        CP earned since joining and later events stay as they were."""
+        joined = self.guild_joined_at
+        if joined is None:
+            raise ValueError("the character isn't in a guild")
+
+        events = list(self._character.events)
+        if joined == 0:
+            events[0] = self._character.created.model_copy(update={"joins": joining})
+        else:
+            events[joined] = events[joined].model_copy(update=joining.model_dump())
 
         self._change(events)
 
@@ -436,29 +456,28 @@ class Session:
         """Approve a warning on events (by its check, e.g. "request"), as the
         Character Ref or the player does: saved on each event (`approved`). One
         change, however many events (e.g. a run of Life points' overspends)."""
-        value = check_named(check)
-        events = list(self._character.events)
-        for index in indexes:
-            event = events[index]
-            if value not in event.approved:
-                approved = [*event.approved, value]
-                events[index] = event.model_copy(update={"approved": approved})
-
-        if events != self._character.events:
-            self._change(events)
+        self._approve(indexes, check, approved=True)
 
     def withdraw(self, indexes: Collection[int], check: str) -> None:
         """Withdraw a warning's approval on events (one change)."""
+        self._approve(indexes, check, approved=False)
+
+    def _approve(self, indexes: Collection[int], check: str, approved: bool) -> None:
+        """Approve a warning on events, or withdraw its approval (one change). The
+        timeline isn't replayed: an approval changes only which warnings are
+        approved (`with_approvals`)."""
         value = check_named(check)
         events = list(self._character.events)
         for index in indexes:
             event = events[index]
-            if value in event.approved:
-                kept = [a for a in event.approved if a != value]
-                events[index] = event.model_copy(update={"approved": kept})
+            changed = _approvals(event.approved, value, approved)
+            events[index] = event.model_copy(update={"approved": changed})
 
         if events != self._character.events:
-            self._change(events)
+            self._undo.append(self._character)
+            self._redo.clear()
+            self._character = self._character.model_copy(update={"events": events})
+            self._replay = with_approvals(self._replay, self._character)
 
     def rename(self, name: str) -> None:
         """Change the character's name."""
@@ -505,6 +524,26 @@ class Session:
         self._replay = self._replayer.replay(character)
 
 
+def can_take_free(event: Event) -> bool:
+    """Whether `Session.take_free` may make an event its guild's free skill (it
+    checks the rest): a skill bought with CP, or one granted free for another
+    reason."""
+    if isinstance(event, GrantFree) and event.source is not FreeSource.OTHER:
+        return False
+
+    return isinstance(event, Buy | GrantFree) and isinstance(
+        event.purchase, SkillPurchase
+    )
+
+
+def _named(event: Event) -> str:
+    """An event by what it gains (e.g. "Plate Proficiency (layer 1)")."""
+    if isinstance(event, Buy | GrantFree):
+        return purchase_name(event.purchase)
+
+    return type(event).__name__
+
+
 def _free_skill_messages(replay: Replay, index: int) -> list[str]:
     """The warnings on event `index` that it isn't a free skill the guild gives (or
     has left)."""
@@ -513,6 +552,16 @@ def _free_skill_messages(replay: Replay, index: int) -> list[str]:
         for f in replay.results[index].findings
         if f.check == CharacterCheck.FREE_SKILL
     ]
+
+
+def _approvals(
+    approved: Sequence[Check | CharacterCheck], check: Check | CharacterCheck, on: bool
+) -> list[Check | CharacterCheck]:
+    """Approvals with `check` added (`on`, once) or taken out."""
+    if not on:
+        return [a for a in approved if a != check]
+
+    return list(approved) if check in approved else [*approved, check]
 
 
 def check_named(name: str) -> Check | CharacterCheck:
@@ -548,10 +597,10 @@ def _group_of(engine: CostEngine, guild: str | None) -> str | None:
         return None
 
 
-def _with_guilds(events: list[Event]) -> list[tuple[Event, str | None]]:
-    """Each event with the guild the character is in when it happens (None:
-    none), from the creation's guild and the joinings and leavings after it."""
-    found: list[tuple[Event, str | None]] = []
+def guilds_after(events: Sequence[Event]) -> list[str | None]:
+    """The guild the character is in just after each event (None: none), from the
+    creation's guild and the joinings and leavings after it."""
+    found: list[str | None] = []
     guild: str | None = None
     for event in events:
         if isinstance(event, Created):
@@ -561,7 +610,7 @@ def _with_guilds(events: list[Event]) -> list[tuple[Event, str | None]]:
         elif isinstance(event, LeaveGuild):
             guild = None
 
-        found.append((event, guild))
+        found.append(guild)
 
     return found
 

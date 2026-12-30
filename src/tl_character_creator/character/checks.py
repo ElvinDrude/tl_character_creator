@@ -23,10 +23,12 @@ from ..rules.backgrounds import free_background_allowance
 from ..rules.castings import CastingKind, CastingListKind
 from ..rules.curation import GuildPart
 from ..rules.effects import (
+    BackgroundSkill,
     BalanceMeasure,
     BalanceRule,
     ChoiceTiming,
     FreeSkill,
+    InBackground,
     RequirePath,
     RequireRace,
     SchoolBalance,
@@ -41,6 +43,7 @@ from .state import (
     CharacterState,
     EventFinding,
     FreeOrigin,
+    Owned,
     block,
     purchase_name,
     warning,
@@ -349,11 +352,10 @@ def _principle_of(purchase: CastingPurchase, engine: CostEngine) -> str | None:
 def principle_counts(state: CharacterState, engine: CostEngine) -> dict[str, int]:
     """Miracles owned (not lost) from each of the Path's Principles."""
     counts = dict.fromkeys(principles(state.path or ""), 0)
-    for owned in state.held():
-        if isinstance(owned.purchase, CastingPurchase):
-            principle = _principle_of(owned.purchase, engine)
-            if principle in counts:
-                counts[principle] += 1
+    for casting in state.castings():
+        principle = _principle_of(casting, engine)
+        if principle in counts:
+            counts[principle] += 1
 
     return counts
 
@@ -446,37 +448,57 @@ def _free_background(
             )
         ]
 
-    findings: list[EventFinding] = []
     detail = purchase.detail
-    if state.background is None:
-        findings.append(
-            warning(
-                CharacterCheck.FREE_SKILL,
-                "free background skills come from the background: choose it first",
-            )
-        )
-    elif isinstance(detail, BackgroundDetail):
-        skills = engine.dataset.background(state.background).skills
-        if detail.name not in skills:
-            findings.append(
-                warning(
-                    CharacterCheck.FREE_SKILL,
-                    f"{detail.name} isn't a {state.background} background skill",
-                )
-            )
+    name = detail.name if isinstance(detail, BackgroundDetail) else None
+    return [
+        warning(CharacterCheck.FREE_SKILL, problem)
+        for problem in free_background_problems(name, state, engine)
+    ]
 
-    used = sum(1 for o in state.held() if o.free is FreeOrigin.BACKGROUND)
+
+def free_background_problems(
+    name: str | None, state: CharacterState, engine: CostEngine
+) -> list[str]:
+    """Why a level of background skill `name` can't be one of the free ones (none
+    if it can): "Free background skills ... must be ones their background has access
+    to" (or that count as in background, e.g. an Amazon's Hunter-Gatherer:
+    `InBackground`), and only so many (Backgrounds)."""
+    problems: list[str] = []
+    counted = name is not None and name in _in_background(state, engine)
+    if not counted and state.background is None:
+        problems.append(
+            "free background skills come from the background: choose it first"
+        )
+    elif not counted and name is not None and state.background is not None:
+        if name not in engine.dataset.background(state.background).skills:
+            problems.append(f"{name} isn't a {state.background} background skill")
+
+    left, allowed = free_background_levels(state)
+    if not left:
+        problems.append(
+            f"all {allowed} free background skill levels for Rank {state.rank} are used"
+        )
+
+    return problems
+
+
+def free_background_levels(state: CharacterState) -> tuple[int, int]:
+    """The free background skill levels left, and how many the character's Rank
+    allows (4 up to Rank 10, one more every 10 Ranks: Backgrounds)."""
     allowed = free_background_allowance(state.rank)
-    if used >= allowed:
-        findings.append(
-            warning(
-                CharacterCheck.FREE_SKILL,
-                f"all {allowed} free background skill levels for Rank {state.rank} "
-                "are used",
-            )
-        )
+    used = sum(1 for held in state.held() if held.free is FreeOrigin.BACKGROUND)
+    return max(0, allowed - used), allowed
 
-    return findings
+
+def _in_background(state: CharacterState, engine: CostEngine) -> set[str]:
+    """Background skills that count as in background whatever the background (e.g.
+    an Amazon's or Barbarian's Hunter-Gatherer: `InBackground`)."""
+    return {
+        name
+        for active in engine.effects(state.context())
+        if isinstance(active.effect, InBackground)
+        for name in active.effect.names
+    }
 
 
 @dataclass(frozen=True)
@@ -496,11 +518,16 @@ class GuildFree:
     background skill levels, before any is taken)."""
 
     @property
-    def text(self) -> str:
+    def whose(self) -> str:
         """Whose free skill it is, and what it asks that the app can't check (e.g.
-        "free from the Amazons: Hunter-gatherer at Proficiency")."""
+        "from the Artisans: all three levels of one background skill ...")."""
         condition = f": {self.condition}" if self.condition else ""
-        return f"free from the {self.guild}{condition}"
+        return f"from the {self.guild}{condition}"
+
+    @property
+    def text(self) -> str:
+        """That it's free, and whose (e.g. "free from the Wardens")."""
+        return f"free {self.whose}"
 
 
 def guild_free_skill(
@@ -523,8 +550,7 @@ def guild_free_skill(
 
     race = engine.dataset.race(state.race)
     groups = engine.curation.skill_groups
-    section = engine.section(context)
-    guild = section.curation.guild if section else "the guild"
+    guild = engine.guild_in_force(context) or "the guild"
     for source, effect in effects:
         selector = effect.skills or (effect.choose.skills if effect.choose else None)
         if selector is None:
@@ -540,18 +566,29 @@ def guild_free_skill(
             None,
         ):
             # Stable across Guild Ranks (unlike a position among the effects).
+            if effect.background is not None and not _is(effect.background, purchase):
+                continue  # another background skill, or level (e.g. Hunter-Gatherer's)
+
+            if effect.casting_list not in (None, purchase.casting_list):
+                continue  # for another list (e.g. Life Runes, not Freedom's)
+
             entitlement = f"{guild}: {source}: {effect.model_dump_json()}"
             used = [o for o in state.owned if o.entitlement == entitlement]
+            used += _taken_in_group(guild, covered, state, engine)
+            if effect.when_bought:  # one for each skill it comes with (R246)
+                if not _bought(effect.when_bought, purchase, state) or any(
+                    o.purchase == purchase for o in used
+                ):
+                    continue
+
+                return GuildFree(guild, entitlement, effect.condition, 1)
+
             capacity = effect.choose.count if effect.choose else len(covered)
             same = [o for o in used if _same_skill(o.purchase, find)]
             if len(used) >= capacity or (effect.choose is None and same):
                 continue
 
-            if effect.when_bought and not _bought(effect.when_bought, purchase, state):
-                continue
-
-            left = capacity - len(used) if effect.choose else 1
-            return GuildFree(guild, entitlement, effect.condition, left)
+            return GuildFree(guild, entitlement, effect.condition, capacity - len(used))
 
     return None
 
@@ -565,8 +602,7 @@ def _free_from_guild(
     if found is not None:
         return [], found.entitlement
 
-    section = engine.section(state.context())
-    guild = section.curation.guild if section else "the guild"
+    guild = engine.guild_in_force(state.context()) or "the guild"
     return (
         [
             warning(
@@ -575,6 +611,38 @@ def _free_from_guild(
             )
         ],
         None,
+    )
+
+
+def _taken_in_group(
+    guild: str, covered: list[str], state: CharacterState, engine: CostEngine
+) -> list[Owned]:
+    """The free skills taken from the other guilds of a guild's group that a free
+    skill of its own covers (`covered`), which count against it (e.g. a Defender
+    branch's free Armour Proficiencies, used up by those taken in an earlier branch:
+    R247; a Temple's free Runes aren't used up by another Temple's armour)."""
+    names = {g.name: g.group for g in engine.dataset.guilds}
+    group = names.get(guild)
+    if group is None:
+        return []
+
+    others = {name for name, of in names.items() if of == group and name != guild}
+    return [
+        o
+        for o in state.owned
+        if o.entitlement is not None  # "<guild>: <source>: <effect>"
+        and o.entitlement.split(": ")[0] in others
+        and any(_same_skill(o.purchase, skill) for skill in covered)
+    ]
+
+
+def _is(background: BackgroundSkill, purchase: SkillPurchase) -> bool:
+    """Whether a purchase is this background skill at this level."""
+    detail = purchase.detail
+    return (
+        isinstance(detail, BackgroundDetail)
+        and detail.name == background.name
+        and purchase.level == background.level
     )
 
 
@@ -597,7 +665,4 @@ def _bought(when_bought: str, purchase: SkillPurchase, state: CharacterState) ->
 
         return state.owns(wanted.model_copy(update={"detail": None}))
 
-    return any(
-        isinstance(o.purchase, SkillPurchase) and o.purchase.skill.endswith(f" {step}")
-        for o in state.held()
-    )
+    return any(have.skill.endswith(f" {step}") for have in state.skills())

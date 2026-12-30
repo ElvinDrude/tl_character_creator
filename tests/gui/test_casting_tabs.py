@@ -2,12 +2,18 @@
 its ritual and item skills and its Runes, priced as the replay prices them."""
 
 import pytest
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QToolButton, QWidget
 
-from tests.helpers import casting, play
-from tl_character_creator.character import Buy, Created, GuildJoining, Replayer
+from tests.helpers import casting, play, ritual
+from tl_character_creator.character import (
+    Buy,
+    ChangePath,
+    Created,
+    GuildJoining,
+    Replayer,
+)
 from tl_character_creator.engine import CastingPurchase, CostEngine, SkillPurchase
 from tl_character_creator.gui.catalogue import (
     CastingChoice,
@@ -16,12 +22,13 @@ from tl_character_creator.gui.catalogue import (
     StepStatus,
     skill_tab,
 )
+from tl_character_creator.gui.combos import NO_PATH
 from tl_character_creator.gui.glyphs import TIMES
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.window import MainWindow
 
-from .widgets import step_button
+from .widgets import skill_page, step_button
 
 MAGE = Created(race="Human", classes=["Mage"], cp=300)
 PRIEST = Created(race="Human", classes=["Priest"], cp=300)
@@ -216,18 +223,11 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
     return MainWindow(session)
 
 
-def page(window: MainWindow, category: str) -> SkillPage:
-    """A skill page, built."""
-    found = next(p for p in window.findChildren(SkillPage) if p.category == category)
-    found.ensure_loaded()
-    return found
-
-
 def chip(window: MainWindow, name: str) -> QToolButton:
     """A list's button on the Magic page."""
     return next(
         button
-        for button in page(window, "Magic").findChildren(QToolButton)
+        for button in skill_page(window, "Magic").findChildren(QToolButton)
         if button.accessibleName() == f"{name} list"
     )
 
@@ -256,11 +256,35 @@ def test_show_goes_to_a_spells_school(window: MainWindow):
     chip(window, "General").click()
     window.show_event(1)
     QApplication.processEvents()
-    assert window.skill_tabs.currentWidget() is page(window, "Magic")
+    assert window.skill_tabs.currentWidget() is skill_page(window, "Magic")
     assert chip(window, "Fire").isChecked()
     focused = QApplication.focusWidget()
     assert focused is not None
     assert focused.accessibleName() == "Fire Dart 2"
+
+
+def test_a_spell_bought_keeps_the_focus_not_the_skill_of_its_name(
+    window: MainWindow,
+):
+    """With General shown, the Magic tab has both the skill and the spell
+    Transcend Armour 1: Space on the spell leaves the spell focused (the focus went
+    to the skill, found first by name), so a second Space removes it again."""
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    chip(window, "General").click()
+    magic = skill_page(window, "Magic")
+    window.skill_tabs.setCurrentWidget(magic)
+    spell = CastingPurchase(casting_list="General", entry="Transcend Armour 1")
+    magic.reveal(spell)
+    focused = QApplication.focusWidget()
+    assert focused is not None
+    QTest.keyClick(focused, Qt.Key.Key_Space)
+    events = window.session.character.events
+    assert [e.purchase for e in events if isinstance(e, Buy)] == [spell]
+    focused = QApplication.focusWidget()
+    assert focused is not None
+    QTest.keyClick(focused, Qt.Key.Key_Space)
+    assert len(window.session.character.events) == 1
 
 
 def test_the_religious_tab_picks_the_path(window: MainWindow):
@@ -268,12 +292,41 @@ def test_the_religious_tab_picks_the_path(window: MainWindow):
     does."""
     box = next(
         b
-        for b in page(window, "Religious").findChildren(QComboBox)
+        for b in skill_page(window, "Religious").findChildren(QComboBox)
         if b.accessibleName() == "Path"
     )
     box.setCurrentText("Life")
     box.activated.emit(box.currentIndex())
     assert window.session.character.created.path == "Life"
+
+
+def path_boxes(window: MainWindow) -> list[QComboBox]:
+    """Basics' Path picker, then the Religious tab's."""
+    pages = (window.basics, skill_page(window, "Religious"))
+    return [
+        next(b for b in found.findChildren(QComboBox) if b.accessibleName() == "Path")
+        for found in pages
+    ]
+
+
+def test_both_path_pickers_show_the_creations_path(qapp: object, replayer: Replayer):
+    """Both pickers show the Path set at creation (the Religious tab showed the one
+    a first miracle set, Basics none), and picking it again changes nothing (after
+    a Path change, the tab offered the new Path, which picked again was written
+    into the creation)."""
+    session = Session.new(replayer, "Wren", "Human", ["Priest"])
+    session.set_cp_earned(300)
+    session.add(casting("Life", "Discern Death"))
+    window = MainWindow(session)
+    assert [b.currentText() for b in path_boxes(window)] == [NO_PATH, NO_PATH]
+    session.set_path("Life")
+    session.add(ChangePath(path="Order"))
+    window.refresh()
+    boxes = path_boxes(window)
+    assert [b.currentText() for b in boxes] == ["Life", "Life"]
+    character = window.session.character
+    boxes[1].activated.emit(boxes[1].currentIndex())
+    assert window.session.character is character
 
 
 @pytest.mark.parametrize(
@@ -291,7 +344,7 @@ def test_a_casting_tabs_lists_sit_just_above_their_castings(
     don't depend on the list chosen (user, 2026-12-29)."""
     window.session.set_path("Justice")
     window.refresh()
-    shown = page(window, category)
+    shown = skill_page(window, category)
     window.skill_tabs.setCurrentWidget(shown)
     window.show()
     next(
@@ -300,7 +353,7 @@ def test_a_casting_tabs_lists_sit_just_above_their_castings(
         if b.accessibleName() == f"{chosen} list"
     ).click()
     QApplication.processEvents()
-    shown = page(window, category)  # rebuilt with the list chosen
+    shown = skill_page(window, category)  # rebuilt with the list chosen
     body = shown.widget()
     assert body is not None
 
@@ -333,7 +386,7 @@ def test_show_scrolls_to_a_spell_low_on_its_school(
     low = fire.sections[-1].ladders[-1].steps[0].name
     window.session.add(casting("Fire", low))
     window.refresh()
-    window.skill_tabs.setCurrentWidget(page(window, "Magic"))
+    window.skill_tabs.setCurrentWidget(skill_page(window, "Magic"))
     chip(window, "General").click()
     window.show_event(1)
     QTest.qWait(50)
@@ -359,6 +412,60 @@ def test_a_list_outside_the_path_says_why_it_is_blocked(
     chaos = choices(religious)["Chaos"]
     assert chaos.owned == 1
     assert chaos.blocks == ["Chaos miracles aren't open to a follower of Life"]
+
+
+def test_a_form_is_locked_unless_its_school_is_primary(
+    replayer: Replayer, engine: CostEngine
+):
+    """Fire Form "can only be learnt and cast if Fire is the primary School": with
+    Earth primary, Fire's Form steps are locked, saying why, as the replay blocks
+    them (they were offered as buyable)."""
+    fire = tab_of(
+        replayer,
+        engine,
+        MAGE,
+        casting("Earth", "Endurance 3"),
+        casting("Fire", "Fire Dart 2"),
+        chosen="Fire",
+    )
+    form = ladder(fire, "Fire Form").steps[0]
+    assert form.status is StepStatus.LOCKED
+    assert form.blocks == [
+        "Fire Form 1 can only be learnt if Fire is the primary School (the primary "
+        "School is Earth)"
+    ]
+
+
+def test_a_witch_doctors_rituals_are_of_one_school(
+    replayer: Replayer, engine: CostEngine
+):
+    """A Witch Doctor uses Magic Rituals from one School only (R137): after Magic
+    Ritual (Fire) 0, Air's Magic Ritual is locked, as the replay blocks it."""
+    witch_doctor = Created(race="Barbarian", classes=["Witch Doctor"], cp=300)
+    air = tab_of(replayer, engine, witch_doctor, ritual("Fire", 0), chosen="Air")
+    levels = ladder(air, "Magic Ritual").steps[0]
+    assert levels.status is StepStatus.LOCKED
+    assert levels.blocks == [
+        "Witch Doctors use Magic Rituals from ONE School only: Fire, not Air"
+    ]
+
+
+def test_a_miracle_out_of_turn_is_marked(replayer: Replayer, engine: CostEngine):
+    """A follower of Justice learns its Principles' miracles in turn: after one of
+    Life's, the next of Life's carries the replay's warning (it had no tag)."""
+    justice = PRIEST.model_copy(update={"path": "Justice"})
+    life = tab_of(
+        replayer,
+        engine,
+        justice,
+        casting("Life", "Discern Death"),
+        category="Religious",
+        chosen="Life",
+    )
+    detect = ladder(life, "Detect Undead").steps[0]
+    assert detect.status is StepStatus.AVAILABLE
+    assert detect.warnings == ["learn a miracle from Order before another from Life"]
+    assert detect.tag == "!"
 
 
 def test_a_blocked_school_says_why_on_hover(window: MainWindow):

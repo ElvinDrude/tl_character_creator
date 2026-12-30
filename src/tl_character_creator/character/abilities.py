@@ -32,7 +32,6 @@ from .companions import CompanionEntry, companion_entry
 from .equipment_rules import EquipmentCheck, equipment_check
 from .events import HeroAbility, Influence
 from .favour import FavourLedger, favour_ledger
-from .heroes import known
 from .inventory import ShieldItem, WeaponItem
 from .ranks import rank_items
 from .shields import ShieldBreakage
@@ -174,7 +173,7 @@ def character_sheet(
         HeroAbilityEntry(
             **h.ability.model_dump(),
             source=h.source_label(),
-            known=known(h.ability.name, engine) is not None,
+            known=engine.curation.hero_ability(h.ability.name) is not None,
         )
         for h in state.hero_abilities
     ]
@@ -211,18 +210,21 @@ def character_sheet(
 
 
 def describe_value(value: ChoiceValue) -> str:
-    """A pick's value in words: "Paralysis", "Fire: Fire Dart", "Magic Ritual (Fire)
-    3", "Fire level 0", "Tree Recall 2"."""
+    """A pick's value in words: its text, skill, chain (with its list) or level
+    (e.g. "Paralysis", "Fire Dart (Fire)", "Magic Ritual (Fire) 3", "Fire level 0",
+    "Tree Recall 2", "3")."""
     if value.chain is not None:
-        return f"{value.casting_list}: {value.chain}"
+        return f"{value.chain} ({value.casting_list})"
 
-    if value.text is not None:
+    if value.skill is not None:
+        listed = f" ({value.casting_list})" if value.casting_list else ""
+        words = f"{value.skill}{listed}"
+    elif value.text is not None:
         words = value.text
-    elif value.skill is not None:
-        where = f" ({value.casting_list})" if value.casting_list else ""
-        words = f"{value.skill}{where}"
-    else:
+    elif value.casting_list is not None:
         words = f"{value.casting_list} level"
+    else:
+        return str(value.level)
 
     return words if value.level is None else f"{words} {value.level}"
 

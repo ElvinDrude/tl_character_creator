@@ -11,7 +11,7 @@ from typing import NotRequired, TypedDict
 
 from bs4 import BeautifulSoup, Tag
 
-from tl_character_creator.rules.models import RestrictionKind
+from tl_character_creator.rules.models import Restriction, RestrictionKind
 
 RULES_DIR = Path("rules")
 """The rules snapshot folder, relative to the repository root (run the tools from
@@ -104,6 +104,34 @@ def table_after(soup: BeautifulSoup, heading_id: str) -> Tag | None:
     heading = soup.find(id=heading_id)
     table = heading.find_next("table") if heading is not None else None
     return table if isinstance(table, Tag) else None
+
+
+def required_table_after(soup: BeautifulSoup, heading_id: str, missing: str) -> Tag:
+    """The first table after the element with this id, or a ValueError saying
+    what's `missing` (a reworded page is noticed)."""
+    table = table_after(soup, heading_id)
+    if table is None:
+        raise ValueError(missing)
+
+    return table
+
+
+def marker_restrictions(tag: Tag, from_level: int | None = None) -> list[Restriction]:
+    """The restrictions a tag's marker classes give (`MARKER_KINDS`), from a level
+    if given (a "Level N+" span's)."""
+    return [
+        Restriction(kind=kind, from_level=from_level)
+        for css, kind in MARKER_KINDS.items()
+        if css in css_classes(tag)
+    ]
+
+
+def cite_label(cite: Tag) -> str:
+    """A `<cite>` label, normalised: "Pre-requisites:" -> "prerequisite", "Cost:"
+    -> "cost"."""
+    label = text(cite).lower().rstrip(": ").replace("-", "")
+    label = re.sub(r"\s+", " ", label)
+    return "prerequisite" if label.startswith("prerequisite") else label
 
 
 def cite_value(cite: Tag) -> str:

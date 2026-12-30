@@ -18,7 +18,7 @@ from tl_character_creator.rules.formulas import CostFormula, parse_formula
 from .pages import (
     SnapshotPages,
     cells,
-    table_after,
+    required_table_after,
     text,
 )
 
@@ -38,9 +38,8 @@ def extract_companions(pages: SnapshotPages) -> list[Companion]:
     soup = pages.soup(BARBARIANS_PAGE)
     companions: list[Companion] = []
     for heading_id, (kind, class_name) in SECTIONS.items():
-        table = table_after(soup, heading_id)
-        if table is None:
-            raise ValueError(f"{BARBARIANS_PAGE}: no {kind} table")
+        missing = f"{BARBARIANS_PAGE}: no {kind} table"
+        table = required_table_after(soup, heading_id, missing)
 
         companions.append(_companion(table, kind, class_name))
 

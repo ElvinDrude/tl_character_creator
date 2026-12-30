@@ -16,6 +16,7 @@ Building blocks:
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from fractions import Fraction
 from typing import Annotated, Literal
@@ -274,6 +275,7 @@ class EffectType(StrEnum):
     OWN_POWER_ARMOUR_ONLY = "own_power_armour_only"
     STAT_WHILE = "stat_while"
     TREATED_AS_HAVING = "treated_as_having"
+    IN_BACKGROUND = "in_background"
     EQUIPMENT = "equipment"
     TITLE = "title"
     NARRATIVE = "narrative"
@@ -285,6 +287,10 @@ class ChoiceRequirement(FrozenModel):
 
     id: str
     option: str
+
+    def met_by(self, choices: Mapping[str, Sequence[str]]) -> bool:
+        """Whether choices made (by choice id) took its option."""
+        return self.option in choices.get(self.id, [])
 
 
 class _EffectBase(FrozenModel):
@@ -383,6 +389,14 @@ class ChooseSkills(FrozenModel):
     skills: SkillSelector
 
 
+class BackgroundSkill(FrozenModel):
+    """One background skill at one level (e.g. Hunter-gatherer at Proficiency)."""
+
+    name: str
+    level: int = 0
+    """0 Proficiency, 1 Expertise, 2 Mastery (`BACKGROUND_LEVELS`)."""
+
+
 class FreeSkill(_EffectBase):
     """Gain skills for free: named ones, or a choice of some."""
 
@@ -391,6 +405,12 @@ class FreeSkill(_EffectBase):
     choose: ChooseSkills | None = None
     when_bought: str | None = None
     """Only granted when the character buys this skill ("Weapon Specialisation")."""
+    background: BackgroundSkill | None = None
+    """For Background Skills, the one background skill and level it is (e.g. the
+    Amazons' Hunter-gatherer at Proficiency); none: any."""
+    casting_list: str | None = None
+    """For a skill bought for a list (e.g. Read/Write Path Runes), the list it's free
+    for (the Temple of Freedom's Freedom Runes); none: any."""
 
     @model_validator(mode="after")
     def _skills_or_choice(self) -> FreeSkill:
@@ -851,6 +871,15 @@ class TreatedAsHaving(_EffectBase):
     scope: str
 
 
+class InBackground(_EffectBase):
+    """Background skills that count as the character's background's for free
+    background skill levels, whatever the background (the Amazons' and Barbarians'
+    Hunter-gatherer)."""
+
+    type: Literal[EffectType.IN_BACKGROUND] = EffectType.IN_BACKGROUND
+    names: list[str]
+
+
 class Equipment(_EffectBase):
     """An item granted by the guild (Defender officers)."""
 
@@ -912,6 +941,11 @@ class ChoiceTiming(StrEnum):
     Daily Power Armour: "The amount may be changed at dawn or during trancing")."""
     AT_GUILD_RANK = "at_guild_rank"
 
+    @property
+    def joining(self) -> bool:
+        """Whether it's made on joining (asked for with the joining, not later)."""
+        return self in (ChoiceTiming.ON_JOINING, ChoiceTiming.ON_FIRST_JOINING)
+
 
 class ChoiceOption(FrozenModel):
     """One option of a `Choice`."""
@@ -923,6 +957,10 @@ class ChoiceOption(FrozenModel):
     effects: list[Effect] = Field(default_factory=list["Effect"])
     """Effects of taking this option. May be empty when other effects refer to the
     option through `requires_choice` instead."""
+
+    def open_to(self, classes: Sequence[str]) -> bool:
+        """Whether a character of these classes may take it."""
+        return not self.classes or bool(set(self.classes) & set(classes))
 
 
 class ValueKind(StrEnum):
@@ -1024,6 +1062,7 @@ Effect = Annotated[
     | OwnPowerArmourOnly
     | StatWhile
     | TreatedAsHaving
+    | InBackground
     | Equipment
     | Title
     | Narrative

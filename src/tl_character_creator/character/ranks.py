@@ -348,9 +348,7 @@ def _style_matches(
     if is_style != styled:
         return False
 
-    return required is None or required.option in state.group_choices.get(
-        required.id, []
-    )
+    return required is None or required.met_by(state.group_choices)
 
 
 def _style_title(ranks: GroupRanks, group: _Group, bonus: str) -> str:

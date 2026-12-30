@@ -2016,7 +2016,7 @@ it's out of the build matrix (`_package.yml`), and `build.py` still builds it by
   never offered them, so they were always bought. User's choice: a step one covers
   says "free" (with whose, and any condition the app can't check) and a click takes
   it as a `GrantFree` from the guild, removable like a bought step
-  (`checks.guild_free_skill`, shared with the replay's check; `Step.free_from`,
+  (`checks.guild_free_skill`, shared with the replay's check; `Step.free`,
   `Step.event`); the choice cards do the same. History's "Take free" makes a skill
   bought with CP the guild's free skill in its place, if the guild of its time had
   one left (`Session.take_free`, checked by a replay; otherwise nothing changes and
@@ -2042,6 +2042,135 @@ it's out of the build matrix (`_package.yml`), and `build.py` still builds it by
   it (`catalogue.Taking`); a level with no price shows a dash, not "None CP" or
   "Free"; a ladder click takes no more free skills than are left (`Ladder.events`);
   one text for whose free skill it is (`GuildFree.text`).
+
+**Third code review** (2026-12-29 to 2026-12-30, feature complete; the user asked for
+GUI bugs and duplicate code). Six reviewers (the window and session; the skill tabs
+and Basics; the choice cards and sheet tabs; duplicates between the GUI and the core;
+duplicates in the core and tests; commit `82d6c81`), plus two checks: every tab of
+every golden save and a user's test character, wide and narrow (no errors), and
+every buyable step clicked and replayed (prices and stat rows all agreed). The
+user chose to fix the first ten; written, awaiting review:
+1. Joining a guild from creation dropped the CP earned since a joining (from Guild
+   Rank) without giving them back to the creation: CP earned fell (e.g. 200 to 150).
+2. A step ran its own copy of the replay's checks before pricing, which had fallen
+   behind: a Form of a School not primary, a Witch Doctor's second School's Magic
+   Ritual, and the Principles' alternation and balance warnings weren't shown on
+   steps. One list now (`purchases.purchase_findings`), which the replay and the
+   step (on a copy of the state, `catalogue._trial`) both use.
+3. Enter on a card's button that isn't the first (e.g. Cancel on "Unsaved changes")
+   chose the first (Save): it chooses the button with the focus.
+4. The steps of every weapon type (and both armour layers) had one name, and the
+   focus came back by name after a refresh: Space on 1H Blunt Proficiency moved the
+   focus to 1H Sharp's, and a second Space bought it. Steps are named with their type
+   or layer (`purchase_name`); the focus comes back to the step by its purchase (a
+   spell and a skill both "Transcend Armour 1" share the Magic tab), other buttons by
+   name.
+5. Chaos (New) strikes out Remove Slow / Paralysis / Petrification / Grip but not
+   the "(T)" / "(R)" after them: the extractor kept entries named "(T)" and "(R)". A
+   cell with struck words and no new words is an entry being removed.
+6. Background Skills at a level past Mastery (e.g. a typo in a file): the replay
+   raised two past it (looking for the level below), so the file couldn't be opened,
+   and the Knowledge tab crashed the app one past it. Blocked as a level the table
+   doesn't have, and listed by its name.
+7. A number typed in Basics but not entered was taken in before Save, closing, New
+   and Open for CP earned and Guild Rank, not a guild choice's (Daily Power Armour);
+   each number sent refreshes the page, so all those typed are noted first.
+8. An OutKingdom class section's choices (an Amazon's Fabled Enemy, immunities,
+   abilities) weren't offered: Basics lists them, those made on joining too (there's
+   no guild card for a class section; the replay takes them as picks). Guild Rank
+   stays off for a class section (a pick makes it the membership; setting Guild Rank
+   then hit an assertion).
+9. A saved value the lists don't offer (an item's casting or list the rules data
+   doesn't have, a weapon "Claws", a creation's unknown background or Path) wasn't
+   shown, and the item card saved the list's first instead (Fire Dart 99 became Fire
+   Dart 2): it's shown and kept (`gui.combos.show_text`).
+10. Save as added ".yaml" after the picker had asked about replacing a file, so
+    "wren" replaced wren.yaml unasked: the picker adds it (`window.save_dialog`), and
+    if a picker doesn't, an existing file isn't replaced (a card says so). A save is
+    written beside the file, then takes its place (a failed write had emptied it).
+
+Then the rest of the review (user, 2026-12-30: "build everything"); written, awaiting
+review, each fix with a test that fails without it:
+- The answers below: Take free converts an "other" grant too, and a sheet line may say
+  `free: guild` (the five golden grants relabelled: adamas-prints, elvin, gaheris'
+  two, kelvor; totals unchanged; bryntag's three "other" Background Skills grants,
+  which Take free would also accept, are left: they look like background levels);
+  the guild card's "Where it was joined" for the current guild (`JoinWhen.IN_PLACE`,
+  `Session.change_joining`); Hunter-Gatherer as data (`FreeSkill.background`, a new
+  `in_background` effect; one free-background check for the replay and the card,
+  `checks.free_background_problems`); a Subdue per weapon type (R246); Defender
+  branches' free skills counted together (R247, `checks._taken_in_group`); a
+  multi-class's cost note (`SkillCost.cost_text`).
+- Keyboard: a card gives the focus back to what had it, answers nothing once closed,
+  and a message focuses its first button; a sheet page keeps the focused control
+  (by accessible name) across a rebuild (`SheetPage._build`), so what-if tables and
+  the casting page's check boxes (now named) keep it.
+- The sheet pages forget their picks and filters on New / Open (`SheetPage.reset`),
+  picks move with the items when one is removed (`item_removed`), and a type filter
+  with no lines left shows every type.
+- Both Path pickers show and set the creation's Path (`combos.path_box`; "None at
+  creation (set by the first miracle)"; the tab's labelled "Path at creation");
+  picking the Path set changes nothing.
+- The Defence tab names a cast or ability's Dexterity (`ArmourSheet.dexterity_parts`)
+  and the armouring that sets a penalty (`Penalty.armouring`).
+- Show on an item scrolls once the page is laid out; the findings get their height
+  once the window is shown; History selects a moved row where it lands and nothing
+  after Remove; the bar shows a finding of several lines on one; the Background card
+  names levels (Proficiency ...) and a guild's condition once ("Free, from the ...");
+  Take free's refusal names the later skill; a step a free skill covers says "free"
+  only when it can be taken, an owned free one "free"; the Temple of Freedom's free
+  Runes are Freedom's (`FreeSkill.casting_list`); `view.approvals` works the titles
+  out once (72 ms to about 2 ms a click); cards stack (`MainWindow._dialogs`); Save as
+  falls back to Ctrl+Shift+S (`window.standard_key`); a step's tooltip escapes its
+  messages (a "<" was taken as markup).
+- Latent ones: a step a free skill covers carries its bought price (`Step.bought_cost`,
+  `Step.paid`), "+" on a use is priced as bought, a free skill's `left` counts
+  uniformly; the Adept card matches a chain's own list only (`known_chains` keeps a
+  guild list's); `describe_value` gives a lone level as its number; the curation's
+  selector check matches lists as the engine does (`CastingList.lists`); a guild's
+  `CastingListAccess` opens a list on the tabs too (no data reaches it yet).
+- Duplicates merged: `purchases.purchase_findings`; `checks.free_background_problems`;
+  `abilities.describe_value` (the GUI's two copies gone; History titles a choice as
+  Basics lists it); `CastingList.taught_by` and `catalogue.extending`; the rules
+  tables (`castings.ADEPT_KINDS`, `COMBINED_KINDS`, `RITUAL_SKILL`; `CHOICE_ROWS` from
+  `ADEPT_ROWS` / `FAVOURED_ROWS`); `ChoiceTiming.joining`, `ChoiceOption.open_to`,
+  `DataSet.player_guilds`, `ChoiceRequirement.met_by`; `session.guilds_after`;
+  approvals (`session._approvals`); `view.counts_text`, `_not_needed`;
+  `gui.page_parts` (page body, heading, labels, `discard`), `sheet_page.showing`,
+  `SheetPage.add_button`, `catalogue.cost_text` / `finding_lines`, `line_labels` for
+  traps, `stats.THRESHOLD_STATS`, `guild_choices.MOST_AMOUNT`; the replay records
+  kept items' places (`CharacterState.inventory_places`). Core: `rules.lookup.named`,
+  `DataSet.adept_ability`, `CharacterState.skills()` / `castings()` used throughout,
+  `lines.higher_step`, `armour.best_of_each_type`, `inventory.held_casting`,
+  `whatif.permanent_labels` and `row_duration` for shields, `effects_of`,
+  `equipment_check` built from `item_equipment` (problems now item by item),
+  `CastingEffects.description`, `whatif.ability_label` (a weapon's Strength row now
+  says "+1 Strength"), `rules.names.entry_number`, one `slug`, `CostEngine.
+  guild_in_force`, `SkillRequirement.names`, `Curation.guild`, `sheet.purchase_lines`,
+  the extractors' `marker_restrictions`, `required_table_after`, `cite_label`. Tests:
+  `helpers.replay_of` / `state_of` (and `sheet_of` on them), shared guild joinings
+  and `ELF_MAGE`, `widgets.skill_page`, the builders used instead of local copies,
+  `MasteryStep` / `chain_step` instead of step names as strings.
+- Left, judged not worth merging: the primary school read as the first school learnt
+  (school balance) and as the one at surcharge 0 (they mean different things); the
+  inventory filtered by type (one-line comprehensions wanting different things); the
+  planner's two target loops (affects vs covers); the extractors' three "text without
+  some children" (different tags and separators); "is this a casting list" checks
+  (each blocks differently); the many `Session.new(...)` set-ups and window fixtures
+  in `tests/gui` (names and CP differ per test); local one-line wrappers over the
+  shared builders.
+- Review (user, 2026-12-30): Approve took oddly long (about 400 ms on elvin's 238
+  events): it replayed the timeline and rebuilt the whole window. An approval changes
+  no price or state, so the session marks its replay's findings again
+  (`replay.with_approvals`, sharing the replay's own marking) and the window shows
+  only the summary, History and the findings (`MainWindow._approval_shown`): about
+  80 ms. An item's approval still rebuilds the sheet tabs (they show it).
+- Open (rules): Death Threshold is worked out twice (`changes.death_threshold`
+  leaves out a guild's bonus to it, which `character_stats` counts; none is curated):
+  whether a guild's bonus counts toward the "above the race's maximum" warning.
+- Known limit: a click of several miracles of one Principle doesn't predict the
+  alternation warning the click itself causes (each step is checked as bought alone);
+  the warning shows in the findings after.
 
 Qt licensing (2026-12-27): PySide6 is LGPL v3, so the app can stay Apache-2.0 (PyQt6's
 GPL v3 would make the distributed program GPL, or need a paid licence). Shipping it means:
@@ -2095,6 +2224,20 @@ Character Refs: `rules/RULINGS.md`.
 **Tests from every rules example** (user, 2026-12-25): the list is drafted
 (`rules/EXAMPLES.md`, second code review); making it checked data that `/update-rules`
 reports on is M5c step 6.
+
+**Design critique** (2026-12-30, `/design:design-critique` on the main window; the user
+asked for every recommendation): "Next" marks only a ladder already started (every
+ladder's first step was marked, about 60 on a tab); the legend is one line of samples,
+with how a click works in its tooltip (and each step's); a locked ladder says why under
+its name ("Locked: needs ...") and its steps drop their LOCK tags, keeping Rank ones;
+tags at 0.8 of the font (0.7 was about 6 pt), the tag rise 7 px so they clear the
+label; free background levels say "free" (not "0 CP"); the summary and casting headers
+join facts with commas, not dots; the findings bar is a left-aligned push button whose
+left edge takes its worst finding's colour; the sheet panel's titles are smaller
+(`panelTitle`) so the left panel leads; stat - / + buttons at least 24 px tall; the
+Defence penalties and effective Dexterity have no explanation when nothing contributes;
+the window starts with the focus on Basics' Name (it fell on the sheet's Defence tab,
+whose ring made it look chosen).
 
 **Fuzz-test free-text fields** (user, 2026-12-27): done as M6 step 3.
 

@@ -19,7 +19,7 @@ notes: |
   70 (all purchases), 34 (the Summon Servant and Control Undead 1 lines), 41 (16 + 25).
 
 skills:
-  - Reinforced Leather Proficiency: {cost: 0, free: true, note: "Free Amazon prof"}
+  - Reinforced Leather Proficiency: {cost: 0, free: guild, note: "Free Amazon prof"}
   - Improve Standing 1 to 17: {cost: 17, note: "sheet's \"Standing\""}
   - Prayer: 4
   - Create Holy Symbol 1: {cost: 3, note: "sheet's \"Holy Symbol 1\""}

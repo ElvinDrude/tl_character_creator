@@ -35,7 +35,7 @@ def dialog_of(window: MainWindow) -> ModalSheet:
 
 def click(dialog: ModalSheet, label: str) -> None:
     """Click one of a dialog's buttons, by its label."""
-    next(b for b in dialog.findChildren(QPushButton) if b.text() == label).click()
+    dialog.button(label).click()
 
 
 @pytest.fixture
@@ -108,6 +108,61 @@ def test_cancelling_keeps_the_character(changed: MainWindow):
     assert changed.session.modified
 
 
+def test_enter_chooses_the_button_with_the_focus(changed: MainWindow, tmp_path: Path):
+    """Enter on Cancel (Tabbed to) cancels: it chose the first button, Save, so the
+    file was written. Enter elsewhere on the card still chooses Save."""
+    assert QTest.qWaitForWindowActive(changed)
+    path = tmp_path / "wren.yaml"
+    changed.session.save(path)
+    changed.session.add(skill("Set Broken Bone"))
+    changed.new_character()
+    cancel = dialog_of(changed).button("Cancel")
+    cancel.setFocus()
+    assert QApplication.focusWidget() is cancel
+    QTest.keyClick(cancel, Qt.Key.Key_Return)
+    assert changed.dialog is None
+    assert "Set Broken Bone" not in path.read_text(encoding="utf-8")
+    changed.new_character()
+    QTest.keyClick(dialog_of(changed), Qt.Key.Key_Return)
+    assert "Set Broken Bone" in path.read_text(encoding="utf-8")
+
+
+def test_the_focus_goes_back_when_a_card_closes(changed: MainWindow):
+    """The focus goes back to what had it before the card (here Basics' Change
+    guild button), not into the closed card and then nowhere."""
+    assert QTest.qWaitForWindowActive(changed)
+    change = next(
+        b
+        for b in changed.basics.findChildren(QPushButton)
+        if b.accessibleName() == "Change guild"
+    )
+    change.setFocus()
+    change.click()
+    QTest.keyClick(dialog_of(changed), Qt.Key.Key_Escape)
+    assert QApplication.focusWidget() is change
+
+
+def test_a_closed_card_answers_nothing_more(changed: MainWindow):
+    """A card closed but not yet deleted ignores another answer (e.g. a second
+    Enter before it's gone): it joined a guild twice."""
+    changed.new_character()
+    dialog = dialog_of(changed)
+    answers: list[str] = []
+    dialog.answered.connect(answers.append)
+    dialog.choose("Cancel")
+    dialog.choose("Cancel")
+    QTest.keyClick(dialog, Qt.Key.Key_Escape)
+    assert answers == ["Cancel"]
+
+
+def test_a_message_focuses_its_first_button(changed: MainWindow):
+    """A message card focuses its first button (it focused its text, which can be
+    selected with the mouse), so Enter or Space answers it."""
+    assert QTest.qWaitForWindowActive(changed)
+    changed.new_character()
+    assert QApplication.focusWidget() is dialog_of(changed).button("Save")
+
+
 def test_save_saves_then_goes_on(changed: MainWindow, tmp_path: Path):
     """Save (to the character's file) saves, then goes on."""
     path = tmp_path / "wren.yaml"
@@ -174,3 +229,20 @@ def test_a_refresh_leaves_the_menus_off_while_a_dialog_is_open(changed: MainWind
     changed.new_character()
     changed.refresh()
     assert not changed.undo_action.isEnabled()
+
+
+def test_menus_stay_off_while_a_card_under_another_is_open(changed: MainWindow):
+    """A card opened over another (e.g. an error, then "Unsaved changes"): closing
+    the top one leaves the menus off, the one under it on show (closing it turned
+    them on under the other)."""
+    changed.new_character()
+    under = dialog_of(changed)
+    changed.save_to(Path("/nonexistent/folder/wren.yaml"))  # "Can't save the file"
+    top = dialog_of(changed)
+    assert top is not under
+    top.choose("OK")
+    assert changed.dialog is under
+    assert not changed.menuBar().isEnabled()
+    under.choose("Cancel")
+    assert changed.dialog is None
+    assert changed.menuBar().isEnabled()

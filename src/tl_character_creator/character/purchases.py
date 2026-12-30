@@ -96,20 +96,7 @@ def add_purchase(
             update={"bought_before": state.stat_points(purchase.stat)}
         )
 
-    had_path = state.path is not None
-    findings += path_balance_findings(purchase, state, engine)
-    findings += alternation_findings(purchase, state, engine)
-    findings += one_school_findings(purchase, state, engine)
-    findings += order_findings(purchase, state, engine)
-    if not had_path and state.path is not None:  # this purchase set the Path
-        findings += membership_findings(state, engine)
-        findings += barred_path_findings(state, engine)
-
-    findings += identity_findings(purchase, state, engine)
-    findings += primary_only_findings(purchase, state, engine)
-    findings += created_purchase_findings(purchase, state)
-    findings += path_restriction_findings(purchase, state, engine)
-    findings += prerequisite_findings(purchase, state, engine)
+    findings += purchase_findings(purchase, state, engine)
     context = state.context()
     if cost_as is not None:
         context = context.model_copy(update={"cost_as": cost_as})
@@ -241,6 +228,36 @@ def _paid_for_parts(
     records = [state.find_owned(part) for part in purchase.parts]
     paid = [r.cost for r in records if r is not None]
     return sum(paid) if len(paid) == len(records) else priced
+
+
+def purchase_findings(
+    purchase: Purchase, state: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """The checks of a purchase made before it's priced, in order: the Principles'
+    balance and alternation, a Witch Doctor's one school, the school / Path / Sect
+    order (which it updates, setting the Path the first time: `order_findings`),
+    the guild's requirements on a Path just set, then identity and limits, Forms,
+    created castings, Path restrictions and prerequisites. The state is changed, so
+    a step that isn't bought yet is checked on a copy (e.g. `catalogue._trial`)."""
+    had_path = state.path is not None
+    findings = [
+        *path_balance_findings(purchase, state, engine),
+        *alternation_findings(purchase, state, engine),
+        *one_school_findings(purchase, state, engine),
+        *order_findings(purchase, state, engine),
+    ]
+    if not had_path and state.path is not None:  # this purchase set the Path
+        findings += membership_findings(state, engine)
+        findings += barred_path_findings(state, engine)
+
+    return [
+        *findings,
+        *identity_findings(purchase, state, engine),
+        *primary_only_findings(purchase, state, engine),
+        *created_purchase_findings(purchase, state),
+        *path_restriction_findings(purchase, state, engine),
+        *prerequisite_findings(purchase, state, engine),
+    ]
 
 
 def order_findings(

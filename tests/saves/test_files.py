@@ -119,6 +119,31 @@ def test_a_file_is_saved_and_loaded(replayer: Replayer, tmp_path: Path) -> None:
     assert load_character(path, replayer).save == save
 
 
+def test_a_save_that_fails_leaves_the_file_as_it_was(
+    replayer: Replayer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A save failing part way through writing (e.g. the disk full) leaves the
+    file saved before as it was, and nothing beside it: the file was emptied
+    first, then written."""
+    path = tmp_path / "simple.yaml"
+    save_character(SIMPLE, path, replayer)
+    before = path.read_text(encoding="utf-8")
+    write_text = Path.write_text
+
+    def fail_part_way(self: Path, data: str, *args: object, **kwargs: object) -> int:
+        """Write the first few characters, then fail as a full disk would."""
+        write_text(self, data[:10], *args, **kwargs)  # pyright: ignore[reportArgumentType]
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_text", fail_part_way)
+    with pytest.raises(OSError, match="No space left"):
+        save_character(EVERYTHING, path, replayer)
+
+    monkeypatch.undo()
+    assert path.read_text(encoding="utf-8") == before
+    assert list(tmp_path.iterdir()) == [path]
+
+
 def test_a_file_that_isnt_text_is_an_error(replayer: Replayer, tmp_path: Path) -> None:
     """A file that isn't UTF-8 text is a save error, not a crash."""
     path = tmp_path / "picture.yaml"

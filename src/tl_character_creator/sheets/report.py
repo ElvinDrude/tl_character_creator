@@ -15,10 +15,9 @@ from .sheet import (
     Line,
     Sheet,
     SheetError,
-    casting_purchase,
     companion_price,
     load_sheet,
-    skill_purchases,
+    purchase_lines,
 )
 
 
@@ -103,7 +102,6 @@ class SheetReport(FrozenModel):
 def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetReport:
     """Price every line of a sheet and compare it with the recorded cost."""
     context = sheet.context()
-    race = dataset.race(sheet.race)
     results: list[LineResult] = []
 
     def total(purchases: list[Purchase]) -> LinePrice:
@@ -157,23 +155,8 @@ def check_sheet(sheet: Sheet, engine: CostEngine, dataset: DataSet) -> SheetRepo
                 )
             )
 
-    for line in sheet.skills:
-        attempt(
-            "skills",
-            line,
-            lambda line=line: total(skill_purchases(line.text, sheet, race)),
-        )
-
-    for lists in (sheet.spells, sheet.miracles):
-        for list_name, lines in lists.items():
-            for line in lines:
-                attempt(
-                    list_name,
-                    line,
-                    lambda line=line, list_name=list_name: total(
-                        [casting_purchase(list_name, line.text, dataset)]
-                    ),
-                )
+    for bought in purchase_lines(sheet, dataset):
+        attempt(bought.section, bought.line, lambda read=bought.read: total(read()))
 
     for line in sheet.companion:
         attempt(

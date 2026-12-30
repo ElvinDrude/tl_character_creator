@@ -1,6 +1,6 @@
 """Guild choices whose picks name a value: a chain, a skill, a level, free text."""
 
-from tests.helpers import casting, checks, member, play, ritual
+from tests.helpers import casting, checks, cost, member, play, ritual
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -59,7 +59,7 @@ def test_towers_specialise_in_a_known_chain_of_their_school(
     ready = play(replayer, mage, *blades, specialise)
     assert checks(ready, 6) == []
     sheet = character_sheet(ready.state, engine)
-    assert any(e.chosen == "Fire: Flame Blade" for e in sheet.entries)
+    assert any(e.chosen == "Flame Blade (Fire)" for e in sheet.entries)
     other = MakeChoice(choice="towers_specialised_chain", value=chain("Earth", "Mend"))
     assert GUILD in checks(play(replayer, mage, *blades, other), 6)  # not primary
 
@@ -136,15 +136,13 @@ def test_freedom_halves_a_named_spell_chain(engine: CostEngine) -> None:
     plain = seeker(["Priest"])
     picked = seeker(["Priest"], chain("Fire", "Fire Dart"))
     for entry in ("Fire Dart 2", "Fire Dart 4"):
-        assert engine.price(fire(entry), picked).cost == (
-            engine.price(fire(entry), plain).cost // 2
+        assert cost(engine, fire(entry), picked) == (
+            cost(engine, fire(entry), plain) // 2
         )
 
     glowing = seeker(["Priest"], chain("Fire", "Glowing Mark"))
     for entry, other in (("Combust 2", picked), ("Mass Glowing Mark 1", glowing)):
-        assert engine.price(fire(entry), other).cost == (
-            engine.price(fire(entry), plain).cost
-        )
+        assert cost(engine, fire(entry), other) == (cost(engine, fire(entry), plain))
 
 
 def test_freedom_halves_a_level_of_a_school(engine: CostEngine) -> None:
@@ -153,12 +151,12 @@ def test_freedom_halves_a_level_of_a_school(engine: CostEngine) -> None:
     plain = seeker(["Priest"])
     picked = seeker(["Priest"], ChoiceValue(casting_list="Fire", level=1))
     for entry in ("Fire Dart 2", "Combust 2"):
-        assert engine.price(fire(entry), picked).cost == (
-            engine.price(fire(entry), plain).cost // 2
+        assert cost(engine, fire(entry), picked) == (
+            cost(engine, fire(entry), plain) // 2
         )
 
-    assert engine.price(fire("Fire Dart 4"), picked).cost == (
-        engine.price(fire("Fire Dart 4"), plain).cost
+    assert cost(engine, fire("Fire Dart 4"), picked) == (
+        cost(engine, fire("Fire Dart 4"), plain)
     )
 
 
@@ -169,9 +167,9 @@ def test_freedom_halves_a_ritual_level(engine: CostEngine) -> None:
     picked = seeker(["Priest"], value)
 
     zero, one = ritual("Fire", 0).purchase, ritual("Fire", 1).purchase
-    full = engine.price(zero, plain).cost
-    assert engine.price(zero, picked).cost == full // 2
-    assert engine.price(one, picked).cost == engine.price(one, plain).cost
+    full = cost(engine, zero, plain)
+    assert cost(engine, zero, picked) == full // 2
+    assert cost(engine, one, picked) == cost(engine, one, plain)
 
 
 def test_lilium_halves_two_ritual_levels(replayer: Replayer) -> None:
@@ -218,9 +216,9 @@ def test_freedom_magic_picks_stop_at_mage_cost(engine: CostEngine) -> None:
     cost already, so a pick changes nothing; a Priest's halved spell stays at or above
     the Mage's."""
     dart = fire("Fire Dart 2")
-    mage = engine.price(dart, seeker(["Mage"])).cost
-    assert engine.price(dart, seeker(["Mage"], chain("Fire", "Fire Dart"))).cost == mage
-    priest = engine.price(dart, seeker(["Priest"], chain("Fire", "Fire Dart"))).cost
+    mage = cost(engine, dart, seeker(["Mage"]))
+    assert cost(engine, dart, seeker(["Mage"], chain("Fire", "Fire Dart"))) == mage
+    priest = cost(engine, dart, seeker(["Priest"], chain("Fire", "Fire Dart")))
     assert priest >= mage
 
 

@@ -6,7 +6,8 @@ from collections.abc import Sequence
 import pytest
 from PySide6.QtWidgets import QPushButton
 
-from tests.helpers import armour_skill, casting, play, skill
+from tests.helpers import adept, armour_skill, casting, free_background, play, skill
+from tests.helpers import background as background_level
 from tl_character_creator.character import (
     Buy,
     Created,
@@ -15,6 +16,7 @@ from tl_character_creator.character import (
     GuildJoining,
     Replayer,
 )
+from tl_character_creator.character.checks import free_background_levels
 from tl_character_creator.character.identity import trap_purchase
 from tl_character_creator.character.state import purchase_name
 from tl_character_creator.engine import (
@@ -25,7 +27,6 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.engine.details import (
     AdeptDetail,
-    BackgroundDetail,
     FavouredDetail,
     WeaponDetail,
 )
@@ -43,7 +44,6 @@ from tl_character_creator.gui.choice_rows import (
     adept_weapon_types,
     armours,
     combinable,
-    free_background_levels,
     known_chains,
     subdue_weapon_types,
     why_not_free,
@@ -56,7 +56,7 @@ from tl_character_creator.gui.window import MainWindow
 from tl_character_creator.rules.castings import CastingKind
 from tl_character_creator.rules.weapons import WeaponType
 
-from .widgets import step_button
+from .widgets import skill_page, step_button
 
 WARRIOR = Created(race="Human", classes=["Warrior"], cp=300)
 MAGE = Created(race="Human", classes=["Mage"], cp=300)
@@ -201,8 +201,7 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
 
 def open_card(window: MainWindow, category: str, title: str) -> ChoiceForm:
     """Click a row's "Add..." and return the card's form."""
-    page = next(p for p in window.findChildren(SkillPage) if p.category == category)
-    page.ensure_loaded()
+    page = skill_page(window, category)
     add = next(
         b
         for b in page.findChildren(QPushButton)
@@ -269,7 +268,7 @@ def test_add_is_off_with_nothing_to_choose(qapp: object, replayer: Replayer):
     """A Magic Adept needs a spell chain known: with none, its Add... is off and
     says why (so is a Multicast's, with nothing to combine)."""
     window = MainWindow(Session.new(replayer, "Wren", "Human", ["Mage"]))
-    page = next(p for p in window.findChildren(SkillPage) if p.category == "Magic")
+    page = skill_page(window, "Magic")
     page.ensure_loaded()
     buttons = {b.accessibleName(): b for b in page.findChildren(QPushButton)}
     adept = buttons["Add Magic Adept"]
@@ -466,18 +465,14 @@ def test_magic_adepts_apply_to_fitting_chains(replayer: Replayer, engine: CostEn
     assert fitting("Swift") == fitting("Undodgeable") == ["Fire Dart"]
     assert fitting("Instant Cast") == ["Fire Dart", "Flaming Hands", "Fire Skin"]
 
-    def adept(ability: str, level: int) -> Buy:
+    def hands(ability: str, level: int) -> Buy:
         """A Magic Adept use for Flaming Hands."""
-        detail = AdeptDetail(
-            ability=ability, casting_list="Fire", chain="Flaming Hands"
-        )
-        return Buy(
-            purchase=SkillPurchase(skill="Magic Adept", level=level, detail=detail)
-        )
+        chain = {"casting_list": "Fire", "chain": "Flaming Hands"}
+        return Buy(purchase=adept("Magic Adept", ability, level, **chain))
 
-    to_touch = adept("Self To Touch", 2)
+    to_touch = hands("Self To Touch", 2)
     assert fitting("Touch to Range", to_touch) == ["Flaming Hands", "Fire Skin"]
-    both = [to_touch, adept("Touch to Range", 1)]
+    both = [to_touch, hands("Touch to Range", 1)]
     assert fitting("Extend Range", *both) == ["Fire Dart", "Flaming Hands"]
 
 
@@ -496,6 +491,33 @@ def test_enhanced_combination_waits_for_two_masteries(
     assert armours(replay.state) == ["Chain", "Plate"]
 
 
+def test_a_background_level_past_mastery_is_listed_by_name(
+    replayer: Replayer, engine: CostEngine
+):
+    """A level the table doesn't have (blocked on its event, e.g. a typo in a file)
+    is listed by its purchase's name, to be removed: it crashed the window when
+    the Knowledge tab was shown."""
+    past = background_level("Riding", 3)
+    row = row_of(
+        replayer, engine, WARRIOR, "Knowledge", "Background Skills", Buy(purchase=past)
+    )
+    assert [bought.label for bought in row.bought] == [purchase_name(past)]
+
+
+def test_the_card_counts_hunter_gatherer_in_background_for_amazons(
+    replayer: Replayer, engine: CostEngine
+):
+    """The card checks free levels as the replay does: an Amazon's Hunter-Gatherer
+    counts as in background whatever the background (the card refused it)."""
+    townsfolk = next(
+        b for b in engine.dataset.backgrounds if "Hunter-Gatherer" not in b.skills
+    )
+    amazon = Created(
+        race="Amazon", classes=["Outrider"], cp=100, background=townsfolk.name
+    )
+    assert why_not_free(play(replayer, amazon).state, engine, "Hunter-Gatherer") is None
+
+
 def test_free_background_levels(replayer: Replayer, engine: CostEngine):
     """Backgrounds: 4 free background skill levels up to Rank 10, from the
     character's background's skills: none without a background, none for another
@@ -506,9 +528,8 @@ def test_free_background_levels(replayer: Replayer, engine: CostEngine):
         n for n in engine.dataset.background_skills if n not in background.skills
     )
     plain = play(replayer, WARRIOR)
-    assert (
-        why_not_free(plain.state, engine, own)
-        == "choose the background in Basics first"
+    assert why_not_free(plain.state, engine, own) == (
+        "free background skills come from the background: choose it first"
     )
     chosen = WARRIOR.model_copy(update={"background": background.name})
     replay = play(replayer, chosen)
@@ -518,23 +539,24 @@ def test_free_background_levels(replayer: Replayer, engine: CostEngine):
     )
     assert free_background_levels(replay.state) == (4 + 30 // 10, 7)
 
-    def free(level: int, name: str) -> GrantFree:
-        """A free background level."""
-        detail = BackgroundDetail(name=name)
-        purchase = SkillPurchase(skill="Background Skills", level=level, detail=detail)
-        return GrantFree(purchase=purchase, source=FreeSource.BACKGROUND)
-
     young = chosen.model_copy(update={"cp": 20})  # Rank 2: four free levels
-    taken = [free(level, name) for name in background.skills[:2] for level in (0, 1)]
+    taken = [
+        free_background(name, level)
+        for name in background.skills[:2]
+        for level in (0, 1)
+    ]
     full = play(replayer, young, *taken)
     assert free_background_levels(full.state) == (0, 4)
-    assert "all 4 free levels" in (why_not_free(full.state, engine, own) or "")
+    assert "all 4 free background skill levels" in (
+        why_not_free(full.state, engine, own) or ""
+    )
 
 
 def test_the_card_takes_a_free_background_level(qapp: object, replayer: Replayer):
     """With a background chosen, the card offers one of its skills free (ticked):
-    taken, it's a free background level on the timeline (no CP), and its button
-    removes it, as a bought one's would."""
+    taken, it's a free background level on the timeline (no CP), its button says
+    "free" (as a ladder's free step does: it said "0 CP"), and it removes it, as a
+    bought one's would."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])
     engine = replayer.engine
     background = engine.dataset.backgrounds[0]
@@ -551,6 +573,8 @@ def test_the_card_takes_a_free_background_level(qapp: object, replayer: Replayer
     assert window.session.replay.results[-1].cost == 0
     before = len(window.session.character.events)
     name = purchase_name(last.purchase)
+    pill = step_button(window, name)
+    assert isinstance(pill, StepButton) and pill.cost_line() == "free"
     step_button(window, name).click()
     assert len(window.session.character.events) == before - 1
 
@@ -616,12 +640,6 @@ def test_disable_trap_is_not_a_trap_to_combine(replayer: Replayer, engine: CostE
     assert any("combines traps only" in f.message for f in replay.results[-1].findings)
 
 
-def background_level(name: str, level: int) -> SkillPurchase:
-    """A background skill's level (0: Proficiency, 1: Expertise, 2: Mastery)."""
-    detail = BackgroundDetail(name=name)
-    return SkillPurchase(skill="Background Skills", level=level, detail=detail)
-
-
 def test_a_background_level_comes_with_the_levels_below(
     qapp: object, replayer: Replayer
 ):
@@ -682,8 +700,12 @@ def test_the_card_takes_a_guilds_free_background_levels(
     assert form.events_made() == [
         GrantFree(purchase=level, source=FreeSource.GUILD) for level in levels
     ]
-    assert "<b>Free</b>" in form.summary.text()
-    assert "relevant to the trade" in form.summary.text()
+    text = form.summary.text()
+    assert "<b>Free</b>" in text
+    for level in ("Proficiency", "Expertise", "Mastery"):  # each named as a level
+        assert f"{level}: free from the Artisans" in text
+
+    assert text.count("relevant to the trade") == 1  # said once, not per level
     assert window.dialog is not None
     window.dialog.button("Buy").click()
     results = window.session.replay.results[-3:]
@@ -732,6 +754,6 @@ def test_free_background_levels_are_checked_as_the_replay_checks_them(
     assert asked == [Taking.BOUGHT] * 3
     text = form.summary.text()
     assert text.startswith(f"<b>Cost: {DASH}</b>")
-    assert f"{purchase_name(background_level(background.skills[0], 2))}: {DASH}" in text
+    assert f"Mastery: {DASH}" in text  # by its level ("Background Skills 2 ...")
     assert "None" not in text and "<b>Free</b>" not in text
     assert not form.can_buy()

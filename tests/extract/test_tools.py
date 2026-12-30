@@ -11,9 +11,10 @@ from tl_character_creator.extract import (
     find_prereq_gaps,
     report_changes,
 )
-from tl_character_creator.extract.fetch_rules import norm, page_id, slug, to_markdown
+from tl_character_creator.extract.fetch_rules import norm, page_id, to_markdown
 from tl_character_creator.extract.pages import RULES_DIR, SnapshotPages, read_manifest
 from tl_character_creator.rules import DataSet
+from tl_character_creator.rules.loading import slug
 
 MANIFEST = RULES_DIR / "manifest.json"
 

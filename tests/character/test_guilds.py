@@ -1,12 +1,23 @@
 """Guild membership (race, Path, OutKingdom rules), Guild Rank, joining and leaving,
 choices made later, and guild free skills."""
 
-from tests.helpers import all_checks, casting, free, free_background, play, skill
+from tests.helpers import (
+    GUARDS,
+    WARDENS,
+    all_checks,
+    casting,
+    free,
+    free_background,
+    play,
+    skill,
+)
 from tl_character_creator.character import (
     Buy,
+    ChangePath,
     CharacterCheck,
     Created,
     EarnCP,
+    Event,
     FreeSource,
     GrantFree,
     GuildJoining,
@@ -23,6 +34,7 @@ from tl_character_creator.engine import (
 from tl_character_creator.engine.details import WeaponDetail
 from tl_character_creator.rules import WeaponType
 from tl_character_creator.rules.backgrounds import free_background_allowance
+from tl_character_creator.rules.skill_names import MasteryStep, SkillChain, chain_step
 
 
 def test_guild_rank_counts_from_joining(replayer: Replayer) -> None:
@@ -253,6 +265,125 @@ def test_free_skill_that_comes_with_a_purchase(replayer: Replayer) -> None:
         subdue,
     )
     assert later.results[3].findings == []
+
+
+def test_a_free_subdue_for_each_weapon_types_specialisation(replayer: Replayer) -> None:
+    """Bounty Hunters: Subdue Proficiency is bought per weapon type, so each
+    weapon type's Specialisation brings its own free one (R246; one was given in
+    all), but not a second for one type."""
+    hunter = Created(
+        race="Human",
+        classes=["Warrior"],
+        cp=100,
+        joins=GuildJoining(guild="Bounty Hunters"),
+    )
+    events: list[Event] = []
+    for weapon in ("1H Sharp", "1H Blunt"):
+        detail = WeaponDetail(type=WeaponType(weapon))
+        events += [
+            Buy(purchase=SkillPurchase(skill="1H Weapon Proficiency", detail=detail)),
+            Buy(
+                purchase=SkillPurchase(skill="1H Weapon Specialisation", detail=detail)
+            ),
+            GrantFree(
+                purchase=SkillPurchase(skill="Subdue Proficiency", detail=detail),
+                source=FreeSource.GUILD,
+            ),
+        ]
+
+    replay = play(replayer, hunter, *events, events[2])
+    assert all_checks(replay, 3) == []
+    assert all_checks(replay, 6) == []
+    assert (CharacterCheck.FREE_SKILL, Severity.WARNING) in all_checks(replay, 7)
+
+
+def test_defender_branches_free_armour_proficiencies_count_together(
+    replayer: Replayer,
+) -> None:
+    """R247: free Armour Proficiencies taken in one Defender branch use up the next
+    branch's (each branch gave its own): a Guard who took the Guards' two gets
+    none as a Warden; an Archer who took the Archers' one has one of the Guards'
+    two left."""
+
+    def proficiency(chain: SkillChain) -> GrantFree:
+        """A chain's Proficiency, taken as the guild's free skill."""
+        return free(chain_step(chain, MasteryStep.PROFICIENCY))
+
+    guard = Created(race="Human", classes=["Warrior"], cp=300, joins=GUARDS)
+    warden = play(
+        replayer,
+        guard,
+        proficiency(SkillChain.CHAIN),
+        proficiency(SkillChain.PLATE),
+        LeaveGuild(),
+        JoinGuild(**WARDENS.model_dump()),
+        proficiency(SkillChain.BANDED),
+    )
+    assert (CharacterCheck.FREE_SKILL, Severity.WARNING) in all_checks(warden, 5)
+    archer = guard.model_copy(update={"joins": GuildJoining(guild="Archers")})
+    turned_guard = play(
+        replayer,
+        archer,
+        proficiency(SkillChain.FURS_LEATHER),
+        LeaveGuild(),
+        JoinGuild(guild="Guards"),
+        proficiency(SkillChain.CHAIN),
+        proficiency(SkillChain.PLATE),
+    )
+    assert (CharacterCheck.FREE_SKILL, Severity.WARNING) not in all_checks(
+        turned_guard, 4
+    )
+    assert (CharacterCheck.FREE_SKILL, Severity.WARNING) in all_checks(turned_guard, 5)
+
+
+def test_freedoms_free_runes_are_its_own(replayer: Replayer) -> None:
+    """The Temple of Freedom's "Read/Write Freedom Runes" is free; Life's (another
+    list's) isn't, though it's the same skill (it was taken free)."""
+    seeker = Created(
+        race="Human",
+        classes=["Priest"],
+        cp=100,
+        path="Freedom",
+        joins=GuildJoining(guild="Temple of Freedom"),
+    )
+
+    def runes(casting_list: str) -> GrantFree:
+        """A Path's Runes taken as the guild's free skill."""
+        purchase = SkillPurchase(
+            skill="Read/Write Path Runes", casting_list=casting_list
+        )
+        return free(purchase)
+
+    free_skill = (CharacterCheck.FREE_SKILL, Severity.WARNING)
+    assert free_skill in all_checks(play(replayer, seeker, runes("Life")), 1)
+    assert free_skill not in all_checks(play(replayer, seeker, runes("Freedom")), 1)
+
+
+def test_free_skills_of_another_kind_in_the_group_dont_count(
+    replayer: Replayer,
+) -> None:
+    """Only free skills of the same kind count together across a group (R247): a
+    Temple of Might priest's free Armour Proficiencies don't use up the Temple of
+    Freedom's free Runes after a change of Path (any free skill from a Temple
+    counted against any other Temple's)."""
+    might = Created(
+        race="Human",
+        classes=["Priest"],
+        cp=300,
+        path="Might",
+        joins=GuildJoining(guild="Temple of Might"),
+    )
+    runes = SkillPurchase(skill="Read/Write Path Runes", casting_list="Freedom")
+    replay = play(
+        replayer,
+        might,
+        free(chain_step(SkillChain.CHAIN, MasteryStep.PROFICIENCY)),
+        LeaveGuild(),
+        ChangePath(path="Freedom"),
+        JoinGuild(guild="Temple of Freedom"),
+        free(runes),
+    )
+    assert (CharacterCheck.FREE_SKILL, Severity.WARNING) not in all_checks(replay, 5)
 
 
 def test_free_background_skills(replayer: Replayer) -> None:

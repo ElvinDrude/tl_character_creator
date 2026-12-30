@@ -3,7 +3,7 @@
 import pytest
 from PySide6.QtWidgets import QComboBox, QLabel, QPushButton
 
-from tests.helpers import skill
+from tests.helpers import PATHFINDERS, WARDENS, skill
 from tl_character_creator.character import (
     Buy,
     EarnCP,
@@ -12,12 +12,11 @@ from tl_character_creator.character import (
     JoinGuild,
     Replayer,
 )
-from tl_character_creator.gui.basics import GuildForm
+from tl_character_creator.gui.basics import NO_BACKGROUND, GuildForm
 from tl_character_creator.gui.history_page import HistoryPage
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.window import MainWindow
 
-from .test_guild_changes import PATHFINDERS, WARDENS
 from .widgets import step_button
 
 
@@ -54,9 +53,7 @@ def guild_card(window: MainWindow) -> GuildForm:
 def join(window: MainWindow) -> None:
     """Choose Join on the open card."""
     assert window.dialog is not None
-    next(
-        b for b in window.dialog.findChildren(QPushButton) if b.text() == "Join"
-    ).click()
+    window.dialog.button("Join").click()
 
 
 def test_background_and_path_are_picked(window: MainWindow):
@@ -65,6 +62,24 @@ def test_background_and_path_are_picked(window: MainWindow):
     pick(combo(window, "Path"), "Life")
     created = window.session.character.created
     assert (created.background, created.path) == ("Nomad", "Life")
+
+
+def test_a_background_or_path_the_rules_lack_is_shown_as_saved(window: MainWindow):
+    """A creation's background or Path the rules data doesn't have (e.g. in a file
+    opened) is shown as it's saved: the lists kept showing the one before (here
+    Nomad, Life). Once it's gone, so is its entry."""
+    pick(combo(window, "Background"), "Nomad")
+    pick(combo(window, "Path"), "Life")
+    window.session.set_background("Hermit")
+    window.session.set_path("Mercy")
+    window.refresh()
+    assert combo(window, "Background").currentText() == "Hermit"
+    assert combo(window, "Path").currentText() == "Mercy"
+    window.session.set_background(None)
+    window.refresh()
+    background = combo(window, "Background")
+    assert background.currentText() == NO_BACKGROUND
+    assert background.findText("Hermit") < 0
 
 
 def test_the_guild_card_asks_for_the_joining_choices(window: MainWindow):
@@ -103,6 +118,29 @@ def test_a_guild_can_be_joined_from_now_on(window: MainWindow):
     join(window)
     assert isinstance(window.session.character.events[-1], JoinGuild)
     assert window.session.character.created.joins is None
+
+
+def test_the_current_guild_is_changed_where_it_was_joined(window: MainWindow):
+    """Picking the current guild again (e.g. for another joining choice) offers,
+    and picks, changing it where it was joined: the choice changes, Guild Rank
+    stays (it went back to Rank, the guild joined from creation again). Another
+    guild doesn't offer it."""
+    form = guild_card(window)
+    form.select("Wardens")
+    form.choices["warden_weapon_chain"].setCurrentText("Dagger")
+    join(window)
+    window.basics.guild_rank_edit.setValue(3)
+    form = guild_card(window)
+    assert not form.in_place.isHidden() and form.in_place.isChecked()
+    form.choices["warden_weapon_chain"].setCurrentText("2H Weapon")
+    join(window)
+    state = window.session.replay.state
+    assert state.guild is not None
+    assert state.guild.choices["warden_weapon_chain"] == ["2H Weapon"]
+    assert state.guild_rank == 3
+    form = guild_card(window)
+    form.select("Guards")
+    assert form.in_place.isHidden() and form.from_creation.isChecked()
 
 
 def test_guild_rank_is_set_in_basics(window: MainWindow):
@@ -251,6 +289,28 @@ def test_reordering_in_the_history_reprices_across_a_guild_change(
     assert history.column("Event")[4] == "Left the Pathfinders"
     assert history.column("CP") == ["", "1", "2", "6", "", "", "6"]
     assert history.column("Spent so far")[-1] == "15"
+
+
+def test_a_row_moved_into_a_run_stays_selected(window: MainWindow):
+    """Moving a stat point up next to a run of the same stat merges the rows: the
+    merged row is selected (the row number before the merge was, Ambidexterity's),
+    and after Remove nothing is (the next row was, so a second click removed it)."""
+    step_button(window, "Enhance Life: 1 more").click()
+    step_button(window, "Enhance Life: 1 more").click()
+    step_button(window, "Ambidexterity").click()
+    step_button(window, "Enhance Life: 1 more").click()
+    history = window.history
+    history.select(3)
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    buttons["Move up"].click()
+    assert history.column("Event") == [
+        "Created: Human Warrior",
+        "Bought 3 life points",
+        "Bought Ambidexterity",
+    ]
+    assert history.selected() == 1
+    buttons["Remove"].click()
+    assert history.selected() == -1
 
 
 def test_a_run_of_points_is_one_history_row_that_moves_and_goes_whole(

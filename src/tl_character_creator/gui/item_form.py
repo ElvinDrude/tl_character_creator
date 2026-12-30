@@ -36,7 +36,9 @@ from ..character.inventory import (
 from ..character.whatif.weapons import CLAWS
 from ..rules.dataset import DataSet
 from ..rules.equipment import BodyLocation, ItemUse, Material, Quality
+from .combos import combo, show_text
 from .glyphs import ELLIPSIS
+from .page_parts import discard
 
 KIND_NAMES = {
     ItemKind.WEAPON: "weapon",
@@ -120,10 +122,10 @@ class ItemForm(QWidget):
         self.quality: QComboBox | None = None
         if kind is ItemKind.WEAPON:
             weapons = [w.name for w in dataset.weapons if w.name != CLAWS]
-            self.kind_box = _combo("Weapon", weapons)  # claws: Claw Hand's only
+            self.kind_box = combo("Weapon", weapons)  # claws: Claw Hand's only
             form.addRow("Weapon", self.kind_box)
         elif kind is ItemKind.ARMOUR:
-            self.kind_box = _combo("Armour", [a.name for a in dataset.armours])
+            self.kind_box = combo("Armour", [a.name for a in dataset.armours])
             form.addRow("Armour", self.kind_box)
         elif kind is ItemKind.SHIELD:
             self.area = QDoubleSpinBox()
@@ -140,13 +142,13 @@ class ItemForm(QWidget):
         self.name.setPlaceholderText(NAME_HINTS[kind])
         form.addRow("Name", self.name)
         if kind is not ItemKind.WORN:
-            self.quality = _combo("Quality", list(Quality))
+            self.quality = combo("Quality", list(Quality))
             form.addRow("Quality", self.quality)
 
         if kind is ItemKind.WEAPON:
-            self.material = _combo("Material", [OWN_MATERIAL, *_materials()])
+            self.material = combo("Material", [OWN_MATERIAL, *_materials()])
             form.addRow("Material", self.material)
-            self.focus = _combo("Favoured or Chosen", list(FOCUS_NAMES.values()))
+            self.focus = combo("Favoured or Chosen", list(FOCUS_NAMES.values()))
             form.addRow("Favoured or Chosen", self.focus)
             self.dedicated = QCheckBox("Dedicated (a Paladin's main weapon)")
             self.dedicated.setAccessibleName("Dedicated")
@@ -270,20 +272,20 @@ class ItemForm(QWidget):
         if not isinstance(item, WornItem):
             self.name.setText(item.name or "")
             if self.quality:
-                self.quality.setCurrentText(item.quality)
+                show_text(self.quality, item.quality)
         else:
             self.name.setText(item.name)
 
         if isinstance(item, WeaponItem):
             assert self.kind_box and self.material and self.focus and self.dedicated
-            self.kind_box.setCurrentText(item.weapon)
+            show_text(self.kind_box, item.weapon)
             own = item.material is Material.DEFAULT
-            self.material.setCurrentText(OWN_MATERIAL if own else item.material)
-            self.focus.setCurrentText(FOCUS_NAMES[item.focus])
+            show_text(self.material, OWN_MATERIAL if own else item.material)
+            show_text(self.focus, FOCUS_NAMES[item.focus])
             self.dedicated.setChecked(item.dedicated)
         elif isinstance(item, ArmourItem):
             assert self.kind_box and self.lower_dexterity and self.lower_casting
-            self.kind_box.setCurrentText(item.armour)
+            show_text(self.kind_box, item.armour)
             for location, box in self.covers.items():
                 box.setChecked(location in item.locations)
 
@@ -382,8 +384,7 @@ class CastingsEditor(QWidget):
     def _remove(self, row: CastingRow) -> None:
         """Take a casting's row out."""
         self.rows.remove(row)
-        row.setParent(None)
-        row.deleteLater()
+        discard(row)
         self.changed.emit()
 
 
@@ -398,10 +399,10 @@ class CastingRow(QWidget):
         """A row for a casting from one of `lists`."""
         super().__init__(parent)
         self._dataset = dataset
-        self.casting_list = _combo("Casting list", lists)
+        self.casting_list = combo("Casting list", lists)
         self.entry = QComboBox()
         self.entry.setAccessibleName("Casting")
-        self.use = _combo("Use", list(ItemUse))
+        self.use = combo("Use", list(ItemUse))
         self.charges = QSpinBox()
         self.charges.setAccessibleName("Charges")
         self.charges.setRange(0, MOST_CHARGES)
@@ -435,28 +436,25 @@ class CastingRow(QWidget):
 
     def show_casting(self, casting: ItemCasting) -> None:
         """Show a casting held (for editing)."""
-        self.casting_list.setCurrentText(casting.casting_list)
-        self.entry.setCurrentText(casting.entry)
-        self.use.setCurrentText(casting.use)
+        show_text(self.casting_list, casting.casting_list)
+        show_text(self.entry, casting.entry)
+        show_text(self.use, casting.use)
         self.charges.setValue(casting.charges)
 
     def _list_picked(self) -> None:
-        """Offer the entries of the list picked."""
-        listed = self._dataset.casting_list(self.casting_list.currentText())
+        """Offer the entries of the list picked (none for a saved list the rules
+        data doesn't have: its entry is shown as saved, `show_casting`)."""
         self.entry.clear()
+        try:
+            listed = self._dataset.casting_list(self.casting_list.currentText())
+        except KeyError:
+            return
+
         self.entry.addItems([e.name for line in listed.lines for e in line.entries])
 
     def _use_picked(self) -> None:
         """Only a Charged casting has charges."""
         self.charges.setEnabled(self.use.currentText() == ItemUse.CHARGED)
-
-
-def _combo(name: str, items: list[str]) -> QComboBox:
-    """A list to pick from, named for screen readers."""
-    box = QComboBox()
-    box.setAccessibleName(name)
-    box.addItems(items)
-    return box
 
 
 def _small_number(name: str) -> QSpinBox:

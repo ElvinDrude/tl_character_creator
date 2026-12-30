@@ -331,7 +331,8 @@ def test_berserk_rage_adds_a_strength_level(
         replayer, engine, barbarian(200), [SWORD_2H]
     ).weapons_with_castings
     rows = [(c.abilities, c.damage.damage) for c in found.cases]
-    assert rows == [(["Berserk Rage (until no standing enemies are in sight)"], 13)]
+    rage = "Berserk Rage (until no standing enemies are in sight): +1 Strength"
+    assert rows == [([rage], 13)]  # what it adds named, as on the armour rows
 
 
 def test_greater_berserk_rage_from_rank_40(

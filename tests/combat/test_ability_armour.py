@@ -5,7 +5,7 @@ what-if, if higher than the character's (R231)."""
 
 from collections.abc import Sequence
 
-from tests.helpers import at, member, sheet_of
+from tests.helpers import at, member, play, sheet_of
 from tl_character_creator.character import (
     Buy,
     Character,
@@ -102,8 +102,7 @@ def test_inspire_doesnt_help_the_officer(
         Promoted(title="Lieutenant"),
         Promoted(title="Captain"),
     ]
-    character = Character(name="Test", events=events)
-    state = replayer.replay(character).state
+    state = play(replayer, *events).state
     assert abilities_in_use(state, engine) == []
 
 
@@ -112,7 +111,7 @@ def test_berserk_rage_strength_is_unchanged(
 ) -> None:
     """Berserk Rage's Strength level is still found (the weapon what-if's rows)."""
     barbarian = Created(race="Barbarian", classes=["Berserker"], cp=200)
-    state = replayer.replay(Character(name="Test", events=[barbarian])).state
+    state = play(replayer, barbarian).state
     [rage] = abilities_in_use(state, engine)
     assert (rage.ability, rage.level(Stat.STRENGTH)) == ("Berserk Rage", 1)
 

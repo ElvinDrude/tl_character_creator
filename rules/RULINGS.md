@@ -498,6 +498,14 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R68** — "Make Trap" is Create Trap. The "one level less" bonus also covers Disable Trap,
   which is bought at the Create Trap cost.
   - Pages: Bounty Hunters (486). Applied in: `src/tl_character_creator/data/curated/guilds/bounty-hunters.yaml`.
+- **R246** — The free Subdue Proficiency is one per weapon type: once a Subdue-capable
+  weapon type's Specialisation is bought, that type's Subdue Proficiency is free (Subdue
+  is bought per weapon type; the replay gave one in all).
+  - Pages: Bounty Hunters (486, "[KEEP BOUGHT] They gain the Subdue Proficiency skill
+    for free when they purchase Weapon Specialisation in any weapon capable of
+    performing Subdue attacks"). Date: 2026-12-30 (user, third code review). Applied
+    in: `src/tl_character_creator/character/checks.py` (`guild_free_skill`),
+    `tests/character/test_guilds.py`.
 
 ### Dark Blades
 
@@ -639,6 +647,15 @@ From the questions on guild joining (M4b step 5).
   fixed (nothing can be priced with it).
   - Pages: none (the app's handling of saved data). Date: 2026-12-26 (code review). Applied in:
     `src/tl_character_creator/character/guilds.py`.
+- **R247** — The Defender branches' free Armour Proficiencies count together: those
+  taken free in an earlier branch use up the new branch's (e.g. a Guard who took the
+  Guards' two gets none as a Warden; an Archer who took the Archers' one has one of
+  the Guards' two left). Leaving and rejoining one branch already gave none again.
+  - Pages: Defenders (518: each branch's "[KEEP] They gain one Armour Proficiency ...";
+    "Changing Defender branches ... gaining other Guild Rank based abilities follows
+    the rules outlined above in 'Joining a Guild'"). Date: 2026-12-30 (user, third code
+    review). Applied in: `src/tl_character_creator/character/checks.py`
+    (`_taken_in_group`), `tests/character/test_guilds.py`.
 
 ### Titles
 

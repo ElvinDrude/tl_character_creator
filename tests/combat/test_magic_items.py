@@ -4,14 +4,12 @@ armour, a shield) or on its user (a worn item, or a casting on a person)."""
 
 from collections.abc import Sequence
 
-from tests.helpers import at, castings, sheet_of
+from tests.helpers import at, castings, sheet_of, skill, weapon_skill
 from tl_character_creator.character import (
     Buy,
-    Character,
     Created,
     Event,
     Replayer,
-    character_sheet,
 )
 from tl_character_creator.character.abilities import CharacterSheet
 from tl_character_creator.character.inventory import (
@@ -32,13 +30,8 @@ from tl_character_creator.rules.equipment import BodyLocation, ItemUse
 from tl_character_creator.rules.weapons import WeaponType
 
 WARRIOR = Created(race="Human", classes=["Warrior"], cp=1000)
-SWORD_SKILL = Buy(
-    purchase=SkillPurchase(
-        skill="1H Weapon Proficiency",
-        detail=WeaponDetail(type=WeaponType.ONE_HANDED_SHARP),
-    )
-)
-CHAIN_SKILL = Buy(purchase=SkillPurchase(skill="Chain Proficiency"))
+[SWORD_SKILL] = weapon_skill("1H Weapon", WeaponType.ONE_HANDED_SHARP, 1)
+CHAIN_SKILL = skill("Chain Proficiency")
 
 
 def permanent(casting_list: str, entry: str) -> list[ItemCasting]:
@@ -128,8 +121,7 @@ def test_permanent_castings_in_every_what_if_row(
         Buy(purchase=CastingPurchase(casting_list="Order", entry=f"Toughness {n}"))
         for n in (1, 2)
     ]
-    character = Character(name="Test", events=[priest, *toughness], inventory=[ring])
-    found = character_sheet(replayer.replay(character).state, engine)
+    found = sheet_of(replayer, engine, [priest, *toughness], [ring])
     assert found.armour_with_castings
     assert all(case.armour.dexterity == 2 for case in found.armour_with_castings)
 
@@ -198,11 +190,7 @@ def casters(
 
 
 MAGE = Created(race="Human", classes=["Mage"], cp=2000)
-DAGGER_SKILL = Buy(
-    purchase=SkillPurchase(
-        skill="Dagger Proficiency", detail=WeaponDetail(type=WeaponType.DAGGER)
-    )
-)
+[DAGGER_SKILL] = weapon_skill("Dagger", WeaponType.DAGGER, 1)
 FLAMING_DAGGER = WeaponItem(
     weapon="1H Dagger", castings=permanent("Fire", "Flame Blade 4")
 )

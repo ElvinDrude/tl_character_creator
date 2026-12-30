@@ -12,7 +12,6 @@ from html import escape
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QApplication,
     QCheckBox,
     QComboBox,
     QFrame,
@@ -25,7 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..engine import CastingPurchase
-from ..rules.castings import CastingKind, CastingType
+from ..rules.castings import RITUAL_SKILL, CastingKind, CastingType
 from .casting_sheet import (
     Band,
     CastingSheet,
@@ -38,8 +37,8 @@ from .casting_sheet import (
     type_counts,
 )
 from .flow import flow_widget
-from .glyphs import DOT
-from .sheet_page import SheetPage, heading, page_body, plain_label
+from .page_parts import discard, heading, muted_label, page_body, plain_label
+from .sheet_page import SheetPage
 from .style import muted
 
 TITLES = {CastingKind.SPELL: "Spells", CastingKind.MIRACLE: "Miracles"}
@@ -94,15 +93,28 @@ class CastingPage(SheetPage[CastingSheet]):
         self._sheet: CastingSheet | None = None
         self._targets: list[CastingPurchase] = []
 
+    def reset(self) -> None:
+        """The Instant view, by list, unfiltered, in full."""
+        self.ritual = False
+        self.query = ""
+        self.grouping = Grouping.LIST
+        self.wanted = None
+        self.compact = False
+        self.known_only = False
+
     def build(self, view: CastingSheet) -> QWidget:
-        """The tab's contents: the view's tools, then what they show."""
+        """The tab's contents: the view's tools, then what they show (all types, if
+        the one shown has no lines now)."""
         self._sheet = view
-        body, layout = page_body(TITLES[self.kind])
+        if self.wanted not in {t for t, _ in type_counts(view.instant)}:
+            self.wanted = None
+
+        body, layout = page_body(TITLES[self.kind], "panelTitle")
         instant = view.instant
         name, amount = instant.power
         summary = QLabel(
-            f"{len(instant.lines)} lines {DOT} {instant.levels_known} levels known "
-            f"{DOT} {name} {amount}"
+            f"{len(instant.lines)} lines, {instant.levels_known} levels known, "
+            f"{name} {amount}"
         )
         summary.setObjectName("muted")
         layout.addWidget(summary)
@@ -137,6 +149,7 @@ class CastingPage(SheetPage[CastingSheet]):
         layout.addLayout(top)
         if self.ritual:
             scope = QCheckBox("Only lines known as instants")
+            scope.setAccessibleName("Only lines known as instants")
             scope.setChecked(self.known_only)
             scope.toggled.connect(self._set_known_only)
             layout.addWidget(scope)
@@ -155,6 +168,7 @@ class CastingPage(SheetPage[CastingSheet]):
         )
         row.addWidget(grouping)
         compact = QCheckBox("Compact")
+        compact.setAccessibleName("Compact")
         compact.setChecked(self.compact)
         compact.toggled.connect(self._set_compact)
         row.addWidget(compact)
@@ -186,10 +200,8 @@ class CastingPage(SheetPage[CastingSheet]):
         while self._results.count():
             item = self._results.takeAt(0)
             old = item.widget() if item is not None else None
-            if old is not None:  # hidden first: unparented, it showed as a window
-                old.hide()  # (and took the focus from the search being typed)
-                old.setParent(None)
-                old.deleteLater()
+            if old is not None:  # (unparented while shown, it took the focus from
+                discard(old)  # the search being typed)
 
         self._targets = []
         if self.ritual:
@@ -213,7 +225,7 @@ class CastingPage(SheetPage[CastingSheet]):
         if not (groups or combined or elsewhere):
             known = instant.lines or instant.combined or instant.adepts_elsewhere
             text = "Nothing matches." if known else _none_yet(self.kind)
-            self._results.addWidget(_muted(text))
+            self._results.addWidget(muted_label(text))
 
         for title, lines in groups:
             self._results.addWidget(heading(f"{title} ({len(lines)})"))
@@ -248,7 +260,7 @@ class CastingPage(SheetPage[CastingSheet]):
             self._targets.append(line.purchase)
             name = f'<a href="{len(self._targets) - 1}">{name}</a>'
 
-        top = QLabel(f"<b>{name}</b> &nbsp;{escape(f' {DOT} '.join(facts))}")
+        top = QLabel(f"<b>{name}</b> &nbsp;{escape(', '.join(facts))}")
         top.setWordWrap(True)
         top.setTextInteractionFlags(
             Qt.TextInteractionFlag.LinksAccessibleByMouse
@@ -267,15 +279,15 @@ class CastingPage(SheetPage[CastingSheet]):
             return frame
 
         if line.effect:
-            effect = _muted(line.effect.split("\n\n")[0])
+            effect = muted_label(line.effect.split("\n\n")[0])
             layout.addWidget(effect)
 
         if line.lower:
-            layout.addWidget(_muted(f"Also {', '.join(line.lower)}"))
+            layout.addWidget(muted_label(f"Also {', '.join(line.lower)}"))
 
         if line.ritual_only:
             layout.addWidget(
-                _muted("Researched: a ritual only (not bought as an instant cast)")
+                muted_label("Researched: a ritual only (not bought as an instant cast)")
             )
 
         return frame
@@ -286,13 +298,15 @@ class CastingPage(SheetPage[CastingSheet]):
         ritual = view.ritual
         if ritual.without:
             names = ", ".join(ritual.without)
-            self._results.addWidget(_muted(f"No {_skill(self.kind)} yet in {names}."))
+            self._results.addWidget(
+                muted_label(f"No {_skill(self.kind)} yet in {names}.")
+            )
 
         groups = ritual_groups(ritual, self.query, self.known_only)
         if not ritual.groups and not ritual.without:
-            self._results.addWidget(_muted(f"No {_skill(self.kind)} yet."))
+            self._results.addWidget(muted_label(f"No {_skill(self.kind)} yet."))
         elif not groups and ritual.groups:
-            self._results.addWidget(_muted("Nothing matches."))
+            self._results.addWidget(muted_label("Nothing matches."))
 
         colour = muted(self.palette()).name()
         for group in groups:
@@ -330,20 +344,12 @@ class CastingPage(SheetPage[CastingSheet]):
         self._change(known_only=known_only)
 
     def _change(self, **changes: object) -> None:
-        """Change how the view shows, and show it so, the control used keeping the
-        focus (it's built again)."""
-        focused = QApplication.focusWidget()
-        name = (
-            focused.accessibleName() if focused and self.isAncestorOf(focused) else ""
-        )
+        """Change how the view shows, and show it so (the control used keeps the
+        focus: `SheetPage.rebuild`)."""
         for key, value in changes.items():
             setattr(self, key, value)
 
         self.rebuild()
-        for widget in self.findChildren(QWidget):
-            if name and widget.accessibleName() == name:
-                widget.setFocus(Qt.FocusReason.OtherFocusReason)
-                break
 
 
 def _chip(text: str, checked: bool, chosen: object) -> QToolButton:
@@ -370,20 +376,9 @@ def _row(text: str, name: str) -> QFrame:
     return frame
 
 
-def _muted(text: str) -> QLabel:
-    """Plain, muted, wrapping text."""
-    label = plain_label(text)
-    label.setObjectName("muted")
-    return label
-
-
 def _skill(kind: CastingKind) -> str:
-    """The ritual skill of a kind, in words."""
-    return (
-        "Magic Ritual level"
-        if kind is CastingKind.SPELL
-        else "Religious Ceremony level"
-    )
+    """The ritual skill of a kind, in words (e.g. "Magic Ritual level")."""
+    return f"{RITUAL_SKILL[kind]} level"
 
 
 def _none_yet(kind: CastingKind) -> str:
@@ -413,8 +408,8 @@ def _ritual_reference(view: CastingSheet) -> QLabel:
 def _group_heading(group: RitualGroup) -> QLabel:
     """A list's heading: its name, place, the ritual skill and how many lines."""
     label = heading(
-        f"{group.casting_list} ({group.place}) {DOT} {group.skill} {group.level} "
-        f"{DOT} {len(group.lines)} lines"
+        f"{group.casting_list} ({group.place}), {group.skill} {group.level}, "
+        f"{len(group.lines)} lines"
     )
     label.setTextFormat(Qt.TextFormat.PlainText)
     return label

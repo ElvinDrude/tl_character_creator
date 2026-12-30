@@ -36,7 +36,7 @@ from ..character.whatif import (
     weapon_what_if,
 )
 from ..character.whatif.castings import WhatIfCase
-from ..engine import CastingPurchase, CostEngine
+from ..engine import CostEngine
 from ..rules.equipment import BodyLocation, DamageType
 from ..rules.frozen import FrozenModel
 from ..rules.skill_names import RITUAL_SKILLS, SkillName
@@ -207,7 +207,7 @@ def defence_view(
     state = replay.state
     stats = character_stats(state, engine)
     items = _items(character, state, engine)
-    by_state = state_places(character, engine)
+    by_state = state.inventory_places
     pieces = [i for i in items if i.kind is ItemKind.ARMOUR]
     worn = [i for i in items if i.kind is ItemKind.WORN]
     shields = _shields(state, engine, items, by_state)
@@ -253,7 +253,7 @@ def weapons_view(
     """The Weapons tab for a character (its inventory as saved) and its replay."""
     state = replay.state
     items = _items(character, state, engine)
-    by_state = state_places(character, engine)
+    by_state = state.inventory_places
     shown = {i.index: i for i in items}
     what_ifs = weapon_what_if(state, engine)
     cards: list[WeaponCard] = []
@@ -293,19 +293,7 @@ def weapons_view(
 def has_castings(state: CharacterState) -> bool:
     """Whether the character has spells, miracles or ritual levels (the Casting
     Penalty matters to them)."""
-    return any(isinstance(o.purchase, CastingPurchase) for o in state.held()) or bool(
-        state.skills(RITUAL_SKILLS)
-    )
-
-
-def state_places(character: Character, engine: CostEngine) -> list[int]:
-    """For each item the replay kept (the rules data knows its kind), its place in
-    the saved inventory: the replay leaves the others out."""
-    return [
-        index
-        for index, item in enumerate(character.inventory)
-        if unknown_kind(item, engine.dataset) is None
-    ]
+    return bool(state.castings() or state.skills(RITUAL_SKILLS))
 
 
 def _items(
@@ -313,7 +301,7 @@ def _items(
 ) -> list[ItemShown]:
     """The items the replay kept, each with the warnings and notes about it."""
     findings = item_findings(state, engine)
-    places = state_places(character, engine)
+    places = state.inventory_places
     return [
         ItemShown(
             index=places[place],
@@ -428,16 +416,29 @@ def _armour(
 
 
 def _effective(armour: ArmourSheet) -> str:
-    """How effective Dexterity is worked out."""
+    """How effective Dexterity is worked out: Dexterity, anything cast or an
+    ability adds (e.g. "+2 Ring of Dexterity"), less the Dexterity Penalty."""
     penalty = armour.dexterity_penalty.penalty
-    how = f"less the Dexterity Penalty of {penalty}"
+    added = [f"+{line.amount} {line.source}" for line in armour.dexterity_parts[1:]]
+    if not added and not penalty:
+        return ""  # Dexterity as it is: nothing to explain
+
+    how = ", ".join([*added, f"less the Dexterity Penalty of {penalty}"])
     return how + (" (never below 0)" if armour.dexterity == 0 and penalty else "")
 
 
 def _penalty(name: str, penalty: Penalty) -> PenaltyShown:
-    """A penalty and how it's worked out."""
-    how = f"{penalty.armour_points} armour points over 6 locations: "
-    how += str(penalty.from_armour)
+    """A penalty and how it's worked out: the armour points' average, or an
+    armouring that's worse (e.g. "Iron Skin 4's armouring: 4"), less a skill."""
+    if not (penalty.armour_points or penalty.armouring.amount or penalty.offset):
+        return PenaltyShown(name=name, value=penalty.penalty, how="")  # no armour
+
+    how = f"{penalty.armour_points} armour points over 6 locations"
+    if penalty.armouring.amount:
+        how += f", but {penalty.armouring.source}'s armouring: {penalty.from_armour}"
+    else:
+        how += f": {penalty.from_armour}"
+
     if penalty.offset:
         how += f", less {penalty.offset} for {PENALTY_SKILLS[name]}"
 

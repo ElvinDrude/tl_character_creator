@@ -30,26 +30,24 @@ import copy
 from collections import Counter
 from collections.abc import Sequence
 from enum import StrEnum
+from html import escape
 from typing import NamedTuple
 
 from pydantic import Field
 
-from ..character import Buy, FreeSource, GrantFree, Replay
-from ..character.checks import (
-    GuildFree,
-    guild_free_skill,
-    path_restriction_findings,
-)
-from ..character.identity import (
-    buyable_again,
-    identity_findings,
-    normalise,
-    trap_purchase,
-)
-from ..character.prerequisites import prerequisite_findings
-from ..character.purchases import order_findings
+from ..character import Buy, Created, FreeSource, GrantFree, Replay
+from ..character.checks import GuildFree, guild_free_skill
+from ..character.identity import buyable_again, normalise, trap_purchase
+from ..character.purchases import order_findings, purchase_findings, unknown_name
 from ..character.schools import order_list
-from ..character.state import CharacterState, EventFinding, FreeOrigin
+from ..character.state import (
+    CharacterCheck,
+    CharacterState,
+    EventFinding,
+    FreeOrigin,
+    block,
+    purchase_name,
+)
 from ..engine import (
     ArmourDetail,
     CastingPurchase,
@@ -66,12 +64,14 @@ from ..engine import (
 )
 from ..engine.details import Detail
 from ..rules.castings import (
+    RITUAL_SKILL,
     Availability,
     CastingKind,
     CastingLine,
     CastingList,
     CastingListKind,
 )
+from ..rules.effects import CastingListAccess
 from ..rules.formulas import FormulaKind
 from ..rules.frozen import FrozenModel
 from ..rules.models import Race, SkillCost
@@ -82,10 +82,10 @@ from ..rules.skill_names import (
     MasteryStep,
     SkillName,
 )
-from ..rules.stats import THRESHOLD_SKILLS, ThresholdStat
+from ..rules.stats import THRESHOLD_STATS, ThresholdStat
 from ..rules.weapons import ARMOUR_CHAINS, weapon_types
 from .choice_rows import ChoiceRow, Uses, choice_row, is_choice_row
-from .glyphs import TIMES
+from .glyphs import DASH, TIMES
 
 
 class CastingSkills(NamedTuple):
@@ -184,6 +184,17 @@ class Step(FrozenModel):
     free: GuildFree | None = None
     """The guild's free skill it would be taken as, if one covers it (e.g. a Warden's
     first Armour Proficiency): choosing it takes it free (`event`)."""
+    bought_cost: int | None = None
+    """For a step a free skill covers, what it costs bought (in a click of several
+    steps, the free skill may be used up before it: `Ladder.events`)."""
+
+    def paid(self, free: bool) -> int | None:
+        """What it costs had as `free` says (a step a free skill covers, bought:
+        its bought cost); None if it can't be bought."""
+        if free:
+            return 0
+
+        return self.bought_cost if self.free is not None else self.cost
 
     @property
     def owned(self) -> bool:
@@ -349,6 +360,9 @@ class SkillTab(FrozenModel):
     """The castings the tab offers, if any."""
     path: str | None = None
     """The character's Path (a miracle tab: it decides the lists)."""
+    created_path: str | None = None
+    """The Path set at creation, which the miracle tab's Path picker shows and sets
+    (None: set by the first miracle; a later Path change leaves it)."""
     lists: list[CastingChoice] = Field(default_factory=list[CastingChoice])
     """A casting tab's lists to choose from (schools, the Path's lists, Sects)."""
     chosen: str | None = None
@@ -396,7 +410,10 @@ def skill_tab(
     if kind is None:
         return tab
 
-    return _casting_tab(tab, kind, chosen, race, state, engine)
+    created = replay.results[0].event
+    path = created.path if isinstance(created, Created) else None
+    casting = _casting_tab(tab, kind, chosen, race, state, engine)
+    return casting.model_copy(update={"created_path": path})
 
 
 def tab_title(category: str) -> str:
@@ -517,7 +534,7 @@ def _tab(
     grouped: dict[str, list[SkillCost]] = {}
     for row in rows:
         base = skill_base_name(row.skill)
-        stat = _threshold_stat(base)
+        stat = THRESHOLD_STATS.get(base)
         if stat is not None:
             stats.append(_stat_row(row, stat, state, engine))
         elif base in CASTING_ROWS:
@@ -547,25 +564,17 @@ def _tab(
 def _traps(row: SkillCost, state: CharacterState, engine: CostEngine) -> Section:
     """Create Trap as the trap table, line by line, as castings are shown (too
     many for a list to choose from; user, 2026-12-29): each trap at its level."""
-    formula = row.costs.get(state.classes[0])
     ladders: list[Ladder] = []
-    for line in engine.dataset.traps.lines:
-        chains = list(dict.fromkeys(chain_title(e.name) for e in line.entries))
-        multiplied = any(e.name.split()[0] in MULTIPLIERS for e in line.entries)
+    traps = engine.dataset.traps
+    for line in traps.lines:
+        title, labels = line_labels(traps, line)
         rungs = [
-            Rung(
-                _casting_label(entry.name, chains, multiplied),
-                entry.name,
-                trap_purchase(entry.name, engine),
-                entry.level,
-            )
-            for entry in line.entries
+            Rung(label, entry.name, trap_purchase(entry.name, engine), entry.level)
+            for label, entry in zip(labels, line.entries, strict=True)
         ]
-        ladders.append(_ladder(" / ".join(chains), None, rungs, state, engine))
+        ladders.append(_ladder(title, None, rungs, state, engine))
 
-    return Section(
-        title="Traps", note=str(formula) if formula else None, ladders=ladders
-    )
+    return Section(title="Traps", note=row.cost_text(state.classes), ladders=ladders)
 
 
 def _priced_uses(
@@ -578,8 +587,8 @@ def _priced_uses(
 
     priced: list[Uses] = []
     for uses in row.uses:
-        rung = Rung("", uses.name, uses.purchase)
-        step = _step(rung, [], state, engine, again=True)
+        rung = Rung("", uses.name, uses.purchase)  # "+" buys one more, never free
+        step = _step(rung, [], state, engine, again=True, taking=Taking.BOUGHT)
         priced.append(
             uses.model_copy(
                 update={
@@ -591,15 +600,6 @@ def _priced_uses(
         )
 
     return row.model_copy(update={"uses": priced})
-
-
-def _threshold_stat(base: str) -> ThresholdStat | None:
-    """The threshold stat a row buys (e.g. Enhance Mana: Mana), if it buys one."""
-    for stat, skill in THRESHOLD_SKILLS.items():
-        if skill == base:
-            return stat
-
-    return None
 
 
 def _offered_elsewhere(row: SkillCost) -> bool:
@@ -674,13 +674,15 @@ def _chain(
     state: CharacterState,
     engine: CostEngine,
 ) -> Ladder:
-    """A mastery chain's steps for one weapon type or armour layer."""
+    """A mastery chain's steps for one weapon type or armour layer, each named
+    with its type or layer if it has one (e.g. "1H Weapon Proficiency (1H Blunt)",
+    not the 1H Sharp step's name too)."""
     rungs: list[Rung] = []
     for row in rows:
         split = chain_and_step(row.skill)
         assert split is not None  # grouped by chain
         purchase = SkillPurchase(skill=row.skill, detail=detail)
-        rungs.append(Rung(split[1].short, row.skill, purchase))
+        rungs.append(Rung(split[1].short, purchase_name(purchase), purchase))
 
     return _ladder(title, None, rungs, state, engine)
 
@@ -712,9 +714,7 @@ def _levels(
         )
         for level in range(lowest, top + 1)
     ]
-    formula = row.costs.get(state.classes[0])
-    note = str(formula) if formula else None
-    return _ladder(base, note, rungs, state, engine)
+    return _ladder(base, row.cost_text(state.classes), rungs, state, engine)
 
 
 class Rung(NamedTuple):
@@ -750,9 +750,9 @@ def _step(
     taking: Taking = Taking.OFFERED,
 ) -> Step:
     """One step as the character stands: owned (and how), or its price and any
-    blocks and warnings: the cost engine's, and the replay's own checks that don't
-    change the state (the school / Path order, identity and limits, Path
-    restrictions, prerequisites). A prerequisite that is another step of the same
+    blocks and warnings: the cost engine's, and the replay's own checks made before
+    pricing (`purchase_findings`, on a copy of the state: the order, Forms, the
+    Principles' alternation ...). A prerequisite that is another step of the same
     ladder (`siblings`) isn't one: choosing a step buys the steps below it. A step
     one of the guild's free skills covers (e.g. a Warden's first Armour Proficiency)
     costs nothing (`Step.free`), and is checked as the replay checks a `GrantFree`:
@@ -774,8 +774,9 @@ def _step(
             level=level,
         )
 
-    state, ordered = _ordered(purchase, state, engine)
     wanted = normalise(purchase)
+    state = _trial(state)
+    checked = _checked(wanted, state, engine)
     free = guild_free_skill(wanted, state, engine) if taking is Taking.OFFERED else None
     findings: list[Finding] = []
     cost = 0
@@ -784,7 +785,7 @@ def _step(
         try:
             cost = engine.price(purchase, context).cost
         except (NotPurchasableError, ValueError) as error:  # ValueError: no order
-            refused = [f.message for f in ordered if f.severity is Severity.BLOCK]
+            refused = [f.message for f in checked if f.severity is Severity.BLOCK]
             return Step(
                 label=label,
                 name=name,
@@ -796,15 +797,15 @@ def _step(
 
         findings = engine.check(purchase, context).findings
 
+    bought_cost = None
+    if free is not None:  # priced too, in case the free skill is used up first
+        try:
+            bought_cost = engine.price(purchase, state.context()).cost
+        except (NotPurchasableError, ValueError):
+            bought_cost = None
+
     replayed = [
-        f
-        for f in [
-            *ordered,
-            *identity_findings(wanted, state, engine),
-            *path_restriction_findings(wanted, state, engine),
-            *prerequisite_findings(wanted, state, engine),
-        ]
-        if f.wanted is None or normalise(f.wanted) not in siblings
+        f for f in checked if f.wanted is None or normalise(f.wanted) not in siblings
     ]
     every = [(f.severity, f.message) for f in [*findings, *replayed]]
     blocks = [message for severity, message in every if severity is Severity.BLOCK]
@@ -822,28 +823,33 @@ def _step(
         level=level,
         rank=max(ranks) if ranks else None,
         free=free,
+        bought_cost=bought_cost,
     )
 
 
-def _ordered(
-    purchase: Purchase, state: CharacterState, engine: CostEngine
-) -> tuple[CharacterState, list[EventFinding]]:
-    """The state as the replay would price `purchase` in: with its school, Path or
-    Sect added to the order (a copy of the state, if that changes it), and any
-    findings on that (e.g. a closed school)."""
-    try:
-        listed = order_list(purchase, engine)
-    except (KeyError, ValueError):  # a name the rules don't have
-        return state, []
-
-    if listed is None:
-        return state, []
-
-    trial = copy.copy(state)  # only the order is changed (`order_findings`)
+def _trial(state: CharacterState) -> CharacterState:
+    """A copy of the state for checking a purchase on: everything the checks
+    before pricing change (`purchase_findings`: the school order, the Sects, the
+    Path, the Principles' rebalancing) is its own."""
+    trial = copy.copy(state)
     trial.schools = [list(step) for step in state.schools]
     trial.closed_schools = set(state.closed_schools)
     trial.sects = list(state.sects)
-    return trial, order_findings(purchase, trial, engine)
+    return trial
+
+
+def _checked(
+    purchase: Purchase, trial: CharacterState, engine: CostEngine
+) -> list[EventFinding]:
+    """The replay's checks of `purchase` before pricing (`purchase_findings`),
+    made on `trial` (a copy: `_trial`), which they leave as the replay would price
+    it in (e.g. with its school added to the order); a block for a name the rules
+    don't have, as the replay's."""
+    unknown = unknown_name(purchase, trial, engine)
+    if unknown is not None:
+        return [block(CharacterCheck.UNKNOWN_NAME, unknown)]
+
+    return purchase_findings(purchase, trial, engine)
 
 
 def _stat_row(
@@ -990,7 +996,7 @@ def _choices(
             for c in data.castings
             if c.casting_kind is kind
             and c.list_kind is CastingListKind.SCHOOL
-            and _open(c, state)
+            and _open(c, state, engine)
         ]
     elif state.path == NATURE:
         names = [
@@ -998,7 +1004,7 @@ def _choices(
             *(
                 c.name
                 for c in data.castings
-                if c.list_kind is CastingListKind.SECT and _open(c, state)
+                if c.list_kind is CastingListKind.SECT and _open(c, state, engine)
             ),
         ]
     elif state.path is not None:
@@ -1013,7 +1019,7 @@ def _choices(
         if name is not None and data.casting_list(name).casting_kind is kind
     ]
     order = state.casting_order()
-    ritual = CASTING_SKILLS[kind].levelled[0]
+    ritual = RITUAL_SKILL[kind]
     path = state.path if kind is CastingKind.MIRACLE else None
     chosen: list[CastingChoice] = []
     for name in dict.fromkeys(names):
@@ -1045,18 +1051,24 @@ def _list_blocks(
     first = CastingPurchase(
         casting_list=casting_list.name, entry=casting_list.entries[0].name
     )
-    _, findings = _ordered(first, state, engine)
+    findings = order_findings(first, _trial(state), engine)
     return [f.message for f in findings if f.severity is Severity.BLOCK]
 
 
-def _open(casting_list: CastingList, state: CharacterState) -> bool:
+def _open(casting_list: CastingList, state: CharacterState, engine: CostEngine) -> bool:
     """Whether a list is open to the character: a player list, or a guild's while
-    in that guild (`_in_guild`)."""
+    in that guild (`_in_guild`) or granted by the guild (`CastingListAccess`, as
+    the engine allows it)."""
     if casting_list.availability is Availability.PLAYER:
         return True
 
-    return casting_list.availability is Availability.GUILD_ONLY and _in_guild(
-        casting_list, state
+    if casting_list.availability is not Availability.GUILD_ONLY:
+        return False
+
+    return _in_guild(casting_list, state) or any(
+        isinstance(active.effect, CastingListAccess)
+        and active.effect.casting_list == casting_list.name
+        for active in engine.effects(state.context())
     )
 
 
@@ -1078,29 +1090,32 @@ def _castings(
     ladders = [
         _line(casting_list, line, None, state, engine) for line in casting_list.lines
     ]
-    for extra in engine.dataset.castings:
-        if (
-            extra.list_kind is CastingListKind.GUILD
-            and casting_list.name in extra.extends
-            and _in_guild(extra, state)
-        ):
-            order = casting_list.name if len(extra.extends) > 1 else None
-            ladders += [
-                _line(extra, line, order, state, engine) for line in extra.lines
-            ]
+    for extra in extending(casting_list, state, engine):
+        order = casting_list.name if len(extra.extends) > 1 else None
+        ladders += [_line(extra, line, order, state, engine) for line in extra.lines]
 
     return ladders
+
+
+def extending(
+    casting_list: CastingList, state: CharacterState, engine: CostEngine
+) -> list[CastingList]:
+    """The guild lists extending a list, while the character is in the guild (or
+    the part of it) teaching them."""
+    return [
+        extra
+        for extra in engine.dataset.castings
+        if extra.list_kind is CastingListKind.GUILD
+        and casting_list.name in extra.extends
+        and _in_guild(extra, state)
+    ]
 
 
 def _in_guild(casting_list: CastingList, state: CharacterState) -> bool:
     """Whether the character is in the guild (or the part of it) teaching a guild
     list."""
     guild = state.guild
-    return (
-        guild is not None
-        and casting_list.guild == guild.guild
-        and casting_list.guild_subtype in (None, guild.subtype)
-    )
+    return guild is not None and casting_list.taught_by(guild.guild, guild.subtype)
 
 
 _STEP_NAMES = {step.value: step.short for step in MasteryStep}
@@ -1156,6 +1171,20 @@ def _line(
         for entry, label in zip(line.entries, labels, strict=True)
     ]
     return _ladder(title, None, rungs, state, engine)
+
+
+def cost_text(cost: int | None) -> str:
+    """A price in words: "5 CP", or a dash for one that can't be bought."""
+    return DASH if cost is None else f"{cost} CP"
+
+
+def finding_lines(blocks: Sequence[str], warnings: Sequence[str]) -> list[str]:
+    """Why something can't be bought, and what buying it needs approved, as lines
+    of rich text (escaped: a message may hold "<")."""
+    return [
+        *(f"Blocked: {escape(b)}" for b in blocks),
+        *(f"Needs approval: {escape(w)}" for w in warnings),
+    ]
 
 
 def line_labels(casting_list: CastingList, line: CastingLine) -> tuple[str, list[str]]:

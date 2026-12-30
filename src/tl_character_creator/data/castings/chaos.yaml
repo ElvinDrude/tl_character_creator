@@ -563,39 +563,6 @@ lines:
     - kind: request
     description: Chaos Lace <n>
 - entries:
-  - name: (T)
-    level: 0
-    description: Remove Slow (T)/(R)
-  - name: (R)
-    level: 1
-    description: Remove Slow (T)/(R)
-  - name: (T)
-    level: 3
-    description: Remove Paralysis (T)/(R)
-  - name: (R)
-    level: 4
-    description: Remove Paralysis (T)/(R)
-  - name: (T)
-    level: 6
-    restrictions:
-    - kind: request
-    description: Remove Petrification (T)/(R)
-  - name: (R)
-    level: 7
-    restrictions:
-    - kind: request
-    description: Remove Petrification (T)/(R)
-  - name: (T)
-    level: 9
-    restrictions:
-    - kind: request
-    description: Remove Grip (T)/(R)
-  - name: (R)
-    level: 10
-    restrictions:
-    - kind: request
-    description: Remove Grip (T)/(R)
-- entries:
   - name: Release Body (T)
     level: 2
     description: Release Body (T)/(R)
@@ -1021,26 +988,6 @@ descriptions:
     The target can regain Standing as per normal.
 
     When cast on a Demon when it is not on its home plane, Chaos Lace heals it of <n> Life Point damage, regardless of Power Armour.
-- title: Remove Slow (T)/(R)
-  range: Touch/20’
-  duration: Instantaneous
-  type: —
-  target: Person
-- title: Remove Paralysis (T)/(R)
-  range: Touch/20’
-  duration: Instantaneous
-  type: —
-  target: Person
-- title: Remove Petrification (T)/(R)
-  range: Touch/20’
-  duration: Instantaneous
-  type: —
-  target: Person
-- title: Remove Grip (T)/(R)
-  range: Touch/20’
-  duration: Instantaneous
-  type: —
-  target: Person
 - title: Release Body (T)/(R)
   range: Touch/20’
   duration: Instantaneous

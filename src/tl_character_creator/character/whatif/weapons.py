@@ -78,7 +78,7 @@ from ..gladiator_points import gladiator_boosts, gladiator_points_left
 from ..inventory import WeaponItem
 from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
-from .abilities import abilities_in_use
+from .abilities import abilities_in_use, ability_label
 from .castings import (
     WHAT_IF_DROPS,
     Cast,
@@ -91,6 +91,7 @@ from .castings import (
     effects_of,
     options_of,
     permanent_castings,
+    permanent_labels,
     ranked,
     row_duration,
     stackable,
@@ -206,7 +207,7 @@ def _strength_abilities(
         )
         if added.amount or at_least.amount:
             boost = Boost(strength_bonus=added, strength=at_least)
-            label = f"{ability.ability} ({ability.duration})"
+            label = ability.label((Stat.STRENGTH,))
             found.append((_Variant(boost, label),))
 
     return found
@@ -234,7 +235,7 @@ def _gladiator_points(
     skilled = skilled_with(engine.dataset.weapon(item.weapon), state)
     if power and units and skilled:
         boost = Boost(power=PowerCall(call=power.call or "", amount=units))
-        label = f"{power.ability} ({power.duration}): {power.call} {units}"
+        label = ability_label(power.ability, power.duration, [f"{power.call} {units}"])
         variants.append(_Variant(boost, label))
 
     return [tuple(variants)] if variants else []
@@ -274,7 +275,7 @@ def _gladiator_normal(
                 duration = (
                     normal or strength or kinds[PointBoostKind.POWER_DAMAGE]
                 ).duration
-                label = f"{ability} ({duration}): {', '.join(parts)}"
+                label = ability_label(ability, duration, parts)
                 best = (damage, _Variant(boost, label))
 
         if strength is None:
@@ -303,7 +304,7 @@ def _cases(
     Without a skill for the weapon, it can't do Power damage, so no Power castings
     count. A casting on an item is only on that item."""
     casts = [c for c in casts_at(known, dropped) if c.known.applies_to(item)]
-    permanent = {c.label for c in casts if c.known.permanent}
+    permanent = permanent_labels(casts)
     kind = engine.dataset.weapon(item.weapon)
     claws = kind.name == CLAWS
     base = best_cast(casts, ClawDamage) if claws else None
@@ -434,4 +435,4 @@ def _on_weapon(known: Known, skilled: bool) -> bool:
     """Whether a casting changes a weapon's damage: Normal damage, or Power damage if
     the character is `skilled` with the weapon."""
     kinds = (NormalDamage, PowerDamage) if skilled else (NormalDamage,)
-    return any(isinstance(e, kinds) for option in options_of(known) for e in option)
+    return bool(effects_of(known, kinds))

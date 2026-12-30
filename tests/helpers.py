@@ -19,6 +19,7 @@ from tl_character_creator.character import (
 from tl_character_creator.character.abilities import CharacterSheet
 from tl_character_creator.character.armour import ArmourSheet, LocationArmour
 from tl_character_creator.character.inventory import ArmourItem, Item
+from tl_character_creator.character.state import CharacterState
 from tl_character_creator.character.whatif import ArmourCase, WeaponCase
 from tl_character_creator.engine import (
     AdeptDetail,
@@ -45,6 +46,26 @@ from tl_character_creator.rules.weapons import WeaponType
 SHEETS = Path(__file__).parent / "characters"
 """The transcribed characters' sheets (the monsters, in a folder of their own, aren't
 among them)."""
+
+
+ELF_MAGE = Created(race="Elf", classes=["Mage"])
+"""A new Elf Mage."""
+
+GUARDS = GuildJoining(guild="Guards")
+GLADIATORS = GuildJoining(guild="Gladiators")
+ANIMAL_DRUIDS = GuildJoining(guild="Druids", subtype="Animal")
+PATHFINDERS = GuildJoining(
+    guild="Pathfinders", choices={"pathfinder_weapon_chain": ["Dagger"]}
+)
+"""The Pathfinders, with the half-cost Dagger chain."""
+WARDENS = GuildJoining(
+    guild="Wardens",
+    choices={
+        "warden_weapon_chain": ["Staff"],
+        "warden_training": ["Magic (primary school to any level)"],
+    },
+)
+"""The Wardens, with the half-cost Staff chain and Magic training."""
 
 
 def sheet_files() -> list[Path]:
@@ -210,6 +231,22 @@ def castings(casting_list: str, *entries: str) -> list[Buy]:
     return [casting(casting_list, entry) for entry in entries]
 
 
+def replay_of(
+    replayer: Replayer, events: Sequence[Event], items: Sequence[Item] = ()
+) -> Replay:
+    """Replay a timeline, with this inventory (`play` has none)."""
+    return replayer.replay(
+        Character(name="Test", events=list(events), inventory=list(items))
+    )
+
+
+def state_of(
+    replayer: Replayer, events: Sequence[Event], items: Sequence[Item] = ()
+) -> CharacterState:
+    """The state after a timeline, with this inventory."""
+    return replay_of(replayer, events, items).state
+
+
 def sheet_of(
     replayer: Replayer,
     engine: CostEngine,
@@ -217,8 +254,7 @@ def sheet_of(
     items: Sequence[Item] = (),
 ) -> CharacterSheet:
     """The character sheet for a timeline and inventory."""
-    character = Character(name="Test", events=list(events), inventory=list(items))
-    return character_sheet(replayer.replay(character).state, engine)
+    return character_sheet(state_of(replayer, events, items), engine)
 
 
 def cost(engine: CostEngine, purchase: Purchase, context: PricingContext) -> int:

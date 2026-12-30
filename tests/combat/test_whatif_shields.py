@@ -2,7 +2,7 @@
 Strengthen, and a created Reinforce (M5b slice 3b, R202, R204, R206); and Reinforce on
 armour."""
 
-from tests.helpers import sheet_of, skill
+from tests.helpers import casting, sheet_of, skill
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -13,7 +13,6 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.inventory import ArmourItem, ShieldItem
 from tl_character_creator.engine import (
-    CastingPurchase,
     CostEngine,
     CreatedCasting,
 )
@@ -22,14 +21,8 @@ from tl_character_creator.rules.equipment import BodyLocation, Quality
 
 
 def castings(casting_list: str, *entries: str) -> list[Buy]:
-    """Buy castings from a list, in order."""
-    return [
-        Buy(
-            purchase=CastingPurchase(casting_list=casting_list, entry=entry),
-            approved=[CharacterCheck.REFINED],
-        )
-        for entry in entries
-    ]
+    """Buy castings from a list, in order (refined created ones approved)."""
+    return [casting(casting_list, entry, [CharacterCheck.REFINED]) for entry in entries]
 
 
 def reinforce(n: int) -> list[Event]:

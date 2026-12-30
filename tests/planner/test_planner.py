@@ -204,7 +204,7 @@ def test_a_pick_names_a_spell_chain_or_level(replayer: Replayer) -> None:
         assert result is not None
         return result.choices["freedom_half_cost_skill"]
 
-    assert picks("Fire Dart 2", "Fire Dart 4") == ["Magic skill: Fire: Fire Dart"]
+    assert picks("Fire Dart 2", "Fire Dart 4") == ["Magic skill: Fire Dart (Fire)"]
     assert picks("Fire Dart 2", "Combust 2") == ["Magic skill: Fire level 1"]
 
 

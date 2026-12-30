@@ -1,7 +1,7 @@
 """Prerequisites on replay: chain steps and levels, stated prerequisites, and a missing
 prerequisite applied and flagged."""
 
-from tests.helpers import all_checks, casting, free, play, skill
+from tests.helpers import ELF_MAGE, all_checks, casting, free, play, skill
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -16,9 +16,7 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.engine.details import FavouredDetail, TrapDetail
 from tl_character_creator.rules import DataSet, WeaponType
-
-ELF_MAGE = Created(race="Elf", classes=["Mage"])
-
+from tl_character_creator.rules.skill_names import MasteryStep, chain_step
 
 SWORD = FavouredDetail(type=WeaponType("1H Sharp"), weapon="Sword")
 
@@ -59,8 +57,7 @@ def test_missing_prerequisites_are_applied_and_flagged(replayer: Replayer) -> No
 def test_advanced_and_legendary_mastery_follow_mastery(replayer: Replayer) -> None:
     """Found replaying the example sheets: "Advanced Mastery" isn't read as an
     "Advanced" chain's Mastery."""
-    steps = ["Proficiency", "Specialisation", "Expertise", "Mastery"]
-    steps += ["Advanced Mastery", "Legendary Mastery"]
+    steps = list(MasteryStep)
     replay = play(
         replayer,
         Created(
@@ -69,7 +66,7 @@ def test_advanced_and_legendary_mastery_follow_mastery(replayer: Replayer) -> No
             cp=2000,
             joins=GuildJoining(guild="Guards"),
         ),
-        *[skill(f"Dagger {s}") for s in steps],
+        *[skill(chain_step("Dagger", s)) for s in steps],
     )
     prerequisites = [
         f for r in replay.results for f in r.findings if f.check == "prerequisite"

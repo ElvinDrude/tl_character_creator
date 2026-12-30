@@ -46,7 +46,7 @@ from tl_character_creator.rules.prerequisites import (
     CastingRequirement,
     stated_prerequisites,
 )
-from tl_character_creator.rules.skill_names import SkillName
+from tl_character_creator.rules.skill_names import MasteryStep, SkillName, chain_step
 
 
 def weapon(name: str) -> WeaponDetail:
@@ -463,8 +463,8 @@ def trap(name: str, level: int) -> Buy:
 
 def tracks(up_to: int) -> list[Event]:
     """Recognise Tracks up to a step (trap levels need it)."""
-    steps = ("Proficiency", "Specialisation", "Expertise", "Mastery")
-    return [skill(f"Recognise Tracks {s}") for s in steps[: up_to + 1]]
+    steps = list(MasteryStep)[:4]
+    return [skill(chain_step("Recognise Tracks", s)) for s in steps[: up_to + 1]]
 
 
 SCOUT = Created(race="Human", classes=["Scout"], cp=1000)

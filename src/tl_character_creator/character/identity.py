@@ -51,12 +51,13 @@ from ..engine.details import (
     identity,
     implied_detail,
 )
-from ..rules.adepts import AdeptCuration, Need, SkillNeed
+from ..rules.adepts import Need, SkillNeed
 from ..rules.backgrounds import BACKGROUND_LEVELS
 from ..rules.castings import (
+    ADEPT_KINDS,
+    COMBINED_KINDS,
     DISABLE_TRAP,
     REPEATABLE_CASTINGS,
-    CastingKind,
     CastingList,
 )
 from ..rules.dataset import DataSet
@@ -94,13 +95,6 @@ per hour (Skills page)."""
 
 MOST_OWNED: dict[str, int] = dict.fromkeys(FAVOURED_ROWS, MOST_FAVOURED)
 """Rows with a limit on purchases (`MOST_FAVOURED`)."""
-
-_COMBINED_CASTINGS: dict[str, CastingKind] = {
-    SkillName.MULTICAST: CastingKind.SPELL,
-    SkillName.COMBINED_PRAYER: CastingKind.MIRACLE,
-}
-"""What a Multicast or Combined Prayer combines: "You CANNOT combine a spell and a
-miracle into a Multicast" (Skills page)."""
 
 _PRICED_BY_WEAPON = (SkillName.SUBDUE_PROFICIENCY, *FAVOURED_ROWS)
 """Rows priced "As Weapon ...", whose weapon type is needed for the price."""
@@ -227,14 +221,7 @@ def _adept_problems(
     """What's wrong with an Adept purchase's ability (at its own level, which
     prices it) and subject. A Hero Ability may allow one the Adept skill doesn't
     have, for one chain (Air Blast Adept)."""
-    ability = next(
-        (
-            a
-            for a in engine.dataset.adept_abilities
-            if a.adept == base and a.name == detail.ability
-        ),
-        None,
-    )
+    ability = engine.dataset.adept_ability(base, detail.ability)
     extra = _extra_adept(base, detail, state, engine)
     if ability is not None:
         expected = ability.level
@@ -247,7 +234,7 @@ def _adept_problems(
     if level != expected:
         problems.append(f"{detail.ability} is level {expected}, not {level}")
 
-    curation = _curation(base, engine)
+    curation = engine.curation.adept(base)
     excluded = curation.not_for.get(detail.ability) if curation else None
     if detail.type is not None and excluded and detail.type in excluded.types:
         problems.append(f"{detail.ability} can't be bought for {detail.type}")
@@ -277,7 +264,7 @@ def _chain_problems(
     except KeyError:
         return [f"no casting list {casting_list!r}"]
 
-    kind = CastingKind.SPELL if base == SkillName.MAGIC_ADEPT else CastingKind.MIRACLE
+    kind = ADEPT_KINDS[base]
     if listed.casting_kind is not kind:
         has = listed.casting_kind.value
         return [f"{base} is for {kind.value}s, and {casting_list} has {has}s"]
@@ -355,7 +342,7 @@ def _combined_findings(
     different type: "if one spell is Fire Dart 6 you can't have any other Fire Dart
     spell" (likewise Heal Life, Spike Trap: Skills page)."""
     base = skill_base_name(purchase.skill)
-    kind = _COMBINED_CASTINGS.get(base)
+    kind = COMBINED_KINDS.get(base)
     if base == SkillName.MULTITRAP:
         what = "traps"
         names = [
@@ -487,7 +474,9 @@ def identity_prerequisites(
     if isinstance(detail, TrapDetail):
         missing += _trap_missing(detail, state, engine)
 
-    if isinstance(detail, BackgroundDetail) and purchase.level > 0:
+    if isinstance(detail, BackgroundDetail) and 0 < purchase.level < len(
+        BACKGROUND_LEVELS
+    ):  # a level past Mastery is blocked as one (`_detail_problems`)
         lower = purchase.model_copy(update={"level": purchase.level - 1})
         if not state.owns(lower):
             name = f"{detail.name} {BACKGROUND_LEVELS[purchase.level - 1]}"
@@ -557,11 +546,7 @@ def listed_missing(
             wanted = purchase_for(need.casting_list, need.entry, 1)
             if not state.owns(wanted):
                 missing.append(Missing(need.entry, wanted))
-        elif not any(
-            isinstance(o.purchase, SkillPurchase)
-            and skill_base_name(o.purchase.skill).startswith(need.skill)
-            for o in state.held()
-        ):
+        elif not any(need.names(have.skill) for have in state.skills()):
             missing.append(Missing(need.skill))
 
     return missing
@@ -571,11 +556,7 @@ def armours_at(state: CharacterState, step: str) -> set[tuple[str, int]]:
     """The armour skills (armour, layer) owned at a step (e.g. Combination needs
     two at Expertise: R120)."""
     found: set[tuple[str, int]] = set()
-    for owned in state.held():
-        have = owned.purchase
-        if not isinstance(have, SkillPurchase):
-            continue
-
+    for have in state.skills():
         where = chain_and_step(have.skill)
         if where and where[0] in ARMOUR_CHAINS and where[1] == step:
             layer = have.detail.layer if isinstance(have.detail, ArmourDetail) else 1
@@ -611,11 +592,6 @@ def _pair_missing(detail: ArmourPairDetail, state: CharacterState) -> list[Missi
     ]
 
 
-def _curation(base: str, engine: CostEngine) -> AdeptCuration | None:
-    """The curated rules for an Adept skill."""
-    return engine.curation.adept(base)
-
-
 def _uses(state: CharacterState, base: str, detail: AdeptDetail, ability: str) -> int:
     """How many uses of an ability the character owns for the same subject."""
     return sum(1 for owned in state.held() if _is_use(owned, base, detail, ability))
@@ -639,7 +615,7 @@ def _adept_missing(
 ) -> list[Missing]:
     """The curated Adept prerequisites this purchase lacks (or a Hero Ability's
     extra Adept's)."""
-    curation = _curation(base, engine)
+    curation = engine.curation.adept(base)
     rules = curation.abilities.get(detail.ability) if curation else None
     if rules is None:
         extra = _extra_adept(base, detail, state, engine)
@@ -693,10 +669,8 @@ def _adept_casting_missing(
     wanted = chain_name(detail.chain)
     chain = [e for e in listed.entries if chain_name(e.name) == wanted]
     held = any(
-        isinstance(o.purchase, CastingPurchase)
-        and o.purchase.casting_list == listed.name
-        and chain_name(o.purchase.entry) == wanted
-        for o in state.held()
+        casting.casting_list == listed.name and chain_name(casting.entry) == wanted
+        for casting in state.castings()
     )
     if held or not chain:
         return []
@@ -710,14 +684,8 @@ def _use_missing(
 ) -> Missing:
     """A missing use of another Adept ability for the same subject, with the purchase
     of one more use (at the ability's level)."""
-    level = next(
-        (
-            a.level
-            for a in engine.dataset.adept_abilities
-            if a.adept == base and a.name == ability
-        ),
-        None,
-    )
+    found = engine.dataset.adept_ability(base, ability)
+    level = found.level if found is not None else None
     name = f"{wanted} use(s) of {ability}"
     if level is None:
         return Missing(name)

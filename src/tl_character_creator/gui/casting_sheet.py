@@ -25,39 +25,28 @@ from ..character.state import CharacterState, purchase_name
 from ..engine import CastingPurchase, CombinedPurchase, CostEngine
 from ..engine.details import AdeptDetail
 from ..rules.castings import (
+    ADEPT_KINDS,
+    COMBINED_KINDS,
+    RITUAL_SKILL,
     CastingDescription,
     CastingKind,
     CastingLine,
     CastingList,
-    CastingListKind,
     CastingType,
 )
 from ..rules.frozen import FrozenModel
 from ..rules.names import chain_name, chain_title, skill_base_name
 from ..rules.paths import NATURE, casting_order, order_place, principles
-from ..rules.skill_names import SkillName
-from .catalogue import line_labels
+from .catalogue import extending, line_labels
 from .glyphs import TIMES
 
 POWER = {CastingKind.SPELL: "Mana", CastingKind.MIRACLE: "Standing"}
 """What a ritual of each kind costs."""
 
-ADEPT = {
-    CastingKind.SPELL: SkillName.MAGIC_ADEPT,
-    CastingKind.MIRACLE: SkillName.MIRACLE_ADEPT,
-}
-COMBINED = {
-    CastingKind.SPELL: SkillName.MULTICAST,
-    CastingKind.MIRACLE: SkillName.COMBINED_PRAYER,
-}
+ADEPT = {kind: adept for adept, kind in ADEPT_KINDS.items()}
+COMBINED = {kind: skill for skill, kind in COMBINED_KINDS.items()}
 """Each kind's Adept, and the skill casting several at once (user, 2026-12-29:
 both belong on the sheet)."""
-
-RITUAL_SKILL = {
-    CastingKind.SPELL: SkillName.MAGIC_RITUAL,
-    CastingKind.MIRACLE: SkillName.RELIGIOUS_CEREMONY,
-}
-"""The ritual skill of each kind."""
 
 LIFE_PER_LEVEL = 20
 """Casting damage: 20 Life at the ritual skill's level, 20 more for each level
@@ -223,11 +212,7 @@ def instant_view(replay: Replay, engine: CostEngine, kind: CastingKind) -> Insta
     """Each line known as instant casts, at its highest level known."""
     state = replay.state
     data = engine.dataset
-    bought = [
-        held.purchase
-        for held in state.held()
-        if isinstance(held.purchase, CastingPurchase)
-    ]
+    bought = state.castings()
     order = _list_order(state, kind, bought, engine)
     adepts = _adepts(state, kind)
     shown: set[tuple[str, str]] = set()
@@ -416,11 +401,7 @@ def ritual_view(replay: Replay, engine: CostEngine, kind: CastingKind) -> Ritual
     skill = RITUAL_SKILL[kind]
     groups: list[RitualGroup] = []
     without: list[str] = []
-    known = {
-        held.purchase.casting_list
-        for held in state.held()
-        if isinstance(held.purchase, CastingPurchase)
-    }
+    known = {casting.casting_list for casting in state.castings()}
     for name, place, ritual_list in _covered(state, kind):
         level = state.highest_level(skill, ritual_list)
         if level is None:
@@ -430,7 +411,7 @@ def ritual_view(replay: Replay, engine: CostEngine, kind: CastingKind) -> Ritual
             continue
 
         casting_list = data.casting_list(name)
-        lists = [casting_list, *_extending(casting_list, state, engine)]
+        lists = [casting_list, *extending(casting_list, state, engine)]
         lines = [
             _ritual_line(listed, line, level, state)
             for listed in lists
@@ -576,25 +557,6 @@ def _covered(state: CharacterState, kind: CastingKind) -> list[tuple[str, str, s
     path = state.path
     return [(path, "The Path", path)] + [  # a Principle's own Path is itself
         (p, "Principle", path) for p in principles(path) if p != path
-    ]
-
-
-def _extending(
-    casting_list: CastingList, state: CharacterState, engine: CostEngine
-) -> list[CastingList]:
-    """The guild lists extending a list, while the character is in the guild (or
-    the part of it) teaching them."""
-    guild = state.guild
-    if guild is None:
-        return []
-
-    return [
-        extra
-        for extra in engine.dataset.castings
-        if extra.list_kind is CastingListKind.GUILD
-        and casting_list.name in extra.extends
-        and extra.guild == guild.guild
-        and extra.guild_subtype in (None, guild.subtype)
     ]
 
 

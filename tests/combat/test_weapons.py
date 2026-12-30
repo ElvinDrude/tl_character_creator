@@ -6,13 +6,12 @@ from collections.abc import Sequence
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import skill, strength, weapon_skill
+from tests.helpers import sheet_of, skill, strength, weapon_skill
 from tl_character_creator.character import (
     Character,
     Created,
     Event,
     Replayer,
-    character_sheet,
 )
 from tl_character_creator.character.combat import WeaponDamage
 from tl_character_creator.character.inventory import Item, WeaponFocus, WeaponItem
@@ -36,8 +35,7 @@ def damage(
     replayer: Replayer, engine: CostEngine, events: Sequence[Event], *items: WeaponItem
 ) -> list[WeaponDamage]:
     """The sheet's weapon damage for a timeline and inventory."""
-    character = Character(name="Test", events=[WARRIOR, *events], inventory=list(items))
-    return character_sheet(replayer.replay(character).state, engine).weapons
+    return sheet_of(replayer, engine, [WARRIOR, *events], items).weapons
 
 
 SWORD = WeaponItem(weapon="1H Sword")

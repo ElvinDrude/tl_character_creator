@@ -45,9 +45,8 @@ from .sheet import (
     Line,
     Sheet,
     SheetError,
-    casting_purchase,
     companion_improvement,
-    skill_purchases,
+    purchase_lines,
 )
 
 
@@ -56,9 +55,11 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
     race = dataset.race(sheet.race)
     confirmed: list[Purchase] = []
 
-    def bought(line: Line, purchases: list[Purchase]) -> list[tuple[Purchase, bool]]:
-        """A line's purchases (with whether they're free), noting those bought at a
-        conditional price."""
+    def bought(
+        line: Line, purchases: list[Purchase]
+    ) -> list[tuple[Purchase, FreeSource | None]]:
+        """A line's purchases (with what gave them free, if anything), noting those
+        bought at a conditional price."""
         if _at_conditional_price(line, purchases, sheet, engine):
             confirmed.extend(purchases)
 
@@ -77,14 +78,9 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
             choices=sheet.choice_lists(),
         ),
     )
-    gains: list[tuple[Purchase, bool]] = []
-    for line in sheet.skills:
-        gains += bought(line, skill_purchases(line.text, sheet, race))
-
-    for lists in (sheet.spells, sheet.miracles):
-        for list_name, lines in lists.items():
-            for line in lines:
-                gains += bought(line, [casting_purchase(list_name, line.text, dataset)])
+    gains: list[tuple[Purchase, FreeSource | None]] = []
+    for found in purchase_lines(sheet, dataset):
+        gains += bought(found.line, found.read())
 
     gains = [g for g in _layers(gains) if not _free_from_creation(g[0], sheet, race)]
     ordered = [gains[i] for i in buying_order([p for p, _ in gains], dataset)]
@@ -107,8 +103,8 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
             events += companion
             companion = []
 
-        if free:
-            events.append(GrantFree(purchase=purchase, source=FreeSource.OTHER))
+        if free is not None:
+            events.append(GrantFree(purchase=purchase, source=free))
         else:
             events.append(Buy(purchase=purchase, condition_met=purchase in confirmed))
 
@@ -131,11 +127,13 @@ def _at_conditional_price(
     return price.matching(line.cost)[1] is not None
 
 
-def _layers(gains: list[tuple[Purchase, bool]]) -> list[tuple[Purchase, bool]]:
+def _layers(
+    gains: list[tuple[Purchase, FreeSource | None]],
+) -> list[tuple[Purchase, FreeSource | None]]:
     """The gains with a repeated armour step made its second layer: a sheet lists
     the two layers of one armour as two lines for the same step."""
     seen: set[str] = set()
-    found: list[tuple[Purchase, bool]] = []
+    found: list[tuple[Purchase, FreeSource | None]] = []
     for purchase, free in gains:
         if (
             isinstance(purchase, SkillPurchase)

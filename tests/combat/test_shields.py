@@ -3,41 +3,34 @@
 
 from collections.abc import Sequence
 
+from tests.helpers import sheet_of, skill
 from tl_character_creator.character import (
     Buy,
-    Character,
     Created,
     Event,
     Replayer,
-    character_sheet,
 )
 from tl_character_creator.character.inventory import ShieldItem
 from tl_character_creator.character.shields import ShieldBreakage
-from tl_character_creator.engine import CostEngine, SkillPurchase
+from tl_character_creator.engine import CostEngine
 from tl_character_creator.rules import DataSet
 from tl_character_creator.rules.equipment import Quality, ShieldSize
-from tl_character_creator.rules.skill_names import MasteryStep
+from tl_character_creator.rules.skill_names import MasteryStep, chain_step
 
 WARRIOR = Created(race="Human", classes=["Warrior"], cp=1500)
-STEPS = ["Proficiency", "Specialisation", "Expertise"]
-
-
-def skills(*names: str) -> list[Buy]:
-    """Buy skills, in order."""
-    return [Buy(purchase=SkillPurchase(skill=name)) for name in names]
 
 
 def shield_skill(size: str, steps: int) -> list[Buy]:
     """A shield chain's first steps ("Small Shield Proficiency" ...)."""
-    return skills(*(f"{size} Shield {step}" for step in STEPS[:steps]))
+    chain = f"{size} Shield"
+    return [skill(chain_step(chain, step)) for step in list(MasteryStep)[:steps]]
 
 
 def shield(
     replayer: Replayer, engine: CostEngine, events: Sequence[Event], item: ShieldItem
 ) -> ShieldBreakage:
     """The sheet's breakage for one shield."""
-    character = Character(name="Test", events=[WARRIOR, *events], inventory=[item])
-    [found] = character_sheet(replayer.replay(character).state, engine).shields
+    [found] = sheet_of(replayer, engine, [WARRIOR, *events], [item]).shields
     return found
 
 
@@ -86,7 +79,7 @@ def test_four_square_feet_is_large(replayer: Replayer, engine: CostEngine) -> No
 def test_a_large_shield_needs_strength(replayer: Replayer, engine: CostEngine) -> None:
     """Skills page: "Large shields above 8 square feet require the character to also
     have Double Strength" (R203): 9 square feet with only Strength."""
-    events = [*shield_skill("Large", 1), *skills("Strength")]
+    events = [*shield_skill("Large", 1), skill("Strength")]
     big = ShieldItem(area=9)
     found = shield(replayer, engine, events, big)
     assert found.problems == [f"{big.label()}: needs 2 levels of Strength (has 1)"]
@@ -97,5 +90,5 @@ def test_enough_strength_for_a_large_shield(
 ) -> None:
     """ "Large shields above 6 square feet require the character to also have
     Strength": 7 square feet with Strength is fine."""
-    events = [*shield_skill("Large", 1), *skills("Strength")]
+    events = [*shield_skill("Large", 1), skill("Strength")]
     assert shield(replayer, engine, events, ShieldItem(area=7)).problems == []

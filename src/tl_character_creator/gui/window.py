@@ -8,9 +8,10 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from html import escape
 from pathlib import Path
+from typing import Any
 
-from PySide6.QtCore import QRect, Qt
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QRect, Qt, QTimer
+from PySide6.QtGui import QAction, QCloseEvent, QKeySequence, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -32,7 +33,7 @@ from ..engine.context import ChoiceValue
 from ..rules.castings import CastingKind
 from ..saves import SaveError
 from .about import about_card, licences_card, shortcuts_card
-from .basics import BasicsPage, GuildForm
+from .basics import BasicsPage, GuildForm, JoinWhen
 from .casting_page import CastingPage
 from .casting_sheet import casting_sheet
 from .catalogue import (
@@ -57,9 +58,11 @@ from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
 from .item_form import KIND_NAMES, ItemForm
 from .level_grid import widest
+from .page_parts import PAGE_MARGIN, discard
 from .session import Session
+from .sheet_page import SheetPage
 from .sheet_view import defence_view, weapons_view
-from .skill_page import NAME_WIDTH, PAGE_MARGIN, SkillPage
+from .skill_page import NAME_WIDTH, SkillPage
 from .view import Summary, approvals, findings, item_rows, summary, with_items
 from .weapons_page import WeaponsPage
 from .wrapping_tabs import WrappingTabs
@@ -132,7 +135,9 @@ class MainWindow(QMainWindow):
         self._findings.show_item.connect(self.show_item)
         self._findings.approve_item.connect(self._approve_item)
         self._findings.withdraw_item.connect(self._withdraw_item)
-        self._dialog: ModalSheet | None = None
+        self._dialogs: list[ModalSheet] = []
+        """The dialogs open over the window, the one on top last (one can open
+        over another, e.g. an error putting an edit in before "Unsaved changes")."""
         self._closing = False
         side = QSplitter(Qt.Orientation.Vertical)  # the findings can be dragged up
         side.addWidget(self._sheet)
@@ -166,6 +171,9 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Rules data: bundled, snapshot {snapshot}")
         self.resize(1360, 860)  # until `fit_to` a screen
         self.refresh()
+        # start on Basics' Name (the focus fell on the sheet's first tab title, whose
+        # focus ring made it look chosen whichever tab was)
+        self._basics.name_edit.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def fit_to(self, available: QRect) -> None:
         """Take the size the panels need at their widest (`left_width`, and the
@@ -275,8 +283,7 @@ class MainWindow(QMainWindow):
             page = self._skills.widget(index)
             if isinstance(page, SkillPage):
                 self._skills.removeTab(index)  # takes the page out: drop it too
-                page.setParent(None)
-                page.deleteLater()
+                discard(page)
 
         if self._skills.count() == 0:
             self._skills.addTab(self._basics, "Basics")
@@ -310,6 +317,14 @@ class MainWindow(QMainWindow):
         if place is not None and isinstance(new_page, SkillPage):
             new_page.go_to(place)  # the same scroll position and focused step
 
+        self._show_findings()
+
+    def _show_findings(self) -> None:
+        """Show the findings, and what follows them (the title's unsaved mark, Undo
+        and Redo): all an approval changes (`refresh` shows the rest)."""
+        session = self._session
+        engine = session.replayer.engine
+        character, replay = session.character, session.replay
         on_items, approved_items = item_rows(character, replay, engine)
         self._findings.show_findings(
             with_items(findings(replay), on_items),
@@ -317,7 +332,7 @@ class MainWindow(QMainWindow):
         )
         modified = "*" if session.modified else ""
         self.setWindowTitle(f"{session.character.name}{modified} {DOT} {APP_NAME}")
-        usable = self._dialog is None  # a dialog keeps the menus off
+        usable = not self._dialogs  # a dialog keeps the menus off
         self._undo.setEnabled(usable and session.can_undo)
         self._redo.setEnabled(usable and session.can_redo)
 
@@ -333,7 +348,11 @@ class MainWindow(QMainWindow):
             ),
             (f"&Open{ELLIPSIS}", QKeySequence.StandardKey.Open, self._open),
             ("&Save", QKeySequence.StandardKey.Save, self._save),
-            (f"Save &as{ELLIPSIS}", QKeySequence.StandardKey.SaveAs, self._save_as),
+            (
+                f"Save &as{ELLIPSIS}",
+                standard_key(QKeySequence.StandardKey.SaveAs, "Ctrl+Shift+S"),
+                self._save_as,
+            ),
         ):
             action = QAction(text, self)
             action.setShortcut(key)
@@ -343,11 +362,7 @@ class MainWindow(QMainWindow):
 
         file.addSeparator()
         quit_action = QAction("&Quit", self)
-        quit_action.setShortcut(  # not every platform has a standard Quit key
-            QKeySequence.StandardKey.Quit
-            if QKeySequence.keyBindings(QKeySequence.StandardKey.Quit)
-            else QKeySequence("Ctrl+Q")
-        )
+        quit_action.setShortcut(standard_key(QKeySequence.StandardKey.Quit, "Ctrl+Q"))
         quit_action.triggered.connect(self.close)
         file.addAction(quit_action)
         edit = self.menuBar().addMenu("&Edit")
@@ -459,7 +474,11 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def _set_path(self, path: str | None) -> None:
-        """Set the Path followed from creation."""
+        """Set the Path followed from creation (the one set already changes
+        nothing: a picker sends it again when picked again)."""
+        if path == self._session.character.created.path:
+            return
+
         self._session.set_path(path)
         self.refresh()
 
@@ -490,9 +509,13 @@ class MainWindow(QMainWindow):
         sheet = ModalSheet(self, "Guild", form, ("Join", "Cancel"))
 
         def join() -> None:
-            """Join the guild chosen."""
-            chosen, from_creation = form.choice()
-            self._session.join_guild(chosen, from_creation)
+            """Join the guild chosen (or change the current guild's joining)."""
+            chosen, when = form.choice()
+            if when is JoinWhen.IN_PLACE and chosen is not None:
+                self._session.change_joining(chosen)
+            else:
+                self._session.join_guild(chosen, when is JoinWhen.FROM_CREATION)
+
             self.refresh()
 
         sheet.accepted.connect(join)
@@ -597,8 +620,12 @@ class MainWindow(QMainWindow):
         self._sheet.setCurrentWidget(page)
         rows = [f for f in page.findChildren(QFrame) if f.property("item") == index]
         if rows:
-            page.ensureWidgetVisible(rows[0])
-            flash(rows[0], "found")
+            row = rows[0]
+            page.ensureWidgetVisible(row)
+            # again once laid out: a page just rebuilt (it was hidden after a
+            # change) has no positions yet, and puts its old scroll position back
+            QTimer.singleShot(0, row, lambda: page.ensureWidgetVisible(row))
+            flash(row, "found")
 
     def _approve_item(self, index: int, check: str) -> None:
         """Approve a warning about an inventory item."""
@@ -610,9 +637,17 @@ class MainWindow(QMainWindow):
         self._session.withdraw_item(index, check)
         self.refresh()
 
+    def _sheet_pages(self) -> list[SheetPage[Any]]:
+        """The character sheet's pages."""
+        return [self._defence, self._weapons, self._spells, self._miracles]
+
     def _remove_item(self, index: int) -> None:
-        """Take inventory item `index` out."""
+        """Take inventory item `index` out (the sheet's picks move with the items
+        after it)."""
         self._session.remove_item(index)
+        for page in self._sheet_pages():
+            page.item_removed(index)
+
         self.refresh()
 
     def _item_card(self, kind: ItemKind, index: int | None) -> None:
@@ -690,9 +725,20 @@ class MainWindow(QMainWindow):
         self._session.remove(events)
         self.refresh()
 
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 (Qt's name)
+        """Size the findings once the window is laid out, if they opened before
+        (e.g. on a file with a block): the splitter had no height to share then."""
+        super().showEvent(event)
+        if self._findings.is_open:
+            QTimer.singleShot(0, self, lambda: self._findings_opened(True))
+
     def _findings_opened(self, open_: bool) -> None:
         """Give the opened findings the height they last had; closed, they take
-        only their bar's (the splitter doesn't shrink them by itself)."""
+        only their bar's (the splitter doesn't shrink them by itself). Before the
+        window is shown, its first showing does it (`showEvent`)."""
+        if not self.isVisible():
+            return
+
         total = sum(self._side.sizes())
         if open_:
             height = min(self._findings_height, total - SHEET_LEAST)
@@ -707,14 +753,27 @@ class MainWindow(QMainWindow):
             self._findings_height = self._side.sizes()[1]
 
     def _approve(self, indexes: list[int], check: str) -> None:
-        """Approve a warning on events."""
+        """Approve a warning on events (only the findings, History's counts and the
+        summary change: the pages aren't rebuilt)."""
         self._session.approve(indexes, check)
-        self.refresh()
+        self._approval_shown()
 
     def _withdraw(self, indexes: list[int], check: str) -> None:
         """Withdraw a warning's approval on events."""
         self._session.withdraw(indexes, check)
-        self.refresh()
+        self._approval_shown()
+
+    def _approval_shown(self) -> None:
+        """Show what an approval on events changes: the summary, History's counts
+        and the findings (an approval changes no price, step or sheet value; the
+        whole window was rebuilt for it)."""
+        session = self._session
+        engine = session.replayer.engine
+        self._summary.show_summary(
+            summary(session.character.name, session.replay, engine)
+        )
+        self._history.show_history(session.replay)
+        self._show_findings()
 
     def show_event(self, index: int) -> None:
         """Show what an event bought: its step on its tab (the creation and other
@@ -787,24 +846,26 @@ class MainWindow(QMainWindow):
 
     @property
     def dialog(self) -> ModalSheet | None:
-        """The dialog open over the window, if any."""
-        return self._dialog
+        """The dialog open over the window (the one on top), if any."""
+        return self._dialogs[-1] if self._dialogs else None
 
     def _show_dialog(self, sheet: ModalSheet) -> None:
         """A dialog is open over the window: the menus can't be used until it
-        closes."""
-        self._dialog = sheet
+        closes (and any under it)."""
+        self._dialogs.append(sheet)
         self._use_menus(False)
-        sheet.closed.connect(self._dialog_closed)
+        sheet.closed.connect(partial(self._dialog_closed, sheet))
 
     def _message(self, title: str, text: str) -> None:
         """Tell the user something, on a card over the window."""
         self._show_dialog(message(self, title, text))
 
-    def _dialog_closed(self) -> None:
-        """The dialog has closed: the menus work again."""
-        self._dialog = None
-        self._use_menus(True)
+    def _dialog_closed(self, sheet: ModalSheet) -> None:
+        """A dialog has closed: the menus work again, unless another is open."""
+        self._dialogs.remove(sheet)
+        if not self._dialogs:
+            self._use_menus(True)
+
         self.refresh()
 
     def _use_menus(self, usable: bool) -> None:
@@ -845,16 +906,23 @@ class MainWindow(QMainWindow):
         return self.save_to(None)
 
     def _save_as(self) -> bool:
-        """Save to a file the user chooses."""
+        """Save to a file the user chooses. The picker adds ".yaml" to a name typed
+        without it before asking whether to replace a file of that name; one that
+        doesn't add it doesn't ask either, so the file isn't replaced unasked."""
         self._basics.commit()
-        suggested = f"{self._session.character.name}.yaml"
-        path, _ = QFileDialog.getSaveFileName(
-            self, "Save the character", suggested, FILE_FILTER
-        )
-        if not path:
+        dialog = save_dialog(self, f"{self._session.character.name}.yaml")
+        chosen = Path(dialog.selectedFiles()[0]) if dialog.exec() else None
+        dialog.deleteLater()
+        if chosen is None:
             return False
 
-        return self.save_to(with_extension(Path(path)))
+        path = with_extension(chosen)
+        if path != chosen and path.exists():
+            message = f"{path.name} exists already: pick it to replace it."
+            self._message("Not saved", message)
+            return False
+
+        return self.save_to(path)
 
     def save_to(self, path: Path | None) -> bool:
         """Save to `path` (or the character's own file), saying so if it can't be
@@ -875,6 +943,9 @@ class MainWindow(QMainWindow):
         self._session = session
         self._chosen = {}
         self._skills.setCurrentIndex(0)
+        for page in self._sheet_pages():
+            page.reset()
+
         self.refresh()
 
     def _may_discard(self, then: Callable[[], None]) -> None:
@@ -906,8 +977,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt's name)
         """Offer to save before closing (a dialog already open flashes instead)."""
-        if self._dialog is not None:
-            self._dialog.flash()
+        if self.dialog is not None:
+            self.dialog.flash()
             event.ignore()
             return
 
@@ -954,8 +1025,7 @@ class SummaryStrip(QWidget):
         classes = " / ".join(shown.classes)
         self._identity.setText(
             f"<b style='font-size:16pt'>{escape(shown.name)}</b>"
-            f" &nbsp;&middot;&nbsp; {shown.race} &nbsp;&middot;&nbsp; {classes}"
-            f" &nbsp;&middot;&nbsp; {guild}"
+            f" &nbsp; {shown.race} {classes}, {guild}"
         )
         left = (
             f"{shown.cp_left} unspent"
@@ -973,6 +1043,24 @@ class SummaryStrip(QWidget):
                 f"{name} <b>{value}</b>" for name, value in shown.stats
             )
         )
+
+
+def standard_key(
+    key: QKeySequence.StandardKey, fallback: str
+) -> QKeySequence.StandardKey | QKeySequence:
+    """The platform's key for an action, or `fallback` where it has none (Qt gives
+    Windows no Save as or Quit key), so the keys the shortcuts card lists work."""
+    return key if QKeySequence.keyBindings(key) else QKeySequence(fallback)
+
+
+def save_dialog(parent: QWidget, suggested: str) -> QFileDialog:
+    """The file picker for Save as: it adds ".yaml" to a name typed without one
+    before it asks whether to replace a file of that name (".yaml" added after it
+    had looked replaced "wren.yaml" unasked)."""
+    dialog = QFileDialog(parent, "Save the character", suggested, FILE_FILTER)
+    dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+    dialog.setDefaultSuffix("yaml")
+    return dialog
 
 
 def with_extension(path: Path) -> Path:

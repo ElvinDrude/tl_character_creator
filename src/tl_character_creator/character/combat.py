@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..engine import CostEngine, SkillPurchase
+from ..engine import CostEngine
 from ..engine.details import (
     FavouredDetail,
     WeaponDetail,
@@ -53,12 +53,11 @@ from ..rules.skill_names import (
     SkillChain,
     SkillName,
     chain_step,
-    step_number,
 )
 from ..rules.skill_rules import WeaponSkillRules
 from ..rules.weapons import BACKSTAB_TYPES, WEAPON_CHAINS
 from .inventory import WeaponFocus, WeaponItem
-from .lines import NO_LINE, ValueLine, capped_line
+from .lines import NO_LINE, ValueLine, capped_line, higher_step
 from .state import CharacterState
 from .stats import (
     best_step,
@@ -191,11 +190,8 @@ def mode_damage(
     if focus is not None:
         lines.append(focus)
 
-    step = weapon_step(kind, state)
-    step_source = f"weapon {step}"
-    if boost.skill.amount > step_number(step):
-        step = MasteryStep.numbered(boost.skill.amount)
-        step_source = f"weapon {step} ({boost.skill.source})"
+    step, cast = higher_step(weapon_step(kind, state), boost.skill)
+    step_source = f"weapon {step}" + (f" ({boost.skill.source})" if cast else "")
 
     if step is not None and rules.step_damage[step]:
         lines.append(ValueLine(source=step_source, amount=rules.step_damage[step]))
@@ -370,11 +366,8 @@ def focus_line(
     purchase for its style; the Chosen penalty for any other weapon once a Chosen
     Weapon is owned (R212)."""
     styles: dict[str, set[object]] = {}
-    for owned in state.held():
-        purchase = owned.purchase
-        if isinstance(purchase, SkillPurchase) and isinstance(
-            purchase.detail, FavouredDetail
-        ):
+    for purchase in state.skills():
+        if isinstance(purchase.detail, FavouredDetail):
             styles.setdefault(purchase.skill, set()).add(purchase.detail.type)
 
     types = set(kind.weapon_types)

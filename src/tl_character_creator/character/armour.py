@@ -57,13 +57,14 @@ The numbers come from the Skills page (`DataSet.armour_skills`) and The System p
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import permutations
 from math import ceil
 from typing import NamedTuple
 
-from ..engine import CostEngine, SkillPurchase
+from ..engine import CostEngine
 from ..engine.details import (
     ArmourDetail,
     ArmourPairDetail,
@@ -129,7 +130,10 @@ class Penalty(FrozenModel):
     armour_points: int
     from_armour: int
     """The average of the armour points over the locations, rounded up (or an
-    armouring guild bonus's, if worse)."""
+    armouring's, if worse)."""
+    armouring: ValueLine = NO_LINE
+    """The armouring that sets `from_armour`, if it's worse than the armour points
+    (a guild's armour or a casting that counts as wearing armour, e.g. Iron Skin)."""
     offset: int
     """Taken off by Manoeuvre in Armour / Transcend Armour."""
     penalty: int
@@ -151,6 +155,9 @@ class ArmourSheet(FrozenModel):
     dexterity_penalty: Penalty
     dexterity: int
     """Dexterity after the Dexterity Penalty (never below 0)."""
+    dexterity_parts: list[ValueLine]
+    """Dexterity before the penalty, as its parts: the character's, then any cast
+    or ability's (e.g. a ring's Permanent Dexterity 2)."""
     casting_penalty: Penalty
     damage_reduction: list[DamageReduction]
     problems: list[str]
@@ -195,8 +202,8 @@ class ArmourBoost:
     """The best cast Normal armour on the person."""
     power: ValueLine = NO_LINE
     """The best cast Power armour on the person."""
-    armouring: int = 0
-    """The Dexterity Penalty of the cast armouring (its value)."""
+    armouring: ValueLine = NO_LINE
+    """The Dexterity Penalty of the cast armouring (its value), and its casting."""
     armouring_at_most_dexterity: bool = False
     """The armouring's penalty is at most the character's Dexterity (the Animal
     Druid's Fur Skin)."""
@@ -289,47 +296,49 @@ def armour_sheet(
         )
 
     rules = engine.dataset.armour_skills
-    dexterity = stats.dexterity + boost.dexterity.amount + boost.dexterity_bonus.amount
+    dexterity_parts = [
+        ValueLine(source="Dexterity", amount=stats.dexterity),
+        *(line for line in (boost.dexterity, boost.dexterity_bonus) if line.amount),
+    ]
+    dexterity = sum(line.amount for line in dexterity_parts)
     cast_armouring = boost.armouring
     if boost.armouring_at_most_dexterity:
-        cast_armouring = min(cast_armouring, dexterity)
+        cast_armouring = capped_line(cast_armouring, dexterity, "Dexterity")
 
     dexterity_penalty = _penalty(
         sum(layer.dexterity_points for loc in locations for layer in loc.layers),
         stats.manoeuvre * rules.manoeuvre_per_level,
-        max(guild.armouring, cast_armouring),  # the worse
+        max(guild.armouring, cast_armouring, key=lambda line: line.amount),  # worse
     )
     transcend = highest_level(state, SkillName.TRANSCEND_ARMOUR)
     transcend += boost.transcend.amount
     casting_penalty = _penalty(
         sum(layer.casting_points for loc in locations for layer in loc.layers),
         transcend * rules.transcend_per_level,
-        0,
+        NO_LINE,
     )
     reductions = [*_damage_reduction(worn, engine), *boost.damage_reduction]
-    best: dict[str, DamageReduction] = {}
-    for reduction in reductions:  # the best of each type
-        current = best.get(reduction.against)
-        if current is None or reduction.amount > current.amount:
-            best[reduction.against] = reduction
-
     return ArmourSheet(
         locations=locations,
         dexterity_penalty=dexterity_penalty,
         dexterity=max(dexterity - dexterity_penalty.penalty, 0),
+        dexterity_parts=dexterity_parts,
         casting_penalty=casting_penalty,
-        damage_reduction=list(best.values()),
+        damage_reduction=best_of_each_type(reductions),
         problems=problems,
     )
 
 
-def _penalty(points: int, offset: int, armouring: int) -> Penalty:
+def _penalty(points: int, offset: int, armouring: ValueLine) -> Penalty:
     """A penalty from armour points: their average over the locations rounded up (or
-    an armouring bonus's value, if worse), less a skill's offset."""
-    from_armour = max(ceil(points / len(BodyLocation)), armouring)
+    an armouring's value, if worse), less a skill's offset."""
+    average = ceil(points / len(BodyLocation))
+    worse = armouring if armouring.amount > average else NO_LINE
+    from_armour = max(average, armouring.amount)
     return Penalty(
         armour_points=points,
         from_armour=from_armour,
+        armouring=worse,
         offset=offset,
         penalty=max(from_armour - offset, 0),
     )
@@ -341,7 +350,7 @@ def _damage_reduction(
     """Damage reduction from materials covering enough locations: the best of each
     type (it "does not stack with other sources of damage reduction of the same
     type")."""
-    best: dict[str, DamageReduction] = {}
+    reductions: list[DamageReduction] = []
     materials = {
         dr.material: dr
         for item in worn
@@ -358,11 +367,21 @@ def _damage_reduction(
         if len(covered) < dr.locations:
             continue
 
-        reduction = DamageReduction(
-            amount=dr.amount, against=dr.against, source=material
+        reductions.append(
+            DamageReduction(amount=dr.amount, against=dr.against, source=material)
         )
-        if dr.against not in best or dr.amount > best[dr.against].amount:
-            best[dr.against] = reduction
+
+    return best_of_each_type(reductions)
+
+
+def best_of_each_type(reductions: Sequence[DamageReduction]) -> list[DamageReduction]:
+    """The best damage reduction of each type (it "does not stack with other
+    sources of damage reduction of the same type"), the first of equals."""
+    best: dict[str, DamageReduction] = {}
+    for reduction in reductions:
+        current = best.get(reduction.against)
+        if current is None or reduction.amount > current.amount:
+            best[reduction.against] = reduction
 
     return list(best.values())
 
@@ -511,11 +530,7 @@ def _combination_skills(state: CharacterState) -> dict[str, list[list[str]]]:
         SkillName.COMBINATION: [],
         SkillName.ENHANCED_COMBINATION: [],
     }
-    for owned in state.held():
-        purchase = owned.purchase
-        if not isinstance(purchase, SkillPurchase):
-            continue
-
+    for purchase in state.skills():
         if purchase.skill == SkillName.COMBINATION:
             found[SkillName.COMBINATION].append([])
         elif purchase.skill == SkillName.ENHANCED_COMBINATION and isinstance(
@@ -537,9 +552,9 @@ class _GuildArmour(NamedTuple):
     """Normal armour that doesn't stack: the higher of it and the rest counts."""
     stacking_power: int
     alone_power: int
-    armouring: int
+    armouring: ValueLine
     """The Dexterity Penalty of armouring guild armour: its value ("the Dexterity
-    Penalty is the same as the protective value")."""
+    Penalty is the same as the protective value"), and where it's from."""
 
 
 def _guild_armour(
@@ -547,7 +562,8 @@ def _guild_armour(
 ) -> _GuildArmour:
     """The guild armour in force, Normal and Power, by whether it stacks (R189,
     R208); innate armour castings used this way (R234)."""
-    stacking = alone = stacking_power = alone_power = armouring = 0
+    stacking = alone = stacking_power = alone_power = 0
+    armouring = NO_LINE
     for bonus in bonuses_in_force(state, engine):
         effect = bonus.active.effect
         if not isinstance(effect, Armour) or effect.condition is not None:
@@ -568,8 +584,8 @@ def _guild_armour(
             else:
                 alone = max(alone, normal)
 
-            if effect.dexterity_penalty:
-                armouring = max(armouring, normal)
+            if effect.dexterity_penalty and normal > armouring.amount:
+                armouring = ValueLine(source=bonus.active.source, amount=normal)
 
         if effect.power is not None:
             power = amount_value(effect.power, bonus.guild_rank, bonus.rank)

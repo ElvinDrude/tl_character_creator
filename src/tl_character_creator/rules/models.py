@@ -63,6 +63,21 @@ class SkillCost(FrozenModel):
     note: str | None = None
     """Explanatory text from the table, e.g. "l = spell level"."""
 
+    def cost_text(self, classes: Sequence[str]) -> str | None:
+        """Its cost formula in words: a class's (e.g. "6 x level"), or a
+        multi-class's two averaged, as they're priced (e.g. "average of Warrior 6 x
+        level and Scout 4 x level"; one if they're the same); None if the table has
+        none for the class."""
+        formulas = [(name, self.costs[name]) for name in classes if name in self.costs]
+        if not formulas:
+            return None
+
+        if len({str(formula) for _, formula in formulas}) == 1:
+            return str(formulas[0][1])
+
+        each = " and ".join(f"{name} {formula}" for name, formula in formulas)
+        return f"average of {each}"
+
 
 class Race(FrozenModel):
     """A playable race: starting stats, available classes and skill costs."""

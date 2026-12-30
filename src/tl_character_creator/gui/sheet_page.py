@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QFrame,
     QHBoxLayout,
     QHeaderView,
@@ -28,13 +29,11 @@ from PySide6.QtWidgets import (
 from ..character.inventory import ItemKind
 from .glyphs import DOT, ELLIPSIS
 from .item_form import KIND_NAMES
+from .page_parts import discard, muted_label, plain_label, problem_label
 from .sheet_view import ItemShown
 
 V = TypeVar("V")
 """What a page shows (`DefenceView`, `WeaponsView`)."""
-
-PAGE_MARGIN = 16
-"""A page's margin at the left and right, in pixels."""
 
 
 class SheetPage(QScrollArea, Generic[V]):
@@ -81,6 +80,14 @@ class SheetPage(QScrollArea, Generic[V]):
         """The page's contents for `view` (each page's own)."""
         raise NotImplementedError
 
+    def reset(self) -> None:
+        """Forget how the page was shown (its picks, filters and parts opened):
+        another character is shown (each page's own; nothing to forget here)."""
+
+    def item_removed(self, index: int) -> None:
+        """Inventory item `index` was taken out: what was kept by the places of the
+        items after it moves with them, and its own goes (each page's own)."""
+
     def rebuild(self) -> None:
         """Build the page again from what was last worked out (e.g. a what-if row
         picked, a filter changed: the character hasn't)."""
@@ -88,7 +95,8 @@ class SheetPage(QScrollArea, Generic[V]):
 
     def _build(self, reload: bool = True) -> None:
         """Work out (unless not `reload`ing) and build the page, at the scroll
-        position it had (once laid out)."""
+        position it had (once laid out), the control that had the focus keeping it
+        (found again by its accessible name: e.g. a what-if table, a check box)."""
         if self._load is None:
             return
 
@@ -98,17 +106,26 @@ class SheetPage(QScrollArea, Generic[V]):
 
         bar = self.verticalScrollBar()
         scroll = bar.value()
+        focused = QApplication.focusWidget()
+        kept = (
+            focused.accessibleName() if focused and self.isAncestorOf(focused) else ""
+        )
         body = self.build(self._view)
         if self._body is not None:  # setWidget would delete it at once, while it
             self.takeWidget()  # may be handling the click that rebuilds the page
-            self._body.hide()  # (e.g. a location opened); hidden, or unparented it
-            self._body.setParent(None)  # can show as a window of its own
-            self._body.deleteLater()
+            discard(self._body)
 
         self._body = body
         self.setWidget(body)
         bar.setValue(scroll)
         QTimer.singleShot(0, lambda: bar.setValue(scroll))
+        if kept:
+            named = (
+                w for w in body.findChildren(QWidget) if w.accessibleName() == kept
+            )
+            again = next(named, None)
+            if again is not None:
+                again.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def item_rows(self, items: Sequence[ItemShown], kind: ItemKind) -> QWidget:
         """The items of one kind as rows to edit or remove, then "Add..."."""
@@ -119,11 +136,15 @@ class SheetPage(QScrollArea, Generic[V]):
         for item in items:
             layout.addWidget(self.item_row(item))
 
+        layout.addWidget(self.add_button(kind), 0, Qt.AlignmentFlag.AlignLeft)
+        return box
+
+    def add_button(self, kind: ItemKind) -> QPushButton:
+        """ "Add..." an item of this kind."""
         add = QPushButton(f"Add {KIND_NAMES[kind]}{ELLIPSIS}")
         add.setAccessibleName(f"Add {KIND_NAMES[kind]}")
         add.clicked.connect(partial(self.add_item.emit, kind))
-        layout.addWidget(add, 0, Qt.AlignmentFlag.AlignLeft)
-        return box
+        return add
 
     def item_row(self, item: ItemShown, editable: bool = True) -> QFrame:
         """An item: its label, the castings it holds and any problems with it, with
@@ -136,16 +157,14 @@ class SheetPage(QScrollArea, Generic[V]):
         text = QVBoxLayout()
         text.addWidget(plain_label(item.label))
         if item.castings:
-            held = plain_label(f" {DOT} ".join(item.castings))
-            held.setObjectName("muted")
+            held = muted_label(f" {DOT} ".join(item.castings))
             text.addWidget(held)
 
         for problem in item.problems:
             text.addWidget(problem_label(problem))
 
         for problem in item.approved:
-            approved = plain_label(f"{problem} (approved)")
-            approved.setObjectName("muted")
+            approved = muted_label(f"{problem} (approved)")
             text.addWidget(approved)
 
         layout.addLayout(text, 1)
@@ -198,7 +217,7 @@ class CaseTable(QTableWidget):
                 self.setItem(r, c, QTableWidgetItem(text))
 
         self.resizeRowsToContents()
-        self.selectRow(chosen)
+        self.selectRow(chosen)  # also its current row: arrows go on from it
         self.itemSelectionChanged.connect(self._selection_changed)
         self._fit()
 
@@ -222,34 +241,26 @@ class CaseTable(QTableWidget):
         self.setFixedHeight(height)
 
 
-def heading(text: str) -> QLabel:
-    """A heading over a section of a page (as the skill pages')."""
-    label = QLabel(text)
-    label.setObjectName("sectionTitle")
-    return label
+def showing(label: str, duration: str | None) -> QLabel:
+    """Which what-if row is shown (e.g. "Showing: Iron Skin 4 (15 minutes)")."""
+    when = f" ({duration})" if duration else ""
+    return muted_label(f"Showing: {label}{when}")
 
 
-def plain_label(text: str) -> QLabel:
-    """Text shown as it is (an item's name may hold "<"), wrapping."""
-    label = QLabel(text)
-    label.setTextFormat(Qt.TextFormat.PlainText)
-    label.setWordWrap(True)
-    return label
+def moved_place(place: int, removed: int) -> int | None:
+    """An inventory place after item `removed` is taken out: the same before it,
+    one less after it, None for it (a place below 0, e.g. the claws' key, stays)."""
+    if place == removed:
+        return None
+
+    return place - 1 if place > removed else place
 
 
-def problem_label(text: str) -> QLabel:
-    """A problem the rules have with something, marked as a warning."""
-    label = plain_label(text)
-    label.setObjectName("problem")
-    return label
-
-
-def page_body(title: str) -> tuple[QWidget, QVBoxLayout]:
-    """A page's contents, with its title, and the layout to add the rest to."""
-    body = QWidget()
-    layout = QVBoxLayout(body)
-    layout.setContentsMargins(PAGE_MARGIN, 12, PAGE_MARGIN, 16)
-    label = QLabel(title)
-    label.setObjectName("pageTitle")
-    layout.addWidget(label)
-    return body, layout
+def moved(kept: dict[int, int], removed: int) -> dict[int, int]:
+    """What's kept by inventory place, after item `removed` is taken out
+    (`moved_place`)."""
+    return {
+        place: value
+        for key, value in kept.items()
+        if (place := moved_place(key, removed)) is not None
+    }

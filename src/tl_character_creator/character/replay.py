@@ -178,6 +178,9 @@ class Replayer:
             race=first.race,
             classes=list(first.classes),
             inventory=[item for item, problem in checked if problem is None],
+            inventory_places=[
+                place for place, (_, problem) in enumerate(checked) if problem is None
+            ],
             unknown_items=[
                 f"{item.label()}: {problem}"
                 for item, problem in checked
@@ -198,18 +201,41 @@ def apply(
     event marked so) and the CP it spent (the change in CP spent)."""
     spent = state.cp_spent
     rank = state.rank
-    findings = _handle(event, index, state, engine)
-    approved = {str(a) for a in event.approved}
-    findings = [
-        f.model_copy(update={"approved": True})
-        if f.severity is Severity.WARNING and f.check in approved
-        else f
-        for f in findings
-    ]
+    findings = _approved(_handle(event, index, state, engine), event)
     cost = state.cp_spent - spent
     return EventResult(
         index=index, event=event, rank=rank, cost=cost, findings=findings
     )
+
+
+def _approved(findings: list[EventFinding], event: Event) -> list[EventFinding]:
+    """The findings with the warnings the event approves marked approved (and only
+    those: an approval withdrawn unmarks its warnings)."""
+    approved = {str(a) for a in event.approved}
+    return [
+        f.model_copy(
+            update={"approved": f.severity is Severity.WARNING and f.check in approved}
+        )
+        for f in findings
+    ]
+
+
+def with_approvals(replay: Replay, character: Character) -> Replay:
+    """A replay of `character`, whose timeline is the replay's but for the warnings
+    its events approve: approvals change no price or state, so the findings are
+    marked again rather than the timeline replayed (an Approve click replayed it
+    all)."""
+    events = character.events
+    if len(events) != len(replay.results):
+        raise ValueError("not the replay's timeline: it has other events")
+
+    results = [
+        result.model_copy(
+            update={"event": event, "findings": _approved(result.findings, event)}
+        )
+        for result, event in zip(replay.results, events, strict=True)
+    ]
+    return Replay(results=results, state=replay.state)
 
 
 def _handle(

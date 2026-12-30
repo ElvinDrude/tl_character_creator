@@ -149,6 +149,12 @@ class RulesView:
 
         return race
 
+    def guild_in_force(self, context: PricingContext) -> str | None:
+        """The guild in force by name (or an OutKingdom class section's), if any
+        (`section`)."""
+        section = self.section(context)
+        return section.curation.guild if section else None
+
     def section(self, context: PricingContext) -> Section | None:
         """The guild in force: the current guild, or an OutKingdom class section."""
         class_section = self.class_section(context)
@@ -476,7 +482,7 @@ class RulesView:
         selector names, and for the character's primary school if it says so (e.g. the
         Towers' "Magic Ritual ... (his primary school only)"). A selector naming
         neither covers every list."""
-        lists = lists_of(self._dataset.casting_list(order_list))
+        lists = self._dataset.casting_list(order_list).lists
         if selector.lists and not lists & set(selector.lists):
             return False
 
@@ -498,11 +504,6 @@ def detail_name(detail: Detail | None) -> str | None:
     return None
 
 
-def lists_of(casting_list: CastingList) -> set[str]:
-    """A list's name and the lists it extends (a guild list counts as part of them)."""
-    return {casting_list.name, *casting_list.extends}
-
-
 def casting_matches(
     selector: CastingSelector,
     casting_list: CastingList,
@@ -511,7 +512,7 @@ def casting_matches(
     primary_school: str | None,
 ) -> bool:
     """Whether a casting selector covers one entry of a list."""
-    lists = lists_of(casting_list)
+    lists = casting_list.lists
     if (
         selector.casting_kind is not None
         and casting_list.casting_kind is not selector.casting_kind
@@ -580,10 +581,9 @@ def value_covers(value: ChoiceValue, target: Target) -> bool:
     itself, not its mass versions (R127)."""
     if target.casting is not None:
         casting_list, entry = target.casting
-        lists = {casting_list.name, *casting_list.extends}
         return (
             value.skill is None
-            and value.casting_list in lists
+            and value.casting_list in casting_list.lists
             and (value.chain is None or chain_name(entry) == chain_name(value.chain))
             and (value.level is None or target.level == value.level)
         )
@@ -613,9 +613,7 @@ def _applies_now(
         return False
 
     required = effect.requires_choice
-    return required is None or required.option in membership.choices.get(
-        required.id, []
-    )
+    return required is None or required.met_by(membership.choices)
 
 
 def _check_choices(
@@ -661,7 +659,7 @@ def _check_choices(
                     f"(options: {sorted(options)})"
                 )
 
-            if option.classes and not set(option.classes) & set(context.classes):
+            if not option.open_to(context.classes):
                 raise ValueError(
                     f"{curation.guild} option {pick!r} is only for {option.classes}"
                 )

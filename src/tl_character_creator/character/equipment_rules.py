@@ -20,7 +20,6 @@ from typing import assert_never
 
 from ..engine import CostEngine
 from ..engine.base import ActiveEffect
-from ..rules.castings import CastingEntry, CastingList
 from ..rules.curation import GuildPart
 from ..rules.effects import ForbidEquipment
 from ..rules.equipment import ArmourGroup, Quality, ShieldSize
@@ -30,11 +29,10 @@ from .inventory import (
     Acts,
     ArmourItem,
     Item,
-    ItemCasting,
     ShieldItem,
     WeaponItem,
     WornItem,
-    where_it_acts,
+    held_casting,
 )
 from .shields import shield_size
 from .state import CharacterState
@@ -53,16 +51,14 @@ class EquipmentCheck(FrozenModel):
 
 def equipment_check(state: CharacterState, engine: CostEngine) -> EquipmentCheck:
     """Check every inventory item against the guild's equipment rules in force, and
-    the spells and miracles items hold."""
+    the spells and miracles items hold (`item_equipment`, item by item)."""
     problems: list[str] = []
     notes: list[str] = []
-    for active, effect in _forbidding(state, engine):
-        for item in state.inventory:
-            broken, maybe = _rule_breaks(active, effect, item, state, engine)
-            problems += broken
-            notes += maybe
+    for item in state.inventory:
+        found = item_equipment(item, state, engine)
+        problems += found.problems
+        notes += found.notes
 
-    problems += casting_problems(state, engine)
     return EquipmentCheck(problems=state.unknown_items + problems, notes=notes)
 
 
@@ -170,16 +166,10 @@ def _not_mundane(item: Item) -> list[str]:
     return reasons
 
 
-def casting_problems(state: CharacterState, engine: CostEngine) -> list[str]:
-    """Spells and miracles in the inventory that can't be there: a casting the rules
-    don't have, or any on a dedicated weapon ("can never be enchanted/consecrated to
-    hold a spell/miracle", Paladins)."""
-    return [p for item in state.inventory for p in _held_problems(item, engine)]
-
-
 def _held_problems(item: Item, engine: CostEngine) -> list[str]:
-    """The spells and miracles an item holds that can't be there (see
-    `casting_problems`)."""
+    """The spells and miracles an item holds that can't be there: any in a dedicated
+    weapon, one the rules don't have, and one whose Target the item can't be
+    (Creating Items)."""
     problems: list[str] = []
     if isinstance(item, WeaponItem) and item.dedicated and item.castings:
         problems.append(
@@ -187,35 +177,17 @@ def _held_problems(item: Item, engine: CostEngine) -> list[str]:
         )
 
     for casting in item.castings:
-        entry = _entry(casting, engine)
-        if entry is None:
+        found = held_casting(item, casting, engine.dataset)
+        if found is None:
             problems.append(
                 f"{item.label()}: {casting.casting_list} has no {casting.entry!r}"
             )
-            continue
-
-        casting_list, found = entry
-        title = found.description
-        target = casting_list.description(title).target if title else None
-        if where_it_acts(item, target, casting.use) is Acts.NOWHERE:
+        elif found.acts is Acts.NOWHERE:
+            title = found.line.entries[found.place].description
+            target = found.casting_list.description(title).target if title else None
             problems.append(
                 f"{item.label()}: a {casting.label()} can't be embedded in it "
                 f"(Target: {target}; Creating Items)"
             )
 
     return problems
-
-
-def _entry(
-    casting: ItemCasting, engine: CostEngine
-) -> tuple[CastingList, CastingEntry] | None:
-    """The list and entry of an item's casting (None: the rules don't have it)."""
-    try:
-        casting_list = engine.dataset.casting_list(casting.casting_list)
-    except KeyError:
-        return None
-
-    if not casting_list.has(casting.entry):
-        return None
-
-    return casting_list, casting_list.entry(casting.entry)

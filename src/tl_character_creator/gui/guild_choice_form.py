@@ -10,6 +10,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QSpinBox, QWidget
 
 from ..character import MakeChoice
+from ..character.abilities import describe_value
 from ..character.state import CharacterState
 from ..engine import CostEngine
 from ..engine.context import ChoiceValue
@@ -17,10 +18,7 @@ from ..rules.castings import CastingKind
 from ..rules.effects import ValueKind
 from ..rules.names import skill_base_name
 from .choice_rows import known_chains
-from .guild_choices import GuildChoice
-
-MOST_LEVEL = 100
-"""The largest number a choice's value may be (e.g. a Daily Power Armour)."""
+from .guild_choices import MOST_AMOUNT, GuildChoice
 
 
 class GuildChoiceForm(QWidget):
@@ -59,7 +57,7 @@ class GuildChoiceForm(QWidget):
             form.addRow("Value", self.text)
         elif kind is ValueKind.LEVEL:
             self.number = QSpinBox()
-            self.number.setRange(0, MOST_LEVEL)
+            self.number.setRange(0, MOST_AMOUNT)
             self.number.setAccessibleName("Value")
             form.addRow("Value", self.number)
         elif kind in (ValueKind.CHAIN, ValueKind.SKILL):
@@ -69,7 +67,7 @@ class GuildChoiceForm(QWidget):
 
             self.values = QComboBox()
             self.values.setAccessibleName("Value")
-            self.values.addItems([_named(v) for v in self._values])
+            self.values.addItems([describe_value(v) for v in self._values])
             form.addRow("Chain" if kind is ValueKind.CHAIN else "Skill", self.values)
 
         for box in (self.option, self.values):
@@ -122,11 +120,3 @@ def _chains(state: CharacterState, engine: CostEngine) -> list[ChoiceValue]:
         for kind in (CastingKind.SPELL, CastingKind.MIRACLE)
         for listed, chain in known_chains(state, engine, kind)
     ]
-
-
-def _named(value: ChoiceValue) -> str:
-    """A value as its list shows it: a skill's name, a chain with its list."""
-    if value.chain is not None:
-        return f"{value.chain} ({value.casting_list})"
-
-    return value.skill or ""

@@ -18,7 +18,6 @@ sets that can stack.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -43,9 +42,9 @@ from ...rules.effects import (
 )
 from ...rules.equipment import ItemUse
 from ...rules.frozen import FrozenModel
-from ...rules.names import chain_name
+from ...rules.names import chain_name, entry_number
 from ...rules.skill_names import MasteryStep, step_number
-from ..inventory import Acts, Item, where_it_acts
+from ..inventory import Acts, Item, held_casting
 from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
 from ..stats import BonusInForce, bonuses_in_force
@@ -53,9 +52,6 @@ from ..stats import BonusInForce, bonuses_in_force
 WHAT_IF_DROPS = (0, 1, 2, 3)
 """Levels dropped shown in the what-if: full strength, then 1 hour, 4 hours, 16 hours
 (the user's choice)."""
-
-
-_NUMBER = re.compile(r"(\d+)$")
 
 
 class BestFor(StrEnum):
@@ -139,9 +135,9 @@ class Known:
 
         entries = self.line.entries
         name = entries[index].name
-        number = _NUMBER.search(name)
-        if number:
-            return name, int(number[1]) + self.bonus
+        number = entry_number(name)
+        if number is not None:
+            return name, number + self.bonus
 
         reach = entries[index].level + self.bonus
         return name, max(i for i, e in enumerate(entries) if e.level <= reach) + 1
@@ -369,6 +365,12 @@ def _adds(case: WhatIfCase, permanent: set[str], dropped: int) -> bool:
     return bool(cast) or (bool(case.abilities) and not dropped)
 
 
+def permanent_labels(casts: Sequence[Cast]) -> set[str]:
+    """The labels of the castings among `casts` that are items' Permanent ones,
+    always on (R237)."""
+    return {cast.label for cast in casts if cast.known.permanent}
+
+
 def row_duration(
     castings: list[str], permanent: set[str], dropped: int, engine: CostEngine
 ) -> str | None:
@@ -417,11 +419,7 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
         )
     ]
     highest: dict[tuple[str, str], Known] = {}
-    for owned in state.held():
-        purchase = owned.purchase
-        if not isinstance(purchase, CastingPurchase):
-            continue
-
+    for purchase in state.castings():
         casting_list = engine.casting_list(purchase.casting_list, context)
         line, index = casting_list.locate(purchase.entry)
         title = line.entries[index].description
@@ -433,11 +431,7 @@ def known_castings(state: CharacterState, engine: CostEngine) -> list[Known]:
         if effects is None:
             continue
 
-        description = (
-            engine.dataset.created_example(effects.casting)
-            if effects.created
-            else casting_list.description(effects.casting)
-        )
+        description = effects.description(engine.dataset, casting_list.name)
         key = (casting_list.name, line.entries[0].name)
         if key not in highest or index > highest[key].index:
             extendable = (
@@ -478,21 +472,17 @@ def item_castings(
             if held.use is ItemUse.CHARGED and not held.charges:
                 continue  # no charges left to use
 
-            try:
-                casting_list = engine.dataset.casting_list(held.casting_list)
-                line, index = casting_list.locate(held.entry)
-            except KeyError:
+            resolved = held_casting(item, held, engine.dataset)
+            if resolved is None or resolved.acts is Acts.NOWHERE:
                 continue  # a problem on the sheet (`equipment_rules`)
 
+            casting_list, line, index, acts = resolved
             title = line.entries[index].description
             effects = curated.get((casting_list.name, title or ""))
             if effects is None:
                 continue
 
             description = casting_list.description(effects.casting)
-            acts = where_it_acts(item, description.target, held.use)
-            if acts is Acts.NOWHERE:
-                continue  # a problem on the sheet (`equipment_rules`)
 
             found.append(
                 Known(

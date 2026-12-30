@@ -15,6 +15,7 @@ from tl_character_creator.rules import (
     DataSet,
 )
 from tl_character_creator.rules.changelog import ChangedItem, ChangeKind
+from tl_character_creator.rules.skill_names import MasteryStep, chain_step
 from tl_character_creator.rules.weapons import WeaponType
 
 
@@ -124,8 +125,8 @@ def test_old_weapon_skills_move_to_their_weapon_type(replayer: Replayer) -> None
         skill("1H Sword Specialisation"),
     )
     sharp = WeaponDetail(type=WeaponType.ONE_HANDED_SHARP)
-    for step in ("Proficiency", "Specialisation"):
-        owned = SkillPurchase(skill=f"1H Weapon {step}", detail=sharp)
+    for step in (MasteryStep.PROFICIENCY, MasteryStep.SPECIALISATION):
+        owned = SkillPurchase(skill=chain_step("1H Weapon", step), detail=sharp)
         assert replay.state.owns(owned)
 
     assert "already owned as" in messages(replay, 2, CharacterCheck.RULES_CHANGE)[-1]

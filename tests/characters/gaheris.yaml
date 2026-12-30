@@ -33,9 +33,9 @@ skills:
   - Enhance Life 1 to 15: 15
   - Improve Standing 1 to 16: 16
   - Dagger Proficiency to Mastery: {cost: 15, note: "sheet formula 1 + 2 + 4 + 8"}
-  - Furs/Leather Proficiency: {cost: 0, free: true, note: "one of the Pathfinders' two free Armour Proficiencies"}
+  - Furs/Leather Proficiency: {cost: 0, free: guild, note: "one of the Pathfinders' two free Armour Proficiencies"}
   - Furs/Leather Specialisation to Expertise: {cost: 12, note: "sheet: Leather Exp, formula 0 + 4 + 8"}
-  - Reinforced Leather Proficiency: {cost: 0, free: true, note: "one of the Pathfinders' two free Armour Proficiencies (sheet: Studded)"}
+  - Reinforced Leather Proficiency: {cost: 0, free: guild, note: "one of the Pathfinders' two free Armour Proficiencies (sheet: Studded)"}
   - Reinforced Leather Specialisation to Mastery: {cost: 42, note: "sheet: Studded Mast, formula 0 + 6 + 12 + 24"}
   - Discern Wounds: {cost: 4, note: "sheet: Rec Wounds"}
   - Forager Lore Proficiency: {cost: 3, note: "sheet: Forager Prof"}

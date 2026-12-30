@@ -41,7 +41,7 @@ from tl_character_creator.rules.models import Restriction
 from tl_character_creator.rules.names import VARIANT, chain_name
 
 from . import pages as html
-from .pages import MARKER_KINDS, SnapshotPages
+from .pages import SnapshotPages
 
 
 @dataclass(frozen=True)
@@ -322,9 +322,16 @@ def _rank_row(cells: list[Tag], levels: dict[int, int]) -> dict[int, int] | None
 def _cell_entry(
     cell: Tag, level: int, restrictions: list[Restriction]
 ) -> _RawEntry | None:
-    """The entry in one table cell, or None if it's empty or struck through."""
-    for struck in cell.find_all("span", class_="oldtext"):
-        struck.decompose()
+    """The entry in one table cell, or None if it's empty or struck through. Struck
+    words with no new words in their place are an entry being removed, though what
+    follows its name may not be struck (e.g. Chaos (New)'s "Remove Slow (T)", only
+    "Remove Slow" struck: it gave an entry named "(T)")."""
+    struck = cell.find_all("span", class_="oldtext")
+    for words in struck:
+        words.decompose()
+
+    if struck and cell.find("span", class_="newtext") is None:
+        return None
 
     name = html.text(cell)
     if not name:
@@ -363,11 +370,7 @@ def _read_tables(soup: BeautifulSoup) -> _Tables:
             if "title" in html.css_classes(row):
                 continue
 
-            restrictions = [
-                Restriction(kind=kind)
-                for css, kind in MARKER_KINDS.items()
-                if css in html.css_classes(row)
-            ]
+            restrictions = html.marker_restrictions(row)
             entries = [
                 entry
                 for column, cell in enumerate(cells)
@@ -418,13 +421,6 @@ def _link_rows(rows: list[list[_RawEntry]]) -> list[list[_RawEntry]]:
             lines.append(list(row))
 
     return lines
-
-
-def _cite_label(cite: Tag) -> str:
-    """Normalise a `<cite>` label: "Pre-requisites:" -> "prerequisite"."""
-    label = html.text(cite).lower().rstrip(": ").replace("-", "")
-    label = re.sub(r"\s+", " ", label)
-    return "prerequisite" if label.startswith("prerequisite") else label
 
 
 @dataclass
@@ -495,7 +491,7 @@ def _descriptions(soup: BeautifulSoup) -> _Descriptions:
     for dt, dd in html.definitions(soup):
         fields: dict[str, str] = {}
         for cite in dd.find_all("cite"):
-            key = _DESCRIPTION_FIELDS.get(_cite_label(cite))
+            key = _DESCRIPTION_FIELDS.get(html.cite_label(cite))
             value = html.cite_value(cite)
             if key and value and key not in fields:
                 fields[key] = value
@@ -725,9 +721,8 @@ def extract_castings(
 def _mage_names(pages: SnapshotPages) -> dict[str, str]:
     """The Types of Mage table: Primary School -> name ("Fire": "Pyromancer"), without
     the footnote marks."""
-    table = html.table_after(pages.soup(MAGIC_PAGE), "mages")
-    if table is None:
-        raise ValueError(f"{MAGIC_PAGE}: no Types of Mage table")
+    missing = f"{MAGIC_PAGE}: no Types of Mage table"
+    table = html.required_table_after(pages.soup(MAGIC_PAGE), "mages", missing)
 
     names: dict[str, str] = {}
     for row in table.find_all("tr"):

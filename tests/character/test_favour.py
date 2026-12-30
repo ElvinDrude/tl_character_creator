@@ -39,6 +39,7 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.rules import DataSet, WeaponType
 from tl_character_creator.rules.favour import TuitionKind
+from tl_character_creator.rules.skill_names import MasteryStep, chain_step
 from tl_character_creator.rules.stats import Stat
 
 
@@ -325,8 +326,8 @@ def test_battle_tuition_caled(replayer: Replayer) -> None:
     )
     axe = WeaponDetail(type=WeaponType("2H Sharp"))
     steps = [
-        SkillPurchase(skill=f"2H Weapon {step}", detail=axe)
-        for step in ("Proficiency", "Specialisation", "Expertise")
+        SkillPurchase(skill=chain_step("2H Weapon", step), detail=axe)
+        for step in list(MasteryStep)[:3]
     ]
     bought = [Buy(purchase=p) for p in steps[:2]]
     warden = play(replayer, caled, *bought, Buy(purchase=steps[2]))

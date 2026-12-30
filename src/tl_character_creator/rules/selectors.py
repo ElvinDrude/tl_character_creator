@@ -96,7 +96,8 @@ def resolve_castings(
     `own_primary_school` / `other_than_primary_school`, which depend on the character.
 
     Pairs, because the same entry name can appear in several lists ("Mend (T)" is an
-    Earth spell and an Order miracle) and they are priced differently.
+    Earth spell and an Order miracle) and they are priced differently. A guild
+    list counts as part of the lists it extends, as the cost engine matches them.
 
     `lists` and `chains` together mean "these chains, within these lists";
     `casting_kind` narrows either to spells or miracles. Raises `ValueError` for an
@@ -107,7 +108,8 @@ def resolve_castings(
     if unknown:
         raise ValueError(f"unknown casting list {unknown[0]!r}")
 
-    pool = [by_name[n] for n in selector.lists] if selector.lists else castings
+    named = set(selector.lists)  # a guild list counts as part of those it extends
+    pool = [c for c in castings if c.lists & named] if named else castings
     if selector.casting_kind is not None:
         pool = [c for c in pool if c.casting_kind is selector.casting_kind]
 

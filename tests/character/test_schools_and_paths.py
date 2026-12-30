@@ -1,7 +1,16 @@
 """The school, Path and Sect order a character's purchases set; school balance and
 Principle alternation; changes of Path; Circle / Druid surcharge reductions."""
 
-from tests.helpers import all_checks, background, casting, entry_at, member, play, skill
+from tests.helpers import (
+    ELF_MAGE,
+    all_checks,
+    background,
+    casting,
+    entry_at,
+    member,
+    play,
+    skill,
+)
 from tl_character_creator.character import (
     Buy,
     ChangePath,
@@ -22,7 +31,6 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.rules import DataSet
 
-ELF_MAGE = Created(race="Elf", classes=["Mage"])
 OPPOSING_SCHOOL = (CharacterCheck.OPPOSING_SCHOOL, Severity.BLOCK)
 
 

@@ -4,6 +4,7 @@ breakage), for display; also what a casting or ability adds, before it's capped.
 from __future__ import annotations
 
 from ..rules.frozen import FrozenModel
+from ..rules.skill_names import MasteryStep, step_number
 
 
 class ValueLine(FrozenModel):
@@ -26,3 +27,16 @@ def capped_line(line: ValueLine, cap: int, limit: str = "the base") -> ValueLine
 
     limited = f" (limited to {limit}, {cap})" if amount < line.amount else ""
     return ValueLine(source=f"{line.source}{limited}", amount=amount)
+
+
+def higher_step(
+    own: MasteryStep | None, cast: ValueLine
+) -> tuple[MasteryStep | None, bool]:
+    """The skill step that counts: a cast one (`cast`: its step by number, e.g. a
+    Spellsword's Specialisation) if it's higher than the character's own, else
+    their own ("the higher of the cast and the character's own step counts"); and
+    whether it's the cast one."""
+    if cast.amount > step_number(own):
+        return MasteryStep.numbered(cast.amount), True
+
+    return own, False

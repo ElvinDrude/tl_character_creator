@@ -4,9 +4,19 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import armour_skill, skill, weapon_skill
+from tests.helpers import (
+    ANIMAL_DRUIDS,
+    GLADIATORS,
+    GUARDS,
+    PATHFINDERS,
+    WARDENS,
+    armour_skill,
+    skill,
+    weapon_skill,
+)
 from tl_character_creator.character import (
     Buy,
+    Character,
     CharacterCheck,
     EarnCP,
     FreeSource,
@@ -15,13 +25,14 @@ from tl_character_creator.character import (
     LeaveGuild,
     MakeChoice,
     Promoted,
+    Replay,
     Replayer,
 )
 from tl_character_creator.engine import Check
 from tl_character_creator.engine.context import ChoiceValue
 from tl_character_creator.engine.details import BackgroundDetail
 from tl_character_creator.gui.session import Session, check_named
-from tl_character_creator.gui.view import event_title, findings
+from tl_character_creator.gui.view import event_title, findings, history_rows
 from tl_character_creator.rules.skill_names import SkillChain
 from tl_character_creator.rules.weapons import WeaponType
 
@@ -149,6 +160,31 @@ def test_approving_a_warning_saves_it_on_the_event(replayer: Replayer, tmp_path:
     assert session.character.events[2].approved == ["not_enough_cp"]
 
 
+def test_approving_marks_the_replay_without_replaying_it(
+    replayer: Replayer, monkeypatch: pytest.MonkeyPatch
+):
+    """An approval changes only which warnings are approved, so the session marks
+    its replay's findings again rather than replaying the timeline (an Approve
+    click replayed it all); the result is what a replay gives, approving and
+    withdrawing."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Strength"), skill("Ambidexterity"))  # 30 of 20 CP
+    replays: list[object] = []
+    replay = Replayer.replay
+
+    def counted(self: Replayer, character: Character) -> Replay:
+        """Replay, counting."""
+        replays.append(character)
+        return replay(self, character)
+
+    monkeypatch.setattr(Replayer, "replay", counted)
+    for change in (session.approve, session.withdraw):
+        change([2], "not_enough_cp")
+        assert replays == []
+        fresh = replay(replayer, session.character)
+        assert session.replay.results == fresh.results
+
+
 def test_a_check_is_named_by_its_value():
     """Findings name their check by value: an engine check or the timeline's own."""
     assert check_named("request") is Check.REQUEST
@@ -167,12 +203,6 @@ def test_background_and_path_are_the_creations(replayer: Replayer):
     assert session.replay.state.path == "Justice"
     session.undo()
     assert session.character.created.path is None
-
-
-PATHFINDERS = GuildJoining(
-    guild="Pathfinders", choices={"pathfinder_weapon_chain": ["Dagger"]}
-)
-"""The Pathfinders, with the half-cost Dagger chain."""
 
 
 def dagger_cost(session: Session) -> int:
@@ -239,6 +269,22 @@ def test_guild_rank_in_a_guild_joined_later(replayer: Replayer):
     assert (state.rank, state.guild_rank, state.cp_total) == (20, 4, 200)
 
 
+def test_joining_from_creation_keeps_the_cp_earned_since_joining(
+    replayer: Replayer,
+):
+    """CP earned since joining (set by Guild Rank) go back to the creation when a
+    guild is joined from creation (e.g. the same guild again, for another joining
+    choice): CP earned stays 200 (it fell to 150)."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(200)
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    session.set_guild_rank(5)
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    state = session.replay.state
+    assert (state.cp_total, state.rank, state.guild_rank) == (200, 20, 20)
+    assert session.character.created.cp == 200
+
+
 def test_events_can_be_moved_but_not_before_the_creation(replayer: Replayer):
     """An event moves earlier or later; the creation stays first."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])
@@ -284,8 +330,6 @@ def test_a_warning_is_approved_on_every_event_of_a_run_at_once(replayer: Replaye
     assert [e.approved for e in session.character.events[2:]] == [[], []]
 
 
-GLADIATORS = GuildJoining(guild="Gladiators")
-ANIMAL_DRUIDS = GuildJoining(guild="Druids", subtype="Animal")
 POWER_ARMOUR = MakeChoice(
     choice="gladiator_daily_power_armour", value=ChoiceValue(level=2)
 )
@@ -355,16 +399,6 @@ def test_from_creation_keeps_only_the_new_guilds_events(replayer: Replayer):
     assert guild_events(session) == [POWER_ARMOUR]
 
 
-GUARDS = GuildJoining(guild="Guards")
-WARDENS = GuildJoining(
-    guild="Wardens",
-    choices={
-        "warden_weapon_chain": ["Staff"],
-        "warden_training": ["Magic (primary school to any level)"],
-    },
-)
-
-
 def test_a_groups_promotions_carry_over(replayer: Replayer):
     """A Guard promoted to Corporal, with an officer's style chosen, becomes a
     Warden from creation: both Defenders, so the promotion and the Defenders'
@@ -411,10 +445,27 @@ def test_a_skill_bought_in_a_guild_can_be_taken_as_its_free_skill(replayer: Repl
     assert session.character.events[1] == chain[0]
 
 
+def test_a_skill_granted_otherwise_can_be_taken_as_the_guilds(replayer: Replayer):
+    """A skill granted free for another reason (as files made before the guild's
+    free skills were offered record it) can be made the guild's free skill, so the
+    guild's isn't offered again (only skills bought with CP could be)."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(300)
+    session.join_guild(GuildJoining(guild="Wardens"), from_creation=True)
+    chain = armour_skill(SkillChain.CHAIN, 1)[0].purchase
+    session.add(GrantFree(purchase=chain, source=FreeSource.OTHER))
+    assert history_rows(session.replay)[1].can_take_free
+    assert session.take_free(1) is None
+    assert session.character.events[1] == GrantFree(
+        purchase=chain, source=FreeSource.GUILD
+    )
+
+
 def test_a_skill_isnt_taken_free_from_a_later_one(replayer: Replayer):
     """Taking an earlier bought skill free mustn't take the free skill a later one
     uses (e.g. the Wardens' one Armour Proficiency, already Plate's): it's refused,
-    saying which event has it, and nothing changes."""
+    naming the skill that has it (it gave the event's index, which History doesn't
+    show), and nothing changes."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])
     session.set_cp_earned(300)
     session.join_guild(GuildJoining(guild="Wardens"), from_creation=True)
@@ -422,5 +473,5 @@ def test_a_skill_isnt_taken_free_from_a_later_one(replayer: Replayer):
     session.add(*chain, GrantFree(purchase=plate[0].purchase, source=FreeSource.GUILD))
     before = session.character
     refused = session.take_free(1)
-    assert refused is not None and refused.startswith("event 2 takes the free skill")
+    assert refused == "Plate Proficiency (layer 1), later, is that free skill already"
     assert session.character is before

@@ -53,6 +53,7 @@ from .frozen import FrozenModel
 from .weapons import WeaponType
 
 if TYPE_CHECKING:  # guild effects use these models, and the dataset loads guilds
+    from .castings import CastingDescription
     from .dataset import DataSet
 
 
@@ -292,6 +293,14 @@ class CastingEffects(FrozenModel):
 
         return self
 
+    def description(self, dataset: DataSet, casting_list: str) -> CastingDescription:
+        """The description it quotes: a list's, or a Player-created Castings
+        example's (`created`)."""
+        if self.created:
+            return dataset.created_example(self.casting)
+
+        return dataset.casting_list(casting_list).description(self.casting)
+
 
 _WEAPONISH = re.compile(r"weapon|claw|hand|fist|strength", re.IGNORECASE)
 _DAMAGE = re.compile(
@@ -382,11 +391,7 @@ def check_casting_effects(
     for effects in curated:
         for list_name in effects.lists:
             try:
-                description = (
-                    dataset.created_example(effects.casting)
-                    if effects.created
-                    else dataset.casting_list(list_name).description(effects.casting)
-                )
+                description = effects.description(dataset, list_name)
             except KeyError as error:
                 stale.append(f"{effects.casting} ({list_name}): {error.args[0]}")
                 continue

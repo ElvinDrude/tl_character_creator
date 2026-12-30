@@ -85,8 +85,10 @@ Each line is `- <what you bought>: <the cost on your sheet>`.
 - **Spells and miracles** go under the name of their list (`Fire:`, `Order:`,
   `Tree:` ...), one line per spell or miracle, using the names in the casting tables.
 - **The cost** is what your sheet says. Use `~` if you don't know it.
-- **Notes and free skills:** `- Chain Proficiency: {cost: 0, free: true, note: "Guards'
-  free proficiency"}`. `free: true` means the skill was given to you, so it isn't priced.
+- **Notes and free skills:** `- Chain Proficiency: {cost: 0, free: guild, note: "Guards'
+  free proficiency"}`. A free skill was given to you, so it isn't priced: `free: guild`
+  for one of your guild's (or OutKingdom class's) free skills, `free: background` for a
+  free background skill level, `free: true` for anything else.
 - **Known differences:** once a difference is understood, say why on the line:
   `- Double Strength: {cost: 60, differs: "an old cost"}`. The tests fail on any
   difference without a reason, and on a reason the app no longer needs.

@@ -4,7 +4,7 @@ saved form."""
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import all_checks, casting, play, skill
+from tests.helpers import ELF_MAGE, all_checks, casting, play, skill
 from tl_character_creator.character import (
     Adjustment,
     Buy,
@@ -31,8 +31,6 @@ from tl_character_creator.engine import (
 from tl_character_creator.rules import DataSet
 from tl_character_creator.rules.characters import mp_rate
 from tl_character_creator.rules.stats import Stat
-
-ELF_MAGE = Created(race="Elf", classes=["Mage"])
 
 
 def test_unknown_names_block_rather_than_stop_the_replay(replayer: Replayer) -> None:

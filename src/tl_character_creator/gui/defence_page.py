@@ -22,14 +22,8 @@ from PySide6.QtWidgets import (
 from ..character.inventory import ItemKind
 from ..rules.equipment import BodyLocation
 from .glyphs import DOT
-from .sheet_page import (
-    CaseTable,
-    SheetPage,
-    heading,
-    page_body,
-    plain_label,
-    problem_label,
-)
+from .page_parts import heading, muted_label, page_body, plain_label, problem_label
+from .sheet_page import CaseTable, SheetPage, moved, showing
 from .sheet_view import (
     ArmourShown,
     DefenceView,
@@ -68,22 +62,29 @@ class DefencePage(SheetPage[DefenceView]):
         """The row shown for each shield (by its place in the inventory)."""
         self.diagram: dict[BodyLocation, LocationBox] = {}
 
+    def reset(self) -> None:
+        """Show the armour as worn, no location opened, each shield's first row."""
+        self.chosen = 0
+        self.opened = set()
+        self.shield_rows = {}
+
+    def item_removed(self, index: int) -> None:
+        """Keep each shield's row with the shield, after one is taken out."""
+        self.shield_rows = moved(self.shield_rows, index)
+
     def build(self, view: DefenceView) -> QWidget:
         """The tab's contents."""
         if self.chosen >= len(view.armour):
             self.chosen = 0
 
         shown = view.armour[self.chosen]
-        body, layout = page_body("Defence")
+        body, layout = page_body("Defence", "panelTitle")
         top = QHBoxLayout()
         top.addWidget(self._diagram(shown), 0, Qt.AlignmentFlag.AlignTop)
         top.addWidget(_stats(view, shown), 1, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(top)
         if self.chosen:
-            when = f" ({shown.duration})" if shown.duration else ""
-            showing = plain_label(f"Showing: {shown.label}{when}")
-            showing.setObjectName("muted")
-            layout.addWidget(showing)
+            layout.addWidget(showing(shown.label, shown.duration))
 
         for location in shown.locations:
             if location.location in self.opened:
@@ -271,8 +272,7 @@ def _stats(view: DefenceView, shown: ArmourShown) -> QWidget:
         number.setAccessibleName(f"{name} {value}")
         grid.addWidget(number, row, 1)
         if how:
-            note = plain_label(how)
-            note.setObjectName("muted")
+            note = muted_label(how)
             grid.addWidget(note, row, 2)
 
     grid.setColumnStretch(2, 1)

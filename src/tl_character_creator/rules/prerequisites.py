@@ -56,6 +56,12 @@ class SkillRequirement:
 
     skill: str
 
+    def names(self, skill: str) -> bool:
+        """Whether a race-table skill is this one (any step or level of it: e.g.
+        "Discern Wounds" names "Discern Wounds Specialisation"), ignoring case."""
+        base, wanted = skill_base_name(skill).lower(), self.skill.lower()
+        return base == wanted or base.startswith(f"{wanted} ")
+
 
 Requirement = CastingRequirement | SkillRequirement
 
@@ -190,11 +196,9 @@ def _resolve(dataset: DataSet, casting_list: CastingList, name: str) -> Requirem
     if found is not None:
         return found
 
-    lowered = name.lower()
-    for row in dataset.races[0].skills:
-        base = skill_base_name(row.skill).lower()
-        if base == lowered or base.startswith(f"{lowered} "):
-            return SkillRequirement(name)
+    requirement = SkillRequirement(name)
+    if any(requirement.names(row.skill) for row in dataset.races[0].skills):
+        return requirement
 
     raise PrerequisiteError(f"{casting_list.name}: no casting or skill {name!r}")
 

@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from ..rules import DataSet
 from .flashing import flash
@@ -70,6 +71,10 @@ class ModalSheet(QWidget):
         """How many times it has flashed (for the tests)."""
         self._buttons = list(buttons)
         self._cancel = cancel
+        self._done = False
+        """Closed: it answers nothing more (it's deleted later)."""
+        self._return_to = QApplication.focusWidget()
+        """What had the focus before it opened, to have it back after."""
         self._card = QFrame()
         self._card.setObjectName("sheet")
         heading = QLabel(title)
@@ -104,8 +109,8 @@ class ModalSheet(QWidget):
         self.raise_()
         self.show()
         focus = content.focusProxy() or content  # e.g. a form's first field
-        if focus.focusPolicy() == Qt.FocusPolicy.NoFocus:  # e.g. a message's text
-            focus = pushed[0]
+        if not focus.focusPolicy() & Qt.FocusPolicy.TabFocus:  # e.g. a message
+            focus = pushed[0]  # (its text takes a click's focus, not Tab's)
 
         focus.setFocus(Qt.FocusReason.PopupFocusReason)
 
@@ -125,7 +130,9 @@ class ModalSheet(QWidget):
     def choose(self, label: str) -> None:
         """Close, with this button chosen (not a button that's disabled, e.g. by
         Enter)."""
-        if label in self._pushed and not self._pushed[label].isEnabled():
+        if self._done or (
+            label in self._pushed and not self._pushed[label].isEnabled()
+        ):
             return
 
         self._close()
@@ -158,19 +165,32 @@ class ModalSheet(QWidget):
         event.accept()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 (Qt's name)
-        """Escape cancels; Enter chooses the first button."""
+        """Escape cancels; Enter chooses the button with the focus, else the first
+        (a button that isn't the default passes Enter on to the card)."""
+        if self._done:
+            return
+
         if event.key() == Qt.Key.Key_Escape:
             self._close()
             self.answered.emit(self._cancel or "")
             self.rejected.emit()
         elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            self.choose(self._buttons[0])
+            focused = QApplication.focusWidget()
+            chosen = next(
+                (label for label, button in self._pushed.items() if button is focused),
+                self._buttons[0],
+            )
+            self.choose(chosen)
         else:
             super().keyPressEvent(event)
 
     def focusNextPrevChild(self, next: bool) -> bool:  # noqa: N802 (Qt's name)
         """Tab and Shift+Tab go round the card's fields and buttons only, never to
-        the window behind it."""
+        the window behind it (once it's closed, as anywhere: hiding it moves the
+        focus on with this)."""
+        if self._done:
+            return super().focusNextPrevChild(next)
+
         chain = self._focus_chain()
         if chain:
             current = QApplication.focusWidget()
@@ -205,9 +225,15 @@ class ModalSheet(QWidget):
         return False
 
     def _close(self) -> None:
-        """Stop covering the window, and go."""
+        """Stop covering the window, give the focus back to what had it before
+        (if it's still there), and go."""
+        self._done = True
         self._window.removeEventFilter(self)
         self.hide()
+        back = self._return_to
+        if back is not None and isValid(back) and back.isVisible():
+            back.setFocus(Qt.FocusReason.OtherFocusReason)
+
         self.deleteLater()
         self.closed.emit()
 

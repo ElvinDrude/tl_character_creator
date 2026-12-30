@@ -1,6 +1,6 @@
 # A TonyLARP character, saved by tl-character-creator.
 format_version: 1
-saved_by: 0.1.dev156+gb08fb495b.d20261226
+saved_by: 0.1.dev230+g5e4438163.d20261229
 rules_snapshot: '2026-12-23'
 saved_totals:
   cp_earned: 70
@@ -30,7 +30,7 @@ character:
     purchase:
       kind: skill
       skill: Reinforced Leather Proficiency
-    source: other
+    source: guild
   - type: buy
     purchase:
       kind: stat

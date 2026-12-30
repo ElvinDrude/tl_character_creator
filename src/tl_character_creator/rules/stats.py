@@ -33,3 +33,8 @@ THRESHOLD_SKILLS: dict[ThresholdStat, SkillName] = {
 }
 """The threshold stats, in the race tables' order, with the race-table skill that buys
 each. A test checks it has every `ThresholdStat`."""
+
+THRESHOLD_STATS: dict[str, ThresholdStat] = {
+    skill: stat for stat, skill in THRESHOLD_SKILLS.items()
+}
+"""The threshold stat each race-table skill buys (e.g. Enhance Mana: Mana)."""

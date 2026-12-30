@@ -9,9 +9,10 @@ from tl_character_creator.character import Replayer
 from tl_character_creator.gui.glyphs import DOT
 from tl_character_creator.gui.level_grid import LevelGrid, Mode
 from tl_character_creator.gui.session import Session
-from tl_character_creator.gui.skill_page import SkillPage
 from tl_character_creator.gui.step_button import StepButton
 from tl_character_creator.gui.window import MainWindow
+
+from .widgets import skill_page
 
 
 @pytest.fixture
@@ -20,8 +21,7 @@ def grid(qapp: object, replayer: Replayer) -> LevelGrid:
     session = Session.new(replayer, "Wren", "Human", ["Mage"])
     session.set_cp_earned(300)
     window = MainWindow(session)
-    page = next(p for p in window.findChildren(SkillPage) if p.category == "Magic")
-    page.ensure_loaded()
+    page = skill_page(window, "Magic")
     grids = page.findChildren(LevelGrid)
     assert len(grids) == 1  # the spells (the ritual levels are a plain ladder)
     grids[0].setParent(None)  # shown on its own, so it's laid out when resized
@@ -94,7 +94,7 @@ def test_the_page_ends_with_its_last_line(qapp: object, replayer: Replayer):
     window.resize(1800, 900)
     window.show()
     QTest.qWaitForWindowExposed(window)
-    page = next(p for p in window.findChildren(SkillPage) if p.category == "Magic")
+    page = skill_page(window, "Magic")
     window.skill_tabs.setCurrentWidget(page)
     QTest.qWait(50)
     body = page.widget()

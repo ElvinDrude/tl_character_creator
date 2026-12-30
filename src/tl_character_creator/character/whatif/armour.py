@@ -75,6 +75,7 @@ from ..armour import (
     DamageReduction,
     InnateUse,
     armour_sheet,
+    best_of_each_type,
     innate_armour,
 )
 from ..gladiator_points import (
@@ -85,7 +86,7 @@ from ..gladiator_points import (
 from ..inventory import ArmourItem
 from ..lines import NO_LINE, ValueLine
 from ..state import CharacterState
-from .abilities import ARMOUR_STATS, abilities_in_use
+from .abilities import ARMOUR_STATS, abilities_in_use, ability_label
 from .castings import (
     WHAT_IF_DROPS,
     Cast,
@@ -97,6 +98,7 @@ from .castings import (
     effects_of,
     options_of,
     permanent_castings,
+    permanent_labels,
     ranked,
     row_duration,
     stackable,
@@ -147,9 +149,9 @@ class _Group:
 
     normal: ValueLine = NO_LINE
     """The best Normal armour, from its casting."""
-    armouring: tuple[int, bool] = (0, False)
-    """The worst Dexterity Penalty of the Armouring castings (their Normal armour),
-    and whether it's at most the character's Dexterity."""
+    armouring: tuple[ValueLine, bool] = (NO_LINE, False)
+    """The worst Dexterity Penalty of the Armouring castings (their Normal armour,
+    and the casting), and whether it's at most the character's Dexterity."""
     power: ValueLine = NO_LINE
     reductions: list[tuple[CastDamageReduction, Cast]] = field(
         default_factory=list[tuple[CastDamageReduction, Cast]]
@@ -233,7 +235,7 @@ def _gladiator_points(state: CharacterState, engine: CostEngine) -> list[_Varian
         else:
             continue
 
-        label = f"{effect.ability} ({effect.duration}): +{units} {what}"
+        label = ability_label(effect.ability, effect.duration, [f"+{units} {what}"])
         found.append(_Variant(boost, label))
 
     return found
@@ -271,7 +273,7 @@ def _cases(
     every = casts_at(known, dropped)
     casts = [c for c in every if c.known.item is None]
     on_pieces = [c for c in every if isinstance(c.known.item, ArmourItem)]
-    permanent = {c.label for c in every if c.known.permanent}
+    permanent = permanent_labels(every)
     protecting = [c for c in casts if effects_of(c.known, _PROTECTION)]
     defensive = [c for c in protecting if _DEFENSIVE_TYPES & set(c.known.types)]
     others = [c for c in protecting if c not in defensive]
@@ -474,8 +476,9 @@ def _group(
 def _armouring(group: _Group, amount: int, cast: Cast) -> None:
     """Take an Armouring casting's Dexterity Penalty (its Normal armour) if it's the
     worst so far."""
-    if amount > group.armouring[0]:
-        group.armouring = (amount, cast.known.penalty_at_most_dexterity)
+    if amount > group.armouring[0].amount:
+        line = ValueLine(source=cast.label, amount=amount)
+        group.armouring = (line, cast.known.penalty_at_most_dexterity)
 
 
 def _note(effect: CastingEffect, amount: int, cast: Cast) -> str:
@@ -518,7 +521,7 @@ def _reductions(
 ) -> list[DamageReduction]:
     """Cast damage reduction: the best of each type, or two that say they stack
     added together (Light Form: "This stacks with DR from Displacement")."""
-    best: dict[str, DamageReduction] = {}
+    each: list[DamageReduction] = []
     for effect, cast in found:
         for kind in effect.types:
             amount, source = effect.amount(cast.n), cast.label
@@ -529,7 +532,6 @@ def _reductions(
                     amount += other.amount(other_cast.n)
                     source = f"{cast.label} and {other_cast.label}"
 
-            if kind not in best or amount > best[kind].amount:
-                best[kind] = DamageReduction(amount=amount, against=kind, source=source)
+            each.append(DamageReduction(amount=amount, against=kind, source=source))
 
-    return list(best.values())
+    return best_of_each_type(each)

@@ -1,18 +1,25 @@
 """The summary strip and the findings list, worked out from a replay."""
 
+import pytest
+
 from tests.helpers import play, skill
 from tl_character_creator.character import (
     Buy,
     Created,
     EarnCP,
+    Event,
     GuildJoining,
     JoinGuild,
     LeaveGuild,
+    MakeChoice,
     Replayer,
     SpendCP,
 )
+from tl_character_creator.character.abilities import describe_value
 from tl_character_creator.character.state import EventFinding
 from tl_character_creator.engine import CostEngine, Severity, StatPurchase
+from tl_character_creator.engine.context import ChoiceValue
+from tl_character_creator.gui import view
 from tl_character_creator.gui.view import (
     approvals,
     event_title,
@@ -120,6 +127,21 @@ def test_an_approval_no_warning_needs_is_listed(replayer: Replayer, engine: Cost
     ]
 
 
+def test_a_choice_is_titled_as_basics_lists_it():
+    """A guild choice's title has the choice's label and the pick, value too (it
+    had the choice's id and only the option: "Chose towers specialised chain")."""
+    chain = MakeChoice(
+        choice="towers_specialised_chain",
+        value=ChoiceValue(casting_list="Fire", chain="Fire Dart"),
+    )
+    assert event_title(chain) == "Chose Specialised chain: Fire Dart (Fire)"
+
+
+def test_a_value_alone_is_its_level():
+    """A value that is only a level reads as the number ("None level 2")."""
+    assert describe_value(ChoiceValue(level=2)) == "2"
+
+
 def test_titles_name_the_guilds_joined_and_left():
     """The creation's title names the guild it joins; a leaving names the guild
     left (the last one joined), which the event itself doesn't record."""
@@ -169,3 +191,22 @@ def test_a_runs_overspends_are_one_finding(replayer: Replayer):
     assert rows[0].event_title == "Bought 5 life points"
     last = replay.results[6].findings[0].message
     assert rows[0].message == last
+
+
+def test_approvals_work_out_the_titles_once(
+    replayer: Replayer, monkeypatch: pytest.MonkeyPatch
+):
+    """The approved warnings are worked out once for the whole timeline, not again
+    for each event (with about 230 events that took about 72 ms a click)."""
+    calls: list[int] = []
+    titles = view.event_titles
+
+    def counted(events: list[Event]) -> list[str]:
+        """The titles, counting each time they're worked out."""
+        calls.append(len(events))
+        return titles(events)
+
+    monkeypatch.setattr(view, "event_titles", counted)
+    replay = play(replayer, WARRIOR, *(skill(name) for name in ("Ambidexterity",) * 5))
+    view.approvals(replay)
+    assert len(calls) == 1

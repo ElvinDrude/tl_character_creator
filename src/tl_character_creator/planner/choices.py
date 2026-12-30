@@ -29,12 +29,9 @@ from ..engine import (
     Purchase,
     SkillPurchase,
 )
-from ..rules.effects import Choice, ChoiceOption, ChoiceTiming, ValueKind
+from ..rules.effects import Choice, ChoiceOption, ValueKind
 from ..rules.names import chain_title, skill_base_name
 from ..rules.skill_names import ORDER_SKILLS
-
-JOINING = (ChoiceTiming.ON_JOINING, ChoiceTiming.ON_FIRST_JOINING)
-"""Choices made when joining: given on the character's creation."""
 
 
 @dataclass(frozen=True)
@@ -90,7 +87,7 @@ def tried_choices(
     options, or picks naming a skill, with an option that could change a purchase."""
     found: list[Choice] = []
     for choice in engine.declared_choices(guild):
-        joining = choice.made in JOINING and len(choice.options) >= 2
+        joining = choice.made.joining and len(choice.options) >= 2
         skill_pick = choice.value is ValueKind.SKILL and bool(choice.options)
         if (joining or skill_pick) and any(
             covered(option, choice, context, purchases, engine)

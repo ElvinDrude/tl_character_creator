@@ -7,10 +7,9 @@ from collections.abc import Sequence
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import member, piece
+from tests.helpers import member, piece, replay_of
 from tl_character_creator.character import (
     Buy,
-    Character,
     Created,
     Event,
     GuildJoining,
@@ -53,8 +52,7 @@ def replay(
     *events: Event,
 ) -> Replay:
     """Replay a character with this inventory."""
-    character = Character(name="Test", events=[created, *events], inventory=list(items))
-    return replayer.replay(character)
+    return replay_of(replayer, [created, *events], items)
 
 
 def check(

@@ -2,11 +2,13 @@
 edits (undone as any change is), the item card, and the Defence and Weapons tabs'
 lists, diagram and what-if rows."""
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QWidget
 
 from tests.helpers import castings, skill
 from tl_character_creator.character import Replayer
@@ -27,8 +29,10 @@ from tl_character_creator.gui.item_form import ItemForm
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.sheet_page import CaseTable
 from tl_character_creator.gui.window import MainWindow
+from tl_character_creator.rules.castings import CastingType
 from tl_character_creator.rules.equipment import (
     BodyLocation,
+    DamageType,
     ItemUse,
     Material,
     Quality,
@@ -107,6 +111,28 @@ def test_an_item_edited_comes_back_the_same(
     assert form.item_made() == item
 
 
+@pytest.mark.parametrize(
+    "item",
+    [
+        WornItem(
+            name="Ring", castings=[CHARGED.model_copy(update={"entry": "Fire Dart 99"})]
+        ),
+        WornItem(
+            name="Ring", castings=[CHARGED.model_copy(update={"casting_list": "Firee"})]
+        ),
+        WeaponItem(weapon="Claws"),
+    ],
+)
+def test_a_value_the_card_doesnt_offer_is_kept(
+    qapp: object, engine: CostEngine, item: Item
+):
+    """A saved value the card's lists don't offer (a casting or list the rules data
+    doesn't have, claws) is shown and kept as it was: Save swapped it for the
+    list's first (e.g. Fire Dart 99 became Fire Dart 2, Claws became Fist)."""
+    form = ItemForm(item.kind, engine.dataset, item)
+    assert form.item_made() == item
+
+
 def test_armour_needs_a_location(qapp: object, engine: CostEngine):
     """Armour covering nothing is incomplete; its quality's bonus can be spent on
     lowering its penalties only up to what the quality gives (none for Standard)."""
@@ -164,6 +190,60 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
     window.sheet_tabs.setCurrentWidget(window.weapons)
     window.show()  # a sheet page is built once shown
     return window
+
+
+def test_picked_rows_move_with_their_items(window: MainWindow):
+    """A weapon's picked row stays with the weapon when an earlier item is taken
+    out (it moved onto the weapon after it), and goes with its own weapon."""
+    first, second = WeaponItem(weapon="1H Sword"), WeaponItem(weapon="Dagger")
+    for item in (first, second, WeaponItem(weapon="Staff")):
+        window.session.add_item(item)
+
+    window.refresh()
+    sharp = DamageType.SHARP
+    window.weapons.chosen = {(1, sharp): 2, (2, sharp): 1}
+    window.weapons.remove_item.emit(0)
+    assert window.weapons.chosen == {(0, sharp): 2, (1, sharp): 1}
+    window.weapons.remove_item.emit(0)
+    assert window.weapons.chosen == {(0, sharp): 1}
+
+
+def test_another_character_is_shown_afresh(
+    window: MainWindow, replayer: Replayer, tmp_path: Path
+):
+    """Opening another character forgets how the sheet was shown (a filter, the
+    armour row, the weapons' rows): they carried over (e.g. "Nothing matches.")."""
+    other = tmp_path / "other.yaml"
+    new_session(replayer).save(other)
+    window.spells.wanted = CastingType.ARMOURING
+    window.spells.compact = True
+    window.defence.chosen = 1
+    window.weapons.chosen = {(0, DamageType.SHARP): 1}
+    window.open_file(other)
+    assert (window.spells.wanted, window.spells.compact) == (None, False)
+    assert window.defence.chosen == 0
+    assert window.weapons.chosen == {}
+
+
+def test_show_scrolls_to_an_item_on_a_tab_rebuilt_when_shown(
+    window: MainWindow,
+):
+    """Show on an item low on the Defence tab, hidden since a change: the tab is
+    rebuilt as it's shown, and the item is scrolled to once it's laid out (the old
+    scroll position was put back over it)."""
+    for number in range(14):
+        window.session.add_item(WornItem(name=f"Ring {number}", castings=[CHARGED]))
+
+    window.fit_to(QRect(0, 0, 1700, 800))
+    window.refresh()
+    window.session.rename("Hal")
+    window.refresh()  # Defence (hidden behind Weapons) waits to be rebuilt
+    window.show_item(13)
+    QApplication.processEvents()
+    page = window.defence
+    row = next(f for f in page.findChildren(QFrame) if f.property("item") == 13)
+    top = row.mapTo(page.viewport(), QPoint(0, 0)).y()
+    assert 0 <= top < page.viewport().height()
 
 
 def click(page: QWidget, name: str) -> None:
@@ -253,6 +333,29 @@ def test_a_what_if_row_is_shown_on_the_diagram(qapp: object, replayer: Replayer)
     table.selectRow(1)
     chest = location(window, BodyLocation.CHEST).accessibleName()
     assert chest.startswith("Chest: 4 Normal")
+
+
+def test_a_what_if_table_keeps_the_focus_as_rows_are_picked(
+    qapp: object, replayer: Replayer
+):
+    """Down in a what-if table picks the next row, and the table (built again)
+    keeps the focus, so Down goes on to the row after (the focus went to a tab)."""
+    session = Session.new(replayer, "Wren", "Human", ["Mage"])
+    session.set_cp_earned(2000)
+    session.add(*castings("Earth", "Mend (T)", "Iron Skin 2", "Iron Skin 4"))
+    window = MainWindow(session)
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    table = window.defence.findChild(CaseTable)
+    assert table is not None
+    table.setFocus()
+    QTest.keyClick(table, Qt.Key.Key_Down)
+    again = window.defence.findChild(CaseTable)
+    assert again is not None and QApplication.focusWidget() is again
+    QTest.keyClick(again, Qt.Key.Key_Down)
+    picked = window.defence.findChild(CaseTable)
+    assert picked is not None
+    assert picked.selectionModel().selectedRows()[0].row() == 2
 
 
 def test_a_hidden_tab_is_built_when_shown(window: MainWindow):

@@ -8,14 +8,13 @@ from collections.abc import Sequence
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import armour_skill, at, piece, skill
+from tests.helpers import armour_skill, at, piece, sheet_of, skill
 from tl_character_creator.character import (
     Character,
     Created,
     Event,
     GuildJoining,
     Replayer,
-    character_sheet,
 )
 from tl_character_creator.character.armour import ArmourSheet
 from tl_character_creator.character.inventory import ArmourItem, Item
@@ -26,7 +25,6 @@ from tl_character_creator.rules.equipment import BodyLocation, Quality
 from tl_character_creator.rules.skill_names import MasteryStep
 
 WARRIOR = Created(race="Human", classes=["Warrior"], cp=1500)
-STEPS = ["Proficiency", "Specialisation", "Expertise", "Mastery"]
 CHEST = BodyLocation.CHEST
 SHIRT = [BodyLocation.CHEST, BodyLocation.LEFT_ARM, BodyLocation.RIGHT_ARM]
 
@@ -39,8 +37,7 @@ def armour(
     created: Created = WARRIOR,
 ) -> ArmourSheet:
     """The sheet's armour for a timeline and inventory."""
-    character = Character(name="Test", events=[created, *events], inventory=list(items))
-    return character_sheet(replayer.replay(character).state, engine).armour
+    return sheet_of(replayer, engine, [created, *events], items).armour
 
 
 # The rules as data -------------------------------------------------------------------

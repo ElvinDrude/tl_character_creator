@@ -11,6 +11,7 @@ from tl_character_creator.rules.hero_abilities import HeroAbilityExample
 
 from .pages import (
     SnapshotPages,
+    cite_label,
     cite_value,
     definitions,
     text,
@@ -28,7 +29,7 @@ def extract_hero_abilities(pages: SnapshotPages) -> list[HeroAbilityExample]:
             (
                 cite_value(cite)
                 for cite in dd.find_all("cite")
-                if text(cite).rstrip(":").lower() == "cost"
+                if cite_label(cite) == "cost"
             ),
             None,
         )

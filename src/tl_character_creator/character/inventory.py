@@ -6,10 +6,11 @@ has today."""
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NamedTuple
 
 from pydantic import Field, model_validator
 
+from ..rules.castings import CastingLine, CastingList
 from ..rules.dataset import DataSet
 from ..rules.equipment import BodyLocation, ItemUse, Material, Quality, WeaponKind
 from ..rules.frozen import FrozenModel
@@ -212,6 +213,31 @@ Item = Annotated[
     WeaponItem | ArmourItem | ShieldItem | WornItem, Field(discriminator="kind")
 ]
 """Anything the inventory holds."""
+
+
+class HeldCasting(NamedTuple):
+    """An item's casting found in the rules data: its list, its line and place in
+    it, and where it acts (`where_it_acts`)."""
+
+    casting_list: CastingList
+    line: CastingLine
+    place: int
+    """Its place in its line."""
+    acts: Acts
+
+
+def held_casting(item: Item, held: ItemCasting, dataset: DataSet) -> HeldCasting | None:
+    """An item's casting in the rules data, and where it acts by its description's
+    Target (None: the rules don't have its list or entry, a problem on the sheet)."""
+    try:
+        casting_list = dataset.casting_list(held.casting_list)
+        line, index = casting_list.locate(held.entry)
+    except KeyError:
+        return None
+
+    title = line.entries[index].description
+    target = casting_list.description(title).target if title else None
+    return HeldCasting(casting_list, line, index, where_it_acts(item, target, held.use))
 
 
 def unknown_kind(item: Item, dataset: DataSet) -> str | None:

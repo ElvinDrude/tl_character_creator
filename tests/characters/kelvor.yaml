@@ -28,7 +28,7 @@ skills:
   - Fist Proficiency: 4
   - Furs/Leather (upper body) Proficiency to Mastery: {cost: 22, note: "sheet formula 1 + 9 + 12"}
   - Furs/Leather (lower body) Proficiency to Mastery: {cost: 22, note: "sheet formula 1 + 9 + 12"}
-  - Chain (lower body) Proficiency: {cost: 0, free: true, note: "one of the Guards' two free Armour Proficiencies"}
+  - Chain (lower body) Proficiency: {cost: 0, free: guild, note: "one of the Guards' two free Armour Proficiencies"}
   - Ambidexterity: 5
   - Evaluate: 6
   - Combination: 3

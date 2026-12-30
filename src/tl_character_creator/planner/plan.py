@@ -61,7 +61,6 @@ from ..engine import (
     Severity,
     SkillPurchase,
 )
-from ..rules.castings import Availability
 from ..rules.characters import CP_PER_RANK, STARTING_CP
 from ..rules.curation import Curation
 from ..rules.dataset import DataSet
@@ -69,11 +68,8 @@ from ..rules.effects import (
     amount_value,
 )
 from ..rules.frozen import FrozenModel
-from ..rules.guilds import GuildKind
 from ..rules.names import skill_base_name
-from .choices import JOINING, Picks, candidate_picks, tried_choices
-
-"""A new character's CP (Characters page)."""
+from .choices import Picks, candidate_picks, tried_choices
 
 _SETTLE = 6
 """How many times "just enough" CP is replayed before taking what it reached."""
@@ -357,7 +353,7 @@ def _choose(run: _Run, best: _Priced) -> tuple[Picks, _Priced]:
     state = best.replay.state
     context = _context(combination, state.guild_rank or 1, guild)
     for choice in tried_choices(guild, context, best.purchases, engine):
-        if choice.made in JOINING:
+        if choice.made.joining:
             for option in choice.options:
                 trial = picks.with_joining(choice.id, option.label)
                 priced = run.priced(trial)
@@ -465,11 +461,7 @@ def _added(purchases: list[Purchase], wish: Sequence[Purchase]) -> list[str]:
 
 def combinations(dataset: DataSet, engine: CostEngine) -> list[Combination]:
     """Every race and class (or multi-class) in no guild or each legal guild."""
-    guilds = [
-        g
-        for g in dataset.guilds
-        if g.kind is GuildKind.GUILD and g.availability is Availability.PLAYER
-    ]
+    guilds = dataset.player_guilds()
     found: list[Combination] = []
     for race in dataset.races:
         classes = [[c] for c in race.classes]

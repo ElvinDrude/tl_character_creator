@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from tests.helpers import adept, casting, checks, favoured, play
+from tests.helpers import adept, casting, checks, favoured, play, skill
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -21,7 +21,6 @@ from tl_character_creator.character import (
 from tl_character_creator.engine import (
     CostEngine,
     Severity,
-    SkillPurchase,
     WeaponDetail,
 )
 from tl_character_creator.rules import (
@@ -40,10 +39,9 @@ def hero(
     return SpendFavour(boon=HeroAbilityBoon(ability=ability))
 
 
-def weapon(skill: str, kind: str) -> Buy:
+def weapon(name: str, kind: str) -> Buy:
     """Buy a weapon skill of a weapon type."""
-    detail = WeaponDetail(type=WeaponType(kind))
-    return Buy(purchase=SkillPurchase(skill=skill, detail=detail))
+    return skill(name, detail=WeaponDetail(type=WeaponType(kind)))
 
 
 WARRIOR = Created(race="Human", classes=["Warrior"], cp=2000)  # Rank 200: 10 KF

@@ -45,6 +45,16 @@ def chain_and_step(skill: str) -> tuple[str, MasteryStep] | None:
     return None
 
 
+_TRAILING_NUMBER = re.compile(r"(\d+)$")
+
+
+def entry_number(entry: str) -> int | None:
+    """The number a casting's name ends with, if any (e.g. Fire Dart 6: 6; Undead
+    Servant 30: 30; Ignite: None)."""
+    found = _TRAILING_NUMBER.search(entry)
+    return int(found[1]) if found else None
+
+
 @cache  # a pure function of a string, asked for every purchase
 def chain_name(entry: str) -> str:
     """The name shared by every step of a chain, lower-cased, for matching (see

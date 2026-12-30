@@ -94,8 +94,4 @@ class Companion(FrozenModel):
 
     def row(self, ability: CompanionAbility) -> CompanionRow | None:
         """The row for an ability, if the companion has it."""
-        for row in self.rows:
-            if row.ability is ability:
-                return row
-
-        return None
+        return next((row for row in self.rows if row.ability is ability), None)

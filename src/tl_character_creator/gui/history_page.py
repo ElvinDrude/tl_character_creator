@@ -20,8 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..character import Replay
-from ..engine import Severity
-from .view import HistoryRow, history_rows
+from .view import HistoryRow, counts_text, history_rows
 
 COLUMNS = ("#", "Event", "CP", "Spent so far", "Findings")
 """The table's columns. There's no Rank: CP earned are the creation's, so every
@@ -62,10 +61,12 @@ class HistoryPage(QWidget):
         self._remove = _button("Remove", "Remove the event from the timeline")
         self._free = _button(
             "Take free",
-            "Make the skill bought one of its guild's free skills (e.g. a Warden's "
-            "Armour Proficiency bought with CP): no CP",
+            "Make the skill one of its guild's free skills (e.g. a Warden's Armour "
+            "Proficiency bought with CP, or granted free for another reason): no CP",
         )
         self._rows: list[HistoryRow] = []
+        self._moved: int | None = None
+        """The new place of the first event of a row just moved, to select it."""
         self._show.clicked.connect(self._show_selected)
         self._up.clicked.connect(lambda: self._move(-1))
         self._down.clicked.connect(lambda: self._move(1))
@@ -106,17 +107,20 @@ class HistoryPage(QWidget):
             self._table.selectRow(row)
 
     def show_history(self, replay: Replay) -> None:
-        """Show the timeline (keeping the selection where it was)."""
+        """Show the timeline, keeping the selection where it was (or on the row
+        just moved, wherever it is now: rows of one stat's points merge)."""
         selected = self.selected()
         self._rows = history_rows(replay)
+        if self._moved is not None:
+            moved, self._moved = self._moved, None
+            selected = next(
+                (n for n, row in enumerate(self._rows) if moved in row.indexes),
+                selected,
+            )
+
         self._table.setRowCount(len(self._rows))
         for row, shown in enumerate(self._rows):
-            counts = shown.counts
-            found = ", ".join(
-                f"{counts[s]} {s.value}{'s' if counts[s] != 1 else ''}"
-                for s in Severity
-                if counts.get(s)
-            )
+            found = counts_text(shown.counts)
             cells = (str(row), shown.title, _cost(shown.cost), str(shown.spent), found)
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
@@ -148,17 +152,20 @@ class HistoryPage(QWidget):
         self.show_event.emit(self._rows[self.selected()].indexes[0])
 
     def _remove_selected(self) -> None:
-        """Remove the selected row's events (all a run's points)."""
-        self.remove.emit(list(self._rows[self.selected()].indexes))
+        """Remove the selected row's events (all a run's points), leaving nothing
+        selected (the row after it was, so a second click removed it too)."""
+        indexes = list(self._rows[self.selected()].indexes)
+        self._table.clearSelection()
+        self.remove.emit(indexes)
 
     def _move(self, by: int) -> None:
         """Move the selected row past its neighbour (a run moves as one), and keep
-        it selected."""
+        it selected (found by its first event's new place, once shown)."""
         row = self.selected()
         blocks = [r.indexes for r in self._rows]
         blocks.insert(row + by, blocks.pop(row))
+        self._moved = sum(len(block) for block in blocks[: row + by])
         self.reorder.emit([i for block in blocks for i in block])
-        self.select(row + by)
 
     def _enable(self) -> None:
         """Offer what can be done with the event selected: the creation can't be

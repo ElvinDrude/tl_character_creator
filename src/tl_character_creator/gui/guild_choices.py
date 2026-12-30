@@ -9,14 +9,14 @@ from __future__ import annotations
 from pydantic import Field
 
 from ..character import MakeChoice, Replay
+from ..character.abilities import describe_value
 from ..character.gladiator_points import daily_power_armour, gladiator_points
 from ..engine import CostEngine
-from ..engine.context import ChoiceValue
 from ..rules.effects import Choice, ChoiceTiming, DailyPowerArmour, ValueKind
 from ..rules.frozen import FrozenModel
 
-JOINING_TIMES = (ChoiceTiming.ON_JOINING, ChoiceTiming.ON_FIRST_JOINING)
-"""Choices made on joining, asked for on the guild card instead."""
+MOST_AMOUNT = 100
+"""The largest number a guild choice sets (e.g. Daily Power Armour, a level)."""
 
 REPEATED = (ChoiceTiming.EACH_TIME, ChoiceTiming.ANY_TIME)
 """Choices picked again and again (each time a bonus comes round, or whenever it
@@ -75,21 +75,30 @@ def choice_label(choice: str) -> str:
 def guild_choices(replay: Replay, engine: CostEngine, joined: int) -> list[GuildChoice]:
     """The choices the current guild offers after joining (none outside a
     guild), only those for the member's subtype (a Tree Druid has no animal to
-    choose), with the picks made since it was joined (at event `joined`)."""
+    choose), with the picks made since it was joined (at event `joined`). An
+    OutKingdom character's class section stands in for a guild, with its choices
+    made on joining too (e.g. an Amazon's Fabled Enemy): it has no guild card,
+    and the replay takes them as picks like the rest."""
     state = replay.state
-    if state.guild is None:
+    section = engine.class_section(state.context())
+    if section is not None:
+        guild, subtype, guild_rank = section, None, state.guild_rank or state.rank
+    elif state.guild is not None:
+        guild, subtype = state.guild.guild, state.guild.subtype
+        guild_rank = state.guild_rank or 1
+    else:
         return []
 
     classes = set(state.classes)
     found: list[GuildChoice] = []
-    for choice in engine.declared_choices(state.guild.guild):
-        if choice.made in JOINING_TIMES:
-            continue
+    for choice in engine.declared_choices(guild):
+        if choice.made.joining and section is None:
+            continue  # made on the guild card
 
-        if choice.subtypes and state.guild.subtype not in choice.subtypes:
+        if choice.subtypes and subtype not in choice.subtypes:
             continue  # another part of the guild's (e.g. an Animal Druid's animal)
 
-        why_not = _why_not(choice, state.guild_rank or 1, state.rank, classes)
+        why_not = _why_not(choice, guild_rank, state.rank, classes)
         picks = _picks(replay, choice.id, joined)
         amount, note = _amount(choice, replay, engine, picks)
         found.append(
@@ -99,11 +108,7 @@ def guild_choices(replay: Replay, engine: CostEngine, joined: int) -> list[Guild
                 timing=TIMINGS.get(choice.made, choice.made.value),
                 offered=why_not is None,
                 why_not=why_not,
-                options=[
-                    o.label
-                    for o in choice.options
-                    if not o.classes or set(o.classes) & classes
-                ],
+                options=[o.label for o in choice.options if o.open_to(state.classes)],
                 value=choice.value,
                 repeated=choice.made in REPEATED,
                 picks=picks,
@@ -174,25 +179,6 @@ def pick_text(event: MakeChoice) -> str:
     """A pick's option and value in words (e.g. "Bear", "Fire Dart (Fire)")."""
     parts = [event.option] if event.option else []
     if event.value is not None:
-        parts.append(value_text(event.value))
+        parts.append(describe_value(event.value))
 
     return ": ".join(parts) or "(nothing chosen)"
-
-
-def value_text(value: ChoiceValue) -> str:
-    """A pick's value in words: its text, skill, chain (with its list) or level."""
-    if value.chain is not None:
-        return f"{value.chain} ({value.casting_list})"
-
-    if value.skill is not None:
-        level = f" {value.level}" if value.level is not None else ""
-        listed = f" ({value.casting_list})" if value.casting_list else ""
-        return f"{value.skill}{listed}{level}"
-
-    if value.text is not None:
-        return value.text if value.level is None else f"{value.text} {value.level}"
-
-    if value.casting_list is not None:
-        return f"{value.casting_list} level {value.level}"
-
-    return str(value.level)

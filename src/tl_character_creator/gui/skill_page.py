@@ -16,7 +16,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
-    QComboBox,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -32,7 +31,6 @@ from ..character import Buy, GrantFree
 from ..character.identity import normalise
 from ..engine import Purchase, StatPurchase
 from ..rules.castings import CastingKind
-from ..rules.paths import NATURE, PATHS
 from ..rules.stats import Stat, ThresholdStat
 from .catalogue import (
     CastingChoice,
@@ -41,17 +39,19 @@ from .catalogue import (
     StatRow,
     Step,
     StepStatus,
+    cost_text,
+    finding_lines,
     tab_title,
 )
 from .choice_rows import ChoiceRow, RowKind, Uses
+from .combos import path_box, picked_path
 from .flashing import flash
 from .flow import flow_widget
 from .glyphs import DASH, ELLIPSIS, LOCKED_SAMPLE, MINUS, NEXT_SAMPLE, TIMES
 from .level_grid import LevelGrid
+from .page_parts import heading, page_body
 from .step_button import TAG_RISE, StepButton
 from .style import OWNED_COLOUR, accent_line
-
-NO_PATH = f"Choose a Path{ELLIPSIS}"
 
 NAME_WIDTH = 200
 """Width of the ladders' name column, in pixels."""
@@ -59,9 +59,6 @@ NAME_WIDTH = 200
 USES_GAP = 14
 """Between one thing's uses (with its - and +) and the next's, so that its + and
 the next one's - don't run together (pixels)."""
-
-PAGE_MARGIN = 16
-"""A page's margin at the left and right, in pixels."""
 
 STAT_STEPS: dict[ThresholdStat, tuple[int, ...]] = {
     Stat.LIFE: (1, 3),
@@ -77,8 +74,11 @@ class Place:
     """Where a skill page is: kept across a refresh, which rebuilds the page."""
 
     scroll: int
-    focused: str | None
-    """The accessible name of the step focused (e.g. "Staff Specialisation")."""
+    focused: Purchase | str | None
+    """What was focused: a step (or a stat's points, an owned choice) by what it
+    stands for, as names can repeat (e.g. a spell and a skill both "Transcend
+    Armour 1"), or another button by its accessible name (e.g. "Add Favoured
+    Weapon")."""
 
 
 class SkillPage(QScrollArea):
@@ -131,18 +131,13 @@ class SkillPage(QScrollArea):
     def show_tab(self, tab: SkillTab) -> None:
         """Show this tab's ladders (replacing what was shown)."""
         self._targets: list[tuple[Purchase, QWidget]] = []
-        body = QWidget()
-        layout = QVBoxLayout(body)
-        layout.setContentsMargins(PAGE_MARGIN, 12, PAGE_MARGIN, 16)
-        title = QLabel(tab_title(tab.category))
-        title.setObjectName("pageTitle")
-        layout.addWidget(title)
+        body, layout = page_body(tab_title(tab.category))
         layout.addWidget(_legend(self.palette()))
         if tab.kind is CastingKind.MIRACLE:
-            layout.addWidget(self._path_picker(tab.path))
+            layout.addWidget(self._path_picker(tab.created_path))
 
         if tab.kind is not None:
-            layout.addWidget(_heading(f"Other {tab.category.lower()} skills"))
+            layout.addWidget(heading(f"Other {tab.category.lower()} skills"))
 
         layout.addLayout(self._grid(tab.ladders, tab.stats, tab.choice_rows))
         if tab.kind is None:
@@ -179,7 +174,7 @@ class SkillPage(QScrollArea):
         """A tab's sections, each under its heading: a casting tab's chosen list,
         or the Traps (castings and traps in level columns)."""
         for section in tab.sections:
-            layout.addWidget(_heading(section.title))
+            layout.addWidget(heading(section.title))
             if section.note:
                 note = QLabel(section.note)
                 note.setObjectName("muted")
@@ -192,17 +187,10 @@ class SkillPage(QScrollArea):
                 layout.addLayout(self._grid(section.ladders, []))
 
     def _path_picker(self, path: str | None) -> QWidget:
-        """The Path followed: picking one sets it from creation (as in Basics)."""
-        box = QComboBox()
-        box.setAccessibleName("Path")
-        box.addItems([NO_PATH, *PATHS, NATURE])
-        box.setCurrentText(path or NO_PATH)
-        box.activated.connect(
-            lambda: self.path.emit(
-                None if box.currentText() == NO_PATH else box.currentText()
-            )
-        )
-        label = QLabel("Path")
+        """The Path followed from creation, as in Basics: picking one sets it."""
+        box = path_box(path)
+        box.activated.connect(lambda: self.path.emit(picked_path(box)))
+        label = QLabel("Path at creation")
         label.setObjectName("ladderName")
         label.setMinimumWidth(NAME_WIDTH)
         return flow_widget([label, box])
@@ -231,7 +219,7 @@ class SkillPage(QScrollArea):
         """Casting lines in level columns (`LevelGrid`)."""
         lines = [
             (
-                _name(ladder.title, ladder.note),
+                _name(ladder.title, ladder.note, locked_reason(ladder)),
                 [self._step(ladder, i) for i in range(len(ladder.steps))],
             )
             for ladder in ladders
@@ -247,7 +235,10 @@ class SkillPage(QScrollArea):
         """Ladders, stat rows and choice rows, each a name and its steps, with a
         faint rule between rows (a ladder may wrap onto several lines)."""
         rows: list[tuple[QLabel, QWidget]] = [
-            (_name(ladder.title, ladder.note), self._ladder(ladder))
+            (
+                _name(ladder.title, ladder.note, locked_reason(ladder)),
+                self._ladder(ladder),
+            )
             for ladder in ladders
         ]
         rows += [(_name(stat.title, None), self._stat(stat)) for stat in stats]
@@ -280,7 +271,8 @@ class SkillPage(QScrollArea):
             buttons += [self._uses(uses) for uses in row.uses]
 
         for bought in [] if row.repeated else row.bought:
-            button = StepButton(bought.label, f"{bought.cost} CP", "")
+            paid = "free" if bought.free or not bought.cost else f"{bought.cost} CP"
+            button = StepButton(bought.label, paid, "")
             button.setProperty("status", "owned")
             button.setAccessibleName(bought.name)
             self._targets.append((bought.purchase, button))
@@ -359,11 +351,12 @@ class SkillPage(QScrollArea):
             return Place(scroll=0, focused=None)
 
         focused = QApplication.focusWidget()
-        name = None
+        found: Purchase | str | None = None
         if isinstance(focused, QToolButton) and self.isAncestorOf(focused):
-            name = focused.accessibleName()
+            shown = (p for p, widget in self._targets if widget is focused)
+            found = next(shown, focused.accessibleName())
 
-        return Place(scroll=self.verticalScrollBar().value(), focused=name)
+        return Place(scroll=self.verticalScrollBar().value(), focused=found)
 
     def can_reveal(self, purchase: Purchase) -> bool:
         """Whether this page shows `purchase` (a step, or a stat's points)."""
@@ -402,11 +395,17 @@ class SkillPage(QScrollArea):
         position, and the same step focused. The scrolling waits until the page has
         been laid out."""
         self.ensure_loaded()
-        if place.focused is not None:
-            for button in self.findChildren(QToolButton):
-                if button.accessibleName() == place.focused:
-                    button.setFocus(Qt.FocusReason.OtherFocusReason)
-                    break
+        if isinstance(place.focused, str):
+            buttons = self.findChildren(QToolButton)
+            named = (b for b in buttons if b.accessibleName() == place.focused)
+            found = next(named, None)
+        elif place.focused is not None:
+            found = self._target(place.focused)
+        else:
+            found = None
+
+        if found is not None:
+            found.setFocus(Qt.FocusReason.OtherFocusReason)
 
         bar = self.verticalScrollBar()
         bar.setValue(place.scroll)
@@ -420,12 +419,17 @@ class SkillPage(QScrollArea):
     def _step(self, ladder: Ladder, index: int) -> StepButton:
         """One step's button: what it is, what it costs, and what a click does."""
         step = ladder.steps[index]
-        cost = DASH if step.cost is None else f"{step.cost} CP"
-        if step.free is not None:
+        cost = cost_text(step.cost)
+        if step.free is not None:  # not priced: free if it can be taken now
+            cost = "free" if step.status is StepStatus.AVAILABLE else DASH
+        elif step.owned and step.cost == 0:
             cost = "free"
 
         label = step.label or ("Owned" if step.owned else "Buy")
-        button = StepButton(label, cost, step.tag, step.level)
+        # a ladder saying why it's locked needs no LOCK on its steps (nothing above
+        # a locked step can be bought; each step's tooltip has its own reason)
+        said = step.tag == "LOCK" and locked_reason(ladder) is not None
+        button = StepButton(label, cost, "" if said else step.tag, step.level)
         button.setProperty("status", _status_property(ladder, index))
         button.setToolTip(_tooltip(ladder, index))
         button.setAccessibleName(step.name)
@@ -468,6 +472,7 @@ class SkillPage(QScrollArea):
         """A button removing the last `count` points bought (if there are as
         many)."""
         button = QToolButton()
+        button.setObjectName("statStep")
         button.setText(f"{MINUS}{count}")
         button.setAccessibleName(f"{stat.title}: {count} less")
         button.setToolTip(f"Remove the last {_points(count)} bought.")
@@ -479,6 +484,7 @@ class SkillPage(QScrollArea):
     def _more(self, stat: StatRow, count: int) -> QToolButton:
         """A button buying `count` more points, with their total price."""
         button = QToolButton()
+        button.setObjectName("statStep")
         button.setText(f"+{count}")
         button.setAccessibleName(f"{stat.title}: {count} more")
         total = stat.cost_of(count)
@@ -503,13 +509,14 @@ def _legend(palette: QPalette) -> QLabel:
         f"{NEXT_SAMPLE} Next</span>"
     )
     legend = QLabel(
-        f"{owned} &nbsp; {next_} &nbsp; {LOCKED_SAMPLE} Locked. &nbsp; Tags: REF "
-        "needs the Character Ref, ! needs approval, R40 needs Rank 40. Click a later "
-        "step to buy every step up to it, or an owned step to remove it and those "
-        "above."
+        f"{owned} &nbsp; {next_} &nbsp; {LOCKED_SAMPLE} Locked &nbsp; REF: ask the "
+        "Character Ref &nbsp; !: needs approval &nbsp; R40: needs Rank 40"
     )
     legend.setObjectName("muted")
-    legend.setWordWrap(True)
+    legend.setToolTip(  # how a click works: on each step's tooltip too
+        "Click a later step to buy every step up to it, or an owned step to remove "
+        "it and those above."
+    )
     return legend
 
 
@@ -531,15 +538,6 @@ def _levelled(ladders: list[Ladder]) -> bool:
     )
 
 
-def _heading(text: str) -> QLabel:
-    """A heading over a section of the page: semibold and muted, so the ladders
-    lead (sentence case: all-capital labels read as template chrome; design
-    guidance)."""
-    label = QLabel(text)
-    label.setObjectName("sectionTitle")
-    return label
-
-
 def _rule() -> QFrame:
     """A faint line between two rows."""
     rule = QFrame()
@@ -548,15 +546,34 @@ def _rule() -> QFrame:
     return rule
 
 
-def _name(title: str, note: str | None) -> QLabel:
-    """A ladder's name, with its cost formula under it (muted) if it has one."""
+def _name(title: str, note: str | None, locked: str | None = None) -> QLabel:
+    """A ladder's name, with its cost formula under it (muted) if it has one, and
+    why it's locked if it is (`locked_reason`)."""
     muted = QApplication.palette().color(QPalette.ColorRole.PlaceholderText).name()
-    formula = f"<br><span style='color:{muted}; font-weight:400'>{note}</span>"
-    label = QLabel(title if note is None else f"{title}{formula}")
+    lines = [escape(title)]
+    lines += [note] if note is not None else []
+    lines += [f"Locked: {escape(locked)}"] if locked is not None else []
+    under = "<br>".join(
+        f"<span style='color:{muted}; font-weight:400'>{line}</span>"
+        for line in lines[1:]
+    )
+    label = QLabel("<br>".join([lines[0], under]) if under else lines[0])
     label.setObjectName("ladderName")
     label.setWordWrap(True)
     label.setMaximumWidth(NAME_WIDTH)
     return label
+
+
+def locked_reason(ladder: Ladder) -> str | None:
+    """Why a ladder can't be gone up, said once beside its name: the first block of
+    its lowest step not owned, if that's locked other than by Rank (its steps then
+    drop their LOCK tags, keeping their Rank ones: e.g. Creature Lore, needing
+    Recognise Creature Specialisation)."""
+    step = next((s for s in ladder.steps if not s.owned), None)
+    if step is None or step.tag != "LOCK" or not step.blocks:
+        return None
+
+    return step.blocks[0]
 
 
 def _points(count: int) -> str:
@@ -579,6 +596,9 @@ def _status_property(ladder: Ladder, index: int) -> str:
 
     if step.status is StepStatus.LOCKED:
         return "locked"
+
+    if not any(s.owned for s in ladder.steps):  # not started: nothing is next
+        return "available"
 
     first = next((i for i, s in enumerate(ladder.steps) if not s.owned), None)
     return "next" if index == first else "available"
@@ -604,21 +624,22 @@ def _tooltip(ladder: Ladder, index: int) -> str:
         wanted = ladder.to_buy(index)
         free = [isinstance(e, GrantFree) for e in ladder.events(index)]
         taken = list(zip(wanted, free, strict=True))
-        total = sum(s.cost or 0 for s, is_free in taken if not is_free)
+        paid = [s.paid(is_free) for s, is_free in taken]  # None: can't be priced
+        total = cost_text(None if None in paid else sum(p or 0 for p in paid))
         if len(wanted) > 1:
             parts = " + ".join(
-                f"{s.label} {'free' if is_free else s.cost}" for s, is_free in taken
+                f"{s.label} {'free' if is_free else cost_text(p)}"
+                for (s, is_free), p in zip(taken, paid, strict=True)
             )
-            lines.append(f"Click to buy {parts} = {total} CP.")
+            lines.append(f"Click to buy {parts} = {total}.")
         elif wanted and free[0]:
             lines.append("Click to take it free.")
         elif wanted:
-            lines.append(f"Click to buy it: {total} CP.")
+            lines.append(f"Click to buy it: {total}.")
         else:
             lines.append("A step below it is locked.")
 
         lines += [_free_line(s) for s, is_free in taken if is_free]
 
-    lines += [f"Blocked: {b}" for b in step.blocks]
-    lines += [f"Needs approval: {w}" for w in step.warnings]
+    lines += finding_lines(step.blocks, step.warnings)
     return "<br>".join(lines)

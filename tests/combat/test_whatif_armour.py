@@ -5,7 +5,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from tests.helpers import at, castings, sheet_of, skill
+from tests.helpers import armour_skill, at, castings, sheet_of, skill
 from tl_character_creator.character import (
     Buy,
     Created,
@@ -15,8 +15,7 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.inventory import ArmourItem
 from tl_character_creator.character.whatif import ArmourCase, BestFor
-from tl_character_creator.engine import CostEngine, SkillPurchase
-from tl_character_creator.engine.details import ArmourDetail
+from tl_character_creator.engine import CostEngine
 from tl_character_creator.rules.equipment import BodyLocation, Quality
 
 CHEST = BodyLocation.CHEST
@@ -28,8 +27,7 @@ EARTH_MAGE = Created(race="Human", classes=["Mage"], cp=2000)
 
 def proficiency(chain: str) -> Buy:
     """An armour chain's Proficiency (layer 1)."""
-    detail = ArmourDetail(layer=1)
-    return Buy(purchase=SkillPurchase(skill=f"{chain} Proficiency", detail=detail))
+    return armour_skill(chain, 1)[0]
 
 
 def chain(casting_list: str, name: str, *numbers: int) -> list[Buy]:

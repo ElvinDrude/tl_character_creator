@@ -27,7 +27,8 @@ from .pages import (
     SnapshotPages,
     cells,
     own_text,
-    table_after,
+    required_table_after,
+    text,
 )
 
 SYSTEM_PAGE = "The System"
@@ -194,7 +195,7 @@ _SHIELD_BREAKAGE = re.compile(
 def extract_shield_breakage(pages: SnapshotPages) -> int:
     """A shield's base Breakage Value: "If an attack does more than 12 points of Normal
     damage, it will break any shield that it strikes"."""
-    words = " ".join(pages.soup(SYSTEM_PAGE).get_text().split())
+    words = text(pages.soup(SYSTEM_PAGE))
     match = _SHIELD_BREAKAGE.search(words)
     if match is None:
         raise ValueError(f"{SYSTEM_PAGE}: no shield breakage")
@@ -214,11 +215,8 @@ def extract_quality(pages: SnapshotPages) -> QualityBonuses:
 
 def _table_after(soup: BeautifulSoup, heading_id: str) -> Tag:
     """The first table after a heading."""
-    table = table_after(soup, heading_id)
-    if table is None:
-        raise ValueError(f"{SYSTEM_PAGE}: no table after #{heading_id}")
-
-    return table
+    missing = f"{SYSTEM_PAGE}: no table after #{heading_id}"
+    return required_table_after(soup, heading_id, missing)
 
 
 def _quality(table: Tag) -> dict[Quality, int]:

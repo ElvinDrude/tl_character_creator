@@ -103,11 +103,10 @@ def write_yaml(path: Path, data: Any, header: str = "", width: int = 88) -> None
     path.write_text(header + yaml_text(data, width), encoding="utf-8")
 
 
-def _slug(name: str) -> str:
-    """File name stem for a race or list name.
-
-    E.g. "Half-Elf" → "half-elf", "Healers (Life)" → "healers-life".
-    """
+def slug(name: str) -> str:
+    """A name as a file name part: a race's, a list's (e.g. "Half-Elf" →
+    "half-elf", "Healers (Life)" → "healers-life"), or a rules page's title
+    ("Skills (New)" → "skills-new")."""
     return "-".join("".join(c if c.isalnum() else " " for c in name.lower()).split())
 
 
@@ -133,7 +132,7 @@ def save_dataset(dataset: DataSet, directory: Path) -> None:
         )
         folder = directory / section
         folder.mkdir(parents=True, exist_ok=True)
-        stems = [_slug(item.name) for item in items]
+        stems = [slug(item.name) for item in items]
         header[files_key] = stems
         for stem, item in zip(stems, items, strict=True):
             write_yaml(

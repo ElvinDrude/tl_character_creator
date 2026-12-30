@@ -75,8 +75,10 @@ CURATED_GUILDS = [
 
 
 def guild_curation(curation: Curation, name: str) -> GuildCuration:
-    """The curated effects of one guild."""
-    return next(g for g in curation.guilds if g.guild == name)
+    """The curated effects of one guild (curated: the test fails otherwise)."""
+    found = curation.guild(name)
+    assert found is not None, f"{name} isn't curated"
+    return found
 
 
 def test_bundled_overlay_has_nothing_stale_or_invalid(

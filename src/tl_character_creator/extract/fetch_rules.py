@@ -24,6 +24,7 @@ from typing import NamedTuple
 from bs4 import BeautifulSoup, Tag
 from markdownify import markdownify
 
+from ..rules.loading import slug
 from .pages import (
     NEW_SUFFIX,
     RULES_DIR,
@@ -59,11 +60,6 @@ def page_id(href: str) -> int | None:
     """The site's page id in a link ("/pages/799" -> 799), if it is a page link."""
     m = re.search(r"/pages/(\d+)", href)
     return int(m.group(1)) if m else None
-
-
-def slug(title: str) -> str:
-    """A page title as a file name part: "Skills (New)" -> "skills-new"."""
-    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
 def norm(title: str) -> str:

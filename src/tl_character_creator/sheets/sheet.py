@@ -38,10 +38,14 @@ from __future__ import annotations
 
 import difflib
 import re
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
+from typing import NamedTuple
 
 from pydantic import ConfigDict, Field, field_validator
 
+from ..character.events import FreeSource
 from ..engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -81,7 +85,7 @@ from ..rules.paths import (
     casting_order,
 )
 from ..rules.skill_names import ORDER_SKILLS, RUNE_SKILLS, SkillName, chain_step
-from ..rules.stats import THRESHOLD_SKILLS
+from ..rules.stats import THRESHOLD_STATS
 from ..rules.weapons import WeaponType, weapon_types
 
 
@@ -92,11 +96,22 @@ class Line(FrozenModel):
     cost: int | None = None
     """The cost written on the sheet (None: not recorded)."""
     note: str | None = None
-    free: bool = False
-    """Granted for nothing (e.g. a guild's free skill): not priced."""
+    free: FreeSource | None = None
+    """Granted for nothing, and by what: `free: guild` (e.g. the Wardens' Armour
+    Proficiency), `free: background`, or `free: true` for anything else (`other`).
+    Not priced."""
     differs: str | None = None
     """Why the recorded cost is known to differ from the app's (a mistake on the
     sheet, an old cost, an off-rules adjustment, ...)."""
+
+    @field_validator("free", mode="before")
+    @classmethod
+    def _free_source(cls, value: object) -> object:
+        """`free: true` is a skill granted for another reason; `false`, not free."""
+        if value is True:
+            return FreeSource.OTHER
+
+        return None if value is False else value
 
 
 def _lines(value: object) -> list[Line]:
@@ -267,6 +282,42 @@ def companion_price(text: str, sheet: Sheet, dataset: DataSet) -> int:
     raise SheetError(f"{text!r}: a {sheet.class_} has no companion with {ability}")
 
 
+class PurchaseLine(NamedTuple):
+    """A line bought on a sheet: its section ("skills", or a list's name), the line,
+    and how to read its purchases (which raises a `SheetError`, `KeyError` ... for
+    a line that can't be read)."""
+
+    section: str
+    line: Line
+    read: Callable[[], list[Purchase]]
+
+
+def purchase_lines(sheet: Sheet, dataset: DataSet) -> list[PurchaseLine]:
+    """The skills, then the spells and miracles, line by line."""
+    race = dataset.race(sheet.race)
+    found = [
+        PurchaseLine("skills", line, partial(skill_purchases, line.text, sheet, race))
+        for line in sheet.skills
+    ]
+    for lists in (sheet.spells, sheet.miracles):
+        for list_name, lines in lists.items():
+            found += [
+                PurchaseLine(
+                    list_name,
+                    line,
+                    partial(_casting_purchases, list_name, line.text, dataset),
+                )
+                for line in lines
+            ]
+
+    return found
+
+
+def _casting_purchases(list_name: str, text: str, dataset: DataSet) -> list[Purchase]:
+    """A casting line's purchase, as a list (`casting_purchase`)."""
+    return [casting_purchase(list_name, text, dataset)]
+
+
 def skill_purchases(text: str, sheet: Sheet, race: Race) -> list[Purchase]:
     """The purchases one skill line stands for."""
     details = _DETAIL.findall(text)
@@ -333,11 +384,11 @@ def _level_purchase(
     name: str, level: int, detail: str | None, sheet: Sheet, race: Race
 ) -> Purchase:
     """One level (or threshold point) of a skill."""
-    for stat, skill in THRESHOLD_SKILLS.items():
-        if skill_base_name(name) == skill:
-            return StatPurchase(stat=stat, bought_before=level - 1)
-
     base = skill_base_name(name)
+    stat = THRESHOLD_STATS.get(base)
+    if stat is not None:
+        return StatPurchase(stat=stat, bought_before=level - 1)
+
     casting_list = None
     if base in ORDER_SKILLS:
         if detail is None:

@@ -3,10 +3,8 @@ it changes, priced by the thresholds of the Gladiator's physical stats (R232); t
 points left on Temporary Power Armour or Toughness in the armour what-if, and on weapon
 boosts; no other Power armour for a Gladiator (R233)."""
 
-from tests.helpers import skill
+from tests.helpers import play, skill, state_of
 from tl_character_creator.character import (
-    Character,
-    CharacterState,
     Created,
     Event,
     GuildJoining,
@@ -42,19 +40,11 @@ def daily(*amounts: int) -> list[Event]:
     ]
 
 
-def state_of(
-    replayer: Replayer, events: list[Event], *items: WeaponItem
-) -> CharacterState:
-    """The state after a timeline, with this inventory."""
-    character = Character(name="Test", events=events, inventory=list(items))
-    return replayer.replay(character).state
-
-
 def sheet(
     replayer: Replayer, engine: CostEngine, amount: int, *items: WeaponItem
 ) -> CharacterSheet:
     """The sheet of a Gladiator with this much Daily Power Armour picked."""
-    state = state_of(replayer, [GLADIATOR, *daily(amount)], *items)
+    state = state_of(replayer, [GLADIATOR, *daily(amount)], items)
     return character_sheet(state, engine)
 
 
@@ -112,7 +102,7 @@ def test_daily_power_armour_on_the_sheet(
 def test_the_latest_pick_counts(replayer: Replayer, engine: CostEngine) -> None:
     """ "The amount may be changed at dawn or during trancing": a new pick replaces the
     old one."""
-    replay = replayer.replay(Character(name="Test", events=[GLADIATOR, *daily(1, 2)]))
+    replay = play(replayer, GLADIATOR, *daily(1, 2))
     assert all(not r.blocked for r in replay.results)
     assert daily_power_armour(replay.state, engine).power.amount == 2
 
@@ -142,7 +132,7 @@ def test_daily_power_armour_is_a_gladiators(
     """A character who isn't a Gladiator can't pick it (a block), and has no Daily
     Power Armour."""
     warrior = Created(race="Human", classes=["Warrior"], cp=300)
-    replay = replayer.replay(Character(name="Test", events=[warrior, *daily(1)]))
+    replay = play(replayer, warrior, *daily(1))
     assert replay.results[1].blocked
     assert daily_power_armour(replay.state, engine).power.amount == 0
 

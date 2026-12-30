@@ -11,7 +11,7 @@ bonuses:
     effects:
       - type: free_skill
         skills: {names: [Read/Write Path Runes]}
-        condition: Freedom runes
+        casting_list: Freedom
 
   - text: "They can learn Read/Write Path Runes for all Paths and buy them at half cost."
     effects:

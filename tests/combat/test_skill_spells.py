@@ -28,19 +28,23 @@ from tl_character_creator.rules.casting_effects import (
     skill_candidates,
 )
 from tl_character_creator.rules.equipment import ShieldSize
-from tl_character_creator.rules.skill_names import MasteryStep, step_number
+from tl_character_creator.rules.skill_names import MasteryStep, chain_step, step_number
 from tl_character_creator.rules.weapons import WeaponType
 
 BLADESINGER = Created(
     race="Elf", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Bladesingers")
 )
-STEPS = ["Proficiency", "Specialisation", "Expertise"]
+STEPS = list(MasteryStep)[:3]
 
 
 def spells(chain: str, steps: int) -> list[Buy]:
     """A Spellsword skill spell's first steps ("1H Weapon Proficiency" ...)."""
     return [
-        Buy(purchase=CastingPurchase(casting_list="Spellsword", entry=f"{chain} {s}"))
+        Buy(
+            purchase=CastingPurchase(
+                casting_list="Spellsword", entry=chain_step(chain, s)
+            )
+        )
         for s in STEPS[:steps]
     ]
 
@@ -111,7 +115,7 @@ def test_the_spell_doesnt_lower_the_characters_own_step(
     no what-if row with castings."""
     detail = WeaponDetail(type=WeaponType.ONE_HANDED_SHARP)
     own = [
-        Buy(purchase=SkillPurchase(skill=f"1H Weapon {step}", detail=detail))
+        Buy(purchase=SkillPurchase(skill=chain_step("1H Weapon", step), detail=detail))
         for step in STEPS
     ]
     sword = WeaponItem(weapon="1H Sword")

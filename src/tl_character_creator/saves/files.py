@@ -153,9 +153,18 @@ def save_text(save: SaveFile) -> str:
 
 
 def save_character(character: Character, path: Path, replayer: Replayer) -> SaveFile:
-    """Save a character to a file, returning what was saved."""
+    """Save a character to a file, returning what was saved. It's written beside
+    the file first, then takes its place, so a write that fails part way (e.g. a
+    full disk) leaves the file saved before as it was."""
     save = save_file(character, replayer)
-    path.write_text(save_text(save), encoding="utf-8")
+    writing = path.with_name(f".{path.name}.saving")
+    try:
+        writing.write_text(save_text(save), encoding="utf-8")
+        writing.replace(path)
+    except BaseException:
+        writing.unlink(missing_ok=True)
+        raise
+
     return save
 
 

@@ -345,10 +345,8 @@ class AccessChecker(RulesView):
             and e.effect.casting_list == casting_list.name
             for e in effects
         )
-        member = (
-            section is not None
-            and section.curation.guild == casting_list.guild
-            and casting_list.guild_subtype in (None, section.membership.subtype)
+        member = section is not None and casting_list.taught_by(
+            section.curation.guild, section.membership.subtype
         )
         if granted or member:
             return []

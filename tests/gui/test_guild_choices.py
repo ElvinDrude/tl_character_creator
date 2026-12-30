@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QSpinBox
 
-from tests.helpers import casting, play
+from tests.helpers import ANIMAL_DRUIDS, GLADIATORS, casting, play
 from tl_character_creator.character import (
     Created,
     GuildJoining,
@@ -19,8 +19,6 @@ from tl_character_creator.gui.guild_choice_form import GuildChoiceForm
 from tl_character_creator.gui.guild_choices import guild_choices, pick_text
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.window import MainWindow
-
-DRUIDS = GuildJoining(guild="Druids", subtype="Animal")
 
 
 def druid(cp: int, subtype: str = "Animal") -> Created:
@@ -56,6 +54,31 @@ def test_only_the_subtypes_choices_are_listed(replayer: Replayer, engine: CostEn
     assert listed("Animal") == ["druid_animal", "druid_claws"]
     assert listed("Seasonal") == ["druid_season"]
     assert listed("Tree") == []
+
+
+def test_a_class_sections_choices_are_listed(replayer: Replayer, engine: CostEngine):
+    """An Amazon's class section stands in for a guild: its choices are listed,
+    the one made on joining too (there's no guild card for it), before and after a
+    pick (none were, so the Fabled Enemy and its picks couldn't be made)."""
+    amazon = Created(race="Amazon", classes=["Outrider"], cp=200)
+    choices = guild_choices(play(replayer, amazon), engine, 0)
+    assert [(c.id, c.offered) for c in choices] == [
+        ("amazon_fabled_enemy", True),
+        ("amazon_fabled_immunity", True),
+        ("amazon_fabled_ability", True),
+    ]
+    undead = MakeChoice(choice="amazon_fabled_enemy", option="Undead")
+    picked = guild_choices(play(replayer, amazon, undead), engine, 0)
+    assert [pick.text for pick in picked[0].picks] == ["Undead"]
+
+
+def test_a_class_section_has_no_guild_rank_to_set(qapp: object, replayer: Replayer):
+    """After a class section's pick (which makes it the membership), Guild Rank
+    stays off: there's no joining to move CP across."""
+    session = Session.new(replayer, "Ama", "Amazon", ["Outrider"])
+    session.add(MakeChoice(choice="amazon_fabled_enemy", option="Undead"))
+    window = MainWindow(session)
+    assert not window.basics.guild_rank_edit.isEnabled()
 
 
 def test_another_subtypes_choice_is_refused(replayer: Replayer, engine: CostEngine):
@@ -100,7 +123,7 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
     """A window on an Animal Druid at Guild Rank 30."""
     session = Session.new(replayer, "Rowan", "Human", ["Priest"])
     session.set_cp_earned(300)
-    session.join_guild(DRUIDS, from_creation=True)
+    session.join_guild(ANIMAL_DRUIDS, from_creation=True)
     return MainWindow(session)
 
 
@@ -210,7 +233,6 @@ def test_a_picks_text_is_shown_as_typed(paladin: MainWindow):
     assert labels[0].textFormat() is Qt.TextFormat.PlainText
 
 
-GLADIATORS = GuildJoining(guild="Gladiators")
 POWER_ARMOUR = "gladiator_daily_power_armour"
 
 
@@ -274,6 +296,22 @@ def test_daily_power_armour_is_a_number_to_set(gladiator: MainWindow):
     assert settings(gladiator) == [2]
     power_armour_box(gladiator).setValue(0)
     assert settings(gladiator) == []
+
+
+def test_numbers_typed_are_taken_in_before_saving(gladiator: MainWindow):
+    """Daily Power Armour and CP earned typed without Enter are both taken in (as
+    before saving or closing): the Daily Power Armour was left out, and sending one
+    number shows the others afresh, so each typed is noted first."""
+    power = power_armour_box(gladiator)
+    power.selectAll()
+    QTest.keyClicks(power.lineEdit(), "2")
+    earned = gladiator.basics.cp_earned_edit
+    earned.selectAll()
+    QTest.keyClicks(earned.lineEdit(), "310")
+    assert settings(gladiator) == []
+    gladiator.basics.commit()
+    assert settings(gladiator) == [2]
+    assert gladiator.session.character.created.cp == 310
 
 
 def test_the_number_keeps_the_focus(gladiator: MainWindow):

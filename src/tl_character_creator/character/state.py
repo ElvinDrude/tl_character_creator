@@ -343,6 +343,9 @@ class CharacterState:
     out items of a kind the rules don't have."""
     unknown_items: list[str] = field(default_factory=list[str])
     """The items left out, as problems: e.g. "Dagger: no weapon kind 'Dagger'"."""
+    inventory_places: list[int] = field(default_factory=list[int])
+    """Each item kept's place in the saved inventory (the items after one left out
+    are one further on there)."""
     background: str | None = None
     path: str | None = None
     cp_total: int = 0
@@ -467,6 +470,13 @@ class CharacterState:
             if isinstance(o.purchase, SkillPurchase)
             and (names is None or skill_base_name(o.purchase.skill) in names)
             and (casting_list is None or o.purchase.casting_list == casting_list)
+        ]
+
+    def castings(self) -> list[CastingPurchase]:
+        """The spells and miracles (and created castings) the character still has,
+        in the order bought."""
+        return [
+            o.purchase for o in self.held() if isinstance(o.purchase, CastingPurchase)
         ]
 
     def highest_level(self, skill: str, casting_list: str | None = None) -> int | None:

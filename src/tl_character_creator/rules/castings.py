@@ -15,6 +15,7 @@ from typing import NamedTuple
 from pydantic import Field
 
 from .frozen import FrozenModel
+from .lookup import named
 from .models import Restriction
 from .names import chain_and_step, chain_name
 from .skill_names import LORE_CHAINS, RITUAL_SKILLS, MasteryStep, SkillName
@@ -81,6 +82,21 @@ RITUAL_SKILL = {
     CastingKind.MIRACLE: SkillName.RELIGIOUS_CEREMONY,
 }
 """The ritual skill that casts (and creates) a kind of casting."""
+
+ADEPT_KINDS: dict[str, CastingKind] = {
+    SkillName.MAGIC_ADEPT: CastingKind.SPELL,
+    SkillName.MIRACLE_ADEPT: CastingKind.MIRACLE,
+}
+"""The Adepts bought for a chain, and its kind (Weapon Adepts are for a weapon
+type, Armour Adepts for neither)."""
+
+COMBINED_KINDS: dict[str, CastingKind] = {
+    SkillName.MULTICAST: CastingKind.SPELL,
+    SkillName.COMBINED_PRAYER: CastingKind.MIRACLE,
+    SkillName.MULTITRAP: CastingKind.TRAP,
+}
+"""What each combining row combines: "You CANNOT combine a spell and a miracle into
+a Multicast" (Skills page)."""
 
 HIGH_LEVEL = 5
 """Castings and rituals from this level need that Rank's CP already spent ("You have
@@ -250,6 +266,20 @@ class CastingList(FrozenModel):
         default_factory=list[CastingDescription]
     )
 
+    def taught_by(self, guild: str | None, subtype: str | None) -> bool:
+        """Whether a guild list is taught to a member of `guild` (of `subtype`): its
+        guild's, and its part of it if it has one (e.g. Animal Druids')."""
+        return (
+            guild is not None
+            and self.guild == guild
+            and self.guild_subtype in (None, subtype)
+        )
+
+    @property
+    def lists(self) -> set[str]:
+        """Its name and the lists it extends (a guild list counts as part of them)."""
+        return {self.name, *self.extends}
+
     @property
     def base_list(self) -> str:
         """The School, Path or Sect the list's castings belong to: a guild list's
@@ -292,8 +322,5 @@ class CastingList(FrozenModel):
 
     def description(self, title: str) -> CastingDescription:
         """Look up a description by its title."""
-        for description in self.descriptions:
-            if description.title == title:
-                return description
-
-        raise KeyError(f"{self.name} has no description {title!r}")
+        what = f"{self.name} description"
+        return named(self.descriptions, title, what, lambda x: x.title)

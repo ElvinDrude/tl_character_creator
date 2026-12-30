@@ -1,6 +1,6 @@
 """Backgrounds and background skills (Backgrounds page)."""
 
-from tests.helpers import background, checks, free_background, play
+from tests.helpers import background, checks, free, free_background, play
 from tl_character_creator.character import (
     Buy,
     CharacterCheck,
@@ -135,3 +135,50 @@ def test_background_skill_levels(replayer: Replayer) -> None:
     assert checks(replay, 3) == [(CharacterCheck.DUPLICATE, Severity.BLOCK)]
     assert (CharacterCheck.DETAIL, Severity.BLOCK) in checks(replay, 4)
     assert (CharacterCheck.DETAIL, Severity.BLOCK) in checks(replay, 5)
+
+
+def test_a_level_past_mastery_is_blocked_as_one(replayer: Replayer) -> None:
+    """A level the table doesn't have (e.g. a typo in a file) is blocked as such,
+    and nothing more is asked of it (two past Mastery stopped the replay, looking
+    for the level below)."""
+    levels = (3, 4, 7)
+    replay = play(
+        replayer, SCOUT, *(Buy(purchase=background("Riding", n)) for n in levels)
+    )
+    for index in range(1, len(levels) + 1):
+        assert checks(replay, index) == [(CharacterCheck.DETAIL, Severity.BLOCK)]
+
+
+def test_hunter_gatherer_counts_as_in_background_for_amazons(
+    replayer: Replayer, data: DataSet
+) -> None:
+    """Amazons (and Barbarians) "always treat [Hunter-Gatherer] as an in Background
+    skill for the purposes of free Background skills": a free level of it is fine
+    whatever the background (it warned, the background not having it); another
+    background's skill still warns."""
+    townsfolk = next(b for b in data.backgrounds if "Hunter-Gatherer" not in b.skills)
+    amazon = Created(
+        race="Amazon", classes=["Outrider"], cp=100, background=townsfolk.name
+    )
+    other = next(n for n in data.background_skills if n not in townsfolk.skills)
+    replay = play(
+        replayer,
+        amazon,
+        free_background("Hunter-Gatherer"),
+        free_background(other),
+    )
+    assert FREE_SKILL not in checks(replay, 1)
+    assert FREE_SKILL in checks(replay, 2)
+
+
+def test_an_amazons_free_background_level_is_hunter_gatherer_proficiency(
+    replayer: Replayer,
+) -> None:
+    """The Amazons' free background level is "the Hunter-gatherer Background skill
+    at Proficiency": not another skill, nor another level (any was taken)."""
+    amazon = Created(race="Amazon", classes=["Outrider"], cp=100)
+    for wrong in (background("Riding"), background("Hunter-Gatherer", 1)):
+        assert FREE_SKILL in checks(play(replayer, amazon, free(wrong)), 1)
+
+    hunter = free(background("Hunter-Gatherer"))
+    assert FREE_SKILL not in checks(play(replayer, amazon, hunter), 1)

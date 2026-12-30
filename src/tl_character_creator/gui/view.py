@@ -5,7 +5,7 @@ findings. No Qt here.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from ..character import (
     Adjustment,
@@ -25,12 +25,13 @@ from ..character import (
 )
 from ..character.item_checks import item_findings
 from ..character.state import purchase_name
-from ..engine import CostEngine, Severity, SkillPurchase, StatPurchase
+from ..engine import CostEngine, Severity, StatPurchase
 from ..rules.characters import rank_shown
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import DEFENDERS, Guild
 from ..rules.stats import ThresholdStat
-from .sheet_view import state_places
+from .guild_choices import choice_label, pick_text
+from .session import can_take_free, guilds_after
 
 
 class Summary(FrozenModel):
@@ -150,7 +151,7 @@ def item_rows(
     and notes), and the approved warnings, each item's followed by any approval it
     carries that no warning needs now."""
     state = replay.state
-    places = state_places(character, engine)
+    places = state.inventory_places
     found = item_findings(state, engine)
     to_look_at: list[FindingRow] = []
     approved: list[FindingRow] = []
@@ -165,7 +166,7 @@ def item_rows(
         rows = [
             FindingRow(
                 severity=severity,
-                message="\n".join(messages),
+                message="\n".join(dict.fromkeys(messages)),
                 indexes=[],
                 event_title=item.label(),
                 check=check,
@@ -180,16 +181,7 @@ def item_rows(
             check for check, severity, _ in grouped if severity is Severity.WARNING
         }
         approved += [
-            FindingRow(
-                severity=Severity.WARNING,
-                message=f"No {check.replace('_', ' ')} warning now",
-                indexes=[],
-                event_title=item.label(),
-                check=str(check),
-                approved=True,
-                needed=False,
-                item=places[place],
-            )
+            _not_needed(check, item.label(), [], places[place])
             for check in item.approved
             if check not in warned
         ]
@@ -197,36 +189,52 @@ def item_rows(
     return to_look_at, approved
 
 
+def _not_needed(
+    check: str, title: str, indexes: list[int], item: int | None = None
+) -> FindingRow:
+    """An approval no warning needs now (e.g. an overspend approved, then CP
+    raised), to withdraw: on events (`indexes`), or on inventory item `item`."""
+    return FindingRow(
+        severity=Severity.WARNING,
+        message=f"No {check.replace('_', ' ')} warning now",
+        indexes=indexes,
+        event_title=title,
+        check=check,
+        approved=True,
+        needed=False,
+        item=item,
+    )
+
+
 def approvals(replay: Replay) -> list[FindingRow]:
     """The warnings approved on their events, in timeline order, and after each
     event's, any approval it carries that no warning needs now."""
-    rows: list[FindingRow] = []
     titles = _titles(replay)
+    by_event: dict[int, list[FindingRow]] = {}
+    for row in _rows(replay, approved=True, titles=titles):
+        by_event.setdefault(row.index, []).append(row)
+
+    rows: list[FindingRow] = []
     for result in replay.results:
-        answered = _rows(replay, approved=True, only=result.index)
+        answered = by_event.get(result.index, [])
         rows += answered
         rows += [
-            FindingRow(
-                severity=Severity.WARNING,
-                message=f"No {str(check).replace('_', ' ')} warning now",
-                indexes=[result.index],
-                event_title=titles[result.index],
-                check=str(check),
-                approved=True,
-                needed=False,
-            )
+            _not_needed(str(check), titles[result.index], [result.index])
             for check in result.event.approved
             if str(check) not in {row.check for row in answered}
         ]
 
-    return _by_run(rows, replay)
+    return _by_run(rows, replay, titles)
 
 
-def _by_run(rows: list[FindingRow], replay: Replay) -> list[FindingRow]:
+def _by_run(
+    rows: list[FindingRow], replay: Replay, titles: list[str] | None = None
+) -> list[FindingRow]:
     """Findings merged across a run of stat points (as the History tab merges
     them): one row per check for the run, on all its events, with the last
-    event's message and the run's title. Other rows are left as they are."""
-    runs = {i: row for row in history_rows(replay) for i in row.indexes}
+    event's message and the run's title. Other rows are left as they are
+    (`titles`: the events', if worked out already)."""
+    runs = {i: row for row in history_rows(replay, titles) for i in row.indexes}
     merged: dict[tuple[object, ...], FindingRow] = {}
     for row in rows:
         run = runs[row.index]
@@ -247,15 +255,14 @@ def _by_run(rows: list[FindingRow], replay: Replay) -> list[FindingRow]:
     return list(merged.values())
 
 
-def _rows(replay: Replay, approved: bool, only: int | None = None) -> list[FindingRow]:
+def _rows(
+    replay: Replay, approved: bool, titles: list[str] | None = None
+) -> list[FindingRow]:
     """The findings (approved ones, or the rest), a row per event and check, in
-    timeline order (of event `only`, if given)."""
+    timeline order (`titles`: the events', if worked out already)."""
     rows: list[FindingRow] = []
-    titles = _titles(replay)
+    titles = titles if titles is not None else _titles(replay)
     for result in replay.results:
-        if only is not None and result.index != only:
-            continue
-
         grouped: dict[tuple[str, Severity], list[str]] = {}
         for f in result.findings:
             if f.approved == approved:
@@ -292,14 +299,25 @@ class HistoryRow(FrozenModel):
     """Findings not yet approved, by severity."""
     note: str | None = None
     can_take_free: bool = False
-    """A skill bought with CP, which may be one of its guild's free skills (`Session.
-    take_free` checks)."""
+    """A skill bought with CP, or granted free for another reason, which may be one
+    of its guild's free skills (`Session.take_free` checks)."""
 
 
-def history_rows(replay: Replay) -> list[HistoryRow]:
+def counts_text(counts: Mapping[Severity, int]) -> str:
+    """Findings counted by severity, most serious first (e.g. "2 blocks, 1
+    warning"); empty for none."""
+    return ", ".join(
+        f"{counts[s]} {s.value}{'s' if counts[s] != 1 else ''}"
+        for s in Severity
+        if counts.get(s)
+    )
+
+
+def history_rows(replay: Replay, titles: list[str] | None = None) -> list[HistoryRow]:
     """The timeline as the History tab shows it: a row per event, except that
-    points of the same stat bought one after another share a row."""
-    titles = _titles(replay)
+    points of the same stat bought one after another share a row (`titles`: the
+    events', if worked out already)."""
+    titles = titles if titles is not None else _titles(replay)
     rows: list[HistoryRow] = []
     spent = 0
     for result in replay.results:
@@ -328,9 +346,8 @@ def history_rows(replay: Replay) -> list[HistoryRow]:
                 spent=spent,
                 counts=dict(counts),
                 note=result.event.note,
-                can_take_free=isinstance(result.event, Buy)
-                and isinstance(result.event.purchase, SkillPurchase)
-                and result.cost > 0,
+                can_take_free=can_take_free(result.event)
+                and (result.cost > 0 or isinstance(result.event, GrantFree)),
             )
         )
 
@@ -353,21 +370,13 @@ def _row_stat(row: HistoryRow, replay: Replay) -> ThresholdStat | None:
 def event_titles(events: Sequence[Event]) -> list[str]:
     """Each event's title (`event_title`), a leaving naming the guild it leaves: the
     last one joined, which the event itself doesn't record."""
-    titles: list[str] = []
-    guild: str | None = None
-    for event in events:
-        title = event_title(event)
-        if isinstance(event, Created):
-            guild = event.joins.guild if event.joins else None
-        elif isinstance(event, JoinGuild):
-            guild = event.guild
-        elif isinstance(event, LeaveGuild):
-            title = f"Left the {guild}" if guild else title
-            guild = None
-
-        titles.append(title)
-
-    return titles
+    before = [None, *guilds_after(events)]  # the guild just before each event
+    return [
+        f"Left the {before[n]}"
+        if isinstance(event, LeaveGuild) and before[n]
+        else event_title(event)
+        for n, event in enumerate(events)
+    ]
 
 
 def event_title(event: Event) -> str:
@@ -392,8 +401,7 @@ def event_title(event: Event) -> str:
             return f"Spent {event.cp} CP" + (f": {event.note}" if event.note else "")
         case Adjustment():
             return f"Adjustment: {event.cp:+d} CP"
-        case MakeChoice():
-            picked = event.option or ""
-            return f"Chose {event.choice.replace('_', ' ')}: {picked}".rstrip(": ")
+        case MakeChoice():  # as Basics lists it (e.g. "Chose Weapon chain: Staff")
+            return f"Chose {choice_label(event.choice)}: {pick_text(event)}"
         case _:
             return event.type.replace("_", " ").capitalize()

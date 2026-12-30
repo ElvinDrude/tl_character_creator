@@ -95,11 +95,14 @@ def test_range_variants_link_to_their_own_line(data: DataSet) -> None:
 
 
 def test_struck_through_entries_are_removed(data: DataSet) -> None:
-    """798: struck-through entries (Remove Slow, Remove Grip) are left out; the
-    added Release Body (T) and (R) are kept."""
+    """798: struck-through entries (Remove Slow, Remove Grip) are left out, with
+    what follows their struck names (only "Remove Slow" of "Remove Slow (T)" is
+    struck: entries named "(T)" and "(R)" were left); the added Release Body (T)
+    and (R) are kept."""
     chaos = data.casting_list("Chaos")
     all_names = [e.name for line in chaos.lines for e in line.entries]
-    assert not any(n.startswith(("Remove Slow", "Remove Grip")) for n in all_names)
+    assert not any(n.startswith(("Remove Slow", "Remove Grip", "(")) for n in all_names)
+    assert not any(d.title.startswith("Remove") for d in chaos.descriptions)
     assert "Release Body (T)" in all_names
     assert "Release Body (R)" in all_names
 

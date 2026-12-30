@@ -14,6 +14,7 @@ from pydantic import Field
 
 from .castings import Availability
 from .frozen import FrozenModel
+from .lookup import named
 
 
 class BonusTag(StrEnum):
@@ -157,11 +158,7 @@ class Guild(FrozenModel):
 
     def subtype(self, name: str) -> GuildSubtype:
         """Look up a subtype by name."""
-        for subtype in self.subtypes:
-            if subtype.name == name:
-                return subtype
-
-        raise KeyError(f"{self.name} has no subtype {name!r}")
+        return named(self.subtypes, name, f"{self.name} subtype", lambda x: x.name)
 
     def joining_rule(self) -> JoiningRule:
         """What its Joining field asks of a non-starting character. A field that fits

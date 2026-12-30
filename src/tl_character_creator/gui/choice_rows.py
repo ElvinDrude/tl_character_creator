@@ -13,6 +13,7 @@ from enum import StrEnum
 
 from pydantic import Field
 
+from ..character.checks import free_background_problems
 from ..character.identity import REPEATABLE_ROWS, armours_at, is_trap, normalise
 from ..character.state import CharacterState, FreeOrigin, purchase_name
 from ..engine import (
@@ -24,12 +25,18 @@ from ..engine import (
 )
 from ..engine.details import AdeptDetail, TrapDetail, WeaponDetail, describe
 from ..rules.adepts import AdeptCuration
-from ..rules.backgrounds import BACKGROUND_LEVELS, free_background_allowance
-from ..rules.castings import CastingKind, CastingType
+from ..rules.backgrounds import BACKGROUND_LEVELS
+from ..rules.castings import ADEPT_KINDS, COMBINED_KINDS, CastingKind, CastingType
 from ..rules.frozen import FrozenModel
 from ..rules.models import SkillCost
 from ..rules.names import chain_name, chain_title, skill_base_name
-from ..rules.skill_names import MasteryStep, SkillName, chain_step
+from ..rules.skill_names import (
+    ADEPT_ROWS,
+    FAVOURED_ROWS,
+    MasteryStep,
+    SkillName,
+    chain_step,
+)
 from ..rules.skill_rules import AdeptAbility
 from ..rules.weapons import ARMOUR_CHAINS, WEAPON_CHAINS, WeaponType
 
@@ -54,35 +61,15 @@ class RowKind(StrEnum):
 
 
 CHOICE_ROWS: dict[str, RowKind] = {
-    SkillName.WEAPON_ADEPT: RowKind.ADEPT,
-    SkillName.ARMOUR_ADEPT: RowKind.ADEPT,
-    SkillName.MAGIC_ADEPT: RowKind.ADEPT,
-    SkillName.MIRACLE_ADEPT: RowKind.ADEPT,
-    SkillName.FAVOURED_WEAPON: RowKind.FAVOURED,
-    SkillName.CHOSEN_WEAPON: RowKind.FAVOURED,
+    **dict.fromkeys(ADEPT_ROWS, RowKind.ADEPT),
+    **dict.fromkeys(FAVOURED_ROWS, RowKind.FAVOURED),
     SkillName.SUBDUE_PROFICIENCY: RowKind.SUBDUE,
     SkillName.BACKGROUND_SKILLS: RowKind.BACKGROUND,
     SkillName.ENHANCED_COMBINATION: RowKind.ARMOUR_PAIR,
-    SkillName.MULTICAST: RowKind.COMBINED,
-    SkillName.COMBINED_PRAYER: RowKind.COMBINED,
-    SkillName.MULTITRAP: RowKind.COMBINED,
+    **dict.fromkeys(COMBINED_KINDS, RowKind.COMBINED),
     SkillName.LETHAL_STRIKE: RowKind.USE,
 }
 """The rows bought once per choice, by their base name."""
-
-ADEPT_CHAINS: dict[str, CastingKind] = {
-    SkillName.MAGIC_ADEPT: CastingKind.SPELL,
-    SkillName.MIRACLE_ADEPT: CastingKind.MIRACLE,
-}
-"""The Adepts bought for a chain, and its kind (Weapon Adepts are for a weapon
-type, Armour Adepts for neither)."""
-
-COMBINED_PARTS: dict[str, CastingKind] = {
-    SkillName.MULTICAST: CastingKind.SPELL,
-    SkillName.COMBINED_PRAYER: CastingKind.MIRACLE,
-    SkillName.MULTITRAP: CastingKind.TRAP,
-}
-"""What each combining row combines."""
 
 
 class Bought(FrozenModel):
@@ -171,12 +158,11 @@ def choice_row(row: SkillCost, state: CharacterState, engine: CostEngine) -> Cho
         for held in state.held()
         if _row_of(held.purchase) == base
     ]
-    formula = row.costs.get(state.classes[0])
     return ChoiceRow(
         title=base,
         skill=row.skill,
         kind=CHOICE_ROWS[base],
-        note=str(formula) if formula else None,
+        note=row.cost_text(state.classes),
         bought=bought,
         closed=_closed(base, state, engine),
         uses=_uses(bought) if base in REPEATABLE_ROWS else [],
@@ -191,14 +177,14 @@ def _closed(base: str, state: CharacterState, engine: CostEngine) -> str | None:
     if base == SkillName.SUBDUE_PROFICIENCY and not subdue_weapon_types(state, engine):
         return "needs a melee Weapon Proficiency first"
 
-    if base in ADEPT_CHAINS and not known_chains(state, engine, ADEPT_CHAINS[base]):
-        return f"needs a {ADEPT_CHAINS[base].value} known first"
+    if base in ADEPT_KINDS and not known_chains(state, engine, ADEPT_KINDS[base]):
+        return f"needs a {ADEPT_KINDS[base].value} known first"
 
     if base == SkillName.ENHANCED_COMBINATION and len(armours(state)) < 2:
         return "needs Mastery in two armour skills first"
 
-    if base in COMBINED_PARTS and len(combinable(state, engine, base)) < 2:
-        return f"needs two {COMBINED_PARTS[base].value}s owned to combine"
+    if base in COMBINED_KINDS and len(combinable(state, engine, base)) < 2:
+        return f"needs two {COMBINED_KINDS[base].value}s owned to combine"
 
     return None
 
@@ -250,8 +236,12 @@ def _label(purchase: Purchase) -> str:
 
     if isinstance(purchase, SkillPurchase) and purchase.detail is not None:
         label = describe(purchase.detail)
-        if skill_base_name(purchase.skill) == SkillName.BACKGROUND_SKILLS:
+        background = skill_base_name(purchase.skill) == SkillName.BACKGROUND_SKILLS
+        if background and 0 <= purchase.level < len(BACKGROUND_LEVELS):
             return f"{label} {BACKGROUND_LEVELS[purchase.level].short}"
+
+        if background:  # a level the table doesn't have (blocked on its event)
+            return purchase_name(purchase)
 
         return label
 
@@ -320,11 +310,7 @@ def known_chains(
     list's chain keeps its own list (e.g. ("Illuminati", "Sun Dart")): the list it
     extends doesn't have it."""
     found: dict[tuple[str, str], None] = {}
-    for held in state.held():
-        purchase = held.purchase
-        if not isinstance(purchase, CastingPurchase):
-            continue
-
+    for purchase in state.castings():
         try:
             listed = engine.dataset.casting_list(purchase.casting_list)
         except KeyError:  # a name the rules don't have (a block on its event)
@@ -360,7 +346,7 @@ def adept_chains(
     ("can only be applied to instant cast spells")."""
     return [
         (listed, chain)
-        for listed, chain in known_chains(state, engine, ADEPT_CHAINS[adept])
+        for listed, chain in known_chains(state, engine, ADEPT_KINDS[adept])
         if _applies(
             ability, _castings(engine, listed, chain), _bought(state, adept, chain)
         )
@@ -413,12 +399,12 @@ def _bought(state: CharacterState, adept: str, chain: str) -> set[str]:
 def _castings(
     engine: CostEngine, listed: str, chain: str
 ) -> list[tuple[set[str], bool]]:
-    """A chain's instant castings (in its list, or a guild list extending it):
-    how far each reaches, and whether it's offensive."""
+    """A chain's instant castings in its list (a guild list's chain keeps its own
+    list: `known_chains`): how far each reaches, and whether it's offensive."""
     wanted = chain_name(chain)
     found: list[tuple[set[str], bool]] = []
     for casting_list in engine.dataset.castings:
-        if listed not in (casting_list.name, casting_list.base_list):
+        if casting_list.name != listed:
             continue
 
         for entry in casting_list.entries:
@@ -462,29 +448,11 @@ def background_skills(state: CharacterState, engine: CostEngine) -> list[str]:
     return [*own, *(name for name in every if name not in own)]
 
 
-def free_background_levels(state: CharacterState) -> tuple[int, int]:
-    """The free background skill levels left, and how many the character's Rank
-    allows (4 up to Rank 10, one more every 10 Ranks: Backgrounds)."""
-    allowed = free_background_allowance(state.rank)
-    used = sum(1 for held in state.held() if held.free is FreeOrigin.BACKGROUND)
-    return max(0, allowed - used), allowed
-
-
 def why_not_free(state: CharacterState, engine: CostEngine, name: str) -> str | None:
     """Why a level of this background skill can't be one of the free ones, if it
-    can't ("Free background skills ... must be ones their background has access
-    to", and only so many: Backgrounds)."""
-    if state.background is None:
-        return "choose the background in Basics first"
-
-    if name not in engine.dataset.background(state.background).skills:
-        return f"{name} isn't a {state.background} background skill"
-
-    left, allowed = free_background_levels(state)
-    if not left:
-        return f"all {allowed} free levels for Rank {state.rank} are used"
-
-    return None
+    can't (as the replay finds: `free_background_problems`)."""
+    problems = free_background_problems(name, state, engine)
+    return problems[0] if problems else None
 
 
 def armours(state: CharacterState) -> list[str]:
@@ -500,7 +468,7 @@ def combinable(
     """What a combining row can combine: the castings (Multicast: spells, Combined
     Prayer: miracles) or traps (Multitrap) the character owns, as (name, purchase)
     pairs."""
-    kind = COMBINED_PARTS[row]
+    kind = COMBINED_KINDS[row]
     found: list[tuple[str, CastingPurchase | SkillPurchase]] = []
     for held in state.held():
         purchase = held.purchase

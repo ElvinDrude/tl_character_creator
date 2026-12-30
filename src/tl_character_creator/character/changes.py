@@ -18,11 +18,10 @@
 from __future__ import annotations
 
 import math
-import re
 
 from ..engine import CastingPurchase, CostEngine, Purchase
 from ..rules.castings import LIFE_PER_DEATH_THRESHOLD, UNDEAD_SERVANT
-from ..rules.names import chain_name
+from ..rules.names import chain_name, entry_number
 from ..rules.stats import Stat
 from .events import (
     Buy,
@@ -45,8 +44,6 @@ from .state import (
     purchase_name,
     warning,
 )
-
-_TRAILING_NUMBER = re.compile(r"(\d+)$")
 
 REBIRTH_SHARE = 10
 """Rebirth re-spends "10 % of a characters points" (or one skill)."""
@@ -120,8 +117,8 @@ def servant_sacrifice(
     if chain_name(purchase.entry) != UNDEAD_SERVANT:
         return []
 
-    number = _TRAILING_NUMBER.search(purchase.entry)
-    life = int(number.group(1)) if number else 1
+    number = entry_number(purchase.entry)
+    life = number if number is not None else 1
     if isinstance(event, Buy) and event.sacrifice_death_threshold:
         thresholds = math.ceil(life / LIFE_PER_DEATH_THRESHOLD)
         _record(

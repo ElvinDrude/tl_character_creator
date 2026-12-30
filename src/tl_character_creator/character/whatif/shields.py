@@ -35,8 +35,9 @@ from .castings import (
     best_cast,
     cast_step,
     casts_at,
-    duration_of,
     permanent_castings,
+    permanent_labels,
+    row_duration,
     what_if_castings,
 )
 
@@ -74,11 +75,12 @@ def shield_what_if(state: CharacterState, engine: CostEngine) -> list[ShieldWhat
             casts = casts_at(known, dropped)
             best, skill = _shield_casts(casts, shield, state, engine)
             castings = [line.source for line in (best, skill) if line.source]
-            permanent = {c.label for c in casts if c.known.permanent}
-            if [c for c in castings if c not in permanent]:
+            permanent = permanent_labels(casts)
+            duration = row_duration(castings, permanent, dropped, engine)
+            if duration is not None:  # not the plain sheet (Permanent castings only)
                 cases.append(
                     ShieldCase(
-                        duration=duration_of(dropped, engine),
+                        duration=duration,
                         castings=castings,
                         shield=shield_breakage(shield, state, engine, best, skill),
                     )
