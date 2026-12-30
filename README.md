@@ -116,8 +116,9 @@ and `tests`), as CI does; run one with e.g. `uv run tox -e tests`.
 On Linux the GUI tests need Qt's system libraries (listed above); they draw offscreen,
 so no display is needed.
 
-- `rules/` holds the snapshot of the rules pages, the plan (`rules/PLAN.md`) and the
-  rulings on unclear rules (`rules/RULINGS.md`); `rules/README.md` lists the tools that
-  re-fetch the rules and regenerate the app's data.
+- `rules/` holds the snapshot of the rules pages; `rules/README.md` lists the tools
+  that re-fetch the rules and regenerate the app's data.
+- `docs/` holds the plan (`docs/PLAN.md`), the rulings on unclear rules
+  (`docs/RULINGS.md`) and the other design documents (see `docs/README.md`).
 - `packaging/` builds the standalone app (`packaging/build.py`). Pushing a release tag
   builds the Windows and Linux zips and attaches them to the GitHub Release.

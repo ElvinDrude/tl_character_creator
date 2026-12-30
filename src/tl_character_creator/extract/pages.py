@@ -17,6 +17,10 @@ RULES_DIR = Path("rules")
 """The rules snapshot folder, relative to the repository root (run the tools from
 there)."""
 
+DOCS_DIR = Path("docs")
+"""The project's documents, where the tools write their reports (e.g.
+`EXAMPLES.md`), relative to the repository root."""
+
 
 class ManifestPage(TypedDict):
     """One page in the snapshot's `manifest.json`, as `fetch_rules` writes it."""

@@ -1,4 +1,4 @@
-"""Kingdom Favour's numbers (Kingdom Favour page, 650; `rules/KINGDOM_FAVOUR_DRAFT.md`,
+"""Kingdom Favour's numbers (Kingdom Favour page, 650; `docs/KINGDOM_FAVOUR_DRAFT.md`,
 rulings R128-R135): how much is due, and what the boons give."""
 
 from __future__ import annotations

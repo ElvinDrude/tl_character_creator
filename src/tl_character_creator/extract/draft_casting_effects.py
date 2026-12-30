@@ -6,7 +6,7 @@ Each candidate casting (`rules.casting_effects.weapon_candidates`) gets an entry
 the effects its words parse as, and the sentence they came from; anything it can't
 read is marked `REVIEW`. The draft is a starting point for
 `data/curated/casting_effects.yaml`, not a replacement: copy entries over, check them
-against the description, and record judgement calls in `rules/RULINGS.md`. Entries
+against the description, and record judgement calls in `docs/RULINGS.md`. Entries
 already curated are skipped.
 """
 

@@ -2,7 +2,7 @@
 
 Guild bonuses are prose on the site ("They can learn Shield skills at two-thirds
 cost."). The hand-curated overlay (see `curation`) describes each one with the
-effects defined here. Agreed with the user in `rules/GUILD_EFFECTS_DRAFT.md`.
+effects defined here. Agreed with the user in `docs/GUILD_EFFECTS_DRAFT.md`.
 
 Building blocks:
 

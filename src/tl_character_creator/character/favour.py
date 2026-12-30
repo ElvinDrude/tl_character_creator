@@ -1,4 +1,4 @@
-"""Kingdom Favour (650): the ledger and the boons (`rules/KINGDOM_FAVOUR_DRAFT.md`,
+"""Kingdom Favour (650): the ledger and the boons (`docs/KINGDOM_FAVOUR_DRAFT.md`,
 rulings R128-R134).
 
 - **KF due** = Rank / 20, rounded down, plus adjustments (`AdjustFavour`); the

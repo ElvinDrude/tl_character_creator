@@ -1,4 +1,4 @@
-"""Hero Abilities and Spiritual Influences (`rules/KINGDOM_FAVOUR_DRAFT.md` sections 3
+"""Hero Abilities and Spiritual Influences (`docs/KINGDOM_FAVOUR_DRAFT.md` sections 3
 and 4; R130, R134).
 
 - A Hero Ability comes from Kingdom Favour (the boon; buying it again adds Favour to

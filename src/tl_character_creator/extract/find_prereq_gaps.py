@@ -9,7 +9,7 @@ It reads the bundled data set (each list's lines and its descriptions' stated
 prerequisites), which matches the current snapshot pages, and names each list's page
 from the snapshot.
 
-Writes rules/PREREQUISITE_GAPS.md. Run from the repository root:
+Writes docs/PREREQUISITE_GAPS.md. Run from the repository root:
   uv run python -m tl_character_creator.extract.find_prereq_gaps
 """
 
@@ -22,7 +22,10 @@ from ..rules import load_dataset
 from ..rules.castings import CastingEntry, CastingList
 from ..rules.names import chain_name
 from .casting_tables import CASTING_SOURCES, TRAPS, TRAPS_PAGE
-from .pages import RULES_DIR, ManifestPage, SnapshotPages
+from .pages import DOCS_DIR, RULES_DIR, ManifestPage, SnapshotPages
+
+REPORT = DOCS_DIR / "PREREQUISITE_GAPS.md"
+"""The report this tool writes."""
 
 
 class Status(StrEnum):
@@ -148,7 +151,7 @@ def main() -> None:
         for finding in renamings(casting_list, pages[casting_list.name])
     ]
     text = report(findings, dataset.rules_snapshot.isoformat())
-    (RULES_DIR / "PREREQUISITE_GAPS.md").write_text(text, encoding="utf-8")
+    REPORT.write_text(text, encoding="utf-8")
     counts = {s.value: sum(f.status is s for f in findings) for s in Status}
     print(f"wrote PREREQUISITE_GAPS.md: {counts}")
 

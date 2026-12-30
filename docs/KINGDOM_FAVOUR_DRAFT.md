@@ -1,12 +1,12 @@
 # Kingdom Favour, Hero Abilities and lasting changes: draft for review
 
 > Status: **built** (M4b step 4, 2026-12-25). The user's answers are in section 7
-> and `rules/RULINGS.md` (R128-R135). Built in three slices: the Kingdom Favour ledger
+> and `docs/RULINGS.md` (R128-R135). Built in three slices: the Kingdom Favour ledger
 > and boons (`f58a0ea`); Hero Abilities and Spiritual Influences (`3d3838d`); lasting
 > changes and refunds (`45273a5`). A Witch Doctor changing school came with the
 > Fetch (M4b step 5, `ChangeSchool`; R138).
 
-These were agreed to be designed together (`rules/PLAN.md`, "Kingdom Favour" and the
+These were agreed to be designed together (`docs/PLAN_HISTORY.md`, "Kingdom Favour" and the
 rules review; ruling 9 of the review). All of them are things that happen to a
 character between purchases and must be on the record: Favour received and spent, Hero
 Abilities gained, Spiritual Influences, Death Threshold and Life lost for good, Mana or

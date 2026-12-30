@@ -1,5 +1,5 @@
 # Hand-curated. Groups of skill chains that guild bonuses and Advanced Training refer to
-# without defining. Each group records the user's rulings (rules/GUILD_EFFECTS_DRAFT.md).
+# without defining. Each group records the user's rulings (docs/GUILD_EFFECTS_DRAFT.md).
 groups:
   # Fist, Dagger and Staff are melee (user). All melee attacks can Subdue (user).
   melee_weapons: [1H Weapon, 2H Weapon, Fist, Dagger, Staff]

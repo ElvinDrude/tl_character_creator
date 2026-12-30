@@ -1,5 +1,5 @@
 """What exactly a purchase is, beyond its race-table row and level (purchase identity,
-`rules/PURCHASE_IDENTITY_DRAFT.md`).
+`docs/PURCHASE_IDENTITY_DRAFT.md`).
 
 One row often covers several things a character owns separately: "1H Weapon
 Proficiency" is the 1H Sharp or the 1H Blunt chain, "Chain Proficiency" may be bought

@@ -1,4 +1,4 @@
-"""Lasting changes and refunds (`rules/KINGDOM_FAVOUR_DRAFT.md` sections 5 and 6; R131).
+"""Lasting changes and refunds (`docs/KINGDOM_FAVOUR_DRAFT.md` sections 5 and 6; R131).
 
 - **Death Threshold** = the race's + changes: -1 per resurrection or raise, -1 per
   Talisman / Holy Symbol made after the second, Soul Rip / Soul Steal. At 0 the

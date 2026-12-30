@@ -1,4 +1,4 @@
-"""The window's style: the mockup's look (`design/mockup.html`) in Qt terms. The
+"""The window's style: the mockup's look (`docs/mockup.html`) in Qt terms. The
 style sheet itself is `style.qss`, beside this module (where the IDE can show it as
 CSS); this module loads it, fills in the accent's line colour for the theme
 (`accent_line`), and makes the palette's muted colour readable (`muted`).

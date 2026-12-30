@@ -1,4 +1,4 @@
-"""Timeline checks beyond prices and prerequisites (user rulings in `rules/PLAN.md`).
+"""Timeline checks beyond prices and prerequisites (user rulings in `docs/RULINGS.md`).
 
 - **Membership:** a guild's `require_race` and `require_path` (blocks), checked on
   joining and when the Path is set later. A guild that allows no Path needs the first

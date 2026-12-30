@@ -1,6 +1,6 @@
 """The main window: menus, the summary strip, the skill tabs on the left and the
-character sheet on the right, with the findings under it (see `rules/PLAN.md`, M7, and
-`design/mockup.html`)."""
+character sheet on the right, with the findings under it (see `docs/PLAN_HISTORY.md`,
+M7, and `docs/mockup.html`)."""
 
 from __future__ import annotations
 

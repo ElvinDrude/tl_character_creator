@@ -1,5 +1,5 @@
 """Guild group ranks: a Defender's NCO and officer titles (Defenders page, user rulings
-in `rules/RULINGS.md`).
+in `docs/RULINGS.md`).
 
 - **Promotion** to a title of the guild's group (a note if it's before the Guild Rank
   it's usually gained at). Each track's bonuses come from one title on it. A character

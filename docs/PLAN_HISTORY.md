@@ -1,9 +1,14 @@
-# TonyLARP Character Creator: plan
+# TonyLARP Character Creator: plan history (to the first release)
 
-> Living document, updated as decisions are made. Open questions are near the end;
-> **Decisions** are at the bottom.
+> **Archive.** This is the plan as it stood on 2026-12-30, just before the first
+> release: the progress log, the milestone steps (M1-M8), the review rounds and the
+> design inputs, kept as written. It is not kept up to date: some status notes in it are
+> stale (e.g. "written, awaiting review" for work since committed) and some designs were
+> later replaced. The current plan, open questions and decisions are in `docs/PLAN.md`;
+> the rulings in `docs/RULINGS.md`. Where this file disagrees with them, they win.
 >
-> Working rules and code style: see `CLAUDE.md` at the repo root.
+> References elsewhere to a section of `docs/PLAN.md` by milestone or step (e.g. "M5b",
+> "M7 step 7", "Kingdom Favour") mean the section of that name here.
 
 ## Goal
 
@@ -231,7 +236,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     hold several guilds; proscribed guilds flagged not-for-PCs). In tagged bonus lists, an untagged
     bullet after a bonus is a nested point of it (Artisan trades, Paladin aura notes).
 - M1/M2 fourth slice (committed `0521033`): guild effects overlay, agreed in
-  `rules/GUILD_EFFECTS_DRAFT.md`.
+  `docs/GUILD_EFFECTS_DRAFT.md`.
   - `rules/effects.py`: the vocabulary (26 effect types, `EffectType` enum), `Factor` (fractions),
     `Scale` (values growing with guild rank / Rank), `SkillSelector`, `CastingSelector`, `Choice`.
   - `rules/selectors.py`: resolve selectors to race-table skills / casting entries, with the
@@ -272,7 +277,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
     `school_balance`, `restricted`; choices declared once (`choices`, `requires_choice`), choice option
     `classes`, choice `count`; casting selector `casting_kind` and `other_than_primary_school`
     (lists + chains = intersection); `Scale.maximum`; `ability.level`. All in
-    `rules/GUILD_EFFECTS_DRAFT.md`.
+    `docs/GUILD_EFFECTS_DRAFT.md`.
   - Data fixes: Seasonal Druid options extracted (one-paragraph layout); Demon Hunters casting
     list split into Dismiss Demon (spells, General) and Detect Demon (miracle, any player Path).
   - Check: `python -m tl_character_creator.rules` (stale / invalid / uncurated). A "follower of
@@ -421,7 +426,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Bryce's first sheet: Forager Lore Advanced Mastery moved to `other:` (learnt under
     older rules; only 397 of the 400 CP were spent; user: fix the sheet).
 - M4b step 2, first slice (committed `4608c07`, `520d6d4`): purchase identity, as designed in
-  `rules/PURCHASE_IDENTITY_DRAFT.md` (sections 2-5, 7; "As built" in its section 9).
+  `docs/PURCHASE_IDENTITY_DRAFT.md` (sections 2-5, 7; "As built" in its section 9).
   - A `detail` on skill purchases (weapon type, armour layer, Enhanced Combination
     pair, Adept ability + subject, Favoured Weapon, background skill name) and an
     `instance` on castings (a second Undead Servant). `weapon_chain` is gone.
@@ -456,7 +461,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
   - Sheets: `Create Trap 2 (Spike Trap 15)` gives the trap. Bryce's old "Trip" trap
     became Entangle (an old sheet: user, fix the sheet).
 - M4b step 4, first slice (committed `f58a0ea`): the Kingdom Favour ledger and boons
-  (`rules/KINGDOM_FAVOUR_DRAFT.md` sections 1-2; `character/favour.py`).
+  (`docs/KINGDOM_FAVOUR_DRAFT.md` sections 1-2; `character/favour.py`).
   - `AdjustFavour` and `SpendFavour` events; KF due = Rank / 20 + adjustments;
     overspending warns; `favour_ledger()` for the sheet.
   - Boons: Threshold Increase (`PricingContext.threshold_bonus`, R128); Adept Skill
@@ -833,7 +838,7 @@ uncommitted for the user to review. Ask the user before settling any rule interp
 - Second code review (2026-12-27, done): duplication, test coverage and organisation,
   and every rules example against the tests. Its fixes are milestone **M5c** (below),
   in the order the user agreed. Ruff and strict pyright clean; branch coverage 92 %;
-  the 648 examples on the current pages are in `rules/EXAMPLES.md` (62 tested, 38
+  the 648 examples on the current pages are in `docs/EXAMPLES.md` (62 tested, 38
   partly, 30 modelled but untested, 2 the app gets wrong (fixed in M5c step 1), 31 not built, 485 out of
   scope).
 - M5b, slice 3b (committed `e87759a`): shield castings in the what-if, and Reinforce.
@@ -1125,7 +1130,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    - Multicast / Combined Prayer / Multitrap cost what was actually paid for the parts.
    - Creature / Forager Lore Mastery and above need Rank 20 / 40 / 70, with the CP already
      spent.
-2. *Purchase identity* (done: `rules/PURCHASE_IDENTITY_DRAFT.md`; committed `520d6d4`,
+2. *Purchase identity* (done: `docs/PURCHASE_IDENTITY_DRAFT.md`; committed `520d6d4`,
    `b215d31`): which weapon type (1H Sharp /
    Blunt …), armour layer and Enhanced Combination pair, Adept (ability + weapon or chain),
    Favoured / Chosen Weapon (refocus changes the weapon), Cause Disease effect, background
@@ -1136,7 +1141,7 @@ come before M6, so the first save format doesn't need migrating at once). In thi
    it.
 3. *Traps as data* (done, `2d6b607`): extract the trap tables (rows, levels, trap
    prerequisites), then check trap prerequisites and Multitrap.
-4. *Kingdom Favour, Hero Abilities and permanent stat changes* (`rules/KINGDOM_FAVOUR_DRAFT.md`;
+4. *Kingdom Favour, Hero Abilities and permanent stat changes* (`docs/KINGDOM_FAVOUR_DRAFT.md`;
    done: `f58a0ea`, `3d3838d`, `45273a5`), designed together (see
    "Kingdom Favour" below): the KF ledger and boons; Hero Abilities from KF, Spiritual
    Influences and GM grants; Death Threshold losses, Life sacrificed, Mana / Standing put into
@@ -1412,7 +1417,7 @@ changes what a character saves). To design with the user; the rules found so far
    `check_curation`, so `/update-rules` reports it.
 6. *The examples register as data* (done, committed `ea3fc1e`).
    - `rules/examples.yaml` is the register: one entry per example (page, opening
-     words, a fingerprint of the text, status, tests, note, doubt); `rules/EXAMPLES.md`
+     words, a fingerprint of the text, status, tests, note, doubt); `docs/EXAMPLES.md`
      is generated from it. `extract/examples.py` reads the examples off the current
      pages (one repeated word for word, 799's Extend Range, is one entry); `python -m
      tl_character_creator.extract.examples` lists the new, changed and gone ones and
@@ -1431,7 +1436,7 @@ changes what a character saves). To design with the user; the rules found so far
      Entangle(R)", 799): without one, the chain's first entry is a missing
      prerequisite (user, 2026-12-27).
    - `CLAUDE.md`: every change to tests is reflected in `rules/examples.yaml` (user).
-   The original plan for this step: `rules/EXAMPLES.md` becomes a checked file, with a
+   The original plan for this step: `docs/EXAMPLES.md` becomes a checked file, with a
    test that every example on the current pages has an entry (so `/update-rules`
    flags new or changed ones), as curated casting effects check their quotes; then
    tests for the untested and partly tested examples.
@@ -1519,7 +1524,7 @@ examples.
 character sheet), then the planner view. Qt models wrap the engine; no rules logic in widgets.
 
 GUI design so far (user, 2026-12-27), from the user's paper sketch (not committed) and a
-clickable HTML mockup, `design/mockup.html` (open it in a browser; a made-up example
+clickable HTML mockup, `docs/mockup.html` (open it in a browser; a made-up example
 character, with the spell lists embedded from the rules data):
 - **Window:** File menu; a summary strip (Name · Race · Class · Guild on the left; Rank, CP
   spent / earned and unspent on the right; under them Life, Mana, Standing, Death
@@ -1880,7 +1885,7 @@ M7 steps (proposed 2026-12-27; each ends with passing checks and is left for rev
    the forms, a high-DPI check. M7 is done.
 
 **Design review** (2026-12-28, after step 4; the built window, rendered on Elvin and
-Bryntag, against `design/mockup.html`). The first four are done (2026-12-28,
+Bryntag, against `docs/mockup.html`). The first four are done (2026-12-28,
 reviewed 2026-12-29): list buttons say "Primary" / "Secondary" / "The Path" /
 "Principle +1" / "Blocked" (`CastingChoice.place`) and keep their font when
 chosen; step buttons (`step_button.StepButton`) paint a bold label over a muted cost
@@ -2219,10 +2224,10 @@ sheet shows maximum and available Mana / Standing and what is returned when an i
 discharged or destroyed (72). Left to the player for now.
 
 **Later: review all rulings** (user, 2026-12-24) with the user, and offer the list to the
-Character Refs: `rules/RULINGS.md`.
+Character Refs: `docs/RULINGS.md`.
 
 **Tests from every rules example** (user, 2026-12-25): the list is drafted
-(`rules/EXAMPLES.md`, second code review); making it checked data that `/update-rules`
+(`docs/EXAMPLES.md`, second code review); making it checked data that `/update-rules`
 reports on is M5c step 6.
 
 **Design critique** (2026-12-30, `/design:design-critique` on the main window; the user
@@ -2693,7 +2698,7 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **Range variants** (S)/(T)/(R) are separate purchases at their own level, chained in row order
   (Destroy (T) before Destroy (R)).
 - **Rows that change name** (Ignite → Combust 2, Destroy → Disintegrate) should carry an explicit
-  "Prerequisite" on the site, but many don't. `rules/PREREQUISITE_GAPS.md` lists them
+  "Prerequisite" on the site, but many don't. `docs/PREREQUISITE_GAPS.md` lists them
   (regenerated from the data set by `extract/find_prereq_gaps.py`, which also runs as part of
   `/update-rules`).
   Prerequisites are stated either as `Prerequisite:` lines or as prose ("must first learn …").

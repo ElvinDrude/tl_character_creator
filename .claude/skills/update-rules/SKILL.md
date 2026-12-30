@@ -32,8 +32,8 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    and run `uv run pytest`. `git diff HEAD -- src/tl_character_creator/data` shows the
    cost changes as data. If extraction fails (the page layout changed), stop and tell the user.
    Then run `uv run python -m tl_character_creator.extract.find_prereq_gaps` (it reads the
-   regenerated data set) to regenerate `rules/PREREQUISITE_GAPS.md`
-   and check `git diff HEAD -- rules/PREREQUISITE_GAPS.md`: tell the user which gaps were
+   regenerated data set) to regenerate `docs/PREREQUISITE_GAPS.md`
+   and check `git diff HEAD -- docs/PREREQUISITE_GAPS.md`: tell the user which gaps were
    fixed on the site and which new ones appeared.
    Then run `uv run python -m tests.saves.golden`: it re-saves the golden characters
    (`tests/saves/golden/`) whose totals changed and lists each change (e.g. "bryce: CP
@@ -46,7 +46,7 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
    Then run `uv run python -m tl_character_creator.extract.examples`: it lists the
    worked examples that are **new** or **changed** since `rules/examples.yaml` was
    written, and entries whose example is **gone**, and regenerates
-   `rules/EXAMPLES.md`. For each new or changed one, propose its status (tested,
+   `docs/EXAMPLES.md`. For each new or changed one, propose its status (tested,
    untested, not built, out of scope...), the test that checks it or a sketch of
    one, and any doubt (with the page link and section); update `examples.yaml`
    (its `digest` too) once the user agrees, and rerun the tool.
@@ -64,7 +64,7 @@ over time. `rules/` holds a snapshot (see `rules/README.md`). This skill refresh
 5. **Commit: only if the user says yes.** Show the summary, then ask. If they agree:
 
    ```bash
-   git add rules/
+   git add rules/ docs/ src/tl_character_creator/data/
    git commit -m "Update TonyLARP rules snapshot (<fetched_at date>)" -m "<one-line summary of rule changes>"
    ```
 

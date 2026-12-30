@@ -1,5 +1,5 @@
 """The software the app is made of, each part with its version and licence, for
-the About and Licences cards (`rules/PLAN.md`, M8's Qt licensing notes). No Qt here.
+the About and Licences cards (`docs/PLAN.md`, the Qt licensing notes). No Qt here.
 
 Qt and PySide6 are used under the LGPL v3 (the app itself is Apache-2.0): its text,
 and the GPL v3's it builds on, are bundled here (`licences/`), as their packages don't

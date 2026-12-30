@@ -1,7 +1,7 @@
 # Purchase identity: draft for review
 
 > Status: **reviewed** (M4b step 2, 2026-12-24). The user's answers to the questions are
-> in section 8 and in `rules/RULINGS.md` (R119–R125). Sections 2–5 and 7 are built
+> in section 8 and in `docs/RULINGS.md` (R119–R125). Sections 2–5 and 7 are built
 > (committed `4608c07`, `520d6d4`; see section 9); section 6 (guild choices with a free
 > value) is built too (committed `b215d31`).
 
@@ -152,7 +152,7 @@ Specialisation.
 `MakeChoice` records an option label. Some choices also need a value the guild data
 can't list. Built (second slice): `MakeChoice` takes an optional `value` (`ChoiceValue`:
 text, skill, list, chain, level), and the curated `Choice` says what each pick must name
-and the constraints on it (`rules/GUILD_EFFECTS_DRAFT.md`, section 3.5). The plan was:
+and the constraints on it (`docs/GUILD_EFFECTS_DRAFT.md`, section 3.5). The plan was:
 
 | Choice | Target | What the app can then check |
 | --- | --- | --- |

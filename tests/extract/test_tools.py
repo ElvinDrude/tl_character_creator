@@ -95,7 +95,7 @@ def test_the_prerequisite_gaps_report_is_up_to_date(data: DataSet) -> None:
         )
     ]
     text = find_prereq_gaps.report(findings, data.rules_snapshot.isoformat())
-    expected = (RULES_DIR / "PREREQUISITE_GAPS.md").read_text(encoding="utf-8")
+    expected = find_prereq_gaps.REPORT.read_text(encoding="utf-8")
     assert text == expected
 
 

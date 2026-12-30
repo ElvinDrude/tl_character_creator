@@ -1,4 +1,4 @@
-"""Purchase identity checks (`rules/PURCHASE_IDENTITY_DRAFT.md`, rulings R119-R125).
+"""Purchase identity checks (`docs/PURCHASE_IDENTITY_DRAFT.md`, rulings R119-R125).
 
 - **Details:** a purchase's detail must be the kind its row takes, and fit it (a 1H
   Weapon step is 1H Sharp or 1H Blunt; Subdue only for melee weapon types; an Adept

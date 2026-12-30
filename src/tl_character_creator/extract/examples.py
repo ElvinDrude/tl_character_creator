@@ -1,5 +1,5 @@
 """The worked examples on the rules pages, and the register of which test checks each
-(`rules/examples.yaml`). `rules/EXAMPLES.md` is generated from the register.
+(`rules/examples.yaml`). `docs/EXAMPLES.md` is generated from the register.
 
 Each register entry finds its example by page and the example's opening words
 (`quote`), and holds a fingerprint of the whole text (`digest`), so a reworded example
@@ -21,12 +21,12 @@ from pydantic import Field
 
 from ..rules.frozen import FrozenModel
 from ..rules.loading import read_yaml, write_yaml
-from .pages import RULES_DIR, ManifestPage, read_manifest
+from .pages import DOCS_DIR, RULES_DIR, ManifestPage, read_manifest
 
 REGISTER = RULES_DIR / "examples.yaml"
 """The register: one entry per example."""
 
-MARKDOWN = RULES_DIR / "EXAMPLES.md"
+MARKDOWN = DOCS_DIR / "EXAMPLES.md"
 """The register as a document, generated."""
 
 QUOTE_LENGTH = 60

@@ -1,4 +1,4 @@
-"""Hero Abilities (Example Hero Abilities page; `rules/KINGDOM_FAVOUR_DRAFT.md`, R130).
+"""Hero Abilities (Example Hero Abilities page; `docs/KINGDOM_FAVOUR_DRAFT.md`, R130).
 
 The Character Refs can invent Hero Abilities at any time, often following the example
 page for other skills, so the app keeps a curated list of the known ones
