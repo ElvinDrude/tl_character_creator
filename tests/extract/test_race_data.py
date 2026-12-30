@@ -62,7 +62,7 @@ def test_human_costs(data: DataSet) -> None:
 
 def test_restrictions(data: DataSet) -> None:
     """532: restrictions from the cost table, level-gated ones (e.g. Learn Spell
-    from level 5), and Create Trap from level 4, or 5 for OutKingdom races."""
+    from level 5), and Create Trap from level 4 for every race."""
     human = data.race("Human")
     assert human.skill("1H Weapon Advanced Mastery").restrictions == [
         Restriction(kind=RestrictionKind.RESTRICTED)
@@ -76,12 +76,12 @@ def test_restrictions(data: DataSet) -> None:
         Restriction(kind=RestrictionKind.REQUEST, from_level=5)
     ]
     assert learn_spell.note == "l = spell level"
-    # Create Trap: Level 4+ for Kingdom races, Level 5+ for OutKingdom (as on the site).
+    # Create Trap: Level 4+ for every race, OutKingdom too (R45, fixed on the site).
     assert human.skill("Create Trap").restrictions == [
         Restriction(kind=RestrictionKind.REQUEST, from_level=4)
     ]
     assert data.race("Amazon").skill("Create Trap").restrictions == [
-        Restriction(kind=RestrictionKind.REQUEST, from_level=5)
+        Restriction(kind=RestrictionKind.REQUEST, from_level=4)
     ]
 
 

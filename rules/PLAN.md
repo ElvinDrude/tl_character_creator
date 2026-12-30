@@ -2615,9 +2615,9 @@ Decided questions are struck through; their answers are under **Decisions**.
 - **Level-gated restrictions:** a coloured "Level N+" note on a skill row (red `[REQUEST]` or
   brown `[RESTRICTED]`) means levels N and above are restricted. Levels below N are not.
   The cost formula is the same at every level. So restrictions are stored per level, not per skill.
-- **Create Trap gate differs by race:** Level 4+ for the five Kingdom races, Level 5+ for
-  Amazons and Barbarians. Probably a site mistake (the user has asked the rules developers).
-  Implement it as written; a future rules update will fix it.
+- **Create Trap gate:** Level 4+ for every race. Until the 2026-12-30 snapshot the site
+  gave Level 5+ for Amazons and Barbarians, a site mistake the rules developers then fixed
+  (R45).
 - **OutKingdom rune skills** "Read/Write Runes" / "Read/Write Temple Runes" are the same skills as
   "Read/Write School Runes" / "Read/Write Path Runes". **Amazon spells** all need a Ref request
   (whole Learn Spell row marked; intended). The site's "Beserker" is spelt **Berserker** in the app.

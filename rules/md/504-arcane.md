@@ -17,6 +17,15 @@
   - [Air Elemental](#airelemental)
   - [Fire Elemental](#fireelemental)
   - [Water Elemental](#waterelemental)
+- [Embodiments](#embodiment)
+  - [Life Embodiment](#lembodiment)
+  - [Order Embodiment](#oembodiment)
+  - [Death Embodiment](#dembodiment)
+  - [Chaos Embodiment](#cembodiment)
+  - [Animal Embodiment](#aembodiment)
+  - [Tree Embodiment](#tembodiment)
+  - [Weather Embodiment](#wembodiment)
+  - [Seasonal Embodiment](#sembodiment)
 - Miraculous Planar Creatures
   - [Demon](#demon)
   - [Devil](#devil)
@@ -80,7 +89,7 @@ Will-o-the-Wisps are semi-sentient manifestations of weather, typically seen nea
 | Skill Table | [Human](532) (Priest or Mage) |
 | Can learn the Command, Suggestion, Charm, Light, Lantern and Disguise spells as Weather Miracles |
 | Life | 21 (21) |
-| DT | N/A |
+| Death Thresholds | N/A |
 | Standing | 5 (180) |
 | Path | Weather |
 | Mana | 2 (60) |
@@ -107,7 +116,7 @@ Most recently seen in the ruins of the Hassani Empire, the art of making Golems 
 | Can learn any skills from all categories except Miraculous as long as the creator had access to them. |
 | Can learn any Order skills the Miraculous category as long as the creator had access to them. |
 | Life | 30 (30) |
-| DT | N/A |
+| Death Thresholds | N/A |
 | Standing | 5 (180) |
 | Path | Order |
 | Mana | 5 (210) |
@@ -133,7 +142,7 @@ Sirens are aquatic creatures, generally spoken of in fearful tones by sailors, w
 | Can learn Water spells to any level |
 | Can learn Furskin to any level at Priest cost |
 | Life | 30 (27) |
-| DT | N/A |
+| Death Thresholds | 0 |
 | Standing | 5 (180) |
 | Path | Animal |
 | Mana | 6 (210) |
@@ -408,6 +417,130 @@ Water Elementals are usually found on/near rivers, lakes and seas.
 | Permanent Natural Water Form (DR 8, Immune to Ice Dart, Freeze, Command, Suggestion, Charm & Trip, Innate spells cost 1 less Mana) |
 | Roleplaying | Wear blue face-paint and blue tabard |
 
+## Embodiments
+
+Embodiments are accumulations of divine power which have gained a crude degree of intelligence and ability to act independently. They are usually found near nodes of strong divine power or are deliberately created as part of a Ceremony or directly by a deity. Lacking true intelligence, they usually act in ways typical to their Path or Sect without higher goals unless being directed by a deity or controlled by a powerful priest.
+
+## Life Embodiment
+
+> “Live on!” – Life Embodiment
+
+|  |  |
+| --- | --- |
+| **Attribute** | **Value** |
+| Rank | Any |
+| Skill Table | [Human](532) |
+| Access to Life miracles to any level |
+| Access to Miracle Masteries |
+| Access to Innate Life Miracles |
+| Life | 30 (30) |
+| Death Thresholds | N/A |
+| Standing | 10 (400) |
+| Path | Life |
+| Mana | 2 (60) |
+| School | Any |
+| Damage | 0 |
+| Abilities | [Alien Mind](496#alienmind), [Global](496#global), [Sleep Immunity](496#immunity), [Arcane](496#arcane) (Life), [Soulless](496#soulless), No Body |
+| Death Resistance 5 |
+| Life Shield 11 (Always has Bleeding as an option, other options Embodiment’s choice) |
+| Work with Conclave (Life, Justice, Freedom, Balance) |
+| Roleplaying | Never strike to kill. Preserve life. |
+
+## Order Embodiment
+
+Order Embodiments rarely occur naturally but have been known to manifest in archives, law courts and workshops. Some say the legendary disorder of the Temple of Freedom library is to intentionally discourage the formation of Order Embodiments within unconsecrated parts of the Library.
+
+> “400. Books on Language.” – Order Embodiment
+
+|  |  |
+| --- | --- |
+| **Attribute** | **Value** |
+| Rank | Any |
+| Skill Table | [Human](532) |
+| Access to Order miracles to any level |
+| Access to Miracle Masteries |
+| Access to Innate Order Miracles |
+| Life | 30 (30) |
+| Death Thresholds | N/A |
+| Standing | 10 (400) |
+| Path | Order |
+| Mana | 2 (60) |
+| School | Any |
+| Damage | 0 |
+| Abilities | [Alien Mind](496#alienmind), [Global](496#global), [Sleep Immunity](496#immunity), [Arcane](496#arcane) (Order), [Soulless](496#soulless), No Body |
+| Chaos Resistance 5 |
+| Harden 11 |
+| Work with Conclave (Order, Justice, Might, Balance) |
+| Roleplaying | Follow orders. Sort, file and tidy. Mend broken things. |
+
+## Chaos Embodiment
+
+Chaos Embodiments are commonly mistaken for particularly stupid demons.
+
+> “Break and Mix and Burn!” – Chaos Embodiment
+
+|  |  |
+| --- | --- |
+| **Attribute** | **Value** |
+| Rank | Any |
+| Skill Table | [Human](532) |
+| Access to Chaos miracles to any level |
+| Access to Miracle Masteries |
+| Access to Innate Chaos Miracles |
+| Life | 30 (30) |
+| Death Thresholds | N/A |
+| Standing | 10 (400) |
+| Path | Chaos |
+| Mana | 2 (60) |
+| School | Any |
+| Damage | 0 |
+| Abilities | [Alien Mind](496#alienmind), [Global](496#global), [Sleep Immunity](496#immunity), [Arcane](496#arcane) (Chaos), [Soulless](496#soulless), No Body |
+| Order Resistance 5 |
+| Dexterity 5 |
+| Can cast Chaos Blade directly on their hands as an unarmed hand attack |
+| Work with Conclave (Chaos, Freedom, Anarchy, Balance) |
+| Roleplaying | Break things. Mess things up. |
+
+## Death Embodiment
+
+Death Embodiments are commonly mistaken for ghosts or incorporeal undead, but are not undead. They may naturally occur in graveyards, hospitals or sites of major massacres.
+
+> “Leave this place or die.” – Death Embodiment
+
+|  |  |
+| --- | --- |
+| **Attribute** | **Value** |
+| Rank | Any |
+| Skill Table | [Human](532) |
+| Access to Death miracles to any level |
+| Access to Miracle Masteries |
+| Access to Innate Death Miracles |
+| Life | 30 (30) |
+| Death Thresholds | N/A |
+| Standing | 10 (400) |
+| Path | Death |
+| Mana | 2 (60) |
+| School | Any |
+| Damage | 0 |
+| Abilities | [Alien Mind](496#alienmind), [Global](496#global), [Sleep Immunity](496#immunity), [Arcane](496#arcane) (Death), [Soulless](496#soulless), No Body |
+| Life Resistance 5 |
+| Toughness 5 |
+| Can cast Unholy Strike directly on their hands as an unarmed hand attack |
+| Work with Conclave (Death, Might, Anarchy, Balance) |
+| Roleplaying | Mourn the dead. Drive away the living from the dead. Kill those who interfere with corpses. |
+
+## Animal Embodiment
+
+## Tree Embodiment
+
+Tree Embodiments are commonly mistaken either for Shambling Mounds or Treants.
+
+## Weather Embodiments
+
+Weather Embodiments may naturally appear in areas or times of extreme weather, like mountain ranges, deserts or rainforests.
+
+## Seasonal Embodiment
+
 ## Demon
 
 Demons are extra-planar creatures from the magically aligned sections of the many and ever-changing Planes of Chaos. They are only encountered in the Kingdom if they have been summoned by a Demonologist, managed to travel through a rift in the planes or appearing if they are doing the bidding of the gods.  
@@ -435,7 +568,7 @@ Demons can ONLY cast from one School of Magic and this designates their type:
 | Access to Claw Skills to Legendary Mastery |
 | Access to Backstab to Legendary mastery |
 | Life | 45 (70) |
-| DT | N/A |
+| Death Thresholds | N/A |
 | Standing | 10 (400) |
 | Path | Chaos |
 | Mana | 5 (200) |

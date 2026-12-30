@@ -94,7 +94,7 @@ Giant Spiders are generally found in caves and other cramped, confined spaces. T
 | Can learn the Piercing special strike. |
 | Can learn the Ablative Armour armour mastery, representing their many redundant limbs. |
 | Life | 27 (27) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | N/A |
 | Mana | 0 (N/A) |
@@ -120,7 +120,7 @@ Giant Bats are predatory, mostly nocturnal, animals with the strange ability to 
 | Can learn the Piercing special strike. |
 | Can learn Backstab to any level. |
 | Life | 27 (27) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | Death |
 | Mana | 0 (N/A) |
@@ -142,7 +142,7 @@ Bees are swarming insects who collect and feed from nectar and flowers to create
 | Skill Table | [Small Animal](542) |
 | Can learn the Drain Wounds castings as natural abilities to level 4. |
 | Life | 21 (21) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | None |
 | Mana | 0 (N/A) |
@@ -166,7 +166,7 @@ Giant Bees are individual bees made giant by some arcane power or quirk of natur
 | Can learn the Cause Poison and Paralysis castings as natural abilities to level 4. |
 | Can learn the Truestrike special strike once. (The giant bee dies after using Truestrike) |
 | Life | 24 (24) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | None |
 | Mana | 0 (N/A) |
@@ -190,7 +190,7 @@ Crabs are shelled creatures usually found around beaches and shorelines. Small v
 | Can learn the Piercing special strike. |
 | Can learn the Grip spell as a natural ability (touch variants only) |
 | Life | 30 (30) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | None |
 | Mana | 0 (N/A) |
@@ -215,7 +215,7 @@ Cold blooded and secluded creatures, snakes are ambush predators who generally r
 | Can learn the Piercing special strike. |
 | Can learn the Entangle spell as a natural ability, requiring no plants (The snake itself performs the entangling) |
 | Life | 30 (30) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | None |
 | Mana | 0 (N/A) |
@@ -239,7 +239,7 @@ Badgers are large burrowing animals who generally live in their burrows feeding 
 | Can buy the Animal Leap miracle as a natural ability to any level. |
 | Can learn the Swift, Piercing, Knockback and Shattering Blow special strikes. |
 | Life | 30 (30) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | Might |
 | Mana | 0 (N/A) |
@@ -266,7 +266,7 @@ Wildcats describe various large felines such as lions, tigers, leopards etc. The
 | Can buy the Improved Evasion Armour Mastery |
 | Can buy Backstab to any level |
 | Life | 27 (27) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | N/A |
 | Mana | 0 (N/A) |
@@ -296,7 +296,7 @@ Wolves generally hunt in packs, attempting to isolate weak members of prey.
 | Can buy the Animal Leap miracle as a natural ability to any level |
 | Can buy Backstab to any level |
 | Life | 30 (30) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | N/A |
 | Mana | 0 (N/A) |
@@ -325,7 +325,7 @@ Bears are particularly strong and have few predators. They hibernate during Wint
 | Can learn the Knockback Special Strike |
 | Can learn the Shattering Blow Special Strike |
 | Life | 60 (60) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | N/A |
 | Mana | 0 (N/A) |
@@ -352,7 +352,7 @@ Horses are rare animals within the Kingdom of Exiles who roam the open plains at
 | Can learn the Knockback Special Strike |
 | Can buy the Animal Leap miracle as a natural ability to any level |
 | Life | 60 (60) |
-| DT | 0 |
+| Death Thresholds | 0 |
 | Standing | 0 (N/A) |
 | Path | N/A |
 | Mana | 0 (N/A) |

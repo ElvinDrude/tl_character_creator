@@ -1231,7 +1231,7 @@ skills:
     Outrider: 2 x (l + 1)
   restrictions:
   - kind: request
-    from_level: 5
+    from_level: 4
 - skill: Multitrap
   category: Subterfuge
   costs:

@@ -340,7 +340,7 @@ N.B. Amazon Wildshapers do not have the bonuses/restrictions of the Druid Guild.
 | Background Skills | 5 | 5 | 5 |
 | **[Subterfuge](529#subterfuge)** | **Battlestrider** | **Wildshaper** | **Outrider** |
 | [REQUEST] Lethal Strike | 20 | 30 | 10 |
-| Create Trap [REQUEST: Level 5+] | 4 x (l + 1) | 6 x (l + 1) | 2 x (l + 1) |
+| Create Trap [REQUEST: Level 4+] | 4 x (l + 1) | 6 x (l + 1) | 2 x (l + 1) |
 | Multitrap | Variable | | |
 | Backstab Proficiency | 20 | 30 | 10 |
 | [RESTRICTED] Backstab Specialisation | 40 | 60 | 20 |

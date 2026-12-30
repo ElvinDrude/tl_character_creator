@@ -335,7 +335,8 @@ From the questions on player-created spells and miracles (M4b step 5).
     `src/tl_character_creator/sheets/timeline.py`.
 - **R45** — The Create Trap request gate is Level 4+ for the five Kingdom races but Level 5+
   for Amazons and Barbarians. Probably a site mistake (asked of the rules developers);
-  the app follows it as written until the site changes.
+  the app follows it as written until the site changes. **Resolved on the site**
+  (snapshot 2026-12-30): Amazons and Barbarians are now Level 4+ too.
   - Pages: race tables (532-538). Applied in: `rules/PLAN.md`.
 
 ## Guilds in general

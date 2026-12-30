@@ -41,6 +41,7 @@ Shambling Mounds are collections of plant matter granted a degree of autonomy an
 | Can buy any Salve effect to any level as a Tree casting at its usual level |
 | Can buy Swift, Piercing or Knockback special strikes |
 | Life | 30 (30) |
+| Death Thresholds | N/A |
 | Standing | 5 (180) |
 | Path | Tree |
 | Mana | 0 (20) |
@@ -68,6 +69,7 @@ Dryads are living tree spirits bound to a particular tree or group of trees who 
 | Have the Tree Druid benefits for their linked Tree (+1 to Tree Heal, Tree Charm) |
 | Full access to Background Skills |
 | Life | 30 (30) |
+| Death Thresholds | N/A |
 | Standing | 5 (180) |
 | Path | Tree |
 | Mana | 0 (20) |
@@ -90,6 +92,7 @@ Trees are not animate creatures. This entry describes base and/or typical statis
 | Can buy Barkskin as a natural ability |
 | Can only buy Strength, Life and Toughness from the skill tables |
 | Life | 90 (N/A) |
+| Death Thresholds | N/A |
 | Standing | N/A (N/A) |
 | Path | N/A |
 | Mana | N/A (N/A) |
@@ -119,6 +122,7 @@ Mushrooms and Mycellium can have access to a vast array of abilities depending o
 | Can buy Suggestion as a tree miracle to any level |
 | Full access to Background Skills |
 | Life | 30 (30) |
+| Death Thresholds | N/A |
 | Standing | 5 (180) |
 | Path | Tree |
 | Mana | 0 (20) |
@@ -148,6 +152,7 @@ Treants generally avoid contact with other races. However, if plants, and to som
 | Can learn Miracle masteries to any level at a cost of 10 x level points |
 | Full access to Background Skills |
 | Life | 90 (120) |
+| Death Thresholds | 1+ (A Treant gains an additional Death Threshold per century) |
 | Standing | 5 (200) |
 | Path | Tree |
 | Mana | 0 (20) |
@@ -156,4 +161,4 @@ Treants generally avoid contact with other races. However, if plants, and to som
 | Abilities | [Plant](496#plant), [Fire Vulnerability](496#vulnerability), [Sightless](496#sightless), [Unhealing](496#unhealing) (except Plant Strength and Tree Heal), [Alien Mind](496#alienmind), No Sleep, [Ponderous](496#ponderous), [Arcane [Tree]](#arcane) |
 | Double Strength |
 | Natural Tree Form 4 (DR 8 [Normal], Natural Weapons (Base + 9), All Tree Miracles cost 1 less standing) (Treants can select either 1H or 2H weapons from Tree Form, being part of them) |
-| Roleplaying | Wear camouflage tabbard and speak in a low, slow voice |
+| Roleplaying | Wear camouflage tabard and speak in a low, slow voice |

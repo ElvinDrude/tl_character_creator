@@ -607,7 +607,7 @@ The Paths of Anarchy/Death/Chaos are proscribed and not available to player char
 | Background Skills | 5 | 5 | 5 |
 | **[Subterfuge](529#subterfuge)** | **Beserker** | **Witch Doctor** | **Shaman** |
 | [REQUEST] Lethal Strike | 30 | 45 | 45 |
-| Create Trap [REQUEST: Level 5+] | 4 x (l + 1) | 6 x (l + 1) | 6 x (l + 1) |
+| Create Trap [REQUEST: Level 4+] | 4 x (l + 1) | 6 x (l + 1) | 6 x (l + 1) |
 | Multitrap | Variable | | |
 | Backstab Proficiency | 20 | 30 | 30 |
 | [RESTRICTED] Backstab Specialisation | 40 | 60 | 60 |
