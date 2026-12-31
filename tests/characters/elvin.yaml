@@ -9,7 +9,8 @@ guild_choices:
   warden_casting_bonus: Mage weapon enhancing
   warden_weapon_chain: 2H Weapon   # the half-cost Spear (user)
 cp: 873
-bonus_cp: 37
+ranks: [Lance Corporal, Corporal, Sergeant, Lead Sergeant]   # (user, 2026-12-31)
+bonus_cp: 7   # "7 Destiny"; the titles give the other 30
 schools: [Earth, [Fire, Water], General, Light]
 notes: |
   The sheet's guild is "Defenders" (branch not stated; Wardens assumed). Evidence: the
@@ -19,8 +20,10 @@ notes: |
   one armour proficiency (Leather) is costed 0. The defensive spells (Iron Skin, Fire
   Skin) get no shift, so the weapon-enhancing option was chosen.
   CP remaining on the sheet is CP - spent + 5 + 10 + 15 + 7: the Corporal, Sergeant and
-  Lead Sergeant rank bonuses (30) plus "7 Destiny"; all 37 are counted in bonus_cp.
-  Guild rank isn't stated (Lead Sergeant is usually gained at Guild Rank 75).
+  Lead Sergeant rank bonuses (30, from the promotions in `ranks`) plus "7 Destiny"
+  (bonus_cp). Guild rank isn't stated (Lead Sergeant is usually gained at Guild Rank 75).
+  He carries a Superior 2H Spear (user, 2026-12-31), the weapon of his 2H Weapon
+  (Polearm) skill.
   School order from the Mod column: Earth 0; Fire and Water 1; General 2; Light 3.
   A side list next to the spells (Flame Blade 7 16, Triple Strength 14, Iron Skin 18 20,
   Spell Weave 8 22, total 72) and a stray "Iron Skin 18 ... 20" further right are outside
@@ -109,3 +112,6 @@ spells:
 
 other:
   - Self to Touch Spell Weave: {cost: 20, note: "no such skill in the current rules"}
+
+items:
+  - {kind: weapon, weapon: 2H Spear, quality: Superior}

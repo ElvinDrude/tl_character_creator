@@ -27,6 +27,7 @@ from ..character import (
     GrantFree,
     GuildJoining,
     ImproveCompanion,
+    Promoted,
     SpendCP,
 )
 from ..character.ordering import buying_order, spent_needed
@@ -85,6 +86,7 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
     gains = [g for g in _layers(gains) if not _free_from_creation(g[0], sheet, race)]
     ordered = [gains[i] for i in buying_order([p for p, _ in gains], dataset)]
     events: list[Event] = [created]
+    events += [Promoted(title=title) for title in sheet.ranks]
     if sheet.bonus_cp:
         events.append(Adjustment(cp=sheet.bonus_cp, note="bonus CP on the sheet"))
 
@@ -109,7 +111,9 @@ def sheet_to_character(sheet: Sheet, dataset: DataSet, engine: CostEngine) -> Ch
             events.append(Buy(purchase=purchase, condition_met=purchase in confirmed))
 
     events += companion
-    return Character(name=sheet.name, notes=sheet.notes, events=events)
+    return Character(
+        name=sheet.name, notes=sheet.notes, events=events, inventory=sheet.items
+    )
 
 
 def _at_conditional_price(

@@ -46,6 +46,7 @@ from typing import NamedTuple
 from pydantic import ConfigDict, Field, field_validator
 
 from ..character.events import FreeSource
+from ..character.inventory import Item
 from ..engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -158,7 +159,13 @@ class Sheet(FrozenModel):
     cp: int | None = None
     """Total CP earned (Rank x 10)."""
     bonus_cp: int = 0
-    """Extra CP to spend that don't count towards Rank (e.g. Defender ranks)."""
+    """Extra CP to spend that don't count towards Rank, other than the titles' in
+    `ranks` (e.g. "7 Destiny")."""
+    ranks: list[str] = Field(default_factory=list[str])
+    """Guild group titles gained, in order (e.g. a Defender's Corporal, Sergeant):
+    promotions just after creation, with their bonus CP."""
+    items: list[Item] = Field(default_factory=list[Item])
+    """What the character owns (e.g. a Superior 2H Spear), as in a save file."""
     schools: list[str | list[str]] = Field(default_factory=list[str | list[str]])
     """School order, primary first; schools learnt together share a list
     (`[Fire, [Earth, Air], Light]`)."""

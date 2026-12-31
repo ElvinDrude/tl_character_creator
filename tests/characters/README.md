@@ -29,7 +29,8 @@ guild_subtype: Tree           # only for guilds with subtypes (Druids)
 guild_choices:                # only for guild bonuses that involve a choice
   pathfinder_weapon_chain: Dagger
 cp: 551                       # total CP earned (Rank x 10)
-bonus_cp: 5                   # extra CP that don't count for Rank (Defender ranks)
+ranks: [Corporal]             # Defender titles gained, in order (their bonus CP come with them)
+bonus_cp: 5                   # other extra CP that don't count for Rank (e.g. Destiny)
 schools: [Fire, [Earth, Air], Light]   # school order, primary first; [..] = learnt together
 path: Justice                 # a Priest's Path; for Nature, also give the Sects:
 sects: [Animal, Tree]         # Sect order, primary first
@@ -56,6 +57,9 @@ companion:                    # a Barbarian's Fetch / Spirit Guide improvements
 
 other:                        # anything the app can't price yet
   - Hero ability, Iron Will: ~
+
+items:                        # what the character owns, written as in a save file
+  - {kind: weapon, weapon: 2H Spear, quality: Superior}
 ```
 
 ## Writing purchase lines

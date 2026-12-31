@@ -6,7 +6,8 @@ import pytest
 import yaml
 
 from tests.helpers import sheet_files
-from tl_character_creator.character import FreeSource, GrantFree, Replayer
+from tl_character_creator.character import FreeSource, GrantFree, Promoted, Replayer
+from tl_character_creator.character.inventory import WeaponItem
 from tl_character_creator.engine import (
     CastingPurchase,
     CombinedPurchase,
@@ -24,6 +25,7 @@ from tl_character_creator.engine.details import (
     WeaponDetail,
 )
 from tl_character_creator.rules import DataSet, WeaponType
+from tl_character_creator.rules.equipment import Quality
 from tl_character_creator.rules.skill_names import MasteryStep, chain_step
 from tl_character_creator.sheets import (
     Sheet,
@@ -262,6 +264,34 @@ skills:
     events = sheet_to_character(warden, data, engine).events
     sources = [e.source for e in events if isinstance(e, GrantFree)]
     assert sources == [FreeSource.GUILD, FreeSource.OTHER]
+
+
+def test_ranks_and_items_come_from_the_sheet(engine: CostEngine, data: DataSet) -> None:
+    """A sheet's titles are promotions just after creation (their bonus CP with
+    them, besides the sheet's other bonus CP), and its items are the character's
+    inventory."""
+    guard = sheet(
+        """
+name: Test
+race: Human
+class: Warrior
+guild: Guards
+cp: 300
+ranks: [Lance Corporal, Corporal]
+bonus_cp: 7
+items:
+  - {kind: weapon, weapon: 2H Spear, quality: Superior}
+"""
+    )
+    character = sheet_to_character(guard, data, engine)
+    assert character.events[1:3] == [
+        Promoted(title="Lance Corporal"),
+        Promoted(title="Corporal"),
+    ]
+    assert character.inventory == [
+        WeaponItem(weapon="2H Spear", quality=Quality.SUPERIOR)
+    ]
+    assert Replayer(engine).replay(character).state.cp_bonus == 12  # 5 + 7
 
 
 # The sheets in tests/characters ------------------------------------------------------

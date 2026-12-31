@@ -17,6 +17,8 @@ priced by whatever applied at the time. The rules data is generated from a snaps
 of the rules pages on the BathLARP site, so the app can be brought up to date when the
 rules change.
 
+![A tour of the app on a transcribed character: Basics, the Magic and Physical/Mental skills, Weapons and Shields, and the History, beside the Defence, Spells and Weapons sheets](docs/images/app-tour.gif)
+
 What            | Where
 :---:           | :---:
 Source          | <https://github.com/ElvinDrude/tl_character_creator>
