@@ -50,12 +50,9 @@ jobs:
           esac
           "$program" --check-data
 
-      # Uploaded as is, not zipped again: the artifact is the zip itself, named after
-      # it (e.g. tl-character-creator-0.1.0-windows-amd64.zip), so a download from the
-      # Actions tab needs one unzip, like the Release's. build.py makes exactly one.
       - name: Upload the zipped app
         uses: actions/upload-artifact@v7
         with:
+          name: app-${{ runner.os }}
           path: dist/*.zip
-          archive: false
           if-no-files-found: error
