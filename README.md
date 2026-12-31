@@ -17,7 +17,7 @@ priced by whatever applied at the time. The rules data is generated from a snaps
 of the rules pages on the BathLARP site, so the app can be brought up to date when the
 rules change.
 
-![A tour of the app on a transcribed character: Basics, the Magic and Physical/Mental skills, Weapons and Shields, and the History, beside the Defence, Spells and Weapons sheets](docs/images/app-tour.gif)
+![A tour of the app on a real character (Elvin): Basics, the Magic and Physical/Mental skills, Weapons and Shields, and the History, beside the Defence, Spells and Weapons sheets](docs/images/app-tour.gif)
 
 What            | Where
 :---:           | :---:
@@ -96,13 +96,6 @@ can be read without opening a window:
 
 ```sh
 tl-character-creator-gui --check-data
-```
-
-Character sheets written by hand (see [tests/characters](tests/characters/README.md))
-can be checked against the app's prices:
-
-```sh
-python -m tl_character_creator.sheets tests/characters/kelvor.yaml   # -v shows every line
 ```
 
 ## Development

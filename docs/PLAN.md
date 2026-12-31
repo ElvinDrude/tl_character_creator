@@ -50,7 +50,6 @@ The packages under `src/tl_character_creator/`:
 | `character` | The timeline of events and its replay: state, findings, stats, combat values |
 | `planner` | Price a wish list for every race, class and guild |
 | `saves` | Save files: writing, loading, re-pricing, migrations |
-| `sheets` | Hand-written character sheets (`tests/characters/`) checked against the engine |
 | `gui` | The PySide6 window; its Qt-free modules (`session`, `catalogue`, `view`) work out what it shows |
 
 ## Rules understanding
@@ -264,6 +263,11 @@ warning shows in the findings after.
   (`StatPurchase.bought_before`, p for ceremonies) aren't saved; approvals name a
   known check; a name the rules don't have is a block when replayed, not an error
   (an unknown race or class at creation is still an error: nothing can be replayed).
+- Real characters for testing are the **golden saves** (`tests/saves/golden/`), edited
+  in the app like any save (user, 2026-12-31). The hand-written sheets they were first
+  entered from (`tests/characters/`) and their reader and price checker (the `sheets`
+  package) are retired; the three monster sheets stay in `tests/characters/monsters/`
+  as reference until monsters can be priced.
 - Rules data files and save files use **YAML**. Rules and character models use **Pydantic**
   (validation on load, JSON schema, versioned formats).
 - Desktop GUI with **PySide6**, packaged with **PyInstaller** as a zipped folder per OS

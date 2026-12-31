@@ -25,9 +25,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from tests.helpers import sheet_files
 from tests.saves.free_text import free_text, replaced, text_at, text_fields
-from tests.saves.golden import golden_path
+from tests.saves.golden import golden_files
 from tests.saves.samples import EVERYTHING
 from tl_character_creator.character import Replayer, character_sheet
 from tl_character_creator.character.stats import character_stats
@@ -48,7 +47,7 @@ TODAY = date(2027, 1, 1)
 ODD = ["", " ", "~", "null", "-", ": x", "[", "\n", "\t", "#", "'", '"', "é", "🐉"]
 """Text that tends to trip up names and YAML."""
 
-FILES = ["everything", *(p.stem for p in sheet_files())]
+FILES = ["everything", *(p.stem for p in golden_files())]
 """The files fuzzed: the sample with every event type, and each golden save."""
 
 
@@ -70,8 +69,8 @@ class Corpus:
 def corpus(replayer: Replayer, data: DataSet) -> Corpus:
     """The fuzzed files and the rules' names."""
     files = {"everything": parse_yaml(save_text(save_file(EVERYTHING, replayer)))}
-    for sheet in sheet_files():
-        files[sheet.stem] = parse_yaml(golden_path(sheet).read_text(encoding="utf-8"))
+    for path in golden_files():
+        files[path.stem] = parse_yaml(path.read_text(encoding="utf-8"))
 
     names = {race.name for race in data.races}
     names |= {c for race in data.races for c in race.classes}

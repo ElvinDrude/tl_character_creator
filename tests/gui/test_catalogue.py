@@ -38,7 +38,7 @@ from tl_character_creator.saves import load_character
 
 WARRIOR = Created(race="Human", classes=["Warrior"])
 GOLDEN = Path(__file__).parents[1] / "saves" / "golden"
-"""The golden saves (the transcribed characters)."""
+"""The golden saves (real players' characters)."""
 
 
 def tabs_of(

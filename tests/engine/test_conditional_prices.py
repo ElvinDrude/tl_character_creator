@@ -1,6 +1,6 @@
 """Guild prices with a condition: worked out from the purchase where it can be
 (Tanning, Knockback, a Towers mage's Magic Ritual 0, the Healers' masteries), else
-offered for the player to confirm on the purchase (R152, R153)."""
+offered for the player to confirm on the purchase (R152)."""
 
 from tests.helpers import adept, background, cost, in_guild, messages, play, ritual
 from tl_character_creator.character import (
@@ -16,7 +16,6 @@ from tl_character_creator.engine import (
     PricingContext,
 )
 from tl_character_creator.rules.weapons import WeaponType
-from tl_character_creator.sheets.report import LinePrice
 
 # Worked out from the purchase -------------------------------------------------------
 
@@ -110,13 +109,3 @@ def test_a_confirmation_with_no_offer_is_noted(replayer: Replayer) -> None:
     replay = play(replayer, CHAOS_MAGE, fire_dart(condition_met=True))
     [message] = messages(replay, 1, CharacterCheck.CONDITION)
     assert "no conditional price applies" in message
-
-
-def test_a_sheet_cost_matching_a_conditional_price_is_confirmed() -> None:
-    """R153: a recorded cost equal to the conditional price (and not the full one)
-    takes it, naming the condition."""
-    price = LinePrice(full=4, conditional=2, conditions=["damage spells only"])
-    assert price.matching(2) == (2, "conditional price: damage spells only")
-    assert price.matching(4) == (4, None)
-    assert price.matching(3) == (4, None)
-    assert LinePrice(full=4, conditional=4).matching(4) == (4, None)

@@ -55,7 +55,7 @@ def test_missing_prerequisites_are_applied_and_flagged(replayer: Replayer) -> No
 
 
 def test_advanced_and_legendary_mastery_follow_mastery(replayer: Replayer) -> None:
-    """Found replaying the example sheets: "Advanced Mastery" isn't read as an
+    """Found replaying the golden saves: "Advanced Mastery" isn't read as an
     "Advanced" chain's Mastery."""
     steps = list(MasteryStep)
     replay = play(

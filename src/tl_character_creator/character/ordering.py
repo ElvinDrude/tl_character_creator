@@ -1,5 +1,4 @@
-"""A valid order to buy a set of purchases in (the example sheets' timelines, the
-planner's wish lists).
+"""A valid order to buy a set of purchases in (the planner's wish lists).
 
 Purchases that need CP already spent (castings and rituals of level 5+, traps of level
 3+, Creature / Forager Lore Mastery and above) come last, least demanding first, and

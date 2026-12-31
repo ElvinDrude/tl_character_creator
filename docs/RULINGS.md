@@ -32,7 +32,7 @@ None at present.
   game, "half cost double Strength from Baron's", playtest costs) are recorded as an
   adjustment: extra CP, or an agreed cost on a purchase, each with a note.
   - Pages: none (outside the rules). Applied in: `docs/PLAN.md`,
-    `src/tl_character_creator/character/events.py`, `tests/characters/gaheris.yaml`.
+    `src/tl_character_creator/character/events.py`, `tests/saves/golden/gaheris.yaml`.
 - **R214** — CP from an adjustment (a one-off reward, R1) count towards Rank only if the
   adjustment says so: the Refs' rewards differ, and some CP don't count ("These CPs do not
   count against their overall Rank", Defenders 518).
@@ -112,7 +112,7 @@ None at present.
   not the per-level rate. Any guild reduction comes after the averaging (rounded down,
   minimum 1).
   - Pages: Characters (35), Guilds (77). Applied in: `docs/PLAN.md`,
-    `src/tl_character_creator/engine/pricing.py`, `tests/characters/gaheris.yaml`.
+    `src/tl_character_creator/engine/pricing.py`, `tests/saves/golden/gaheris.yaml`.
 - **R11** — Characters can't change class (the Changelog removed class changes; the
   Defenders page's example is old).
   - Pages: Changelog (213), Defenders (518). Applied in: `docs/PLAN.md`,
@@ -150,7 +150,9 @@ None at present.
     `src/tl_character_creator/character/purchases.py`.
 - **R153** — When an example sheet's recorded cost matches a conditional price (and not
   the full one), the condition is taken as confirmed, in the report and the timeline.
-  - Pages: none (the example sheets). Date: 2026-12-25. Applied in:
+  **Retired** (2026-12-31, user): the hand-written sheets and their reader are gone;
+  the golden saves record each confirmation on the purchase (R152).
+  - Pages: none (the example sheets). Date: 2026-12-25. Applied in (formerly):
     `src/tl_character_creator/sheets/report.py`, `src/tl_character_creator/sheets/timeline.py`.
 - **R154** — Conditions that the purchase itself settles are worked out, not confirmed:
   the Foresters' Tanning (the background skill named), the Temple of Might's Knockback
@@ -333,8 +335,7 @@ From the questions on player-created spells and miracles (M4b step 5).
 - **R44** — Creature Lore and Forager Lore Mastery, Advanced and Legendary Mastery need Rank
   20 / 40 / 70, with that Rank's CP already spent, as for traps.
   - Pages: Scouting Lore (New) (794). Date: 2026-12-24 (review ruling 5). Applied in:
-    `docs/PLAN.md`, `src/tl_character_creator/engine/access.py`, `tests/engine/test_access.py`,
-    `src/tl_character_creator/sheets/timeline.py`.
+    `docs/PLAN.md`, `src/tl_character_creator/engine/access.py`, `tests/engine/test_access.py`.
 - **R45** — The Create Trap request gate is Level 4+ for the five Kingdom races but Level 5+
   for Amazons and Barbarians. Probably a site mistake (asked of the rules developers);
   the app follows it as written until the site changes. **Resolved on the site**
@@ -778,23 +779,24 @@ From the questions on titles (M4b step 5).
     `src/tl_character_creator/character/changes.py` (a Rebirth removing a free skill is
     blocked), `tests/character/test_changes.py`.
 
-## Example sheets
+## Golden saves
 
-Facts about the example characters in `tests/characters/`, not rules rulings.
+Facts about the characters in the golden saves (`tests/saves/golden/`), not rules
+rulings. "The sheet" is the player's own character sheet they were entered from.
 
-- **R103** — Bryce (`tests/characters/bryce.yaml`): Recognise Miracle at 4 is a mistake on the
-  sheet; Forager Lore Advanced Mastery was learnt under older rules (it now needs 400 CP
-  already spent, and only 397 were), so the sheet is fixed by moving it to `other:`.
+- **R103** — Bryce (`tests/saves/golden/bryce.yaml`): Recognise Miracle at 4 is a mistake on
+  the sheet; Forager Lore Advanced Mastery was learnt under older rules (it now needs 400
+  CP already spent, and only 397 were), so it's recorded as a plain CP spend.
   The sheet is old and worked under other rules, so fix it rather than the app (user,
   2026-12-24): its old "Trip" trap became Entangle, the current level-0 trap that Trip
   and Entangle needs. Bryce's old Rank 100 plan was discarded.
-- **R104** — Bryce Summer 2025 (`tests/characters/bryce-summer-2025.yaml`): Recognise Miracle
+- **R104** — Bryce Summer 2025 (`tests/saves/golden/bryce-summer-2025.yaml`): Recognise Miracle
   at 4 and Create Talisman 1 at 5 (it costs 6) are mistakes on the sheet.
-- **R105** — Bryntag (`tests/characters/bryntag.yaml`): Religious Ceremony (Order) 7, 8 and 9
+- **R105** — Bryntag (`tests/saves/golden/bryntag.yaml`): Religious Ceremony (Order) 7, 8 and 9
   are mistakes on the sheet.
-- **R106** — Elvin (`tests/characters/elvin.yaml`): the Wardens' half-cost weapon chain is 2H
+- **R106** — Elvin (`tests/saves/golden/elvin.yaml`): the Wardens' half-cost weapon chain is 2H
   Weapon (for the Spear).
-- **R107** — Kelvor (`tests/characters/kelvor.yaml`): Double Strength and Make Superior Light
+- **R107** — Kelvor (`tests/saves/golden/kelvor.yaml`): Double Strength and Make Superior Light
   Armour are old costs (the sheet hasn't been updated in years); Enhance Life 1 to 33 is a
   mistake on the sheet.
 
@@ -843,8 +845,7 @@ From the review of `docs/PURCHASE_IDENTITY_DRAFT.md` (M4b step 2).
   "upper body" / "lower body" on a sheet is only the player's own label, and layers can
   mix across locations.
   - Pages: Skills (799). Date: 2026-12-24. Applied in: `docs/PURCHASE_IDENTITY_DRAFT.md`,
-    `src/tl_character_creator/engine/details.py`,
-    `src/tl_character_creator/sheets/timeline.py`.
+    `src/tl_character_creator/engine/details.py`.
 - **R120** — Combination needs Expertise in two armour skills, and Enhanced Combination
   needs Mastery in both armours of its pair, as hard prerequisites (blocks). The two must
   be separately purchased skills: two different armours, or both layers of one armour.

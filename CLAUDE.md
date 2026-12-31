@@ -44,9 +44,9 @@ rules pages' worked examples): a test that checks an example is named in its ent
 (status `tested` / `partial`); a renamed, moved or removed test is updated there; then
 run `python -m tl_character_creator.extract.examples` to regenerate `EXAMPLES.md`.
 
-The golden saves (`tests/saves/golden/`, the transcribed characters) must keep their
-totals: if a change alters them, tell the user what changed and why before regenerating
-them (`python -m tests.saves.golden`).
+The golden saves (`tests/saves/golden/`, real players' characters, edited in the app)
+must keep their totals: if a change alters them, tell the user what changed and why
+before re-saving them (`python -m tests.saves.golden`).
 
 The save file format is frozen (user, 2026-12-30, for the first release): users' saved
 characters must keep loading. Any change to it bumps `SAVE_FORMAT_VERSION`
