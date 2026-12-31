@@ -111,7 +111,8 @@ same way: a Priest has a single **primary Path**, so Priest + Priest is not allo
   pushed (the GitHub Release gets the zips) or by hand from the Actions tab. CI builds
   Windows and Linux; macOS is left out (GitHub's macOS runners never picked the job up;
   user: a nice to have) but `build.py` still builds it by hand. `--check-data` is the
-  builds' smoke test.
+  builds' smoke test. The zips are named `TonyLARP-Character-Creator-<version>-<OS>.zip`
+  (e.g. `-0.1rc2-Windows.zip`; user, 2026-12-31).
 - **Rules data** ships as plain files in a `data` folder beside the program; newer rules
   data is used by replacing those files (no separate override location).
   `rules.loading.data_dir` finds it. The user-facing notes are `packaging/README.txt`.

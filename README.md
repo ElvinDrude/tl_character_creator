@@ -29,8 +29,8 @@ Rules           | <https://www.bathlarp.co.uk>
 
 No Python needed. From the
 [Releases](https://github.com/ElvinDrude/tl_character_creator/releases) page, download
-the zip for your system (`tl-character-creator-<version>-windows-<machine>.zip` or
-`tl-character-creator-<version>-linux-<machine>.zip`) and unzip it anywhere. Then run:
+the zip for your system (`TonyLARP-Character-Creator-<version>-Windows.zip` or
+`TonyLARP-Character-Creator-<version>-Linux.zip`) and unzip it anywhere. Then run:
 
 - **Windows:** `TonyLARP Character Creator.exe` in the `TonyLARP Character Creator`
   folder. The app isn't signed, so the first time Windows SmartScreen warns that it

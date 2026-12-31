@@ -6,14 +6,13 @@ writes goes in `build/`, which git ignores (the template's `.gitignore` ignores 
 files: they're generated; user, 2026-12-29). It makes a folder build (`--onedir`: Qt's
 libraries are separate files a user may replace, as the LGPL v3 wants). Beside the
 program (on macOS, beside the app bundle) go the rules data as plain files the user
-can update, the README and the licence. The zip, `dist/<name>-<version>-<os>.zip`,
-holds that one folder.
+can update, the README and the licence. The zip, `dist/<name>-<version>-<OS>.zip`
+(e.g. `TonyLARP-Character-Creator-0.1rc2-Windows.zip`), holds that one folder.
 """
 
 from __future__ import annotations
 
 import os
-import platform
 import shutil
 import subprocess
 import sys
@@ -30,7 +29,8 @@ DIST = ROOT / "dist"
 WORK = ROOT / "build" / "pyinstaller"
 NAME = "TonyLARP Character Creator"
 """The folder's, the program's and (on macOS) the app bundle's name."""
-ZIP_NAME = "tl-character-creator"
+ZIP_NAME = "TonyLARP-Character-Creator"
+"""The start of the zip's name (`NAME` without spaces, for links and downloads)."""
 PACKAGE = "tl_character_creator"
 DISTRIBUTION = "tl-character-creator"
 NOT_THE_APP = ("tkinter", "hypothesis", "pytest")
@@ -38,9 +38,10 @@ NOT_THE_APP = ("tkinter", "hypothesis", "pytest")
 
 
 def os_name() -> str:
-    """This OS and machine, for the zip's name (e.g. "windows-amd64")."""
-    system = {"darwin": "macos", "win32": "windows"}.get(sys.platform, sys.platform)
-    return f"{system}-{platform.machine().lower()}"
+    """This OS, for the zip's name (e.g. "Windows"). The machine is left out: each
+    OS is built for one (user, 2026-12-31)."""
+    names = {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}
+    return names.get(sys.platform, sys.platform)
 
 
 def pyinstaller_options() -> list[str]:
