@@ -167,6 +167,9 @@ class GroupCuration(FrozenModel):
     """Curated effects for a guild group's ranks (rank title -> items)."""
 
     group: str
+    untitled: str
+    """The rank of a member with no title, which a demotion can go down to (the
+    Defenders' Private; user ruling)."""
     ranks: dict[str, list[CuratedItem]]
     tracks: dict[str, TrackRules] = Field(default_factory=dict[str, TrackRules])
     """Track name (as on the site) -> its promotion rules."""

@@ -181,6 +181,10 @@ Character Refs: `docs/RULINGS.md`.
 
 **Later, maybe:** recording ritual scripts above level 10 (user, 2026-12-27).
 
+**Later, maybe: a Defender officer transferring back to the NCO ranks** (user,
+2026-12-31, R248): possible in theory, not modelled; Basics offers officers only
+officer titles.
+
 **Not built, from the examples register** (2026-12-27): castings' calls boosted by half
 the caster's Willpower ("Willpower Spells/Miracles", 797; any casting with the Willpower
 type, not a guild ability) and by a Talisman / Holy Symbol ("Using Talismans/Holy Symbols
@@ -387,6 +391,11 @@ warning shows in the findings after.
     gift adds to the earlier ones (taken back on demotion, given back on re-promotion).
     Bonus CP are given once per title, not again after a demotion and re-promotion. A
     demotion is its own `Demoted` event.
+  - Defender titles (R248, 2026-12-31): one at a time; an NCO's promotion to officer
+    is a transfer (the NCO bonuses stay), and an officer stays one. No title is a
+    Private; a demotion can go down to it. Basics shows the title held, with Promote /
+    Transfer / Buy / Demote buttons adding events at the end of the timeline (one that
+    reverses the last event takes it off).
   - Defender officers: promotion needs a Ref request (approvable warning). A bought
     commission has no minimum Guild Rank and no superior equipment, and every later
     officer promotion must be bought (warning). A style change (Inspire / Self

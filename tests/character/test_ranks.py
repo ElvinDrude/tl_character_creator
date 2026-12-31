@@ -337,3 +337,50 @@ def test_a_demotion_lowers_the_title_due_next(replayer: Replayer) -> None:
         replayer, *officer, Demoted(title="Captain"), Promoted(title="Overcaptain")
     )
     assert again.state.ranks.bonus.get(track) == "Captain"
+
+
+def test_one_title_at_a_time(replayer: Replayer) -> None:
+    """518, Kelvor "requests transfer to become a CO": a Lieutenant is no longer a
+    Sergeant (no NCO demotion after it), but keeps the Sergeant's bonuses (R95,
+    R248)."""
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=500, joins=GuildJoining(guild="Guards")
+    )
+    replay = play(
+        replayer,
+        guard,
+        Promoted(title="Corporal"),
+        Promoted(title="Sergeant"),
+        Promoted(title="Lieutenant"),
+        Demoted(title="Corporal"),
+    )
+    assert replay.state.ranks.held == {"Commissioned Officer (CO) Ranks": "Lieutenant"}
+    assert replay.state.ranks.bonus == {
+        "Non Commissioned Officer (NCO) Ranks": "Sergeant"
+    }
+    assert all_checks(replay, 4) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+
+
+def test_a_demotion_to_private(replayer: Replayer, engine: CostEngine) -> None:
+    """No title is a Private (R248): a Captain demoted to Private loses the
+    officer bonuses and equipment, not the bonus CP; a Private can't be demoted."""
+    guard = Created(
+        race="Human", classes=["Warrior"], cp=800, joins=GuildJoining(guild="Guards")
+    )
+    style = MakeChoice(choice="defender_officer_style", option="Inspire")
+    replay = play(
+        replayer,
+        guard,
+        style,
+        Promoted(title="Lieutenant"),
+        Promoted(title="Captain"),
+        Demoted(title="Private"),
+        Demoted(title="Private"),
+    )
+    ranks = replay.state.ranks
+    assert (ranks.held, ranks.bonus, ranks.equipment) == ({}, {}, [])
+    assert character_sheet(replay.state, engine).title is None
+    assert all_checks(replay, 4) == []
+    assert all_checks(replay, 5) == [(CharacterCheck.GUILD, Severity.BLOCK)]
+    nco = play(replayer, guard, Promoted(title="Corporal"), Demoted(title="Private"))
+    assert (nco.state.ranks.held, nco.state.cp_bonus) == ({}, 5)

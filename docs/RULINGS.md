@@ -733,6 +733,20 @@ From the questions on titles (M4b step 5).
   back ("usually confiscated"), and given back on re-promotion.
   - Pages: Defenders (518). Date: 2026-12-24. Applied in: `docs/PLAN.md`,
     `src/tl_character_creator/character/ranks.py`, `tests/character/test_ranks.py`.
+- **R248** — A Defender holds one title at a time. Becoming an officer is a transfer
+  (Kelvor "requests transfer to become a CO"): the NCO title goes, its bonuses stay
+  alongside (R95). An officer stays one: a transfer back to the NCO ranks is possible
+  in theory but not modelled (not offered; a future plan). A Defender with no title is a
+  Private, and a demotion can go down to it from the lowest title (the track's bonuses
+  and equipment go; bonus CP stay, R96). Basics shows the title held and its changes:
+  promotion one title up (bought commissions too, one title up only), transfer to
+  Lieutenant, demotion one title down; each adds an event at the end of the timeline,
+  and one that reverses the timeline's last event takes it off instead.
+  - Pages: Defenders (518, "Defender Ranks"). Date: 2026-12-31 (user). Applied in:
+    `docs/PLAN.md`, `src/tl_character_creator/character/ranks.py`,
+    `src/tl_character_creator/data/curated/guild_groups/defenders.yaml`,
+    `src/tl_character_creator/gui/group_ranks.py`, `src/tl_character_creator/gui/basics.py`,
+    `tests/character/test_ranks.py`, `tests/gui/test_group_ranks.py`.
 
 ## Character timeline
 

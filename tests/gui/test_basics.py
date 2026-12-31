@@ -10,6 +10,7 @@ from tl_character_creator.character import (
     FreeSource,
     GrantFree,
     JoinGuild,
+    Promoted,
     Replayer,
 )
 from tl_character_creator.gui.basics import NO_BACKGROUND, GuildForm
@@ -339,3 +340,51 @@ def test_a_run_of_points_is_one_history_row_that_moves_and_goes_whole(
     assert history.selected() == 2
     buttons["Remove"].click()
     assert history.column("Event") == ["Created: Human Warrior", "Bought Ambidexterity"]
+
+
+def test_a_defender_is_promoted_and_demoted_in_basics(window: MainWindow):
+    """A Guard's title is under the guild, with a button for each change: Promote
+    adds a promotion at the end, Demote right after takes it off, a transfer to
+    Lieutenant ends the NCO title, and the officer style is then picked; a Warrior
+    outside the Defenders has no title shown."""
+
+    def labels() -> dict[str, QLabel]:
+        """The labels of Basics, by accessible name."""
+        return {
+            label.accessibleName(): label
+            for label in window.basics.findChildren(QLabel)
+            if label.parent() is not None
+        }
+
+    def button(name: str) -> QPushButton:
+        """A button of Basics by its accessible name."""
+        found = [
+            b
+            for b in window.basics.findChildren(QPushButton)
+            if b.accessibleName() == name and b.parent() is not None
+        ]
+        assert found, f"no {name!r}"
+        return found[0]
+
+    assert "Defender title" not in labels()
+    form = guild_card(window)
+    form.select("Guards")
+    join(window)
+    assert labels()["Defender title"].text() == "Private"
+    button("Promote to Lance Corporal").click()
+    button("Promote to Corporal").click()
+    events = window.session.character.events
+    assert events[-2:] == [Promoted(title="Lance Corporal"), Promoted(title="Corporal")]
+    assert labels()["Defender title"].text() == "Corporal (NCO)"
+    texts = [label.text() for label in window.basics.findChildren(QLabel)]
+    assert any("Bonus CP from titles: 5" in text for text in texts)
+    before = len(window.session.character.events)
+    button("Demote to Lance Corporal").click()  # reverses the promotion: it goes
+    assert len(window.session.character.events) == before - 1
+    button("Transfer to Lieutenant").click()
+    assert window.session.character.events[-1] == Promoted(title="Lieutenant")
+    assert labels()["Defender title"].text() == "Lieutenant (CO)"
+    pick(combo(window, "Officer style"), "Self Preservation")
+    assert window.session.replay.state.group_choices == {
+        "defender_officer_style": ["Self Preservation"]
+    }

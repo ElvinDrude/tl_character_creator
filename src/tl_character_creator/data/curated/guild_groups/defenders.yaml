@@ -2,6 +2,9 @@
 # Archers). Each key quotes the site text, including its en dashes.
 group: Defenders
 
+# A Defender with no title is a Private; a demotion can go down to it (R248).
+untitled: Private
+
 # Officers choose Inspire or Self Preservation at their first officer rank; each rank's
 # Inspire / Self Preservation abilities apply only to the chosen option. An officer may
 # change it later, restarting at the Lieutenant ability (the track's style_choice).

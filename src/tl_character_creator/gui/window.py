@@ -25,7 +25,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..character import Buy, GrantFree, GuildJoining, JoinGuild, MakeChoice, Replayer
+from ..character import (
+    Buy,
+    GrantFree,
+    GuildJoining,
+    JoinGuild,
+    MakeChoice,
+    Replayer,
+)
 from ..character.inventory import ItemKind, WeaponItem
 from ..character.state import purchase_name
 from ..engine import CastingPurchase, Purchase
@@ -53,6 +60,7 @@ from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
 from .flashing import flash
 from .glyphs import DOT, ELLIPSIS
+from .group_ranks import RankStep, group_ranks
 from .guild_choice_form import GuildChoiceForm
 from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
@@ -103,6 +111,8 @@ class MainWindow(QMainWindow):
         self._basics.pick.connect(self._pick)
         self._basics.remove_pick.connect(self._remove_pick)
         self._basics.set_amount.connect(self._set_amount)
+        self._basics.rank_step.connect(self._take_rank_step)
+        self._basics.officer_style.connect(self._pick_officer_style)
         self._chosen: dict[str, str] = {}
         """The list each casting tab shows (e.g. "Magic": "Fire"), by category."""
         self._history = HistoryPage()
@@ -270,6 +280,7 @@ class MainWindow(QMainWindow):
             session.minimum_cp_earned,
             section,
             choices,
+            group_ranks(session.replay, engine),
         )
         current = self._skills.currentIndex()
         shown_page = self._skills.currentWidget()
@@ -560,6 +571,21 @@ class MainWindow(QMainWindow):
 
         made = MakeChoice(choice=choice.id, value=ChoiceValue(level=amount))
         self._session.remake([p.index for p in choice.picks], made if amount else None)
+        self.refresh()
+
+    def _take_rank_step(self, step: RankStep) -> None:
+        """Change the guild group title: add the step's promotion or demotion at
+        the end of the timeline, or take off the last event it reverses."""
+        if step.undoes is not None:
+            self._remove([step.undoes])
+            return
+
+        self._session.add(step.event)
+        self.refresh()
+
+    def _pick_officer_style(self, choice: str, option: str) -> None:
+        """Pick an officer's style (a change of style from now on)."""
+        self._session.add(MakeChoice(choice=choice, option=option))
         self.refresh()
 
     def _remove_pick(self, index: int) -> None:

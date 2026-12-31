@@ -1262,7 +1262,9 @@
   status: tested
   tests:
   - tests/character/test_ranks.py::test_officer_bonuses_come_one_title_late
-  note: 'Kelvor: Lieutenant gains nothing, keeps Sergeant''s; Captain gains the Lieutenant''s.'
+  - tests/character/test_ranks.py::test_one_title_at_a_time
+  note: 'Kelvor: Lieutenant gains nothing, keeps Sergeant''s; Captain gains the Lieutenant''s.
+    The transfer ends the Sergeant title (R248).'
 - page: 518
   quote: 'Marduk is Rank 50, at Guild Rank 45, he becomes a Sergeant, '
   digest: 044711d778

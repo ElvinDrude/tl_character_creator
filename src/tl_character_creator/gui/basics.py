@@ -1,5 +1,6 @@
 """The Basics tab: who the character is (name, race, class, background, Path, guild,
-Guild Rank, CP earned), and the card for choosing a guild."""
+Guild Rank, CP earned, the guild's choices and its group's ranks), and the card for
+choosing a guild."""
 
 from __future__ import annotations
 
@@ -28,12 +29,14 @@ from ..engine import CostEngine
 from .combos import NO_PATH, path_box, picked_path, show_text
 from .flow import flow_widget
 from .glyphs import ELLIPSIS
+from .group_ranks import GroupRanksView, OfficerStyle
 from .guild_choices import MOST_AMOUNT, GuildChoice, choice_label
 from .page_parts import discard
 from .view import Summary, guild_label
 
 NO_BACKGROUND = "None"
 NO_GUILD = "No guild"
+NO_STYLE = "Not chosen"
 
 
 class BasicsPage(QWidget):
@@ -60,6 +63,10 @@ class BasicsPage(QWidget):
     set_amount = Signal(object, int)
     """A number set at any time is set anew (its `GuildChoice`, and the number:
     0 for none)."""
+    rank_step = Signal(object)
+    """A change of guild group title is asked for (its `RankStep`)."""
+    officer_style = Signal(str, str)
+    """An officer's style is picked (the choice's id, and the option)."""
 
     def __init__(self, backgrounds: list[str]) -> None:
         """An empty page offering these backgrounds."""
@@ -118,6 +125,17 @@ class BasicsPage(QWidget):
         self._choices.setColumnStretch(1, 1)
         layout.addWidget(self._choices_title)
         layout.addLayout(self._choices)
+        self._ranks_title = QLabel()
+        self._ranks_title.setObjectName("sectionTitle")
+        self._ranks_note = QLabel()
+        self._ranks_note.setObjectName("muted")
+        self._ranks_note.setWordWrap(True)
+        self._ranks = QGridLayout()
+        self._ranks.setHorizontalSpacing(12)
+        self._ranks.setColumnStretch(1, 1)
+        layout.addWidget(self._ranks_title)
+        layout.addWidget(self._ranks_note)
+        layout.addLayout(self._ranks)
         layout.addStretch(1)
 
     @property
@@ -165,11 +183,12 @@ class BasicsPage(QWidget):
         least_cp: int,
         section: str | None,
         choices: list[GuildChoice],
+        ranks: GroupRanksView | None = None,
     ) -> None:
         """Show the character's basics: CP earned can't go below `least_cp`; an
-        OutKingdom character's class `section` stands in for a guild. A name being
-        typed is left alone, unless the character's name has changed (e.g. by
-        Undo)."""
+        OutKingdom character's class `section` stands in for a guild; `ranks`, the
+        guild group's (None: a guild without them). A name being typed is left
+        alone, unless the character's name has changed (e.g. by Undo)."""
         if shown.name != self._shown_name or not self._name.hasFocus():
             self._name.setText(shown.name)
 
@@ -192,6 +211,73 @@ class BasicsPage(QWidget):
         self._guild_rank.setEnabled(shown.guild is not None and section is None)
         _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
         self._show_choices(choices)
+        self._show_ranks(ranks)
+
+    def _show_ranks(self, ranks: GroupRanksView | None) -> None:
+        """The guild group's ranks (a Defender's): the title held, with a button
+        for each change offered (promote, transfer, buy, demote), and an
+        officer's style."""
+        while self._ranks.count():
+            item = self._ranks.takeAt(0)
+            widget = item.widget() if item else None
+            if widget is not None:  # out of the page now
+                discard(widget)
+
+        self._ranks_title.setVisible(ranks is not None)
+        self._ranks_note.setVisible(ranks is not None)
+        if ranks is None:
+            return
+
+        self._ranks_title.setText(f"{ranks.group} ranks")
+        self._ranks_note.setText(
+            "Each change is added at the end of the timeline, at the Guild Rank "
+            "now; one that reverses the last event takes it off instead. Bonus CP "
+            f"from titles: {ranks.bonus_cp} (spent like CP earned; they don't count "
+            "towards Rank)."
+        )
+        bonuses = ", ".join(ranks.bonuses) or "none"
+        name = QLabel(f"Title<br><small>bonuses of: {bonuses}</small>")
+        name.setObjectName("ladderName")
+        title = QLabel(ranks.title)
+        title.setAccessibleName("Defender title")
+        parts: list[QWidget] = [title]
+        for step in ranks.steps:
+            button = QPushButton(step.label)
+            button.setAccessibleName(step.label)
+            if step.tip:
+                button.setToolTip(step.tip)
+
+            button.clicked.connect(lambda _=False, s=step: self.rank_step.emit(s))
+            parts.append(button)
+
+        self._ranks.addWidget(name, 0, 0)
+        self._ranks.addWidget(flow_widget(parts, spacing=8), 0, 1)
+        if ranks.style is not None:
+            label = QLabel(
+                "Officer style<br><small>changing it restarts its abilities</small>"
+            )
+            label.setObjectName("ladderName")
+            self._ranks.addWidget(label, 1, 0)
+            self._ranks.addWidget(self._style_box(ranks.style), 1, 1)
+
+    def _style_box(self, style: OfficerStyle) -> QComboBox:
+        """An officer's style: picking another adds a style change."""
+        box = QComboBox()
+        box.setAccessibleName("Officer style")
+        if style.picked is None:
+            box.addItem(NO_STYLE)
+
+        box.addItems(style.options)
+        box.setCurrentText(style.picked or NO_STYLE)
+
+        def send(index: int) -> None:
+            """Ask for the style picked, if it's a change."""
+            option = box.currentText()
+            if option not in (NO_STYLE, style.picked):
+                self.officer_style.emit(style.id, option)
+
+        box.activated.connect(send)
+        return box
 
     def _show_choices(self, choices: list[GuildChoice]) -> None:
         """The guild's choices after joining: each with its picks (Change /

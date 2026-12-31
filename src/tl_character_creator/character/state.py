@@ -247,6 +247,8 @@ class GroupRanks:
     """Titles whose equipment gift the character has (gifts add up; user ruling)."""
     cp_given: set[str] = field(default_factory=set[str])
     """Titles whose bonus CP have been given (once per title, even after a demotion)."""
+    cp_bonus: int = 0
+    """The bonus CP the titles have given (part of the character's `cp_bonus`)."""
     bought_tracks: set[str | None] = field(default_factory=set[str | None])
     """Tracks where a title was bought: every later promotion there must be bought."""
     style_changes: int = 0
