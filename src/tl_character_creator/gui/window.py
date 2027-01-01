@@ -34,10 +34,13 @@ from ..character import (
     AdjustFavour,
     Adjustment,
     Buy,
+    ChangeReason,
+    ChangeStat,
     GainHeroAbility,
     GrantFree,
     GuildJoining,
     JoinGuild,
+    LastingStat,
     MakeChoice,
     Replayer,
     SpendFavour,
@@ -48,6 +51,7 @@ from ..character.state import purchase_name
 from ..engine import CastingPurchase, Purchase
 from ..engine.context import ChoiceValue
 from ..rules.castings import CastingKind
+from ..rules.stats import Stat
 from ..saves import SaveError
 from .about import about_card, licences_card, shortcuts_card
 from .basics import MOST_CP, BasicsPage, GuildForm, JoinWhen
@@ -87,9 +91,13 @@ from .sheet_page import SheetPage
 from .sheet_view import defence_view, weapons_view
 from .skill_page import SkillPage
 from .view import (
+    LASTING_STAT_NAMES,
+    REASON_NAMES,
     Summary,
     adjustment_lines,
     approvals,
+    capitalised,
+    change_lines,
     findings,
     item_rows,
     summary,
@@ -104,6 +112,12 @@ FINDINGS_HEIGHT = 240
 """The open findings' height until they're dragged, in pixels."""
 SHEET_LEAST = 120
 """The least height the opened findings leave the character sheet, in pixels."""
+MINUS_ONE = (ChangeReason.RESURRECTION, ChangeReason.TALISMAN)
+"""Reasons for a lasting change that are -1 Death Threshold each (the pages': each
+resurrection, each Talisman / Holy Symbol after the second)."""
+MOST_CHANGE = 100
+"""The lasting change card's bound (not a rule: a Death Threshold is a few points,
+a Life sacrifice rarely more than a few dozen)."""
 PREVIEW_PAUSE_MS = 250
 """How long typing on the Spend Favour card pauses before the boon is previewed (a
 replay a key lagged on a long character)."""
@@ -139,6 +153,7 @@ class MainWindow(QMainWindow):
         self._basics.pick.connect(self._pick)
         self._basics.remove_event.connect(self._remove_event)
         self._basics.adjust_cp.connect(self._ask_cp_adjustment)
+        self._basics.record_change.connect(self._ask_stat_change)
         self._basics.set_amount.connect(self._set_amount)
         self._basics.rank_step.connect(self._take_rank_step)
         self._basics.officer_style.connect(self._pick_officer_style)
@@ -321,6 +336,7 @@ class MainWindow(QMainWindow):
             session.character.notes,
             session.minimum_cp_earned,
             adjustment_lines(session.replay),
+            change_lines(session.replay),
             section,
             choices,
             group_ranks(session.replay, engine),
@@ -527,7 +543,11 @@ class MainWindow(QMainWindow):
     def _set_cp_earned(self, total: int) -> None:
         """Set the CP earned (the creation's CP: every purchase is re-checked)."""
         if total != self._session.replay.state.cp_total:
-            self._session.set_cp_earned(total)
+            try:
+                self._session.set_cp_earned(total)
+            except ValueError as refused:  # (the box goes back to the CP earned)
+                self._message("CP earned not set", f"{str(refused).capitalize()}.")
+
             self.refresh()
 
     def _set_background(self, background: str | None) -> None:
@@ -951,6 +971,76 @@ class MainWindow(QMainWindow):
                 note = why.text().strip() or None
                 made = Adjustment(
                     cp=cp.value(), counts_for_rank=towards.isChecked(), note=note
+                )
+                self._session.add(made)
+                self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
+
+    def _ask_stat_change(self) -> None:
+        """Ask for a lasting change to Death Threshold or maximum Life: why (a
+        resurrection, a Talisman / Holy Symbol after the second, Soul Rip or Steal:
+        Death Threshold -1, which can be changed), which stat, by how much, and a
+        note; then record it. Summon Undead Servant's are taken with the purchase."""
+        reasons = [r for r in ChangeReason if r is not ChangeReason.UNDEAD_SERVANT]
+        reason = QComboBox()
+        reason.setAccessibleName("Reason")
+        reason.addItems([capitalised(REASON_NAMES[r]) for r in reasons])
+        reason.setCurrentIndex(-1)  # (chosen: Enter records nothing unchosen)
+        reason.setPlaceholderText("Choose why")
+        stats: list[LastingStat] = [Stat.DEATH_THRESHOLD, Stat.LIFE]
+        stat = QComboBox()
+        stat.setAccessibleName("Stat")
+        stat.addItems([capitalised(LASTING_STAT_NAMES[s]) for s in stats])
+        amount = QSpinBox()
+        amount.setAccessibleName("By")
+        amount.setRange(-MOST_CHANGE, MOST_CHANGE)
+        why = QLineEdit()
+        why.setAccessibleName("Why")
+        why.setPlaceholderText("e.g. raised by the Temple of Life at the spring game")
+        form = QWidget()
+        layout = QFormLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addRow("Reason", reason)
+        layout.addRow("Stat", stat)
+        layout.addRow("By (+ or -)", amount)
+        layout.addRow("Note", why)
+        form.setFocusProxy(reason)
+        sheet = ModalSheet(self, "Record a lasting change", form, ("Add", "Cancel"))
+
+        def allow() -> None:
+            """Offer Add once a reason is chosen and the change isn't 0."""
+            sheet.set_enabled("Add", reason.currentIndex() >= 0 and amount.value() != 0)
+
+        def picked(at: int) -> None:
+            """A reason other than "other" changes Death Threshold. A resurrection or
+            a Talisman / Holy Symbol after the second is -1 (filled in while no
+            amount is set); Soul Rip or Steal vary (a Steal may gain)."""
+            if 0 <= at < len(reasons) and reasons[at] is not ChangeReason.OTHER:
+                stat.setCurrentIndex(stats.index(Stat.DEATH_THRESHOLD))
+                if reasons[at] in MINUS_ONE and amount.value() == 0:
+                    amount.setValue(-1)
+
+            allow()
+
+        def changed(value: int) -> None:
+            """The amount changed: Add is offered unless it's 0."""
+            allow()
+
+        reason.currentIndexChanged.connect(picked)
+        amount.valueChanged.connect(changed)
+        allow()
+
+        def keep() -> None:
+            """Record the change."""
+            at = reason.currentIndex()
+            if at >= 0 and amount.value():
+                made = ChangeStat(
+                    stat=stats[stat.currentIndex()],
+                    amount=amount.value(),
+                    reason=reasons[at],
+                    note=why.text().strip() or None,
                 )
                 self._session.add(made)
                 self.refresh()

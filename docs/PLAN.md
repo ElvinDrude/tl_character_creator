@@ -217,8 +217,11 @@ every casting list, and every guild choice: those are all offered.
     adjustments (what each gives, towards Rank or bonus, why; Remove), and Adjust
     CP... adds one: its CP (+ or -), "counts towards Rank" (off unless the Ref says
     so, R214) and why (R1).
-  - **Lasting stat changes** (`ChangeStat`): Death Threshold or maximum Life, with the
-    reason (resurrection, Talisman, Soul Rip / Steal, other) and a note.
+  - ~~**Lasting stat changes** (`ChangeStat`)~~: done (2027-01-01). Basics lists the
+    lasting changes (recorded ones with Remove; an Undead Servant's Life goes with
+    its purchase), and Record a change... adds one: the reason (resurrection,
+    Talisman / Holy Symbol, Soul Rip, Soul Steal: Death Threshold -1, which can be
+    changed; or other), the stat, the amount and a note.
   - ~~**A Druid's tree name** in their title (`NameTitle`, R146)~~: done (2027-01-01).
     Basics has a Title row (every guild's title held) with Name... / Change... when the
     title takes a name. Chosen once (R250): Change... corrects it in place, blank

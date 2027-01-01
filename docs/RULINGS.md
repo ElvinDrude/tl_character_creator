@@ -38,6 +38,15 @@ None at present.
   count against their overall Rank", Defenders 518).
   - Pages: Characters (35), Defenders (518). Date: 2026-12-26 (code review). Applied in:
     `src/tl_character_creator/character/events.py` (`Adjustment`).
+- **R253** — A negative adjustment towards Rank that would take CP earned below 0 at its
+  place on the timeline is blocked and not applied (a negative Rank can't be priced).
+  The Adjust CP card won't add one, setting CP earned can't make one blocked, and
+  Basics marks one "not applied" (e.g. after an earlier adjustment is removed; a block
+  finding, as a purchase missing a removed prerequisite is).
+  - Pages: none (outside the rules, as R1). Date: 2027-01-01 (user, code review).
+    Applied in: `src/tl_character_creator/character/replay.py` (`adjust`),
+    `src/tl_character_creator/gui/session.py` (`Session.set_cp_earned`),
+    `src/tl_character_creator/gui/view.py` (`AdjustmentLine.applied`).
 - **R3** — The app doesn't track games, so the "at most 30 CP from MP between games" cap is
   not enforced (at most a note). MP spends are still recorded at a Rank, because the MP to
   CP rate depends on Rank.
