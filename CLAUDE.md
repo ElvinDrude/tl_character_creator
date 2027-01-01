@@ -13,8 +13,22 @@ the user's rulings in `docs/RULINGS.md`; the rules pages in
   already settle it.
 - When an example or rule looks wrong, cite the page link and section.
 - Code, tests and test data stay uncommitted until the user has reviewed them; docs may
-  be committed directly.
+  be committed directly (to the change's branch, see below).
 - Before any commit, bring `docs/PLAN.md` and `docs/RULINGS.md` up to date.
+
+## Branches and pull requests
+
+Since the first release (2027-01-01), every change goes through a pull request, never a
+direct commit to `main`, so that GitHub can write each Release's changelog from the
+merged pull requests (`generate_release_notes` in `.github/workflows/_release.yml`).
+
+- Start each change (a bug fix, a feature, a docs update) on its own branch off an
+  up-to-date `main`, named for it (e.g. `fix/warden-mass-heals`).
+- One change per pull request: its title is the changelog line, so write it for the
+  players (e.g. "Wardens' healing bonus covers Mass Heal Wounds / Life"), not as a
+  commit subject.
+- Open the pull request (`gh pr create`) only once the user has reviewed the change;
+  the user merges it, never Claude.
 - A bug fix comes with a test that fails without it.
 
 ## Code style
