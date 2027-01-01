@@ -585,6 +585,38 @@ class Session:
 
         self._change_unpriced(events)
 
+    def set_agreed_cost(self, index: int, cost: int | None, note: str | None) -> None:
+        """Set the cost agreed with the Character Ref for purchase `index` (R1; None:
+        the rules' price), and the note saying why (blank: none)."""
+        event = self._character.events[index]
+        if not isinstance(event, Buy):
+            raise ValueError(f"event {index} isn't a purchase")
+
+        changed = event.model_copy(
+            update={"cost_override": cost, "note": trimmed(note)}
+        )
+        if changed == event:
+            return
+
+        if cost == event.cost_override:  # only the note: nothing to re-price
+            events = list(self._character.events)
+            events[index] = changed
+            self._change_unpriced(events)
+        else:
+            self._replace_event(index, changed)
+
+    def rules_price(self, index: int) -> int:
+        """What purchase `index` costs by the rules, where it stands (without any
+        agreed cost)."""
+        event = self._character.events[index]
+        if not isinstance(event, Buy) or event.cost_override is None:
+            return self._replay.results[index].cost
+
+        events = list(self._character.events)
+        events[index] = event.model_copy(update={"cost_override": None})
+        character = self._character.model_copy(update={"events": events})
+        return self._replayer.replay(character).results[index].cost
+
     def set_note(self, indexes: Collection[int], note: str) -> None:
         """Set the note on these events (e.g. a History row's run of stat points):
         why they happened. Blank takes it off. The Guild Rank's "earned since

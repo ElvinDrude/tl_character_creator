@@ -226,7 +226,11 @@ every casting list, and every guild choice: those are all offered.
     Basics has a Title row (every guild's title held) with Name... / Change... when the
     title takes a name. Chosen once (R250): Change... corrects it in place, blank
     takes it off; a second name on the timeline is blocked.
-  - **An agreed cost** on a purchase (`Buy.cost_override`), with a note.
+  - ~~**An agreed cost** on a purchase (`Buy.cost_override`)~~: done (2027-01-01).
+    History's Agreed cost... on a priced purchase (a run of points: its last) shows
+    the rules' price there and sets the agreed one and why (R1); Use the rules' price
+    takes it off, keeping the note as written. A stat point at an agreed cost has a
+    History row of its own.
   - **Summon Undead Servant paid in Death Threshold** (`Buy.sacrifice_death_threshold`,
     R131).
   - ~~**Editing any event's note** (History)~~: done (2027-01-01). History's Note...

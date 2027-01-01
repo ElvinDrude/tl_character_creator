@@ -41,6 +41,8 @@ class HistoryPage(QWidget):
     """Remove events (`list[int]`)."""
     take_free = Signal(int)
     """Make a bought skill one of its guild's free skills: the event's index."""
+    agree_cost = Signal(int)
+    """Ask for the cost agreed with the Character Ref for a purchase (its index)."""
     edit_note = Signal(object)
     """Ask for a new note on events (`list[int]`: a row's, all a run's points)."""
 
@@ -72,6 +74,13 @@ class HistoryPage(QWidget):
             "Proficiency bought with CP, or granted free for another reason): no CP",
         )
         self._note = _button(f"Note{ELLIPSIS}", "Write why the event happened")
+        self._agreed = _button(
+            f"Agreed cost{ELLIPSIS}",
+            "A cost agreed with the Character Ref instead of the rules' price",
+        )
+        self._agreed.clicked.connect(  # (a run of points: its last)
+            lambda: self.agree_cost.emit(self._rows[self.selected()].indexes[-1])
+        )
         self._rows: list[HistoryRow] = []
         self._moved: int | None = None
         """The new place of the first event of a row just moved (or one to keep
@@ -87,7 +96,15 @@ class HistoryPage(QWidget):
             lambda: self.edit_note.emit(list(self._rows[self.selected()].indexes))
         )
         buttons = QHBoxLayout()
-        shown = (self._show, self._up, self._down, self._remove, self._free, self._note)
+        shown = (
+            self._show,
+            self._up,
+            self._down,
+            self._remove,
+            self._free,
+            self._agreed,
+            self._note,
+        )
         for button in shown:
             buttons.addWidget(button)
 
@@ -189,7 +206,8 @@ class HistoryPage(QWidget):
     def _enable(self) -> None:
         """Offer what can be done with the event selected: the creation can't be
         moved or removed, nothing moves before it or off the end, only a skill
-        bought with CP can be taken free, and any event but the Guild Rank's CP
+        bought with CP can be taken free, only a priced purchase (a run of points:
+        its last) can have an agreed cost, and any event but the Guild Rank's CP
         earned since joining can have a note."""
         index = self.selected()
         last = self._table.rowCount() - 1
@@ -199,6 +217,7 @@ class HistoryPage(QWidget):
         self._remove.setEnabled(index >= 1)
         self._free.setEnabled(index >= 1 and self._rows[index].can_take_free)
         self._note.setEnabled(index >= 0 and self._rows[index].can_note)
+        self._agreed.setEnabled(index >= 1 and self._rows[index].can_agree_cost)
 
 
 def _button(text: str, tip: str) -> QPushButton:

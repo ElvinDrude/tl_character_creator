@@ -84,7 +84,7 @@ from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
 from .item_form import KIND_NAMES, ItemForm
 from .level_grid import widest
-from .page_parts import NAME_WIDTH, PAGE_MARGIN, discard, scrolled
+from .page_parts import NAME_WIDTH, PAGE_MARGIN, discard, muted_label, scrolled
 from .reductions import reductions_view
 from .session import Session
 from .sheet_page import SheetPage
@@ -118,6 +118,8 @@ resurrection, each Talisman / Holy Symbol after the second)."""
 MOST_CHANGE = 100
 """The lasting change card's bound (not a rule: a Death Threshold is a few points,
 a Life sacrifice rarely more than a few dozen)."""
+RULES_PRICE = "Use the rules' price"
+"""The agreed cost card's button taking the agreed cost off."""
 PREVIEW_PAUSE_MS = 250
 """How long typing on the Spend Favour card pauses before the boon is previewed (a
 replay a key lagged on a long character)."""
@@ -169,6 +171,7 @@ class MainWindow(QMainWindow):
         self._history.remove.connect(self._remove)
         self._history.take_free.connect(self._take_free)
         self._history.edit_note.connect(self._edit_note)
+        self._history.agree_cost.connect(self._ask_agreed_cost)
         self._favour = FavourPage()
         self._favour_scroll = scrolled(self._favour)
         self._favour.adjust.connect(self._ask_adjustment)
@@ -1261,6 +1264,60 @@ class MainWindow(QMainWindow):
             self.refresh()
 
         sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
+
+    def _ask_agreed_cost(self, index: int) -> None:
+        """Ask for the cost agreed with the Character Ref for purchase `index`
+        instead of the rules' price (R1, e.g. half cost from a Baron), and why; or
+        go back to the rules' price."""
+        event = self._session.character.events[index]
+        if not isinstance(event, Buy):
+            return
+
+        rules = self._session.rules_price(index)
+        cost = QSpinBox()
+        cost.setAccessibleName("Agreed cost")
+        cost.setRange(0, MOST_CP)
+        cost.setSuffix(" CP")
+        cost.setValue(event.cost_override if event.cost_override is not None else rules)
+        why = QLineEdit(event.note or "")
+        why.setAccessibleName("Why")
+        why.setPlaceholderText("e.g. half cost, from the Baron")
+        form = QWidget()
+        layout = QFormLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addRow(
+            muted_label(
+                f"By the rules, it costs {rules} CP here. Use the rules' price keeps "
+                "the note as written in Why (clear it to drop it)."
+            )
+        )
+        layout.addRow("Agreed cost", cost)
+        layout.addRow("Why", why)
+        form.setFocusProxy(cost)
+        title = f"Agreed cost: {purchase_name(event.purchase)}"
+        buttons = ("Save", RULES_PRICE, "Cancel")
+        sheet = ModalSheet(self, title, form, buttons)
+        sheet.set_enabled(RULES_PRICE, event.cost_override is not None)
+
+        def answered(label: str) -> None:
+            """Set the agreed cost, or go back to the rules' price. Saving the rules'
+            price with none agreed yet agrees nothing (e.g. Enter as the card
+            opens); an agreed cost kept as it was stays agreed (the rules' price may
+            have come to equal it)."""
+            if label == "Save":
+                none_yet = event.cost_override is None and cost.value() == rules
+                agreed = None if none_yet else cost.value()
+                self._session.set_agreed_cost(index, agreed, why.text())
+            elif label == RULES_PRICE:
+                self._session.set_agreed_cost(index, None, why.text())
+            else:
+                return
+
+            self._history.keep_selected(index)  # (rows may merge or split)
+            self.refresh()
+
+        sheet.answered.connect(answered)
         self._show_dialog(sheet)
 
     def _edit_note(self, indexes: list[int]) -> None:

@@ -19,7 +19,12 @@ from tl_character_creator.character import (
 )
 from tl_character_creator.character.abilities import describe_value
 from tl_character_creator.character.state import EventFinding
-from tl_character_creator.engine import CostEngine, Severity, StatPurchase
+from tl_character_creator.engine import (
+    CostEngine,
+    Severity,
+    SkillPurchase,
+    StatPurchase,
+)
 from tl_character_creator.engine.context import ChoiceValue
 from tl_character_creator.gui import view
 from tl_character_creator.gui.view import (
@@ -198,6 +203,29 @@ def test_points_with_different_notes_dont_share_a_history_row(replayer: Replayer
         ([2, 3], "Sacrificed to the Powers of Death"),
         ([4], None),
     ]
+
+
+def test_a_point_at_an_agreed_cost_has_a_row_of_its_own(replayer: Replayer):
+    """A Mana point at an agreed cost doesn't join the run of points around it (its
+    cost and title were hidden in it); a purchase can take an agreed cost, a run
+    for its last point (none could be given one); a purchase the replay doesn't
+    price (e.g. of an unknown name) can't (it would never apply). A skill agreed at
+    0 CP can still be taken free."""
+    mana = Buy(purchase=StatPurchase(stat=Stat.MANA))
+    agreed = mana.model_copy(update={"cost_override": 0})
+    rows = history_rows(play(replayer, WARRIOR, mana, mana, agreed, mana))
+    assert [(row.indexes, row.can_agree_cost) for row in rows] == [
+        ([0], False),
+        ([1, 2], True),
+        ([3], True),
+        ([4], True),
+    ]
+    assert rows[2].title == "Bought mana point (agreed cost)"
+    unknown = Buy(purchase=SkillPurchase(skill="Nonsense Proficiency"))
+    zero = skill("Ambidexterity").model_copy(update={"cost_override": 0})
+    rows = history_rows(play(replayer, WARRIOR, unknown, zero))
+    assert [row.can_agree_cost for row in rows[1:]] == [False, True]
+    assert rows[2].can_take_free
 
 
 def test_a_runs_overspends_are_one_finding(replayer: Replayer):
