@@ -88,6 +88,29 @@ def test_the_creation_cannot_be_removed(replayer: Replayer):
         session.remove([0])
 
 
+def test_an_amendment_is_one_change(replayer: Replayer):
+    """Events taken out, put in place of others and added are one change (one
+    Undo); the creation can't be taken out or replaced, nor an event replaced
+    that is taken out or isn't in the timeline."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(EarnCP(cp=10), EarnCP(cp=20), EarnCP(cp=30))
+    before = session.character.events
+    session.amend([2], {3: EarnCP(cp=3)}, [EarnCP(cp=4)])
+    assert session.character.events[1:] == [
+        EarnCP(cp=10),
+        EarnCP(cp=3),
+        EarnCP(cp=4),
+    ]
+    session.undo()
+    assert session.character.events == before
+    with pytest.raises(ValueError, match="creation"):
+        session.amend([], {0: EarnCP(cp=1)}, [])
+
+    for removed, replaced in (([2], {2: EarnCP(cp=1)}), ([], {9: EarnCP(cp=1)})):
+        with pytest.raises(ValueError, match="in the timeline, not removed"):
+            session.amend(removed, replaced, [])
+
+
 def test_renaming_can_be_undone(replayer: Replayer):
     """A new name is a change like any other."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])

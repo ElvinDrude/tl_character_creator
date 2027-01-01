@@ -15,6 +15,7 @@ from ..character import (
     EarnCP,
     Event,
     GrantFree,
+    ImproveCompanion,
     JoinGuild,
     LeaveGuild,
     MakeChoice,
@@ -27,6 +28,7 @@ from ..character.item_checks import item_findings
 from ..character.state import purchase_name
 from ..engine import CostEngine, Severity, StatPurchase
 from ..rules.characters import rank_shown
+from ..rules.companions import POINT_ABILITIES, CompanionAbility
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import DEFENDERS, Guild
 from ..rules.stats import ThresholdStat
@@ -367,6 +369,18 @@ def _row_stat(row: HistoryRow, replay: Replay) -> ThresholdStat | None:
     return _stat_bought(replay.results[row.indexes[-1]].event)
 
 
+def _improvement(event: ImproveCompanion) -> str:
+    """What a companion improvement bought (e.g. "3 Life Points", "Willpower 2",
+    "a level 0 spell slot")."""
+    if event.ability in POINT_ABILITIES:
+        return f"{event.level} {event.ability}"
+
+    if event.ability is CompanionAbility.SPELLS:
+        return f"a level {event.level} spell slot"
+
+    return f"{event.ability} {event.level}"
+
+
 def event_titles(events: Sequence[Event]) -> list[str]:
     """Each event's title (`event_title`), a leaving naming the guild it leaves: the
     last one joined, which the event itself doesn't record."""
@@ -403,5 +417,7 @@ def event_title(event: Event) -> str:
             return f"Adjustment: {event.cp:+d} CP"
         case MakeChoice():  # as Basics lists it (e.g. "Chose Weapon chain: Staff")
             return f"Chose {choice_label(event.choice)}: {pick_text(event)}"
+        case ImproveCompanion():
+            return f"Improved the companion: {_improvement(event)}"
         case _:
             return event.type.replace("_", " ").capitalize()

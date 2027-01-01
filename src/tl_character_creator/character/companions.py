@@ -87,7 +87,7 @@ def improve_companion(
         message = f"a {companion.name} has no {event.ability}"
         return [block(CharacterCheck.COMPANION, message)]
 
-    findings = _called(companion, state)
+    findings = calling_findings(companion, state)
     findings += _fits(event, companion, row, state, engine)
     cost = row.price(event.level)  # R136: no Path change surcharge
     state.companion.append(
@@ -100,7 +100,7 @@ def improve_companion(
     return findings
 
 
-def _called(companion: Companion, state: CharacterState) -> list[EventFinding]:
+def calling_findings(companion: Companion, state: CharacterState) -> list[EventFinding]:
     """Blocks if the companion hasn't been called: before Rank 5, or before the first
     50 CP have been spent on the character."""
     findings: list[EventFinding] = []

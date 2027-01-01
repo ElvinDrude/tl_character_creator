@@ -37,7 +37,7 @@ from .casting_sheet import (
     type_counts,
 )
 from .flow import flow_widget
-from .page_parts import discard, heading, muted_label, page_body, plain_label
+from .page_parts import empty_layout, heading, muted_label, page_body, plain_label
 from .sheet_page import SheetPage
 from .style import muted
 
@@ -197,11 +197,7 @@ class CastingPage(SheetPage[CastingSheet]):
         if self._results is None or self._sheet is None:
             return
 
-        while self._results.count():
-            item = self._results.takeAt(0)
-            old = item.widget() if item is not None else None
-            if old is not None:  # (unparented while shown, it took the focus from
-                discard(old)  # the search being typed)
+        empty_layout(self._results)  # (not the search being typed, which keeps focus)
 
         self._targets = []
         if self.ritual:

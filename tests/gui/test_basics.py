@@ -1,24 +1,36 @@
 """The Basics tab (background, Path, guild, Guild Rank) and the History tab."""
 
-import pytest
-from PySide6.QtWidgets import QComboBox, QLabel, QPushButton
+from pathlib import Path
 
-from tests.helpers import PATHFINDERS, WARDENS, skill
+import pytest
+from PySide6.QtCore import QPoint
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QLabel,
+    QPushButton,
+    QWidget,
+)
+
+from tests.helpers import PATHFINDERS, WARDENS, ritual, skill
 from tl_character_creator.character import (
     Buy,
     EarnCP,
     FreeSource,
     GrantFree,
+    ImproveCompanion,
     JoinGuild,
     Promoted,
     Replayer,
+    SpendCP,
 )
 from tl_character_creator.gui.basics import NO_BACKGROUND, GuildForm
 from tl_character_creator.gui.history_page import HistoryPage
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.window import MainWindow
+from tl_character_creator.rules import CompanionAbility
 
-from .widgets import step_button
+from .widgets import named_button, named_labels, step_button
 
 
 @pytest.fixture
@@ -348,43 +360,122 @@ def test_a_defender_is_promoted_and_demoted_in_basics(window: MainWindow):
     Lieutenant ends the NCO title, and the officer style is then picked; a Warrior
     outside the Defenders has no title shown."""
 
-    def labels() -> dict[str, QLabel]:
-        """The labels of Basics, by accessible name."""
-        return {
-            label.accessibleName(): label
-            for label in window.basics.findChildren(QLabel)
-            if label.parent() is not None
-        }
-
-    def button(name: str) -> QPushButton:
-        """A button of Basics by its accessible name."""
-        found = [
-            b
-            for b in window.basics.findChildren(QPushButton)
-            if b.accessibleName() == name and b.parent() is not None
-        ]
-        assert found, f"no {name!r}"
-        return found[0]
-
-    assert "Defender title" not in labels()
+    assert "Defender title" not in named_labels(window.basics)
     form = guild_card(window)
     form.select("Guards")
     join(window)
-    assert labels()["Defender title"].text() == "Private"
-    button("Promote to Lance Corporal").click()
-    button("Promote to Corporal").click()
+    assert named_labels(window.basics)["Defender title"].text() == "Private"
+    named_button(window.basics, "Promote to Lance Corporal").click()
+    named_button(window.basics, "Promote to Corporal").click()
     events = window.session.character.events
     assert events[-2:] == [Promoted(title="Lance Corporal"), Promoted(title="Corporal")]
-    assert labels()["Defender title"].text() == "Corporal (NCO)"
+    assert named_labels(window.basics)["Defender title"].text() == "Corporal (NCO)"
     texts = [label.text() for label in window.basics.findChildren(QLabel)]
     assert any("Bonus CP from titles: 5" in text for text in texts)
     before = len(window.session.character.events)
-    button("Demote to Lance Corporal").click()  # reverses the promotion: it goes
+    named_button(
+        window.basics, "Demote to Lance Corporal"
+    ).click()  # reverses the promotion: it goes
     assert len(window.session.character.events) == before - 1
-    button("Transfer to Lieutenant").click()
+    named_button(window.basics, "Transfer to Lieutenant").click()
     assert window.session.character.events[-1] == Promoted(title="Lieutenant")
-    assert labels()["Defender title"].text() == "Lieutenant (CO)"
+    assert named_labels(window.basics)["Defender title"].text() == "Lieutenant (CO)"
     pick(combo(window, "Officer style"), "Self Preservation")
     assert window.session.replay.state.group_choices == {
         "defender_officer_style": ["Self Preservation"]
     }
+
+
+def test_a_witch_doctors_fetch_is_improved_in_basics(
+    qapp: object, replayer: Replayer, tmp_path: Path
+):
+    """A Witch Doctor's Fetch is under the guild, in the skill tabs' styles: buying
+    waits for the first 50 CP on the character; Life Points' +3 then +1 are one
+    event of 4 points, and -3 leaves 1; Dexterity's ladder buys 3 and 4 at a click
+    of 4, and a click of 3 takes both off; a spell slot of the level picked is
+    bought, the level staying picked until another character is opened; a Warrior
+    has no companion shown."""
+    warrior = MainWindow(Session.new(replayer, "Wren", "Human", ["Warrior"]))
+    assert "Fetch Life Points: value" not in named_labels(warrior.basics)
+    session = Session.new(replayer, "Fazer", "Barbarian", ["Witch Doctor"])
+    session.set_cp_earned(300)
+    window = MainWindow(session)
+    more_life = named_button(window.basics, "Fetch Life Points: 3 more")
+    assert not more_life.isEnabled()
+    assert "first 50 CP" in more_life.toolTip()
+    assert not named_button(window.basics, "Fetch Dexterity 3").isEnabled()
+    session.add(SpendCP(cp=50), ritual("Fire", 0), ritual("Fire", 1))
+    window.refresh()
+    named_button(window.basics, "Fetch Life Points: 3 more").click()
+    named_button(window.basics, "Fetch Life Points: 1 more").click()
+    life = CompanionAbility.LIFE
+    assert session.character.events[4:] == [ImproveCompanion(ability=life, level=4)]
+    assert named_labels(window.basics)["Fetch Life Points: value"].text() == "19"
+    named_button(window.basics, "Fetch Life Points: 3 less").click()
+    assert session.character.events[4:] == [ImproveCompanion(ability=life, level=1)]
+    session.undo()  # one change: back to 4 points
+    window.refresh()
+    assert session.character.events[4:] == [ImproveCompanion(ability=life, level=4)]
+    dexterity = CompanionAbility.DEXTERITY
+    named_button(window.basics, "Fetch Dexterity 4").click()
+    assert session.character.events[5:] == [
+        ImproveCompanion(ability=dexterity, level=3),
+        ImproveCompanion(ability=dexterity, level=4),
+    ]
+    assert (
+        named_button(window.basics, "Fetch Dexterity 4").property("status") == "owned"
+    )
+    named_button(window.basics, "Fetch Dexterity 3").click()
+    assert len(session.character.events) == 5
+    assert named_button(window.basics, "Fetch Dexterity 3").property("status") == "next"
+    pick(combo(window, "Fetch spell slot level"), "Level 1 (4 CP)")
+    named_button(window.basics, "Buy a Fetch spell slot").click()
+    spells = CompanionAbility.SPELLS
+    assert session.character.events[-1] == ImproveCompanion(ability=spells, level=1)
+    assert named_labels(window.basics)["Fetch Spells: slots"].text() == "0, 1, 1"
+    assert combo(window, "Fetch spell slot level").currentText() == "Level 1 (4 CP)"
+    assert window.history.column("Event")[-1] == (
+        "Improved the companion: a level 1 spell slot"
+    )
+    path = tmp_path / "fazer.yaml"
+    session.save(path)
+    window.open_file(path)  # another character: the level picked is forgotten
+    assert combo(window, "Fetch spell slot level").currentText() == "Level 0 (2 CP)"
+
+
+def test_a_level_skipped_on_the_timeline_cant_be_clicked(
+    qapp: object, replayer: Replayer
+):
+    """Dexterity 4 bought without 3 (blocked by the replay): the Fetch's 3 is
+    below the level held, so it's off, saying why, rather than buying nothing."""
+    session = Session.new(replayer, "Fazer", "Barbarian", ["Witch Doctor"])
+    session.set_cp_earned(300)
+    dexterity = CompanionAbility.DEXTERITY
+    session.add(SpendCP(cp=50), ImproveCompanion(ability=dexterity, level=4))
+    window = MainWindow(session)
+    skipped = named_button(window.basics, "Fetch Dexterity 3")
+    assert not skipped.isEnabled()
+    assert skipped.property("status") == "locked"
+    assert "Below the level held (4)" in skipped.toolTip()
+
+
+def test_a_spirit_guides_points_line_up(qapp: QApplication, replayer: Replayer):
+    """The Spirit Guide's Life Points (-3 -1) and Standing (-10 -5 -1) rows have
+    their values, and their +1 buttons, one above the other."""
+    session = Session.new(replayer, "Morrigan", "Barbarian", ["Shaman"])
+    window = MainWindow(session)
+    window.resize(1200, 800)
+    window.show()
+    qapp.processEvents()
+
+    def left(widget: QWidget) -> int:
+        """Where a widget starts across the window."""
+        return widget.mapTo(window, QPoint(0, 0)).x()
+
+    labels = named_labels(window.basics)
+    life, standing = "Spirit Guide Life Points", "Spirit Guide Standing"
+    assert left(labels[f"{life}: value"]) == left(labels[f"{standing}: value"])
+    assert left(named_button(window.basics, f"{life}: 1 more")) == left(
+        named_button(window.basics, f"{standing}: 1 more")
+    )
+    window.close()
