@@ -76,5 +76,6 @@ after changing the replay or the character sheet, also run them with
 ## Checks
 
 `pytest`, `pyright src tests` and `pre-commit run --all-files` must pass before code is
-handed over. Tell the user if the test suite takes over a minute (about 41 s
-on 2026-12-27).
+handed over. Tell the user if the test suite takes over a minute (about 27 s
+on 2027-01-01, in a worker per CPU: `pyproject.toml` sets `-n auto`; `-n 0` runs it
+in one process, about 75 s, e.g. for a single test or `--pdb`).
