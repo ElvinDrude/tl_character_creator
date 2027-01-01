@@ -179,6 +179,20 @@ def test_points_bought_one_after_another_share_a_history_row(replayer: Replayer)
     assert rows[-1].spent == replay.state.cp_spent
 
 
+def test_points_with_different_notes_dont_share_a_history_row(replayer: Replayer):
+    """A Mana point with a note of its own starts a row of its own, so the row's
+    note is every point's (a run showed only its first point's note)."""
+    mana = Buy(purchase=StatPurchase(stat=Stat.MANA))
+    noted = mana.model_copy(update={"note": "Sacrificed to the Powers of Death"})
+    rows = history_rows(play(replayer, WARRIOR, mana, noted, noted, mana))
+    assert [(row.indexes, row.note) for row in rows] == [
+        ([0], None),
+        ([1], None),
+        ([2, 3], "Sacrificed to the Powers of Death"),
+        ([4], None),
+    ]
+
+
 def test_a_runs_overspends_are_one_finding(replayer: Replayer):
     """Five Life points bought past the CP earned: one overspend finding for the
     run (on all five events), with the last point's message (the total overspent)

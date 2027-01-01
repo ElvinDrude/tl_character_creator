@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
     QLabel,
+    QLineEdit,
     QPushButton,
     QWidget,
 )
@@ -18,17 +19,20 @@ from tl_character_creator.character import (
     EarnCP,
     FreeSource,
     GrantFree,
+    GuildJoining,
     ImproveCompanion,
     JoinGuild,
     Promoted,
     Replayer,
     SpendCP,
 )
+from tl_character_creator.engine import StatPurchase
 from tl_character_creator.gui.basics import NO_BACKGROUND, GuildForm
 from tl_character_creator.gui.history_page import HistoryPage
 from tl_character_creator.gui.session import Session
 from tl_character_creator.gui.window import MainWindow
 from tl_character_creator.rules import CompanionAbility
+from tl_character_creator.rules.stats import Stat
 
 from .widgets import named_button, named_labels, step_button
 
@@ -250,7 +254,70 @@ def test_the_creation_cant_be_moved_or_removed(window: MainWindow):
         "Move down": False,
         "Remove": False,
         "Take free": False,
+        "Note\u2026": True,
     }
+
+
+def test_the_history_sets_a_rows_note(window: MainWindow):
+    """Note... asks for the selected row's note, showing the one it has; Save puts
+    the text written on the row's events, and the Note column shows it."""
+    window.session.add(EarnCP(cp=5, note="Won at cards"))
+    window.refresh()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    history.select(1)
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    buttons["Note\u2026"].click()
+    sheet = window.dialog
+    assert sheet is not None
+    field = sheet.findChild(QLineEdit)
+    assert field is not None and field.text() == "Won at cards"
+    field.setText("Won at cards, agreed by the Ref")
+    sheet.button("Save").click()
+    assert window.session.character.events[1].note == "Won at cards, agreed by the Ref"
+    assert history.column("Note") == ["", "Won at cards, agreed by the Ref"]
+
+
+def test_a_note_keeps_its_event_selected_as_a_run_joins(window: MainWindow):
+    """A Mana point given the note of the run above it joins that run: the row
+    holding it stays selected, not the event now on its row number (a Remove
+    there would take the wrong one)."""
+    mana = Buy(purchase=StatPurchase(stat=Stat.MANA))
+    noted = mana.model_copy(update={"note": "Sacrificed"})
+    window.session.add(noted, mana, skill("Ambidexterity"))
+    window.refresh()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    history.select(2)  # the Mana point with no note
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    buttons["Note\u2026"].click()
+    sheet = window.dialog
+    assert sheet is not None
+    field = sheet.findChild(QLineEdit)
+    assert field is not None
+    field.setText("Sacrificed")
+    sheet.button("Save").click()
+    assert history.column("Event")[1:] == [
+        "Bought 2 mana points",
+        "Bought Ambidexterity",
+    ]
+    assert history.selected() == 1
+
+
+def test_the_cp_earned_since_joining_offer_no_note(window: MainWindow):
+    """The Guild Rank's CP earned since joining keep their note (it tells them
+    apart), so Note... is off on their row."""
+    window.session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    window.session.set_guild_rank(5)
+    window.refresh()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    history.select(2)
+    assert history.column("Event")[2].startswith("Earned")
+    assert not buttons["Note\u2026"].isEnabled()
+    history.select(1)
+    assert buttons["Note\u2026"].isEnabled()
 
 
 def test_the_guilds_are_listed_alphabetically_with_defender_branches_named(

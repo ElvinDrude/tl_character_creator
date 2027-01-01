@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QSplitter,
     QStyle,
@@ -122,6 +123,7 @@ class MainWindow(QMainWindow):
         self._history.reorder.connect(self._reorder)
         self._history.remove.connect(self._remove)
         self._history.take_free.connect(self._take_free)
+        self._history.edit_note.connect(self._edit_note)
         self._sheet = WrappingTabs()  # drawn as the left tabs are (user)
         self._defence = DefencePage()
         self._weapons = WeaponsPage()
@@ -855,6 +857,29 @@ class MainWindow(QMainWindow):
             return
 
         self.refresh()
+
+    def _edit_note(self, indexes: list[int]) -> None:
+        """Ask for the note on these events (a History row's), then set it."""
+        field = QLineEdit(self._session.character.events[indexes[0]].note or "")
+        field.setAccessibleName("Note")
+        field.setPlaceholderText("Why it happened (blank: no note)")
+        field.setMinimumWidth(420)
+        sheet = ModalSheet(self, "Note", field, ("Save", "Cancel"))
+
+        def keep() -> None:
+            """Set the note written (not the text kept for the CP earned since
+            joining: say so)."""
+            try:
+                self._session.set_note(indexes, field.text())
+            except ValueError as refused:
+                self._message("Note not set", f"{str(refused).capitalize()}.")
+                return
+
+            self._history.keep_selected(indexes[0])
+            self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
 
     def _rename(self, name: str) -> None:
         """Rename the character."""

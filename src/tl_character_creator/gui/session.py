@@ -496,11 +496,25 @@ class Session:
             changed = _approvals(event.approved, value, approved)
             events[index] = event.model_copy(update={"approved": changed})
 
-        if events != self._character.events:
-            self._undo.append(self._character)
-            self._redo.clear()
-            self._character = self._character.model_copy(update={"events": events})
-            self._replay = with_approvals(self._replay, self._character)
+        self._change_unpriced(events)
+
+    def set_note(self, indexes: Collection[int], note: str) -> None:
+        """Set the note on these events (e.g. a History row's run of stat points):
+        why they happened. Blank takes it off. The Guild Rank's "earned since
+        joining" CP are told apart by their note (`JOINING_CP`), so theirs can't be
+        changed, nor another event's made it."""
+        kept = note.strip() or None
+        if kept == JOINING_CP:
+            raise ValueError("that note is kept for the CP earned since joining")
+
+        events = list(self._character.events)
+        for index in indexes:
+            if is_joining_cp(events[index]):
+                raise ValueError("the CP earned since joining keep their note")
+
+            events[index] = events[index].model_copy(update={"note": kept})
+
+        self._change_unpriced(events)
 
     def rename(self, name: str) -> None:
         """Change the character's name."""
@@ -530,6 +544,16 @@ class Session:
         events = list(self._character.events)
         events[index] = event
         self._change(events)
+
+    def _change_unpriced(self, events: list[Event]) -> None:
+        """Replace the timeline with one that differs only in what prices nothing
+        (approvals, notes): the replay's results are kept (`with_approvals`), not
+        worked out again (an Approve click replayed it all)."""
+        if events != self._character.events:
+            self._undo.append(self._character)
+            self._redo.clear()
+            self._character = self._character.model_copy(update={"events": events})
+            self._replay = with_approvals(self._replay, self._character)
 
     def _change(self, events: list[Event]) -> None:
         """Replace the timeline (the creation stays first: `remove` keeps it)."""
@@ -638,7 +662,13 @@ def guilds_after(events: Sequence[Event]) -> list[str | None]:
     return found
 
 
+def is_joining_cp(event: Event) -> bool:
+    """Whether the event is the session's own "earned since joining" CP, which set
+    the Guild Rank (told apart by its note)."""
+    return isinstance(event, EarnCP) and event.note == JOINING_CP
+
+
 def _joining_cp(event: Event) -> int:
     """The CP of the session's own "earned since joining" event (0 for any other
     event)."""
-    return event.cp if isinstance(event, EarnCP) and event.note == JOINING_CP else 0
+    return event.cp if isinstance(event, EarnCP) and is_joining_cp(event) else 0

@@ -1,8 +1,9 @@
 """The History tab: the character's timeline, event by event, with what it cost,
 the CP spent so far, and its findings. Events can be shown (their step on its
-tab), moved earlier or later, removed (all but the creation), and a skill bought
-with CP can be made one of its guild's free skills. Points of one
-stat bought one after another share a row, which acts on them together."""
+tab), moved earlier or later, removed (all but the creation), given a note, and a
+skill bought with CP can be made one of its guild's free skills. Points of one stat
+bought one after another (with the same note) share a row, which acts on them
+together."""
 
 from __future__ import annotations
 
@@ -20,9 +21,10 @@ from PySide6.QtWidgets import (
 )
 
 from ..character import Replay
+from .glyphs import ELLIPSIS
 from .view import HistoryRow, counts_text, history_rows
 
-COLUMNS = ("#", "Event", "CP", "Spent so far", "Findings")
+COLUMNS = ("#", "Event", "CP", "Spent so far", "Findings", "Note")
 """The table's columns. There's no Rank: CP earned are the creation's, so every
 event happens at the character's full Rank (user, 2026-12-28)."""
 
@@ -39,6 +41,8 @@ class HistoryPage(QWidget):
     """Remove events (`list[int]`)."""
     take_free = Signal(int)
     """Make a bought skill one of its guild's free skills: the event's index."""
+    edit_note = Signal(object)
+    """Ask for a new note on events (`list[int]`: a row's, all a run's points)."""
 
     def __init__(self) -> None:
         """An empty page."""
@@ -53,6 +57,9 @@ class HistoryPage(QWidget):
         header = self._table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(
+            COLUMNS.index("Note"), QHeaderView.ResizeMode.Stretch
+        )
         self._table.itemSelectionChanged.connect(self._enable)
         self._table.cellDoubleClicked.connect(self._double_clicked)
         self._show = _button("Show", "Show what the event bought")
@@ -64,9 +71,11 @@ class HistoryPage(QWidget):
             "Make the skill one of its guild's free skills (e.g. a Warden's Armour "
             "Proficiency bought with CP, or granted free for another reason): no CP",
         )
+        self._note = _button(f"Note{ELLIPSIS}", "Write why the event happened")
         self._rows: list[HistoryRow] = []
         self._moved: int | None = None
-        """The new place of the first event of a row just moved, to select it."""
+        """The new place of the first event of a row just moved (or one to keep
+        selected: `keep_selected`), to select it."""
         self._show.clicked.connect(self._show_selected)
         self._up.clicked.connect(lambda: self._move(-1))
         self._down.clicked.connect(lambda: self._move(1))
@@ -74,8 +83,12 @@ class HistoryPage(QWidget):
         self._free.clicked.connect(
             lambda: self.take_free.emit(self._rows[self.selected()].indexes[0])
         )
+        self._note.clicked.connect(
+            lambda: self.edit_note.emit(list(self._rows[self.selected()].indexes))
+        )
         buttons = QHBoxLayout()
-        for button in (self._show, self._up, self._down, self._remove, self._free):
+        shown = (self._show, self._up, self._down, self._remove, self._free, self._note)
+        for button in shown:
             buttons.addWidget(button)
 
         buttons.addStretch(1)
@@ -121,7 +134,8 @@ class HistoryPage(QWidget):
         self._table.setRowCount(len(self._rows))
         for row, shown in enumerate(self._rows):
             found = counts_text(shown.counts)
-            cells = (str(row), shown.title, _cost(shown.cost), str(shown.spent), found)
+            cost, spent, note = _cost(shown.cost), str(shown.spent), shown.note or ""
+            cells = (str(row), shown.title, cost, spent, found, note)
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 if column in (0, 2, 3):
@@ -129,8 +143,8 @@ class HistoryPage(QWidget):
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
                     )
 
-                if shown.note and column == 1:
-                    item.setToolTip(shown.note)
+                if shown.note and column in (1, len(COLUMNS) - 1):
+                    item.setToolTip(shown.note)  # (a long one is cut short)
 
                 self._table.setItem(row, column, item)
 
@@ -158,6 +172,11 @@ class HistoryPage(QWidget):
         self._table.clearSelection()
         self.remove.emit(indexes)
 
+    def keep_selected(self, index: int) -> None:
+        """Select the row holding event `index` when next shown, whichever row
+        that is (e.g. after a note joins it to a run, or parts it from one)."""
+        self._moved = index
+
     def _move(self, by: int) -> None:
         """Move the selected row past its neighbour (a run moves as one), and keep
         it selected (found by its first event's new place, once shown)."""
@@ -169,8 +188,9 @@ class HistoryPage(QWidget):
 
     def _enable(self) -> None:
         """Offer what can be done with the event selected: the creation can't be
-        moved or removed, nothing moves before it or off the end, and only a skill
-        bought with CP can be taken free."""
+        moved or removed, nothing moves before it or off the end, only a skill
+        bought with CP can be taken free, and any event but the Guild Rank's CP
+        earned since joining can have a note."""
         index = self.selected()
         last = self._table.rowCount() - 1
         self._show.setEnabled(index >= 0)
@@ -178,6 +198,7 @@ class HistoryPage(QWidget):
         self._down.setEnabled(1 <= index < last)
         self._remove.setEnabled(index >= 1)
         self._free.setEnabled(index >= 1 and self._rows[index].can_take_free)
+        self._note.setEnabled(index >= 0 and self._rows[index].can_note)
 
 
 def _button(text: str, tip: str) -> QPushButton:
