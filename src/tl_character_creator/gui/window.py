@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
+    QScrollArea,
     QSplitter,
     QStyle,
     QVBoxLayout,
@@ -107,7 +108,12 @@ class MainWindow(QMainWindow):
         self._skills = WrappingTabs()  # titles wrap, none hidden (design review)
         backgrounds = [b.name for b in session.replayer.engine.dataset.backgrounds]
         self._basics = BasicsPage(backgrounds)
+        self._basics_scroll = QScrollArea()  # (notes and long sections: it scrolls)
+        self._basics_scroll.setWidget(self._basics)
+        self._basics_scroll.setWidgetResizable(True)
+        self._basics_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         self._basics.rename.connect(self._rename)
+        self._basics.notes.connect(self._set_notes)
         self._basics.cp_earned.connect(self._set_cp_earned)
         self._basics.background.connect(self._set_background)
         self._basics.path.connect(self._set_path)
@@ -287,6 +293,7 @@ class MainWindow(QMainWindow):
         self._basics.show_basics(
             shown,
             session.character.created,
+            session.character.notes,
             session.minimum_cp_earned,
             section,
             choices,
@@ -309,7 +316,7 @@ class MainWindow(QMainWindow):
                 discard(page)
 
         if self._skills.count() == 0:
-            self._skills.addTab(self._basics, "Basics")
+            self._skills.addTab(self._basics_scroll, "Basics")
             self._skills.addTab(self._history, "History")
 
         race = engine.dataset.race(session.replay.state.race)
@@ -475,8 +482,11 @@ class MainWindow(QMainWindow):
         )
 
     def _edit(self, change: object) -> None:
-        """Make a change to the session, then show the result."""
+        """Make a change to the session (Undo, Redo), then show the result. Anything
+        still being typed (e.g. notes, left for the Edit menu) is sent first: sent
+        after, it cleared what Redo could bring back."""
         assert callable(change)
+        self._basics.commit()
         change()
         self.refresh()
 
@@ -962,6 +972,13 @@ class MainWindow(QMainWindow):
 
         sheet.accepted.connect(keep)
         self._show_dialog(sheet)
+
+    def _set_notes(self, notes: str | None) -> None:
+        """Change the character's notes: only the title's unsaved mark and Undo /
+        Redo follow, not the pages (a rebuild under a click leaving the notes box,
+        e.g. on a guild choice's button, lost the click)."""
+        self._session.set_notes(notes)
+        self._show_findings()
 
     def _rename(self, name: str) -> None:
         """Rename the character."""

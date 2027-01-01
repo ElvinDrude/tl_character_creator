@@ -6,13 +6,19 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QRect, Qt
-from PySide6.QtGui import QAction, QFont, QFontMetrics, QKeySequence
+from PySide6.QtCore import QEvent, QRect, Qt
+from PySide6.QtGui import QAction, QFocusEvent, QFont, QFontMetrics, QKeySequence
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QPushButton
+from PySide6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+)
 
 from tests.helpers import skill
-from tl_character_creator.character import Buy, EarnCP, Replayer
+from tl_character_creator.character import Buy, EarnCP, GuildJoining, Replayer
 from tl_character_creator.character.checks import GuildFree
 from tl_character_creator.character.state import purchase_name
 from tl_character_creator.engine import Severity, SkillPurchase
@@ -38,7 +44,7 @@ from tl_character_creator.gui.window import (
     with_extension,
 )
 
-from .widgets import skill_page, step_button
+from .widgets import named_button, skill_page, step_button
 
 
 @pytest.fixture
@@ -170,6 +176,106 @@ def test_the_name_field_follows_undo_while_focused(window: MainWindow):
     assert name.text() == "Wren"
 
 
+def test_basics_shows_and_edits_the_characters_notes(qapp: object, replayer: Replayer):
+    """A character's notes (e.g. in every golden save) show in Basics; notes typed
+    are kept when the box loses the focus, or on saving while it has it (`commit`);
+    Undo puts the old ones back in the box."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_notes("From the paper sheet.")
+    window = MainWindow(session)
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    notes = window.basics.notes_edit
+    assert notes.toPlainText() == "From the paper sheet."
+    notes.setFocus()
+    notes.setPlainText("From the paper sheet.\nGuild rank not stated.")
+    window.basics.name_edit.setFocus()
+    assert window.session.character.notes == (
+        "From the paper sheet.\nGuild rank not stated."
+    )
+    window.undo_action.trigger()
+    assert notes.toPlainText() == "From the paper sheet."
+    notes.setFocus()
+    notes.setPlainText("Typed, not yet left.")
+    window.basics.commit()
+    assert window.session.character.notes == "Typed, not yet left."
+
+
+def test_notes_left_alone_change_nothing(qapp: object, replayer: Replayer):
+    """A character whose notes end in a newline (as every golden save's do) isn't
+    changed by sending the notes untouched (e.g. on closing the window)."""
+    created = Session.new(replayer, "Wren", "Human", ["Warrior"]).character
+    loaded = created.model_copy(update={"notes": "Line one.\nLine two.\n"})
+    window = MainWindow(Session(replayer, loaded))
+    window.basics.commit()
+    assert not window.session.modified
+    assert not window.session.can_undo
+
+
+def test_notes_are_kept_while_typing_goes_on_elsewhere(window: MainWindow):
+    """Losing the focus to a menu or another window (e.g. Alt-Tab to a paper
+    sheet) sends nothing, so a new line being typed stays; leaving for another part
+    of the window sends the notes without rebuilding the page (a button clicked to
+    leave the box was rebuilt under the click, which was lost)."""
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    notes = window.basics.notes_edit
+    notes.setFocus()
+    notes.setPlainText("Line one\n")
+    for reason in (
+        Qt.FocusReason.PopupFocusReason,
+        Qt.FocusReason.ActiveWindowFocusReason,
+    ):
+        QApplication.sendEvent(notes, QFocusEvent(QEvent.Type.FocusOut, reason))
+        assert window.session.character.notes is None
+        assert notes.toPlainText() == "Line one\n"
+
+    window.session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    window.refresh()
+    promote = named_button(window.basics, "Promote to Lance Corporal")
+    QApplication.sendEvent(
+        notes, QFocusEvent(QEvent.Type.FocusOut, Qt.FocusReason.MouseFocusReason)
+    )
+    assert window.session.character.notes == "Line one"
+    assert notes.toPlainText() == "Line one\n"
+    assert window.basics.isAncestorOf(promote)  # not rebuilt: a click goes through
+
+
+def test_notes_being_typed_survive_a_refresh(qapp: object, replayer: Replayer):
+    """Notes loaded with a trailing newline (e.g. a golden save's): a refresh while
+    more is being typed in the box leaves the typing alone (it put the saved notes
+    back, and the typing was lost). Tab moves on rather than typing a tab."""
+    created = Session.new(replayer, "Wren", "Human", ["Warrior"]).character
+    loaded = created.model_copy(update={"notes": "From the paper sheet.\n"})
+    window = MainWindow(Session(replayer, loaded))
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    notes = window.basics.notes_edit
+    notes.setFocus()
+    notes.setPlainText("From the paper sheet.\nMore, being typed")
+    window.refresh()
+    assert notes.toPlainText() == "From the paper sheet.\nMore, being typed"
+    assert notes.tabChangesFocus()
+
+
+def test_undo_from_the_menu_sends_the_notes_first(window: MainWindow):
+    """Undo picked from the menu while notes are being typed (the box loses the
+    focus to the menu, which sends nothing) sends them first, so Undo takes them
+    back and Redo can bring them again (sent after, they cleared the redo)."""
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    step_button(window, "Ambidexterity").click()
+    notes = window.basics.notes_edit
+    notes.setFocus()
+    notes.setPlainText("Typed before Undo")
+    window.undo_action.trigger()
+    assert window.session.character.notes is None
+    assert len(window.session.character.events) == 3  # the purchase stays
+    assert window.session.can_redo
+    window.session.redo()
+    assert window.session.character.notes == "Typed before Undo"
+
+
 def test_a_page_keeps_its_place_after_a_click(window: MainWindow):
     """Buying near the bottom of a long tab keeps it scrolled where it was, with
     the step clicked still focused."""
@@ -228,13 +334,15 @@ def test_findings_opened_before_the_window_is_shown_get_their_height(
 
 
 def test_the_basics_page_is_kept_across_refreshes(window: MainWindow):
-    """Basics isn't taken out and put back (which dropped its focus)."""
+    """Basics isn't taken out and put back (which dropped its focus); it scrolls
+    (its notes and long sections made the window too tall for a small screen)."""
     window.show()
     assert QTest.qWaitForWindowActive(window)
     earned = window.basics.cp_earned_edit
     earned.setFocus()
     window.basics.cp_earned.emit(90)
-    assert window.skill_tabs.widget(0) is window.basics
+    tab = window.skill_tabs.widget(0)
+    assert isinstance(tab, QScrollArea) and tab.widget() is window.basics
     assert earned.hasFocus()
 
 
