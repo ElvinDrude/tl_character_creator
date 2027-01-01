@@ -13,7 +13,7 @@ the user's rulings in `docs/RULINGS.md`; the rules pages in
   already settle it.
 - When an example or rule looks wrong, cite the page link and section.
 - Code, tests and test data stay uncommitted until the user has reviewed them; docs may
-  be committed directly (to the change's branch, see below).
+  be committed directly (a docs-only change to `main`, see below).
 - Before any commit, bring `docs/PLAN.md` and `docs/RULINGS.md` up to date.
 
 ## Branches and pull requests
@@ -21,6 +21,8 @@ the user's rulings in `docs/RULINGS.md`; the rules pages in
 Since the first release (2027-01-01), every change goes through a pull request, never a
 direct commit to `main`, so that GitHub can write each Release's changelog from the
 merged pull requests (`generate_release_notes` in `.github/workflows/_release.yml`).
+The exception: a docs-only change (e.g. `docs/PLAN.md`, `docs/RULINGS.md`) may be
+committed directly to `main` (user, 2027-01-01).
 
 - Start each change (a bug fix, a feature, a docs update) on its own branch off an
   up-to-date `main`, named for it (e.g. `fix/warden-mass-heals`).
