@@ -13,6 +13,7 @@ from tl_character_creator.character import (
     LeaveGuild,
     MakeChoice,
     NameTitle,
+    ReduceSurcharge,
     Replayer,
     SpendCP,
 )
@@ -90,6 +91,10 @@ def test_event_titles():
     assert event_title(EarnCP(cp=10)) == "Earned 10 CP"
     assert event_title(SpendCP(cp=4, note="old skill")) == "Spent 4 CP: old skill"
     assert event_title(NameTitle(name="Oak")) == "Took the name Oak in the title"
+    named = ReduceSurcharge(casting_list="General", guild_rank=15)
+    assert event_title(named) == "Reduced the General surcharge (Guild Rank 15)"
+    unnamed = ReduceSurcharge(casting_list="Tree")
+    assert event_title(unnamed) == "Reduced the Tree surcharge"
 
 
 def test_approved_warnings_are_listed_apart(replayer: Replayer, engine: CostEngine):

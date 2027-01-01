@@ -175,9 +175,9 @@ class Membership:
     """The values picks named, by choice id (`GuildMembership.values`)."""
     reductions: dict[str, int] = field(default_factory=dict[str, int])
     """Order surcharge reductions taken in this guild (Circle / Druids), by list."""
-    reductions_due: set[int] = field(default_factory=set[int])
-    """The Guild Ranks of the reductions taken (one per `every`; one not taken when
-    due lapses)."""
+    reductions_taken: dict[int, int] = field(default_factory=dict[int, int])
+    """The reductions taken, by the Guild Rank each counts as (one per `every`; one
+    not taken when due lapses): the index of the event that took it."""
     title_name: str | None = None
     """The name taken in the guild title ("Oak" for Oak Druid; `NameTitle`)."""
 

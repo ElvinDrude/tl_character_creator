@@ -117,6 +117,11 @@ def member(
     return Created(race=race, classes=list(classes), cp=cp, joins=joins, **extra)  # pyright: ignore[reportArgumentType]
 
 
+def circle_mage(cp: int, race: str = "Elf") -> Created:
+    """A Mage of the Circle, joined at creation (Guild Rank cp / 10)."""
+    return member("Circle", ["Mage"], race, cp)
+
+
 def in_guild(
     context: PricingContext, guild: str, **choices: list[str]
 ) -> PricingContext:

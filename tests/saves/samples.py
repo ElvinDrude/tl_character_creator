@@ -146,6 +146,7 @@ EVERY_EVENT: list[Event] = [
     Refocus(old=FAVOURED, new=FAVOURED.model_copy(update={"weapon": "Spare"})),
     ChangePath(path="Justice"),
     ReduceSurcharge(casting_list="Earth"),
+    ReduceSurcharge(casting_list="Air", guild_rank=30),
     SpendCP(cp=5, note="Trigger Trap"),
     AdjustFavour(amount=-1),
     SpendFavour(boon=ThresholdIncrease(stat=Stat.MANA)),

@@ -357,6 +357,47 @@ class Session:
         if isinstance(event, NameTitle) and event.name != kept:
             self._replace_event(at, event.model_copy(update={"name": kept}))
 
+    def set_reduction(self, guild_rank: int, casting_list: str | None) -> None:
+        """Take the current guild's surcharge reduction of `guild_rank` for a School
+        or Sect (None: not taken), as one change. Older reductions naming no Guild
+        Rank (save format 1) are first named for the Guild Rank the replay counts
+        them as (R251), so every reduction of the membership names one. The one of
+        `guild_rank` the replay counted is then changed where it is on the timeline
+        (any others of that Guild Rank, refused by the replay, go); a new one goes
+        at the end (reductions apply to later purchases)."""
+        joined = self.guild_joined_at
+        guild = self._replay.state.guild
+        if joined is None or guild is None:
+            raise ValueError("not in a guild")
+
+        events = list(self._character.events)
+        for rank, at in guild.reductions_taken.items():
+            event = events[at]
+            if isinstance(event, ReduceSurcharge) and event.guild_rank is None:
+                events[at] = event.model_copy(update={"guild_rank": rank})
+
+        same = [
+            at
+            for at in range(joined, len(events))
+            if isinstance(event := events[at], ReduceSurcharge)
+            and event.guild_rank == guild_rank
+        ]
+        if casting_list is not None and same:
+            # the one the replay counted stays where it is; others of its Guild Rank
+            # (refused, e.g. an unknown list) go
+            counted = guild.reductions_taken.get(guild_rank)
+            at = counted if counted in same else same[0]
+            same.remove(at)
+            events[at] = events[at].model_copy(update={"casting_list": casting_list})
+        elif casting_list is not None:
+            events.append(
+                ReduceSurcharge(casting_list=casting_list, guild_rank=guild_rank)
+            )
+
+        events = [event for at, event in enumerate(events) if at not in same]
+        if events != self._character.events:
+            self._change(events)
+
     def join_guild(self, joining: GuildJoining | None, from_creation: bool) -> None:
         """Join a guild (None: no guild). From creation, the character has been in
         it all along: it's the creation's guild, and later joins and leavings go,

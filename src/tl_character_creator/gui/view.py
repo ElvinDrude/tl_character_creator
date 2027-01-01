@@ -20,6 +20,7 @@ from ..character import (
     LeaveGuild,
     MakeChoice,
     NameTitle,
+    ReduceSurcharge,
     Replay,
     SpendCP,
     SpendMP,
@@ -441,5 +442,8 @@ def event_title(event: Event) -> str:
             return f"Improved the companion: {_improvement(event)}"
         case NameTitle():
             return f"Took the name {event.name} in the title"
+        case ReduceSurcharge():
+            at = f" (Guild Rank {event.guild_rank})" if event.guild_rank else ""
+            return f"Reduced the {event.casting_list} surcharge{at}"
         case _:
             return event.type.replace("_", " ").capitalize()

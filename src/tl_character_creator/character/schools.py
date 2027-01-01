@@ -8,10 +8,13 @@ change of school (R138)."""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from ..engine import (
     CastingPurchase,
     CostEngine,
     Purchase,
+    Severity,
     SkillPurchase,
 )
 from ..rules.castings import CastingList, CastingListKind
@@ -132,6 +135,21 @@ def change_school(
     return findings
 
 
+def surcharge_reduction(
+    state: CharacterState, engine: CostEngine
+) -> OrderSurchargeReduction | None:
+    """The current guild's order surcharge reduction (Circle: a School, Druids: a
+    Sect, every 15 Guild Ranks), if it has one."""
+    return next(
+        (
+            e.effect
+            for e in engine.effects(state.context())
+            if isinstance(e.effect, OrderSurchargeReduction)
+        ),
+        None,
+    )
+
+
 def reduce_surcharge(
     event: ReduceSurcharge, index: int, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
@@ -142,14 +160,7 @@ def reduce_surcharge(
         findings.append(block(CharacterCheck.UNKNOWN_NAME, message))
         return findings
 
-    reduction = next(
-        (
-            e.effect
-            for e in engine.effects(state.context())
-            if isinstance(e.effect, OrderSurchargeReduction)
-        ),
-        None,
-    )
+    reduction = surcharge_reduction(state, engine)
     casting_list = engine.dataset.casting_list(event.casting_list)
     if (
         state.guild is None
@@ -164,35 +175,72 @@ def reduce_surcharge(
         )
         return findings
 
-    # The reduction is the one due at this Guild Rank: one not taken when due lapses
-    # ("this bonus cannot be delayed"; Sy's example, Druids).
     guild_rank = state.guild_rank or 1
-    taken = state.guild.reductions_due
-    due = guild_rank // reduction.every * reduction.every
-    if due in taken or due == 0:
-        due = max(taken, default=0) + reduction.every
-        findings.append(
-            warning(
-                CharacterCheck.SURCHARGE_REDUCTION,
-                f"the next reduction comes at Guild Rank {due} "
-                f"(Guild Rank {guild_rank})",
+    taken = state.guild.reductions_taken
+    if event.guild_rank is not None:  # the one it names (R251)
+        due = event.guild_rank
+        wrong = _named_reduction(due, reduction.every, guild_rank, taken)
+        if wrong is not None:
+            findings.append(wrong)
+            if wrong.severity is Severity.BLOCK:
+                return findings
+
+        # whether it was learnt before then is the player's word (no game dates)
+        learnt = any(
+            order_list(o.purchase, engine) is casting_list for o in state.held()
+        )
+        missing = f"nothing was learnt from {event.casting_list}"
+    else:
+        # The reduction is the one due at this Guild Rank: one not taken when due
+        # lapses ("this bonus cannot be delayed"; Sy's example, Druids).
+        due = guild_rank // reduction.every * reduction.every
+        if due in taken or due == 0:
+            due = max(taken, default=0) + reduction.every
+            findings.append(
+                warning(
+                    CharacterCheck.SURCHARGE_REDUCTION,
+                    f"the next reduction comes at Guild Rank {due} "
+                    f"(Guild Rank {guild_rank})",
+                )
             )
+
+        learnt = any(
+            (o.guild_rank is None or o.guild_rank < due)
+            and order_list(o.purchase, engine) is casting_list
+            for o in state.held()
+        )
+        missing = (
+            f"nothing was learnt from {event.casting_list} before Guild Rank {due}"
         )
 
-    learnt_in_time = any(
-        (o.guild_rank is None or o.guild_rank < due)
-        and order_list(o.purchase, engine) is casting_list
-        for o in state.held()
-    )
-    if not learnt_in_time:
-        findings.append(
-            warning(
-                CharacterCheck.SURCHARGE_REDUCTION,
-                f"nothing was learnt from {event.casting_list} before Guild Rank {due}",
-            )
-        )
+    if not learnt:
+        findings.append(warning(CharacterCheck.SURCHARGE_REDUCTION, missing))
 
     reductions = state.guild.reductions
     reductions[event.casting_list] = reductions.get(event.casting_list, 0) + 1
-    taken.add(due)
+    taken[due] = index
     return findings
+
+
+def _named_reduction(
+    named: int, every: int, guild_rank: int, taken: Mapping[int, int]
+) -> EventFinding | None:
+    """What's wrong with taking the reduction of Guild Rank `named` (R251), if
+    anything: not a Guild Rank one comes at, or one taken already, is a block; one not
+    reached yet, a warning."""
+    if named < every or named % every:
+        message = f"reductions come every {every} Guild Ranks, not at {named}"
+        return block(CharacterCheck.SURCHARGE_REDUCTION, message)
+
+    if named in taken:
+        message = f"the Guild Rank {named} reduction was taken already"
+        return block(CharacterCheck.SURCHARGE_REDUCTION, message)
+
+    if named > guild_rank:
+        message = (
+            f"the Guild Rank {named} reduction comes at Guild Rank {named} "
+            f"(Guild Rank {guild_rank})"
+        )
+        return warning(CharacterCheck.SURCHARGE_REDUCTION, message)
+
+    return None

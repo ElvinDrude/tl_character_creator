@@ -20,6 +20,7 @@ from tl_character_creator.engine import (
     SkillPurchase,
 )
 from tl_character_creator.saves import (
+    SAVE_FORMAT_VERSION,
     SaveError,
     Totals,
     load_character,
@@ -207,19 +208,19 @@ def saved(replayer: Replayer) -> str:
             ["character.nmae: Extra inputs are not permitted (found 'Simple')"],
         ),
         (
-            "format_version: 1",
+            f"format_version: {SAVE_FORMAT_VERSION}",
             "format_version: 7",
             [
                 "saved by a newer version of the app (file format 7; this app reads up "
-                "to 1): update the app to load it"
+                f"to {SAVE_FORMAT_VERSION}): update the app to load it"
             ],
         ),
         (
-            "format_version: 1",
+            f"format_version: {SAVE_FORMAT_VERSION}",
             "format_version: one",
             ["no format_version (a whole number): is this a saved character?"],
         ),
-        ("format_version: 1\n", "format_version: [\n", None),
+        (f"format_version: {SAVE_FORMAT_VERSION}\n", "format_version: [\n", None),
     ],
     ids=[
         "wrong type",

@@ -3,7 +3,7 @@
 A save file has a header, then the character (`Character`: its name, notes, timeline
 and inventory):
 
-    format_version: 1            # the file format (`SAVE_FORMAT_VERSION`)
+    format_version: 2            # the file format (`SAVE_FORMAT_VERSION`)
     saved_by: 0.1.0              # the app version that wrote it
     rules_snapshot: 2026-12-20   # the rules data set it was priced with
     saved_totals:                # its totals then, for information only

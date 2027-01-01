@@ -14,7 +14,9 @@ from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
     QFileDialog,
+    QFormLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -69,6 +71,7 @@ from .history_page import HistoryPage
 from .item_form import KIND_NAMES, ItemForm
 from .level_grid import widest
 from .page_parts import NAME_WIDTH, PAGE_MARGIN, discard
+from .reductions import reductions_view
 from .session import Session
 from .sheet_page import SheetPage
 from .sheet_view import defence_view, weapons_view
@@ -117,6 +120,8 @@ class MainWindow(QMainWindow):
         self._basics.officer_style.connect(self._pick_officer_style)
         self._basics.companion_change.connect(self._take_companion_step)
         self._basics.change_title_name.connect(self._ask_title_name)
+        self._basics.reduce_surcharge.connect(self._ask_reduction)
+        self._basics.remove_reduction.connect(self._remove_reduction)
         self._chosen: dict[str, str] = {}
         """The list each casting tab shows (e.g. "Magic": "Fire"), by category."""
         self._history = HistoryPage()
@@ -287,6 +292,7 @@ class MainWindow(QMainWindow):
             choices,
             group_ranks(session.replay, engine),
             companion_view(session.replay, engine),
+            reductions_view(session.replay, engine),
         )
         current = self._skills.currentIndex()
         shown_page = self._skills.currentWidget()
@@ -857,6 +863,61 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(f"Not taken free: {refused}.", 8000)
             return
 
+        self.refresh()
+
+    def _ask_reduction(self, guild_rank: int) -> None:
+        """Ask which School / Sect the surcharge reduction of `guild_rank` went to,
+        then take it there (R251)."""
+        engine = self._session.replayer.engine
+        shown = reductions_view(self._session.replay, engine)
+        if shown is None:
+            return
+
+        row = next((r for r in shown.rows if r.guild_rank == guild_rank), None)
+        if row is None:  # e.g. Guild Rank lowered since the button was shown
+            return
+
+        if not row.lists:
+            self._message(
+                "Nothing to reduce",
+                f"No {shown.kind} learnt from has a surcharge to reduce.",
+            )
+            return
+
+        box = QComboBox()
+        box.setAccessibleName(shown.kind)
+        box.addItems(row.lists)
+        if row.taken:
+            box.setCurrentText(row.taken)
+
+        form = QWidget()
+        layout = QFormLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        note = QLabel(
+            f"A {shown.kind} you had learnt from, in play, by Guild Rank "
+            f"{guild_rank} (the app can't tell when: that's your word). Its "
+            "surcharge goes down by 1 for purchases after the reduction."
+        )
+        note.setObjectName("muted")
+        note.setWordWrap(True)
+        layout.addRow(note)
+        layout.addRow(shown.kind, box)
+        form.setFocusProxy(box)
+        sheet = ModalSheet(
+            self, f"Guild Rank {guild_rank} reduction", form, ("Save", "Cancel")
+        )
+
+        def keep() -> None:
+            """Take the reduction for the list picked."""
+            self._session.set_reduction(guild_rank, box.currentText())
+            self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
+
+    def _remove_reduction(self, guild_rank: int) -> None:
+        """Take the surcharge reduction of `guild_rank` off."""
+        self._session.set_reduction(guild_rank, None)
         self.refresh()
 
     def _ask_title_name(self) -> None:
