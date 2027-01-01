@@ -56,14 +56,19 @@ def window(qapp: object, replayer: Replayer) -> MainWindow:
 
 
 def test_the_tabs_are_basics_then_the_race_categories(window: MainWindow):
-    """Basics and History first (History was hidden behind the tab bar's scroll
-    arrows at the end; design review), then one tab per category of the race's
-    table (Religious titled Miracles)."""
+    """Basics, History and Kingdom Favour first (History was hidden behind the tab
+    bar's scroll arrows at the end; design review), then one tab per category of the
+    race's table (Religious titled Miracles)."""
     race = window.session.replayer.engine.dataset.race("Human")
     categories = list(dict.fromkeys(row.category for row in race.skills))
     tabs = window.skill_tabs
     titles = [tabs.tabText(i).split("  ")[0] for i in range(tabs.count())]
-    assert titles == ["Basics", "History", *map(tab_title, categories)]
+    assert titles == [
+        "Basics",
+        "History",
+        "Kingdom Favour",
+        *map(tab_title, categories),
+    ]
     assert "Miracles" in titles
 
 
@@ -282,7 +287,7 @@ def test_a_page_keeps_its_place_after_a_click(window: MainWindow):
     window.resize(900, 420)
     window.show()
     assert QTest.qWaitForWindowActive(window)
-    window.skill_tabs.setCurrentIndex(2)  # Weapons and Shields
+    window.skill_tabs.setCurrentIndex(3)  # Weapons and Shields
     page = window.skill_tabs.currentWidget()
     assert isinstance(page, SkillPage)
     QApplication.processEvents()
@@ -305,7 +310,7 @@ def test_the_step_bought_keeps_the_focus_not_its_namesake(window: MainWindow):
     and the second Space bought that one)."""
     window.show()
     assert QTest.qWaitForWindowActive(window)
-    window.skill_tabs.setCurrentIndex(2)  # Weapons and Shields
+    window.skill_tabs.setCurrentIndex(3)  # Weapons and Shields
     blunt = step_button(window, "1H Weapon Proficiency (1H Blunt)")
     blunt.setFocus()
     QTest.keyClick(blunt, Qt.Key.Key_Space)

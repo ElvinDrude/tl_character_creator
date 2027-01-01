@@ -134,13 +134,13 @@ def test_the_focus_is_drawn(window: MainWindow):
     """A step button, a push button and a tab title look different with the
     keyboard focus (a border set by the style sheet hid the style's own mark)."""
     window.setStyleSheet(style_sheet(window.palette()))  # (the tests' app has none)
-    window.skill_tabs.setCurrentIndex(2)
+    window.skill_tabs.setCurrentIndex(3)  # a skill tab (after Kingdom Favour)
     QApplication.processEvents()
     step = next(x for x in window.findChildren(StepButton) if x.isVisible())
     button = next(
         x for x in window.findChildren(QPushButton) if x.isVisible() and x.isEnabled()
     )
-    title = window.skill_tabs.tabButton(2)
+    title = window.skill_tabs.tabButton(3)
     for widget in (step, button, title):
         widget.clearFocus()
         QApplication.processEvents()

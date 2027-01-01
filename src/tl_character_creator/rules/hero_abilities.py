@@ -38,6 +38,10 @@ class HeroAbilityExample(FrozenModel):
     name: str
     cost: str
     """The page's cost text, e.g. "1-2KF", "1 KF+"."""
+    effect: str
+    """What it does, as the page says it (paragraphs apart by a blank line), with
+    any other lines the page gives it (e.g. who may have it): shown on the Spend
+    Kingdom Favour card."""
 
 
 class HeroEffectType(StrEnum):

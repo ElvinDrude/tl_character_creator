@@ -11,7 +11,7 @@ to its signals. Only the file pickers are windows of their own.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from functools import partial
 
 from PySide6.QtCore import QEvent, QObject, Qt, Signal
@@ -60,9 +60,12 @@ class ModalSheet(QWidget):
         content: QWidget,
         buttons: Sequence[str] = ("OK", "Cancel"),
         cancel: str | None = "Cancel",
+        allow: Callable[[str], bool] | None = None,
     ) -> None:
         """Show `content` under `title`, with `buttons` (the first is the
-        default); `cancel` names the one that cancels, if any."""
+        default); `cancel` names the one that cancels, if any; `allow`, if given,
+        is asked before a button closes it (False: it stays open, e.g. a boon found
+        blocked when Spend is pressed)."""
         super().__init__(window)
         self.setObjectName("scrim")
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -71,6 +74,7 @@ class ModalSheet(QWidget):
         """How many times it has flashed (for the tests)."""
         self._buttons = list(buttons)
         self._cancel = cancel
+        self._allow = allow
         self._done = False
         """Closed: it answers nothing more (it's deleted later)."""
         self._return_to = QApplication.focusWidget()
@@ -133,6 +137,10 @@ class ModalSheet(QWidget):
         if self._done or (
             label in self._pushed and not self._pushed[label].isEnabled()
         ):
+            return
+
+        if self._allow is not None and not self._allow(label):
+            self.flash()
             return
 
         self._close()

@@ -204,9 +204,15 @@ every casting list, and every guild choice: those are all offered.
     end of Basics (which now scrolls), sent when it loses the focus within the window
     and before saving, Undo or Redo; notes loaded with a trailing newline are the same
     notes trimmed.
-  - A **Kingdom Favour tab** in the left panel: Favour given or withheld
-    (`AdjustFavour`, R133), spending it on any of the 8 boons (`SpendFavour`), and a
-    Hero Ability granted by a GM (`GainHeroAbility`).
+  - ~~A **Kingdom Favour tab**~~: done (2027-01-01). After History: the ledger (due
+    from Rank, adjustments, boons spent, balance; Remove on each), the Hero Abilities
+    held, and cards to adjust Favour (`AdjustFavour`, R133), spend it on any of the 8
+    boons (`SpendFavour`: the card previews the cost, CP and findings by replaying
+    with it) and record a GM's Hero Ability (`GainHeroAbility`). A Tuition picks one
+    purchase, any row of its categories (Adepts, Favoured Weapon, traps ...: R252) or
+    a casting tab's list (Arcane), or its points (R129). Special Tuition opens a
+    race-table skill or a chain the character knows (up to three when restricted).
+    The example Hero Abilities show their cost and effect text from page 742.
   - **Adjustments** (`Adjustment`): Ref-agreed CP, with "counts for Rank" and a note.
   - **Lasting stat changes** (`ChangeStat`): Death Threshold or maximum Life, with the
     reason (resurrection, Talisman, Soul Rip / Steal, other) and a note.

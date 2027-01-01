@@ -8,12 +8,14 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 
 from ..character import (
+    AdjustFavour,
     Adjustment,
     Buy,
     Character,
     Created,
     EarnCP,
     Event,
+    GainHeroAbility,
     GrantFree,
     ImproveCompanion,
     JoinGuild,
@@ -23,9 +25,11 @@ from ..character import (
     ReduceSurcharge,
     Replay,
     SpendCP,
+    SpendFavour,
     SpendMP,
     character_stats,
 )
+from ..character.favour import boon_favour, describe_boon
 from ..character.item_checks import item_findings
 from ..character.state import purchase_name
 from ..character.titles import guild_title, title_takes_name
@@ -442,6 +446,14 @@ def event_title(event: Event) -> str:
             return f"Improved the companion: {_improvement(event)}"
         case NameTitle():
             return f"Took the name {event.name} in the title"
+        case AdjustFavour():
+            given = "Given" if event.amount > 0 else "Withheld"
+            return f"{given} {abs(event.amount)} Kingdom Favour"
+        case SpendFavour():
+            spent = boon_favour(event.boon)
+            return f"Spent {spent} Kingdom Favour: {describe_boon(event.boon)}"
+        case GainHeroAbility():
+            return f"Granted Hero Ability: {event.ability.name}"
         case ReduceSurcharge():
             at = f" (Guild Rank {event.guild_rank})" if event.guild_rank else ""
             return f"Reduced the {event.casting_list} surcharge{at}"

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from ..engine import (
     CastingPurchase,
+    CombinedPurchase,
     CostEngine,
     Purchase,
     SkillPurchase,
@@ -132,17 +133,25 @@ def describe_boon(boon: Boon) -> str:
     return f"Background Apprenticeship: {boon.skill}"
 
 
-def tuition_class(boon: Tuition, purchase: Purchase, engine: CostEngine) -> str:
-    """The class whose base cost a tuition purchase uses: Mage for a spell or Mana,
-    Priest for a miracle or Standing (R129), Warrior (Battle), Scout (Scouting)."""
+def tuition_class(
+    boon: Tuition, purchase: Purchase, race_name: str, engine: CostEngine
+) -> str:
+    """The class whose base cost a tuition purchase uses: Mage for a spell, Mana or
+    a Magic skill (e.g. a Magic Adept), Priest for a miracle, Standing or a Religious
+    skill (R129, R252), Warrior (Battle), Scout (Scouting)."""
     if boon.tuition in TUITION_CLASSES:
         return TUITION_CLASSES[boon.tuition]
 
-    kind = CastingKind.SPELL  # a spell or Mana
+    kind = CastingKind.SPELL  # a spell, Mana or a Magic skill
     if isinstance(purchase, CastingPurchase):
         kind = engine.dataset.casting_list(purchase.casting_list).casting_kind
     elif isinstance(purchase, StatPurchase) and purchase.stat is Stat.STANDING:
         kind = CastingKind.MIRACLE
+    elif isinstance(purchase, SkillPurchase | CombinedPurchase):
+        race = engine.dataset.race(race_name)
+        miracles = race.skill(SkillName.LEARN_MIRACLE).category  # its category's
+        if race.skill(purchase.skill).category == miracles:
+            kind = CastingKind.MIRACLE
 
     return ARCANE_CLASSES[kind]
 
@@ -171,13 +180,10 @@ def tuition_problems(boon: Tuition, race_name: str, engine: CostEngine) -> list[
         return ["a tuition covers a single purchase (R129)"]
 
     purchase = boon.purchases[0]
-    if boon.tuition is TuitionKind.ARCANE:
-        if isinstance(purchase, CastingPurchase):
-            return []
+    if boon.tuition is TuitionKind.ARCANE and isinstance(purchase, CastingPurchase):
+        return []
 
-        return ["Arcane Tuition is for a spell or miracle (or Mana / Standing)"]
-
-    if not isinstance(purchase, SkillPurchase):
+    if not isinstance(purchase, SkillPurchase | CombinedPurchase):
         return [f"{boon.tuition.value.title()} Tuition is for a skill"]
 
     race = engine.dataset.race(race_name)
@@ -316,7 +322,7 @@ def spend_favour(
             if i in unknown:
                 continue
 
-            klass = tuition_class(boon, purchase, engine)
+            klass = tuition_class(boon, purchase, state.race, engine)
             buy = Buy(purchase=purchase)
             findings += add_purchase(buy, index, state, engine, cost_as=klass)
     elif isinstance(boon, BackgroundApprenticeship):

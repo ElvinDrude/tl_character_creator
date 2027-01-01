@@ -62,9 +62,9 @@ class GuildChoiceForm(QWidget):
             self.number.setAccessibleName("Value")
             form.addRow("Value", self.number)
         elif kind in (ValueKind.CHAIN, ValueKind.SKILL):
-            self._values = _chains(state, engine)
+            self._values = chain_values(state, engine)
             if kind is ValueKind.SKILL:
-                self._values = _skills(state, engine) + self._values
+                self._values = skill_values(state, engine) + self._values
 
             self.values = QComboBox()
             self.values.setAccessibleName("Value")
@@ -118,14 +118,14 @@ class GuildChoiceForm(QWidget):
         return MakeChoice(choice=self._choice.id, option=option, value=value)
 
 
-def _skills(state: CharacterState, engine: CostEngine) -> list[ChoiceValue]:
+def skill_values(state: CharacterState, engine: CostEngine) -> list[ChoiceValue]:
     """The race table's skills, by name, as values."""
     race = engine.dataset.race(state.race)
     names = dict.fromkeys(skill_base_name(row.skill) for row in race.skills)
     return [ChoiceValue(skill=name) for name in names]
 
 
-def _chains(state: CharacterState, engine: CostEngine) -> list[ChoiceValue]:
+def chain_values(state: CharacterState, engine: CostEngine) -> list[ChoiceValue]:
     """The spell and miracle chains the character knows, as values."""
     return [
         ChoiceValue(casting_list=listed, chain=chain)
