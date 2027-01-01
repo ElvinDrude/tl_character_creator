@@ -116,6 +116,7 @@ class MainWindow(QMainWindow):
         self._basics.rank_step.connect(self._take_rank_step)
         self._basics.officer_style.connect(self._pick_officer_style)
         self._basics.companion_change.connect(self._take_companion_step)
+        self._basics.change_title_name.connect(self._ask_title_name)
         self._chosen: dict[str, str] = {}
         """The list each casting tab shows (e.g. "Magic": "Fire"), by category."""
         self._history = HistoryPage()
@@ -857,6 +858,26 @@ class MainWindow(QMainWindow):
             return
 
         self.refresh()
+
+    def _ask_title_name(self) -> None:
+        """Ask for the name taken in the guild title (a Druid's tree), then take it:
+        it's chosen once (R250), so a name taken already is corrected in place."""
+        state = self._session.replay.state
+        named = state.guild.title_name if state.guild else None
+        field = QLineEdit(named or "")
+        field.setAccessibleName("Name in title")
+        field.setPlaceholderText("e.g. Oak, for Oak Druid (blank: no name)")
+        field.setMinimumWidth(360)
+        title = "Change the name in the title" if named else "Name in the title"
+        sheet = ModalSheet(self, title, field, ("Save", "Cancel"))
+
+        def keep() -> None:
+            """Take the name written."""
+            self._session.set_title_name(field.text())
+            self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
 
     def _edit_note(self, indexes: list[int]) -> None:
         """Ask for the note on these events (a History row's), then set it."""

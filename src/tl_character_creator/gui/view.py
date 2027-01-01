@@ -19,6 +19,7 @@ from ..character import (
     JoinGuild,
     LeaveGuild,
     MakeChoice,
+    NameTitle,
     Replay,
     SpendCP,
     SpendMP,
@@ -26,6 +27,7 @@ from ..character import (
 )
 from ..character.item_checks import item_findings
 from ..character.state import purchase_name
+from ..character.titles import guild_title, title_takes_name
 from ..engine import CostEngine, Severity, StatPurchase
 from ..rules.characters import rank_shown
 from ..rules.companions import POINT_ABILITIES, CompanionAbility
@@ -45,6 +47,12 @@ class Summary(FrozenModel):
     guild: str | None
     """As the guild list shows it (`guild_label`, e.g. "Defender - Guards")."""
     guild_rank: int | None
+    title: str | None = None
+    """The guild title held (e.g. "Oak Druid", "High Pyromancer"), if any."""
+    title_name: str | None = None
+    """The name taken in it (a Druid's "Oak"), if any."""
+    title_takes_name: bool = False
+    """The guild title takes a name of the character's choosing (Druids)."""
     rank: int
     rank_shown: float
     """With its decimal place (e.g. 43.6)."""
@@ -78,6 +86,9 @@ def summary(name: str, replay: Replay, engine: CostEngine) -> Summary:
         if state.guild
         else None,
         guild_rank=state.guild_rank,
+        title=guild_title(state, engine),
+        title_name=state.guild.title_name if state.guild else None,
+        title_takes_name=title_takes_name(state, engine),
         rank=state.rank,
         rank_shown=rank_shown(state.cp_total),
         cp_spent=state.cp_spent,
@@ -428,5 +439,7 @@ def event_title(event: Event) -> str:
             return f"Chose {choice_label(event.choice)}: {pick_text(event)}"
         case ImproveCompanion():
             return f"Improved the companion: {_improvement(event)}"
+        case NameTitle():
+            return f"Took the name {event.name} in the title"
         case _:
             return event.type.replace("_", " ").capitalize()

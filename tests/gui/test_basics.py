@@ -320,6 +320,32 @@ def test_the_cp_earned_since_joining_offer_no_note(window: MainWindow):
     assert buttons["Note\u2026"].isEnabled()
 
 
+def test_basics_shows_the_title_and_names_a_druids(window: MainWindow):
+    """The Title row shows the guild title held; a Druid's takes a name, so Name...
+    asks for it and the title shows it, after which the button corrects it
+    (Change...). The Towers' title takes none: no button."""
+    window.session.set_path("Nature")
+    window.session.set_cp_earned(110)
+    window.session.join_guild(GuildJoining(guild="Druids"), from_creation=True)
+    window.refresh()
+    labels = named_labels(window.basics)
+    assert labels["Title"].text() == "Druid"  # from Guild Rank 11
+    button = named_button(window.basics, "Name in title")
+    assert not button.isHidden() and button.text() == "Name\u2026"
+    button.click()
+    sheet = window.dialog
+    assert sheet is not None
+    field = sheet.findChild(QLineEdit)
+    assert field is not None
+    field.setText("Oak")
+    sheet.button("Save").click()
+    assert named_labels(window.basics)["Title"].text() == "Oak Druid"
+    assert named_button(window.basics, "Name in title").text() == "Change\u2026"
+    window.session.join_guild(GuildJoining(guild="Towers"), from_creation=True)
+    window.refresh()
+    assert named_button(window.basics, "Name in title").isHidden()
+
+
 def test_the_guilds_are_listed_alphabetically_with_defender_branches_named(
     window: MainWindow,
 ):

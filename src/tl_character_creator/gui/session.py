@@ -323,6 +323,40 @@ class Session:
         joined = [i for i, e in enumerate(events) if isinstance(e, JoinGuild)]
         return joined[-1] if joined else 0
 
+    @property
+    def title_named_at(self) -> int | None:
+        """The index of the event naming the current guild's title (a Druid's "Oak"),
+        if one does."""
+        joined = self.guild_joined_at
+        if joined is None:
+            return None
+
+        events = self._character.events
+        named = [
+            i for i in range(joined, len(events)) if isinstance(events[i], NameTitle)
+        ]
+        return named[0] if named else None
+
+    def set_title_name(self, name: str | None) -> None:
+        """Take a name in the current guild's title (None or blank: none). It's
+        chosen once (R250), so a name already taken is changed where it is on the
+        timeline (a correction), not taken again at the end."""
+        kept = name.strip() if name else ""
+        at = self.title_named_at
+        if at is None:
+            if kept:
+                self.add(NameTitle(name=kept))
+
+            return
+
+        if not kept:
+            self.remove([at])
+            return
+
+        event = self._character.events[at]
+        if isinstance(event, NameTitle) and event.name != kept:
+            self._replace_event(at, event.model_copy(update={"name": kept}))
+
     def join_guild(self, joining: GuildJoining | None, from_creation: bool) -> None:
         """Join a guild (None: no guild). From creation, the character has been in
         it all along: it's the creation's guild, and later joins and leavings go,
