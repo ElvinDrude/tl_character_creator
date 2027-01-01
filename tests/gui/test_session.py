@@ -113,6 +113,46 @@ def test_an_amendment_is_one_change(replayer: Replayer):
             session.amend(removed, replaced, [])
 
 
+def test_notes_are_set_trimmed_and_can_be_undone(replayer: Replayer):
+    """Notes are a change like the name: trimmed, blank for none, and the same notes
+    again change nothing."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_notes("  Sheet says 295 CP spent.\nAsk the Ref.  ")
+    assert session.character.notes == "Sheet says 295 CP spent.\nAsk the Ref."
+    depth = len(session._undo)  # pyright: ignore[reportPrivateUsage]
+    session.set_notes("Sheet says 295 CP spent.\nAsk the Ref.")
+    assert len(session._undo) == depth  # pyright: ignore[reportPrivateUsage]
+    session.set_notes("   ")
+    assert session.character.notes is None
+    session.undo()
+    assert session.character.notes == "Sheet says 295 CP spent.\nAsk the Ref."
+
+
+def test_notes_loaded_with_a_newline_are_the_same_notes(
+    replayer: Replayer, monkeypatch: pytest.MonkeyPatch
+):
+    """Notes saved as a YAML block load with a trailing newline: the same notes
+    trimmed are no change (opening a golden save and closing it asked to save).
+    New notes price nothing, so the timeline isn't replayed."""
+    created = Session.new(replayer, "Wren", "Human", ["Warrior"]).character
+    loaded = created.model_copy(update={"notes": "From the paper sheet.\n"})
+    session = Session(replayer, loaded)
+    replays: list[object] = []
+    replay = Replayer.replay
+
+    def counted(self: Replayer, character: Character) -> Replay:
+        """Replay, counting."""
+        replays.append(character)
+        return replay(self, character)
+
+    monkeypatch.setattr(Replayer, "replay", counted)
+    session.set_notes("From the paper sheet.")
+    assert not session.modified and not session.can_undo
+    session.set_notes("Other notes.")
+    assert session.character.notes == "Other notes."
+    assert replays == []
+
+
 def test_renaming_can_be_undone(replayer: Replayer):
     """A new name is a change like any other."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])

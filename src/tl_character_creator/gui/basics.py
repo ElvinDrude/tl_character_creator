@@ -1,6 +1,7 @@
 """The Basics tab: who the character is (name, race, class, background, Path, guild,
 Guild Rank, CP earned, the guild's choices, its surcharge reductions and its group's
-ranks, a Barbarian's companion), and the card for choosing a guild."""
+ranks, a Barbarian's companion, the player's notes), and the card for choosing a
+guild."""
 
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from functools import partial
 from html import escape
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QValidator
+from PySide6.QtGui import QFocusEvent, QValidator
 from PySide6.QtWidgets import (
     QAbstractButton,
     QApplication,
@@ -19,6 +20,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QPlainTextEdit,
     QPushButton,
     QRadioButton,
     QSpinBox,
@@ -55,6 +57,7 @@ from .page_parts import (
     stat_step,
 )
 from .reductions import ReductionsView
+from .session import trimmed
 from .skill_page import STAT_STEPS
 from .step_button import StepButton
 from .view import Summary, guild_label
@@ -72,12 +75,31 @@ COMPANION_STEPS: dict[CompanionAbility, tuple[int, ...]] = {
 character's own stats."""
 
 
+class NotesEdit(QPlainTextEdit):
+    """A box of notes, several lines long, that says when it loses the focus to
+    another part of the window (the notes are sent then, as the name is when its
+    editing finishes); not to another window or a menu (e.g. its own right-click
+    menu, or Alt-Tab to look at a paper sheet), as typing goes on after."""
+
+    left = Signal()
+    """It has lost the focus within the window."""
+
+    def focusOutEvent(self, event: QFocusEvent) -> None:  # noqa: N802 (Qt's name)
+        """Say the notes may have changed."""
+        super().focusOutEvent(event)
+        away = (Qt.FocusReason.PopupFocusReason, Qt.FocusReason.ActiveWindowFocusReason)
+        if event.reason() not in away:
+            self.left.emit()
+
+
 class BasicsPage(QWidget):
     """Who the character is. The name and CP earned are typed; background and Path
     are picked; the guild is changed on a card (`change_guild`), and Guild Rank set
     while in one."""
 
     rename = Signal(str)
+    notes = Signal(object)
+    """The character's notes as typed (`str | None`: None for none)."""
     cp_earned = Signal(int)
     """The CP earned asked for (see `Session.set_cp_earned`)."""
     background = Signal(object)
@@ -117,6 +139,16 @@ class BasicsPage(QWidget):
         self._name.setMinimumWidth(280)
         self._name.editingFinished.connect(self._send_name)
         self._shown_name = ""
+        self._notes = NotesEdit()
+        self._notes.setAccessibleName("Notes")
+        self._notes.setPlaceholderText(
+            "Anything about the character worth keeping (e.g. what the Character Ref "
+            "agreed, or what the paper sheet says)."
+        )
+        self._notes.setMinimumHeight(140)
+        self._notes.setTabChangesFocus(True)  # Tab moves on, as in every other field
+        self._notes.left.connect(self._send_notes)
+        self._shown_notes: str | None = None
         self._race = QLabel()
         self._classes = QLabel()
         self._background = QComboBox()
@@ -209,12 +241,21 @@ class BasicsPage(QWidget):
         layout.addLayout(self._companion)
         self._slot_level = 0
         """The spell slot level last picked (kept as the page is rebuilt)."""
+        notes_title = QLabel("Notes")
+        notes_title.setObjectName("sectionTitle")
+        layout.addWidget(notes_title)
+        layout.addWidget(self._notes)
         layout.addStretch(1)
 
     @property
     def name_edit(self) -> QLineEdit:
         """The name field."""
         return self._name
+
+    @property
+    def notes_edit(self) -> QPlainTextEdit:
+        """The notes box."""
+        return self._notes
 
     @property
     def cp_earned_edit(self) -> QSpinBox:
@@ -248,6 +289,7 @@ class BasicsPage(QWidget):
                 box.setValue(value)  # sends it, as Enter would
 
         self._send_name()
+        self._send_notes()
 
     def reset(self) -> None:
         """Forget what was picked for the character shown (e.g. the spell slot
@@ -258,6 +300,7 @@ class BasicsPage(QWidget):
         self,
         shown: Summary,
         created: Created,
+        notes: str | None,
         least_cp: int,
         section: str | None,
         choices: list[GuildChoice],
@@ -269,12 +312,19 @@ class BasicsPage(QWidget):
         OutKingdom character's class `section` stands in for a guild; `ranks`, the
         guild group's (None: a guild without them); `companion`, a Witch Doctor's
         Fetch or a Shaman's Spirit Guide; `reductions`, a Circle or Druid member's
-        surcharge reductions. A name being typed is left alone, unless
-        the character's name has changed (e.g. by Undo)."""
+        surcharge reductions. A name or notes being typed are left alone, unless
+        the character's have changed (e.g. by Undo)."""
         if shown.name != self._shown_name or not self._name.hasFocus():
             self._name.setText(shown.name)
 
         self._shown_name = shown.name
+        kept = trimmed(notes)
+        typed = trimmed(self._notes.toPlainText())
+        if kept != typed and (kept != self._shown_notes or not self._notes.hasFocus()):
+            # (only if they differ: it moves the cursor and clears the box's undo)
+            self._notes.setPlainText(notes or "")
+
+        self._shown_notes = kept
         self._race.setText(shown.race)
         self._classes.setText(" / ".join(shown.classes))
         show_text(self._background, created.background or NO_BACKGROUND)
@@ -695,6 +745,13 @@ class BasicsPage(QWidget):
             self._name.setText(self._shown_name)
         elif name != self._shown_name:
             self.rename.emit(name)
+
+    def _send_notes(self) -> None:
+        """Ask for the notes typed, if they've changed (blank: none)."""
+        notes = trimmed(self._notes.toPlainText())
+        if notes != self._shown_notes:
+            self._shown_notes = notes  # (sent: no refresh of the page follows)
+            self.notes.emit(notes)
 
     def _amount_row(self, choice: GuildChoice) -> QWidget:
         """A number set at any time (a Gladiator's Daily Power Armour): the number

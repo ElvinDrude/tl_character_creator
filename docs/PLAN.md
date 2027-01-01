@@ -200,8 +200,10 @@ every casting list, and every guild choice: those are all offered.
     Circle's School and the Druids' Sect reduction every 15 Guild Ranks couldn't be
     taken in the GUI. Each now names its Guild Rank (R251; save format 2): Basics
     lists a row per 15 Guild Ranks reached, with Reduce... / Change... / Remove.
-  - **Character notes** (`Character.notes`): free text on the character, neither shown
-    nor edited; a Notes box in Basics.
+  - ~~**Character notes** (`Character.notes`)~~: done (2027-01-01). A Notes box at the
+    end of Basics (which now scrolls), sent when it loses the focus within the window
+    and before saving, Undo or Redo; notes loaded with a trailing newline are the same
+    notes trimmed.
   - A **Kingdom Favour tab** in the left panel: Favour given or withheld
     (`AdjustFavour`, R133), spending it on any of the 8 boons (`SpendFavour`), and a
     Hero Ability granted by a GM (`GainHeroAbility`).

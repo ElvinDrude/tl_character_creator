@@ -578,7 +578,7 @@ class Session:
         why they happened. Blank takes it off. The Guild Rank's "earned since
         joining" CP are told apart by their note (`JOINING_CP`), so theirs can't be
         changed, nor another event's made it."""
-        kept = note.strip() or None
+        kept = trimmed(note)
         if kept == JOINING_CP:
             raise ValueError("that note is kept for the CP earned since joining")
 
@@ -590,6 +590,14 @@ class Session:
             events[index] = events[index].model_copy(update={"note": kept})
 
         self._change_unpriced(events)
+
+    def set_notes(self, notes: str | None) -> None:
+        """Change the character's notes (blank or None: none). Notes loaded with a
+        trailing newline (a YAML block's) are the same notes trimmed: no change. The
+        notes price nothing, so the replay is kept."""
+        kept = trimmed(notes)
+        if kept != trimmed(self._character.notes):
+            self._set_unpriced(self._character.model_copy(update={"notes": kept}))
 
     def rename(self, name: str) -> None:
         """Change the character's name."""
@@ -625,10 +633,15 @@ class Session:
         (approvals, notes): the replay's results are kept (`with_approvals`), not
         worked out again (an Approve click replayed it all)."""
         if events != self._character.events:
-            self._undo.append(self._character)
-            self._redo.clear()
-            self._character = self._character.model_copy(update={"events": events})
+            self._set_unpriced(self._character.model_copy(update={"events": events}))
             self._replay = with_approvals(self._replay, self._character)
+
+    def _set_unpriced(self, character: Character) -> None:
+        """Make a change that can be undone and prices nothing (approvals, notes),
+        keeping the replay (the caller marks it again if need be)."""
+        self._undo.append(self._character)
+        self._redo.clear()
+        self._character = character
 
     def _change(self, events: list[Event]) -> None:
         """Replace the timeline (the creation stays first: `remove` keeps it)."""
@@ -735,6 +748,12 @@ def guilds_after(events: Sequence[Event]) -> list[str | None]:
         found.append(guild)
 
     return found
+
+
+def trimmed(text: str | None) -> str | None:
+    """Notes as kept: without the spaces and newlines around them (e.g. a YAML
+    block's last newline), None for none."""
+    return (text or "").strip() or None
 
 
 def is_joining_cp(event: Event) -> bool:
