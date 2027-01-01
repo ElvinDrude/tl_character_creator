@@ -301,6 +301,10 @@ warning shows in the findings after.
   entered from (`tests/characters/`) and their reader and price checker (the `sheets`
   package) are retired; the three monster sheets stay in `tests/characters/monsters/`
   as reference until monsters can be priced.
+- **Tests run in parallel** (2027-01-01): pytest-xdist, a worker per CPU (`-n auto
+  --dist worksteal` in `pyproject.toml`): about 27 s instead of 75 s in one process. Most
+  of the time is the GUI tests building skill pages; the planner tests that compare one
+  way of planning with another plan only the Humans.
 - Rules data files and save files use **YAML**. Rules and character models use **Pydantic**
   (validation on load, JSON schema, versioned formats).
 - Desktop GUI with **PySide6**, packaged with **PyInstaller** as a zipped folder per OS

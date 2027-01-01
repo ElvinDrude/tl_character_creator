@@ -30,6 +30,13 @@ WISH = [
 
 
 @pytest.fixture(scope="module")
+def humans(data: DataSet) -> DataSet:
+    """The data set with only the Humans (their 10 classes and multi-classes), so
+    that a plan compared one way against another takes a second, not several."""
+    return data.model_copy(update={"races": [data.race("Human")]})
+
+
+@pytest.fixture(scope="module")
 def results(data: DataSet, engine: CostEngine) -> list[PlanResult]:
     """The plan for `WISH`, priced for every combination."""
     return plan(WISH, data, engine)
@@ -212,21 +219,22 @@ def test_a_pick_names_a_spell_chain_or_level(replayer: Replayer) -> None:
 
 
 def test_pruned_guilds_match_planning_them_in_full(
-    data: DataSet, engine: CostEngine, replayer: Replayer
+    humans: DataSet, engine: CostEngine, replayer: Replayer
 ) -> None:
     """A guild planned from the no-guild result (one replay when it can't change a
     price) gives what planning it on its own gives: Towers (primary-school spells),
-    Druids (an exact Path), Gladiators (melee at half cost), Guards and no guild."""
+    Druids (an exact Path), Gladiators (melee at half cost), Guards and no guild
+    (for Humans)."""
     wish = [
         SkillPurchase(skill="Dagger Specialisation"),
         CastingPurchase(casting_list="Fire", entry="Fire Dart 4"),
         CastingPurchase(casting_list="Life", entry="Heal Life 9"),
     ]
-    planned = {r.combination.label(): r for r in plan(wish, data, engine, workers=1)}
+    planned = {r.combination.label(): r for r in plan(wish, humans, engine, workers=1)}
     asked = [normalise(p) for p in wish]
-    ordered = [asked[i] for i in buying_order(asked, data)]
-    for combination in combinations(data, engine):
-        if combination.race != "Human" or combination.guild not in (
+    ordered = [asked[i] for i in buying_order(asked, humans)]
+    for combination in combinations(humans, engine):
+        if combination.guild not in (
             None,
             "Towers",
             "Druids",
@@ -239,6 +247,7 @@ def test_pruned_guilds_match_planning_them_in_full(
         assert planned.get(combination.label()) == alone, combination.label()
 
 
-def test_workers_give_the_same_results(data: DataSet, engine: CostEngine) -> None:
+def test_workers_give_the_same_results(humans: DataSet, engine: CostEngine) -> None:
     """Planning races and classes in worker processes changes nothing."""
-    assert plan(WISH, data, engine, workers=2) == plan(WISH, data, engine, workers=1)
+    in_workers = plan(WISH, humans, engine, workers=2)
+    assert in_workers == plan(WISH, humans, engine, workers=1)

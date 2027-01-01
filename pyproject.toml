@@ -32,6 +32,7 @@ dev = [
     "pyright",
     "pytest",
     "pytest-cov",
+    "pytest-xdist",
     "ruff",
     "tox-uv-bare",
     "types-mock",
@@ -65,9 +66,12 @@ typeCheckingMode = "strict"
 reportMissingImports = false # Ignore missing stubs in imported modules
 
 [tool.pytest.ini_options]
-# Run pytest with all our checkers, and don't spam us with massive tracebacks on error
+# Run pytest with all our checkers, and don't spam us with massive tracebacks on error.
+# Tests run in a worker process per CPU, idle workers taking tests from busy ones
+# (about 27 s instead of 75 s on 6 CPUs, 2027-01-01); `-n 0` runs them in one process
+# (e.g. a single test, or to debug with --pdb).
 addopts = """
-    --tb=native -vv
+    --tb=native -vv -n auto --dist worksteal
     """
 # https://iscinumpy.gitlab.io/post/bound-version-constraints/#watch-for-warnings
 filterwarnings = "error"
