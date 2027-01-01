@@ -491,6 +491,10 @@ class ReduceSurcharge(_Event):
 
     type: Literal[EventType.REDUCE_SURCHARGE] = EventType.REDUCE_SURCHARGE
     casting_list: str
+    guild_rank: int | None = Field(default=None, ge=1)
+    """The Guild Rank whose reduction it is (15, 30, ...; R251): the GUI's timeline
+    has every event at the full Guild Rank, so it names it. None: the one due at
+    this point of the timeline (save format 1)."""
 
 
 class ImproveCompanion(_Event):

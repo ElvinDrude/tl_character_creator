@@ -6,8 +6,10 @@ from tests.helpers import (
     all_checks,
     background,
     casting,
+    circle_mage,
     entry_at,
     member,
+    messages,
     play,
     skill,
 )
@@ -32,11 +34,6 @@ from tl_character_creator.engine import (
 from tl_character_creator.rules import DataSet
 
 OPPOSING_SCHOOL = (CharacterCheck.OPPOSING_SCHOOL, Severity.BLOCK)
-
-
-def circle_mage(cp: int, race: str = "Elf") -> Created:
-    """A Mage of the Circle, joined at creation (Guild Rank cp / 10)."""
-    return member("Circle", ["Mage"], race, cp)
 
 
 def runes(school: str) -> Buy:
@@ -467,6 +464,54 @@ def test_sy_takes_no_reduction_at_guild_rank_30(replayer: Replayer) -> None:
     assert all_checks(replay, 4) == []
     assert all_checks(replay, 8) == []
     assert replay.results[9].cost == 6  # Rust (R), level 1, as level 2: 2 x (2 + 1)
+
+
+def test_sy_reductions_named_at_her_full_guild_rank(replayer: Replayer) -> None:
+    """Druids, Sy, as the app records her (R251): every event at her full Guild
+    Rank 45, so each reduction names its Guild Rank: Tree at 15, none at 30, Weather
+    at 45. Rust (R), level 1, then costs as level 2: 2 x (2 + 1)."""
+    replay = play(
+        replayer,
+        druid_at(450),  # Guild Rank 45
+        casting("Animal", "Claw Hand 3"),
+        casting("Tree", "Tree Heal (S) 5"),  # Tree: +1
+        casting("Weather", "Rust (T)"),  # Weather: +2
+        ReduceSurcharge(casting_list="Tree", guild_rank=15),  # Tree: +0
+        ReduceSurcharge(casting_list="Weather", guild_rank=45),  # Weather: +1
+        casting("Weather", "Rust (R)"),
+    )
+    assert all_checks(replay, 4) == []
+    assert all_checks(replay, 5) == []
+    assert replay.results[6].cost == 6
+
+
+def test_a_named_reduction_is_checked(replayer: Replayer) -> None:
+    """A reduction naming its Guild Rank (R251): one not at a multiple of 15, or
+    one taken already, is blocked (and takes nothing); one not reached yet is a
+    warning; a Sect never learnt is a warning (whether it was learnt by then is the
+    player's word)."""
+    replay = play(
+        replayer,
+        druid_at(300),  # Guild Rank 30
+        casting("Animal", "Claw Hand 3"),
+        casting("Tree", "Trip"),  # Tree: +1
+        ReduceSurcharge(casting_list="Tree", guild_rank=20),
+        ReduceSurcharge(casting_list="Tree", guild_rank=15),
+        ReduceSurcharge(casting_list="Tree", guild_rank=15),
+        ReduceSurcharge(casting_list="Weather", guild_rank=45),
+    )
+    block = (CharacterCheck.SURCHARGE_REDUCTION, Severity.BLOCK)
+    warn = (CharacterCheck.SURCHARGE_REDUCTION, Severity.WARNING)
+    assert all_checks(replay, 3) == [block]
+    assert all_checks(replay, 4) == []
+    assert all_checks(replay, 5) == [block]
+    assert all_checks(replay, 6) == [warn, warn]
+    assert (
+        "comes at Guild Rank 45 (Guild Rank 30)"
+        in messages(replay, 6, CharacterCheck.SURCHARGE_REDUCTION)[0]
+    )
+    assert replay.state.guild is not None
+    assert replay.state.guild.reductions == {"Tree": 1, "Weather": 1}
 
 
 CERCHIO: list[Event] = [

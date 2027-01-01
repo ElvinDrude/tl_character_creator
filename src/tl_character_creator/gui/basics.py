@@ -1,6 +1,6 @@
 """The Basics tab: who the character is (name, race, class, background, Path, guild,
-Guild Rank, CP earned, the guild's choices and its group's ranks, a Barbarian's
-companion), and the card for choosing a guild."""
+Guild Rank, CP earned, the guild's choices, its surcharge reductions and its group's
+ranks, a Barbarian's companion), and the card for choosing a guild."""
 
 from __future__ import annotations
 
@@ -54,6 +54,7 @@ from .page_parts import (
     rung_status,
     stat_step,
 )
+from .reductions import ReductionsView
 from .skill_page import STAT_STEPS
 from .step_button import StepButton
 from .view import Summary, guild_label
@@ -103,6 +104,10 @@ class BasicsPage(QWidget):
     """A change to the Fetch / Spirit Guide is asked for (its `CompanionChange`)."""
     change_title_name = Signal()
     """Ask for the name taken in the guild title (a Druid's tree)."""
+    reduce_surcharge = Signal(int)
+    """Ask for the School / Sect a surcharge reduction goes to: its Guild Rank."""
+    remove_reduction = Signal(int)
+    """Take a surcharge reduction off: its Guild Rank."""
 
     def __init__(self, backgrounds: list[str]) -> None:
         """An empty page offering these backgrounds."""
@@ -171,6 +176,17 @@ class BasicsPage(QWidget):
         self._choices.setColumnStretch(1, 1)
         layout.addWidget(self._choices_title)
         layout.addLayout(self._choices)
+        self._reductions_title = QLabel("Surcharge reductions")
+        self._reductions_title.setObjectName("sectionTitle")
+        self._reductions_note = QLabel()
+        self._reductions_note.setObjectName("muted")
+        self._reductions_note.setWordWrap(True)
+        self._reductions = QGridLayout()
+        self._reductions.setHorizontalSpacing(12)
+        self._reductions.setColumnStretch(1, 1)
+        layout.addWidget(self._reductions_title)
+        layout.addWidget(self._reductions_note)
+        layout.addLayout(self._reductions)
         self._ranks_title = QLabel()
         self._ranks_title.setObjectName("sectionTitle")
         self._ranks_note = QLabel()
@@ -247,11 +263,13 @@ class BasicsPage(QWidget):
         choices: list[GuildChoice],
         ranks: GroupRanksView | None = None,
         companion: CompanionView | None = None,
+        reductions: ReductionsView | None = None,
     ) -> None:
         """Show the character's basics: CP earned can't go below `least_cp`; an
         OutKingdom character's class `section` stands in for a guild; `ranks`, the
         guild group's (None: a guild without them); `companion`, a Witch Doctor's
-        Fetch or a Shaman's Spirit Guide. A name being typed is left alone, unless
+        Fetch or a Shaman's Spirit Guide; `reductions`, a Circle or Druid member's
+        surcharge reductions. A name being typed is left alone, unless
         the character's name has changed (e.g. by Undo)."""
         if shown.name != self._shown_name or not self._name.hasFocus():
             self._name.setText(shown.name)
@@ -276,6 +294,7 @@ class BasicsPage(QWidget):
         self._show_title(shown)
         _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
         self._show_choices(choices)
+        self._show_reductions(reductions)
         self._show_ranks(ranks)
         self._show_companion(companion)
 
@@ -291,6 +310,48 @@ class BasicsPage(QWidget):
             if named
             else "Take a name in the title (e.g. a Druid's tree: Oak Druid)"
         )
+
+    def _show_reductions(self, reductions: ReductionsView | None) -> None:
+        """A Circle or Druid member's surcharge reductions: a row per 15 Guild Ranks
+        reached, with the School / Sect it went to (Change... / Remove) or Reduce...
+        (R251)."""
+        empty_layout(self._reductions)
+        shown = reductions is not None
+        self._reductions_title.setVisible(shown)
+        self._reductions_note.setVisible(shown)
+        if reductions is None:
+            return
+
+        kind = reductions.kind
+        self._reductions_note.setText(
+            f"Every {reductions.every} Guild Ranks, a {kind} learnt from by then (in "
+            f"play: the app takes your word for it) costs 1 level less to learn from "
+            f"(to a minimum of +0), for purchases after the reduction. It can't be "
+            f"delayed: one not taken at its Guild Rank is lost."
+        )
+        if not reductions.rows:
+            first = QLabel(f"The first comes at Guild Rank {reductions.every}.")
+            first.setObjectName("muted")
+            self._reductions.addWidget(first, 0, 0, 1, 2)
+
+        for row, reduction in enumerate(reductions.rows):
+            name = QLabel(f"Guild Rank {reduction.guild_rank}")
+            name.setObjectName("ladderName")
+            self._reductions.addWidget(name, row, 0)
+            parts: list[QWidget] = [QLabel(reduction.taken or "None taken")]
+            rank = reduction.guild_rank
+            ask = QPushButton(f"{'Change' if reduction.taken else 'Reduce'}{ELLIPSIS}")
+            ask.setAccessibleName(f"Reduction at Guild Rank {rank}")
+            ask.setToolTip(f"Choose the {kind} the Guild Rank {rank} reduction went to")
+            ask.clicked.connect(partial(self.reduce_surcharge.emit, rank))
+            parts.append(ask)
+            if reduction.taken:
+                remove = QPushButton("Remove")
+                remove.setAccessibleName(f"Remove the Guild Rank {rank} reduction")
+                remove.clicked.connect(partial(self.remove_reduction.emit, rank))
+                parts.append(remove)
+
+            self._reductions.addWidget(flow_widget(parts, spacing=8), row, 1)
 
     def _show_ranks(self, ranks: GroupRanksView | None) -> None:
         """The guild group's ranks (a Defender's): the title held, with a button

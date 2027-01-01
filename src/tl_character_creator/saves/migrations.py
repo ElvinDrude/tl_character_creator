@@ -12,14 +12,22 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-SAVE_FORMAT_VERSION = 1
+SAVE_FORMAT_VERSION = 2
 """The save format this app writes."""
 
 Migration = Callable[[dict[str, Any]], dict[str, Any]]
 """A step from one format version to the next, on a file's plain data."""
 
-MIGRATIONS: dict[int, Migration] = {}
-"""Format version n -> the step from version n to n + 1 (none yet)."""
+
+def _named_reductions(data: dict[str, Any]) -> dict[str, Any]:
+    """Format 1 to 2: a surcharge reduction may name the Guild Rank it's for
+    (`ReduceSurcharge.guild_rank`, R251). The field is optional, so a format 1 file
+    needs no change: its reductions are the ones due where they stand."""
+    return data
+
+
+MIGRATIONS: dict[int, Migration] = {1: _named_reductions}
+"""Format version n -> the step from version n to n + 1."""
 
 
 class FormatError(ValueError):

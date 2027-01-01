@@ -5,12 +5,14 @@ from typing import Any
 
 import pytest
 
+from tl_character_creator.character import ReduceSurcharge
 from tl_character_creator.saves import (
     MIGRATIONS,
     SAVE_FORMAT_VERSION,
     FormatError,
     SaveFile,
     migrate,
+    read_save,
 )
 
 
@@ -90,3 +92,42 @@ def test_only_the_current_format_is_a_save_file() -> None:
     newer = SAVE_FORMAT_VERSION + 1
     with pytest.raises(ValueError, match=f"expected format {SAVE_FORMAT_VERSION}, not"):
         SaveFile.model_validate({"format_version": newer})
+
+
+FORMAT_1_REDUCTION = """\
+format_version: 1
+saved_by: 0.1.0
+rules_snapshot: '2026-12-30'
+saved_totals:
+  cp_earned: 150
+  cp_spent: 3
+  rank: 15.0
+character:
+  name: Cerchio
+  events:
+  - type: created
+    race: Human
+    classes:
+    - Mage
+    cp: 150
+    joins:
+      guild: Circle
+  - type: buy
+    purchase:
+      kind: casting
+      casting_list: Fire
+      entry: Ignite
+  - type: reduce_surcharge
+    casting_list: Fire
+"""
+"""A format 1 file with a surcharge reduction, which names no Guild Rank."""
+
+
+def test_a_format_1_reduction_loads_as_the_one_due() -> None:
+    """Format 2 lets a surcharge reduction name its Guild Rank (R251); a format 1
+    file loads unchanged, its reduction the one due where it stands."""
+    save = read_save(FORMAT_1_REDUCTION)
+    assert save.format_version == SAVE_FORMAT_VERSION == 2
+    reduction = save.character.events[-1]
+    assert isinstance(reduction, ReduceSurcharge)
+    assert (reduction.casting_list, reduction.guild_rank) == ("Fire", None)

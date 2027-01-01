@@ -196,9 +196,10 @@ make or change them. The second audit checked where the GUI builds each saved mo
 and field (not where it names them), every race-table row for each race and class,
 every casting list, and every guild choice: those are all offered.
 - *Next (to build):*
-  - **Surcharge reductions** (`ReduceSurcharge`; a bug): the Circle's School and the
-    Druids' Sect reduction every 15 Guild Ranks can't be taken in the GUI. Basics to
-    list those taken and offer the one due, among the lists learnt from.
+  - ~~**Surcharge reductions** (`ReduceSurcharge`; a bug)~~: fixed (2027-01-01). The
+    Circle's School and the Druids' Sect reduction every 15 Guild Ranks couldn't be
+    taken in the GUI. Each now names its Guild Rank (R251; save format 2): Basics
+    lists a row per 15 Guild Ranks reached, with Reduce... / Change... / Remove.
   - **Character notes** (`Character.notes`): free text on the character, neither shown
     nor edited; a Notes box in Basics.
   - A **Kingdom Favour tab** in the left panel: Favour given or withheld

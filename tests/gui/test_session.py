@@ -11,6 +11,7 @@ from tests.helpers import (
     PATHFINDERS,
     WARDENS,
     armour_skill,
+    casting,
     skill,
     weapon_skill,
 )
@@ -25,6 +26,7 @@ from tl_character_creator.character import (
     LeaveGuild,
     MakeChoice,
     Promoted,
+    ReduceSurcharge,
     Replay,
     Replayer,
 )
@@ -217,6 +219,37 @@ def test_the_name_in_the_title_is_taken_once_and_corrected_in_place(
     assert session.title_named_at is None
     assert session.replay.state.guild is not None
     assert session.replay.state.guild.title_name is None
+
+
+def test_a_reduction_names_its_guild_rank_and_is_changed_in_place(
+    replayer: Replayer,
+):
+    """A Circle reduction names its Guild Rank (R251): taken at the end of the
+    timeline, changed where it is, the same pick changes nothing, None takes it off;
+    outside a guild there's none to take."""
+    session = Session.new(replayer, "Cerchio", "Human", ["Mage"])
+    with pytest.raises(ValueError, match="not in a guild"):
+        session.set_reduction(15, "General")
+
+    session.set_cp_earned(450)
+    session.join_guild(GuildJoining(guild="Circle"), from_creation=True)
+    session.add(casting("Fire", "Ignite"), casting("General", "Spell Immunity 1"))
+    session.set_reduction(15, "General")
+    session.set_reduction(30, "Fire")
+    session.add(EarnCP(cp=5))
+    session.set_reduction(30, "General")
+    events = session.character.events
+    assert events[3:5] == [
+        ReduceSurcharge(casting_list="General", guild_rank=15),
+        ReduceSurcharge(casting_list="General", guild_rank=30),
+    ]
+    depth = len(session._undo)  # pyright: ignore[reportPrivateUsage]
+    session.set_reduction(30, "General")
+    assert len(session._undo) == depth  # pyright: ignore[reportPrivateUsage]
+    session.set_reduction(15, None)
+    names = [type(e).__name__ for e in session.character.events]
+    assert names == ["Created", "Buy", "Buy", "ReduceSurcharge", "EarnCP"]
+    assert session.replay.state.casting_order()["General"] == 1  # +2, one taken
 
 
 def test_saving_then_opening_gives_the_same_character(

@@ -856,7 +856,9 @@
   tests:
   - tests/character/test_schools_and_paths.py::test_druid_surcharge_reduction
   - tests/character/test_schools_and_paths.py::test_sy_takes_no_reduction_at_guild_rank_30
-  note: Guild Rank 15, and Sy's whole timeline (fixed in M5c step 1).
+  - tests/character/test_schools_and_paths.py::test_sy_reductions_named_at_her_full_guild_rank
+  note: Guild Rank 15, and Sy's whole timeline (fixed in M5c step 1); also as the app
+    records her, each reduction naming its Guild Rank (R251).
 - page: 488
   quote: Silvanus, a Guild Rank 50 Oak Druid, has an innate Bark Skin
   digest: 313b497aa7

@@ -784,6 +784,23 @@ From the questions on titles (M4b step 5).
   - Pages: Circle (81), Druids (488). Applied in: `docs/PLAN.md`,
     `src/tl_character_creator/character/schools.py`,
     `tests/character/test_schools_and_paths.py`.
+- **R251** — A surcharge reduction may name the Guild Rank it's for (15, 30, ...): the
+  app has no game tracking, so every event after joining happens at the full Guild
+  Rank, and the Guild Rank can't come from the timeline (R102 still holds for one that
+  names none, e.g. save format 1). A named reduction is blocked if that Guild Rank
+  isn't one a reduction comes at or it was taken already, and a warning if not reached
+  yet. Whether the list was learnt before that Guild Rank is the player's word: only
+  a list never learnt is a warning. Basics lists one row per 15 Guild Ranks reached,
+  each with the School / Sect it went to, or none (lapsed). Changing any reduction in
+  Basics first names the older ones (naming none) for the Guild Rank the replay
+  counts them as, so the two kinds aren't mixed.
+  - Pages: Circle (81), Druids (488). Date: 2027-01-01 (user, from a tester's bug
+    report). Applied in: `src/tl_character_creator/character/events.py`
+    (`ReduceSurcharge.guild_rank`, save format 2),
+    `src/tl_character_creator/character/schools.py`,
+    `src/tl_character_creator/gui/reductions.py`,
+    `tests/character/test_schools_and_paths.py`
+    (`test_sy_reductions_named_at_her_full_guild_rank`).
 - **R238** — A guild's free skill choice is used once: removing a free skill doesn't give
   the choice back (e.g. a Guard's two free Armour Proficiencies). Rebirth / True Rebirth
   can't re-spend a free skill, as it cost nothing.
