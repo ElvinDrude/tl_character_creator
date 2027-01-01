@@ -69,12 +69,23 @@ bonuses:
               - {type: cost_multiplier, factor: 1/2, skills: {chain: 2H Crossbow, steps: basic, up_to: Advanced Mastery, exclude: [Subdue Proficiency]}}
 
   - text: "Priests and multiclasses thereof may either learn healing miracles or defensive miracles as if they were one level lower (level 0 miracles are at half cost). The choice is made when the character first joins the Wardens and cannot be changed afterwards."
-    note: The miracles are listed after the Scouts and Warriors bonus on the site.
+    note: >-
+      The miracles are listed after the Scouts and Warriors bonus on the site. Mass Heal
+      Wounds and Mass Heal Life aren't listed there but count as healing (user ruling R249).
     effects:
       - type: level_shift
         shift: -1
         castings:
-          chains: [Heal Wounds, Heal Life, Raise Dead, True Raise Dead, Regrow, Resurrection, True Resurrection]
+          chains:
+            - Heal Wounds
+            - Mass Heal Wounds
+            - Heal Life
+            - Mass Heal Life
+            - Raise Dead
+            - True Raise Dead
+            - Regrow
+            - Resurrection
+            - True Resurrection
         requires_choice: {id: warden_casting_bonus, option: Priest healing}
       - type: level_shift
         shift: -1
