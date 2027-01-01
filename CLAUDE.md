@@ -79,3 +79,7 @@ after changing the replay or the character sheet, also run them with
 handed over. Tell the user if the test suite takes over a minute (about 27 s
 on 2027-01-01, in a worker per CPU: `pyproject.toml` sets `-n auto`; `-n 0` runs it
 in one process, about 75 s, e.g. for a single test or `--pdb`).
+
+Once the checks pass on a new feature or any medium-sized or larger change, run the
+`/code-review` skill on it before handing it over (user, 2027-01-01), and fix or report
+what it finds. A change of a few lines doesn't need one.
