@@ -24,6 +24,8 @@ from tl_character_creator.character import (
     character_sheet,
     favour_ledger,
 )
+from tl_character_creator.character.favour import tuition_class
+from tl_character_creator.character.identity import trap_purchase
 from tl_character_creator.engine import (
     AdeptDetail,
     BackgroundDetail,
@@ -39,7 +41,7 @@ from tl_character_creator.engine import (
 )
 from tl_character_creator.rules import DataSet, WeaponType
 from tl_character_creator.rules.favour import TuitionKind
-from tl_character_creator.rules.skill_names import MasteryStep, chain_step
+from tl_character_creator.rules.skill_names import MasteryStep, SkillName, chain_step
 from tl_character_creator.rules.stats import Stat
 
 
@@ -358,6 +360,33 @@ def test_tuitions_cover_one_purchase_of_their_kind(replayer: Replayer) -> None:
         unknown = tuition(kind, SkillPurchase(skill="Nonsense Proficiency"))
         found = checks(play(replayer, warrior, unknown), 1)
         assert found == [(CharacterCheck.UNKNOWN_NAME, BLOCK)], kind
+
+
+def test_a_tuition_buys_any_row_of_its_categories(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R252: a tuition may buy any row of its categories, e.g. a Weapon Adept
+    (Battle), a trap (Scouting), a Magic or Miracle Adept (Arcane); Arcane prices
+    a Religious row at Priest cost and a Magic one at Mage cost."""
+    warrior = Created(race="Human", classes=["Warrior"], cp=800)
+    swift = adept(SkillName.WEAPON_ADEPT, "Swift", type=WeaponType.ONE_HANDED_SHARP)
+    trap = trap_purchase("Entangle", engine)
+    for kind, purchase in (
+        (TuitionKind.BATTLE, swift),
+        (TuitionKind.SCOUTING, trap),
+    ):
+        found = checks(play(replayer, warrior, tuition(kind, purchase)), 1)
+        assert (FAVOUR, BLOCK) not in found, purchase
+
+    race = engine.dataset.race("Human")
+    for skill, klass in (
+        (SkillName.MAGIC_ADEPT, "Mage"),
+        (SkillName.MIRACLE_ADEPT, "Priest"),
+    ):
+        purchase = SkillPurchase(skill=skill, level=1)
+        boon = Tuition(tuition=TuitionKind.ARCANE, purchases=[purchase])
+        assert tuition_class(boon, purchase, "Human", engine) == klass
+        assert race.skill(skill).category in ("Magic", "Religious")
 
 
 def test_background_apprenticeship_is_outside_the_limit(replayer: Replayer) -> None:

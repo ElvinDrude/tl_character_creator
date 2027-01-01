@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QLabel,
     QLayout,
+    QScrollArea,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -39,6 +40,16 @@ def page_body(title: str, kind: str = "pageTitle") -> tuple[QWidget, QVBoxLayout
     label.setObjectName(kind)
     layout.addWidget(label)
     return body, layout
+
+
+def scrolled(page: QWidget) -> QScrollArea:
+    """A page in a scroll area of its own, frameless (e.g. Basics: its notes and
+    long sections made the window too tall for a small screen)."""
+    area = QScrollArea()
+    area.setWidget(page)
+    area.setWidgetResizable(True)
+    area.setFrameShape(QScrollArea.Shape.NoFrame)
+    return area
 
 
 def heading(text: str) -> QLabel:

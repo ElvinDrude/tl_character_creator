@@ -953,6 +953,16 @@ From the review of `docs/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   - Pages: Kingdom Favour (650). Date: 2026-12-25. Applied in:
     `docs/KINGDOM_FAVOUR_DRAFT.md`, `src/tl_character_creator/rules/favour.py`,
     `src/tl_character_creator/character/favour.py`.
+- **R252** — A tuition may buy any row of its race-table categories, not only the plain
+  skill steps: Weapon / Armour Adept abilities, Favoured / Chosen Weapon, Subdue and
+  Enhanced Combination (Battle); Lethal Strike, traps, Multitrap and background skills
+  (Scouting); Magic / Miracle Adept abilities, Multicast, Combined Prayer and the Magic
+  and Religious skills such as ritual levels (Arcane, besides spells and miracles).
+  Arcane prices a Religious row at Priest cost, a Magic row at Mage cost (as R129).
+  - Pages: Kingdom Favour (650). Date: 2027-01-01 (user). Applied in:
+    `src/tl_character_creator/rules/favour.py` (`TUITION_CATEGORIES`),
+    `src/tl_character_creator/character/favour.py` (`tuition_problems`,
+    `tuition_class`), `src/tl_character_creator/gui/favour.py` (`tuition_offers`).
 - **R130** — Hero Abilities can be invented by the Character Refs at any time, often
   following the example list but for other skills (a Flexible Fighter for axes, an adept
   for another spell). The app keeps a curated list of known Hero Abilities, each with its

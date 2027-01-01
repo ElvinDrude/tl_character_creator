@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
-    QScrollArea,
+    QSpinBox,
     QSplitter,
     QStyle,
     QVBoxLayout,
@@ -30,13 +30,17 @@ from PySide6.QtWidgets import (
 )
 
 from ..character import (
+    AdjustFavour,
     Buy,
+    GainHeroAbility,
     GrantFree,
     GuildJoining,
     JoinGuild,
     MakeChoice,
     Replayer,
+    SpendFavour,
 )
+from ..character.favour import boon_favour
 from ..character.inventory import ItemKind, WeaponItem
 from ..character.state import purchase_name
 from ..engine import CastingPurchase, Purchase
@@ -45,6 +49,7 @@ from ..rules.castings import CastingKind
 from ..saves import SaveError
 from .about import about_card, licences_card, shortcuts_card
 from .basics import BasicsPage, GuildForm, JoinWhen
+from .boon_form import MOST_FAVOUR, BoonForm, HeroForm
 from .casting_page import CastingPage
 from .casting_sheet import casting_sheet
 from .catalogue import (
@@ -62,6 +67,8 @@ from .choice_rows import ChoiceRow
 from .companion import CompanionChange, companion_view
 from .defence_page import DefencePage
 from .dialogs import ModalSheet, NewCharacterForm, message
+from .favour import BoonPreview, boon_preview, favour_view, preview
+from .favour_page import FavourPage
 from .findings_panel import FindingsPanel
 from .flashing import flash
 from .glyphs import DOT, ELLIPSIS
@@ -71,7 +78,7 @@ from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
 from .item_form import KIND_NAMES, ItemForm
 from .level_grid import widest
-from .page_parts import NAME_WIDTH, PAGE_MARGIN, discard
+from .page_parts import NAME_WIDTH, PAGE_MARGIN, discard, scrolled
 from .reductions import reductions_view
 from .session import Session
 from .sheet_page import SheetPage
@@ -87,6 +94,9 @@ FINDINGS_HEIGHT = 240
 """The open findings' height until they're dragged, in pixels."""
 SHEET_LEAST = 120
 """The least height the opened findings leave the character sheet, in pixels."""
+PREVIEW_PAUSE_MS = 250
+"""How long typing on the Spend Favour card pauses before the boon is previewed (a
+replay a key lagged on a long character)."""
 SHEET_WIDTH = 580
 """The character sheet's width when the window opens, in pixels."""
 SHEET_WIDTH_LEAST = 420
@@ -108,10 +118,7 @@ class MainWindow(QMainWindow):
         self._skills = WrappingTabs()  # titles wrap, none hidden (design review)
         backgrounds = [b.name for b in session.replayer.engine.dataset.backgrounds]
         self._basics = BasicsPage(backgrounds)
-        self._basics_scroll = QScrollArea()  # (notes and long sections: it scrolls)
-        self._basics_scroll.setWidget(self._basics)
-        self._basics_scroll.setWidgetResizable(True)
-        self._basics_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self._basics_scroll = scrolled(self._basics)  # (notes, long sections)
         self._basics.rename.connect(self._rename)
         self._basics.notes.connect(self._set_notes)
         self._basics.cp_earned.connect(self._set_cp_earned)
@@ -136,6 +143,12 @@ class MainWindow(QMainWindow):
         self._history.remove.connect(self._remove)
         self._history.take_free.connect(self._take_free)
         self._history.edit_note.connect(self._edit_note)
+        self._favour = FavourPage()
+        self._favour_scroll = scrolled(self._favour)
+        self._favour.adjust.connect(self._ask_adjustment)
+        self._favour.spend.connect(self._ask_boon)
+        self._favour.grant.connect(self._ask_grant)
+        self._favour.remove.connect(self._remove_pick)
         self._sheet = WrappingTabs()  # drawn as the left tabs are (user)
         self._defence = DefencePage()
         self._weapons = WeaponsPage()
@@ -233,7 +246,8 @@ class MainWindow(QMainWindow):
 
     @property
     def skill_tabs(self) -> WrappingTabs:
-        """The left-hand tabs: Basics, History, then the skill categories."""
+        """The left-hand tabs: Basics, History, Kingdom Favour, then the skill
+        categories (from index 3)."""
         return self._skills
 
     @property
@@ -309,7 +323,8 @@ class MainWindow(QMainWindow):
             # show the next, and build it (every page, one after another).
             self._skills.setCurrentIndex(0)
 
-        for index in reversed(range(self._skills.count())):  # Basics, History stay
+        # Basics, History and Kingdom Favour stay
+        for index in reversed(range(self._skills.count())):
             page = self._skills.widget(index)
             if isinstance(page, SkillPage):
                 self._skills.removeTab(index)  # takes the page out: drop it too
@@ -318,6 +333,7 @@ class MainWindow(QMainWindow):
         if self._skills.count() == 0:
             self._skills.addTab(self._basics_scroll, "Basics")
             self._skills.addTab(self._history, "History")
+            self._skills.addTab(self._favour_scroll, "Kingdom Favour")
 
         race = engine.dataset.race(session.replay.state.race)
         owned = owned_counts(session.replay, engine)
@@ -332,9 +348,10 @@ class MainWindow(QMainWindow):
             page.path.connect(self._set_path)
             count = f"  {owned[category]}" if owned[category] else ""
             title = f"{tab_title(category)}{count}"
-            self._skills.insertTab(2 + offset, page, title)  # after Basics, History
+            self._skills.insertTab(3 + offset, page, title)  # after Basics ... Favour
 
         self._history.show_history(session.replay)
+        self._favour.show_favour(favour_view(session.replay))
         character, replay = session.character, session.replay
         self._defence.set_load(partial(defence_view, character, replay, engine))
         self._weapons.set_load(partial(weapons_view, character, replay, engine))
@@ -617,7 +634,8 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def _remove_pick(self, index: int) -> None:
-        """Take a guild choice's pick (its event) off the timeline."""
+        """Take one event off the timeline (e.g. a guild choice's pick, a Kingdom
+        Favour adjustment, boon or grant)."""
         self._remove([index])
 
     def _add_choice(self, row: ChoiceRow) -> None:
@@ -770,6 +788,11 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     @property
+    def favour_page(self) -> FavourPage:
+        """The Kingdom Favour tab."""
+        return self._favour
+
+    @property
     def history(self) -> HistoryPage:
         """The History tab."""
         return self._history
@@ -833,6 +856,10 @@ class MainWindow(QMainWindow):
         """Show what an event bought: its step on its tab (the creation and other
         events: the Basics tab; a purchase no tab offers yet: say so)."""
         event = self._session.character.events[index]
+        if isinstance(event, AdjustFavour | SpendFavour | GainHeroAbility):
+            self._skills.setCurrentWidget(self._favour_scroll)
+            return
+
         if not isinstance(event, Buy | GrantFree):
             self._skills.setCurrentIndex(0)
             return
@@ -874,6 +901,146 @@ class MainWindow(QMainWindow):
             return
 
         self.refresh()
+
+    def _ask_adjustment(self) -> None:
+        """Ask for Kingdom Favour given or withheld, and why (R133), then add it."""
+        amount = QSpinBox()
+        amount.setAccessibleName("Kingdom Favour")
+        amount.setRange(-MOST_FAVOUR, MOST_FAVOUR)
+        amount.setValue(1)
+        why = QLineEdit()
+        why.setAccessibleName("Why")
+        why.setPlaceholderText("e.g. defending the West Gate; a point delayed")
+        form = QWidget()
+        layout = QFormLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addRow("Kingdom Favour (+ given, - withheld)", amount)
+        layout.addRow("Why", why)
+        form.setFocusProxy(amount)
+        sheet = ModalSheet(self, "Adjust Kingdom Favour", form, ("Add", "Cancel"))
+
+        def allow(value: int) -> None:
+            """Offer Add for a change (not 0)."""
+            sheet.set_enabled("Add", value != 0)
+
+        amount.valueChanged.connect(allow)
+
+        def keep() -> None:
+            """Add the adjustment."""
+            if amount.value():
+                note = why.text().strip() or None
+                self._session.add(AdjustFavour(amount=amount.value(), note=note))
+                self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
+
+    def _ask_boon(self) -> None:
+        """Ask for a boon to spend Kingdom Favour on, showing what it would cost
+        and any blocks or warnings (the timeline replayed with it), then spend."""
+        session = self._session
+        engine = session.replayer.engine
+        shown = favour_view(session.replay)
+        boons = BoonForm(session.replay, engine, shown.influences)
+        said = QLabel()
+        said.setObjectName("muted")
+        said.setWordWrap(True)
+        said.setTextFormat(Qt.TextFormat.PlainText)  # (names typed: not markup)
+        said.setAccessibleName("What it would do")
+        form = QWidget()
+        layout = QVBoxLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(boons)
+        layout.addWidget(said)
+        form.setFocusProxy(boons)
+        form.setMinimumWidth(480)
+        sheet = ModalSheet(
+            self,
+            "Spend Kingdom Favour",
+            form,
+            ("Spend", "Cancel"),
+            allow=lambda label: label != "Spend" or ready(),
+        )
+
+        def show() -> BoonPreview | None:
+            """Say what the boon would do, and offer Spend unless it's blocked or
+            incomplete; what was said (None: no boon yet)."""
+            later.stop()
+            boon = boons.boon()
+            if boon is None:
+                said.setText("")
+                sheet.set_enabled("Spend", False)
+                return None
+
+            event = SpendFavour(boon=boon)
+            result = preview(session.replayer, session.character, event)
+            told = boon_preview(result, boon_favour(boon), shown.balance)
+            said.setText("\n".join(told.lines))
+            sheet.set_enabled("Spend", not told.blocked)
+            return told
+
+        def ready() -> bool:
+            """Whether Spend may close the card: the boon previewed now if it
+            changed since (e.g. Enter pressed as typing stops), and complete and not
+            blocked; if not, the card stays open, saying why."""
+            told = show() if later.isActive() else None
+            return boons.boon() is not None and (told is None or not told.blocked)
+
+        def spend() -> None:
+            """Spend the Favour on the boon (`ready` has checked it)."""
+            boon = boons.boon()
+            if boon is not None:
+                session.add(SpendFavour(boon=boon))
+                self.refresh()
+
+        def pending() -> None:
+            """A change: previewed once typing pauses. Spend is offered meanwhile
+            (e.g. Enter right after typing): it previews first, and says why if the
+            boon can't be spent."""
+            sheet.set_enabled("Spend", True)
+            later.start()
+
+        later = QTimer(sheet)  # one replay once typing pauses, not one a key
+        later.setSingleShot(True)
+        later.setInterval(PREVIEW_PAUSE_MS)
+        later.timeout.connect(show)
+        sheet.closed.connect(later.stop)  # (no replay for a card gone)
+        boons.changed.connect(pending)
+        show()
+        sheet.accepted.connect(spend)
+        self._show_dialog(sheet)
+
+    def _ask_grant(self) -> None:
+        """Ask for a Hero Ability a GM granted (not bought with Favour), then add
+        it."""
+        hero = HeroForm(self._session.replayer.engine)
+        why = QLineEdit()
+        why.setAccessibleName("Why")
+        why.setPlaceholderText("e.g. the Baron's grant, at the Midsummer game")
+        form = QWidget()
+        layout = QVBoxLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(hero)
+        reason = QFormLayout()
+        reason.addRow("Why", why)
+        layout.addLayout(reason)
+        form.setFocusProxy(hero)
+        sheet = ModalSheet(self, "Hero Ability from a GM", form, ("Add", "Cancel"))
+        hero.changed.connect(
+            lambda: sheet.set_enabled("Add", hero.ability() is not None)
+        )
+        sheet.set_enabled("Add", hero.ability() is not None)
+
+        def keep() -> None:
+            """Add the grant."""
+            ability = hero.ability()
+            if ability is not None:
+                note = why.text().strip() or None
+                self._session.add(GainHeroAbility(ability=ability, note=note))
+                self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
 
     def _ask_reduction(self, guild_rank: int) -> None:
         """Ask which School / Sect the surcharge reduction of `guild_rank` went to,

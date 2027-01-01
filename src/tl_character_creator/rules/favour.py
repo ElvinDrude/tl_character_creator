@@ -64,11 +64,13 @@ TUITION_STATS: dict[TuitionKind, tuple[ThresholdStat, ...]] = {
 """The threshold stats a tuition may buy points of."""
 
 TUITION_CATEGORIES = {
+    TuitionKind.ARCANE: ("Magic", "Religious"),
     TuitionKind.BATTLE: ("Weapons and Shields", "Armour"),
     TuitionKind.SCOUTING: ("Knowledge", "Subterfuge"),
 }
 """Race-table categories a tuition covers ("a weapon, armour or shield skill"; "a
-knowledge or subterfuge skill")."""
+knowledge or subterfuge skill"): any row of them, Adepts, Favoured Weapons, traps and
+the like included (R252); Arcane's also buys spells and miracles."""
 
 TUITION_CLASSES = {TuitionKind.BATTLE: "Warrior", TuitionKind.SCOUTING: "Scout"}
 """The class whose base cost a Battle or Scouting tuition uses."""

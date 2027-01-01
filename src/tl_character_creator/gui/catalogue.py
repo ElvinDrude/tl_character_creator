@@ -895,7 +895,7 @@ def _casting_tab(
 ) -> SkillTab:
     """A casting tab: the category's other rows (`tab`), the lists it can show, and
     the ladders of the one `chosen` (else the first)."""
-    choices = _choices(kind, state, engine)
+    choices = casting_choices(kind, state, engine)
     names = [choice.name for choice in choices]
     shown = chosen if chosen in names else (names[0] if names else None)
     skills = CASTING_SKILLS[kind]
@@ -982,7 +982,7 @@ def _order_note(order: int | None, blocks: list[str], path: str | None) -> str:
     return f"{order_place(order)} (order +{order})."
 
 
-def _choices(
+def casting_choices(
     kind: CastingKind, state: CharacterState, engine: CostEngine
 ) -> list[CastingChoice]:
     """The lists a casting tab can show: schools (or a Path's lists, or Sects) in

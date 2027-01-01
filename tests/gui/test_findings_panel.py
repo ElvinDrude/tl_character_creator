@@ -78,7 +78,7 @@ def test_showing_a_stat_point_goes_to_its_row(window: MainWindow):
 
 def test_showing_the_creation_goes_to_basics(window: MainWindow):
     """Events that buy nothing (e.g. the creation) show the Basics tab."""
-    window.skill_tabs.setCurrentIndex(2)
+    window.skill_tabs.setCurrentIndex(3)  # a skill tab
     window.show_event(0)
     assert window.skill_tabs.currentIndex() == 0
 
