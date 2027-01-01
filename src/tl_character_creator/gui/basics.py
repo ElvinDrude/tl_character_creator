@@ -49,7 +49,10 @@ from .group_ranks import GroupRanksView, OfficerStyle
 from .guild_choices import MOST_AMOUNT, GuildChoice, choice_label
 from .page_parts import (
     empty_layout,
+    heading,
     ladder_name,
+    muted_label,
+    plain_label,
     points_label,
     points_text,
     rows_grid,
@@ -60,8 +63,11 @@ from .reductions import ReductionsView
 from .session import trimmed
 from .skill_page import STAT_STEPS
 from .step_button import StepButton
-from .view import Summary, guild_label
+from .view import AdjustmentLine, Summary, guild_label
 
+MOST_CP = 100_000
+"""The CP boxes' bound (CP earned, an adjustment): not a rule, just beyond any
+character's."""
 NO_BACKGROUND = "None"
 NO_GUILD = "No guild"
 NO_STYLE = "Not chosen"
@@ -113,8 +119,10 @@ class BasicsPage(QWidget):
     pick = Signal(object, object)
     """A pick of a guild choice is asked for (its `GuildChoice`, and the index of
     the pick it changes, or None for a new one)."""
-    remove_pick = Signal(int)
-    """A guild choice's pick is to go (its event's index)."""
+    remove_event = Signal(int)
+    """An event is to go (its index): a guild choice's pick, a CP adjustment."""
+    adjust_cp = Signal()
+    """The card for a CP adjustment agreed with the Character Ref is asked for."""
     set_amount = Signal(object, int)
     """A number set at any time is set anew (its `GuildChoice`, and the number:
     0 for none)."""
@@ -175,7 +183,7 @@ class BasicsPage(QWidget):
         title_row.addWidget(self._title)
         title_row.addWidget(self._name_title)
         title_row.addStretch(1)
-        self._earned = _number("CP earned", self.cp_earned.emit, top=100_000)
+        self._earned = _number("CP earned", self.cp_earned.emit, top=MOST_CP)
         form = QFormLayout()
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
         form.addRow("Name", self._name)
@@ -201,6 +209,26 @@ class BasicsPage(QWidget):
         note.setWordWrap(True)
         layout.addWidget(note)
         layout.addLayout(form)
+        layout.addWidget(heading("CP adjustments"))
+        layout.addWidget(
+            muted_label(
+                "Extra CP agreed with the Character Ref outside the rules (e.g. +7 "
+                "Destiny from a game): bonus CP to spend, or towards Rank if they "
+                "say so."
+            )
+        )
+        self._adjustments = QGridLayout()
+        self._adjustments.setHorizontalSpacing(12)
+        self._adjustments.setColumnStretch(1, 1)
+        layout.addLayout(self._adjustments)
+        adjust = QPushButton(f"Adjust CP{ELLIPSIS}")
+        adjust.setAccessibleName("Adjust CP")
+        adjust.setToolTip("CP agreed with the Character Ref, and why")
+        adjust.clicked.connect(self.adjust_cp)
+        adjust_row = QHBoxLayout()
+        adjust_row.addWidget(adjust)
+        adjust_row.addStretch(1)
+        layout.addLayout(adjust_row)
         self._choices_title = QLabel("Guild choices")
         self._choices_title.setObjectName("sectionTitle")
         self._choices = QGridLayout()
@@ -302,6 +330,7 @@ class BasicsPage(QWidget):
         created: Created,
         notes: str | None,
         least_cp: int,
+        adjustments: list[AdjustmentLine],
         section: str | None,
         choices: list[GuildChoice],
         ranks: GroupRanksView | None = None,
@@ -342,7 +371,9 @@ class BasicsPage(QWidget):
         # a class section's pick makes it a membership, but there's no joining
         self._guild_rank.setEnabled(shown.guild is not None and section is None)
         self._show_title(shown)
-        _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
+        # (not below 0: a negative adjustment towards Rank made it -50, Rank -1)
+        _show_number(self._earned, shown.cp_earned, max(least_cp, 0), MOST_CP)
+        self._show_adjustments(adjustments)
         self._show_choices(choices)
         self._show_reductions(reductions)
         self._show_ranks(ranks)
@@ -360,6 +391,18 @@ class BasicsPage(QWidget):
             if named
             else "Take a name in the title (e.g. a Druid's tree: Oak Druid)"
         )
+
+    def _show_adjustments(self, adjustments: list[AdjustmentLine]) -> None:
+        """The CP adjustments: each with what it gives, why, and Remove."""
+        empty_layout(self._adjustments)
+        for row, line in enumerate(adjustments):
+            self._adjustments.addWidget(plain_label(line.text), row, 0)
+            self._adjustments.addWidget(muted_label(line.note or ""), row, 1)
+            remove = QPushButton("Remove")
+            named = line.text + (f": {line.note}" if line.note else "")
+            remove.setAccessibleName(f"Remove adjustment {row + 1}, {named}")
+            remove.clicked.connect(partial(self.remove_event.emit, line.index))
+            self._adjustments.addWidget(remove, row, 2)
 
     def _show_reductions(self, reductions: ReductionsView | None) -> None:
         """A Circle or Druid member's surcharge reductions: a row per 15 Guild Ranks
@@ -714,7 +757,7 @@ class BasicsPage(QWidget):
             remove = QPushButton("Remove")
             remove.setAccessibleName(f"Remove {choice.label}: {made.text}")
             remove.clicked.connect(
-                lambda _=False, i=made.index: self.remove_pick.emit(i)
+                lambda _=False, i=made.index: self.remove_event.emit(i)
             )
             parts.append(remove)
 

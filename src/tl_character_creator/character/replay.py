@@ -107,6 +107,7 @@ from .state import (
     HeroSource,
     Membership,
     Owned,
+    block,
     note,
 )
 from .titles import name_title
@@ -323,7 +324,15 @@ def spend_cp(
 def adjust(
     event: Adjustment, index: int, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
-    """CP given by a Character Ref: towards Rank if it says so, else bonus CP."""
+    """CP given by a Character Ref: towards Rank if it says so, else bonus CP. One
+    towards Rank that would take CP earned below 0 is blocked and not applied (a
+    negative Rank can't be priced)."""
+    if event.counts_for_rank and state.cp_total + event.cp < 0:
+        message = (
+            f"CP earned can't go below 0 ({state.cp_total} earned, {event.cp:+d} CP)"
+        )
+        return [block(CharacterCheck.ADJUSTMENT, message)]
+
     if event.counts_for_rank:
         state.cp_total += event.cp
     else:

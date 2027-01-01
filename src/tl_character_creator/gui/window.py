@@ -14,6 +14,7 @@ from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QFormLayout,
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
 
 from ..character import (
     AdjustFavour,
+    Adjustment,
     Buy,
     GainHeroAbility,
     GrantFree,
@@ -48,7 +50,7 @@ from ..engine.context import ChoiceValue
 from ..rules.castings import CastingKind
 from ..saves import SaveError
 from .about import about_card, licences_card, shortcuts_card
-from .basics import BasicsPage, GuildForm, JoinWhen
+from .basics import MOST_CP, BasicsPage, GuildForm, JoinWhen
 from .boon_form import MOST_FAVOUR, BoonForm, HeroForm
 from .casting_page import CastingPage
 from .casting_sheet import casting_sheet
@@ -84,7 +86,15 @@ from .session import Session
 from .sheet_page import SheetPage
 from .sheet_view import defence_view, weapons_view
 from .skill_page import SkillPage
-from .view import Summary, approvals, findings, item_rows, summary, with_items
+from .view import (
+    Summary,
+    adjustment_lines,
+    approvals,
+    findings,
+    item_rows,
+    summary,
+    with_items,
+)
 from .weapons_page import WeaponsPage
 from .wrapping_tabs import WrappingTabs
 
@@ -127,7 +137,8 @@ class MainWindow(QMainWindow):
         self._basics.change_guild.connect(self.change_guild)
         self._basics.guild_rank.connect(self._set_guild_rank)
         self._basics.pick.connect(self._pick)
-        self._basics.remove_pick.connect(self._remove_pick)
+        self._basics.remove_event.connect(self._remove_event)
+        self._basics.adjust_cp.connect(self._ask_cp_adjustment)
         self._basics.set_amount.connect(self._set_amount)
         self._basics.rank_step.connect(self._take_rank_step)
         self._basics.officer_style.connect(self._pick_officer_style)
@@ -148,7 +159,7 @@ class MainWindow(QMainWindow):
         self._favour.adjust.connect(self._ask_adjustment)
         self._favour.spend.connect(self._ask_boon)
         self._favour.grant.connect(self._ask_grant)
-        self._favour.remove.connect(self._remove_pick)
+        self._favour.remove.connect(self._remove_event)
         self._sheet = WrappingTabs()  # drawn as the left tabs are (user)
         self._defence = DefencePage()
         self._weapons = WeaponsPage()
@@ -309,6 +320,7 @@ class MainWindow(QMainWindow):
             session.character.created,
             session.character.notes,
             session.minimum_cp_earned,
+            adjustment_lines(session.replay),
             section,
             choices,
             group_ranks(session.replay, engine),
@@ -633,9 +645,9 @@ class MainWindow(QMainWindow):
         self._session.add(MakeChoice(choice=choice, option=option))
         self.refresh()
 
-    def _remove_pick(self, index: int) -> None:
-        """Take one event off the timeline (e.g. a guild choice's pick, a Kingdom
-        Favour adjustment, boon or grant)."""
+    def _remove_event(self, index: int) -> None:
+        """Take one event off the timeline (e.g. a guild choice's pick, a CP
+        adjustment, a Kingdom Favour adjustment, boon or grant)."""
         self._remove([index])
 
     def _add_choice(self, row: ChoiceRow) -> None:
@@ -901,6 +913,50 @@ class MainWindow(QMainWindow):
             return
 
         self.refresh()
+
+    def _ask_cp_adjustment(self) -> None:
+        """Ask for CP agreed with the Character Ref (R1): how many, whether they
+        count towards Rank (not unless the Ref says so, R214), and why; then add
+        them."""
+        cp = QSpinBox()
+        cp.setAccessibleName("CP")
+        cp.setRange(-MOST_CP, MOST_CP)  # (from 0: Enter adds nothing unchosen)
+        earned = self._session.replay.state.cp_total
+        towards = QCheckBox("Counts towards Rank (only if the Character Ref says so)")
+        why = QLineEdit()
+        why.setAccessibleName("Why")
+        why.setPlaceholderText("e.g. +7 Destiny, from the Midsummer game")
+        form = QWidget()
+        layout = QFormLayout(form)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addRow("CP (+ given, - taken)", cp)
+        layout.addRow(towards)
+        layout.addRow("Why", why)
+        form.setFocusProxy(cp)
+        sheet = ModalSheet(self, "Adjust CP", form, ("Add", "Cancel"))
+
+        def allow() -> None:
+            """Offer Add for a change (not 0) that leaves CP earned 0 or more (a
+            negative Rank, else)."""
+            below = towards.isChecked() and earned + cp.value() < 0
+            sheet.set_enabled("Add", cp.value() != 0 and not below)
+
+        cp.valueChanged.connect(allow)
+        towards.toggled.connect(allow)
+        allow()
+
+        def keep() -> None:
+            """Add the adjustment."""
+            if cp.value():
+                note = why.text().strip() or None
+                made = Adjustment(
+                    cp=cp.value(), counts_for_rank=towards.isChecked(), note=note
+                )
+                self._session.add(made)
+                self.refresh()
+
+        sheet.accepted.connect(keep)
+        self._show_dialog(sheet)
 
     def _ask_adjustment(self) -> None:
         """Ask for Kingdom Favour given or withheld, and why (R133), then add it."""
@@ -1359,7 +1415,8 @@ class SummaryStrip(QWidget):
             if shown.cp_left >= 0
             else f"<span style='color:#c0392b'>{-shown.cp_left} over</span>"
         )
-        bonus = f" + {shown.cp_bonus} bonus" if shown.cp_bonus else ""
+        sign = "-" if shown.cp_bonus < 0 else "+"  # (a negative adjustment: "- 2")
+        bonus = f" {sign} {abs(shown.cp_bonus)} bonus" if shown.cp_bonus else ""
         self._totals.setText(
             f"Rank <b style='font-size:16pt'>{shown.rank}</b> &nbsp; "
             f"CP <b style='font-size:16pt'>{shown.cp_spent}</b> / {shown.cp_earned}"

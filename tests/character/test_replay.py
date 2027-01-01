@@ -4,7 +4,7 @@ saved form."""
 import pytest
 from pydantic import ValidationError
 
-from tests.helpers import ELF_MAGE, all_checks, casting, play, skill
+from tests.helpers import ELF_MAGE, all_checks, casting, checks, play, skill
 from tl_character_creator.character import (
     Adjustment,
     Buy,
@@ -263,6 +263,18 @@ def test_an_agreed_cost_replaces_the_price(replayer: Replayer) -> None:
     assert priced.results[1].cost != 1
     assert agreed.results[1].cost == 1
     assert agreed.state.cp_spent == 1
+
+
+def test_an_adjustment_cant_take_cp_earned_below_0(replayer: Replayer) -> None:
+    """A negative adjustment towards Rank taking CP earned below 0 is blocked and not
+    applied (a negative Rank couldn't be priced: the replay raised); as bonus CP it
+    applies (bonus CP can be negative)."""
+    warrior = Created(race="Human", classes=["Warrior"], cp=20)
+    below = play(replayer, warrior, Adjustment(cp=-21, counts_for_rank=True))
+    assert checks(below, 1) == [(CharacterCheck.ADJUSTMENT, Severity.BLOCK)]
+    assert below.state.cp_total == 20
+    bonus = play(replayer, warrior, Adjustment(cp=-21))
+    assert (bonus.state.cp_total, bonus.state.cp_bonus) == (20, -21)
 
 
 def test_an_adjustment_counts_for_rank_if_it_says_so(replayer: Replayer) -> None:

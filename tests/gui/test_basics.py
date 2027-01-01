@@ -6,15 +6,18 @@ import pytest
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QLabel,
     QLineEdit,
     QPushButton,
+    QSpinBox,
     QWidget,
 )
 
 from tests.helpers import PATHFINDERS, WARDENS, ritual, skill
 from tl_character_creator.character import (
+    Adjustment,
     Buy,
     EarnCP,
     FreeSource,
@@ -30,6 +33,7 @@ from tl_character_creator.engine import StatPurchase
 from tl_character_creator.gui.basics import NO_BACKGROUND, GuildForm
 from tl_character_creator.gui.history_page import HistoryPage
 from tl_character_creator.gui.session import Session
+from tl_character_creator.gui.view import adjustment_lines
 from tl_character_creator.gui.window import MainWindow
 from tl_character_creator.rules import CompanionAbility
 from tl_character_creator.rules.stats import Stat
@@ -344,6 +348,86 @@ def test_basics_shows_the_title_and_names_a_druids(window: MainWindow):
     window.session.join_guild(GuildJoining(guild="Towers"), from_creation=True)
     window.refresh()
     assert named_button(window.basics, "Name in title").isHidden()
+
+
+def test_cp_adjustments_are_added_listed_and_removed(window: MainWindow):
+    """Adjust CP... adds CP agreed with the Character Ref (R1): bonus CP to spend by
+    default, or towards Rank when ticked (R214), each listed with why. The card
+    starts at 0, with Add off (Enter added a +1 nobody chose); Remove takes one
+    off."""
+    named_button(window.basics, "Adjust CP").click()
+    sheet = window.dialog
+    assert sheet is not None
+    cp = sheet.findChild(QSpinBox)
+    why = sheet.findChild(QLineEdit)
+    towards = sheet.findChild(QCheckBox)
+    assert cp is not None and why is not None and towards is not None
+    assert cp.value() == 0 and not sheet.button("Add").isEnabled()
+    cp.setValue(7)
+    why.setText("+7 Destiny, Midsummer")
+    sheet.button("Add").click()
+    assert window.session.character.events[-1] == Adjustment(
+        cp=7, note="+7 Destiny, Midsummer"
+    )
+    state = window.session.replay.state
+    assert (state.cp_bonus, state.cp_total) == (7, 100)
+    named_button(window.basics, "Adjust CP").click()
+    sheet = window.dialog
+    assert sheet is not None
+    towards = sheet.findChild(QCheckBox)
+    cp = sheet.findChild(QSpinBox)
+    assert towards is not None and cp is not None
+    towards.setChecked(True)
+    cp.setValue(1)
+    sheet.button("Add").click()  # +1, towards Rank
+    assert window.session.replay.state.cp_total == 101
+    shown = [x.text() for x in window.basics.findChildren(QLabel) if x.parent()]
+    assert "+7 CP, bonus (not towards Rank)" in shown
+    named_button(
+        window.basics,
+        "Remove adjustment 1, +7 CP, bonus (not towards Rank): +7 Destiny, Midsummer",
+    ).click()
+    assert window.session.replay.state.cp_bonus == 0
+
+
+def test_a_negative_adjustment_keeps_cp_earned_and_rank_at_0_or_more(
+    window: MainWindow,
+):
+    """A negative adjustment towards Rank can't take CP earned below 0 (Rank went
+    negative), nor can the CP earned box; a negative bonus reads "- 2 bonus" on
+    the sheet (it read "+ -2 bonus")."""
+    named_button(window.basics, "Adjust CP").click()
+    sheet = window.dialog
+    assert sheet is not None
+    cp = sheet.findChild(QSpinBox)
+    towards = sheet.findChild(QCheckBox)
+    assert cp is not None and towards is not None
+    towards.setChecked(True)
+    cp.setValue(-101)
+    assert not sheet.button("Add").isEnabled()
+    cp.setValue(-100)
+    assert sheet.button("Add").isEnabled()
+    towards.setChecked(False)
+    cp.setValue(-2)
+    sheet.button("Add").click()
+    totals = next(x for x in window.findChildren(QLabel) if x.objectName() == "totals")
+    assert "- 2 bonus" in totals.text() and "+ -2" not in totals.text()
+    window.session.add(Adjustment(cp=-150, counts_for_rank=True))
+    window.refresh()
+    assert window.basics.cp_earned_edit.minimum() == 0
+
+
+def test_adjustment_lines_say_what_each_gives(replayer: Replayer):
+    """Each adjustment's line: its CP, towards Rank or bonus, its note and event."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(
+        Adjustment(cp=7, note="Destiny"), Adjustment(cp=-2, counts_for_rank=True)
+    )
+    lines = adjustment_lines(session.replay)
+    assert [(line.text, line.note, line.index) for line in lines] == [
+        ("+7 CP, bonus (not towards Rank)", "Destiny", 1),
+        ("-2 CP, towards Rank", None, 2),
+    ]
 
 
 def test_the_guilds_are_listed_alphabetically_with_defender_branches_named(
