@@ -222,9 +222,9 @@ def _approved(findings: list[EventFinding], event: Event) -> list[EventFinding]:
 
 def with_approvals(replay: Replay, character: Character) -> Replay:
     """A replay of `character`, whose timeline is the replay's but for the warnings
-    its events approve: approvals change no price or state, so the findings are
-    marked again rather than the timeline replayed (an Approve click replayed it
-    all)."""
+    its events approve and their notes: these change no price or state, so the
+    findings are marked again rather than the timeline replayed (an Approve click
+    replayed it all)."""
     events = character.events
     if len(events) != len(replay.results):
         raise ValueError("not the replay's timeline: it has other events")

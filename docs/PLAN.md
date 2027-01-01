@@ -203,7 +203,10 @@ not make or change them.
   - **An agreed cost** on a purchase (`Buy.cost_override`), with a note.
   - **Summon Undead Servant paid in Death Threshold** (`Buy.sacrifice_death_threshold`,
     R131).
-  - **Editing any event's note** (History).
+  - ~~**Editing any event's note** (History)~~: done (2027-01-01). History's Note...
+    sets a row's note (a run of stat points: every point's), shown in a Note column;
+    points with different notes no longer share a row. The Guild Rank's "CP earned
+    since joining" keep theirs: the session tells them apart by it.
 - *Later:* spending MP at the Rank's rate (`SpendMP`; the CP-earned total stands in);
   refocusing the Favoured Weapon (`Refocus`, R17); Spiritual Influences
   (`GainInfluence` / `UseInfluence` / `RemoveInfluence`, R134); a later change of Path

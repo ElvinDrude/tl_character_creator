@@ -31,7 +31,7 @@ from tl_character_creator.character import (
 from tl_character_creator.engine import Check
 from tl_character_creator.engine.context import ChoiceValue
 from tl_character_creator.engine.details import BackgroundDetail
-from tl_character_creator.gui.session import Session, check_named
+from tl_character_creator.gui.session import JOINING_CP, Session, check_named
 from tl_character_creator.gui.view import event_title, findings, history_rows
 from tl_character_creator.rules.skill_names import SkillChain
 from tl_character_creator.rules.weapons import WeaponType
@@ -118,6 +118,70 @@ def test_renaming_can_be_undone(replayer: Replayer):
     assert session.character.name == "Robin"
     session.undo()
     assert session.character.name == "Wren"
+
+
+def test_a_note_is_set_on_a_rows_events_and_can_be_undone(replayer: Replayer):
+    """A note goes on every event given (e.g. a run of stat points), blank takes it
+    off, and each is a change that can be undone; the same note again changes
+    nothing."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(EarnCP(cp=10), skill("Ambidexterity"))
+    session.set_note([1, 2], "  From the Midsummer game ")
+    assert [e.note for e in session.character.events] == [
+        None,
+        "From the Midsummer game",
+        "From the Midsummer game",
+    ]
+    session.set_note([2], "From the Midsummer game")
+    session.undo()
+    assert session.character.events[2].note is None
+    session.redo()
+    session.set_note([1], "   ")
+    assert session.character.events[1].note is None
+    assert session.character.events[2].note == "From the Midsummer game"
+
+
+def test_a_note_keeps_the_replay_without_replaying_it(
+    replayer: Replayer, monkeypatch: pytest.MonkeyPatch
+):
+    """A note changes no price or finding, so the session keeps its replay's
+    results (with the noted event) rather than replaying the timeline; the result
+    is what a replay gives."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.add(skill("Strength"), skill("Ambidexterity"))  # 30 of 20 CP
+    replays: list[object] = []
+    replay = Replayer.replay
+
+    def counted(self: Replayer, character: Character) -> Replay:
+        """Replay, counting."""
+        replays.append(character)
+        return replay(self, character)
+
+    monkeypatch.setattr(Replayer, "replay", counted)
+    session.set_note([2], "Taught by Brother Aldo")
+    assert replays == []
+    assert session.replay.results == replay(replayer, session.character).results
+
+
+def test_the_cp_earned_since_joining_keep_their_note(replayer: Replayer):
+    """The Guild Rank's CP earned since joining are told apart by their note, so it
+    can't be changed (the next Guild Rank would count them twice), nor another
+    event's note made it."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(200)
+    session.join_guild(GuildJoining(guild="Guards"), from_creation=True)
+    session.set_guild_rank(5)
+    session.add(EarnCP(cp=5))
+    before = session.character
+    with pytest.raises(ValueError, match="keep their note"):
+        session.set_note([2], "Joined at Midsummer")
+
+    with pytest.raises(ValueError, match="kept for the CP earned since joining"):
+        session.set_note([3], f" {JOINING_CP} ")
+
+    assert session.character == before
+    session.set_guild_rank(6)
+    assert session.replay.state.cp_total == 205
 
 
 def test_saving_then_opening_gives_the_same_character(

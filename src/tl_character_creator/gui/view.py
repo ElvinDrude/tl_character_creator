@@ -33,7 +33,7 @@ from ..rules.frozen import FrozenModel
 from ..rules.guilds import DEFENDERS, Guild
 from ..rules.stats import ThresholdStat
 from .guild_choices import choice_label, pick_text
-from .session import can_take_free, guilds_after
+from .session import can_take_free, guilds_after, is_joining_cp
 
 
 class Summary(FrozenModel):
@@ -287,8 +287,8 @@ def _rows(
 
 class HistoryRow(FrozenModel):
     """A row of the History tab: one event, or a run of points of one stat bought
-    one after another (e.g. 12 points of Mana), which would otherwise take a row
-    each."""
+    one after another with the same note (e.g. 12 points of Mana), which would
+    otherwise take a row each."""
 
     indexes: list[int]
     """The events' indexes in the timeline, in order."""
@@ -303,6 +303,9 @@ class HistoryRow(FrozenModel):
     can_take_free: bool = False
     """A skill bought with CP, or granted free for another reason, which may be one
     of its guild's free skills (`Session.take_free` checks)."""
+    can_note: bool = True
+    """Its note can be changed: not the Guild Rank's CP earned since joining, which
+    their note tells apart (`Session.set_note`)."""
 
 
 def counts_text(counts: Mapping[Severity, int]) -> str:
@@ -317,8 +320,8 @@ def counts_text(counts: Mapping[Severity, int]) -> str:
 
 def history_rows(replay: Replay, titles: list[str] | None = None) -> list[HistoryRow]:
     """The timeline as the History tab shows it: a row per event, except that
-    points of the same stat bought one after another share a row (`titles`: the
-    events', if worked out already)."""
+    points of the same stat bought one after another with the same note share a
+    row (`titles`: the events', if worked out already)."""
     titles = titles if titles is not None else _titles(replay)
     rows: list[HistoryRow] = []
     spent = 0
@@ -327,7 +330,12 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
         counts = Counter(f.severity for f in result.findings if not f.approved)
         stat = _stat_bought(result.event)
         last = rows[-1] if rows else None
-        if stat is not None and last is not None and _row_stat(last, replay) == stat:
+        if (
+            stat is not None
+            and last is not None
+            and _row_stat(last, replay) == stat
+            and last.note == result.event.note  # a run hides no note
+        ):
             points = len(last.indexes) + 1
             rows[-1] = last.model_copy(
                 update={
@@ -350,6 +358,7 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
                 note=result.event.note,
                 can_take_free=can_take_free(result.event)
                 and (result.cost > 0 or isinstance(result.event, GrantFree)),
+                can_note=not is_joining_cp(result.event),
             )
         )
 
