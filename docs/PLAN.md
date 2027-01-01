@@ -185,6 +185,10 @@ Character Refs: `docs/RULINGS.md`.
 2026-12-31, R248): possible in theory, not modelled; Basics offers officers only
 officer titles.
 
+**Later: the rest of the Barbarian companions in the GUI** (2027-01-01): the Sheet tab
+doesn't show the Fetch / Spirit Guide yet, and a Witch Doctor's change of school
+(`ChangeSchool`, R138) has no control (the engine supports it).
+
 **Not built, from the examples register** (2026-12-27): castings' calls boosted by half
 the caster's Willpower ("Willpower Spells/Miracles", 797; any casting with the Willpower
 type, not a guild ability) and by a Talisman / Holy Symbol ("Using Talismans/Holy Symbols
@@ -401,6 +405,15 @@ warning shows in the findings after.
     Private; a demotion can go down to it. Basics shows the title held, with Promote /
     Transfer / Buy / Demote buttons adding events at the end of the timeline (one that
     reverses the last event takes it off).
+  - Barbarian companions in Basics (user, 2027-01-01): a Witch Doctor's Fetch or a
+    Shaman's Spirit Guide is shown in the skill tabs' styles. Life Points, Mana and
+    Standing are stat rows (-/+ by the character's stats' steps: 1 / 3 for Life, 1 / 5 /
+    10 for Mana and Standing; the values line up); Dexterity, Willpower and Toughness
+    are ladders (the companion's own levels owned, a click buys every level up to it or
+    takes one off with those above); the Fetch's spell slots are bought at a level
+    picked, up to the ritual level. Points bought right after points of the same
+    ability join their event; points taken off come off the last events. Buying waits
+    until the companion is called; each click is one change (`Session.amend`).
   - Defender officers: promotion needs a Ref request (approvable warning). A bought
     commission has no minimum Guild Rank and no superior equipment, and every later
     officer promotion must be bought (warning). A style change (Inspire / Self

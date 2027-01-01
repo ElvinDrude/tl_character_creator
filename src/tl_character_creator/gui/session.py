@@ -10,7 +10,7 @@ No Qt here, so the editing rules can be tested without a display.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -187,6 +187,29 @@ class Session:
 
         events = [e for i, e in enumerate(self._character.events) if i not in removed]
         self._change([*events, *([event] if event is not None else [])])
+
+    def amend(
+        self,
+        removed: Collection[int],
+        replaced: Mapping[int, Event],
+        added: Sequence[Event],
+    ) -> None:
+        """Take events out, put others in place of some, and add some at the end,
+        as one change (e.g. 3 points taken off a companion: one event goes, the one
+        before it buys fewer)."""
+        if 0 in removed or 0 in replaced:
+            raise ValueError("the creation can't be removed or replaced here")
+
+        count = len(self._character.events)
+        if any(i in removed or not 0 < i < count for i in replaced):
+            raise ValueError("a replaced event must be in the timeline, not removed")
+
+        events = [
+            replaced.get(i, e)
+            for i, e in enumerate(self._character.events)
+            if i not in removed
+        ]
+        self._change([*events, *added])
 
     def remove(self, indexes: Collection[int]) -> None:
         """Remove events from the timeline (not the creation, event 0)."""

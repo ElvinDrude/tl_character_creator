@@ -1,15 +1,17 @@
 """The Basics tab: who the character is (name, race, class, background, Path, guild,
-Guild Rank, CP earned, the guild's choices and its group's ranks), and the card for
-choosing a guild."""
+Guild Rank, CP earned, the guild's choices and its group's ranks, a Barbarian's
+companion), and the card for choosing a guild."""
 
 from __future__ import annotations
 
 from enum import StrEnum
 from functools import partial
+from html import escape
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (
+    QAbstractButton,
     QApplication,
     QComboBox,
     QFormLayout,
@@ -20,23 +22,53 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QSpinBox,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from ..character import Created, GuildJoining
 from ..engine import CostEngine
+from ..rules.companions import CompanionAbility
+from ..rules.stats import Stat
+from .catalogue import cost_text
 from .combos import NO_PATH, path_box, picked_path, show_text
+from .companion import (
+    CompanionChange,
+    CompanionView,
+    LevelLadder,
+    LevelRung,
+    PointsLine,
+    SpellStore,
+)
 from .flow import flow_widget
 from .glyphs import ELLIPSIS
 from .group_ranks import GroupRanksView, OfficerStyle
 from .guild_choices import MOST_AMOUNT, GuildChoice, choice_label
-from .page_parts import discard
+from .page_parts import (
+    empty_layout,
+    ladder_name,
+    points_label,
+    points_text,
+    rows_grid,
+    rung_status,
+    stat_step,
+)
+from .skill_page import STAT_STEPS
+from .step_button import StepButton
 from .view import Summary, guild_label
 
 NO_BACKGROUND = "None"
 NO_GUILD = "No guild"
 NO_STYLE = "Not chosen"
+
+COMPANION_STEPS: dict[CompanionAbility, tuple[int, ...]] = {
+    CompanionAbility.LIFE: STAT_STEPS[Stat.LIFE],
+    CompanionAbility.MANA: STAT_STEPS[Stat.MANA],
+    CompanionAbility.STANDING: STAT_STEPS[Stat.STANDING],
+}
+"""How many points a companion's buttons buy or take off at once: as the
+character's own stats."""
 
 
 class BasicsPage(QWidget):
@@ -67,6 +99,8 @@ class BasicsPage(QWidget):
     """A change of guild group title is asked for (its `RankStep`)."""
     officer_style = Signal(str, str)
     """An officer's style is picked (the choice's id, and the option)."""
+    companion_change = Signal(object)
+    """A change to the Fetch / Spirit Guide is asked for (its `CompanionChange`)."""
 
     def __init__(self, backgrounds: list[str]) -> None:
         """An empty page offering these backgrounds."""
@@ -136,6 +170,17 @@ class BasicsPage(QWidget):
         layout.addWidget(self._ranks_title)
         layout.addWidget(self._ranks_note)
         layout.addLayout(self._ranks)
+        self._companion_title = QLabel()
+        self._companion_title.setObjectName("sectionTitle")
+        self._companion_note = QLabel()
+        self._companion_note.setObjectName("muted")
+        self._companion_note.setWordWrap(True)
+        self._companion = QVBoxLayout()
+        layout.addWidget(self._companion_title)
+        layout.addWidget(self._companion_note)
+        layout.addLayout(self._companion)
+        self._slot_level = 0
+        """The spell slot level last picked (kept as the page is rebuilt)."""
         layout.addStretch(1)
 
     @property
@@ -176,6 +221,11 @@ class BasicsPage(QWidget):
 
         self._send_name()
 
+    def reset(self) -> None:
+        """Forget what was picked for the character shown (e.g. the spell slot
+        level), as another one is to be shown."""
+        self._slot_level = 0
+
     def show_basics(
         self,
         shown: Summary,
@@ -184,11 +234,13 @@ class BasicsPage(QWidget):
         section: str | None,
         choices: list[GuildChoice],
         ranks: GroupRanksView | None = None,
+        companion: CompanionView | None = None,
     ) -> None:
         """Show the character's basics: CP earned can't go below `least_cp`; an
         OutKingdom character's class `section` stands in for a guild; `ranks`, the
-        guild group's (None: a guild without them). A name being typed is left
-        alone, unless the character's name has changed (e.g. by Undo)."""
+        guild group's (None: a guild without them); `companion`, a Witch Doctor's
+        Fetch or a Shaman's Spirit Guide. A name being typed is left alone, unless
+        the character's name has changed (e.g. by Undo)."""
         if shown.name != self._shown_name or not self._name.hasFocus():
             self._name.setText(shown.name)
 
@@ -212,17 +264,13 @@ class BasicsPage(QWidget):
         _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
         self._show_choices(choices)
         self._show_ranks(ranks)
+        self._show_companion(companion)
 
     def _show_ranks(self, ranks: GroupRanksView | None) -> None:
         """The guild group's ranks (a Defender's): the title held, with a button
         for each change offered (promote, transfer, buy, demote), and an
         officer's style."""
-        while self._ranks.count():
-            item = self._ranks.takeAt(0)
-            widget = item.widget() if item else None
-            if widget is not None:  # out of the page now
-                discard(widget)
-
+        empty_layout(self._ranks)
         self._ranks_title.setVisible(ranks is not None)
         self._ranks_note.setVisible(ranks is not None)
         if ranks is None:
@@ -260,6 +308,213 @@ class BasicsPage(QWidget):
             self._ranks.addWidget(label, 1, 0)
             self._ranks.addWidget(self._style_box(ranks.style), 1, 1)
 
+    def _show_companion(self, companion: CompanionView | None) -> None:
+        """A Barbarian's companion, in the skill tabs' styles: its points abilities
+        as stat rows (- / + buttons), its levels as ladders, and a Fetch's spell
+        store. Buying is off until the companion is called."""
+        empty_layout(self._companion)
+        self._companion_title.setVisible(companion is not None)
+        self._companion_note.setVisible(companion is not None)
+        if companion is None:
+            self._slot_level = 0
+            return
+
+        self._companion_title.setText(companion.name)
+        note = (
+            f"Improved with the character's own CP, each change at the end of the "
+            f"timeline. {companion.summary}."
+        )
+        if companion.waiting:
+            note += " Not called yet: " + "; ".join(companion.waiting) + "."
+
+        self._companion_note.setText(note)
+        waiting = "; ".join(companion.waiting) or None
+        points = self._points_rows(companion.name, companion.points, waiting)
+        rows: list[tuple[QLabel, QWidget]] = [
+            (
+                ladder_name(line.ability, f"base {line.base}, {line.price} CP a point"),
+                row,
+            )
+            for line, row in zip(companion.points, points, strict=True)
+        ]
+        rows += [
+            (
+                ladder_name(ladder.ability, ladder.note),
+                self._level_ladder(companion.name, ladder, waiting),
+            )
+            for ladder in companion.ladders
+        ]
+        if companion.spells is not None:
+            base = ", ".join(str(level) for level in companion.spells.base)
+            rows.append(
+                (
+                    ladder_name(CompanionAbility.SPELLS, f"base levels {base}"),
+                    self._spell_store(companion.name, companion.spells, waiting),
+                )
+            )
+
+        holder = QWidget()
+        holder.setLayout(rows_grid(rows))
+        self._companion.addWidget(holder)
+
+    def _points_rows(
+        self, companion: str, lines: list[PointsLine], waiting: str | None
+    ) -> list[QWidget]:
+        """The points abilities as stat rows: take off points, the value, buy points
+        (by the character's stats' steps, e.g. 1 or 3 for Life Points). The rows'
+        values line up: every button is as wide as the widest, a row with fewer
+        steps is padded before its - buttons, and the values are as wide as the
+        widest."""
+        rows = [self._points_parts(companion, line, waiting) for line in lines]
+        buttons = [b for less, _, more in rows for b in [*less, *more]]
+        values = [value for _, value, _ in rows]
+        width = max((b.sizeHint().width() for b in buttons), default=0)
+        height = max((b.sizeHint().height() for b in buttons), default=0)
+        for button in buttons:
+            button.setFixedWidth(width)
+
+        value_width = max((v.sizeHint().width() for v in values), default=0)
+        for value in values:
+            value.setFixedWidth(value_width)
+
+        most = max((len(less) for less, _, _ in rows), default=0)
+        widgets: list[QWidget] = []
+        for line, (less, value, more) in zip(lines, rows, strict=True):
+            pads: list[QWidget] = []
+            for _ in range(most - len(less)):
+                pad = QWidget()
+                pad.setFixedSize(width, height)
+                pads.append(pad)
+
+            note = QLabel(f"next point {line.price} CP")
+            note.setObjectName("muted")
+            widgets.append(flow_widget([*pads, *less, value, *more, note]))
+
+        return widgets
+
+    def _points_parts(
+        self, companion: str, line: PointsLine, waiting: str | None
+    ) -> tuple[list[QToolButton], QLabel, list[QToolButton]]:
+        """A points ability's - buttons (most points first), its value, and its +
+        buttons."""
+        name = f"{companion} {line.ability}"
+        steps = COMPANION_STEPS[line.ability]
+        less_buttons: list[QToolButton] = []
+        for count in reversed(steps):
+            less = line.less(count)
+            button = stat_step(-count, f"{name}: {count} less")
+            button.setToolTip(f"Take off the last {points_text(count)} bought.")
+            button.setEnabled(less is not None)
+            if less is not None:
+                self._sends(button, less)
+
+            less_buttons.append(button)
+
+        more_buttons: list[QToolButton] = []
+        for count in steps:
+            button = stat_step(count, f"{name}: {count} more")
+            total = count * line.price
+            button.setToolTip(waiting or f"Buy {points_text(count)}: {total} CP.")
+            button.setEnabled(waiting is None)
+            self._sends(button, line.more(count))
+            more_buttons.append(button)
+
+        value = points_label(line.value, f"{name}: value")
+        return less_buttons, value, more_buttons
+
+    def _level_ladder(
+        self, companion: str, ladder: LevelLadder, waiting: str | None
+    ) -> QWidget:
+        """A levels ability as a ladder: its own levels owned, then each level to
+        click (buying those below it too), or an owned one to take off (with
+        those above it)."""
+        owned = [r.owned for r in ladder.rungs]
+        locked = [
+            r.skipped or (waiting is not None and not r.owned) for r in ladder.rungs
+        ]
+        buttons: list[QWidget] = []
+        for place, rung in enumerate(ladder.rungs):
+            name = f"{companion} {ladder.ability} {rung.level}"
+            cost = "base" if rung.base else cost_text(rung.cost)
+            button = StepButton(str(rung.level), cost, "")
+            button.setProperty("status", rung_status(owned, locked, place))
+            button.setAccessibleName(name)
+            lines = [f"<b>{escape(name)}</b>"]
+            if rung.base:
+                lines.append(f"The {companion}'s own level.")
+            elif rung.index is not None:
+                above = " and the levels above it" if len(rung.remove) > 1 else ""
+                lines.append(
+                    f"Owned (cost {rung.cost} CP). Click to take it off{above}."
+                )
+                change = CompanionChange(removed=rung.remove)
+                self._sends(button, change)
+            elif rung.skipped:
+                held = max(r.level for r in ladder.rungs if r.owned)
+                lines.append(
+                    f"Below the level held ({held}): only the next level can be "
+                    "bought, so take off the levels above it first."
+                )
+                button.setEnabled(False)
+            elif waiting is not None:
+                lines.append(f"Not called yet: {escape(waiting)}")
+                button.setEnabled(False)
+            else:
+                lines.append(_buying(ladder, rung))
+                change = CompanionChange(added=rung.buy)
+                self._sends(button, change)
+
+            button.setToolTip("<br>".join(lines))
+            buttons.append(button)
+
+        return flow_widget(buttons)
+
+    def _sends(self, button: QAbstractButton, change: CompanionChange) -> None:
+        """Make a click of `button` ask for a companion change."""
+        button.clicked.connect(lambda _=False: self.companion_change.emit(change))
+
+    def _spell_store(
+        self, companion: str, store: SpellStore, waiting: str | None
+    ) -> QWidget:
+        """A Fetch's spell store: its slots' levels, a button taking each bought
+        slot off, and a new slot of the level picked (with its price), or why none
+        can be bought."""
+        slots = QLabel(", ".join(str(level) for level in store.slots))
+        slots.setObjectName("statPoints")
+        slots.setAccessibleName(f"{companion} Spells: slots")
+        widgets: list[QWidget] = [slots]
+        for step in store.taken_off:
+            button = QPushButton(step.label)
+            button.setAccessibleName(step.name)
+            self._sends(button, step.change)
+            widgets.append(button)
+
+        if not store.new:
+            note = QLabel(store.note or "")
+            note.setObjectName("muted")
+            return flow_widget([*widgets, note], spacing=8)
+
+        box = QComboBox()
+        box.setAccessibleName(f"{companion} spell slot level")
+        box.addItems([s.label for s in store.new])
+        box.setCurrentIndex(min(self._slot_level, box.count() - 1))
+
+        def keep(index: int) -> None:
+            """Note the level picked, to show it again after a rebuild."""
+            self._slot_level = index
+
+        box.activated.connect(keep)
+        buy = QPushButton("Buy a slot")
+        buy.setAccessibleName(f"Buy a {companion} spell slot")
+        if waiting is not None:
+            buy.setEnabled(False)
+            buy.setToolTip(waiting)
+
+        buy.clicked.connect(
+            lambda: self.companion_change.emit(store.new[box.currentIndex()].change)
+        )
+        return flow_widget([*widgets, box, buy], spacing=8)
+
     def _style_box(self, style: OfficerStyle) -> QComboBox:
         """An officer's style: picking another adds a style change."""
         box = QComboBox()
@@ -288,12 +543,7 @@ class BasicsPage(QWidget):
             if isinstance(focused, QSpinBox) and self.isAncestorOf(focused)
             else None
         )
-        while self._choices.count():
-            item = self._choices.takeAt(0)
-            widget = item.widget() if item else None
-            if widget is not None:  # out of the page now
-                discard(widget)
-
+        empty_layout(self._choices)
         self._choices_title.setVisible(bool(choices))
         for row, choice in enumerate(choices):
             name = QLabel(f"{choice.label}<br><small>{choice.timing}</small>")
@@ -528,6 +778,19 @@ class GuildForm(QWidget):
             self._form.addRow(choice_label(declared.id), box)
             self._details.append(box)
             self.choices[declared.id] = box
+
+
+def _buying(ladder: LevelLadder, rung: LevelRung) -> str:
+    """What clicking a level not held buys, as a step's tooltip says it (e.g.
+    "Click to buy 3 24 CP + 4 32 CP = 56 CP.")."""
+    costs = {r.level: r.cost for r in ladder.rungs}
+    wanted = [(e.level, costs[e.level]) for e in rung.buy]
+    total = sum(cost for _, cost in wanted)
+    if len(wanted) == 1:
+        return f"Click to buy it: {total} CP."
+
+    parts = " + ".join(f"{level} {cost} CP" for level, cost in wanted)
+    return f"Click to buy {parts} = {total} CP."
 
 
 def _picked(box: QComboBox, none: str) -> str | None:

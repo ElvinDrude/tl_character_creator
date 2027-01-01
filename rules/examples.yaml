@@ -1766,7 +1766,8 @@
   status: tested
   tests:
   - tests/character/test_companions.py::test_the_next_level_costs_in_full
-  note: Fetch Dexterity 3 costs 24.
+  - tests/gui/test_companion.py::test_a_ladder_buys_up_to_a_level_and_takes_off_from_one
+  note: Fetch Dexterity 3 costs 24 (and Basics offers it at that price).
 - page: 538
   quote: A Fetch has Dexterity 2 and Toughness 1. It is hit by a Fire
   digest: 88bf8bd696

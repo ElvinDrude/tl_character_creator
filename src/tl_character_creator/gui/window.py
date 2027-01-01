@@ -55,6 +55,7 @@ from .catalogue import (
 )
 from .choice_form import ChoiceForm
 from .choice_rows import ChoiceRow
+from .companion import CompanionChange, companion_view
 from .defence_page import DefencePage
 from .dialogs import ModalSheet, NewCharacterForm, message
 from .findings_panel import FindingsPanel
@@ -66,11 +67,11 @@ from .guild_choices import GuildChoice, guild_choices
 from .history_page import HistoryPage
 from .item_form import KIND_NAMES, ItemForm
 from .level_grid import widest
-from .page_parts import PAGE_MARGIN, discard
+from .page_parts import NAME_WIDTH, PAGE_MARGIN, discard
 from .session import Session
 from .sheet_page import SheetPage
 from .sheet_view import defence_view, weapons_view
-from .skill_page import NAME_WIDTH, SkillPage
+from .skill_page import SkillPage
 from .view import Summary, approvals, findings, item_rows, summary, with_items
 from .weapons_page import WeaponsPage
 from .wrapping_tabs import WrappingTabs
@@ -113,6 +114,7 @@ class MainWindow(QMainWindow):
         self._basics.set_amount.connect(self._set_amount)
         self._basics.rank_step.connect(self._take_rank_step)
         self._basics.officer_style.connect(self._pick_officer_style)
+        self._basics.companion_change.connect(self._take_companion_step)
         self._chosen: dict[str, str] = {}
         """The list each casting tab shows (e.g. "Magic": "Fire"), by category."""
         self._history = HistoryPage()
@@ -281,6 +283,7 @@ class MainWindow(QMainWindow):
             section,
             choices,
             group_ranks(session.replay, engine),
+            companion_view(session.replay, engine),
         )
         current = self._skills.currentIndex()
         shown_page = self._skills.currentWidget()
@@ -581,6 +584,12 @@ class MainWindow(QMainWindow):
             return
 
         self._session.add(step.event)
+        self.refresh()
+
+    def _take_companion_step(self, change: CompanionChange) -> None:
+        """Change the Fetch / Spirit Guide (e.g. points bought joining the last
+        event, or taken off the last ones), as one change."""
+        self._session.amend(change.removed, change.replaced, change.added)
         self.refresh()
 
     def _pick_officer_style(self, choice: str, option: str) -> None:
@@ -969,6 +978,7 @@ class MainWindow(QMainWindow):
         self._session = session
         self._chosen = {}
         self._skills.setCurrentIndex(0)
+        self._basics.reset()
         for page in self._sheet_pages():
             page.reset()
 

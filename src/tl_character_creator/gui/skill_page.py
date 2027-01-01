@@ -16,7 +16,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
-    QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -49,12 +48,19 @@ from .flashing import flash
 from .flow import flow_widget
 from .glyphs import DASH, ELLIPSIS, LOCKED_SAMPLE, MINUS, NEXT_SAMPLE, TIMES
 from .level_grid import LevelGrid
-from .page_parts import heading, page_body
+from .page_parts import (
+    NAME_WIDTH,
+    heading,
+    ladder_name,
+    page_body,
+    points_label,
+    points_text,
+    rows_grid,
+    rung_status,
+    stat_step,
+)
 from .step_button import TAG_RISE, StepButton
 from .style import OWNED_COLOUR, accent_line
-
-NAME_WIDTH = 200
-"""Width of the ladders' name column, in pixels."""
 
 USES_GAP = 14
 """Between one thing's uses (with its - and +) and the next's, so that its + and
@@ -219,7 +225,7 @@ class SkillPage(QScrollArea):
         """Casting lines in level columns (`LevelGrid`)."""
         lines = [
             (
-                _name(ladder.title, ladder.note, locked_reason(ladder)),
+                ladder_name(ladder.title, ladder.note, locked_reason(ladder)),
                 [self._step(ladder, i) for i in range(len(ladder.steps))],
             )
             for ladder in ladders
@@ -236,29 +242,17 @@ class SkillPage(QScrollArea):
         faint rule between rows (a ladder may wrap onto several lines)."""
         rows: list[tuple[QLabel, QWidget]] = [
             (
-                _name(ladder.title, ladder.note, locked_reason(ladder)),
+                ladder_name(ladder.title, ladder.note, locked_reason(ladder)),
                 self._ladder(ladder),
             )
             for ladder in ladders
         ]
-        rows += [(_name(stat.title, None), self._stat(stat)) for stat in stats]
+        rows += [(ladder_name(stat.title, None), self._stat(stat)) for stat in stats]
         rows += [
-            (_name(row.title, row.note), self._choice_row(row))
+            (ladder_name(row.title, row.note), self._choice_row(row))
             for row in choice_rows or []
         ]
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(5)
-        grid.setColumnMinimumWidth(0, NAME_WIDTH)
-        grid.setColumnStretch(1, 1)
-        for number, (name, steps) in enumerate(rows):
-            if number:
-                grid.addWidget(_rule(), 2 * number - 1, 0, 1, 2)
-
-            grid.addWidget(name, 2 * number, 0, Qt.AlignmentFlag.AlignTop)
-            grid.addWidget(steps, 2 * number, 1)
-
-        return grid
+        return rows_grid(rows)
 
     def _choice_row(self, row: ChoiceRow) -> QWidget:
         """A row bought once per choice: a button for each purchase owned (click
@@ -452,12 +446,9 @@ class SkillPage(QScrollArea):
         """A stat row: remove points, the points bought, buy points (by the
         stat's steps, e.g. 1 or 3 for Life), wrapping when narrow."""
         steps = STAT_STEPS[stat.stat]
-        points = QLabel(str(stat.points))
-        points.setAccessibleName(f"{stat.title}: points")
+        points = points_label(stat.points, f"{stat.title}: points")
         points.setFocusPolicy(Qt.FocusPolicy.ClickFocus)  # Show can focus it
         self._targets.append((stat.purchase(), points))
-        points.setObjectName("statPoints")
-        points.setAlignment(Qt.AlignmentFlag.AlignCenter)
         note = QLabel("" if stat.cost is None else f"next point {stat.cost} CP")
         note.setObjectName("muted")
         widgets: list[QWidget] = [
@@ -471,11 +462,8 @@ class SkillPage(QScrollArea):
     def _less(self, stat: StatRow, count: int) -> QToolButton:
         """A button removing the last `count` points bought (if there are as
         many)."""
-        button = QToolButton()
-        button.setObjectName("statStep")
-        button.setText(f"{MINUS}{count}")
-        button.setAccessibleName(f"{stat.title}: {count} less")
-        button.setToolTip(f"Remove the last {_points(count)} bought.")
+        button = stat_step(-count, f"{stat.title}: {count} less")
+        button.setToolTip(f"Remove the last {points_text(count)} bought.")
         last = stat.indexes[-count:]
         button.setEnabled(len(stat.indexes) >= count)
         button.clicked.connect(lambda: self.remove.emit(last))
@@ -483,14 +471,11 @@ class SkillPage(QScrollArea):
 
     def _more(self, stat: StatRow, count: int) -> QToolButton:
         """A button buying `count` more points, with their total price."""
-        button = QToolButton()
-        button.setObjectName("statStep")
-        button.setText(f"+{count}")
-        button.setAccessibleName(f"{stat.title}: {count} more")
+        button = stat_step(count, f"{stat.title}: {count} more")
         total = stat.cost_of(count)
         button.setEnabled(total is not None)
         if total is not None:
-            button.setToolTip(f"Buy {_points(count)}: {total} CP.")
+            button.setToolTip(f"Buy {points_text(count)}: {total} CP.")
 
         wanted = [Buy(purchase=stat.purchase())] * count
         button.clicked.connect(lambda: self.buy.emit(wanted))
@@ -538,32 +523,6 @@ def _levelled(ladders: list[Ladder]) -> bool:
     )
 
 
-def _rule() -> QFrame:
-    """A faint line between two rows."""
-    rule = QFrame()
-    rule.setObjectName("rowRule")
-    rule.setFixedHeight(1)
-    return rule
-
-
-def _name(title: str, note: str | None, locked: str | None = None) -> QLabel:
-    """A ladder's name, with its cost formula under it (muted) if it has one, and
-    why it's locked if it is (`locked_reason`)."""
-    muted = QApplication.palette().color(QPalette.ColorRole.PlaceholderText).name()
-    lines = [escape(title)]
-    lines += [note] if note is not None else []
-    lines += [f"Locked: {escape(locked)}"] if locked is not None else []
-    under = "<br>".join(
-        f"<span style='color:{muted}; font-weight:400'>{line}</span>"
-        for line in lines[1:]
-    )
-    label = QLabel("<br>".join([lines[0], under]) if under else lines[0])
-    label.setObjectName("ladderName")
-    label.setWordWrap(True)
-    label.setMaximumWidth(NAME_WIDTH)
-    return label
-
-
 def locked_reason(ladder: Ladder) -> str | None:
     """Why a ladder can't be gone up, said once beside its name: the first block of
     its lowest step not owned, if that's locked other than by Rank (its steps then
@@ -576,11 +535,6 @@ def locked_reason(ladder: Ladder) -> str | None:
     return step.blocks[0]
 
 
-def _points(count: int) -> str:
-    """A count of points (e.g. "1 point", "3 points")."""
-    return f"{count} point{'s' if count != 1 else ''}"
-
-
 def _free_line(step: Step) -> str:
     """Whose free skill a step taken free is (e.g. "Furs/Leather Proficiency: free
     from the Wardens.")."""
@@ -588,20 +542,10 @@ def _free_line(step: Step) -> str:
 
 
 def _status_property(ladder: Ladder, index: int) -> str:
-    """The style a step's button takes: owned, next (the lowest not owned), locked,
-    or available."""
-    step = ladder.steps[index]
-    if step.owned:
-        return "owned"
-
-    if step.status is StepStatus.LOCKED:
-        return "locked"
-
-    if not any(s.owned for s in ladder.steps):  # not started: nothing is next
-        return "available"
-
-    first = next((i for i, s in enumerate(ladder.steps) if not s.owned), None)
-    return "next" if index == first else "available"
+    """The style a step's button takes (`rung_status`)."""
+    owned = [s.owned for s in ladder.steps]
+    locked = [s.status is StepStatus.LOCKED for s in ladder.steps]
+    return rung_status(owned, locked, index)
 
 
 def _tooltip(ladder: Ladder, index: int) -> str:
