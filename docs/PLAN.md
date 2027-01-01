@@ -189,6 +189,35 @@ officer titles.
 doesn't show the Fetch / Spirit Guide yet, and a Witch Doctor's change of school
 (`ChangeSchool`, R138) has no control (the engine supports it).
 
+**Engine features the GUI can't edit** (user, 2027-01-01, reviewed one by one). The
+engine and save files support them; the GUI can show, move or remove such events but
+not make or change them.
+- *Next (to build):*
+  - A **Kingdom Favour tab** in the left panel: Favour given or withheld
+    (`AdjustFavour`, R133), spending it on any of the 8 boons (`SpendFavour`), and a
+    Hero Ability granted by a GM (`GainHeroAbility`).
+  - **Adjustments** (`Adjustment`): Ref-agreed CP, with "counts for Rank" and a note.
+  - **Lasting stat changes** (`ChangeStat`): Death Threshold or maximum Life, with the
+    reason (resurrection, Talisman, Soul Rip / Steal, other) and a note.
+  - **A Druid's tree name** in their title (`NameTitle`, R146).
+  - **An agreed cost** on a purchase (`Buy.cost_override`), with a note.
+  - **Summon Undead Servant paid in Death Threshold** (`Buy.sacrifice_death_threshold`,
+    R131).
+  - **Editing any event's note** (History).
+- *Later:* spending MP at the Rank's rate (`SpendMP`; the CP-earned total stands in);
+  refocusing the Favoured Weapon (`Refocus`, R17); Spiritual Influences
+  (`GainInfluence` / `UseInfluence` / `RemoveInfluence`, R134); a later change of Path
+  (`ChangePath`); a Witch Doctor's change of school (`ChangeSchool`, above);
+  player-created castings (`GainCreatedCasting`, R148 / R151); a guild reduction's
+  condition confirmed (`Buy.condition_met`, R152: Temple of Chaos members pay the full
+  price in the GUI meanwhile); a Ref-agreed free skill (`GrantFree` from
+  `FreeSource.OTHER`).
+- *Not needed in the GUI* (save file by hand if ever): dated CP earned (`EarnCP`, beyond
+  the joining CP the GUI adds; see "No game tracking"); CP spent on something unpriced
+  (`SpendCP`); removed purchases (`RemovePurchases`: Rebirth, other); a background chosen
+  after creation (`ChooseBackground`); a second or later Undead Servant
+  (`CastingPurchase.instance` > 1).
+
 **Not built, from the examples register** (2026-12-27): castings' calls boosted by half
 the caster's Willpower ("Willpower Spells/Miracles", 797; any casting with the Willpower
 type, not a guild ability) and by a Talisman / Holy Symbol ("Using Talismans/Holy Symbols
