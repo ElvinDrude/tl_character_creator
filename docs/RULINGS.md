@@ -620,6 +620,13 @@ From the questions on player-created spells and miracles (M4b step 5).
   Priest option, Mages a Mage option, Scouts and Warriors any. A Priest/Mage multi-class
   still makes only one choice.
   - Pages: Defenders (518). Applied in: `src/tl_character_creator/data/curated/guilds/wardens.yaml`.
+- **R249** — The Priest healing bonus also covers Mass Heal Wounds and Mass Heal Life,
+  though the page's list of healing miracles leaves them out (an exception to R54's
+  literal reading): they're healing miracles, each built on the Heal it's listed beside.
+  - Pages: Defenders (518, "The Wardens", Bonuses); Order (239), Life (493). Date:
+    2027-01-01 (user, from a tester's bug report). Applied in:
+    `src/tl_character_creator/data/curated/guilds/wardens.yaml`,
+    `tests/engine/test_pricing.py` (`test_warden_healing_bonus_covers_mass_heals`).
 
 ### Joining and leaving
 

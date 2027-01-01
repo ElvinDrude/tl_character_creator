@@ -302,6 +302,8 @@ warning shows in the findings after.
   cheapest for the wish-list, and shows which choice it assumed. Free values (a weapon
   chain, the Towers' specialised chain) are tried only for chains / skills on the wish list
   (user, 2026-12-25).
+- **Wardens' Priest healing bonus** (R249, 2027-01-01, first tester bug report): it covers
+  Mass Heal Wounds and Mass Heal Life too, though the page doesn't list them.
 - **Planner design (user, 2026-12-25):** each combination is a replayed timeline, so the
   same rules apply as for a real character (engine-only pricing may turn out to be enough
   later). The character has just enough CP for the list by default, or a target Rank. The

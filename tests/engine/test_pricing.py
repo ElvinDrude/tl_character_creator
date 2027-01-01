@@ -325,6 +325,29 @@ def test_order_surcharge_cancelled_by_temple(engine: CostEngine) -> None:
     assert cost(engine, spell("Order", "Heal Wounds 4"), justice) == 2
 
 
+def test_warden_healing_bonus_covers_mass_heals(engine: CostEngine) -> None:
+    """R249: the Wardens' Priest healing bonus also covers Mass Heal Wounds and Mass
+    Heal Life, though the page's list leaves them out: their first entries are level 5
+    (12 CP), learnt as level 4 (10 CP); the defensive bonus doesn't cover them."""
+
+    def warden(option: str) -> PricingContext:
+        """A Human Priest of Life in the Wardens with this casting bonus."""
+        return PricingContext(
+            race="Human",
+            classes=["Priest"],
+            casting_order={"Life": 0, "Order": 0},
+            guild=guild("Wardens", warden_casting_bonus=[option]),
+        )
+
+    healing, defensive = warden("Priest healing"), warden("Priest defensive")
+    mass_heals = [
+        spell("Life", "Mass Heal Life 4"),
+        spell("Order", "Mass Heal Wounds 4"),
+    ]
+    assert [cost(engine, m, healing) for m in mass_heals] == [10, 10]
+    assert [cost(engine, m, defensive) for m in mass_heals] == [12, 12]
+
+
 def test_trap_level_shift(engine: CostEngine) -> None:
     """Bounty Hunters learn Create Trap as a level lower (e.g. level 0 costs 1, level 2
     costs 4)."""
