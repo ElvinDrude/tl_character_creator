@@ -261,6 +261,7 @@ def test_the_creation_cant_be_moved_or_removed(window: MainWindow):
         "Move down": False,
         "Remove": False,
         "Take free": False,
+        "Agreed cost\u2026": False,
         "Note\u2026": True,
     }
 
@@ -523,6 +524,76 @@ def test_a_lasting_change_is_recorded_and_removed(window: MainWindow):
         "Remove change 1, Death Threshold -1 (resurrection): Raised at the spring game",
     ).click()
     assert window.session.replay.state.stat_changes == []
+
+
+def test_history_sets_and_clears_an_agreed_cost(window: MainWindow):
+    """Agreed cost... on a purchase shows the rules' price, sets the agreed one and
+    why (R1), and Use the rules' price takes it off; the CP column and the title
+    follow."""
+    step_button(window, "Ambidexterity").click()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    history.select(1)
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    assert buttons["Agreed cost\u2026"].isEnabled()
+    buttons["Agreed cost\u2026"].click()
+    sheet = window.dialog
+    assert sheet is not None
+    said = [x.text() for x in sheet.findChildren(QLabel)]
+    assert any(t.startswith("By the rules, it costs 10 CP here.") for t in said)
+    assert not sheet.button("Use the rules' price").isEnabled()
+    cost = sheet.findChild(QSpinBox)
+    why = sheet.findChild(QLineEdit)
+    assert cost is not None and why is not None and cost.value() == 10
+    sheet.button("Save").click()  # the rules' price: no agreed cost
+    assert history.column("Event")[1] == "Bought Ambidexterity"
+    buttons["Agreed cost\u2026"].click()
+    sheet = window.dialog
+    assert sheet is not None
+    cost = sheet.findChild(QSpinBox)
+    why = sheet.findChild(QLineEdit)
+    assert cost is not None and why is not None
+    cost.setValue(5)
+    why.setText("Half cost, from the Baron")
+    sheet.button("Save").click()
+    assert history.column("CP")[1] == "5"
+    assert history.column("Event")[1] == "Bought Ambidexterity (agreed cost)"
+    buttons["Agreed cost\u2026"].click()
+    sheet = window.dialog
+    assert sheet is not None
+    sheet.button("Use the rules' price").click()
+    assert history.column("CP")[1] == "10"
+    assert window.session.character.events[1].note == "Half cost, from the Baron"
+
+
+def test_an_agreed_cost_keeps_its_event_selected(window: MainWindow):
+    """Use the rules' price on a Mana point at an agreed cost joins it to the run
+    before it: that run stays selected, not the event now on its row number (a
+    Remove there took the wrong one). A run of points offers its last point."""
+    mana = Buy(purchase=StatPurchase(stat=Stat.MANA))
+    agreed = mana.model_copy(update={"cost_override": 0})
+    window.session.add(mana, mana, agreed, skill("Ambidexterity"))
+    window.refresh()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    history.select(2)  # the agreed point
+    buttons["Agreed cost\u2026"].click()
+    sheet = window.dialog
+    assert sheet is not None
+    sheet.button("Use the rules' price").click()
+    assert history.column("Event")[1] == "Bought 3 mana points"
+    assert history.selected() == 1
+    buttons["Agreed cost\u2026"].click()  # the run: its last point
+    sheet = window.dialog
+    assert sheet is not None
+    assert sheet.title == "Agreed cost: mana point"
+    cost = sheet.findChild(QSpinBox)
+    assert cost is not None
+    cost.setValue(1)
+    sheet.button("Save").click()
+    events = window.session.character.events
+    assert isinstance(events[3], Buy) and events[3].cost_override == 1
 
 
 def test_the_guilds_are_listed_alphabetically_with_defender_branches_named(

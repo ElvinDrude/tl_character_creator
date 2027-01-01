@@ -423,6 +423,10 @@ class HistoryRow(FrozenModel):
     can_take_free: bool = False
     """A skill bought with CP, or granted free for another reason, which may be one
     of its guild's free skills (`Session.take_free` checks)."""
+    can_agree_cost: bool = False
+    """A purchase bought with CP and priced (not refunded by a rules change, nor of
+    an unknown name), which may be at a cost agreed with the Character Ref
+    (`Buy.cost_override`, R1); a run of points offers its last."""
     can_note: bool = True
     """Its note can be changed: not the Guild Rank's CP earned since joining, which
     their note tells apart (`Session.set_note`)."""
@@ -443,6 +447,9 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
     points of the same stat bought one after another with the same note share a
     row (`titles`: the events', if worked out already)."""
     titles = titles if titles is not None else _titles(replay)
+    priced = {owned.index for owned in replay.state.owned}
+    """The events whose purchase the replay priced and owns (not refunded by a
+    rules change, nor of an unknown name: an agreed cost wouldn't apply)."""
     rows: list[HistoryRow] = []
     spent = 0
     for result in replay.results:
@@ -464,6 +471,7 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
                     "cost": last.cost + result.cost,
                     "spent": spent,
                     "counts": dict(Counter(last.counts) + counts),
+                    "can_agree_cost": result.index in priced,  # (its last point)
                 }
             )
             continue
@@ -477,8 +485,9 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
                 counts=dict(counts),
                 note=result.event.note,
                 can_take_free=can_take_free(result.event)
-                and (result.cost > 0 or isinstance(result.event, GrantFree)),
+                and (result.cost > 0 or _free_or_agreed(result.event)),
                 can_note=not is_joining_cp(result.event),
+                can_agree_cost=isinstance(result.event, Buy) and result.index in priced,
             )
         )
 
@@ -486,11 +495,24 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
 
 
 def _stat_bought(event: Event) -> ThresholdStat | None:
-    """The stat a point of which the event buys, if it buys one."""
-    if isinstance(event, Buy) and isinstance(event.purchase, StatPurchase):
+    """The stat a point of which the event buys, if it buys one (at the rules'
+    price: a point at an agreed cost has a row of its own, not hidden in a run)."""
+    if (
+        isinstance(event, Buy)
+        and isinstance(event.purchase, StatPurchase)
+        and event.cost_override is None
+    ):
         return event.purchase.stat
 
     return None
+
+
+def _free_or_agreed(event: Event) -> bool:
+    """A free skill, or one bought at an agreed cost (e.g. 0 CP): either may still
+    be taken as the guild's free skill, whatever it cost."""
+    return isinstance(event, GrantFree) or (
+        isinstance(event, Buy) and event.cost_override is not None
+    )
 
 
 def _row_stat(row: HistoryRow, replay: Replay) -> ThresholdStat | None:
@@ -529,7 +551,8 @@ def event_title(event: Event) -> str:
             guild = f", in the {event.joins.guild}" if event.joins else ""
             return f"Created: {event.race} {' / '.join(event.classes)}{guild}"
         case Buy():
-            return f"Bought {purchase_name(event.purchase)}"
+            agreed = " (agreed cost)" if event.cost_override is not None else ""
+            return f"Bought {purchase_name(event.purchase)}{agreed}"
         case GrantFree():
             return f"Given {purchase_name(event.purchase)} ({event.source})"
         case JoinGuild():

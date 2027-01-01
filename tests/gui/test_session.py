@@ -153,6 +153,48 @@ def test_notes_loaded_with_a_newline_are_the_same_notes(
     assert replays == []
 
 
+def test_an_agreed_cost_is_set_and_the_rules_price_known(replayer: Replayer):
+    """An agreed cost replaces a purchase's price (R1); the rules' price is still
+    known; None goes back to it; only a purchase takes one."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(100)
+    session.add(skill("Ambidexterity"))
+    session.set_agreed_cost(1, 5, "  From the Baron ")
+    assert session.replay.results[1].cost == 5
+    assert session.character.events[1].note == "From the Baron"
+    assert session.rules_price(1) == 10
+    session.set_agreed_cost(1, None, "From the Baron")
+    assert session.replay.results[1].cost == 10
+    session.set_agreed_cost(1, 10, None)  # agreed at the rules' price: kept
+    kept = session.character.events[1]
+    assert isinstance(kept, Buy) and kept.cost_override == 10
+    with pytest.raises(ValueError, match="isn't a purchase"):
+        session.set_agreed_cost(0, 5, None)
+
+
+def test_an_agreed_costs_note_alone_isnt_replayed(
+    replayer: Replayer, monkeypatch: pytest.MonkeyPatch
+):
+    """Changing only why a cost was agreed prices nothing, so the timeline isn't
+    replayed (as a note's change)."""
+    session = Session.new(replayer, "Wren", "Human", ["Warrior"])
+    session.set_cp_earned(100)
+    session.add(skill("Ambidexterity"))
+    session.set_agreed_cost(1, 5, "From the Baron")
+    replays: list[object] = []
+    replay = Replayer.replay
+
+    def counted(self: Replayer, character: Character) -> Replay:
+        """Replay, counting."""
+        replays.append(character)
+        return replay(self, character)
+
+    monkeypatch.setattr(Replayer, "replay", counted)
+    session.set_agreed_cost(1, 5, "Half cost, from the Baron")
+    assert replays == []
+    assert session.character.events[1].note == "Half cost, from the Baron"
+
+
 def test_renaming_can_be_undone(replayer: Replayer):
     """A new name is a change like any other."""
     session = Session.new(replayer, "Wren", "Human", ["Warrior"])
