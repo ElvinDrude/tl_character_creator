@@ -1,5 +1,5 @@
 """Titles on the sheet: by Guild Rank, the Towers' mage names, a Druid's chosen name,
-and no Artisan title (R146, R147)."""
+and no Artisan title (R146, R147, R250)."""
 
 from tests.helpers import play
 from tl_character_creator.character import (
@@ -105,6 +105,28 @@ def test_a_druid_name_before_guild_rank_10_needs_approval(replayer: Replayer) ->
         replayer, DRUID.model_copy(update={"cp": 100}), NameTitle(name="Storm")
     )
     assert findings(at_ten, 1) == []
+
+
+def test_a_druid_chooses_the_name_once(replayer: Replayer, engine: CostEngine) -> None:
+    """The name is chosen once in a membership (R250): a second is blocked and the
+    first stays; a Druid who leaves and joins again chooses afresh."""
+    again = play(
+        replayer, DRUID, EarnCP(cp=100), NameTitle(name="Oak"), NameTitle(name="Elm")
+    )
+    assert findings(again, 3) == [(CharacterCheck.TITLE, Severity.BLOCK)]
+    assert character_sheet(again.state, engine).title == "Oak Druid"
+    rejoined = play(
+        replayer,
+        DRUID,
+        EarnCP(cp=100),
+        NameTitle(name="Oak"),
+        LeaveGuild(),
+        JoinGuild(guild="Druids"),
+        EarnCP(cp=120),  # Guild Rank 12 again
+        NameTitle(name="Elm"),
+    )
+    assert findings(rejoined, 6) == []
+    assert character_sheet(rejoined.state, engine).title == "Elm Druid"
 
 
 def test_other_titles_take_no_name(replayer: Replayer) -> None:

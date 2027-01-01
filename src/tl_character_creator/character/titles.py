@@ -4,7 +4,8 @@
   Rank 50 and Arch Wizard above Guild Rank 50"), with the Towers' mage name for the
   primary school ("High Pyromancer"; Magic page, Types of Mage);
 - a Defender's branch and highest group title ("Guard Sergeant"; see `ranks`);
-- a name the character takes in the title (Druids: "Oak Druid"), free text (R146).
+- a name the character takes in the title (Druids: "Oak Druid"), free text (R146),
+  chosen once in a membership (R250).
 
 Left out: Artisan titles until items are modelled (R147), and Knights of the Kingdom
 and noble titles, which no character has achieved (R144).
@@ -38,11 +39,16 @@ def guild_title(state: CharacterState, engine: CostEngine) -> str | None:
 def name_title(
     event: NameTitle, state: CharacterState, engine: CostEngine
 ) -> list[EventFinding]:
-    """Take a name in the guild title: blocked if the title takes none, a warning to
+    """Take a name in the guild title: blocked if the title takes none or one has
+    been taken already in this membership (it's chosen once, R250), a warning to
     approve before the Guild Rank it's taken from."""
     effect = _title_effect(state, engine)
     if state.guild is None or effect is None or effect.named_from_guild_rank is None:
         return [block(CharacterCheck.TITLE, "the guild title takes no chosen name")]
+
+    if state.guild.title_name is not None:
+        message = f"the name in the title was chosen already ({state.guild.title_name})"
+        return [block(CharacterCheck.TITLE, message)]
 
     state.guild.title_name = event.name
     guild_rank = state.guild_rank or 1
@@ -54,6 +60,13 @@ def name_title(
         return [warning(CharacterCheck.TITLE, message)]
 
     return []
+
+
+def title_takes_name(state: CharacterState, engine: CostEngine) -> bool:
+    """Whether the current guild's title takes a name of the character's choosing
+    (Druids: "Oak Druid"), at whatever Guild Rank."""
+    effect = _title_effect(state, engine)
+    return effect is not None and effect.named_from_guild_rank is not None
 
 
 def _title_effect(state: CharacterState, engine: CostEngine) -> Title | None:

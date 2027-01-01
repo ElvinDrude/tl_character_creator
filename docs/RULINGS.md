@@ -682,6 +682,13 @@ From the questions on titles (M4b step 5).
   - Pages: Druids (488). Date: 2026-12-25. Applied in:
     `src/tl_character_creator/character/titles.py`,
     `src/tl_character_creator/data/curated/guilds/druids.yaml`.
+- **R250** — A Druid chooses the name in their title once ("they can choose a
+  particular tree"): it can't be changed later in the same membership (a second name
+  is blocked). Basics' Change... corrects the name recorded, in its place on the
+  timeline.
+  - Pages: Druids (488, "Tree"). Date: 2027-01-01 (user). Applied in:
+    `src/tl_character_creator/character/titles.py`,
+    `src/tl_character_creator/gui/session.py` (`Session.set_title_name`).
 - **R147** — Artisans get no title until item creation is modelled (the titles go by the
   best item made).
   - Pages: Artisans (347). Date: 2026-12-25. Applied in:

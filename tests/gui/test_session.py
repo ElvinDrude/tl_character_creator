@@ -184,6 +184,41 @@ def test_the_cp_earned_since_joining_keep_their_note(replayer: Replayer):
     assert session.replay.state.cp_total == 205
 
 
+def test_the_name_in_the_title_is_taken_once_and_corrected_in_place(
+    replayer: Replayer,
+):
+    """A Druid's name in the title is taken at the end of the timeline; chosen once
+    (R250), a new name corrects it where it is, the same one changes nothing, and
+    blank takes it off. A name taken in an earlier membership isn't the current
+    one's."""
+    session = Session.new(replayer, "Wren", "Human", ["Priest"])
+    session.set_path("Nature")
+    session.set_cp_earned(200)
+    session.join_guild(GuildJoining(guild="Druids"), from_creation=True)
+    session.set_title_name(" Oak ")
+    session.add(EarnCP(cp=5))
+    assert session.title_named_at == 1
+    session.set_title_name("Elm")
+    assert [type(e).__name__ for e in session.character.events] == [
+        "Created",
+        "NameTitle",
+        "EarnCP",
+    ]
+    assert session.replay.state.guild is not None
+    assert session.replay.state.guild.title_name == "Elm"
+    undo_depth = len(session._undo)  # pyright: ignore[reportPrivateUsage]
+    session.set_title_name("Elm")
+    assert len(session._undo) == undo_depth  # pyright: ignore[reportPrivateUsage]
+    session.join_guild(GuildJoining(guild="Druids"), from_creation=False)
+    assert session.title_named_at is None
+    session.set_title_name("Ash")
+    assert session.title_named_at == len(session.character.events) - 1
+    session.set_title_name("  ")
+    assert session.title_named_at is None
+    assert session.replay.state.guild is not None
+    assert session.replay.state.guild.title_name is None
+
+
 def test_saving_then_opening_gives_the_same_character(
     replayer: Replayer, tmp_path: Path
 ):

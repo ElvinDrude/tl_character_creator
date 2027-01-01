@@ -12,6 +12,7 @@ from tl_character_creator.character import (
     JoinGuild,
     LeaveGuild,
     MakeChoice,
+    NameTitle,
     Replayer,
     SpendCP,
 )
@@ -88,6 +89,7 @@ def test_event_titles():
     assert event_title(skill("Ambidexterity")) == "Bought Ambidexterity"
     assert event_title(EarnCP(cp=10)) == "Earned 10 CP"
     assert event_title(SpendCP(cp=4, note="old skill")) == "Spent 4 CP: old skill"
+    assert event_title(NameTitle(name="Oak")) == "Took the name Oak in the title"
 
 
 def test_approved_warnings_are_listed_apart(replayer: Replayer, engine: CostEngine):

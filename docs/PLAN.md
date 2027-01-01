@@ -199,7 +199,10 @@ not make or change them.
   - **Adjustments** (`Adjustment`): Ref-agreed CP, with "counts for Rank" and a note.
   - **Lasting stat changes** (`ChangeStat`): Death Threshold or maximum Life, with the
     reason (resurrection, Talisman, Soul Rip / Steal, other) and a note.
-  - **A Druid's tree name** in their title (`NameTitle`, R146).
+  - ~~**A Druid's tree name** in their title (`NameTitle`, R146)~~: done (2027-01-01).
+    Basics has a Title row (every guild's title held) with Name... / Change... when the
+    title takes a name. Chosen once (R250): Change... corrects it in place, blank
+    takes it off; a second name on the timeline is blocked.
   - **An agreed cost** on a purchase (`Buy.cost_override`), with a note.
   - **Summon Undead Servant paid in Death Threshold** (`Buy.sacrifice_death_threshold`,
     R131).

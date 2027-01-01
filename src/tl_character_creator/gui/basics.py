@@ -101,6 +101,8 @@ class BasicsPage(QWidget):
     """An officer's style is picked (the choice's id, and the option)."""
     companion_change = Signal(object)
     """A change to the Fetch / Spirit Guide is asked for (its `CompanionChange`)."""
+    change_title_name = Signal()
+    """Ask for the name taken in the guild title (a Druid's tree)."""
 
     def __init__(self, backgrounds: list[str]) -> None:
         """An empty page offering these backgrounds."""
@@ -127,6 +129,15 @@ class BasicsPage(QWidget):
         guild_row.addWidget(self._change)
         guild_row.addStretch(1)
         self._guild_rank = _number("Guild Rank", self.guild_rank.emit)
+        self._title = QLabel()
+        self._title.setAccessibleName("Title")
+        self._name_title = QPushButton(f"Name{ELLIPSIS}")
+        self._name_title.setAccessibleName("Name in title")
+        self._name_title.clicked.connect(self.change_title_name.emit)
+        title_row = QHBoxLayout()
+        title_row.addWidget(self._title)
+        title_row.addWidget(self._name_title)
+        title_row.addStretch(1)
         self._earned = _number("CP earned", self.cp_earned.emit, top=100_000)
         form = QFormLayout()
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
@@ -137,6 +148,7 @@ class BasicsPage(QWidget):
         form.addRow("Path", self._path)
         form.addRow("Guild", guild_row)
         form.addRow("Guild Rank", self._guild_rank)
+        form.addRow("Title", title_row)
         form.addRow("CP earned", self._earned)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 16)
@@ -261,10 +273,24 @@ class BasicsPage(QWidget):
         _show_number(self._guild_rank, shown.guild_rank or 1, 1, max(1, shown.rank))
         # a class section's pick makes it a membership, but there's no joining
         self._guild_rank.setEnabled(shown.guild is not None and section is None)
+        self._show_title(shown)
         _show_number(self._earned, shown.cp_earned, least_cp, 100_000)
         self._show_choices(choices)
         self._show_ranks(ranks)
         self._show_companion(companion)
+
+    def _show_title(self, shown: Summary) -> None:
+        """The guild title held, with Name... (or Change..., once named) when it takes
+        a name of the character's choosing (a Druid's tree: chosen once, R250)."""
+        self._title.setText(shown.title or "None")
+        self._name_title.setVisible(shown.title_takes_name)
+        named = shown.title_name is not None
+        self._name_title.setText(f"{'Change' if named else 'Name'}{ELLIPSIS}")
+        self._name_title.setToolTip(
+            "Correct the name taken in the title (it's chosen once)"
+            if named
+            else "Take a name in the title (e.g. a Druid's tree: Oak Druid)"
+        )
 
     def _show_ranks(self, ranks: GroupRanksView | None) -> None:
         """The guild group's ranks (a Defender's): the title held, with a button
