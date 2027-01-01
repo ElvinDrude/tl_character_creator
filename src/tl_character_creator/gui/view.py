@@ -11,6 +11,8 @@ from ..character import (
     AdjustFavour,
     Adjustment,
     Buy,
+    ChangeReason,
+    ChangeStat,
     Character,
     Created,
     EarnCP,
@@ -19,6 +21,7 @@ from ..character import (
     GrantFree,
     ImproveCompanion,
     JoinGuild,
+    LastingStat,
     LeaveGuild,
     MakeChoice,
     NameTitle,
@@ -38,7 +41,7 @@ from ..rules.characters import rank_shown
 from ..rules.companions import POINT_ABILITIES, CompanionAbility
 from ..rules.frozen import FrozenModel
 from ..rules.guilds import DEFENDERS, Guild
-from ..rules.stats import ThresholdStat
+from ..rules.stats import Stat, ThresholdStat
 from .guild_choices import choice_label, pick_text
 from .session import can_take_free, guilds_after, is_joining_cp
 
@@ -79,12 +82,14 @@ class AdjustmentLine(FrozenModel):
     note: str | None
     index: int
     """Its event, to take it off."""
+    applied: bool
+    """Applied: not blocked (e.g. towards Rank, it took CP earned below 0: R253)."""
 
     @property
     def text(self) -> str:
         """The adjustment in words (e.g. "+7 CP, bonus (not towards Rank)")."""
         kind = "towards Rank" if self.counts_for_rank else "bonus (not towards Rank)"
-        return f"{self.cp:+d} CP, {kind}"
+        return f"{self.cp:+d} CP, {kind}" + ("" if self.applied else ", not applied")
 
 
 def adjustment_lines(replay: Replay) -> list[AdjustmentLine]:
@@ -95,10 +100,78 @@ def adjustment_lines(replay: Replay) -> list[AdjustmentLine]:
             counts_for_rank=event.counts_for_rank,
             note=event.note,
             index=result.index,
+            applied=not result.blocked,
         )
         for result in replay.results
         if isinstance(event := result.event, Adjustment)
     ]
+
+
+def capitalised(text: str) -> str:
+    """Text with its first letter a capital, the rest as it is (`str.capitalize`
+    lowered the rest: "Death threshold")."""
+    return text[:1].upper() + text[1:]
+
+
+REASON_NAMES = {
+    ChangeReason.RESURRECTION: "resurrection",
+    ChangeReason.TALISMAN: "Talisman / Holy Symbol",
+    ChangeReason.SOUL_RIP: "Soul Rip",
+    ChangeReason.SOUL_STEAL: "Soul Steal",
+    ChangeReason.UNDEAD_SERVANT: "Summon Undead Servant",
+    ChangeReason.OTHER: "other",
+}
+"""Why a lasting change happened, in words."""
+
+LASTING_STAT_NAMES: dict[LastingStat, str] = {
+    Stat.DEATH_THRESHOLD: "Death Threshold",
+    Stat.LIFE: "maximum Life",
+}
+"""The stats a lasting change can be to, in words."""
+
+
+class ChangeLine(FrozenModel):
+    """A lasting change to Death Threshold or maximum Life, as Basics lists it."""
+
+    stat: LastingStat
+    amount: int
+    reason: ChangeReason
+    note: str | None
+    index: int | None
+    """Its event, to take it off (None: it goes with a purchase, e.g. Summon Undead
+    Servant's Life, taken when it's bought)."""
+
+    @property
+    def text(self) -> str:
+        """The change in words (e.g. "Death Threshold -1 (resurrection)")."""
+        return change_text(self.stat, self.amount, self.reason)
+
+
+def change_text(stat: LastingStat, amount: int, reason: ChangeReason) -> str:
+    """A lasting change in words, as Basics and History say it (e.g. "Maximum Life -3
+    (Summon Undead Servant)")."""
+    name = capitalised(LASTING_STAT_NAMES[stat])
+    return f"{name} {amount:+d} ({REASON_NAMES[reason]})"
+
+
+def change_lines(replay: Replay) -> list[ChangeLine]:
+    """The character's lasting changes, in timeline order: those recorded (which
+    can be taken off), and those a purchase made (e.g. an Undead Servant's Life)."""
+    lines: list[ChangeLine] = []
+    for change in replay.state.stat_changes:
+        event = replay.results[change.index].event
+        recorded = isinstance(event, ChangeStat)
+        lines.append(
+            ChangeLine(
+                stat=change.stat,
+                amount=change.amount,
+                reason=change.reason,
+                note=event.note if recorded else None,
+                index=change.index if recorded else None,
+            )
+        )
+
+    return lines
 
 
 def guild_label(guild: Guild) -> str:
@@ -485,6 +558,8 @@ def event_title(event: Event) -> str:
             return f"Spent {spent} Kingdom Favour: {describe_boon(event.boon)}"
         case GainHeroAbility():
             return f"Granted Hero Ability: {event.ability.name}"
+        case ChangeStat():
+            return change_text(event.stat, event.amount, event.reason)
         case ReduceSurcharge():
             at = f" (Guild Rank {event.guild_rank})" if event.guild_rank else ""
             return f"Reduced the {event.casting_list} surcharge{at}"

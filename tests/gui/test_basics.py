@@ -15,10 +15,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from tests.helpers import PATHFINDERS, WARDENS, ritual, skill
+from tests.helpers import PATHFINDERS, WARDENS, play, ritual, skill
 from tl_character_creator.character import (
     Adjustment,
     Buy,
+    ChangeReason,
+    ChangeStat,
+    Created,
     EarnCP,
     FreeSource,
     GrantFree,
@@ -29,11 +32,11 @@ from tl_character_creator.character import (
     Replayer,
     SpendCP,
 )
-from tl_character_creator.engine import StatPurchase
+from tl_character_creator.engine import CastingPurchase, StatPurchase
 from tl_character_creator.gui.basics import NO_BACKGROUND, GuildForm
 from tl_character_creator.gui.history_page import HistoryPage
 from tl_character_creator.gui.session import Session
-from tl_character_creator.gui.view import adjustment_lines
+from tl_character_creator.gui.view import adjustment_lines, change_lines, event_title
 from tl_character_creator.gui.window import MainWindow
 from tl_character_creator.rules import CompanionAbility
 from tl_character_creator.rules.stats import Stat
@@ -428,6 +431,98 @@ def test_adjustment_lines_say_what_each_gives(replayer: Replayer):
         ("+7 CP, bonus (not towards Rank)", "Destiny", 1),
         ("-2 CP, towards Rank", None, 2),
     ]
+
+
+def test_lasting_changes_list_those_recorded_and_a_purchases(replayer: Replayer):
+    """Basics lists each lasting change: one recorded can be taken off (its event),
+    an Undead Servant's Life goes with its purchase (no event of its own). History
+    names a recorded one."""
+    priest = Created(race="Human", classes=["Priest"], cp=300, path="Death")
+    servant = CastingPurchase(casting_list="Death", entry="Summon Undead Servant 1")
+    raised = ChangeStat(
+        stat=Stat.DEATH_THRESHOLD,
+        amount=-1,
+        reason=ChangeReason.RESURRECTION,
+        note="Raised at the spring game",
+    )
+    replay = play(replayer, priest, Buy(purchase=servant), raised)
+    lines = change_lines(replay)
+    assert [(line.text, line.note, line.index) for line in lines] == [
+        ("Maximum Life -1 (Summon Undead Servant)", None, None),
+        ("Death Threshold -1 (resurrection)", "Raised at the spring game", 2),
+    ]
+    assert event_title(raised) == "Death Threshold -1 (resurrection)"
+
+
+def test_the_card_fills_in_minus_one_only_where_the_pages_say(window: MainWindow):
+    """Resurrection and Talisman are -1 Death Threshold (filled in); Soul Steal
+    varies (it may gain), so nothing is filled in; an amount already entered stays
+    (it was reset to -1)."""
+    named_button(window.basics, "Record a lasting change").click()
+    sheet = window.dialog
+    assert sheet is not None
+    boxes = {b.accessibleName(): b for b in sheet.findChildren(QComboBox)}
+    amount = sheet.findChild(QSpinBox)
+    assert amount is not None
+    boxes["Reason"].setCurrentText("Soul Steal")
+    assert amount.value() == 0 and not sheet.button("Add").isEnabled()
+    amount.setValue(1)
+    boxes["Reason"].setCurrentText("Talisman / Holy Symbol")
+    assert amount.value() == 1
+
+
+def test_cp_earned_that_would_block_an_adjustment_is_refused(
+    window: MainWindow, replayer: Replayer
+):
+    """R253: created with 100 CP, -80 towards Rank, then 50 earned (70 in all).
+    Setting CP earned to 10 would create the character with 40, so the -80 would
+    take it below 0 where it stands: refused (it was silently blocked, and CP
+    earned read 90). 80 is fine (created with 110). Basics marks a blocked
+    adjustment "not applied"."""
+    session = window.session
+    session.add(Adjustment(cp=-80, counts_for_rank=True), EarnCP(cp=50))
+    with pytest.raises(ValueError, match="not be applied"):
+        session.set_cp_earned(10)
+
+    assert session.replay.state.cp_total == 70
+    session.set_cp_earned(80)
+    assert session.replay.state.cp_total == 80
+    warrior = Created(race="Human", classes=["Warrior"])  # 20 CP
+    blocked = play(replayer, warrior, Adjustment(cp=-21, counts_for_rank=True))
+    line = adjustment_lines(blocked)[0]
+    assert not line.applied
+    assert line.text == "-21 CP, towards Rank, not applied"
+
+
+def test_a_lasting_change_is_recorded_and_removed(window: MainWindow):
+    """Record a change... starts with no reason (Add off: Enter records nothing
+    unchosen); Resurrection fills in Death Threshold -1; Add records it, listed with
+    its note, and Remove takes it off."""
+    named_button(window.basics, "Record a lasting change").click()
+    sheet = window.dialog
+    assert sheet is not None
+    boxes = {b.accessibleName(): b for b in sheet.findChildren(QComboBox)}
+    amount = sheet.findChild(QSpinBox)
+    why = sheet.findChild(QLineEdit)
+    assert amount is not None and why is not None
+    assert boxes["Reason"].currentIndex() == -1
+    assert not sheet.button("Add").isEnabled()
+    boxes["Reason"].setCurrentText("Resurrection")
+    assert boxes["Stat"].currentText() == "Death Threshold"
+    assert amount.value() == -1 and sheet.button("Add").isEnabled()
+    why.setText("Raised at the spring game")
+    sheet.button("Add").click()
+    assert window.session.character.events[-1] == ChangeStat(
+        stat=Stat.DEATH_THRESHOLD,
+        amount=-1,
+        reason=ChangeReason.RESURRECTION,
+        note="Raised at the spring game",
+    )
+    named_button(
+        window.basics,
+        "Remove change 1, Death Threshold -1 (resurrection): Raised at the spring game",
+    ).click()
+    assert window.session.replay.state.stat_changes == []
 
 
 def test_the_guilds_are_listed_alphabetically_with_defender_branches_named(

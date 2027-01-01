@@ -63,7 +63,7 @@ from .reductions import ReductionsView
 from .session import trimmed
 from .skill_page import STAT_STEPS
 from .step_button import StepButton
-from .view import AdjustmentLine, Summary, guild_label
+from .view import AdjustmentLine, ChangeLine, Summary, guild_label
 
 MOST_CP = 100_000
 """The CP boxes' bound (CP earned, an adjustment): not a rule, just beyond any
@@ -123,6 +123,8 @@ class BasicsPage(QWidget):
     """An event is to go (its index): a guild choice's pick, a CP adjustment."""
     adjust_cp = Signal()
     """The card for a CP adjustment agreed with the Character Ref is asked for."""
+    record_change = Signal()
+    """The card for a lasting change to Death Threshold or Life is asked for."""
     set_amount = Signal(object, int)
     """A number set at any time is set anew (its `GuildChoice`, and the number:
     0 for none)."""
@@ -229,6 +231,27 @@ class BasicsPage(QWidget):
         adjust_row.addWidget(adjust)
         adjust_row.addStretch(1)
         layout.addLayout(adjust_row)
+        layout.addWidget(heading("Lasting changes"))
+        layout.addWidget(
+            muted_label(
+                "Changes to Death Threshold or maximum Life that last: -1 Death "
+                "Threshold for each resurrection, and for each Talisman or Holy "
+                "Symbol made after the second; Soul Rip and Soul Steal. Summon "
+                "Undead Servant's Life is taken when it's bought."
+            )
+        )
+        self._changes = QGridLayout()
+        self._changes.setHorizontalSpacing(12)
+        self._changes.setColumnStretch(1, 1)
+        layout.addLayout(self._changes)
+        record = QPushButton(f"Record a change{ELLIPSIS}")
+        record.setAccessibleName("Record a lasting change")
+        record.setToolTip("A lasting change to Death Threshold or maximum Life")
+        record.clicked.connect(self.record_change)
+        record_row = QHBoxLayout()
+        record_row.addWidget(record)
+        record_row.addStretch(1)
+        layout.addLayout(record_row)
         self._choices_title = QLabel("Guild choices")
         self._choices_title.setObjectName("sectionTitle")
         self._choices = QGridLayout()
@@ -331,6 +354,7 @@ class BasicsPage(QWidget):
         notes: str | None,
         least_cp: int,
         adjustments: list[AdjustmentLine],
+        changes: list[ChangeLine],
         section: str | None,
         choices: list[GuildChoice],
         ranks: GroupRanksView | None = None,
@@ -374,6 +398,7 @@ class BasicsPage(QWidget):
         # (not below 0: a negative adjustment towards Rank made it -50, Rank -1)
         _show_number(self._earned, shown.cp_earned, max(least_cp, 0), MOST_CP)
         self._show_adjustments(adjustments)
+        self._show_changes(changes)
         self._show_choices(choices)
         self._show_reductions(reductions)
         self._show_ranks(ranks)
@@ -394,15 +419,43 @@ class BasicsPage(QWidget):
 
     def _show_adjustments(self, adjustments: list[AdjustmentLine]) -> None:
         """The CP adjustments: each with what it gives, why, and Remove."""
-        empty_layout(self._adjustments)
-        for row, line in enumerate(adjustments):
-            self._adjustments.addWidget(plain_label(line.text), row, 0)
-            self._adjustments.addWidget(muted_label(line.note or ""), row, 1)
+        self._show_lines(
+            self._adjustments,
+            [(line.text, line.note, line.index) for line in adjustments],
+            "adjustment",
+        )
+
+    def _show_changes(self, changes: list[ChangeLine]) -> None:
+        """The lasting changes: each with why, and Remove (not those a purchase
+        made, which go with it)."""
+        self._show_lines(
+            self._changes,
+            [(line.text, line.note, line.index) for line in changes],
+            "change",
+        )
+
+    def _show_lines(
+        self,
+        grid: QGridLayout,
+        lines: list[tuple[str, str | None, int | None]],
+        what: str,
+    ) -> None:
+        """Rows of what a line gives, its note, and Remove taking its event off
+        (named "Remove <what> <n>, <text>: <note>", apart from any like it); a line
+        with no event of its own goes with its purchase."""
+        empty_layout(grid)
+        for row, (text, note, index) in enumerate(lines):
+            grid.addWidget(plain_label(text), row, 0)
+            grid.addWidget(muted_label(note or ""), row, 1)
+            if index is None:
+                grid.addWidget(muted_label("with its purchase"), row, 2)
+                continue
+
             remove = QPushButton("Remove")
-            named = line.text + (f": {line.note}" if line.note else "")
-            remove.setAccessibleName(f"Remove adjustment {row + 1}, {named}")
-            remove.clicked.connect(partial(self.remove_event.emit, line.index))
-            self._adjustments.addWidget(remove, row, 2)
+            named = text + (f": {note}" if note else "")
+            remove.setAccessibleName(f"Remove {what} {row + 1}, {named}")
+            remove.clicked.connect(partial(self.remove_event.emit, index))
+            grid.addWidget(remove, row, 2)
 
     def _show_reductions(self, reductions: ReductionsView | None) -> None:
         """A Circle or Druid member's surcharge reductions: a row per 15 Guild Ranks

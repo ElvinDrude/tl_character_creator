@@ -292,17 +292,29 @@ class Session:
         every purchase is checked against them (an overspend is re-evaluated). CP
         earned later still count, so the creation gets the difference. (MP spent
         later convert at the rate for the new Rank, which may move the total by a
-        point.)"""
+        point.) Too few to leave a negative adjustment towards Rank applied (it
+        would take CP earned below 0 where it stands: R253) is refused."""
         least = self.minimum_cp_earned
         if total < least:
             raise ValueError(f"CP earned must be at least {least} (earned in play)")
 
         created = self._character.created
         cp = total - least
-        if cp != created.cp:
-            self._change(
-                [created.model_copy(update={"cp": cp}), *self._character.events[1:]]
+        if cp == created.cp:
+            return
+
+        events = [created.model_copy(update={"cp": cp}), *self._character.events[1:]]
+        character = self._character.model_copy(update={"events": events})
+        replay = self._replayer.replay(character)
+        if _blocked_adjustments(replay) > _blocked_adjustments(self._replay):
+            raise ValueError(
+                f"with {total} CP earned, a negative adjustment towards Rank would "
+                "take CP earned below 0 where it stands, and not be applied"
             )
+
+        self._undo.append(self._character)
+        self._redo.clear()
+        self._character, self._replay = character, replay
 
     def set_background(self, background: str | None) -> None:
         """Set the background chosen at creation (None: none)."""
@@ -748,6 +760,16 @@ def guilds_after(events: Sequence[Event]) -> list[str | None]:
         found.append(guild)
 
     return found
+
+
+def _blocked_adjustments(replay: Replay) -> int:
+    """How many CP adjustments the replay blocked (R253)."""
+    return sum(
+        1
+        for result in replay.results
+        for finding in result.findings
+        if finding.check == CharacterCheck.ADJUSTMENT
+    )
 
 
 def trimmed(text: str | None) -> str | None:
