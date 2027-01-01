@@ -189,10 +189,18 @@ officer titles.
 doesn't show the Fetch / Spirit Guide yet, and a Witch Doctor's change of school
 (`ChangeSchool`, R138) has no control (the engine supports it).
 
-**Engine features the GUI can't edit** (user, 2027-01-01, reviewed one by one). The
-engine and save files support them; the GUI can show, move or remove such events but
-not make or change them.
+**Engine features the GUI can't edit** (user, 2027-01-01, reviewed one by one; audited
+again the same day, after a tester found the Circle's reduction missing). The engine
+and save files support them; the GUI can show, move or remove such events but not
+make or change them. The second audit checked where the GUI builds each saved model
+and field (not where it names them), every race-table row for each race and class,
+every casting list, and every guild choice: those are all offered.
 - *Next (to build):*
+  - **Surcharge reductions** (`ReduceSurcharge`; a bug): the Circle's School and the
+    Druids' Sect reduction every 15 Guild Ranks can't be taken in the GUI. Basics to
+    list those taken and offer the one due, among the lists learnt from.
+  - **Character notes** (`Character.notes`): free text on the character, neither shown
+    nor edited; a Notes box in Basics.
   - A **Kingdom Favour tab** in the left panel: Favour given or withheld
     (`AdjustFavour`, R133), spending it on any of the 8 boons (`SpendFavour`), and a
     Hero Ability granted by a GM (`GainHeroAbility`).
@@ -222,7 +230,8 @@ not make or change them.
   the joining CP the GUI adds; see "No game tracking"); CP spent on something unpriced
   (`SpendCP`); removed purchases (`RemovePurchases`: Rebirth, other); a background chosen
   after creation (`ChooseBackground`); a second or later Undead Servant
-  (`CastingPurchase.instance` > 1).
+  (`CastingPurchase.instance` > 1); an armour layer's own label (`ArmourDetail.label`,
+  R119; History's notes cover it).
 
 **Not built, from the examples register** (2026-12-27): castings' calls boosted by half
 the caster's Willpower ("Willpower Spells/Miracles", 797; any casting with the Willpower
