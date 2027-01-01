@@ -213,7 +213,10 @@ every casting list, and every guild choice: those are all offered.
     a casting tab's list (Arcane), or its points (R129). Special Tuition opens a
     race-table skill or a chain the character knows (up to three when restricted).
     The example Hero Abilities show their cost and effect text from page 742.
-  - **Adjustments** (`Adjustment`): Ref-agreed CP, with "counts for Rank" and a note.
+  - ~~**Adjustments** (`Adjustment`)~~: done (2027-01-01). Basics lists the CP
+    adjustments (what each gives, towards Rank or bonus, why; Remove), and Adjust
+    CP... adds one: its CP (+ or -), "counts towards Rank" (off unless the Ref says
+    so, R214) and why (R1).
   - **Lasting stat changes** (`ChangeStat`): Death Threshold or maximum Life, with the
     reason (resurrection, Talisman, Soul Rip / Steal, other) and a note.
   - ~~**A Druid's tree name** in their title (`NameTitle`, R146)~~: done (2027-01-01).

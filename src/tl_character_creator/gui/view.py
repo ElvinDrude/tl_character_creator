@@ -70,6 +70,37 @@ class Summary(FrozenModel):
     """Life, Mana, Standing, Death Threshold, Willpower, Toughness, Dexterity."""
 
 
+class AdjustmentLine(FrozenModel):
+    """A CP adjustment agreed with the Character Ref (R1), as Basics lists it."""
+
+    cp: int
+    counts_for_rank: bool
+    """Towards Rank, or bonus CP to spend (R214)."""
+    note: str | None
+    index: int
+    """Its event, to take it off."""
+
+    @property
+    def text(self) -> str:
+        """The adjustment in words (e.g. "+7 CP, bonus (not towards Rank)")."""
+        kind = "towards Rank" if self.counts_for_rank else "bonus (not towards Rank)"
+        return f"{self.cp:+d} CP, {kind}"
+
+
+def adjustment_lines(replay: Replay) -> list[AdjustmentLine]:
+    """The character's CP adjustments, in timeline order."""
+    return [
+        AdjustmentLine(
+            cp=event.cp,
+            counts_for_rank=event.counts_for_rank,
+            note=event.note,
+            index=result.index,
+        )
+        for result in replay.results
+        if isinstance(event := result.event, Adjustment)
+    ]
+
+
 def guild_label(guild: Guild) -> str:
     """A guild as the window shows it: a Defender branch with its group (e.g.
     "Defender - Guards"), any other by its name."""

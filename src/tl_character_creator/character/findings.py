@@ -80,6 +80,9 @@ class CharacterCheck(StrEnum):
     RULES_CHANGE = "rules_change"
     """A purchase naming something a rules change renamed (replayed as the new name)
     or removed (refunded, for the player to edit)."""
+    ADJUSTMENT = "adjustment"
+    """A CP adjustment that can't be applied (towards Rank, it took CP earned below
+    0)."""
     CONDITION = "condition"
     """A cheaper guild price with a condition: offered, or charged once confirmed."""
     TITLE = "title"
