@@ -35,6 +35,7 @@ from ..character import (
     Replay,
     Replayer,
 )
+from ..character.changes import is_undead_servant
 from ..character.inventory import Item
 from ..character.replay import with_approvals
 from ..character.state import purchase_name
@@ -584,6 +585,23 @@ class Session:
             events[index] = event.model_copy(update={"approved": changed})
 
         self._change_unpriced(events)
+
+    def set_servant_payment(self, indexes: Collection[int], in_threshold: bool) -> None:
+        """Pay these Summon Undead Servant levels' Life in Death Threshold, or in
+        Life, as one change (R131; a lot's levels, bought at once, share it: R254,
+        R255)."""
+        events = list(self._character.events)
+        for index in indexes:
+            event = events[index]
+            if not isinstance(event, Buy) or not is_undead_servant(event.purchase):
+                raise ValueError(f"event {index} isn't a Summon Undead Servant level")
+
+            events[index] = event.model_copy(
+                update={"sacrifice_death_threshold": in_threshold}
+            )
+
+        if events != self._character.events:
+            self._change(events)
 
     def set_agreed_cost(self, index: int, cost: int | None, note: str | None) -> None:
         """Set the cost agreed with the Character Ref for purchase `index` (R1; None:

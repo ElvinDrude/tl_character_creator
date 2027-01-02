@@ -47,6 +47,7 @@ from .flow import flow_widget
 from .glyphs import ELLIPSIS
 from .group_ranks import GroupRanksView, OfficerStyle
 from .guild_choices import MOST_AMOUNT, GuildChoice, choice_label
+from .history_page import PAY_IN_LIFE, PAY_IN_THRESHOLD
 from .page_parts import (
     empty_layout,
     heading,
@@ -123,6 +124,9 @@ class BasicsPage(QWidget):
     """An event is to go (its index): a guild choice's pick, a CP adjustment."""
     adjust_cp = Signal()
     """The card for a CP adjustment agreed with the Character Ref is asked for."""
+    servant_payment = Signal(object, bool)
+    """Summon Undead Servant levels are to be paid in Death Threshold (True) or Life
+    (False): their events (`list[int]`: a lot's, R255), and which."""
     record_change = Signal()
     """The card for a lasting change to Death Threshold or Life is asked for."""
     set_amount = Signal(object, int)
@@ -421,7 +425,7 @@ class BasicsPage(QWidget):
         """The CP adjustments: each with what it gives, why, and Remove."""
         self._show_lines(
             self._adjustments,
-            [(line.text, line.note, line.index) for line in adjustments],
+            [(line.text, line.note, line.index, None) for line in adjustments],
             "adjustment",
         )
 
@@ -430,23 +434,39 @@ class BasicsPage(QWidget):
         made, which go with it)."""
         self._show_lines(
             self._changes,
-            [(line.text, line.note, line.index) for line in changes],
+            [
+                (line.text, line.note, line.index, _servant_swap(line))
+                for line in changes
+            ],
             "change",
         )
 
     def _show_lines(
         self,
         grid: QGridLayout,
-        lines: list[tuple[str, str | None, int | None]],
+        lines: list[tuple[str, str | None, int | None, tuple[list[int], bool] | None]],
         what: str,
     ) -> None:
         """Rows of what a line gives, its note, and Remove taking its event off
         (named "Remove <what> <n>, <text>: <note>", apart from any like it); a line
-        with no event of its own goes with its purchase."""
+        with no event of its own goes with its purchase: a Summon Undead Servant
+        level's offers to pay it the other way (its event, and whether it's paid in
+        Death Threshold now)."""
         empty_layout(grid)
-        for row, (text, note, index) in enumerate(lines):
+        for row, (text, note, index, swap) in enumerate(lines):
             grid.addWidget(plain_label(text), row, 0)
             grid.addWidget(muted_label(note or ""), row, 1)
+            if index is None and swap is not None:
+                events, in_threshold = swap
+                label = PAY_IN_LIFE if in_threshold else PAY_IN_THRESHOLD
+                button = QPushButton(label)
+                button.setAccessibleName(f"{label} {row + 1}, {text}")
+                button.clicked.connect(
+                    partial(self.servant_payment.emit, events, not in_threshold)
+                )
+                grid.addWidget(button, row, 2)
+                continue
+
             if index is None:
                 grid.addWidget(muted_label("with its purchase"), row, 2)
                 continue
@@ -1018,6 +1038,15 @@ class GuildForm(QWidget):
             self._form.addRow(choice_label(declared.id), box)
             self._details.append(box)
             self.choices[declared.id] = box
+
+
+def _servant_swap(line: ChangeLine) -> tuple[list[int], bool] | None:
+    """A Summon Undead Servant line's levels (a lot's, R255), and whether they're
+    paid in Death Threshold (its line's stat), if the line is one's."""
+    if not line.servants:
+        return None
+
+    return line.servants, line.stat is Stat.DEATH_THRESHOLD
 
 
 def _buying(ladder: LevelLadder, rung: LevelRung) -> str:

@@ -302,6 +302,18 @@ class StatChange:
 
 
 @dataclass
+class ServantLot:
+    """Summon Undead Servant levels paid in Death Threshold and bought at once (one
+    after another on the timeline: R254): the Life they've needed so far, and the
+    Death Threshold paid for it."""
+
+    last: int
+    """The event of the lot's last level (the next event joins it, or ends it)."""
+    life: int
+    thresholds: int
+
+
+@dataclass
 class CompanionImprovement:
     """CP transferred to the character's Fetch / Spirit Guide (`ImproveCompanion`)."""
 
@@ -391,6 +403,9 @@ class CharacterState:
     )
     influences: list[InfluenceHeld] = field(default_factory=list["InfluenceHeld"])
     stat_changes: list[StatChange] = field(default_factory=list["StatChange"])
+    servant_lot: ServantLot | None = None
+    """The Summon Undead Servant levels last paid in Death Threshold together
+    (R254)."""
     companion: list[CompanionImprovement] = field(
         default_factory=list["CompanionImprovement"]
     )

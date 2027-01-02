@@ -231,8 +231,12 @@ every casting list, and every guild choice: those are all offered.
     the rules' price there and sets the agreed one and why (R1); Use the rules' price
     takes it off, keeping the note as written. A stat point at an agreed cost has a
     History row of its own.
-  - **Summon Undead Servant paid in Death Threshold** (`Buy.sacrifice_death_threshold`,
-    R131).
+  - ~~**Summon Undead Servant paid in Death Threshold**
+    (`Buy.sacrifice_death_threshold`, R131)~~: done (2027-01-01). A bought level is
+    paid in Death Threshold or Life from History or its line in Basics' lasting
+    changes. Levels bought one after another are bought at once: those paid so share
+    it, their Life added up, 1 Death Threshold per 250, the rest lost (R254), whatever
+    the others are paid in; a lot's Basics line pays it all in Life (R255).
   - ~~**Editing any event's note** (History)~~: done (2027-01-01). History's Note...
     sets a row's note (a run of stat points: every point's), shown in a Note column;
     points with different notes no longer share a row. The Guild Rank's "CP earned

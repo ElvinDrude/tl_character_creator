@@ -38,6 +38,7 @@ from .state import (
     CharacterState,
     EventFinding,
     Owned,
+    ServantLot,
     StatChange,
     block,
     note,
@@ -105,40 +106,74 @@ def _threshold_findings(
     return []
 
 
+def is_undead_servant(purchase: Purchase) -> bool:
+    """Whether a purchase is a level of Summon Undead Servant (it takes Life, or
+    Death Threshold, when bought: R131)."""
+    return (
+        isinstance(purchase, CastingPurchase)
+        and chain_name(purchase.entry) == UNDEAD_SERVANT
+    )
+
+
 def servant_sacrifice(
-    event: Buy | GrantFree, index: int, state: CharacterState, engine: CostEngine
+    event: Buy | GrantFree,
+    purchase: Purchase,
+    index: int,
+    state: CharacterState,
+    engine: CostEngine,
 ) -> list[EventFinding]:
     """Take Summon Undead Servant's Life (or Death Threshold) when a level is bought:
-    "the character must sacrifice a further <n> Life Points" (R131)."""
-    purchase = event.purchase
-    if not isinstance(purchase, CastingPurchase):
-        return []
-
-    if chain_name(purchase.entry) != UNDEAD_SERVANT:
+    "the character must sacrifice a further <n> Life Points" (R131). `purchase` is
+    the one owned (e.g. renamed by a rules change), not as saved. Levels bought one
+    after another are bought at once (R254): those paid in Death Threshold share it,
+    whatever the levels among them are paid in (R255)."""
+    if not isinstance(purchase, CastingPurchase) or not is_undead_servant(purchase):
         return []
 
     number = entry_number(purchase.entry)
     life = number if number is not None else 1
-    if isinstance(event, Buy) and event.sacrifice_death_threshold:
-        thresholds = math.ceil(life / LIFE_PER_DEATH_THRESHOLD)
-        _record(
-            index,
-            Stat.DEATH_THRESHOLD,
-            -thresholds,
-            ChangeReason.UNDEAD_SERVANT,
-            state,
-        )
-        return [
-            note(
-                CharacterCheck.STAT_CHANGE,
-                f"{thresholds} Death Threshold sacrificed for {purchase.entry}",
-            ),
-            *_threshold_findings(state, engine),
-        ]
+    lot = state.servant_lot
+    if lot is None or lot.last != index - 1:  # (anything else in between: a new lot)
+        lot = ServantLot(last=index, life=0, thresholds=0)
 
+    if isinstance(event, Buy) and event.sacrifice_death_threshold:
+        return _paid_in_threshold(purchase.entry, life, index, lot, state, engine)
+
+    state.servant_lot = ServantLot(last=index, life=lot.life, thresholds=lot.thresholds)
     _record(index, Stat.LIFE, -life, ChangeReason.UNDEAD_SERVANT, state)
     return [
         note(CharacterCheck.STAT_CHANGE, f"{life} Life sacrificed for {purchase.entry}")
+    ]
+
+
+def _paid_in_threshold(
+    entry: str,
+    life: int,
+    index: int,
+    lot: ServantLot,
+    state: CharacterState,
+    engine: CostEngine,
+) -> list[EventFinding]:
+    """Pay a Summon Undead Servant level's Life in Death Threshold, 1 per 250 Life,
+    with the rest of its `lot` (the levels bought with it, R254): only the Death
+    Threshold the lot now needs more is taken, and what's left over of it is lost to
+    a later purchase."""
+    total = lot.life + life
+    needed = math.ceil(total / LIFE_PER_DEATH_THRESHOLD)
+    more = needed - lot.thresholds
+    state.servant_lot = ServantLot(last=index, life=total, thresholds=needed)
+    if more == 0:
+        message = (
+            f"{entry}'s Life paid with the Death Threshold sacrificed for the levels "
+            f"bought with it ({total} Life in all)"
+        )
+        return [note(CharacterCheck.STAT_CHANGE, message)]
+
+    _record(index, Stat.DEATH_THRESHOLD, -more, ChangeReason.UNDEAD_SERVANT, state)
+    message = f"{more} Death Threshold sacrificed for {entry}"
+    return [
+        note(CharacterCheck.STAT_CHANGE, message),
+        *_threshold_findings(state, engine),
     ]
 
 

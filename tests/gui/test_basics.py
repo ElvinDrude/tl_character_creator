@@ -21,6 +21,7 @@ from tl_character_creator.character import (
     Buy,
     ChangeReason,
     ChangeStat,
+    Character,
     Created,
     EarnCP,
     FreeSource,
@@ -262,6 +263,7 @@ def test_the_creation_cant_be_moved_or_removed(window: MainWindow):
         "Remove": False,
         "Take free": False,
         "Agreed cost\u2026": False,
+        "Pay in Death Threshold": False,
         "Note\u2026": True,
     }
 
@@ -594,6 +596,71 @@ def test_an_agreed_cost_keeps_its_event_selected(window: MainWindow):
     sheet.button("Save").click()
     events = window.session.character.events
     assert isinstance(events[3], Buy) and events[3].cost_override == 1
+
+
+def test_a_servant_level_is_paid_in_death_threshold_from_history_or_basics(
+    qapp: object, replayer: Replayer
+):
+    """A Summon Undead Servant level, bought (its Life taken), can be paid in Death
+    Threshold from History, and back in Life from its line in Basics' lasting
+    changes (R131); levels paid so one after another share it (R254)."""
+    priest = Created(race="Human", classes=["Priest"], cp=300, path="Death")
+    servant = CastingPurchase(casting_list="Death", entry="Summon Undead Servant 1")
+    window = MainWindow(Session(replayer, Character(name="Mort", events=[priest])))
+    window.session.add(Buy(purchase=servant))
+    window.refresh()
+    history = window.findChild(HistoryPage)
+    assert history is not None
+    history.select(1)
+    buttons = {b.text(): b for b in history.findChildren(QPushButton)}
+    pay = buttons["Pay in Death Threshold"]
+    assert pay.isEnabled()
+    pay.click()
+    events = window.session.character.events
+    assert isinstance(events[1], Buy) and events[1].sacrifice_death_threshold
+    assert history.column("Event")[1].endswith("(paid in Death Threshold)")
+    assert pay.text() == "Pay in Life" and history.selected() == 1
+    back = named_button(
+        window.basics, "Pay in Life 1, Death Threshold -1 (Summon Undead Servant)"
+    )
+    back.click()
+    events = window.session.character.events
+    assert isinstance(events[1], Buy) and not events[1].sacrifice_death_threshold
+    with pytest.raises(ValueError, match="isn't a Summon Undead Servant level"):
+        window.session.set_servant_payment([0], True)
+
+
+def test_a_lots_line_pays_the_whole_lot_in_life(qapp: object, replayer: Replayer):
+    """Levels 1, 2 and 4 paid in Death Threshold one after another are one lot: one
+    "Death Threshold -1" line in Basics, whose Pay in Life pays every level in Life
+    (it paid only the first, and the rest still cost 1 Death Threshold: R255)."""
+    priest = Created(race="Human", classes=["Priest"], cp=300, path="Death")
+    levels = [
+        Buy(
+            purchase=CastingPurchase(
+                casting_list="Death", entry=f"Summon Undead Servant {n}"
+            ),
+            sacrifice_death_threshold=True,
+        )
+        for n in (1, 2, 4)
+    ]
+    session = Session(replayer, Character(name="Mort", events=[priest, *levels]))
+    window = MainWindow(session)
+    lines = change_lines(session.replay)
+    assert [(line.text, line.servants) for line in lines] == [
+        ("Death Threshold -1 (Summon Undead Servant)", [1, 2, 3])
+    ]
+    named_button(
+        window.basics, "Pay in Life 1, Death Threshold -1 (Summon Undead Servant)"
+    ).click()
+    events = window.session.character.events[1:]
+    assert not any(isinstance(e, Buy) and e.sacrifice_death_threshold for e in events)
+    stats = window.session.replay.state.stat_changes
+    assert [(c.stat, c.amount) for c in stats] == [
+        (Stat.LIFE, -1),
+        (Stat.LIFE, -2),
+        (Stat.LIFE, -4),
+    ]
 
 
 def test_the_guilds_are_listed_alphabetically_with_defender_branches_named(
