@@ -68,6 +68,9 @@ class GuildChoice(FrozenModel):
     level: int | None = None
     """For a choice whose picks name a level as well as their value (an Amazon's
     Fabled ability): the most it can be now. None for other choices."""
+    same_as: str | None = None
+    """The choice whose pick this one must name (e.g. the Towers' mastered chain: the
+    specialised one): only that value is offered."""
 
 
 def choice_label(choice: str) -> str:
@@ -119,6 +122,7 @@ def guild_choices(replay: Replay, engine: CostEngine, joined: int) -> list[Guild
                 amount=amount,
                 amount_note=note,
                 level=level_cap(choice, state),
+                same_as=choice.same_as,
             )
         )
 

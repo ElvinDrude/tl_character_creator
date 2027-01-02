@@ -6,11 +6,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QSpinBox
 
-from tests.helpers import ANIMAL_DRUIDS, GLADIATORS, casting, play
+from tests.helpers import ANIMAL_DRUIDS, GLADIATORS, casting, castings, play
 from tl_character_creator.character import (
     Created,
     GuildJoining,
     MakeChoice,
+    Replay,
     Replayer,
 )
 from tl_character_creator.engine import CostEngine
@@ -347,3 +348,40 @@ def test_a_levelled_choice_asks_for_its_level(qapp: object, replayer: Replayer):
         choice="amazon_fabled_ability", value=ChoiceValue(text="Camouflage", level=2)
     )
     assert window.session.replay.results[-1].findings == []
+
+
+def test_the_mastered_chain_is_only_the_specialised_one(
+    qapp: object, replayer: Replayer, engine: CostEngine
+):
+    """The Towers' mastered chain offers only the specialised chain (Flame Blade),
+    not another chain known (Fire Dart), so a wrong pick can't be made; before
+    specialising it offers none, and says why."""
+    mage = Created(
+        race="Human", classes=["Mage"], cp=2000, joins=GuildJoining(guild="Towers")
+    )
+    known = [
+        *castings("Fire", *(f"Flame Blade {n}" for n in range(9))),
+        casting("Fire", "Fire Dart 0"),
+    ]
+    specialise = MakeChoice(
+        choice="towers_specialised_chain",
+        value=ChoiceValue(casting_list="Fire", chain="Flame Blade"),
+    )
+
+    def mastery_offers(replay: Replay) -> GuildChoiceForm:
+        """The form for the mastered chain, on this replay's character."""
+        found = guild_choices(replay, engine, 0)
+        mastered = next(c for c in found if c.id == "towers_mastered_chain")
+        return GuildChoiceForm(mastered, replay.state, engine)
+
+    form = mastery_offers(play(replayer, mage, *known, specialise))
+    assert form.values is not None
+    assert [form.values.itemText(i) for i in range(form.values.count())] == [
+        "Flame Blade (Fire)"
+    ]
+    made = form.event_made()
+    assert made is not None and made.value == specialise.value
+    form = mastery_offers(play(replayer, mage, *known))
+    assert form.values is not None and form.values.count() == 0
+    assert form.values.placeholderText() == "Choose the Specialised chain first"
+    assert form.event_made() is None

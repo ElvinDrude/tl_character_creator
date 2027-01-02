@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QSpinBox, QWidg
 
 from ..character import MakeChoice
 from ..character.abilities import describe_value
+from ..character.choices import same_chain
 from ..character.state import CharacterState
 from ..engine import CostEngine
 from ..engine.context import ChoiceValue
@@ -18,7 +19,7 @@ from ..rules.castings import CastingKind
 from ..rules.effects import ValueKind
 from ..rules.names import skill_base_name
 from .choice_rows import known_chains
-from .guild_choices import MOST_AMOUNT, GuildChoice
+from .guild_choices import MOST_AMOUNT, GuildChoice, choice_label
 
 
 class GuildChoiceForm(QWidget):
@@ -68,6 +69,12 @@ class GuildChoiceForm(QWidget):
 
             self.values = QComboBox()
             self.values.setAccessibleName("Value")
+            if choice.same_as is not None:
+                self._values = _same_as_values(self._values, choice.same_as, state)
+                if not self._values:  # (a placeholder would unset a value's pick)
+                    first = choice_label(choice.same_as)
+                    self.values.setPlaceholderText(f"Choose the {first} first")
+
             self.values.addItems([describe_value(v) for v in self._values])
             form.addRow("Chain" if kind is ValueKind.CHAIN else "Skill", self.values)
 
@@ -116,6 +123,15 @@ class GuildChoiceForm(QWidget):
             value = value.model_copy(update={"level": self.level.value()})
 
         return MakeChoice(choice=self._choice.id, option=option, value=value)
+
+
+def _same_as_values(
+    values: list[ChoiceValue], same_as: str, state: CharacterState
+) -> list[ChoiceValue]:
+    """The values that name what choice `same_as` picked (e.g. the Towers'
+    mastered chain: only the specialised chain; none before it's picked)."""
+    earlier = state.guild.values.get(same_as, []) if state.guild else []
+    return [v for v in values if any(same_chain(v, e) for e in earlier)]
 
 
 def skill_values(state: CharacterState, engine: CostEngine) -> list[ChoiceValue]:
