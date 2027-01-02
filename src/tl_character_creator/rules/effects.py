@@ -1020,9 +1020,13 @@ class Choice(_EffectBase):
 
     @model_validator(mode="after")
     def _check_shape(self) -> Choice:
-        """A choice needs two or more options, or a value."""
+        """A choice needs two or more options, or a value; only a chain's value can
+        be the same as another choice's (the GUI matches chains only)."""
         if self.value is None and len(self.options) < 2:
             raise ValueError(f"choice {self.id!r} needs two options or a value")
+
+        if self.same_as is not None and self.value is not ValueKind.CHAIN:
+            raise ValueError(f"choice {self.id!r}: same_as needs a chain value")
 
         return self
 

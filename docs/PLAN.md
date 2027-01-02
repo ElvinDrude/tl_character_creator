@@ -189,6 +189,24 @@ officer titles.
 doesn't show the Fetch / Spirit Guide yet, and a Witch Doctor's change of school
 (`ChangeSchool`, R138) has no control (the engine supports it).
 
+**A player's feedback** (2027-01-02, checked one by one):
+- ~~A Tower Mage could master a chain other than the specialised one~~: fixed. The pick
+  was a block but still took effect; the Mastery card now offers only the specialised
+  chain (any `same_as` choice: the earlier pick's value). Changing the specialisation
+  later still leaves the old mastery, blocked.
+- ~~Magic Ritual in another school not request-locked for Towers~~: fixed (R256). Spells,
+  Magic Ritual and Enchant Item outside the primary school are Ref requests
+  (`request_skills`). A save's approval of the old "forbids" warning doesn't carry
+  over: Tower Mages approve these again once (user, 2027-01-02: no save migration for
+  it; bump the save version only when it's really needed).
+- Kingdom Favour's Threshold Increase: built with the Kingdom Favour tab (after 0.1).
+- "Spell level calculations aren't accurate": prices, Rank to learn, ritual damage and
+  the school-balance totals check out; waiting on which number and character. Found on
+  the way: the Circle's "if a character knows only one spell" exception (81,
+  Requirements) isn't modelled (a first spell warns); the Circle's ritual example may
+  compare skill values, not levels bought (to ask).
+- A placeholder for custom spells / miracles: the player-created castings below.
+
 **Engine features the GUI can't edit** (user, 2027-01-01, reviewed one by one; audited
 again the same day, after a tester found the Circle's reduction missing). The engine
 and save files support them; the GUI can show, move or remove such events but not

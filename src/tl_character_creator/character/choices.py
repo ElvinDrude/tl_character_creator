@@ -80,7 +80,7 @@ def pick_findings(
 
     if choice.same_as is not None:
         earlier = state.guild.values.get(choice.same_as, [])
-        if not any(_same_chain(value, other) for other in earlier):
+        if not any(same_chain(value, other) for other in earlier):
             findings.append(
                 block(CharacterCheck.GUILD, f"must be the {choice.same_as} pick")
             )
@@ -107,7 +107,7 @@ def _unknown_entries(
     ]
 
 
-def _same_chain(value: ChoiceValue, other: ChoiceValue) -> bool:
+def same_chain(value: ChoiceValue, other: ChoiceValue) -> bool:
     """Whether two values name the same chain of the same list."""
     return (
         value.casting_list == other.casting_list
