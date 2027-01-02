@@ -470,7 +470,11 @@ class RulesView:
         if target.order_list is None or selector.chains:
             return False
 
-        if not selector.lists and not selector.own_primary_school:
+        if not (
+            selector.lists
+            or selector.own_primary_school
+            or selector.other_than_primary_school
+        ):
             return False
 
         return self._list_matches(selector, target.order_list, context)
@@ -480,10 +484,18 @@ class RulesView:
     ) -> bool:
         """Whether a skill bought for a list (e.g. a ritual or Runes) is for a list the
         selector names, and for the character's primary school if it says so (e.g. the
-        Towers' "Magic Ritual ... (his primary school only)"). A selector naming
-        neither covers every list."""
-        lists = self._dataset.casting_list(order_list).lists
+        Towers' "Magic Ritual ... (his primary school only)"), or for another school
+        (e.g. a Tower Mage's other-school rituals, R256). A selector naming none of
+        them covers every list."""
+        casting_list = self._dataset.casting_list(order_list)
+        lists = casting_list.lists
         if selector.lists and not lists & set(selector.lists):
+            return False
+
+        if selector.other_than_primary_school and (
+            casting_list.list_kind is not CastingListKind.SCHOOL
+            or self.primary_school(context) in lists
+        ):
             return False
 
         return not selector.own_primary_school or self.primary_school(context) in lists

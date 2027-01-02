@@ -254,6 +254,7 @@ class EffectType(StrEnum):
     CASTING_LIST_ACCESS = "casting_list_access"
     EXTRA_CASTINGS = "extra_castings"
     FORBID_SKILLS = "forbid_skills"
+    REQUEST_SKILLS = "request_skills"
     FORBID_EQUIPMENT = "forbid_equipment"
     FORBID_BOONS = "forbid_boons"
     RESTRICTED = "restricted"
@@ -477,6 +478,14 @@ class ForbidSkills(_TargetsSkillsOrCastings):
     """A guild requirement never to learn some skills: a warning on the character."""
 
     type: Literal[EffectType.FORBID_SKILLS] = EffectType.FORBID_SKILLS
+
+
+class RequestSkills(_TargetsSkillsOrCastings):
+    """Skills/castings a guild member must ask the Character Ref for, like the race
+    tables' `[REQUEST]` marker but needing no Advanced Training (e.g. the Towers'
+    petition to learn another school's spells, Magic Ritual or Enchant Item: R256)."""
+
+    type: Literal[EffectType.REQUEST_SKILLS] = EffectType.REQUEST_SKILLS
 
 
 class ForbidEquipment(_EffectBase):
@@ -1041,6 +1050,7 @@ Effect = Annotated[
     | CastingListAccess
     | ExtraCastings
     | ForbidSkills
+    | RequestSkills
     | ForbidEquipment
     | ForbidBoons
     | Restricted

@@ -617,7 +617,18 @@ From the questions on player-created spells and miracles (M4b step 5).
   - Pages: Towers (80). Applied in: `src/tl_character_creator/data/curated/guilds/towers.yaml`.
 - **R89** — A Tower Mage buying a spell from another school gets a warning, like a Ref
   request.
+  **Superseded by R256** (2027-01-02): it is a Ref request.
   - Pages: Towers (80). Applied in: `src/tl_character_creator/data/curated/guilds/towers.yaml`.
+- **R256** — The Towers' petition to learn from "a different School" (Restrictions) is
+  a Character Ref request (shown REF, as a `[REQUEST]` row, needing no Advanced
+  Training), for spells, Magic Ritual and Enchant Item in any school but the primary one.
+  The ritual balance example's "could have up to 2 ritual levels in other school(s)"
+  means that many may be requested, not that they're freely taught.
+  - Pages: Towers (80). Date: 2027-01-02 (user, from a player's feedback). Applied in:
+    `src/tl_character_creator/data/curated/guilds/towers.yaml`,
+    `src/tl_character_creator/rules/effects.py` (`RequestSkills`),
+    `src/tl_character_creator/engine/access.py`, `src/tl_character_creator/engine/base.py`
+    (`_list_matches`).
 - **R90** — Breaking the Towers' or Circle's rule on spreading spell levels over the schools
   gives a warning, not a block.
   - Pages: Towers (80), Circle (81). Applied in: `src/tl_character_creator/data/curated/guilds/towers.yaml`,
