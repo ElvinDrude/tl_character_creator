@@ -32,6 +32,7 @@ from ..character import (
     SpendMP,
     character_stats,
 )
+from ..character.changes import is_undead_servant
 from ..character.favour import boon_favour, describe_boon
 from ..character.item_checks import item_findings
 from ..character.state import purchase_name
@@ -140,6 +141,10 @@ class ChangeLine(FrozenModel):
     index: int | None
     """Its event, to take it off (None: it goes with a purchase, e.g. Summon Undead
     Servant's Life, taken when it's bought)."""
+    servants: list[int]
+    """For a Summon Undead Servant line, the levels whose payment it switches: its
+    level (Life), or every level of its lot paid in Death Threshold (R255); empty
+    for anything else."""
 
     @property
     def text(self) -> str:
@@ -161,6 +166,14 @@ def change_lines(replay: Replay) -> list[ChangeLine]:
     for change in replay.state.stat_changes:
         event = replay.results[change.index].event
         recorded = isinstance(event, ChangeStat)
+        paid = _servant_payment(event)
+        servants = (
+            []
+            if paid is None
+            else _lot_paid_in_threshold(replay, change.index)
+            if paid
+            else [change.index]
+        )
         lines.append(
             ChangeLine(
                 stat=change.stat,
@@ -168,6 +181,7 @@ def change_lines(replay: Replay) -> list[ChangeLine]:
                 reason=change.reason,
                 note=event.note if recorded else None,
                 index=change.index if recorded else None,
+                servants=servants,
             )
         )
 
@@ -427,6 +441,9 @@ class HistoryRow(FrozenModel):
     """A purchase bought with CP and priced (not refunded by a rules change, nor of
     an unknown name), which may be at a cost agreed with the Character Ref
     (`Buy.cost_override`, R1); a run of points offers its last."""
+    servant_paid_in_threshold: bool | None
+    """For a Summon Undead Servant level, whether its Life is paid in Death
+    Threshold (R131, R254); None for anything else."""
     can_note: bool = True
     """Its note can be changed: not the Guild Rank's CP earned since joining, which
     their note tells apart (`Session.set_note`)."""
@@ -488,6 +505,7 @@ def history_rows(replay: Replay, titles: list[str] | None = None) -> list[Histor
                 and (result.cost > 0 or _free_or_agreed(result.event)),
                 can_note=not is_joining_cp(result.event),
                 can_agree_cost=isinstance(result.event, Buy) and result.index in priced,
+                servant_paid_in_threshold=_servant_payment(result.event),
             )
         )
 
@@ -503,6 +521,29 @@ def _stat_bought(event: Event) -> ThresholdStat | None:
         and event.cost_override is None
     ):
         return event.purchase.stat
+
+    return None
+
+
+def _lot_paid_in_threshold(replay: Replay, index: int) -> list[int]:
+    """The Summon Undead Servant levels bought at once with level `index` (the run
+    of levels one after another around it: R254) paid in Death Threshold."""
+    events = [result.event for result in replay.results]
+    first, last = index, index
+    while first > 0 and _servant_payment(events[first - 1]) is not None:
+        first -= 1
+
+    while last + 1 < len(events) and _servant_payment(events[last + 1]) is not None:
+        last += 1
+
+    return [at for at in range(first, last + 1) if _servant_payment(events[at])]
+
+
+def _servant_payment(event: Event) -> bool | None:
+    """Whether a Summon Undead Servant level is paid in Death Threshold (None: not
+    one)."""
+    if isinstance(event, Buy) and is_undead_servant(event.purchase):
+        return event.sacrifice_death_threshold
 
     return None
 
@@ -552,7 +593,10 @@ def event_title(event: Event) -> str:
             return f"Created: {event.race} {' / '.join(event.classes)}{guild}"
         case Buy():
             agreed = " (agreed cost)" if event.cost_override is not None else ""
-            return f"Bought {purchase_name(event.purchase)}{agreed}"
+            paid = (
+                " (paid in Death Threshold)" if event.sacrifice_death_threshold else ""
+            )
+            return f"Bought {purchase_name(event.purchase)}{agreed}{paid}"
         case GrantFree():
             return f"Given {purchase_name(event.purchase)} ({event.source})"
         case JoinGuild():

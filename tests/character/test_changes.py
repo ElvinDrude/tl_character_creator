@@ -7,6 +7,7 @@ from tl_character_creator.character import (
     ChangeStat,
     CharacterCheck,
     Created,
+    EarnCP,
     Event,
     GuildJoining,
     RemovalReason,
@@ -57,6 +58,40 @@ def test_death_threshold_lost_for_good(
     )
     over = play(replayer, HUMAN, *raised(), steal)
     assert checks(over, 2) == [(CharacterCheck.STAT_CHANGE, Severity.WARNING)]
+
+
+def test_servant_levels_bought_at_once_share_their_death_threshold(
+    replayer: Replayer, engine: CostEngine
+) -> None:
+    """R254: levels paid in Death Threshold one after another are bought at once:
+    levels 1 to 16 (31 Life) cost 1 Death Threshold in all (it was 1 each). A level
+    after something else is a new lot: the 219 Life left over is lost, so level 32
+    costs 1 more. Levels 1 to 128 at once (255 Life) cost 2."""
+    priest = Created(race="Human", classes=["Priest"], cp=5000, path="Death")
+
+    def servant(number: int) -> Buy:
+        """Buy a Summon Undead Servant level, paid in Death Threshold."""
+        entry = f"Summon Undead Servant {number}"
+        purchase = CastingPurchase(casting_list="Death", entry=entry)
+        return Buy(purchase=purchase, sacrifice_death_threshold=True)
+
+    plain = character_stats(play(replayer, priest).state, engine).death_threshold
+    lot = [servant(n) for n in (1, 2, 4, 8, 16)]
+    replay = play(replayer, priest, *lot, EarnCP(cp=10), servant(32))
+    stats = character_stats(replay.state, engine)
+    assert (stats.death_threshold, stats.life) == (
+        plain - 2,
+        character_stats(play(replayer, priest).state, engine).life,
+    )
+    assert [c.index for c in replay.state.stat_changes] == [1, 7]
+    up_to_128 = [servant(n) for n in (1, 2, 4, 8, 16, 32, 64, 128)]
+    replay = play(replayer, priest, *up_to_128)
+    stats = character_stats(replay.state, engine)
+    assert stats.death_threshold == plain - 2
+    in_life = Buy(purchase=servant(2).purchase)  # R255: still bought at once
+    replay = play(replayer, priest, servant(1), in_life, servant(4))
+    changes = [(c.stat, c.amount) for c in replay.state.stat_changes]
+    assert changes == [(Stat.DEATH_THRESHOLD, -1), (Stat.LIFE, -2)]
 
 
 def test_summon_undead_servant_takes_its_life(

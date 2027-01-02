@@ -166,7 +166,7 @@ def add_purchase(
         )
     )
     state.cp_spent += cost
-    findings += servant_sacrifice(event, index, state, engine)
+    findings += servant_sacrifice(event, purchase, index, state, engine)
     findings += overspent(state)
 
     findings += school_balance_findings(state, engine)

@@ -987,6 +987,24 @@ From the review of `docs/KINGDOM_FAVOUR_DRAFT.md` (M4b step 4).
   - Pages: Death (793). Date: 2026-12-25. Applied in: `docs/KINGDOM_FAVOUR_DRAFT.md`,
     `src/tl_character_creator/character/changes.py`,
     `src/tl_character_creator/character/events.py`.
+- **R254** — Summon Undead Servant levels paid in Death Threshold and bought at once
+  share it: their Life is added up and paid as 1 Death Threshold per 250 Life, rounded
+  up (e.g. miracle levels 0 to 4, Summon Undead Servant 1 to 16, for a new character: 31
+  Life, 1 Death Threshold). What's left over is lost, not kept for a later purchase.
+  With no game dates, levels that follow one another on the timeline (nothing else in
+  between) count as bought at once. Replaces R131's "1 per 250 Life" for each level
+  alone.
+- **R255** — Among Summon Undead Servant levels bought at once (R254), some may be paid
+  in Life and some in Death Threshold: the ones paid in Death Threshold still share it
+  (e.g. 1 and 4 in Death Threshold, 2 in Life: 5 Life, 1 Death Threshold). Basics'
+  "Pay in Life" on a lot's Death Threshold line pays the whole lot in Life; History
+  switches one level.
+  - Pages: Death (793). Date: 2027-01-01 (user, code review). Applied in:
+    `src/tl_character_creator/character/changes.py` (`servant_sacrifice`),
+    `src/tl_character_creator/gui/view.py` (`ChangeLine.servants`).
+  - Pages: Death (793). Date: 2027-01-01 (user). Applied in:
+    `src/tl_character_creator/character/changes.py` (`servant_sacrifice`),
+    `src/tl_character_creator/character/state.py` (`ServantLot`).
 - **R132** — Mana / Standing tied up in items is left to the player for now (a possible
   future enhancement).
   - Pages: Creating Items (72). Date: 2026-12-25. Applied in: `docs/PLAN.md`.

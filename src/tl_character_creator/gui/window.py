@@ -156,6 +156,7 @@ class MainWindow(QMainWindow):
         self._basics.remove_event.connect(self._remove_event)
         self._basics.adjust_cp.connect(self._ask_cp_adjustment)
         self._basics.record_change.connect(self._ask_stat_change)
+        self._basics.servant_payment.connect(self._pay_servants)
         self._basics.set_amount.connect(self._set_amount)
         self._basics.rank_step.connect(self._take_rank_step)
         self._basics.officer_style.connect(self._pick_officer_style)
@@ -172,6 +173,7 @@ class MainWindow(QMainWindow):
         self._history.take_free.connect(self._take_free)
         self._history.edit_note.connect(self._edit_note)
         self._history.agree_cost.connect(self._ask_agreed_cost)
+        self._history.servant_payment.connect(self._pay_servant)
         self._favour = FavourPage()
         self._favour_scroll = scrolled(self._favour)
         self._favour.adjust.connect(self._ask_adjustment)
@@ -1265,6 +1267,18 @@ class MainWindow(QMainWindow):
 
         sheet.accepted.connect(keep)
         self._show_dialog(sheet)
+
+    def _pay_servant(self, index: int, in_threshold: bool) -> None:
+        """Pay one Summon Undead Servant level in Death Threshold or Life (R131),
+        from History."""
+        self._pay_servants([index], in_threshold)
+
+    def _pay_servants(self, indexes: list[int], in_threshold: bool) -> None:
+        """Pay Summon Undead Servant levels (one, or a lot's from Basics) in Death
+        Threshold or Life (R131, R254, R255)."""
+        self._session.set_servant_payment(indexes, in_threshold)
+        self._history.keep_selected(indexes[0])
+        self.refresh()
 
     def _ask_agreed_cost(self, index: int) -> None:
         """Ask for the cost agreed with the Character Ref for purchase `index`

@@ -24,6 +24,10 @@ from ..character import Replay
 from .glyphs import ELLIPSIS
 from .view import HistoryRow, counts_text, history_rows
 
+PAY_IN_THRESHOLD = "Pay in Death Threshold"
+"""The button paying a Summon Undead Servant level in Death Threshold."""
+PAY_IN_LIFE = "Pay in Life"
+"""The button paying it in Life again."""
 COLUMNS = ("#", "Event", "CP", "Spent so far", "Findings", "Note")
 """The table's columns. There's no Rank: CP earned are the creation's, so every
 event happens at the character's full Rank (user, 2026-12-28)."""
@@ -41,6 +45,9 @@ class HistoryPage(QWidget):
     """Remove events (`list[int]`)."""
     take_free = Signal(int)
     """Make a bought skill one of its guild's free skills: the event's index."""
+    servant_payment = Signal(int, bool)
+    """Pay a Summon Undead Servant level in Death Threshold (True) or Life (False):
+    its index, and which."""
     agree_cost = Signal(int)
     """Ask for the cost agreed with the Character Ref for a purchase (its index)."""
     edit_note = Signal(object)
@@ -78,6 +85,12 @@ class HistoryPage(QWidget):
             f"Agreed cost{ELLIPSIS}",
             "A cost agreed with the Character Ref instead of the rules' price",
         )
+        self._servant = _button(
+            PAY_IN_THRESHOLD,
+            "Pay this Summon Undead Servant level's Life in Death Threshold (levels "
+            "paid so one after another share it), or in Life",
+        )
+        self._servant.clicked.connect(self._swap_servant_payment)
         self._agreed.clicked.connect(  # (a run of points: its last)
             lambda: self.agree_cost.emit(self._rows[self.selected()].indexes[-1])
         )
@@ -103,6 +116,7 @@ class HistoryPage(QWidget):
             self._remove,
             self._free,
             self._agreed,
+            self._servant,
             self._note,
         )
         for button in shown:
@@ -194,6 +208,13 @@ class HistoryPage(QWidget):
         that is (e.g. after a note joins it to a run, or parts it from one)."""
         self._moved = index
 
+    def _swap_servant_payment(self) -> None:
+        """Pay the selected Summon Undead Servant level the other way."""
+        row = self._rows[self.selected()]
+        index = row.indexes[0]
+        self._moved = index  # (keep it selected)
+        self.servant_payment.emit(index, not row.servant_paid_in_threshold)
+
     def _move(self, by: int) -> None:
         """Move the selected row past its neighbour (a run moves as one), and keep
         it selected (found by its first event's new place, once shown)."""
@@ -207,8 +228,9 @@ class HistoryPage(QWidget):
         """Offer what can be done with the event selected: the creation can't be
         moved or removed, nothing moves before it or off the end, only a skill
         bought with CP can be taken free, only a priced purchase (a run of points:
-        its last) can have an agreed cost, and any event but the Guild Rank's CP
-        earned since joining can have a note."""
+        its last) can have an agreed cost, a Summon Undead Servant level can be paid
+        in Death Threshold or Life (the button says the other), and any event but
+        the Guild Rank's CP earned since joining can have a note."""
         index = self.selected()
         last = self._table.rowCount() - 1
         self._show.setEnabled(index >= 0)
@@ -218,6 +240,9 @@ class HistoryPage(QWidget):
         self._free.setEnabled(index >= 1 and self._rows[index].can_take_free)
         self._note.setEnabled(index >= 0 and self._rows[index].can_note)
         self._agreed.setEnabled(index >= 1 and self._rows[index].can_agree_cost)
+        paid = self._rows[index].servant_paid_in_threshold if index >= 1 else None
+        self._servant.setEnabled(paid is not None)
+        self._servant.setText(PAY_IN_LIFE if paid else PAY_IN_THRESHOLD)
 
 
 def _button(text: str, tip: str) -> QPushButton:
