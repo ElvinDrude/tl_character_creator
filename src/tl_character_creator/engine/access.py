@@ -19,6 +19,8 @@ approval is saved on the character) or **notes** (shown only). User rulings:
 - Advanced Training with a condition the engine can't check ("melee weapons only")
   counts as taught, with a note.
 - Skills the guild forbids (`forbid_skills`): warning.
+- Skills the guild has its members request (`request_skills`, e.g. a Tower Mage's
+  other schools, R256): warning, as [REQUEST] but with no Advanced Training needed.
 - Guild-only casting lists for non-members, and lists not for PCs: warning.
 
 Prerequisites (chains, explicit prerequisites, Recognise Tracks for traps) need the
@@ -41,6 +43,7 @@ from ..rules.curation import GuildPart
 from ..rules.effects import (
     CastingListAccess,
     ForbidSkills,
+    RequestSkills,
     Restricted,
     TrainingAccess,
     TrainingFromGuild,
@@ -253,12 +256,19 @@ class AccessChecker(RulesView):
                     )
                 )
 
-        if RestrictionKind.REQUEST in kinds:
+        requested_by = [
+            e
+            for e in effects
+            if isinstance(e.effect, RequestSkills)
+            and self.covers(e.effect, target, race, context)
+        ]
+        if RestrictionKind.REQUEST in kinds or requested_by:
             findings.append(
                 Finding(
                     check=Check.REQUEST,
                     severity=Severity.WARNING,
                     message=f"{target.name} must be requested from the Character Ref",
+                    source=requested_by[0].source if requested_by else None,
                 )
             )
 

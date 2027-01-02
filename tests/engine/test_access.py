@@ -11,6 +11,7 @@ from tl_character_creator.engine import (
     CastingPurchase,
     Check,
     CostEngine,
+    Finding,
     GuildMembership,
     PricingContext,
     Severity,
@@ -325,8 +326,8 @@ def test_extending_entangle_r_needs_only_entangle_r(replayer: Replayer) -> None:
 
 
 def test_guild_bans_are_warnings(engine: CostEngine, data: DataSet) -> None:
-    """A guild's ban is a warning quoting it (e.g. Foresters: "not wear metal armour";
-    Towers: no spells outside the primary school)."""
+    """A guild's ban is a warning quoting it (e.g. Foresters: "not wear metal
+    armour")."""
     forester = PricingContext(
         race="Human", classes=["Scout"], guild=GuildMembership(guild="Foresters")
     )
@@ -334,16 +335,42 @@ def test_guild_bans_are_warnings(engine: CostEngine, data: DataSet) -> None:
     assert checks(plate) == [(Check.FORBIDDEN, Severity.WARNING)]
     assert plate.findings[0].source is not None
     assert plate.findings[0].source.startswith("not wear metal armour")
+
+
+def test_towers_other_schools_are_ref_requests(
+    engine: CostEngine, data: DataSet
+) -> None:
+    """Towers: "In order to learn spells from a different School, he must petition
+    ..." covers Magic Ritual and Enchant Item too (R256): each, in a school other
+    than the primary one, is a Character Ref request quoting the rule, and in the
+    primary school isn't. A level 5+ ritual's own [REQUEST] makes no second one."""
     tower = PricingContext(
         race="Elf",
         classes=["Mage"],
+        rank=60,
+        cp_spent=600,
         casting_order={"Fire": 0, "Earth": 1},
         guild=GuildMembership(guild="Towers"),
     )
+
+    def skill_at(name: str, school: str, level: int = 0) -> list[Finding]:
+        """The findings for a school's Magic Ritual or Enchant Item at a level."""
+        purchase = SkillPurchase(skill=name, level=level, casting_list=school)
+        return engine.check(purchase, tower).findings
+
+    request = (Check.REQUEST, Severity.WARNING)
     assert engine.check(casting_at(data, "Fire", 0), tower).findings == []
-    assert checks(engine.check(casting_at(data, "Earth", 0), tower)) == [
-        (Check.FORBIDDEN, Severity.WARNING)
-    ]
+    spell = engine.check(casting_at(data, "Earth", 0), tower)
+    assert checks(spell) == [request]
+    assert spell.findings[0].source is not None
+    assert spell.findings[0].source.startswith("A Tower Mage only has")
+    for name in ("Magic Ritual", "Enchant Item"):
+        assert skill_at(name, "Fire") == []
+        assert [(f.check, f.severity) for f in skill_at(name, "Earth")] == [request]
+
+    high = [f.check for f in skill_at("Magic Ritual", "Earth", 6)]
+    assert high.count(Check.REQUEST) == 1
+    assert Check.NOT_TAUGHT in high
 
 
 def test_closed_lists_are_warnings(engine: CostEngine, data: DataSet) -> None:
